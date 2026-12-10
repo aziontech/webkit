@@ -914,6 +914,10 @@
       "types": "./types/components/data/property-filter/property-filter.vue.d.ts",
       "default": "./src/components/data/property-filter/property-filter.vue"
     },
+    "./collection-controls": {
+      "types": "./types/components/data/collection-controls/collection-controls.vue.d.ts",
+      "default": "./src/components/data/collection-controls/collection-controls.vue"
+    },
     "./collection-preferences": {
       "types": "./types/components/data/collection-preferences/collection-preferences.vue.d.ts",
       "default": "./src/components/data/collection-preferences/collection-preferences.vue"
@@ -3358,6 +3362,9 @@
       ],
       "property-filter": [
         "./types/components/data/property-filter/property-filter.vue.d.ts"
+      ],
+      "collection-controls": [
+        "./types/components/data/collection-controls/collection-controls.vue.d.ts"
       ],
       "collection-preferences": [
         "./types/components/data/collection-preferences/collection-preferences.vue.d.ts"

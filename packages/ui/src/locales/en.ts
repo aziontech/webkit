@@ -197,6 +197,15 @@ export const codeEditor = {
   tabHint: 'Press Escape, then Tab, to leave the editor.'
 } as const
 
+export const collectionControls = {
+  download: 'Download CSV',
+  downloadPage: 'Download this page as CSV',
+  downloadUnavailable: 'This list cannot be downloaded.',
+  downloadEmpty: 'Nothing to download.',
+  downloadDisabled: 'Available once the list loads.',
+  filterUnavailable: 'Filtering by {properties} is not available for this list.'
+} as const
+
 export const collectionPreferences = {
   trigger: 'Preferences',
   title: 'Preferences',
@@ -1953,6 +1962,7 @@ export const en = {
   citation,
   codeBlock,
   codeEditor,
+  collectionControls,
   collectionPreferences,
   combobox,
   command,

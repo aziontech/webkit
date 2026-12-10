@@ -5822,3 +5822,9 @@ Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm la
 Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
 
 Budget-raise: unpacked package 38,410,000 → 38,750,000 bytes (measured 38,730,628): lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). Each is above the 120 KB a new block may take without review (R4-OD-3), so this raise needs review: both blocks hold the list and the full create and settings page of a console product, as `edit/edit-resource` (237 KB of source) does.
+
+## Phase 1-2, lane collection-controls (2026-12-10)
+
+Budget-raise: new entry collection-controls 54 KB (measured 53.59 KB, entry and its static imports: PropertyFilter, CollectionPreferences with its dialog and drawer, IconButton; the tooltip is a lazy chunk): the controls row four blocks copied becomes one public part (DECISIONS F12-CO-1).
+
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.49 KB), locales-pt-BR 14.85 KB → 14.95 KB (measured 14.90 KB), locales-es 15 KB → 15.1 KB (measured 15.03 KB): the six `collectionControls` strings (Download CSV, its page-only and unavailable reasons, and the note naming the properties a server cannot filter) in the three catalogs (DECISIONS F12-CO-3).

@@ -412,6 +412,14 @@ export const es: Messages = {
     loadFailed: 'El editor completo no se pudo cargar. Puedes seguir editando aquí.',
     tabHint: 'Pulsa Escape y luego Tab para salir del editor.'
   },
+  collectionControls: {
+    download: 'Descargar CSV',
+    downloadPage: 'Descargar esta página como CSV',
+    downloadUnavailable: 'Esta lista no se puede descargar.',
+    downloadEmpty: 'Nada que descargar.',
+    downloadDisabled: 'Disponible cuando la lista cargue.',
+    filterUnavailable: 'No se puede filtrar por {properties} en esta lista.'
+  },
   collectionPreferences: {
     trigger: 'Preferencias',
     title: 'Preferencias',

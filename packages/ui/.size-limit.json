@@ -137,6 +137,12 @@
     "entryOnly": true
   },
   {
+    "name": "collection-controls",
+    "path": "src/components/data/collection-controls/collection-controls.vue",
+    "limit": "54 KB",
+    "entryOnly": true
+  },
+  {
     "name": "collection-preferences",
     "path": "src/components/data/collection-preferences/collection-preferences.vue",
     "limit": "35.25 KB"
@@ -1181,17 +1187,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "16.45 KB"
+    "limit": "16.55 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "14.85 KB"
+    "limit": "14.95 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "15 KB"
+    "limit": "15.1 KB"
   },
   {
     "name": "locales-console-mockup-pt-BR",

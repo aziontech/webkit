@@ -1,0 +1,193 @@
+import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+
+import Default from '../../../../examples/collection-controls/default.vue'
+import Disabled from '../../../../examples/collection-controls/disabled.vue'
+import Loading from '../../../../examples/collection-controls/loading.vue'
+import Server from '../../../../examples/collection-controls/server.vue'
+import { en, provideLocale } from '../../../composables/use-locale'
+import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import CollectionControls from './collection-controls.vue'
+
+const properties = [
+  { key: 'name', label: 'Name' },
+  { key: 'owner', label: 'Owner' },
+  { key: 'region', label: 'Region' }
+]
+
+const propertyFilterProps = (totalCount = 3) => ({
+  query: {
+    tokens: [{ propertyKey: 'owner', operator: '=' as const, value: 'Jane Doe' }],
+    operation: 'and' as const
+  },
+  properties,
+  totalCount,
+  'onUpdate:query': () => undefined
+})
+
+const preferencesProps = {
+  preferences: {
+    pageSize: 10,
+    columns: [],
+    wrapLines: false,
+    striped: false,
+    density: 'comfortable' as const,
+    columnWidths: {}
+  },
+  columns: [{ id: 'name', label: 'Name', locked: true }],
+  pageSizeOptions: [10, 25],
+  'onUpdate:preferences': () => undefined
+}
+
+const mount = (props: Record<string, unknown> = {}) =>
+  render(CollectionControls, {
+    props: { propertyFilterProps: propertyFilterProps(), preferencesProps, ...props }
+  })
+
+const options = () =>
+  Array.from(document.body.querySelectorAll<HTMLElement>('[role="option"]')).map(
+    (option) => option.textContent ?? ''
+  )
+
+describe('CollectionControls', () => {
+  it('renders the filter, Refresh, Download and the preferences with its own test ids', () => {
+    const view = mount({ label: 'Filter connectors' })
+    const root = view.getByTestId('collection-controls')
+    expect(root.getAttribute('data-slot')).toBe('collection-controls')
+    expect(root.getAttribute('data-download-scope')).toBe('filtered')
+    expect(view.getByRole('combobox', { name: 'Filter connectors' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Download CSV' })).toBeTruthy()
+    expect(view.getByTestId('collection-controls__preferences')).toBeTruthy()
+    view.unmount()
+
+    const custom = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(), preferencesProps },
+      attrs: { 'data-testid': 'connectors-controls', class: 'mb-(--spacing-md)' }
+    })
+    const own = custom.getByTestId('connectors-controls')
+    expect(own.classList.contains('mb-(--spacing-md)')).toBe(true)
+    expect(custom.getByTestId('connectors-controls__download')).toBeTruthy()
+  })
+
+  it('emits refresh and download with the click', async () => {
+    const view = mount()
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
+    expect(view.emitted('refresh')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted('download')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('spins Refresh while loading and keeps Download enabled', async () => {
+    const view = mount({ loading: true })
+    expect(view.getByTestId('collection-controls').hasAttribute('data-loading')).toBe(true)
+    expect(view.getByRole('button', { name: 'Refresh' }).getAttribute('aria-busy')).toBe('true')
+    await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
+    expect(view.emitted('download')).toHaveLength(1)
+  })
+
+  it('disables the filter, Download and the preferences while disabled; Refresh still fires', async () => {
+    const view = mount({ disabled: true })
+    expect(view.getByTestId('collection-controls').hasAttribute('data-disabled')).toBe(true)
+    expect((view.getByRole('combobox') as HTMLInputElement).disabled).toBe(true)
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('aria-disabled')).toBe('true')
+    expect(download.getAttribute('title')).toBe('Available once the list loads.')
+    await fireEvent.click(download)
+    expect(view.emitted('download')).toBeUndefined()
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+  })
+
+  it('says why Download is off when nothing matches', async () => {
+    const view = render(CollectionControls, {
+      props: { propertyFilterProps: propertyFilterProps(0), preferencesProps }
+    })
+    const download = view.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('title')).toBe('Nothing to download.')
+    await fireEvent.click(download)
+    expect(view.emitted('download')).toBeUndefined()
+  })
+
+  it('shows the reduced download of server mode: the page only, or none', async () => {
+    const page = mount({ downloadScope: 'page' })
+    expect(page.getByTestId('collection-controls').getAttribute('data-download-scope')).toBe('page')
+    await fireEvent.click(page.getByRole('button', { name: 'Download this page as CSV' }))
+    expect(page.emitted('download')).toHaveLength(1)
+    page.unmount()
+
+    const none = mount({ downloadScope: 'none' })
+    const download = none.getByRole('button', { name: 'Download CSV' })
+    expect(download.getAttribute('title')).toBe('This list cannot be downloaded.')
+    await fireEvent.click(download)
+    expect(none.emitted('download')).toBeUndefined()
+  })
+
+  it('keeps properties the source cannot filter out of the suggestions, names them and keeps the query', async () => {
+    const view = mount({ filterableKeys: ['name'] })
+    expect(view.getByTestId('collection-controls__note').textContent?.trim()).toBe(
+      'Filtering by Owner and Region is not available for this list.'
+    )
+    const input = view.getByRole('combobox')
+    await fireEvent.focus(input)
+    await nextTick()
+    expect(options()).toContain('Name')
+    expect(options()).not.toContain('Owner')
+    expect(view.getByTestId('collection-controls__filter__token').textContent).toContain('Jane Doe')
+    expect(view.emitted('update:query')).toBeUndefined()
+  })
+
+  it('shows no note when every property filters', () => {
+    const view = mount({ filterableKeys: ['name', 'owner', 'region'] })
+    expect(view.queryByTestId('collection-controls__note')).toBeNull()
+  })
+
+  it('reads its strings from the active locale', () => {
+    const view = render({
+      components: { CollectionControls },
+      setup() {
+        provideLocale({ locale: 'pt-BR', catalogs: { en, ...LOCALES } })
+        return { propertyFilterProps: propertyFilterProps(), preferencesProps }
+      },
+      template: `<CollectionControls :property-filter-props="propertyFilterProps" :preferences-props="preferencesProps" download-scope="page" :filterable-keys="['name']" />`
+    })
+    expect(view.getByRole('button', { name: 'Atualizar' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Baixar esta página como CSV' })).toBeTruthy()
+    expect(view.getByTestId('collection-controls__note').textContent?.trim()).toBe(
+      'Não é possível filtrar por Owner e Region nesta lista.'
+    )
+  })
+
+  it('lays out under dir="rtl" with the same order', () => {
+    const view = render({
+      components: { CollectionControls },
+      setup: () => ({ propertyFilterProps: propertyFilterProps(), preferencesProps }),
+      template: `<div dir="rtl"><CollectionControls :property-filter-props="propertyFilterProps" :preferences-props="preferencesProps" /></div>`
+    })
+    const buttons = view.getAllByRole('button').map((b) => b.getAttribute('aria-label'))
+    expect(buttons.indexOf('Refresh')).toBeLessThan(buttons.indexOf('Download CSV'))
+  })
+
+  it('works with useCollection in client and server mode', async () => {
+    const client = render(Default)
+    await waitFor(() => expect(client.getAllByRole('row').length).toBeGreaterThan(1))
+    await fireEvent.click(client.getByRole('button', { name: 'Download CSV' }))
+    client.unmount()
+
+    const server = render(Server)
+    await waitFor(() => expect(server.getAllByRole('row').length).toBeGreaterThan(1))
+    expect(server.getByRole('button', { name: 'Download this page as CSV' })).toBeTruthy()
+    expect(server.getByTestId('collection-controls__note').textContent).toContain('Owner')
+  })
+
+  it('has no axe violations in every example', async () => {
+    for (const example of [Default, Server, Loading, Disabled]) {
+      const view = render(example)
+      await nextTick()
+      await expectNoA11yViolations(view.container)
+      view.unmount()
+    }
+  })
+})

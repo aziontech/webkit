@@ -2,11 +2,11 @@
 name: collection-controls
 category: data
 structure: monolithic
-status: approved
+status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 200c541748a867e310be04eb36c914568ebe9053bce3c14748416cd44e35c550
+checksum: 8a6163f30323f307bb8d466eb193f23815ae0ce17a0b8f3c2b5b55ee276f4160
 created: 2026-12-10
 last_updated: 2026-12-10
 ---
@@ -162,7 +162,7 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 | `collectionControls.downloadDisabled`   | Available once the list loads.                           | —             |
 | `collectionControls.filterUnavailable`  | Filtering by {properties} is not available for this list. | —             |
 
-- Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (`useLocale().formatList`, conjunction) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
+- Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (conjunction, the locale from `useTranslate`) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
 
 ## Right-to-left
 
@@ -180,7 +180,7 @@ _none_ — the Refresh spinner is owned by `icon-button`, the dialog motion by `
 
 ## Performance
 
-- Bundle budget: 50 KB gzip for `./collection-controls`, `entryOnly` (the tooltip loads in its own lazy chunk), in `.size-limit.json`. It is the sum of what it composes: `property-filter` alone is about 36.5 KB and `collection-preferences` (with its dialog and drawer) about 35 KB, much of it shared; every block that copied the row already paid it.
+- Bundle budget: 54 KB gzip for `./collection-controls`, `entryOnly` (the tooltip loads in its own lazy chunk), in `.size-limit.json`; measured 53.6 KB. It is the sum of what it composes: `property-filter` alone is about 36.5 KB and `collection-preferences` (with its dialog and drawer) about 35 KB, much of it shared; every block that copied the row already paid it.
 - Runtime budget: none: the row renders four controls; the filtered property list is one `computed`.
 - Heavy parts: none of its own; the preferences dialog code ships in the entry and renders only while open, the tooltip loads lazily.
 
