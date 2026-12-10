@@ -389,3 +389,21 @@ Left:
 | `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
 | `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
 | Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |
+
+## Status after lane LB (2026-12-10)
+
+Done (decisions F12-LB-1 to F12-LB-5 in `DECISIONS.md`): the PV rows "Lint of literal strings in
+recorded blocks" and "`labels` on the other blocks". All 79 blocks with copy read it from a typed
+English catalog beside them and take `labels`, pages and parts alike; `auth/auth-sign-in` keeps its
+en, pt-BR and es catalog complete. The repo rule `blocks/no-literal-copy` fails a literal
+user-facing string in a block page, part or helper (`lint:quality`, lint-staged, a canary); its
+baseline is empty. The sample documentation pages of `shell/shell-docs` are content and are listed
+in `scripts/block-copy-content.json`.
+
+Left:
+
+| Item                                  | Recommendation                                                                                                                                                                                                                                                 |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recorded block copies in `apps/demos` | Re-record them from the blocks: the copies keep the old helper signatures (`auth-sign-in` `email-field` now takes `placeholder`; `account-user-profile` option helpers take the copy; dashboard chart data props are `periods`). They still build as they are. |
+| Translated block catalogs             | Blocks ship English; an app passes `labels`. pt-BR and es catalogs per block are a later call, once Crowdin is connected (row 1.9).                                                                                                                            |
+| Visual baselines                      | Regenerate with `baselines-regenerate` once the branch is pushed; English output is unchanged by design, so only the few reworded defaults move pixels.                                                                                                        |
