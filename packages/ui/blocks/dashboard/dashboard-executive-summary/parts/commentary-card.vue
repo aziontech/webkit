@@ -4,8 +4,10 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { ExecutiveSummaryDashboardNote } from '../dashboard-executive-summary.vue'
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from '../executive-summary-copy'
 
   export interface CommentaryCardProps {
     /** The quarter the notes belong to. */
@@ -16,14 +18,23 @@
     loading: boolean
     /** Why the notes could not load. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ExecutiveSummaryCopy>
   }
 
-  defineProps<CommentaryCardProps>()
+  const props = withDefaults(defineProps<CommentaryCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <Card
-    title="Commentary"
+    :title="copy.commentary"
     :padded="error !== ''"
   >
     <template #default>
@@ -93,8 +104,8 @@
         v-else
         size="small"
         icon="az az-comment"
-        :title="'No notes for ' + quarter"
-        description="Leads add notes here when they review the quarter."
+        :title="copy.notesEmptyTitle(quarter)"
+        :description="copy.notesEmptyDescription"
       />
     </template>
   </Card>

@@ -2,110 +2,115 @@ import type {
   ExecutiveSummaryDashboardFormat,
   ExecutiveSummaryDashboardMetric
 } from './dashboard-executive-summary.vue'
+import type { ExecutiveSummaryCopy } from './executive-summary-copy'
 
-export const scorecardTiles: {
+export const scorecardTiles = (
+  copy: ExecutiveSummaryCopy
+): {
   metric: ExecutiveSummaryDashboardMetric
   label: string
   description: string
   format: ExecutiveSummaryDashboardFormat
   inverse: boolean
-}[] = [
+}[] => [
   {
     metric: 'revenue',
-    label: 'Revenue',
-    description: 'Recognized revenue for the quarter.',
+    label: copy.revenue,
+    description: copy.revenueHint,
     format: 'currency',
     inverse: false
   },
   {
     metric: 'active-users',
-    label: 'Monthly active users',
-    description: 'People who signed in at least once in the last month of the quarter.',
+    label: copy.activeUsers,
+    description: copy.activeUsersHint,
     format: 'count',
     inverse: false
   },
   {
     metric: 'retention',
-    label: 'Net revenue retention',
-    description: 'Revenue kept from existing customers, expansion included, over twelve months.',
+    label: copy.retention,
+    description: copy.retentionHint,
     format: 'percentage',
     inverse: false
   },
   {
     metric: 'nps',
-    label: 'NPS',
-    description: 'Net promoter score from the quarterly customer survey.',
+    label: copy.nps,
+    description: copy.npsHint,
     format: 'score',
     inverse: false
   },
   {
     metric: 'uptime',
-    label: 'Uptime',
-    description: 'Share of minutes every public service answered, averaged over the quarter.',
+    label: copy.uptime,
+    description: copy.uptimeHint,
     format: 'uptime',
     inverse: false
   },
   {
     metric: 'cost-per-request',
-    label: 'Cost per request',
-    description: 'Infrastructure spend divided by requests served. A rise is a regression.',
+    label: copy.costPerRequest,
+    description: copy.costPerRequestHint,
     format: 'cost',
     inverse: true
   }
 ]
 
-export const trendCharts: {
+export const trendCharts = (
+  copy: ExecutiveSummaryCopy
+): {
   metric: ExecutiveSummaryDashboardMetric
   title: string
   description: string
   mark: 'area' | 'line'
   format: ExecutiveSummaryDashboardFormat
   min: number
-}[] = [
+}[] => [
   {
     metric: 'revenue',
-    title: 'Revenue',
-    description: 'Recognized revenue per month.',
+    title: copy.revenue,
+    description: copy.revenueTrendHint,
     mark: 'area',
     format: 'currency',
     min: 0
   },
   {
     metric: 'active-users',
-    title: 'Monthly active users',
-    description: 'People who signed in at least once in the month.',
+    title: copy.activeUsers,
+    description: copy.activeUsersTrendHint,
     mark: 'area',
     format: 'count',
     min: 0
   },
   {
     metric: 'retention',
-    title: 'Net revenue retention',
-    description: 'Trailing twelve months, measured at month end.',
+    title: copy.retention,
+    description: copy.retentionTrendHint,
     mark: 'line',
     format: 'percentage',
     min: 100
   },
   {
     metric: 'nps',
-    title: 'NPS',
-    description: 'Net promoter score from the monthly pulse survey.',
+    title: copy.nps,
+    description: copy.npsTrendHint,
     mark: 'line',
     format: 'score',
     min: 0
   },
   {
     metric: 'uptime',
-    title: 'Uptime',
-    description: 'Share of minutes every public service answered.',
+    title: copy.uptime,
+    description: copy.uptimeTrendHint,
     mark: 'line',
     format: 'uptime',
     min: 99.8
   },
   {
     metric: 'cost-per-request',
-    title: 'Cost per request',
-    description: 'Infrastructure spend divided by requests served.',
+    title: copy.costPerRequest,
+    description: copy.costPerRequestTrendHint,
     mark: 'line',
     format: 'cost',
     min: 0
