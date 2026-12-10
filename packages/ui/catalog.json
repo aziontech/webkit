@@ -21624,6 +21624,331 @@
    ],
    "file": "catalog/blocks/view/view-card.json"
   },
+  "view/view-connectors": {
+   "name": "ViewConnectors",
+   "title": "Blocks/View/ViewConnectors",
+   "source": "blocks/view/view-connectors/view-connectors.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Connectors screens of the console, driven by one resource definition (`lib/connector-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with the connector's own columns: a medium `PageHeader` (Connectors, its one-line description, the outlined medium Documentation and the primary medium Create connector), the controls row (`PropertyFilter` over Name, Type, Status and Target, with the API codes read through the definition's labels: HTTP, Object Storage, Live Ingest; Refresh, Download CSV and `CollectionPreferences`), and a flush `Card` holding a borderless `DataTable` on `useCollection` (Name as a `TableCellLink` to the connector, Type, Status as `TableCellStatus`, a hidden ID as `TableCellId`, Target as a `TableCellLink` with its glyph: the bucket links to Object Storage, the addresses copy and show the rest behind `+N`, and Last modified as `TableCellTime`), the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` whose sentence of consequence comes from the definition. Loading keeps the heading and shows skeleton rows; a failed load swaps the table for a danger `Alert` with Retry; no match fills the table with Clear filters; an account with none shows a flush `Card` with one medium `EmptyState` and the only Create connector. The form (`parts/connector-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create connector, Escape cancels through the unsaved-changes guard), and settings, titled with the connector's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s: General (Name, the type as card radios, locked once created, and Active), Origin (by type: an `AttributeEditor` of addresses with port, Primary or Backup role and weight, plus the load balancer switch with its method and retries; an Object Storage bucket `Select` and prefix; or the Live Ingest endpoint) and Connection, a collapsed Advanced band (transport policy, host header, path prefix, timeouts, follow redirects). Fields turn invalid only after a save press, with a `FieldError` under each and focus on the first; the block emits `submit` with the typed values and the app passes `saving` or `saveError`.",
+   "intents": [
+    "connectors",
+    "connector list",
+    "connectors page",
+    "origin connectors",
+    "create connector",
+    "connector settings",
+    "edit connector",
+    "http origin",
+    "origin addresses",
+    "load balancer origin",
+    "object storage connector",
+    "bucket connector",
+    "live ingest connector",
+    "origin failover",
+    "backup origin",
+    "lista de conectores",
+    "conectores",
+    "criar conector",
+    "configurações do conector",
+    "origem http",
+    "balanceamento de origem",
+    "conector de bucket",
+    "lista de conectores de origen",
+    "conectores de origen",
+    "crear conector",
+    "configuración del conector",
+    "origen http",
+    "balanceo de carga de origen"
+   ],
+   "products": [
+    "Connectors"
+   ],
+   "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "AttributeEditor",
+    "Button",
+    "Card",
+    "CollectionPreferences",
+    "ConfirmDialog",
+    "DataTable",
+    "DataTablePagination",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "FieldError",
+    "IconButton",
+    "Input",
+    "Item",
+    "Kbd",
+    "NumberInput",
+    "PageHeader",
+    "PropertyFilter",
+    "RadioGroup",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "Switch",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTime",
+    "Tag",
+    "Tooltip",
+    "use-collection",
+    "use-escape-to-cancel",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/resource-definition"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/attribute-editor",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/icon-button",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/number-input",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/property-filter",
+    "@aziontech/ui/radio-group-root",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-escape-to-cancel",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/resource-definition"
+   ],
+   "primary": "List",
+   "guidelinesSummary": "The Connectors screens of the console: the list of connectors and the page that creates or edits one. A connector is where an application sends the requests it does not answer itself: HTTP origins (with load balancing and backups), an Object Storage bucket or a Live Ingest endpoint. Both screens read one typed `ResourceDefinition` (`lib/connector-resource.ts`), written by a person and checked by `defineResource`, so the noun, the columns, the labels of the API codes, the filters, the row menu, the empty sentence and the delete consequence live in one place. Both are page bodies for `ConsoleLayout`; the create page is rendered by the app's creation layout, without the rail.",
+   "variants": [
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "Settings",
+     "products": [
+      "Connectors",
+      "Load Balancer"
+     ]
+    },
+    {
+     "name": "StorageSettings",
+     "products": [
+      "Connectors",
+      "Object Storage"
+     ]
+    },
+    {
+     "name": "SettingsLoading"
+    },
+    {
+     "name": "SaveError"
+    }
+   ],
+   "file": "catalog/blocks/view/view-connectors.json"
+  },
+  "view/view-custom-pages": {
+   "name": "ViewCustomPages",
+   "title": "Blocks/View/ViewCustomPages",
+   "source": "blocks/view/view-custom-pages/view-custom-pages.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Custom Pages screens of the console, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the controls row (`PropertyFilter` over Name, Status and Connector, Refresh, Download CSV and `CollectionPreferences`), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.",
+   "intents": [
+    "custom pages",
+    "custom error pages",
+    "error pages",
+    "custom 404 page",
+    "custom 500 page",
+    "error page list",
+    "create custom page",
+    "custom page settings",
+    "branded error page",
+    "maintenance page",
+    "status code pages",
+    "páginas customizadas",
+    "páginas de erro",
+    "página de erro personalizada",
+    "página 404",
+    "criar página customizada",
+    "configurações da página de erro",
+    "páginas personalizadas",
+    "páginas de error",
+    "página de error personalizada",
+    "crear página personalizada",
+    "configuración de páginas de error"
+   ],
+   "products": [
+    "Custom Pages"
+   ],
+   "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "AttributeEditor",
+    "Button",
+    "Card",
+    "CollectionPreferences",
+    "ConfirmDialog",
+    "DataTable",
+    "DataTablePagination",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "FieldError",
+    "IconButton",
+    "Input",
+    "Item",
+    "Kbd",
+    "NumberInput",
+    "PageHeader",
+    "PropertyFilter",
+    "SaveBar",
+    "Select",
+    "SettingsGroup",
+    "SettingsRow",
+    "Skeleton",
+    "Switch",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTags",
+    "TableCellTime",
+    "Tag",
+    "Tooltip",
+    "use-collection",
+    "use-escape-to-cancel",
+    "use-unsaved-changes",
+    "utils/focus-invalid",
+    "utils/resource-definition"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/attribute-editor",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-preferences",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/field-error",
+    "@aziontech/ui/icon-button",
+    "@aziontech/ui/input",
+    "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
+    "@aziontech/ui/number-input",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/property-filter",
+    "@aziontech/ui/save-bar",
+    "@aziontech/ui/select",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
+    "@aziontech/ui/switch",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-tags",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/tag",
+    "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-escape-to-cancel",
+    "@aziontech/ui/use-unsaved-changes",
+    "@aziontech/ui/utils/focus-invalid",
+    "@aziontech/ui/utils/resource-definition"
+   ],
+   "primary": "List",
+   "guidelinesSummary": "The Custom Pages screens of the console: the list of custom pages and the page that creates or edits one. A custom page tells an application what to answer when a request ends in an error: for each status code (400 to 504, or any other error), the connector and path that serve the page, how long it is cached and the response code sent back. Both screens read one typed `ResourceDefinition` (`lib/custom-page-resource.ts`), written by a person and checked by `defineResource`. Both are page bodies for `ConsoleLayout`; the create page is rendered by the app's creation layout, without the rail.",
+   "variants": [
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Create"
+    },
+    {
+     "name": "Settings",
+     "products": [
+      "Custom Pages",
+      "Connectors"
+     ]
+    },
+    {
+     "name": "SettingsLoading"
+    },
+    {
+     "name": "SaveError"
+    }
+   ],
+   "file": "catalog/blocks/view/view-custom-pages.json"
+  },
   "view/view-events-explorer": {
    "name": "ViewEventsExplorer",
    "title": "Blocks/View/ViewEventsExplorer",

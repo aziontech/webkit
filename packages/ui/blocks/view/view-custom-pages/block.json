@@ -1,0 +1,100 @@
+{
+  "id": "view/view-custom-pages",
+  "name": "ViewCustomPages",
+  "title": "Blocks/View/ViewCustomPages",
+  "surface": "app",
+  "stability": "preview",
+  "summary": "The Custom Pages screens of the console, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`): the list page and the create and settings form. The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the controls row (`PropertyFilter` over Name, Status and Connector, Refresh, Download CSV and `CollectionPreferences`), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `Tag` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.",
+  "preview": {
+    "layout": "fullscreen",
+    "background": "dark"
+  },
+  "intents": [
+    "custom pages",
+    "custom error pages",
+    "error pages",
+    "custom 404 page",
+    "custom 500 page",
+    "error page list",
+    "create custom page",
+    "custom page settings",
+    "branded error page",
+    "maintenance page",
+    "status code pages",
+    "páginas customizadas",
+    "páginas de erro",
+    "página de erro personalizada",
+    "página 404",
+    "criar página customizada",
+    "configurações da página de erro",
+    "páginas personalizadas",
+    "páginas de error",
+    "página de error personalizada",
+    "crear página personalizada",
+    "configuración de páginas de error"
+  ],
+  "products": ["Custom Pages"],
+  "skills": [
+    "azion-ui-azion-resources",
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-form",
+    "azion-ui-create-surface",
+    "azion-ui-states"
+  ],
+  "primary": {
+    "name": "List",
+    "file": "view-custom-pages.vue"
+  },
+  "files": [
+    "sample.ts",
+    "lib/custom-page-resource.ts",
+    "parts/custom-page-list-controls.vue",
+    "parts/custom-page-row-actions.vue",
+    "parts/custom-page-form.vue",
+    "parts/custom-page-entries-group.vue"
+  ],
+  "variants": [
+    {
+      "name": "Loading",
+      "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
+      "file": "variants/error.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "An account with no custom pages left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create custom page.",
+      "file": "variants/empty.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches no custom page: the token stays in the filter and the table's empty slot says No matching custom pages with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
+      "name": "Create",
+      "summary": "The create page body: Create custom page with a blank name and one 404 row, the persistent centred SaveBar with Cancel and Create custom page; a save press flags the empty Name and the row with no connector, and emits submit only once the form is valid.",
+      "file": "variants/create.vue"
+    },
+    {
+      "name": "Settings",
+      "summary": "A custom page set's settings, titled with its name, its Active tag and ID: five rows (404, 500, 502, 503 and 504) served from the site-assets connector, the 404 cached for 300 seconds and two codes answered as 503; Discard and Save appear only once a field changes.",
+      "file": "variants/settings.vue",
+      "products": ["Custom Pages", "Connectors"]
+    },
+    {
+      "name": "SettingsLoading",
+      "summary": "The custom page set is still arriving: the settings heading stays and skeleton bands stand in for the form.",
+      "file": "variants/settings-loading.vue"
+    },
+    {
+      "name": "SaveError",
+      "summary": "A create that failed: a danger Alert under the title says the custom page was not created, with Retry, and every row stays as typed.",
+      "file": "variants/save-error.vue"
+    }
+  ]
+}

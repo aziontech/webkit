@@ -5947,3 +5947,7 @@ Budget-raise: page-header 1.1 KB → 1.15 KB (measured 1.14 KB): the `headingLev
 Budget-raise: table-cell-status 1.42 KB → 2.35 KB (measured 2.31 KB): the cell renders StatusIndicator (dot, spinner for `loading`, the locale fallback label) in place of Tag (F12-CC-7).
 
 Budget-raise: schema-form 74.5 KB → 74.8 KB (measured 74.70 KB): SchemaForm places related fields side by side with `ui[path].rows`, a row grid that stacks below 408 px of form width (DECISIONS F12-SL-1).
+
+## Run phase 1-2, lane blocks-net (2026-12-10)
+
+Lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). On its own base the lane raised the unpacked budget 38,410,000 → 38,750,000 bytes. On the integration branch, after lane llms-trim cut `llms-full.txt` by about 460 KB, the package measures 38,410,987 bytes with both blocks, under the 38,670,000 already recorded above, so the merge takes no raise (F12-INT-7).

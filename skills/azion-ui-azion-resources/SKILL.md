@@ -1,6 +1,6 @@
 ---
 name: azion-ui-azion-resources
-description: The map from each Azion console screen to the @aziontech/ui block and variant that draws it — sign in, the shell, Home, a first-level list, a create page, the Workload, Application, Firewall, WAF, Function, Variables, Network Lists, Deployments, Object Storage, SQL Database, Data Stream, Certificates, DNS, Real-Time Purge and account screens, and the whole-page states — with the products no block draws yet, the tabs of a detail page as one block each, and how a console with many similar resources (one engine, many resources) stays on the blocks. Use before writing any Azion console screen, when a request names an Azion product or an API resource, or when a plan covers several resources at once.
+description: The map from each Azion console screen to the @aziontech/ui block and variant that draws it — sign in, the shell, Home, a first-level list, a create page, the Workload, Application, Firewall, WAF, Function, Variables, Connectors, Custom Pages, Network Lists, Deployments, Object Storage, SQL Database, Data Stream, Certificates, DNS, Real-Time Purge and account screens, and the whole-page states — with the products no block draws yet, the tabs of a detail page as one block each, and how a console with many similar resources (one engine, many resources) stays on the blocks. Use before writing any Azion console screen, when a request names an Azion product or an API resource, or when a plan covers several resources at once.
 status: active
 last_updated: 2026-12-10
 scope: general
@@ -90,6 +90,10 @@ Any first-level resource without a row of its own below takes these four.
 | Variables                                    | `edit/edit-variables`, `Create`, `PasteEnv` (the list and its drawer; variables have no create page)                  | yes               |
 | Deploy from a workload or an application     | `create/create-deploy-drawer`; the run: `create/create-deploy-progress-dialog`, `detail/detail-deployment-logs`       | by shape          |
 | A release of several resources               | `create/create-release-impact`                                                                                        | by shape          |
+| Connectors list                              | `view/view-connectors` with `Loading`, `Error`, `Empty`, `NoMatch`                                                    | yes               |
+| A connector: create and settings             | `view/view-connectors` `Create`, `Settings`, `StorageSettings`, `SettingsLoading`, `SaveError`                        | yes               |
+| Custom Pages list                            | `view/view-custom-pages` with `Loading`, `Error`, `Empty`, `NoMatch`                                                  | yes               |
+| A custom page: create and settings           | `view/view-custom-pages` `Create`, `Settings`, `SettingsLoading`, `SaveError`                                         | yes               |
 | Deployments list                             | `view/view-table` `Deployments`                                                                                       | yes               |
 | One deployment                               | `detail/detail-deployment-logs` `DeploymentDetail`, `DeploymentError`, `DeploymentQueued`                             | yes               |
 | Deployment Settings (the account defaults)   | `account/account-deployment-settings`; creating one: `create/create-drawer` `DeploymentSettings`                      | yes               |
@@ -167,8 +171,6 @@ A resource page whose first tab is a settings form skipped the Overview: start a
 No block names these. Use the generic four above and tell the person the screen has no designed
 block, so they can accept the generic shape or ask Azion UI for one:
 
-- **Connectors**
-- **Custom Pages**
 - **Certificate revocation lists (CRLs)**: they appear only as a field of `edit/edit-resource`
   `Protocols`.
 - **An environment's own page**: only its create form exists (`create/create-drawer`
