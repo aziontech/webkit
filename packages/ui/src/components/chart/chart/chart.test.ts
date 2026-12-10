@@ -805,63 +805,63 @@ describe('Chart', () => {
     const ghost = view.getByTestId('chart__placeholder').querySelector('svg') as SVGElement
     expect(getComputedStyle(ghost).scale).toMatch(/^-1/)
   })
-})
 
-describe('Chart tooltip inside a scaled ConsoleMockup', () => {
-  const scaled = (props: Record<string, unknown>) =>
-    render({
-      render: () =>
-        h('div', { style: 'width: 200px; height: 200px' }, [
-          h(
-            ConsoleMockupShell,
-            { width: 400, mobileWidth: 400, chrome: false, animated: false, interactive: true },
-            {
-              default: () =>
-                h('div', { style: 'width: 300px; padding: 16px' }, [
-                  h(
-                    Chart,
-                    { series: threats, labels, ariaLabel: 'Threats vs requests', ...props },
-                    { default: () => [h(ChartBar, { ids: ['allowed'] }), h(ChartTooltip)] }
-                  )
-                ])
-            }
-          )
-        ])
-    })
-
-  const inside = (inner: DOMRect, outer: DOMRect) => {
-    expect(inner.left).toBeGreaterThanOrEqual(outer.left - 1)
-    expect(inner.right).toBeLessThanOrEqual(outer.right + 1)
-    expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1)
-    expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1)
-  }
-
-  it.each(['vertical', 'horizontal'])(
-    'keeps the readout of the last point inside the %s chart',
-    async (orientation) => {
-      const view = scaled({ orientation })
-      await measured(view)
-      const chart = view.getByTestId('chart')
-      expect(chart.getBoundingClientRect().width).toBeLessThan(chart.offsetWidth)
-      const plot = plotOf(view)
-      const rect = plot.getBoundingClientRect()
-      const last =
-        orientation === 'vertical'
-          ? { clientX: rect.right - 1, clientY: rect.top + 1 }
-          : { clientX: rect.left + 1, clientY: rect.bottom - 1 }
-      await fireEvent.pointerMove(plot, last)
-      const panel = await vi.waitFor(() => {
-        const node = view.getByTestId('chart-tooltip').querySelector('[data-side]')
-        expect(node).not.toBeNull()
-        return node as HTMLElement
+  describe('Chart tooltip inside a scaled ConsoleMockup', () => {
+    const scaled = (props: Record<string, unknown>) =>
+      render({
+        render: () =>
+          h('div', { style: 'width: 200px; height: 200px' }, [
+            h(
+              ConsoleMockupShell,
+              { width: 400, mobileWidth: 400, chrome: false, animated: false, interactive: true },
+              {
+                default: () =>
+                  h('div', { style: 'width: 300px; padding: 16px' }, [
+                    h(
+                      Chart,
+                      { series: threats, labels, ariaLabel: 'Threats vs requests', ...props },
+                      { default: () => [h(ChartBar, { ids: ['allowed'] }), h(ChartTooltip)] }
+                    )
+                  ])
+              }
+            )
+          ])
       })
-      expect(panel.textContent).toContain('14:15')
-      await vi.waitFor(() =>
-        inside(
-          panel.getBoundingClientRect(),
-          view.getByTestId('chart-tooltip').getBoundingClientRect()
-        )
-      )
+
+    const inside = (inner: DOMRect, outer: DOMRect) => {
+      expect(inner.left).toBeGreaterThanOrEqual(outer.left - 1)
+      expect(inner.right).toBeLessThanOrEqual(outer.right + 1)
+      expect(inner.top).toBeGreaterThanOrEqual(outer.top - 1)
+      expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 1)
     }
-  )
+
+    it.each(['vertical', 'horizontal'])(
+      'keeps the readout of the last point inside the %s chart',
+      async (orientation) => {
+        const view = scaled({ orientation })
+        await measured(view)
+        const chart = view.getByTestId('chart')
+        expect(chart.getBoundingClientRect().width).toBeLessThan(chart.offsetWidth)
+        const plot = plotOf(view)
+        const rect = plot.getBoundingClientRect()
+        const last =
+          orientation === 'vertical'
+            ? { clientX: rect.right - 1, clientY: rect.top + 1 }
+            : { clientX: rect.left + 1, clientY: rect.bottom - 1 }
+        await fireEvent.pointerMove(plot, last)
+        const panel = await vi.waitFor(() => {
+          const node = view.getByTestId('chart-tooltip').querySelector('[data-side]')
+          expect(node).not.toBeNull()
+          return node as HTMLElement
+        })
+        expect(panel.textContent).toContain('14:15')
+        await vi.waitFor(() =>
+          inside(
+            panel.getBoundingClientRect(),
+            view.getByTestId('chart-tooltip').getBoundingClientRect()
+          )
+        )
+      }
+    )
+  })
 })
