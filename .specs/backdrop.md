@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: b8f63cea6ff4a04d3c364ac902bd1a1a313e618c5d998157f6ff0debf0a8c111
+checksum: 3d956ff8622716952238f59b27f361263aaf4ff18e566df908fc5a0c05d97335
 created: 2026-11-11
 last_updated: 2026-12-09
 ---
@@ -29,7 +29,7 @@ The decorative backdrop a site, hub or docs band stands on, for a `Hero` `backgr
 ## Related
 
 - `Hero` — the `background` slot it fills.
-- `NetworkMap`, `SpinningGlobe` — what it draws.
+- `NetworkMap` — what it draws, flat or as a globe.
 - `Texture` — the dot lattice.
 - `Banner` — the announcement band (unrelated surface).
 
@@ -81,7 +81,7 @@ The decorative backdrop a site, hub or docs band stands on, for a `Hero` `backgr
 
 ## Motion & Animations
 
-From `SpinningGlobe` (one easing turn into place that stops by itself within five seconds, none under reduced motion) and `NetworkMap` (its own data center pulse, stopped under reduced motion).
+From `NetworkMap`: as a globe, one easing turn into place that stops by itself within five seconds; its data center pulse; none under reduced motion.
 
 ## Tokens
 

@@ -1,11 +1,11 @@
 # CreatePage (`create/create-page`)
 
-> The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Input`, `FieldError`, `Switch`, `RadioGroup` (`variant="card"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.
+> The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button. The same page covers a resource with a General section, a Tags section (`TagEditor`) and a collapsed Advanced section, and an action whose submit label follows what it does: Save stores the new resource, Purge runs one. A long create such as Create service groups `Item` rows under small headings under the same centred bar. Fields flag required or invalid only after the submit Button is pressed, and each error clears as soon as its field is edited. CreateZone imports a zone file into a Records section with Remove per row and Discard import, and CreateOrganization picks the organization's marble mark color and shows its owner and first workspace. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `AppHeader`, `IconButton`, `Breadcrumb`, `Avatar`, `Card`, `Item`, `Field`, `Input`, `FieldError`, `Switch`, `RadioGroup` (`variant="card"`), `Textarea`, `Alert`, `MultiSelect`, `NumberInput`, `Select`, `Tag`, `toast` and `Button`.
 
 - Surface: app
 - Source: `blocks/create/create-page/create-page.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-page")`
-- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [TagEditor](../../components/tag-editor.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [TagEditor](../../components/tag-editor.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -44,9 +44,9 @@ The page a first-level resource is created on when everything it needs fits on o
 
 Each band is a `SettingsGroup` with a title and a `hint` (the glyph that reveals guidance on hover or focus) over a flush `Card :padded="false"` whose content is an `Item.List` of rows. Required fields go in the first band, General. The last band is Advanced: `collapsible`, `icon="az az-settings"`, closed by default (`v-model:open`), holding only fields the endpoint does not require, that already carry its default and that are not the point of the form.
 
-### D. Field rows — `SettingsRow`, `Input`, `FieldError` (required)
+### D. Field rows — `SettingsRow`, `Field`, `Input`, `FieldError` (required)
 
-A `SettingsRow` per field: its title names the field and its description carries the guidance, so the control takes an `aria-label` instead of a separate label. A large `Input` sits right at the fixed cell width; every field row sets `stackable`, so on a phone the control moves under the copy at full width and the description wraps in full. Each required control takes `required` from the first render. On submit, an empty required field or a value the endpoint rejects gets `:invalid` and a `FieldError` that says what to enter. Editing the field clears its own message. A wide control (textarea, radio choice cards) uses `variant="stacked"` so it takes the full measure below the name.
+A `SettingsRow` per field: its title names the field and its description carries the guidance, so the control takes an `aria-label` instead of a separate label. A large `Input` sits right at the fixed cell width; every field row sets `stackable`, so on a phone the control moves under the copy at full width and the description wraps in full. Each required control takes `required` from the first render. A validated control sits in a `Field` inside the row (the row title stays the label, so no `Field.Label`): on submit, an empty required field or a value the endpoint rejects sets the `Field`'s `invalid` and shows a `Field.Error` that says what to enter, and the `Field` ties the message to the control. A control that does not read the `Field` (the `MultiSelect` of HTTP ports) takes `:invalid` and a `FieldError` tied through `aria-describedby` instead. Editing the field clears its own message. A wide control (textarea, radio choice cards) uses `variant="stacked"` so it takes the full measure below the name.
 
 ### E. Switch rows — `Switch` (optional)
 
@@ -222,7 +222,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -452,24 +452,20 @@ Each variant is the same screen in another state: `get_block("create/create-page
                         title="Name"
                         description="Identifies the domain in this list. It is not the hostname."
                       >
-                        <Input
-                          ref="nameEl"
-                          v-model="form.name"
-                          size="large"
-                          class="w-full"
-                          aria-label="Name"
-                          placeholder="My domain"
-                          autocomplete="off"
-                          required
-                          :invalid="!!errors.name"
-                          :aria-describedby="errors.name ? 'create-domain-name-message' : undefined"
-                          @update:model-value="errors.name = ''"
-                        />
-                        <FieldError
-                          v-if="errors.name"
-                          id="create-domain-name-message"
-                          >{{ errors.name }}</FieldError
-                        >
+                        <Field :invalid="!!errors.name">
+                          <Input
+                            ref="nameEl"
+                            v-model="form.name"
+                            size="large"
+                            class="w-full"
+                            aria-label="Name"
+                            placeholder="My domain"
+                            autocomplete="off"
+                            required
+                            @update:model-value="errors.name = ''"
+                          />
+                          <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+                        </Field>
                       </SettingsRow>
                       <SettingsRow
                         required
@@ -477,25 +473,19 @@ Each variant is the same screen in another state: `get_block("create/create-page
                         title="Domain name"
                         description="The root hostname this domain answers for, without a subdomain."
                       >
-                        <Input
-                          v-model="form.domain"
-                          size="large"
-                          class="w-full"
-                          aria-label="Domain name"
-                          placeholder="example.com"
-                          autocomplete="off"
-                          required
-                          :invalid="!!errors.domain"
-                          :aria-describedby="
-                            errors.domain ? 'create-domain-domain-message' : undefined
-                          "
-                          @update:model-value="errors.domain = ''"
-                        />
-                        <FieldError
-                          v-if="errors.domain"
-                          id="create-domain-domain-message"
-                          >{{ errors.domain }}</FieldError
-                        >
+                        <Field :invalid="!!errors.domain">
+                          <Input
+                            v-model="form.domain"
+                            size="large"
+                            class="w-full"
+                            aria-label="Domain name"
+                            placeholder="example.com"
+                            autocomplete="off"
+                            required
+                            @update:model-value="errors.domain = ''"
+                          />
+                          <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
+                        </Field>
                       </SettingsRow>
                     </Item.List>
                   </template>

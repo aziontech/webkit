@@ -37,18 +37,25 @@
 
   const rootEl = ref<HTMLElement | null>(null)
   const boxEl = ref<HTMLElement | null>(null)
-  const nudge = ref(0)
+  const nudge = ref({ x: 0, y: 0 })
 
-  function keepInside(x: number): void {
+  const fit = (start: number, size: number, room: number): number => {
+    if (start < 0 || size >= room) return -start
+    return start + size > room ? room - start - size : 0
+  }
+
+  function keepInside(x: number, y: number): void {
+    const root = rootEl.value
     const box = boxEl.value
     const panel = box?.firstElementChild
-    const width = rootEl.value?.clientWidth ?? 0
-    if (!box || !panel || !width) return
+    if (!root || !box || !panel || !root.offsetWidth) return
+    const scale = root.getBoundingClientRect().width / root.offsetWidth || 1
     const shape = panel.getBoundingClientRect()
-    const start = x + shape.left - box.getBoundingClientRect().left
-    if (start < 0 || shape.width >= width) nudge.value = -start
-    else if (start + shape.width > width) nudge.value = width - start - shape.width
-    else nudge.value = 0
+    const from = box.getBoundingClientRect()
+    nudge.value = {
+      x: fit(x + (shape.left - from.left) / scale, shape.width / scale, root.offsetWidth),
+      y: fit(y + (shape.top - from.top) / scale, shape.height / scale, root.offsetHeight)
+    }
   }
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chart-tooltip')
@@ -96,7 +103,7 @@
   watch(
     () => readout.value && `${readout.value.x}:${readout.value.y}:${readout.value.side}`,
     () => {
-      if (readout.value) keepInside(readout.value.x)
+      if (readout.value) keepInside(readout.value.x, readout.value.y)
     },
     { flush: 'post' }
   )
@@ -115,7 +122,7 @@
       v-if="readout"
       ref="boxEl"
       :data-moving="moving || null"
-      :style="{ left: '0', translate: `${readout.x + nudge}px ${readout.y}px` }"
+      :style="{ left: '0', translate: `${readout.x + nudge.x}px ${readout.y + nudge.y}px` }"
       class="absolute top-0 data-[moving]:transition-[translate] data-[moving]:duration-fast-02 data-[moving]:ease-productive-entrance motion-reduce:transition-none"
     >
       <ChartTooltipPanel

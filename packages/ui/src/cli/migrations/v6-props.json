@@ -1430,6 +1430,14 @@
       }
     }
   },
+  "network-map": {
+    "tilt": {
+      "removed": "the NetworkMap globe keeps its own tilt; drop the prop"
+    },
+    "longitude": {
+      "removed": "set region to a named region or to { longitude, latitude, zoom } to face another part of the world"
+    }
+  },
   "newsletter-section": {
     "error": "failed"
   },

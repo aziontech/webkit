@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: e7a2de278d6800258fabd05f211eb05ec1f8b181b9d28d73de0d51b3256e4062
+checksum: dc306c2686a3d928bfa69f9e5b1dccda506442e724bc73a4807bcc1999018311
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -564,7 +564,7 @@ canvas the tokens fall back to.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Landmarks: the `<nav>` region is the sidebar's one landmark, named by `ariaLabel` (default `Sidebar`); the root is a plain `div`, so the sidebar never adds an unnamed or duplicate `complementary` landmark beside it.
+- Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`), so the header (brand, workspace switcher), the scrolling navigation, the footer (account, collapse) and the resize handle all sit inside one landmark and axe's `region` rule finds nothing outside it (F12-KF-3); the scroll region inside it (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the rail itself is `inert` then, so only one is in the accessibility tree). The sidebar never adds an unnamed or duplicate `complementary` landmark.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
   The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): a scroll

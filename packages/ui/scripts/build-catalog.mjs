@@ -750,7 +750,12 @@ const BACKDROP_ITEMS = [
     label: 'The dotted world map with the Azion network, full-bleed and decorative',
     component: 'NetworkMap'
   },
-  { name: 'spinning-globe', label: 'The spinning globe disc', component: 'SpinningGlobe' }
+  {
+    name: 'network-globe',
+    label: 'The dotted globe with the Azion network, turning into place once',
+    component: 'NetworkMap',
+    projection: 'globe'
+  }
 ]
 
 function objectKeys(file, variable) {

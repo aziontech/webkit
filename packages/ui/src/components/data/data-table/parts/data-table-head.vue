@@ -91,11 +91,6 @@
         <template v-else-if="header.column.columnDef.header">{{
           header.column.columnDef.header
         }}</template>
-        <span
-          v-else-if="viewOf(header.column.id).type === 'action'"
-          class="sr-only"
-          >{{ t('dataTable.actionsColumn') }}</span
-        >
       </TableHeadCell>
     </TableRow>
   </TableHeader>

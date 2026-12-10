@@ -378,7 +378,7 @@
   {
     "name": "site-page",
     "path": "src/components/marketing/site-page/site-page.vue",
-    "limit": "10.75 KB",
+    "limit": "10.85 KB",
     "entryOnly": true
   },
   {
@@ -461,20 +461,15 @@
     "limit": "10.4 KB"
   },
   {
-    "name": "spinning-globe",
-    "path": "src/assets/globe/spinning-globe.vue",
-    "limit": "6.65 KB"
-  },
-  {
     "name": "brand-globe-scene",
     "path": "src/assets/globe/brand-globe-scene.vue",
-    "limit": "15 KB",
+    "limit": "18.85 KB",
     "entryOnly": true
   },
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "125.85 KB",
+    "limit": "125.9 KB",
     "entryOnly": true
   },
   {
@@ -591,7 +586,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "23.1 KB",
+    "limit": "23.15 KB",
     "entryOnly": true
   },
   {
@@ -713,7 +708,7 @@
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "55.25 KB",
+    "limit": "55.3 KB",
     "entryOnly": true
   },
   {
@@ -813,7 +808,7 @@
   {
     "name": "chart-tooltip",
     "path": "src/components/chart/chart/chart-tooltip/chart-tooltip.vue",
-    "limit": "3.2 KB"
+    "limit": "3.25 KB"
   },
   {
     "name": "chart-legend",
@@ -1181,7 +1176,7 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "16.45 KB"
+    "limit": "16.55 KB"
   },
   {
     "name": "locales-pt-BR",

@@ -1346,7 +1346,8 @@ export const es: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    actions: 'Acciones'
   },
   tableRefreshButton: {
     label: 'Actualizar'
@@ -1722,7 +1723,6 @@ export const es: Messages = {
     loadMore: 'Cargar más',
     noMoreRows: 'No hay más filas',
     reorderColumn: 'Orden',
-    actionsColumn: 'Acciones',
     reorderHandle: 'Reordenar {name}, posición {position} de {total}',
     reorderHint: 'Arrastra, o pulsa Flecha arriba o Flecha abajo para mover.',
     reorderLocked: 'Quita el orden para reordenar las filas.',

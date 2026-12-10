@@ -1345,7 +1345,8 @@ export const ptBR: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    actions: 'Ações'
   },
   tableRefreshButton: {
     label: 'Atualizar'
@@ -1720,7 +1721,6 @@ export const ptBR: Messages = {
     loadMore: 'Carregar mais',
     noMoreRows: 'Não há mais linhas',
     reorderColumn: 'Ordem',
-    actionsColumn: 'Ações',
     reorderHandle: 'Reordenar {name}, posição {position} de {total}',
     reorderHint: 'Arraste, ou pressione Seta para cima ou Seta para baixo para mover.',
     reorderLocked: 'Remova a ordenação para reordenar as linhas.',

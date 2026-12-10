@@ -5838,3 +5838,23 @@ The English strings moved out of the single `src/locales/en.ts` module into one 
 The other two budgets ASSET-10 raised, `locales-console-mockup-pt-BR` and `locales-console-mockup-es` (2.75 KB, measured 2.71 KB), hold the 38 strings the rebuilt visuals added; those are opt-in catalogs a page loads whole, so the split does not shrink them. `config-provider` carries the whole English catalog and stays within its budget (16.45 KB, measured 16.45 KB; 16.40 KB before, the import list now sorted for lint).
 
 Budget-raise: console-trace-scene 78.8 KB → 78.95 KB (measured 78.90 KB): with one module per component namespace, the `copyButton` and `common` strings that the scene shares with its lazy chunks land in chunks of their own instead of the one shared `en` chunk, and each chunk adds its own gzip overhead (F12-EN-1); the seven ConsoleMockup hosts above lose 2.5 to 9.4 KB each from the same change.
+
+## Lane kit-fixes (2026-12-10)
+
+Budget-raise: brand-globe-scene 15 KB → 18.85 KB (measured 18.76 KB): SpinningGlobe is retired (F12-KF-1), so the brand globe scene draws NetworkMap projection="globe", the one globe the site keeps; its land, city and edge-location data replaces the smaller SpinningGlobe drawing.
+
+Budget-raise: site-page 10.75 KB → 10.85 KB (measured 10.80 KB): the scene registry keeps SpinningGlobe as a data alias that loads NetworkMap with projection="globe", so stored page JSON naming the retired scene still renders (F12-KF-1).
+
+Budget-raise: feature-scroll-section 28 KB → 28.1 KB (measured 28.04 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1).
+
+Budget-raise: feature-tabs-section 59.9 KB → 60 KB (measured 59.95 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1), plus the chart tooltip's scale-aware placement (F12-KF-2).
+
+Budget-raise: console-application-scene 125.85 KB → 125.9 KB (measured 125.86 KB): the chart tooltip and pointer divide their measurements by the ConsoleMockup scale, so the tooltip lands on the hovered point inside a scaled product visual (F12-KF-2).
+
+Budget-raise: chart-tooltip 3.2 KB → 3.25 KB (measured 3.21 KB): the tooltip measures its panel in the chart's layout space and keeps inside the chart on both axes (F12-KF-2).
+
+## Run Fase 1-2, integration (2026-12-10)
+
+`feature-scroll-section` and `feature-tabs-section` were set by two lanes: en-split lowered them (23.1 KB, 55.25 KB) and kit-fixes raised the old values (28.1 KB, 60 KB). On the merged tree they measure 23.06 KB and 55.20 KB, so the budgets are 23.15 KB and 55.3 KB, both below their values before the run (28 KB, 59.9 KB); no raise (F12-INT-2).
+
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.46 KB): `ConfigProvider` carries the whole English catalog, and the merged run adds one string to it, the `tableHeadCell.actions` name of the row-actions column header (F12-KF-3), which replaces the `dataTable.actionsColumn` string of the console-p1p2 lane (F12-INT-1).
