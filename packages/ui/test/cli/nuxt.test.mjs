@@ -59,6 +59,7 @@ test('init on Nuxt 4 writes the stylesheets into app/ and wires nuxt.config', ()
     assert.match(config, /css: \['~\/azion-ui\.css'\]/)
     assert.match(config, /plugins: \[tailwindcss\(\), azionUi\(\)\]/)
     assert.match(config, /ssr: \{ noExternal: \['@aziontech\/ui'\] \}/)
+    assert.match(config, /app: \{ head: \{ htmlAttrs: \{ lang: 'en' \} \} \}/)
     assert.ok(!existsSync(join(dir, 'postcss.config.mjs')))
     const deps = plan.filter((a) => a.type === 'add-dep').map((a) => a.dep)
     assert.ok(deps.includes('@tailwindcss/vite'))
@@ -79,8 +80,24 @@ test('init leaves a nuxt.config it cannot read safely and prints the lines', () 
     const note = plan.find((a) => a.type === 'advise' && /was not edited/.test(a.message))
     assert.match(note.message, /a spread, a shorthand or a method/)
     assert.match(note.message, /plugins: \[tailwindcss\(\), azionUi\(\)\]/)
+    assert.match(note.message, /htmlAttrs: \{ lang: 'en' \}/)
     applyPlan(dir, plan)
     assert.equal(readFileSync(join(dir, 'nuxt.config.ts'), 'utf8'), config)
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('init advises the page language when nuxt.config already has an app entry', () => {
+  const dir = nuxt4({
+    'nuxt.config.ts': "export default defineNuxtConfig({\n  app: { head: { title: 'Acme' } }\n})\n"
+  })
+  try {
+    const plan = planInit(dir, {})
+    const write = plan.find((a) => a.type === 'write' && a.path === 'nuxt.config.ts')
+    assert.doesNotMatch(write.content, /htmlAttrs/)
+    const note = plan.find((a) => a.type === 'advise' && /page language/.test(a.message))
+    assert.match(note.message, /app\.head\.htmlAttrs\.lang/)
   } finally {
     cleanup(dir)
   }

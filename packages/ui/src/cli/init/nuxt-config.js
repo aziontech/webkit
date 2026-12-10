@@ -154,6 +154,7 @@ function cssEdit(src, entry, quote) {
 function newEntries(needs, indent, quote, names) {
   const out = []
   if (needs.css) out.push(`css: [${quote}${NUXT_CSS_ENTRY}${quote}]`)
+  if (needs.lang) out.push(`app: { head: { htmlAttrs: { lang: ${quote}en${quote} } } }`)
   if (needs.vite) out.push(viteEntry(indent, quote, names))
   return out.map((entry) => `\n${indent}${entry}`)
 }
@@ -187,6 +188,8 @@ const applyEdits = (src, edits) =>
     .sort((a, b) => b.at - a.at)
     .reduce((out, edit) => `${out.slice(0, edit.at)}${edit.text}${out.slice(edit.at)}`, src)
 
+const hasHtmlLang = (src) => /\bhtmlAttrs\b[\s\S]*?\blang\b/.test(src)
+
 function editConfig(src, needs) {
   const object = findConfigObject(src)
   const { entries, last } = topLevelEntries(src, object)
@@ -198,10 +201,13 @@ function editConfig(src, needs) {
   }
   const indent = entryIndent(src, entries, object.open)
   const css = needs.css ? cssEdit(src, entries.get('css'), quote) : null
-  const added = newEntries({ css: needs.css && !css, vite: needs.vite }, indent, quote, names)
+  const htmlLang = hasHtmlLang(src) ? 'kept' : entries.has('app') ? 'advise' : 'added'
+  const wanted = { css: needs.css && !css, lang: htmlLang === 'added', vite: needs.vite }
+  const added = newEntries(wanted, indent, quote, names)
   const edits = css ? [css] : []
   if (added.length) edits.push(...appendEdits(src, object, last, added))
-  return addImports(applyEdits(src, edits), needs.vite ? missingImports(src, quote) : [])
+  const imports = needs.vite ? missingImports(src, quote) : []
+  return { content: addImports(applyEdits(src, edits), imports), htmlLang }
 }
 
 export function patchNuxtConfig(src) {
@@ -211,7 +217,7 @@ export function patchNuxtConfig(src) {
   }
   if (!needs.css && !needs.vite) return { content: src, needs }
   try {
-    return { content: editConfig(src, needs), needs }
+    return { ...editConfig(src, needs), needs }
   } catch (error) {
     if (error instanceof Refusal) return { refused: error.message, needs }
     throw error

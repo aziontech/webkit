@@ -135,6 +135,7 @@ ${VITE_PLUGIN_IMPORT}
 
 export default defineNuxtConfig({
   css: ['~/azion-ui.css'],
+  app: { head: { htmlAttrs: { lang: 'en' } } },
   vite: {
     plugins: [tailwindcss(), azionUi()],
     ssr: { noExternal: ['@aziontech/ui'] }
@@ -156,18 +157,22 @@ function nuxtPluginActions(projectDir, layout, sourcesFile) {
       }
     ]
   }
-  return [
-    {
-      type: 'write',
-      path: layout.nuxtConfig,
-      content: patch.content,
-      note: `added the Azion UI stylesheet and Vite plugins, ${why}`,
-      diff: unifiedDiff(text, patch.content, {
-        oldLabel: layout.nuxtConfig,
-        newLabel: layout.nuxtConfig
-      })
-    }
-  ]
+  const write = {
+    type: 'write',
+    path: layout.nuxtConfig,
+    content: patch.content,
+    note: `added the Azion UI stylesheet${patch.htmlLang === 'added' ? ', the page language' : ''} and Vite plugins, ${why}`,
+    diff: unifiedDiff(text, patch.content, {
+      oldLabel: layout.nuxtConfig,
+      newLabel: layout.nuxtConfig
+    })
+  }
+  if (patch.htmlLang !== 'advise') return [write]
+  const lang =
+    `${layout.nuxtConfig} has an \`app\` entry, so the page language was not added: set ` +
+    `\`app.head.htmlAttrs.lang\` (\`app: { head: { htmlAttrs: { lang: 'en' } } }\`), or call ` +
+    `\`useHead({ htmlAttrs: { lang } })\` where the locale changes. \`check --url\` fails a page without it.`
+  return [write, { type: 'advise', message: lang }]
 }
 
 function vitePluginActions(projectDir, sourcesFile) {
