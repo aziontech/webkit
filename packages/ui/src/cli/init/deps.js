@@ -28,7 +28,7 @@ export const DEP_VERSIONS = {
 
 export const DEP_VERSION = (dep) => DEP_VERSIONS[dep]
 
-export const DEP_FLOORS = {
+const DEP_FLOORS = {
   eslint: '^9.0.0',
   'vue-eslint-parser': '^9.0.0'
 }
