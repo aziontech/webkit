@@ -1,13 +1,12 @@
-import type { Row } from '@tanstack/vue-table'
 import { computed, type ComputedRef, type MaybeRefOrGetter, nextTick, ref, toValue } from 'vue'
 
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
+import type { DataTableRow } from '../injection-key'
 import { rowControls } from '../lib/row-tab-order'
 import { useDataTableRowRefocus } from './use-data-table-row-refocus'
 import { useDataTableRowTabOrder } from './use-data-table-row-tab-order'
 
-type RowRecord = Record<string, unknown>
-type TableRowItem = Row<RowRecord>
+type TableRowItem = DataTableRow
 
 export interface DataTableRowFocusHost {
   active: MaybeRefOrGetter<boolean>

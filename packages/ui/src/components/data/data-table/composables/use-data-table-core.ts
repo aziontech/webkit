@@ -1,9 +1,8 @@
-import type { Table as TanstackTable } from '@tanstack/vue-table'
 import { computed, type Ref, type Slots } from 'vue'
 
 import { useHasListener } from '../../../../composables/use-has-listener'
 import type { TableAppliedFilter, TableColumn, TableDensity } from '../../table/injection-key'
-import type { DataTableRecord, DataTableRow } from '../injection-key'
+import type { DataTableEngine, DataTableRecord, DataTableRow } from '../injection-key'
 import { toColumnDefs } from '../lib/column-meta'
 import { useDataTableEngine } from './use-data-table-engine'
 import { type DataTableExportCsv, useDataTableExport } from './use-data-table-export'
@@ -70,7 +69,7 @@ export interface UseDataTableCoreReturn extends UseDataTableRowsReturn {
   state: UseDataTableStateReturn
   filters: UseDataTableFiltersReturn
   paging: UseDataTablePagingReturn
-  table: TanstackTable<DataTableRecord>
+  table: DataTableEngine
   records: () => DataTableRecord[]
   lean: () => boolean
   tree: () => boolean
@@ -95,11 +94,7 @@ interface CoreBase {
   lean: () => boolean
 }
 
-const createTable = (
-  host: DataTableHost,
-  base: CoreBase,
-  late: LateBound
-): TanstackTable<DataTableRecord> => {
+const createTable = (host: DataTableHost, base: CoreBase, late: LateBound): DataTableEngine => {
   const { props } = host
   const columnDefs = computed(() => toColumnDefs(props.columns, props.sortable))
   return useDataTableEngine({

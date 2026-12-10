@@ -37,7 +37,7 @@
 
   const globalFilter = computed<string>(() => {
     const instance = ctx?.table.value
-    return instance ? ((instance.getState().globalFilter as string | undefined) ?? '') : ''
+    return instance ? ((instance.atoms.globalFilter.get() as string | undefined) ?? '') : ''
   })
   const setFilter = (value: string): void => {
     model.value = value

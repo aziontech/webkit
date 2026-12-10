@@ -1,11 +1,15 @@
-import type { Header, Row } from '@tanstack/vue-table'
+import type { ColumnDef, Header, Row, Table } from '@tanstack/vue-table'
 import type { ComputedRef, InjectionKey, Ref, VNodeChild } from 'vue'
 
 import type { DataTableView } from './composables/use-data-table-view'
+import type { dataTableFeatures } from './lib/table-features'
 
 export type DataTableRecord = Record<string, unknown>
-export type DataTableRow = Row<DataTableRecord>
-export type DataTableHeader = Header<DataTableRecord, unknown>
+export type DataTableFeatures = typeof dataTableFeatures
+export type DataTableEngine = Table<DataTableFeatures, DataTableRecord>
+export type DataTableColumnDef = ColumnDef<DataTableFeatures, DataTableRecord, unknown>
+export type DataTableRow = Row<DataTableFeatures, DataTableRecord>
+export type DataTableHeader = Header<DataTableFeatures, DataTableRecord, unknown>
 
 /** Settings DataTablePagination hands the table while it is mounted, its bar included. */
 export interface DataTablePagingOptions {

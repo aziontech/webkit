@@ -44,6 +44,7 @@ export type {
   TableCellSlots,
   TableColumn,
   TableDensity,
+  TableEngineFeatures,
   TableExportButtonScope,
   TableExposed,
   TableFilterField,

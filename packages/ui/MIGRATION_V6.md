@@ -1286,6 +1286,22 @@ takes `data` + `columns` moved to `DataTable`:
   | `Table.CellStatus`, `Table.CellLink`, `Table.CellId`, `Table.CellTime`, `Table.CellTags`, `Table.CellActions` | `TableCellStatus` (`@aziontech/ui/table-cell-status`), `TableCellLink`, `TableCellId`, `TableCellTime`, `TableCellTags`, `TableCellActions` |
   | `Table.Search`, `Table.Filter`, `Table.Export`, `Table.RefreshButton`, `Table.LiveButton`                     | `TableSearch` (`@aziontech/ui/table-search`), `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`                   |
 
+### The table engine is TanStack Table 9
+
+DataTable runs on `@tanstack/vue-table` 9. Code that uses the TanStack objects the table hands
+out (the `table` in the `toolbar` and `filters` slot scopes, `column` in a `header-*` slot, the
+`table` of `useTableContext()`) follows the TanStack 9 API:
+
+| v5 (TanStack 8)                                | v6 (TanStack 9)                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `table.getState().globalFilter`                | `table.atoms.globalFilter.get()`                                                      |
+| `Table<TRow>`, `Column<TRow, unknown>`         | `Table<TableEngineFeatures, TRow>`, `Column<TableEngineFeatures, TRow, unknown>`      |
+| `VisibilityState` (`v-model:columnVisibility`) | `ColumnVisibilityState` (same shape)                                                  |
+| `table.getIsSomePageRowsSelected()`            | true when every row is selected too; pair it with `!table.getIsAllPageRowsSelected()` |
+
+`TableEngineFeatures` is exported from `@aziontech/ui/table`. The `v-model` values (`sorting`,
+`columnVisibility`, `selectedKeys`, `openKeys`) keep their shapes.
+
 ### DataTable features are companion parts
 
 DataTable keeps the rows, sorting, selection, tree rows, reordering, virtual rows and the toolbar

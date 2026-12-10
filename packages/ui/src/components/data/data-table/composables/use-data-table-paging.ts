@@ -1,7 +1,7 @@
-import type { Table as TanstackTable } from '@tanstack/vue-table'
 import { computed, shallowRef, watch } from 'vue'
 
 import type {
+  DataTableEngine,
   DataTablePagingContext,
   DataTablePagingOptions,
   DataTableRecord
@@ -9,7 +9,7 @@ import type {
 import type { UseDataTableStateReturn } from './use-data-table-state'
 
 export interface DataTablePagingHost {
-  table: TanstackTable<DataTableRecord>
+  table: DataTableEngine
   state: UseDataTableStateReturn
   records: () => DataTableRecord[]
   lean: () => boolean

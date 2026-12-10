@@ -1,24 +1,18 @@
 import {
-  type ColumnDef,
   type ColumnFiltersState,
   type ExpandedState,
-  getCoreRowModel,
-  getExpandedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type Table as TanstackTable,
   type TableOptions,
-  useVueTable
+  useTable
 } from '@tanstack/vue-table'
 
-import type { DataTableRecord } from '../injection-key'
+import type { DataTableColumnDef, DataTableEngine, DataTableRecord } from '../injection-key'
+import { dataTableFeatures } from '../lib/table-features'
 import { applyUpdater, keysToRecord, recordToKeys } from '../lib/table-state'
 import type { UseDataTableStateReturn } from './use-data-table-state'
 
 export interface DataTableEngineOptions {
   data: () => DataTableRecord[]
-  columns: () => ColumnDef<DataTableRecord>[]
+  columns: () => DataTableColumnDef[]
   rowKeyOf: (row: DataTableRecord) => string
   canSelect: (row: DataTableRecord) => boolean
   subRowsOf?: (row: DataTableRecord) => DataTableRecord[] | undefined
@@ -32,7 +26,7 @@ export interface DataTableEngineOptions {
   state: UseDataTableStateReturn
 }
 
-type Options = TableOptions<DataTableRecord>
+type Options = TableOptions<typeof dataTableFeatures, DataTableRecord>
 
 const stateOf = (o: DataTableEngineOptions): Options['state'] => {
   const s = o.state
@@ -66,7 +60,7 @@ const stateOf = (o: DataTableEngineOptions): Options['state'] => {
 
 const handlersOf = (
   o: DataTableEngineOptions,
-  table: () => TanstackTable<DataTableRecord> | null
+  table: () => DataTableEngine | null
 ): Partial<Options> => {
   const s = o.state
   return {
@@ -101,9 +95,10 @@ const handlersOf = (
   }
 }
 
-export function useDataTableEngine(o: DataTableEngineOptions): TanstackTable<DataTableRecord> {
-  let created: TanstackTable<DataTableRecord> | null = null
-  const table = useVueTable<DataTableRecord>({
+export function useDataTableEngine(o: DataTableEngineOptions): DataTableEngine {
+  let created: DataTableEngine | null = null
+  const table = useTable<typeof dataTableFeatures, DataTableRecord>({
+    features: dataTableFeatures,
     get data() {
       return o.data()
     },
@@ -128,12 +123,7 @@ export function useDataTableEngine(o: DataTableEngineOptions): TanstackTable<Dat
     get rowCount() {
       return o.rowCount()
     },
-    ...handlersOf(o, () => created),
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getExpandedRowModel: o.subRowsOf ? getExpandedRowModel() : undefined,
-    getPaginationRowModel: getPaginationRowModel()
+    ...handlersOf(o, () => created)
   })
   created = table
   return table

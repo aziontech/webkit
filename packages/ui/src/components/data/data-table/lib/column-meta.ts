@@ -1,7 +1,7 @@
-import type { ColumnDef, FilterFn } from '@tanstack/vue-table'
+import type { FilterFn } from '@tanstack/vue-table'
 
 import type { TableColumn, TableFilterOperator, TableFilterValue } from '../../table/injection-key'
-import type { DataTableRecord } from '../injection-key'
+import type { DataTableColumnDef, DataTableFeatures, DataTableRecord } from '../injection-key'
 import { matchesApplied } from './applied-filter'
 
 export type TableColumnMeta = Pick<
@@ -24,7 +24,7 @@ export const principalIndexOf = (columns: TableColumn[]): number => {
   return columns.findIndex((col) => col.type !== 'action')
 }
 
-const appliedFilterFn: FilterFn<DataTableRecord> = (row, id, filterValue) => {
+const appliedFilterFn: FilterFn<DataTableFeatures, DataTableRecord> = (row, id, filterValue) => {
   const { operator, value } = filterValue as {
     operator: TableFilterOperator
     value: TableFilterValue
@@ -32,10 +32,7 @@ const appliedFilterFn: FilterFn<DataTableRecord> = (row, id, filterValue) => {
   return matchesApplied(row.getValue(id), operator, value)
 }
 
-export const toColumnDefs = (
-  columns: TableColumn[],
-  sortable: boolean
-): ColumnDef<DataTableRecord>[] => {
+export const toColumnDefs = (columns: TableColumn[], sortable: boolean): DataTableColumnDef[] => {
   const principal = principalIndexOf(columns)
   return columns.map((col, index) => ({
     id: columnId(col),

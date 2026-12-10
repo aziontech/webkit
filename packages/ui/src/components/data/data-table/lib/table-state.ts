@@ -2,8 +2,8 @@ import type { Updater } from '@tanstack/vue-table'
 
 import type { TableAppliedFilter } from '../../table/injection-key'
 
-export const keysToRecord = (keys: string[]): Record<string, boolean> =>
-  Object.fromEntries(keys.map((key) => [key, true]))
+export const keysToRecord = (keys: string[]): Record<string, true> =>
+  Object.fromEntries(keys.map((key) => [key, true] as const))
 
 export const recordToKeys = (record: Record<string, boolean>): string[] =>
   Object.keys(record).filter((key) => record[key])

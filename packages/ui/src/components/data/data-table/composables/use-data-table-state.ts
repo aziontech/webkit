@@ -1,9 +1,9 @@
 import type {
   ColumnOrderState,
+  ColumnVisibilityState,
   PaginationState,
   RowSelectionState,
-  SortingState,
-  VisibilityState
+  SortingState
 } from '@tanstack/vue-table'
 import { computed, type ComputedRef, type Ref, shallowRef, watch } from 'vue'
 
@@ -13,7 +13,7 @@ import { keysToRecord } from '../lib/table-state'
 export interface DataTableStateModels {
   sorting: Ref<SortingState | undefined>
   selectedKeys: Ref<string[] | undefined>
-  columnVisibility: Ref<VisibilityState | undefined>
+  columnVisibility: Ref<ColumnVisibilityState | undefined>
   openKeys: Ref<string[] | undefined>
 }
 
@@ -26,7 +26,7 @@ export interface DataTableCell<T> {
 export interface UseDataTableStateReturn {
   sorting: DataTableCell<SortingState>
   rowSelection: DataTableCell<RowSelectionState>
-  columnVisibility: DataTableCell<VisibilityState>
+  columnVisibility: DataTableCell<ColumnVisibilityState>
   globalFilter: DataTableCell<string>
   pagination: DataTableCell<PaginationState>
   writePagination: (next: PaginationState) => void
@@ -57,9 +57,11 @@ const modelCell = <T>(model: Ref<T | undefined>, fallback: T): DataTableCell<T> 
   }
 }
 
-const keyCell = (model: Ref<string[] | undefined>): DataTableCell<Record<string, boolean>> => {
-  const own = cell<Record<string, boolean>>(keysToRecord(model.value ?? []))
-  watch(model, (v) => v !== undefined && own.set(keysToRecord(v)))
+const keyCell = <T extends Record<string, boolean>>(
+  model: Ref<string[] | undefined>
+): DataTableCell<T> => {
+  const own = cell<T>(keysToRecord(model.value ?? []) as T)
+  watch(model, (v) => v !== undefined && own.set(keysToRecord(v) as T))
   return { value: own.value, set: own.set }
 }
 
@@ -102,7 +104,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
   const pagination = cell<PaginationState>({ pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE })
   const state: SnapshotState = {
     sorting: modelCell(models.sorting, []),
-    rowSelection: keyCell(models.selectedKeys),
+    rowSelection: keyCell<RowSelectionState>(models.selectedKeys),
     columnVisibility: modelCell(models.columnVisibility, {}),
     globalFilter: cell(''),
     pagination,
@@ -114,7 +116,7 @@ export function useDataTableState(models: DataTableStateModels): UseDataTableSta
       ),
     columnOrder: cell<ColumnOrderState>([]),
     filters: cell<TableAppliedFilter[]>([]),
-    expanded: keyCell(models.openKeys),
+    expanded: keyCell<Record<string, boolean>>(models.openKeys),
     live: cell(false)
   }
   return { ...state, ...createSnapshot(state) }
