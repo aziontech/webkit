@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const VUE_TSC_KNOWN_GOOD = '3.3.11'
+export const VUE_TSC_KNOWN_GOOD = '3.4.1'
 
 export const TYPESCRIPT_RANGE = '^6.0.3'
 

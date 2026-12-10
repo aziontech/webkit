@@ -93,7 +93,7 @@ function vueTscActions(projectDir) {
       type: 'advise',
       message:
         `vue-tsc "${state.declared}" was left as it is, but it can resolve to a release with a known ` +
-        `bug: ${why(broken)}. If \`vue-tsc -b\` reports it, pin the last good release: \`npm i -D ` +
+        `bug: ${why(broken)}. If \`vue-tsc -b\` reports it, move to the release with the fix: \`npm i -D ` +
         `vue-tsc@${VUE_TSC_KNOWN_GOOD}\`.`
     }
   ]

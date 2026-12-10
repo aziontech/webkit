@@ -19,3 +19,11 @@ M2.10 row 82. Before filing, an audit on 2026-11-17 reproduced the bug in a fres
 `VUE_TSC_KNOWN_GOOD` is 3.3.11 and `VUE_TSC_BROKEN` lists 3.3.12 to 3.3.14
 (`src/cli/toolchain.js`); the workspace ranges skip them; `MIGRATION_V6.md` and
 `docs/toolkit/CLI.md` say the same. Drop the pin once a release with the fix from #6357 ships.
+
+## Fixed in 3.4.1 (2026-12-10)
+
+The minimal repro (a component in a `v-for` with `href="https://example.com"` and
+`eyebrow-prefix="//"`) reports TS2552 on 3.3.14 and nothing on 3.4.1, the same as 3.3.8. The
+workspace now declares `vue-tsc` `^3.4.1` with no excluded range, and `VUE_TSC_KNOWN_GOOD` is 3.4.1,
+so `init` and `doctor` advise the upgrade. `VUE_TSC_BROKEN` still lists 3.3.12 to 3.3.14, because a
+consumer range can still resolve to one (decision F12-TG-3).
