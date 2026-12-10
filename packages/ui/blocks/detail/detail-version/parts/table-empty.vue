@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface TableEmptyProps {
     /** The search term; when set, the state says nothing matches it and offers to clear it. */
@@ -13,14 +16,18 @@
     icon: string
     /** The label of the button that adds the first record. */
     emptyActionLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<TableEmptyProps>()
+  const props = withDefaults(defineProps<TableEmptyProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     clear: [event: MouseEvent]
     add: [event: MouseEvent]
   }>()
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -30,11 +37,11 @@
     size="medium"
     icon="az az-search"
     :title="noMatch"
-    :description="`Nothing matches ${search.trim()}.`"
+    :description="copy.nothingMatches(search.trim())"
   >
     <template #actions>
       <Button
-        label="Clear search"
+        :label="copy.clearSearch"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('clear', event)"
@@ -47,7 +54,7 @@
     size="medium"
     :icon="icon"
     :title="emptyTitle"
-    description="Add the first one to this version."
+    :description="copy.addFirstRecord"
   >
     <template #actions>
       <Button

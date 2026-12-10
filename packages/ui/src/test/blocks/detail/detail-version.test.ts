@@ -266,4 +266,28 @@ describe('detail-version#Loading, Error and NotFound', () => {
     render(inConsoleLayout(NotFound))
     expect(screen.getByRole('heading', { level: 1, name: 'Version not found' })).toBeTruthy()
   })
+
+  it('rewords its trail, tabs and version bar through labels', () => {
+    const view = render(DetailVersion, {
+      props: {
+        labels: {
+          tabSource: 'Código-fonte',
+          saveAndDeploy: 'Salvar e publicar',
+          retry: 'Tentar de novo'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Código-fonte')
+    expect(view.container.textContent).toContain('Salvar e publicar')
+    expect(view.container.textContent).toContain('Device Groups')
+    cleanup()
+    const failed = render(DetailVersion, {
+      props: {
+        versionId: 'AEO25I38',
+        error: 'Could not load.',
+        labels: { retry: 'Tentar de novo' }
+      }
+    })
+    expect(failed.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+  })
 })

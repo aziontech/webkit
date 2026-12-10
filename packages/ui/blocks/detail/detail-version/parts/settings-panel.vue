@@ -9,8 +9,10 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { VersionDetailSettings } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface SettingsPanelProps {
     /** Resource name, read in the fieldset legend. */
@@ -19,41 +21,44 @@
     versionName: string
     /** Whether the version is an editable draft. */
     isDraft: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<SettingsPanelProps>()
+  const props = withDefaults(defineProps<SettingsPanelProps>(), { labels: () => ({}) })
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 
-  const defaultModules = [
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
+  const defaultModules = computed(() => [
     {
       key: 'protocol_optimization',
-      title: 'Protocol Optimization',
-      description: 'Optimize protocols and manage dynamic content delivery.'
+      title: copy.value.moduleProtocolOptimization,
+      description: copy.value.moduleProtocolOptimizationDescription
     },
-    { key: 'cache', title: 'Cache', description: 'Customize advanced cache settings.' },
+    { key: 'cache', title: copy.value.moduleCache, description: copy.value.moduleCacheDescription },
     {
       key: 'device_detection',
-      title: 'Device Detection',
-      description: 'Detect device types to configure responsive rules.'
+      title: copy.value.moduleDeviceDetection,
+      description: copy.value.moduleDeviceDetectionDescription
     },
     {
       key: 'custom_code',
-      title: 'Custom Code',
-      description: 'Run your own code on every request.'
+      title: copy.value.moduleCustomCode,
+      description: copy.value.moduleCustomCodeDescription
     },
     {
       key: 'image_optimization',
-      title: 'Image Optimization',
-      description: 'Enable dynamic image editing options.'
+      title: copy.value.moduleImageOptimization,
+      description: copy.value.moduleImageOptimizationDescription
     },
     {
       key: 'load_balancing',
-      title: 'Load Balancing',
-      description:
-        'Balance traffic to your origins ensuring reliability and network congestion control.'
+      title: copy.value.moduleLoadBalancing,
+      description: copy.value.moduleLoadBalancingDescription
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -61,7 +66,7 @@
     class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] transition-opacity duration-moderate-01 ease-productive-entrance data-processing:opacity-32 motion-reduce:transition-none"
   >
     <ScrollArea
-      aria-label="Version settings"
+      :aria-label="copy.settingsPaneLabel"
       fade
     >
       <div class="flex min-h-full flex-col">
@@ -70,11 +75,11 @@
           class="contents"
         >
           <legend class="sr-only">
-            {{ resourceName }} {{ versionName }}{{ isDraft ? '' : ', read-only' }}
+            {{ resourceName }} {{ versionName }}{{ isDraft ? '' : copy.readOnlyLegend }}
           </legend>
           <form
             class="flex min-h-full flex-col"
-            aria-label="Main settings"
+            :aria-label="copy.mainSettings"
             novalidate
             @submit.prevent
           >
@@ -82,41 +87,41 @@
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
               <PageHeader
-                title="Settings"
-                description="Core configuration for this resource."
+                :title="copy.settingsTitle"
+                :description="copy.settingsDescription"
                 size="small"
               />
 
               <fieldset class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0">
-                <legend class="sr-only">Main settings</legend>
+                <legend class="sr-only">{{ copy.mainSettings }}</legend>
 
                 <SettingsGroup
-                  label="General"
-                  hint="How this resource is identified across the console, and whether it is serving traffic."
+                  :label="copy.generalGroup"
+                  :hint="copy.generalHint"
                   anchor="general"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Name"
-                          description="A unique and descriptive name to identify the resource."
+                          :title="copy.nameTitle"
+                          :description="copy.nameDescription"
                         >
                           <Input
                             v-model="form.name"
                             size="large"
                             class="w-full"
-                            aria-label="Name"
+                            :aria-label="copy.nameTitle"
                           />
                         </SettingsRow>
                         <SettingsRow
-                          title="Active"
-                          description="When disabled, the resource stops serving traffic."
+                          :title="copy.activeTitle"
+                          :description="copy.activeDescription"
                           variant="compact"
                         >
                           <Switch
                             v-model="form.active"
-                            aria-label="Active"
+                            :aria-label="copy.activeTitle"
                           />
                         </SettingsRow>
                       </Item.List>
@@ -125,8 +130,8 @@
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Modules"
-                  hint="The capabilities this resource runs with, each of which can be toggled here."
+                  :label="copy.modulesGroup"
+                  :hint="copy.modulesHint"
                   anchor="modules"
                 >
                   <Card :padded="false">
@@ -150,32 +155,31 @@
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  :label="copy.subscriptionGroup"
+                  :hint="copy.subscriptionHint"
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="WebSocket Proxy"
+                          :title="copy.webSocketProxy"
                           variant="compact"
                         >
                           <template #description>
-                            Enhance real-time data exchange between your resource and backend
-                            services using the WebSocket protocol.
+                            {{ copy.webSocketProxyDescription }}
                             <Link
                               href="https://example.com/contact-sales"
                               target="_blank"
                               inline
-                              >Contact sales</Link
+                              >{{ copy.contactSales }}</Link
                             >
                           </template>
-                          <Tooltip content="Contact sales to activate this module.">
+                          <Tooltip :content="copy.contactSalesHint">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
                               readonly
-                              aria-label="WebSocket Proxy"
+                              :aria-label="copy.webSocketProxy"
                             />
                           </Tooltip>
                         </SettingsRow>

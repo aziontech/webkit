@@ -13,7 +13,9 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface RecordDrawerProps {
     /** The drawer title, Add or Edit and the record kind. */
@@ -22,9 +24,11 @@
     description: string
     /** The label of the submit button. */
     submitLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<RecordDrawerProps>()
+  const props = withDefaults(defineProps<RecordDrawerProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     submit: []
@@ -37,13 +41,15 @@
 
   const drawerOpen = defineModel<boolean>('open', { required: true })
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.submitLabel,
-    group: 'Drawer',
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => drawerOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -82,7 +88,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               @click="drawerOpen = false"

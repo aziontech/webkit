@@ -3,6 +3,9 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface ListControlsProps {
     /** The placeholder and accessible name of the search field. */
@@ -13,11 +16,18 @@
     csvFilename: string
     /** When set, the row ends on an Open in Object Storage link to this address. */
     storageHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  withDefaults(defineProps<ListControlsProps>(), { storageHref: '' })
+  const props = withDefaults(defineProps<ListControlsProps>(), {
+    storageHref: '',
+    labels: () => ({})
+  })
 
   const search = defineModel<string>('search', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -40,18 +50,18 @@
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
           icon="az az-refresh"
           variant="outline"
           size="medium"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -59,24 +69,24 @@
           variant="outline"
           size="medium"
           :disabled="!table"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="table?.exportCsv({ filename: csvFilename })"
         />
       </Tooltip>
       <Tooltip
-        content="Columns"
+        :content="copy.columns"
         class="shrink-0"
       >
         <IconButton
           icon="az az-columns-3"
           variant="outline"
           size="medium"
-          aria-label="Columns"
+          :aria-label="copy.columns"
         />
       </Tooltip>
       <Tooltip
         v-if="storageHref"
-        content="Open in Object Storage"
+        :content="copy.openInObjectStorage"
         class="shrink-0"
       >
         <IconButton
@@ -84,7 +94,7 @@
           variant="outline"
           size="medium"
           :href="storageHref"
-          aria-label="Open in Object Storage"
+          :aria-label="copy.openInObjectStorage"
         />
       </Tooltip>
     </div>

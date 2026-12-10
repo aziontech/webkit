@@ -17,8 +17,18 @@
     sampleSourceTree as tree,
     type SourceTree
   } from '../sample'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
+
+  export interface SourceFilesProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<SourceFilesProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   type FileRow = {
     id: string
@@ -40,11 +50,17 @@
     txt: 'az az-file'
   }
 
-  const fileColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, hideable: false, grow: 3 },
-    { accessorKey: 'size', header: 'Size', minWidth: 80 },
-    { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
-  ]
+  const fileColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      principal: true,
+      hideable: false,
+      grow: 3
+    },
+    { accessorKey: 'size', header: copy.value.columnSize, minWidth: 80 },
+    { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
+  ])
 
   const folderPath = ref<string[]>([])
   const currentFolder = computed<SourceTree>(() => {
@@ -116,15 +132,13 @@
   const tableEl = ref<TableExposed | null>(null)
 
   const upload = () =>
-    toast.info('Upload files', {
-      description: `Files you upload land in ${bucket} and ship with the next build of this version.`
-    })
+    toast.info(copy.value.uploadFiles, { description: copy.value.uploadNote(bucket) })
   const matchingRows = computed(() =>
     rows.value.filter((row) =>
       matchesText(
         row,
         search.value,
-        fileColumns.flatMap((column) => column.accessorKey ?? [])
+        fileColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -132,7 +146,7 @@
 
 <template>
   <ScrollArea
-    aria-label="Version settings"
+    :aria-label="copy.settingsPaneLabel"
     fade
   >
     <div class="flex min-h-full flex-col">
@@ -140,9 +154,9 @@
         class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
       >
         <ListTabHeader
-          title="Source"
-          :description="`Files this version serves, stored in the ${bucket} bucket.`"
-          action-label="Upload files"
+          :title="copy.sourceTitle"
+          :description="copy.sourceDescription(bucket)"
+          :action-label="copy.uploadFiles"
           action-icon="az az-upload"
           @action="upload"
         />
@@ -150,10 +164,11 @@
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
             v-model:search="search"
-            search-label="Search in folder"
+            :search-label="copy.searchInFolder"
             :table="tableEl"
             csv-filename="web-app-source.csv"
             :storage-href="`/object-storage/${bucket}`"
+            :labels="labels"
           />
           <Breadcrumb
             :items="pathCrumbs"
@@ -168,7 +183,7 @@
                 :columns="fileColumns"
                 row-key="id"
                 :bordered="false"
-                aria-label="Source files"
+                :aria-label="copy.sourceTableLabel"
               >
                 <template #cell-name="{ row }">
                   <div class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -182,7 +197,9 @@
                       variant="link"
                       class="min-w-0 max-w-full"
                       :title="row.name"
-                      :aria-label="row.kind === 'parent' ? 'Up one folder' : `Open ${row.name}`"
+                      :aria-label="
+                        row.kind === 'parent' ? copy.upOneFolder : copy.openFolder(row.name)
+                      "
                       @click="openRow(row)"
                     >
                       <span class="truncate">{{ row.name }}</span>
@@ -211,12 +228,12 @@
                     v-if="search.trim()"
                     size="medium"
                     icon="az az-search"
-                    title="No matching source files"
-                    :description="`Nothing matches ${search.trim()}.`"
+                    :title="copy.noMatchingSourceFiles"
+                    :description="copy.nothingMatches(search.trim())"
                   >
                     <template #actions>
                       <Button
-                        label="Clear search"
+                        :label="copy.clearSearch"
                         variant="outline"
                         size="small"
                         @click="search = ''"
@@ -228,19 +245,19 @@
                     v-else
                     size="medium"
                     icon="az az-object-storage"
-                    title="No source files yet"
-                    :description="`${bucket} is empty. Build this version to publish its files here, or upload them directly.`"
+                    :title="copy.noSourceFiles"
+                    :description="copy.emptyBucket(bucket)"
                   >
                     <template #actions>
                       <Button
-                        label="Upload files"
+                        :label="copy.uploadFiles"
                         variant="outline"
                         size="medium"
                         icon="az az-upload"
                         @click="upload"
                       />
                       <Button
-                        label="Open bucket"
+                        :label="copy.openBucket"
                         variant="ghost"
                         size="medium"
                         :href="`/object-storage/${bucket}`"

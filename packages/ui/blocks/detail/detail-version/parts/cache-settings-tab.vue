@@ -12,6 +12,7 @@
 
   import { blankSetting, type CacheSetting, cacheSummary } from '../detail-version-cache'
   import { sampleCacheSettings } from '../sample'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import CacheBrowserGroup from './cache-browser-group.vue'
   import CacheEdgeGroup from './cache-edge-group.vue'
   import CacheGeneralGroup from './cache-general-group.vue'
@@ -22,13 +23,28 @@
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
-  const cacheColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
-    { accessorKey: 'browserCache', header: 'Browser cache', minWidth: 140 },
-    { accessorKey: 'edgeCache', header: 'Edge cache', minWidth: 140 },
-    { accessorKey: 'tieredCache', header: 'Tiered cache', minWidth: 120 },
-    { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
-  ]
+  export interface CacheSettingsTabProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheSettingsTabProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
+  const cacheColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      principal: true,
+      hideable: false,
+      sortable: true
+    },
+    { accessorKey: 'browserCache', header: copy.value.columnBrowserCache, minWidth: 140 },
+    { accessorKey: 'edgeCache', header: copy.value.columnEdgeCache, minWidth: 140 },
+    { accessorKey: 'tieredCache', header: copy.value.columnTieredCache, minWidth: 120 },
+    { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
+  ])
   const cacheSettings = ref<CacheSetting[]>(
     sampleCacheSettings.map((setting) => ({
       ...setting,
@@ -39,8 +55,8 @@
   const rows = computed(() =>
     cacheSettings.value.map((setting) => ({
       ...setting,
-      browserCache: cacheSummary(setting.browserBehavior, setting.browserMaxAge),
-      edgeCache: cacheSummary(setting.edgeBehavior, setting.edgeMaxAge)
+      browserCache: cacheSummary(copy.value, setting.browserBehavior, setting.browserMaxAge),
+      edgeCache: cacheSummary(copy.value, setting.edgeBehavior, setting.edgeMaxAge)
     }))
   )
 
@@ -52,7 +68,7 @@
   const form = reactive(blankSetting())
   const errors = reactive({ name: '' })
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit cache settings' : 'Add cache settings'
+    editingId.value ? copy.value.editCacheSettings : copy.value.addCacheSettings
   )
 
   const openSetting = (setting?: CacheSetting) => {
@@ -73,7 +89,7 @@
   )
 
   const submit = () => {
-    errors.name = form.name.trim() ? '' : 'Enter a name for this cache setting.'
+    errors.name = form.name.trim() ? '' : copy.value.cacheNameError
     if (errors.name) return
     const record = { ...form, name: form.name.trim() }
     const existing = cacheSettings.value.find((setting) => setting.id === editingId.value)
@@ -90,8 +106,8 @@
       ]
     drawerOpen.value = false
     toast.success(
-      existing ? `Cache setting "${record.name}" saved.` : `Cache setting "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
+      existing ? copy.value.cacheSaved(record.name) : copy.value.cacheAdded(record.name),
+      { description: copy.value.draftChangeNote }
     )
   }
   const matchingRows = computed(() =>
@@ -99,7 +115,7 @@
       matchesText(
         row,
         search.value,
-        cacheColumns.flatMap((column) => column.accessorKey ?? [])
+        cacheColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -107,7 +123,7 @@
 
 <template>
   <ScrollArea
-    aria-label="Version settings"
+    :aria-label="copy.settingsPaneLabel"
     fade
   >
     <div class="flex min-h-full flex-col">
@@ -115,9 +131,9 @@
         class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
       >
         <ListTabHeader
-          title="Cache Settings"
-          description="How responses are cached at the edge and in browsers. A rule picks one with the Set cache policy behavior."
-          action-label="Add cache settings"
+          :title="copy.cacheTitle"
+          :description="copy.cacheDescription"
+          :action-label="copy.addCacheSettings"
           action-icon="az az-plus"
           @action="openSetting()"
         />
@@ -125,9 +141,10 @@
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
             v-model:search="search"
-            search-label="Search cache settings"
+            :search-label="copy.searchCacheSettings"
             :table="tableEl"
             csv-filename="web-app-cache-settings.csv"
+            :labels="labels"
           />
           <Card :padded="false">
             <template #default>
@@ -138,7 +155,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
-                aria-label="Cache settings"
+                :aria-label="copy.cacheTableLabel"
               >
                 <template #cell-name="{ row }">
                   <Button
@@ -152,7 +169,7 @@
                 </template>
                 <template #cell-tieredCache="{ value }">
                   <Tag
-                    :label="value ? 'Enabled' : 'Disabled'"
+                    :label="value ? copy.enabled : copy.disabled"
                     :severity="value ? 'success' : 'neutral'"
                     size="medium"
                   />
@@ -166,10 +183,11 @@
                 <template #empty>
                   <TableEmpty
                     :search="search"
-                    no-match="No matching cache settings"
-                    empty-title="No cache settings yet"
+                    :no-match="copy.noMatchingCacheSettings"
+                    :empty-title="copy.noCacheSettings"
                     icon="az az-database"
-                    empty-action-label="Add cache settings"
+                    :empty-action-label="copy.addCacheSettings"
+                    :labels="labels"
                     @clear="search = ''"
                     @add="openSetting()"
                   />
@@ -186,17 +204,28 @@
       <RecordDrawer
         v-model:open="drawerOpen"
         :title="drawerTitle"
-        description="How long browsers and the edge keep a response, and what makes two requests two cached objects."
-        :submit-label="editingId ? 'Save' : 'Add cache settings'"
+        :description="copy.cacheDrawerDescription"
+        :submit-label="editingId ? copy.save : copy.addCacheSettings"
+        :labels="labels"
         @submit="submit"
       >
         <CacheGeneralGroup
           :form="form"
           :name-error="errors.name"
+          :labels="labels"
         />
-        <CacheBrowserGroup :form="form" />
-        <CacheEdgeGroup :form="form" />
-        <CacheKeyGroup :form="form" />
+        <CacheBrowserGroup
+          :form="form"
+          :labels="labels"
+        />
+        <CacheEdgeGroup
+          :form="form"
+          :labels="labels"
+        />
+        <CacheKeyGroup
+          :form="form"
+          :labels="labels"
+        />
       </RecordDrawer>
     </div>
   </ScrollArea>

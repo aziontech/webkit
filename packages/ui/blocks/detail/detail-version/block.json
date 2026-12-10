@@ -60,7 +60,8 @@
     "parts/version-history.vue",
     "parts/version-switcher.vue",
     "parts/version-tab-bar.vue",
-    "composables/use-phone-width.ts"
+    "composables/use-phone-width.ts",
+    "version-copy.ts"
   ],
   "variants": [
     {

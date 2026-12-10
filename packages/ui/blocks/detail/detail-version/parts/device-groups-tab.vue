@@ -13,17 +13,33 @@
   import { computed, reactive, ref, watch } from 'vue'
 
   import { type DeviceGroup, sampleDeviceGroups } from '../sample'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import ListControls from './list-controls.vue'
   import ListTabHeader from './list-tab-header.vue'
   import ModifiedBy from './modified-by.vue'
   import RecordDrawer from './record-drawer.vue'
   import TableEmpty from './table-empty.vue'
 
-  const groupColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, hideable: false, sortable: true },
-    { accessorKey: 'userAgent', header: 'User-Agent match', grow: 2 },
-    { accessorKey: 'modifiedAt', header: 'Last modified', minWidth: 160 }
-  ]
+  export interface DeviceGroupsTabProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<DeviceGroupsTabProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
+  const groupColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      principal: true,
+      hideable: false,
+      sortable: true
+    },
+    { accessorKey: 'userAgent', header: copy.value.columnUserAgent, grow: 2 },
+    { accessorKey: 'modifiedAt', header: copy.value.columnModified, minWidth: 160 }
+  ])
   const groups = ref<DeviceGroup[]>(sampleDeviceGroups.map((group) => ({ ...group })))
 
   const search = ref('')
@@ -33,7 +49,9 @@
   const editingId = ref('')
   const form = reactive({ name: '', userAgent: '' })
   const errors = reactive({ name: '', userAgent: '' })
-  const drawerTitle = computed(() => (editingId.value ? 'Edit device group' : 'Add device group'))
+  const drawerTitle = computed(() =>
+    editingId.value ? copy.value.editDeviceGroup : copy.value.addDeviceGroup
+  )
 
   const openGroup = (group?: DeviceGroup) => {
     editingId.value = group?.id ?? ''
@@ -55,10 +73,9 @@
 
   const validate = () => {
     const name = form.name.trim()
-    if (!name) errors.name = 'Enter a name for the device group.'
-    else if (!/^[a-z0-9-]+$/.test(name))
-      errors.name = 'Use lowercase letters, numbers and hyphens only.'
-    errors.userAgent = form.userAgent.trim() ? '' : 'Enter a regular expression.'
+    if (!name) errors.name = copy.value.deviceGroupNameError
+    else if (!/^[a-z0-9-]+$/.test(name)) errors.name = copy.value.deviceGroupNameFormatError
+    errors.userAgent = form.userAgent.trim() ? '' : copy.value.userAgentError
     return !errors.name && !errors.userAgent
   }
 
@@ -79,8 +96,10 @@
       ]
     drawerOpen.value = false
     toast.success(
-      existing ? `Device group "${record.name}" saved.` : `Device group "${record.name}" added.`,
-      { description: 'The change is part of this draft until you deploy it.' }
+      existing
+        ? copy.value.deviceGroupSaved(record.name)
+        : copy.value.deviceGroupAdded(record.name),
+      { description: copy.value.draftChangeNote }
     )
   }
   const matchingGroups = computed(() =>
@@ -88,7 +107,7 @@
       matchesText(
         row,
         search.value,
-        groupColumns.flatMap((column) => column.accessorKey ?? [])
+        groupColumns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -96,7 +115,7 @@
 
 <template>
   <ScrollArea
-    aria-label="Version settings"
+    :aria-label="copy.settingsPaneLabel"
     fade
   >
     <div class="flex min-h-full flex-col">
@@ -104,9 +123,9 @@
         class="layout-column layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
       >
         <ListTabHeader
-          title="Device Groups"
-          description="Group requests by their User-Agent, then vary cache and rules by group."
-          action-label="Add device group"
+          :title="copy.deviceGroupsTitle"
+          :description="copy.deviceGroupsTabDescription"
+          :action-label="copy.addDeviceGroup"
           action-icon="az az-plus"
           @action="openGroup()"
         />
@@ -114,9 +133,10 @@
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
           <ListControls
             v-model:search="search"
-            search-label="Search device groups"
+            :search-label="copy.searchDeviceGroups"
             :table="tableEl"
             csv-filename="web-app-device-groups.csv"
+            :labels="labels"
           />
           <Card :padded="false">
             <template #default>
@@ -127,7 +147,7 @@
                 row-key="id"
                 sortable
                 :bordered="false"
-                aria-label="Device groups"
+                :aria-label="copy.deviceGroups"
               >
                 <template #cell-name="{ row }">
                   <Button
@@ -151,10 +171,11 @@
                 <template #empty>
                   <TableEmpty
                     :search="search"
-                    no-match="No matching device groups"
-                    empty-title="No device groups yet"
+                    :no-match="copy.noMatchingDeviceGroups"
+                    :empty-title="copy.noDeviceGroups"
                     icon="az az-mobile"
-                    empty-action-label="Add device group"
+                    :empty-action-label="copy.addDeviceGroup"
+                    :labels="labels"
                     @clear="search = ''"
                     @add="openGroup()"
                   />
@@ -171,44 +192,45 @@
       <RecordDrawer
         v-model:open="drawerOpen"
         :title="drawerTitle"
-        description="Requests whose User-Agent matches the expression belong to the group."
-        :submit-label="editingId ? 'Save' : 'Add device group'"
+        :description="copy.deviceGroupDrawerDescription"
+        :submit-label="editingId ? copy.save : copy.addDeviceGroup"
+        :labels="labels"
         @submit="submit"
       >
         <SettingsGroup
-          label="General"
-          hint="Names the group in the rules that reference it, so renaming it means revisiting those rules."
+          :label="copy.generalGroup"
+          :hint="copy.deviceGroupGeneralHint"
         >
           <Field :invalid="!!errors.name">
-            <Field.Label>Name</Field.Label>
+            <Field.Label>{{ copy.nameTitle }}</Field.Label>
             <Input
               v-model="form.name"
               size="large"
               class="w-full"
-              placeholder="mobile"
+              :placeholder="copy.deviceGroupNamePlaceholder"
               autocomplete="off"
               monospace
               :spellcheck="false"
             />
-            <Field.Description>Lowercase letters, numbers and hyphens.</Field.Description>
+            <Field.Description>{{ copy.deviceGroupNameHint }}</Field.Description>
             <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
           </Field>
         </SettingsGroup>
         <SettingsGroup
-          label="Match to User-Agent"
-          hint="Every request whose User-Agent header matches this expression belongs to the group."
+          :label="copy.matchUserAgent"
+          :hint="copy.matchUserAgentHint"
         >
           <Field :invalid="!!errors.userAgent">
-            <Field.Label>Regular expression</Field.Label>
+            <Field.Label>{{ copy.regularExpression }}</Field.Label>
             <Textarea
               v-model="form.userAgent"
               class="w-full"
-              placeholder="(Mobile|iP(hone|od)|Android)"
+              :placeholder="copy.userAgentPlaceholder"
               monospace
               :spellcheck="false"
             />
             <Field.Description>
-              Matched against the full header value, so anchor the pattern when you need one.
+              {{ copy.userAgentHint }}
             </Field.Description>
             <Field.Error v-if="errors.userAgent">{{ errors.userAgent }}</Field.Error>
           </Field>
