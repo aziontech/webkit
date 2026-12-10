@@ -2,10 +2,15 @@
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
 
+  import { FIRST_USE_COPY, type FirstUseCopy } from './first-use-copy'
   import FirstUseLoading from './parts/first-use-loading.vue'
   import FirstUseMethods from './parts/first-use-methods.vue'
   import FirstUsePromos from './parts/first-use-promos.vue'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type FirstUseLabels = Partial<FirstUseCopy>
 
   export interface FirstUseProps {
     /** The account is still loading; skeletons draw the block's footprint. */
@@ -20,21 +25,26 @@
     command?: string
     /** Where Set up your coding agent goes: Home, whose AgentSetupCard holds the setup. */
     agentSetupHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FirstUseLabels
   }
 
-  withDefaults(defineProps<FirstUseProps>(), {
+  const props = withDefaults(defineProps<FirstUseProps>(), {
     loading: false,
-    title: 'Create your first resource',
-    description: 'Start from scratch, from a template or by importing your code.',
+    title: '',
+    description: '',
     docsHref: 'https://example.com/docs/resources',
     command: 'azion deploy',
-    agentSetupHref: '/'
+    agentSetupHref: '/',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     import: [event: MouseEvent]
     create: [event: MouseEvent]
   }>()
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -42,7 +52,10 @@
     mode="out-in"
     enter-active-class="animate-content-enter motion-reduce:animate-none"
   >
-    <FirstUseLoading v-if="loading" />
+    <FirstUseLoading
+      v-if="loading"
+      :labels="labels"
+    />
     <div
       v-else
       class="flex flex-col items-start gap-(--spacing-lg)"
@@ -54,12 +67,12 @@
         <template #default>
           <EmptyState
             icon="az az-box"
-            :title="title"
-            :description="description"
+            :title="title || copy.title"
+            :description="description || copy.description"
           >
             <template #actions>
               <Link
-                label="Documentation"
+                :label="copy.documentation"
                 :href="docsHref"
                 target="_blank"
               />
@@ -68,13 +81,17 @@
 
           <FirstUseMethods
             :command="command"
+            :labels="labels"
             @import="(event: MouseEvent) => emit('import', event)"
             @create="(event: MouseEvent) => emit('create', event)"
           />
         </template>
       </Card>
 
-      <FirstUsePromos :agent-setup-href="agentSetupHref" />
+      <FirstUsePromos
+        :agent-setup-href="agentSetupHref"
+        :labels="labels"
+      />
     </div>
   </Transition>
 </template>

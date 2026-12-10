@@ -2,16 +2,30 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
+
+  export interface FirstUseLoadingProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
+  }
+
+  const props = withDefaults(defineProps<FirstUseLoadingProps>(), {
+    labels: () => ({})
+  })
 
   const methods = ['github', 'cli', 'scratch']
   const promos = ['catalog', 'agent']
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex flex-col items-start gap-(--spacing-lg)"
     role="status"
-    aria-label="Loading resources"
+    :aria-label="copy.loading"
     aria-busy="true"
   >
     <Card

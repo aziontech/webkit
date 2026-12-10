@@ -37,4 +37,16 @@ describe('state/state-first-use', () => {
     )
     expect(view.queryByRole('button', { name: 'Import' })).toBeNull()
   })
+
+  it('rewords its methods and promos through labels', () => {
+    const view = render(StateFirstUse, {
+      props: {
+        labels: { githubTitle: 'Do GitHub', import: 'Importar', agentTitle: 'Configure seu agente' }
+      }
+    })
+    expect(view.container.textContent).toContain('Do GitHub')
+    expect(view.getByRole('button', { name: 'Importar' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Configure seu agente')
+    expect(view.container.textContent).toContain('Create your first resource')
+  })
 })
