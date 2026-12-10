@@ -32,6 +32,12 @@ test('prefer-table-cell-category', () => {
       { code: sfc('<Card><template #cell-env><Tag label="Production" /></template></Card>') },
       { code: table('<span>{{ value }}</span>') },
       {
+        code: table(
+          '<div class="flex"><span>{{ value }}</span><Tag v-if="value" label="Default" severity="neutral" /></div>'
+        )
+      },
+      { code: table('{{ value }} <Tag label="Current" severity="info" />') },
+      {
         code: sfc(
           '<DataTable :data="rows" :columns="[]"><template #toolbar><Tag label="Beta" /></template></DataTable>'
         )

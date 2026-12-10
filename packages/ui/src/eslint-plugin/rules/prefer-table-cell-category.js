@@ -32,13 +32,21 @@ const cellSlotName = (element) => {
   return typeof name === 'string' && name.startsWith('cell-') ? name : null
 }
 
+const meaningful = (element) =>
+  element.children.filter(
+    (child) =>
+      child.type === 'VElement' ||
+      child.type === 'VExpressionContainer' ||
+      (child.type === 'VText' && child.value.trim() !== '')
+  )
+
 const tableCellSlot = (node) => {
   for (let parent = node.parent; parent && parent.type === 'VElement'; parent = parent.parent) {
+    if (meaningful(parent).length !== 1) return null
     const slot = cellSlotName(parent)
-    if (slot)
-      return parent.parent?.type === 'VElement' && TABLE_NAMES.has(lower(parent.parent))
-        ? slot
-        : null
+    if (!slot) continue
+    const table = parent.parent
+    return table?.type === 'VElement' && TABLE_NAMES.has(lower(table)) ? slot : null
   }
   return null
 }
@@ -48,9 +56,10 @@ export default {
     type: 'suggestion',
     docs: {
       description:
-        'Report a Tag whose severity is left out or is a constant inside a #cell-* slot of DataTable. A chip that never changes colour is a ' +
+        'Report a Tag whose severity is left out or is a constant when it is the whole content of a #cell-* slot of DataTable. A chip that never changes colour is a ' +
         'category (an environment, a region, a plan), not a status: TableCellCategory draws it neutral, truncates it and shows a dash when the ' +
-        'value is empty. A Tag whose severity is bound to an expression is a status and is left alone (use TableCellStatus for it).'
+        'value is empty. A Tag whose severity is bound to an expression is a status (use TableCellStatus for it), and a marker beside other ' +
+        'content (a Default or Current tag after the name) is not the cell, so both are left alone.'
     },
     schema: [],
     messages: {
