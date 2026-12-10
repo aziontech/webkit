@@ -2,26 +2,29 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
-  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import {
+    type CollectionFetchParams,
+    type CollectionFetchResult,
+    type FilteringProperty,
+    useCollection
+  } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
   import { sampleResources } from './table-view.sample'
-  import CollectionControls from './table-view-collection-controls.vue'
+  import ResourceRowActions from './table-view-resource-row-actions.vue'
 
   /** Whether a resource serves traffic. */
   export type TableViewResourceStatus = 'Live' | 'Inactive'
@@ -53,13 +56,16 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
+    fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
     resources: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    fetch: undefined
   })
 
   const emit = defineEmits<{
@@ -73,7 +79,7 @@
   }>()
 
   const source = computed<TableViewResource[]>(
-    () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
+    () => props.resources ?? (props.fetch || props.loading || props.error ? [] : sampleResources)
   )
   const items = ref<TableViewResource[]>([])
   watch(
@@ -84,15 +90,14 @@
     { immediate: true }
   )
 
-  const firstLoad = computed(() => props.loading && items.value.length === 0)
-  const blocked = computed(() => firstLoad.value || props.error !== '')
-
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: 'Name' },
     {
       key: 'owner',
       label: 'Author',
-      options: [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
+      options: props.fetch
+        ? undefined
+        : [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
     },
     { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
     { key: 'domain', label: 'Domain' }
@@ -119,11 +124,12 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
+    refresh,
+    error: fetchError,
     loading: fetching
   } = useCollection({
-    items,
+    ...(props.fetch ? { fetch: props.fetch } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -141,6 +147,24 @@
     url: true
   })
 
+  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
+
+  const failure = computed(() =>
+    props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
+  )
+  const firstLoad = computed(
+    () =>
+      (props.loading && items.value.length === 0) ||
+      (fetching.value && !tableProps.value.data.length)
+  )
+  const blocked = computed(() => firstLoad.value || failure.value !== '')
+
+  const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
+    if (props.fetch) void refresh()
+    if (name === 'refresh') emit('refresh', event)
+    else emit('retry', event)
+  }
+
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
   const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
 
@@ -153,7 +177,10 @@
 </script>
 
 <template>
-  <div class="layout-boundary">
+  <div
+    data-block="view/view-table"
+    class="layout-boundary"
+  >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
         title="Resources"
@@ -170,7 +197,7 @@
             target="_blank"
           />
           <Button
-            v-if="error || loading || status !== 'empty'"
+            v-if="failure || loading || status !== 'empty'"
             label="Create resource"
             icon="az az-plus"
             variant="primary"
@@ -185,19 +212,19 @@
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
             label="Filter resources"
-            :loading="loading"
+            :loading="loading || fetching"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
-            @refresh="(event: MouseEvent) => emit('refresh', event)"
+            :download-scope="downloadScope"
+            @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
           <section class="flex min-h-0 flex-col">
             <Alert
-              v-if="error"
+              v-if="failure"
               severity="danger"
-              :label="error"
+              :label="failure"
               action-label="Retry"
-              @action="(event: MouseEvent) => emit('retry', event)"
+              @action="(event: MouseEvent) => reload(event, 'retry')"
             />
             <Card
               key="card-1"
@@ -232,7 +259,7 @@
                 <DataTable
                   ref="resourcesTableEl"
                   v-bind="tableProps"
-                  :loading="loading || fetching"
+                  :loading="(loading || fetching) && items.length === 0"
                   sortable
                   :bordered="false"
                   @row-click="onRowOpen"
@@ -276,56 +303,10 @@
                     />
                   </template>
                   <template #cell-actions="{ row }">
-                    <TableCellActions
+                    <ResourceRowActions
                       :name="row.name"
                       @select="(event, value) => onRowAction(event, value, row)"
-                    >
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="deploy"
-                          label="Deploy"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-cloud-upload"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="view"
-                          label="View details"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-eye"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          value="duplicate"
-                          label="Clone"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-copy"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem
-                          value="delete"
-                          label="Delete"
-                          severity="danger"
-                        >
-                          <template #leading
-                            ><i
-                              class="az az-trash"
-                              aria-hidden="true"
-                          /></template>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                    </TableCellActions>
+                    />
                   </template>
                   <template #empty>
                     <EmptyState

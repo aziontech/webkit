@@ -122,6 +122,7 @@
 
 <template>
   <form
+    data-block="settings/settings-form"
     class="flex flex-1 flex-col"
     aria-labelledby="preferences-title"
     novalidate

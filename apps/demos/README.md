@@ -181,12 +181,17 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
 - `table-view` hands Delete to the page, which opens the shared delete dialog route, so the copy
   drops the block's own delete dialog (and its `deleting`, `deleteError` and `delete`). It keeps the
   block's columns: no `stackable` on a resource index, and ID, Domains and Last modified hide on a
-  narrow table (`narrow: false`).
-- `resource-detail` and `edit-resource` share one header and one tab set: the resource name, then
-  Overview, Versions, Build, Deployments and Settings. Settings on the detail opens the edit page;
+  narrow table (`narrow: false`). The block is now `view/view-table`; the copy keeps its
+  `table-view` file names and leaves out the deployments parts and the server-mode sample fetch,
+  which the demo never renders.
+- `resource-detail` and `edit-resource` share one tab set: Overview, Versions, Build, Deployments
+  and Settings. Like the blocks, each page has one `h1`, the resource name, visually hidden before
+  the tabs; the breadcrumb shows it. Settings on the detail opens the edit page;
   the edit page asks before a route change drops unsaved edits, as `settings-form` does.
 - `async-submit` takes the service `name` and leaves the toasts to `src/lib/deploy.ts`, so the run
-  reports back after you leave the page.
+  reports back after you leave the page. It keeps its status and tag in the page instead of the
+  block's `use-state-async-submit.ts`, which toasts on its own and closes the toast when the page
+  unmounts.
 - The `ai-chat` copies call the assistant the Agent, and the chat history lives in the shell's
   side menu (`src/components/copilot-history.vue`): the pages pass `:history="false"`, and the copy
   drops the history part it then never renders.

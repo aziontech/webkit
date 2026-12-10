@@ -85,7 +85,6 @@
   const baseline = ref(JSON.stringify(record.value))
   Object.assign(form, copyOf({ ...record.value, ...props.defaultDraft }))
   const dirty = computed(() => JSON.stringify(form) !== baseline.value)
-  const SAVE_TOAST = 'resource-save'
 
   const freshness = ref<'conflict' | 'reloaded' | null>(props.stale ? 'conflict' : null)
   const overwriteOpen = ref(false)
@@ -146,7 +145,7 @@
   }
 
   const submit = async (event: Event) => {
-    toast.dismiss(SAVE_TOAST)
+    toast.dismiss('resource-save')
     emit('submit', event, copyOf(form))
     await nextTick()
     if (props.loading || props.error) return
@@ -161,7 +160,7 @@
 
   const showFailure = () => {
     toast.error("The resource settings weren't saved.", {
-      id: SAVE_TOAST,
+      id: 'resource-save',
       description: props.error,
       action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) }
     })
@@ -203,15 +202,11 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
-    <div
-      class="layout-column layout-boundary-inline flex min-w-0 flex-col pt-(--layout-boundary-start)"
-    >
-      <PageHeader
-        :title="record.name || 'Settings'"
-        size="small"
-      />
-    </div>
+  <div
+    data-block="edit/edit-resource"
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <h1 class="sr-only">{{ record.name || 'Settings' }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -236,6 +231,13 @@
             <div
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
+              <PageHeader
+                title="Settings"
+                description="Core configuration for this project."
+                size="small"
+                :heading-level="2"
+              />
+
               <div
                 v-if="stale"
                 class="mt-(--layout-section-gap) first:mt-0"

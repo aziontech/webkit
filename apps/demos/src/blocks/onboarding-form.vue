@@ -154,7 +154,7 @@
   const previewName = computed(() => organizationName.value.trim() || 'Your organization')
   const ownerName = computed(() => fullName.value.trim())
   const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
+    () => (accents.find((item) => item.value === accent.value) ?? accents[0])?.colors ?? []
   )
 
   const plan = ref<string | undefined>(props.defaultValues.plan)
@@ -282,7 +282,10 @@
 </script>
 
 <template>
-  <div class="flex h-(--demo-viewport-height) flex-col overflow-hidden bg-(--bg-canvas)">
+  <div
+    data-block="account/account-onboarding-form"
+    class="flex h-(--demo-viewport-height) flex-col overflow-hidden bg-(--bg-canvas)"
+  >
     <AppHeader
       aria-label="Console"
       class="shrink-0"
