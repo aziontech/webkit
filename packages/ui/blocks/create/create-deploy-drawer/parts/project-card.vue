@@ -5,9 +5,9 @@
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { computed } from 'vue'
 
-  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
+  import { useProjectCardCopy } from '../composables/use-project-card-copy'
+  import type { DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type {
     DeployDrawerProject,
     DeployDrawerProjectGroup,
@@ -33,12 +33,7 @@
   /** The existing project picked. */
   const projectId = defineModel<string>('projectId', { required: true })
 
-  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
-
-  const projectModes = computed(() => [
-    { value: 'existing', label: copy.value.useExisting },
-    { value: 'new', label: copy.value.createNew }
-  ])
+  const { copy, projectModes } = useProjectCardCopy(() => props.labels)
 </script>
 
 <template>
