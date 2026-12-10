@@ -70,6 +70,7 @@ test('kinds and areas follow the folders', () => {
   assert.equal(kindOf('src/composables/use-x/use-x.ts'), 'module')
   assert.equal(kindOf('src/locales/en.ts'), 'data')
   assert.equal(kindOf('blocks/view/view-table/sample.ts'), 'data')
+  assert.equal(kindOf('blocks/view/view-table/lib/table-copy.ts'), 'data')
   assert.equal(areaOf(COMPONENT), 'src/components/action')
   assert.equal(areaOf('blocks/view/view-table/view-table.vue'), 'blocks/view')
   assert.equal(areaOf('examples/button/default.vue'), 'examples')

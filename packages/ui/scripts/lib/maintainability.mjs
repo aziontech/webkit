@@ -46,7 +46,8 @@ const DATA = [
   /^src\/assets\/.*\.ts$/,
   /-data\.ts$/,
   /\/map-chart-countries\.ts$/,
-  /^blocks\/.*\/sample\.ts$/
+  /^blocks\/.*\/sample\.ts$/,
+  /^blocks\/.*-copy\.ts$/
 ]
 
 export function kindOf(file) {
