@@ -5173,7 +5173,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-hub.m
 - Surface: app
 - Source: `blocks/create/create-page/create-page.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-page")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, Tag, TagEditor, Textarea, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, Tag, TagEditor, Textarea, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -5203,7 +5203,7 @@ The page a first-level resource is created on when everything it needs fits on o
 - A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 - B. Page heading — `PageHeader` (required)
 - C. Sections — `SettingsGroup`, `Card`, `Item` (required)
-- D. Field rows — `SettingsRow`, `Input`, `FieldError` (required)
+- D. Field rows — `SettingsRow`, `Field`, `Input`, `FieldError` (required)
 - E. Switch rows — `Switch` (optional)
 - F. Tags — `TagEditor` (optional)
 - G. Commit bar — `SaveBar`, `Button` (required)
@@ -9742,7 +9742,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-c
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: Alert, Button, Card, ConfirmDialog, CopyButton, Field, `FieldError`, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, Toast, `use-shortcuts`, `use-unsaved-changes`
+- Components: Alert, Button, Card, ConfirmDialog, CopyButton, Field, Input, Item, Kbd, LanguageSelect, Link, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, Toast, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -9771,7 +9771,7 @@ The place the user goes to change how an account or a project behaves. They scan
 
 - A. Page heading — `PageHeader` (required)
 - B. FeatureItem sections — `Subheader`, `Card`, `Item` (required)
-- C. Setting rows — `SettingsRow`, `Input`, `FieldError`, `Select`, `LanguageSelect`, `Switch` (required)
+- C. Setting rows — `SettingsRow`, `Field`, `Input`, `Select`, `LanguageSelect`, `Switch` (required)
 - D. Save — `SaveBar`, `Button` (required)
 - E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
 - F. Shortcut keycap — `Kbd` (optional)
@@ -33005,7 +33005,7 @@ context, so a consumer never wires one part to the other.
 ## When to use
 
 - Every row of a settings card: account settings, build settings, create pages, resource settings.
-- A field with a validation message under it (put the `FieldError` in the default slot after the control).
+- A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label).
 
 ## Do
 
@@ -33030,7 +33030,7 @@ context, so a consumer never wires one part to the other.
 
 - `settings-group` — the band the card of rows sits in.
 - `item` — the row primitive it renders; place rows in an `Item.List` inside the card.
-- `field-error` — the required or invalid message under the control.
+- `field` — wraps a validated control and its `Field.Error` message under it.
 
 ## Props
 

@@ -9,7 +9,7 @@
 ## When to use
 
 - Every row of a settings card: account settings, build settings, create pages, resource settings.
-- A field with a validation message under it (put the `FieldError` in the default slot after the control).
+- A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label).
 
 ## Do
 
@@ -35,7 +35,7 @@
 
 - [settings-group](settings-group.md) — the band the card of rows sits in.
 - [item](item.md) — the row primitive it renders; place rows in an `Item.List` inside the card.
-- `field-error` — the required or invalid message under the control.
+- [field](field.md) — wraps a validated control and its `Field.Error` message under it.
 
 ## Props
 
@@ -193,7 +193,7 @@
 ```vue
 <script setup>
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsRow from '@aziontech/ui/settings-row'
@@ -211,18 +211,18 @@
           title="Name"
           description="Give a unique and descriptive name to identify the resource."
         >
-          <Input
-            v-model="form.name"
-            size="large"
-            class="w-full"
-            aria-label="Name"
-            placeholder="For example, office-ranges"
-            autocomplete="off"
-            required
-            invalid
-            aria-describedby="resource-name-message"
-          />
-          <FieldError id="resource-name-message">This field is required.</FieldError>
+          <Field invalid>
+            <Input
+              v-model="form.name"
+              size="large"
+              class="w-full"
+              aria-label="Name"
+              placeholder="For example, office-ranges"
+              autocomplete="off"
+              required
+            />
+            <Field.Error>This field is required.</Field.Error>
+          </Field>
         </SettingsRow>
       </Item.List>
     </template>

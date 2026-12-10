@@ -158,7 +158,12 @@ describe('SettingsRow', () => {
       within(render(CompactRows).container as HTMLElement).getAllByRole('switch')
     ).toHaveLength(2)
     const withMessage = within(render(WithMessage).container as HTMLElement)
-    expect(withMessage.getByText('This field is required.')).toBeTruthy()
+    const message = withMessage.getByText('This field is required.')
+    await waitFor(() =>
+      expect(
+        withMessage.getByRole('textbox', { name: 'Name' }).getAttribute('aria-describedby')
+      ).toContain(message.closest('[id]')?.id)
+    )
     expect(withMessage.getByRole('textbox', { name: 'Name' }).getAttribute('aria-invalid')).toBe(
       'true'
     )

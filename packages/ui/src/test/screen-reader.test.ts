@@ -299,13 +299,15 @@ describe('screen-reader smoke · form blocks', () => {
             - listitem:
               - text: Name
               - paragraph: Identifies the domain in this list. It is not the hostname.
-              - textbox "Name":
-                - /placeholder: My domain
+              - group:
+                - textbox "Name":
+                  - /placeholder: My domain
             - listitem:
               - text: Domain name
               - paragraph: The root hostname this domain answers for, without a subdomain.
-              - textbox "Domain name":
-                - /placeholder: example.com
+              - group:
+                - textbox "Domain name":
+                  - /placeholder: example.com
           - heading "Tags" [level=2]
           - button "More information"
           - group:

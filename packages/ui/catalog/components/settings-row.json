@@ -70,7 +70,7 @@
  "purpose": "One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs. A typed or picked field sits in a right cell capped at the 3xs container so every field on the card ends at the same edge (`field`); a switch or a button sits hard right at its natural width (`compact`); a textarea, list, radio group or editor drops under the copy at the full measure (`stacked`). A child setting indents one or two levels under a rule (`depth`); the whole setting indents, so a `stacked` control sits inside the rule with its copy and a `field` control that stacks on a phone starts at the copy's indent. The copy top-aligns with the control, and the description always wraps in full, never truncated. In a narrow row (below `@md` of the row, a phone) a `field` control stacks under the copy at full width; a `compact` switch or button stays at the end side beside the wrapped copy. `stackable` moves the stacking point up to `@lg` for a field that needs the full measure in a drawer-width box.",
  "useWhen": [
   "Every row of a settings card: account settings, build settings, create pages, resource settings.",
-  "A field with a validation message under it (put the `FieldError` in the default slot after the control)."
+  "A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label)."
  ],
  "avoidWhen": [
   "A stand-alone form field with a visible label above it → use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).",
@@ -80,7 +80,7 @@
  "related": [
   "`settings-group` — the band the card of rows sits in.",
   "`item` — the row primitive it renders; place rows in an `Item.List` inside the card.",
-  "`field-error` — the required or invalid message under the control."
+  "`field` — wraps a validated control and its `Field.Error` message under it."
  ],
  "bestPractices": [
   "The title is the label: give the control the same text as `aria-label`.",

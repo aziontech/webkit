@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
+  import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -132,27 +133,19 @@
                       title="Name"
                       description="Give a unique and descriptive name to identify the service."
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            ref="nameEl"
-                            v-model="form.name"
-                            size="large"
-                            class="w-full"
-                            aria-label="Name"
-                            placeholder="My Service"
-                            required
-                            :invalid="!!errors.name"
-                            :aria-describedby="errors.name ? 'app-name-error' : undefined"
-                            @update:model-value="errors.name = ''"
-                          />
-                          <FieldError
-                            v-if="errors.name"
-                            id="app-name-error"
-                            >{{ errors.name }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.name">
+                        <Input
+                          ref="nameEl"
+                          v-model="form.name"
+                          size="large"
+                          class="w-full"
+                          aria-label="Name"
+                          placeholder="My Service"
+                          required
+                          @update:model-value="errors.name = ''"
+                        />
+                        <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                   </Item.List>
                 </template>
@@ -294,26 +287,18 @@
                       title="Address"
                       description="Define an origin for the content in FQDN format or an IPv4/IPv6 address."
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            v-model="form.address"
-                            size="large"
-                            class="w-full"
-                            aria-label="Address"
-                            placeholder="example.com"
-                            required
-                            :invalid="!!errors.address"
-                            :aria-describedby="errors.address ? 'app-address-error' : undefined"
-                            @update:model-value="errors.address = ''"
-                          />
-                          <FieldError
-                            v-if="errors.address"
-                            id="app-address-error"
-                            >{{ errors.address }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.address">
+                        <Input
+                          v-model="form.address"
+                          size="large"
+                          class="w-full"
+                          aria-label="Address"
+                          placeholder="example.com"
+                          required
+                          @update:model-value="errors.address = ''"
+                        />
+                        <Field.Error v-if="errors.address">{{ errors.address }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                     <SettingsRow
                       required
@@ -321,27 +306,17 @@
                       title="Host header"
                       description="Identify a virtualhost sent in the Host header to the origin."
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <Input
-                            v-model="form.hostHeader"
-                            size="large"
-                            class="w-full"
-                            aria-label="Host header"
-                            required
-                            :invalid="!!errors.hostHeader"
-                            :aria-describedby="
-                              errors.hostHeader ? 'app-hostHeader-error' : undefined
-                            "
-                            @update:model-value="errors.hostHeader = ''"
-                          />
-                          <FieldError
-                            v-if="errors.hostHeader"
-                            id="app-hostHeader-error"
-                            >{{ errors.hostHeader }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.hostHeader">
+                        <Input
+                          v-model="form.hostHeader"
+                          size="large"
+                          class="w-full"
+                          aria-label="Host header"
+                          required
+                          @update:model-value="errors.hostHeader = ''"
+                        />
+                        <Field.Error v-if="errors.hostHeader">{{ errors.hostHeader }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                   </Item.List>
                 </template>

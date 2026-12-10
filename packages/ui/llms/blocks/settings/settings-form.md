@@ -1,11 +1,11 @@
 # SettingsForm (`settings/settings-form`)
 
-> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
+> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
 
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-shortcuts`, `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -40,9 +40,9 @@ A `PageHeader` at `size="small"` opens the form column (`layout-column-form`) wi
 
 Each topic is a section with a `Subheader` at `size="small"` (so every topic is an `h2` under the page `h1`) over a flush `Card :padded="false"` whose content is an `Item.List`. Sections stack at the section step; the heading and its card sit at the group gap. In SaveAll the sections share one `fieldset` with a visually hidden `legend`; in SavePerGroup and SavePerCard each card holds its own `fieldset`.
 
-### C. Setting rows — `SettingsRow`, `Input`, `FieldError`, `Select`, `LanguageSelect`, `Switch` (required)
+### C. Setting rows — `SettingsRow`, `Field`, `Input`, `Select`, `LanguageSelect`, `Switch` (required)
 
-One `SettingsRow` per setting, with a `title` and a one-sentence `description`. Text and choices take a large full-width `Input` or `Select`; a yes-or-no setting is a `Switch` in a `variant="compact"` row. Each control has an `aria-label` matching the row title. Required controls take `required` from the start; a failed Save turns the control `invalid` and a `FieldError` with an id tied through `aria-describedby` says what to fix. SavePerCard uses stacked `Field`s (a `Field.Label` over its control) under an info `Alert` instead of rows.
+One `SettingsRow` per setting, with a `title` and a one-sentence `description`. Text and choices take a large full-width `Input` or `Select`; a yes-or-no setting is a `Switch` in a `variant="compact"` row. Each control has an `aria-label` matching the row title. Required controls take `required` from the start; a validated control sits in a `Field` inside the row (the row title stays the label, so no `Field.Label`), and a failed Save sets the `Field`'s `invalid` and shows a `Field.Error` that says what to fix; the `Field` ties the message to the control. SavePerCard uses stacked `Field`s (a `Field.Label` over its control) under an info `Alert` instead of rows.
 
 ### D. Save — `SaveBar`, `Button` (required)
 
@@ -197,7 +197,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -362,55 +362,39 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                   required
                   description="The name shown across your account."
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="full-name"
-                        v-model="form.fullName"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Full name"
-                        required
-                        :invalid="submitted && nameEmpty"
-                        :aria-describedby="submitted && nameEmpty ? 'full-name-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && nameEmpty"
-                        id="full-name-error"
-                        >This field is required.</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && nameEmpty">
+                    <Input
+                      id="full-name"
+                      v-model="form.fullName"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      aria-label="Full name"
+                      required
+                    />
+                    <Field.Error v-if="submitted && nameEmpty">This field is required.</Field.Error>
+                  </Field>
                 </SettingsRow>
                 <SettingsRow
                   title="Email"
                   required
                   description="Used for sign-in and notifications."
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Email"
-                        required
-                        :invalid="submitted && (emailEmpty || emailInvalid)"
-                        :aria-describedby="submitted && emailInvalid ? 'email-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && emailInvalid"
-                        id="email-error"
-                        >{{
-                          emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
-                        }}</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && (emailEmpty || emailInvalid)">
+                    <Input
+                      id="email"
+                      v-model="form.email"
+                      type="email"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      aria-label="Email"
+                      required
+                    />
+                    <Field.Error v-if="submitted && emailInvalid">{{
+                      emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
+                    }}</Field.Error>
+                  </Field>
                 </SettingsRow>
               </Item.List>
             </template>
