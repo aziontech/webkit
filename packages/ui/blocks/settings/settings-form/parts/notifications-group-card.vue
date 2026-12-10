@@ -5,9 +5,10 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import { FORM_COPY, type FormCopy } from '../form-copy'
 
   /** The saved Notifications group, and the values its Save sends. */
   export interface NotificationsGroupValues {
@@ -26,13 +27,16 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormCopy>
   }
 
   const props = withDefaults(defineProps<NotificationsGroupCardProps>(), {
     values: () => ({ productUpdates: true, securityAlerts: true }),
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ submit: [event: Event, values: NotificationsGroupValues] }>()
@@ -42,14 +46,17 @@
     ...props.defaultDraft
   })
 
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+
   const { dirty, submitting, submit } = useCardSave({
     id: 'notifications-group',
     values: notifications,
     saved: () => props.values,
     loading: () => props.loading,
     error: () => props.error,
-    savedMessage: 'Notification settings saved.',
-    failedMessage: "The notification settings weren't saved.",
+    savedMessage: () => copy.value.notificationsSaved,
+    failedMessage: () => copy.value.notificationsNotSaved,
+    retryLabel: () => copy.value.retry,
     onSubmit: (event, values) => emit('submit', event, values)
   })
 </script>
@@ -57,12 +64,12 @@
 <template>
   <form
     class="layout-section-start flex flex-col gap-(--layout-group-gap)"
-    aria-label="Notifications"
+    :aria-label="copy.notifications"
     novalidate
     @submit.prevent="submit"
   >
     <Subheader
-      title="Notifications"
+      :title="copy.notifications"
       size="small"
     />
     <Card :padded="false">
@@ -71,28 +78,28 @@
           class="m-0 flex min-w-0 flex-col border-0 p-0"
           :disabled="submitting"
         >
-          <legend class="sr-only">Notifications</legend>
+          <legend class="sr-only">{{ copy.notifications }}</legend>
           <Item.List>
             <SettingsRow
-              title="Product updates"
-              description="Occasional emails about new features and changes."
+              :title="copy.productUpdates"
+              :description="copy.productUpdatesDescription"
               variant="compact"
             >
               <Switch
                 v-model="notifications.productUpdates"
-                aria-label="Product updates"
+                :aria-label="copy.productUpdates"
                 :disabled="submitting"
               />
             </SettingsRow>
 
             <SettingsRow
-              title="Security alerts"
-              description="Emails when a sign-in or key change is detected."
+              :title="copy.securityAlerts"
+              :description="copy.securityAlertsDescription"
               variant="compact"
             >
               <Switch
                 v-model="notifications.securityAlerts"
-                aria-label="Security alerts"
+                :aria-label="copy.securityAlerts"
                 :disabled="submitting"
               />
             </SettingsRow>
@@ -102,7 +109,7 @@
       <template #footer>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="medium"
             type="submit"

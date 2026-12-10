@@ -15,6 +15,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import { FORM_COPY, type FormCopy } from '../form-copy'
   import {
     type ProfileAccountErrors,
     type ProfileAccountForm,
@@ -39,6 +40,8 @@
     saveError?: string
     /** The account deletion is in flight; the dialog closes when it ends. */
     deleting?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormCopy>
   }
 
   const props = withDefaults(defineProps<ProfileProps>(), {
@@ -47,7 +50,8 @@
     error: '',
     saving: false,
     saveError: '',
-    deleting: false
+    deleting: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -57,6 +61,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
   const form = reactive<ProfileAccountForm>({ ...props.profile })
   const errors = reactive<ProfileAccountErrors>({ accountName: '', billingEmails: '' })
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -66,12 +71,12 @@
       .split(';')
       .map((value) => value.trim())
       .filter(Boolean)
-    errors.accountName = form.accountName.trim() ? '' : 'This field is required.'
+    errors.accountName = form.accountName.trim() ? '' : copy.value.fieldRequired
     errors.billingEmails = !emails.length
-      ? 'This field is required.'
+      ? copy.value.fieldRequired
       : emails.every((value) => emailPattern.test(value))
         ? ''
-        : 'Enter valid email addresses, separated by semicolons.'
+        : copy.value.billingEmailsInvalid
     return !(errors.accountName || errors.billingEmails)
   }
 
@@ -87,8 +92,9 @@
     saved: () => props.profile,
     loading: () => props.saving,
     error: () => props.saveError,
-    savedMessage: 'Profile saved.',
-    failedMessage: "The profile wasn't saved.",
+    savedMessage: () => copy.value.profileSaved,
+    failedMessage: () => copy.value.profileNotSaved,
+    retryLabel: () => copy.value.retry,
     valid: validate,
     onInvalid: () => {
       const first = errors.accountName ? 'accountName' : 'billingEmails'
@@ -124,7 +130,7 @@
     <div class="flex min-h-0 flex-1 flex-col">
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Profile"
+        :aria-label="copy.accountTitle"
         novalidate
         @submit.prevent="save"
       >
@@ -133,8 +139,8 @@
             class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Profile"
-              description="Manage your identity, company details, address, and sign-in preferences."
+              :title="copy.accountTitle"
+              :description="copy.accountDescription"
               size="small"
             />
             <Transition
@@ -146,7 +152,7 @@
                 class="mt-(--layout-section-gap) flex min-w-0 flex-col gap-(--layout-section-gap)"
                 role="status"
                 aria-busy="true"
-                aria-label="Loading the profile"
+                :aria-label="copy.accountLoading"
               >
                 <Card
                   v-for="section in 3"
@@ -172,7 +178,7 @@
                   <template #actions>
                     <Button
                       type="button"
-                      label="Retry"
+                      :label="copy.retry"
                       variant="secondary"
                       size="small"
                       @click="emit('retry', $event)"
@@ -185,47 +191,50 @@
                 class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
                 :disabled="saving"
               >
-                <legend class="sr-only">Profile</legend>
+                <legend class="sr-only">{{ copy.accountTitle }}</legend>
                 <ProfileGeneralGroup
                   :form="form"
                   :errors="errors"
                   :saving="saving"
+                  :labels="labels"
                 />
                 <ProfileCompanyGroup
                   :form="form"
                   :errors="errors"
                   :saving="saving"
+                  :labels="labels"
                 />
                 <ProfileAddressGroup
                   :form="form"
                   :saving="saving"
+                  :labels="labels"
                 />
                 <SettingsGroup
-                  label="Login settings"
-                  hint="How the users linked to this account sign in."
+                  :label="copy.loginSettings"
+                  :hint="copy.loginSettingsHint"
                   anchor="login-settings"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Allow social login"
-                          description="Users linked to the account can log in with their social network credentials."
+                          :title="copy.allowSocialLogin"
+                          :description="copy.allowSocialLoginDescription"
                           variant="compact"
                         >
                           <Switch
                             v-model="form.allowSocialLogin"
-                            aria-label="Allow social login"
+                            :aria-label="copy.allowSocialLogin"
                             :disabled="saving"
                           />
                         </SettingsRow>
                         <SettingsRow
-                          title="Multi-factor authentication"
-                          description="Require MFA for everyone in the account, see who has set it up and reset a lost device on the MFA management page."
+                          :title="copy.multiFactor"
+                          :description="copy.multiFactorDescription"
                           variant="compact"
                         >
                           <Button
-                            label="Manage MFA"
+                            :label="copy.manageMfa"
                             variant="outline"
                             size="medium"
                             href="/account/security/mfa"
@@ -235,24 +244,24 @@
                     </template>
                   </Card>
                 </SettingsGroup>
-                <ProfileSourceControlGroup />
-                <ProfileAppearanceGroup />
+                <ProfileSourceControlGroup :labels="labels" />
+                <ProfileAppearanceGroup :labels="labels" />
                 <SettingsGroup
-                  label="Danger zone"
-                  hint="Actions that cannot be undone."
+                  :label="copy.dangerZone"
+                  :hint="copy.dangerZoneHint"
                   anchor="danger-zone"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Delete personal account"
-                          description="Permanently deletes this personal account and all its data. It cannot be undone."
+                          :title="copy.deletePersonalAccount"
+                          :description="copy.deletePersonalAccountDescription"
                           variant="compact"
                         >
                           <Button
                             type="button"
-                            label="Delete account"
+                            :label="copy.deleteAccount"
                             variant="danger"
                             size="medium"
                             icon="az az-trash"
@@ -278,12 +287,12 @@
             shortcut="meta+s"
             @save="save"
           >
-            You have unsaved changes.
+            {{ copy.unsavedChanges }}
 
             <template #actions>
               <Button
                 type="button"
-                label="Discard"
+                :label="copy.discard"
                 variant="outline"
                 size="medium"
                 :disabled="saving"
@@ -296,7 +305,7 @@
                 :loading="saving"
                 :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
-                Save
+                {{ copy.save }}
                 <span
                   v-if="shortcutsEnabled"
                   class="pointer-coarse:hidden"
@@ -319,9 +328,9 @@
     <ConfirmDialog
       v-model:open="deleteOpen"
       variant="danger"
-      title="Delete account"
+      :title="copy.deleteAccount"
       size="medium"
-      confirm-label="Delete account"
+      :confirm-label="copy.deleteAccount"
       :confirmation-phrase="savedName"
       :loading="deleting"
       @confirm="confirmDelete"
@@ -329,12 +338,9 @@
       <div class="flex flex-col gap-(--spacing-md)">
         <Alert
           severity="warning"
-          label="Once confirmed, this action can't be reversed."
+          :label="copy.deleteWarning"
         />
-        <p class="m-0 text-body-sm text-(--text-muted)">
-          The account, its applications, domains, users and invoices are deleted with all their
-          data.
-        </p>
+        <p class="m-0 text-body-sm text-(--text-muted)">{{ copy.deleteConsequence }}</p>
       </div>
     </ConfirmDialog>
   </div>

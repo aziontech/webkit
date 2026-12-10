@@ -10,6 +10,7 @@
   import { computed, nextTick, reactive, ref } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import { FORM_COPY, type FormCopy } from '../form-copy'
 
   /** The saved General group, and the values its Save sends. */
   export interface GeneralGroupValues {
@@ -28,13 +29,16 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormCopy>
   }
 
   const props = withDefaults(defineProps<GeneralGroupCardProps>(), {
     values: () => ({ fullName: 'Alex Morgan', language: 'en' }),
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ submit: [event: Event, values: GeneralGroupValues] }>()
@@ -43,14 +47,17 @@
   const generalSubmitted = ref(false)
   const nameEmpty = computed(() => !general.fullName.trim())
 
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+
   const { dirty, submitting, submit } = useCardSave({
     id: 'general-group',
     values: general,
     saved: () => props.values,
     loading: () => props.loading,
     error: () => props.error,
-    savedMessage: 'General settings saved.',
-    failedMessage: "The general settings weren't saved.",
+    savedMessage: () => copy.value.generalSaved,
+    failedMessage: () => copy.value.generalNotSaved,
+    retryLabel: () => copy.value.retry,
     valid: () => {
       generalSubmitted.value = true
       return !nameEmpty.value
@@ -66,12 +73,12 @@
 <template>
   <form
     class="layout-section-start flex flex-col gap-(--layout-group-gap)"
-    aria-label="General"
+    :aria-label="copy.general"
     novalidate
     @submit.prevent="submit"
   >
     <Subheader
-      title="General"
+      :title="copy.general"
       size="small"
     />
     <Card :padded="false">
@@ -80,12 +87,12 @@
           class="m-0 flex min-w-0 flex-col border-0 p-0"
           :disabled="submitting"
         >
-          <legend class="sr-only">General</legend>
+          <legend class="sr-only">{{ copy.general }}</legend>
           <Item.List>
             <SettingsRow
-              title="Full name"
+              :title="copy.fullName"
               required
-              description="The name shown across your account."
+              :description="copy.fullNameDescription"
             >
               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                 <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -95,7 +102,7 @@
                     size="large"
                     :disabled="submitting"
                     class="w-full"
-                    aria-label="Full name"
+                    :aria-label="copy.fullName"
                     required
                     :invalid="generalSubmitted && nameEmpty"
                     :aria-describedby="
@@ -105,15 +112,15 @@
                   <FieldError
                     v-if="generalSubmitted && nameEmpty"
                     id="group-full-name-error"
-                    >This field is required.</FieldError
+                    >{{ copy.fieldRequired }}</FieldError
                   >
                 </div>
               </div>
             </SettingsRow>
 
             <SettingsRow
-              title="Language"
-              description="The interface language."
+              :title="copy.language"
+              :description="copy.languageDescription"
             >
               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                 <LanguageSelect
@@ -121,7 +128,7 @@
                   v-model="general.language"
                   size="large"
                   :disabled="submitting"
-                  aria-label="Language"
+                  :aria-label="copy.language"
                   class="w-full"
                 />
               </div>
@@ -132,7 +139,7 @@
       <template #footer>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="medium"
             type="submit"

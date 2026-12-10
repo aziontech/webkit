@@ -5,9 +5,10 @@
   import Field from '@aziontech/ui/field'
   import Link from '@aziontech/ui/link'
   import Select from '@aziontech/ui/select'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import { FORM_COPY, type FormCopy } from '../form-copy'
 
   /** The saved Preview Toolbar card, and the values its Save sends. */
   export interface PreviewToolbarValues {
@@ -26,18 +27,23 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormCopy>
   }
 
   const props = withDefaults(defineProps<PreviewToolbarCardProps>(), {
     values: () => ({ preprod: 'default', prod: 'default' }),
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ submit: [event: Event, values: PreviewToolbarValues] }>()
 
   const toolbar = reactive<PreviewToolbarValues>({ ...props.values, ...props.defaultDraft })
+
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 
   const { dirty, submitting, submit } = useCardSave({
     id: 'preview-toolbar',
@@ -45,47 +51,44 @@
     saved: () => props.values,
     loading: () => props.loading,
     error: () => props.error,
-    savedMessage: 'Preview Toolbar saved.',
-    failedMessage: "The Preview Toolbar settings weren't saved.",
+    savedMessage: () => copy.value.previewToolbarSaved,
+    failedMessage: () => copy.value.previewToolbarNotSaved,
+    retryLabel: () => copy.value.retry,
     onSubmit: (event, values) => emit('submit', event, values)
   })
 
-  const toolbarOptions = [
-    { label: 'Team default', value: 'default' },
-    { label: 'Enabled', value: 'enabled' },
-    { label: 'Disabled', value: 'disabled' }
-  ]
+  const toolbarOptions = computed(() => [
+    { label: copy.value.toolbarTeamDefault, value: 'default' },
+    { label: copy.value.toolbarEnabled, value: 'enabled' },
+    { label: copy.value.toolbarDisabled, value: 'disabled' }
+  ])
   const toolbarLabel = (value: string) =>
-    toolbarOptions.find((option) => option.value === value)?.label ?? ''
-
-  const PREVIEW_TOOLBAR_NOTE =
-    'Enable the Preview Toolbar on your deployments. To use the toolbar in production, ' +
-    'team members need the browser extension or must enable the toolbar for that domain in the toolbar menu.'
+    toolbarOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
   <form
     class="layout-section-start"
-    aria-label="Preview Toolbar"
+    :aria-label="copy.previewToolbar"
     novalidate
     @submit.prevent="submit"
   >
-    <Card title="Preview Toolbar">
+    <Card :title="copy.previewToolbar">
       <template #default>
         <fieldset
           class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
           :disabled="submitting"
         >
-          <legend class="sr-only">Preview Toolbar</legend>
+          <legend class="sr-only">{{ copy.previewToolbar }}</legend>
 
           <Alert
             severity="info"
-            :label="PREVIEW_TOOLBAR_NOTE"
+            :label="copy.previewToolbarNote"
           />
 
           <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
             <Field>
-              <Field.Label for="tb-preprod">Pre-production deployments</Field.Label>
+              <Field.Label for="tb-preprod">{{ copy.preproductionDeployments }}</Field.Label>
               <Select
                 :options="toolbarOptions"
                 v-model="toolbar.preprod"
@@ -98,7 +101,7 @@
               </Select>
             </Field>
             <Field>
-              <Field.Label for="tb-prod">Production deployments</Field.Label>
+              <Field.Label for="tb-prod">{{ copy.productionDeployments }}</Field.Label>
               <Select
                 :options="toolbarOptions"
                 v-model="toolbar.prod"
@@ -117,11 +120,11 @@
         <div class="flex w-full items-center justify-between gap-(--spacing-sm)">
           <Link
             href="https://example.com/docs/preview-toolbar"
-            label="Learn more about the Preview Toolbar"
+            :label="copy.previewToolbarLearnMore"
             size="medium"
           />
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="medium"
             type="submit"

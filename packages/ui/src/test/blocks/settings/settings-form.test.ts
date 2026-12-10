@@ -93,6 +93,25 @@ describe('settings/settings-form', () => {
       expect(view.getByRole('heading', { level: 2, name })).toBeTruthy()
   })
 
+  it('rewords its headings and actions through labels', () => {
+    const view = render(SettingsForm, {
+      props: { labels: { general: 'Geral', preferences: 'Preferências', discard: 'Descartar' } }
+    })
+    expect(view.getByRole('heading', { level: 2, name: 'Geral' })).toBeTruthy()
+    expect(view.getByRole('heading', { level: 2, name: 'Preferências' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Descartar' })).toBeTruthy()
+    expect(view.getByRole('heading', { level: 2, name: 'Notifications' })).toBeTruthy()
+  })
+
+  it('rewords the profile page and its groups through labels', () => {
+    const view = render(ProfilePage, {
+      props: { labels: { dangerZone: 'Zona de perigo', companyInformation: 'Empresa' } }
+    })
+    expect(view.container.textContent).toContain('Zona de perigo')
+    expect(view.container.textContent).toContain('Empresa')
+    expect(view.container.textContent).toContain('Login settings')
+  })
+
   it('keeps Save and Discard disabled until the form changes, then emits and saves', async () => {
     const view = render(SettingsForm)
     const save = view.getByRole('button', { name: 'Save' }) as HTMLButtonElement

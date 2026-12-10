@@ -16,8 +16,9 @@ export interface UseCardSaveOptions<T extends object> {
   loading: MaybeRefOrGetter<boolean>
   error: MaybeRefOrGetter<string>
   id: string
-  savedMessage: string
-  failedMessage: string
+  savedMessage: MaybeRefOrGetter<string>
+  failedMessage: MaybeRefOrGetter<string>
+  retryLabel: MaybeRefOrGetter<string>
   valid?: () => boolean
   onSubmit: (event: Event, values: T) => void
   onInvalid?: () => void
@@ -70,7 +71,7 @@ export function useCardSave<T extends object>(
 
   watchSaveOutcome(options, submitting, submit, () => {
     commit()
-    toast.success(options.savedMessage, { id: toastId })
+    toast.success(toValue(options.savedMessage), { id: toastId })
   })
 
   return { dirty, baseline, discard, submitting, submit }
@@ -83,10 +84,10 @@ function watchSaveOutcome<T extends object>(
   onSaved: () => void
 ): void {
   const showFailure = () => {
-    toast.error(options.failedMessage, {
+    toast.error(toValue(options.failedMessage), {
       id: `${options.id}-save`,
       description: toValue(options.error),
-      action: { label: 'Retry', onClick: (event: MouseEvent) => submit(event) }
+      action: { label: toValue(options.retryLabel), onClick: (event: MouseEvent) => submit(event) }
     })
   }
 

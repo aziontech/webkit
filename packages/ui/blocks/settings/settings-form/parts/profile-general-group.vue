@@ -6,27 +6,38 @@
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
+  import { FORM_COPY, type FormCopy } from '../form-copy'
   import type { ProfileAccountErrors, ProfileAccountForm } from '../sample'
 
-  defineProps<{ saving: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      saving: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
   const form = defineModel<ProfileAccountForm>('form', { required: true })
   const errors = defineModel<ProfileAccountErrors>('errors', { required: true })
+
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="General"
-    hint="How this account is identified on the platform."
+    :label="copy.general"
+    :hint="copy.accountGeneralHint"
     anchor="general"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Account name"
+            :title="copy.accountName"
             required
-            description="What this account is called across the console."
+            :description="copy.accountNameDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <Input
@@ -34,7 +45,7 @@
                 v-model="form.accountName"
                 size="large"
                 class="w-full"
-                aria-label="Account name"
+                :aria-label="copy.accountName"
                 required
                 :invalid="!!errors.accountName"
                 :aria-describedby="errors.accountName ? 'profile-accountName-error' : undefined"
@@ -49,8 +60,8 @@
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Client ID"
-            description="Can't be changed. Quote it when opening a support ticket about this account."
+            :title="copy.clientId"
+            :description="copy.clientIdDescription"
           >
             <div
               class="flex w-full min-w-0 items-center gap-(--spacing-2xs)"
@@ -63,7 +74,7 @@
               >
               <CopyButton
                 :value="form.clientId"
-                aria-label="Copy client ID"
+                :aria-label="copy.copyClientId"
                 size="medium"
                 variant="ghost"
                 class="shrink-0"

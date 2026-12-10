@@ -5,9 +5,10 @@
   import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import Switch from '@aziontech/ui/switch'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
+  import { FORM_COPY, type FormCopy } from '../form-copy'
 
   /** The saved Deployment Protection card, and the values its Save sends. */
   export interface DeploymentProtectionValues {
@@ -26,13 +27,16 @@
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FormCopy>
   }
 
   const props = withDefaults(defineProps<DeploymentProtectionCardProps>(), {
     values: () => ({ level: 'standard', shareableLinks: true }),
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ submit: [event: Event, values: DeploymentProtectionValues] }>()
@@ -42,48 +46,51 @@
     ...props.defaultDraft
   })
 
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+
   const { dirty, submitting, submit } = useCardSave({
     id: 'deployment-protection',
     values: protection,
     saved: () => props.values,
     loading: () => props.loading,
     error: () => props.error,
-    savedMessage: 'Deployment Protection saved.',
-    failedMessage: "The Deployment Protection settings weren't saved.",
+    savedMessage: () => copy.value.deploymentProtectionSaved,
+    failedMessage: () => copy.value.deploymentProtectionNotSaved,
+    retryLabel: () => copy.value.retry,
     onSubmit: (event, values) => emit('submit', event, values)
   })
 
-  const protectionOptions = [
-    { label: 'Standard protection', value: 'standard' },
-    { label: 'Only preview deployments', value: 'preview' },
-    { label: 'All deployments', value: 'all' }
-  ]
+  const protectionOptions = computed(() => [
+    { label: copy.value.protectionStandard, value: 'standard' },
+    { label: copy.value.protectionPreview, value: 'preview' },
+    { label: copy.value.protectionAll, value: 'all' }
+  ])
   const protectionLabel = (value: string) =>
-    protectionOptions.find((option) => option.value === value)?.label ?? ''
+    protectionOptions.value.find((option) => option.value === value)?.label ?? ''
 </script>
 
 <template>
   <form
     class="layout-section-start"
-    aria-label="Deployment Protection"
+    :aria-label="copy.deploymentProtection"
     novalidate
     @submit.prevent="submit"
   >
-    <Card title="Deployment Protection">
+    <Card :title="copy.deploymentProtection">
       <template #default>
         <fieldset
           class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
           :disabled="submitting"
         >
-          <legend class="sr-only">Deployment Protection</legend>
+          <legend class="sr-only">{{ copy.deploymentProtection }}</legend>
 
           <Alert
             severity="info"
-            label="Control who can access your deployments. Standard protection challenges every visitor before a deployment loads; shareable links let you grant bypass access with a generated URL."
+            :label="copy.deploymentProtectionNote"
           />
 
           <Field>
-            <Field.Label for="dp-level">Authentication</Field.Label>
+            <Field.Label for="dp-level">{{ copy.authentication }}</Field.Label>
             <div class="sm:max-w-(--container-sm)">
               <Select
                 :options="protectionOptions"
@@ -100,10 +107,8 @@
 
           <Field orientation="horizontal">
             <Field.Content>
-              <Field.Label>Shareable links</Field.Label>
-              <p class="text-body-sm text-(--text-muted)">
-                Allow bypassing protection with a generated link.
-              </p>
+              <Field.Label>{{ copy.shareableLinks }}</Field.Label>
+              <p class="text-body-sm text-(--text-muted)">{{ copy.shareableLinksDescription }}</p>
             </Field.Content>
             <Switch
               v-model="protection.shareableLinks"
@@ -115,7 +120,7 @@
       <template #footer>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="medium"
             type="submit"

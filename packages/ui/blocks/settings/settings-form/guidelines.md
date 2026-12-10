@@ -121,6 +121,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-copy.ts`; pass `labels` with any key (`{ fullName: 'Nome completo' }`) to replace it.
 - **Page title:** the page's name, e.g. "Profile"; description: one sentence with a period, e.g. "Define and manage personal account preferences."
 - **Breadcrumb** (the route meta `ConsoleLayout` reads): the parent, then the page title exactly, e.g. "Account settings" › "Profile".
 - **Choices:** sentence case and no parentheses, e.g. "Team default", "Standard protection".
