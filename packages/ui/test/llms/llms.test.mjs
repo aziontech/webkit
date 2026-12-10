@@ -199,6 +199,25 @@ test('llms-full.txt cuts repeats and detail, the per-page files keep them', () =
     'a guarantee that hands work to the app stays'
   )
 
+  const select = entry('components/select.md')
+  const longLists = /^- Long lists: .*$/m
+  assert.ok(files['components/select.md'].match(longLists)[0].length > 300)
+  assert.ok(select.match(longLists)[0].length <= 222, 'a state note keeps its first sentence')
+  assert.match(select, /^## Related\n\n`field`, `multi-select`/m, 'related components as names')
+  assert.ok(
+    select.split('\n').find((l) => l.startsWith('> ')).length <
+      files['components/select.md'].split('\n').find((l) => l.startsWith('> ')).length,
+    'the purpose keeps its first two sentences'
+  )
+
+  const settings = entry('blocks/edit/edit-resource.md')
+  for (const heading of ['## Copy', '## Live on API v6']) {
+    assert.match(files['blocks/edit/edit-resource.md'], new RegExp(`^${heading}\n\n(?!On the block page)\\S`, 'm'))
+    assert.match(settings, new RegExp(`^${heading}\n\nOn the block page: \\[blocks/edit`, 'm'))
+  }
+  assert.match(settings, /^## Related\n\n`shell\/shell-console`, `create\/create-page`/m)
+  assert.ok(settings.match(/^## Asked as\n\n(.+)$/m)[1].split('; ').length <= 8)
+
   for (const m of full.matchAll(/\]\(([^)\s]+\.(?:md|json))\)/g)) {
     if (/^https?:/.test(m[1])) continue
     assert.ok(m[1] in files, `llms-full.txt links ${m[1]}, which is not a file under llms/`)
