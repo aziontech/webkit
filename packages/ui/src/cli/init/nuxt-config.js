@@ -172,6 +172,21 @@ function appendEdits(src, object, last, added) {
   return edits
 }
 
+function missingImports(src, quote) {
+  const wanted = [
+    ['tailwindcss', TAILWIND_SPECIFIER],
+    ['azionUi', PLUGIN_SPECIFIER]
+  ]
+  return wanted
+    .filter(([, specifier]) => !importedName(src, specifier))
+    .map(([name, specifier]) => `import ${name} from ${quote}${specifier}${quote}`)
+}
+
+const applyEdits = (src, edits) =>
+  edits
+    .sort((a, b) => b.at - a.at)
+    .reduce((out, edit) => `${out.slice(0, edit.at)}${edit.text}${out.slice(edit.at)}`, src)
+
 function editConfig(src, needs) {
   const object = findConfigObject(src)
   const { entries, last } = topLevelEntries(src, object)
@@ -184,21 +199,9 @@ function editConfig(src, needs) {
   const indent = entryIndent(src, entries, object.open)
   const css = needs.css ? cssEdit(src, entries.get('css'), quote) : null
   const added = newEntries({ css: needs.css && !css, vite: needs.vite }, indent, quote, names)
-  const edits = []
-  if (css) edits.push(css)
+  const edits = css ? [css] : []
   if (added.length) edits.push(...appendEdits(src, object, last, added))
-  let out = src
-  for (const edit of edits.sort((a, b) => b.at - a.at)) {
-    out = `${out.slice(0, edit.at)}${edit.text}${out.slice(edit.at)}`
-  }
-  const imports = []
-  if (needs.vite && !importedName(src, TAILWIND_SPECIFIER)) {
-    imports.push(`import tailwindcss from ${quote}${TAILWIND_SPECIFIER}${quote}`)
-  }
-  if (needs.vite && !importedName(src, PLUGIN_SPECIFIER)) {
-    imports.push(`import azionUi from ${quote}${PLUGIN_SPECIFIER}${quote}`)
-  }
-  return addImports(out, imports)
+  return addImports(applyEdits(src, edits), needs.vite ? missingImports(src, quote) : [])
 }
 
 export function patchNuxtConfig(src) {
