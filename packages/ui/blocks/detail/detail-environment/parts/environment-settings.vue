@@ -172,7 +172,7 @@
                 <Select.Content />
               </Select>
             </SettingsRow>
-            <div
+            <li
               v-if="policyChanged"
               class="px-(--spacing-md) pb-(--spacing-md)"
             >
@@ -180,7 +180,7 @@
                 severity="warning"
                 :label="policyNotice"
               />
-            </div>
+            </li>
             <SettingsRow
               title="Robots policy"
               :description="ROBOTS[form.robotsPolicy].meaning"

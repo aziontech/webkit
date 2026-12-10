@@ -8,6 +8,7 @@ import { sampleEnvironment } from '../../../../blocks/detail/detail-environment/
 import Loading from '../../../../blocks/detail/detail-environment/variants/loading.vue'
 import NoDeployments from '../../../../blocks/detail/detail-environment/variants/no-deployments.vue'
 import NotFound from '../../../../blocks/detail/detail-environment/variants/not-found.vue'
+import { expectNoA11yViolations } from '../../axe'
 
 const byLabel = (root: Element, label: string) =>
   root.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[aria-label="${label}"]`)!
@@ -88,6 +89,7 @@ describe('detail/detail-environment block', () => {
     expect(view.container.textContent).toContain(
       'The next deployment uses a Deployment Setting set to Single; acme-store-build no longer serves it.'
     )
+    await expectNoA11yViolations(view.container as HTMLElement)
     await saveButton()
   })
 

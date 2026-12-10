@@ -205,6 +205,7 @@
       <div
         v-if="loading"
         class="layout-section-start flex flex-col gap-(--layout-group-gap)"
+        role="status"
         aria-busy="true"
         :aria-label="`Loading ${noun.lower}`"
       >

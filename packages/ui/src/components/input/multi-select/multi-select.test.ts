@@ -389,6 +389,43 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
+    it.each([
+      ['Ctrl', { ctrlKey: true }],
+      ['Meta', { metaKey: true }]
+    ] as const)(
+      'passes %s Enter on the closed trigger to the page and never opens',
+      async (_modifier, modifier) => {
+        const { getByTestId } = render(Harness, { props: { open: false } })
+        cleanupTeleported()
+        const trigger = getByTestId('multi-select-trigger')
+        const seen: { prevented: boolean; ctrl: boolean; meta: boolean }[] = []
+        const onPage = (event: KeyboardEvent) => {
+          if (event.key === 'Enter')
+            seen.push({
+              prevented: event.defaultPrevented,
+              ctrl: event.ctrlKey,
+              meta: event.metaKey
+            })
+        }
+        window.addEventListener('keydown', onPage)
+        const press = new KeyboardEvent('keydown', {
+          key: 'Enter',
+          ...modifier,
+          bubbles: true,
+          cancelable: true
+        })
+        trigger.dispatchEvent(press)
+        await nextTick()
+        window.removeEventListener('keydown', onPage)
+        expect(press.defaultPrevented).toBe(true)
+        expect(seen).toEqual([
+          { prevented: false, ctrl: 'ctrlKey' in modifier, meta: 'metaKey' in modifier }
+        ])
+        expect(trigger.getAttribute('aria-expanded')).toBe('false')
+        expect(listbox()).toBeNull()
+      }
+    )
+
     it('reflects root selection on the injected option (aria-selected + data-selected)', async () => {
       render(Harness, { props: { initial: ['opt-1'] } })
       const panel = listbox()!

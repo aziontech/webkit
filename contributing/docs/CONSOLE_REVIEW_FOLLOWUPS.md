@@ -542,3 +542,12 @@ the matching rows of "P1: decisions for maintainers":
 - Rail depth (F12-CC-6): the sample conforms; the rule now says a group title is a category and the threshold counts one product's resources.
 - `TableCellStatus` against `StatusIndicator` (F12-CC-7): `TableCellStatus` renders a `StatusIndicator`, gains `loading` (the V2.1 "`TableCellStatus` loading" item) and drops `icon`; a category is a `Tag`. A job outcome is a status too, so the earlier split (a `Tag` for a job outcome) was not kept: one look per fact.
   Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.
+
+## Status after the a11y-rerun lane (2026-12-10)
+
+Done (decisions F12-AR-1 to F12-AR-5 in `DECISIONS.md`) on the merged tree (19c7ef1b4):
+
+- The "re-run the a11y harness over the console blocks" item from the console-shell lane is closed. All 80 console blocks pass the light, dark, media and open passes after two block fixes: the settings-loading state of Connectors and Custom Pages is a named busy status, and the Environment policy notice is a list item. Tests: `view-connectors.test.ts`, `view-custom-pages.test.ts`, `detail-environment.test.ts`.
+- The ARIA snapshots: the existing ones still match; `screen-reader.test.ts` › console blocks now pins the shell's landmarks (the Sidebar `nav` of F12-KF-3, the header, the main) and the header tree.
+- The header account button was read twice after the merge ("AC, Amy Chen, AC, Amy Chen, account menu"). `ConsoleLayout` now passes the label alone; `AppHeaderAccount` writes the name (`AC, Amy Chen, Account menu`, F12-OC-4).
+- `MultiSelect` has its own Ctrl Enter test (the V2.1 item left by lane PV).
