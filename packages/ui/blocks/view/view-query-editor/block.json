@@ -63,7 +63,7 @@
   "variants": [
     {
       "name": "Schema",
-      "summary": "The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a Tag, and its constraints.",
+      "summary": "The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a category chip, and its constraints.",
       "file": "variants/schema.vue"
     },
     {

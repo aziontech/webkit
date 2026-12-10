@@ -458,3 +458,33 @@ the matching rows of "P1: decisions for maintainers":
 - Rail depth (F12-CC-6): the sample conforms; the rule now says a group title is a category and the threshold counts one product's resources.
 - `TableCellStatus` against `StatusIndicator` (F12-CC-7): `TableCellStatus` renders a `StatusIndicator`, gains `loading` (the V2.1 "`TableCellStatus` loading" item) and drops `icon`; a category is a `Tag`. A job outcome is a status too, so the earlier split (a `Tag` for a job outcome) was not kept: one look per fact.
   Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.
+
+## Status after lane PV (2026-12-10)
+
+Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
+
+- V2.1 components: `CodeEditor` emits `submit` on Ctrl or Cmd Enter, inside Monaco too (F12-PV-1);
+  a closed `Select` or `MultiSelect` trigger passes Ctrl or Cmd Enter to the page instead of opening
+  (F12-PV-2); `PropertyFilter` closes its list after a token is added, and Enter on a whole property
+  name starts a filter on that property (F12-PV-3); `useCollection` with `routerAdapter` fetches once
+  per change (F12-PV-9); `StatTile` with no trend values reads as a dash, with no chart band
+  (F12-PV-4); `LanguageSelect` shows search only past seven options (F12-PV-5); `TableCellStatus`
+  `loading` comes from lane console-calls (F12-CC-7), so this lane's own version is reverted (F12-PV-6); `SettingsGroup` names its button "Copy section link", described by the
+  heading (F12-PV-7); `PageHeader` takes `headingLevel` (F12-PV-8).
+- P2 "blocks hard-code English copy": `auth/auth-sign-in`, its token card and
+  `dashboard/dashboard-home` read every string from a typed catalog and take `labels` (F12-PV-13).
+- `azion-ui/prefer-table-cell-category` flags a `Tag` that is the whole content of a table cell and
+  has no or a constant severity (F12-PV-11).
+- `sync` and `init` ship every Markdown file of a skill's folder, so a skill can keep reference
+  files beside `SKILL.md` (F12-PV-12).
+- `apps/demos/src/blocks/table-view.deployments.ts` is re-recorded from the block (F12-PV-10).
+
+Left:
+
+| Item                                       | Recommendation                                                                                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product map as a reference file            | `skills/azion-ui-azion-resources` stays a skill: the docs site renders only `SKILL.md`, so a reference file would drop off its page. Move it once the site renders references. |
+| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                                                 |
+| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
+| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
+| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |

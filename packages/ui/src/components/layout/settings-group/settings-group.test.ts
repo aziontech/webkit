@@ -83,7 +83,9 @@ describe('SettingsGroup', () => {
         .container as HTMLElement
     )
     expect(anchored.getByRole('heading', { level: 2 }).id).toBe('general')
-    expect(anchored.getByRole('button', { name: 'Copy link to the General section' })).toBeTruthy()
+    const copy = anchored.getByRole('button', { name: 'Copy section link' })
+    expect(copy.getAttribute('aria-describedby')).toBe('general')
+    expect(anchored.queryAllByRole('button', { name: /General/ })).toHaveLength(0)
   })
 
   it('keeps the gutter copy-link hit area inside the 24px gutter, so it never crosses the page edge', () => {
@@ -101,7 +103,7 @@ describe('SettingsGroup', () => {
       render(SettingsGroup, { props: { label: 'General', anchor: 'general' } })
         .container as HTMLElement
     )
-    await fireEvent.click(view.getByRole('button', { name: 'Copy link to the General section' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Copy section link' }))
     expect(write).toHaveBeenCalledWith(expect.stringMatching(/#general$/))
     await vi.waitFor(() => expect(view.getByRole('button', { name: 'Link copied' })).toBeTruthy())
     write.mockRestore()

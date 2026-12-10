@@ -127,10 +127,7 @@
     if (!hasValue.value) return 'no-data'
     return hasTrend.value ? 'sparkline' : 'not-enough-data'
   })
-  const bandShown = computed(() => {
-    if (props.loading) return props.trend.length > 0
-    return props.trend.length > 0 || band.value === 'no-data'
-  })
+  const bandShown = computed(() => props.trend.length > 0)
   let releaseBand: (() => void) | null = null
   watch(
     bandShown,

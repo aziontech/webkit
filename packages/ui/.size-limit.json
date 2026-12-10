@@ -96,7 +96,7 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "62.85 KB",
+    "limit": "62.9 KB",
     "entryOnly": true
   },
   {
@@ -517,7 +517,7 @@
   {
     "name": "article-index-section",
     "path": "src/components/section/article-index-section/article-index-section.vue",
-    "limit": "43.3 KB",
+    "limit": "43.4 KB",
     "entryOnly": true
   },
   {
@@ -580,7 +580,7 @@
   {
     "name": "plan-comparison-section",
     "path": "src/components/section/plan-comparison-section/plan-comparison-section.vue",
-    "limit": "43.45 KB",
+    "limit": "43.5 KB",
     "entryOnly": true
   },
   {
@@ -656,7 +656,7 @@
   {
     "name": "job-posting-section",
     "path": "src/components/section/job-posting-section/job-posting-section.vue",
-    "limit": "67.25 KB",
+    "limit": "67.3 KB",
     "entryOnly": true
   },
   {
@@ -741,7 +741,7 @@
   {
     "name": "site-footer-section",
     "path": "src/components/section/site-footer-section/site-footer-section.vue",
-    "limit": "50.05 KB",
+    "limit": "50.2 KB",
     "entryOnly": true
   },
   {
@@ -1143,7 +1143,7 @@
   {
     "name": "page-header",
     "path": "src/components/layout/page-header/page-header.vue",
-    "limit": "1.15 KB"
+    "limit": "1.2 KB"
   },
   {
     "name": "subheader",
@@ -1206,24 +1206,24 @@
   {
     "name": "phone-input",
     "path": "src/components/input/phone-input/phone-input.vue",
-    "limit": "43.55 KB",
+    "limit": "43.6 KB",
     "entryOnly": true
   },
   {
     "name": "language-select",
     "path": "src/components/input/language-select/language-select.vue",
-    "limit": "37 KB",
+    "limit": "37.15 KB",
     "entryOnly": true
   },
   {
     "name": "select",
     "path": "src/components/input/select/index.ts",
-    "limit": "31.95 KB"
+    "limit": "32 KB"
   },
   {
     "name": "multi-select",
     "path": "src/components/input/multi-select/index.ts",
-    "limit": "38.4 KB",
+    "limit": "38.5 KB",
     "entryOnly": true
   },
   {
@@ -1449,7 +1449,7 @@
   {
     "name": "code-editor",
     "path": "src/components/code/code-editor/code-editor.vue",
-    "limit": "12.25 KB"
+    "limit": "13.45 KB"
   },
   {
     "name": "button-group",
@@ -2233,7 +2233,7 @@
   {
     "name": "multi-select-trigger",
     "path": "src/components/input/multi-select/multi-select-trigger/multi-select-trigger.vue",
-    "limit": "6.55 KB",
+    "limit": "6.7 KB",
     "entryOnly": true
   },
   {
@@ -2259,7 +2259,7 @@
   {
     "name": "select-trigger",
     "path": "src/components/input/select/select-trigger/select-trigger.vue",
-    "limit": "1.96 KB"
+    "limit": "2.1 KB"
   },
   {
     "name": "select-content",

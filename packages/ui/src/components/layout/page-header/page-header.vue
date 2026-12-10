@@ -83,7 +83,8 @@
           :data-testid="`${testId}__title`"
           :data-size="size"
           :data-nested="$slots['breadcrumbs'] || size === 'small' ? '' : null"
-          tabindex="-1"
+          :data-heading-level="headingLevel"
+          :tabindex="headingLevel === 2 ? undefined : -1"
           class="outline-none text-balance text-(--text-default) text-title-md data-[size=large]:text-title-lg data-[nested]:text-title-nested"
         >
           {{ title }}

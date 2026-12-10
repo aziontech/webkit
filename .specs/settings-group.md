@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 3bbe6335f41804b9a318b3201d0fec654a8fca8bd47adba893828953bf3898e7
-spec_version: 11
+checksum: 01f3537b397a56daf40db34c079485c352eb04456e0d0a45eb68a9c63037e46f
+spec_version: 12
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-04
+last_updated: 2026-12-10
 ---
 
 # SettingsGroup — Component Spec
@@ -125,7 +125,7 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | copy-link reveal         | `transition-opacity duration-fast-02 ease-productive-entrance`                  | semantic                                               | `motion-reduce:transition-none` |
 | disclosure hover         | `transition-colors duration-fast-02 ease-productive-entrance`                   | semantic                                               | `motion-reduce:transition-none` |
-| chevron rotate           | `transition-[rotate] duration-fast-02 ease-productive-entrance`                | semantic                                               | `motion-reduce:transition-none` |
+| chevron rotate           | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | semantic                                               | `motion-reduce:transition-none` |
 | body unfold (grid track) | `transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 | body fade and lift       | `transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance`  | semantic                                               | `motion-reduce:transition-none` |
 
@@ -150,16 +150,16 @@ _none_
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the copy-link and the disclosure button (plus `ring-offset` on the disclosure).
 - Keyboard map: `Tab` reaches the copy-link, the disclosure, the `hint` glyph, the `info` slot's controls and then the body; `Enter`/`Space` toggles the disclosure.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name or the disclosure's; name it after the topic (`Help: Advanced`).
-- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy link to the {title} section"; after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
+- ARIA: the disclosure is a `button` inside the h2 with `aria-expanded` and `aria-controls` pointing at the body (`useId`); a folded body is `inert` and `aria-hidden`. The copy-link button is named "Copy section link" and described by its heading (`aria-describedby` on the h2 id), so its name never repeats the band label: on a collapsible band named "Advanced" the disclosure is the one control whose name holds "Advanced", and a voice command or a test that asks for that name finds one control (F12-PV-7, console review V2.1); after a successful copy its glyph turns into a check and its name into "Link copied" for two seconds, then both return.
 - Contrast ≥4.5:1 for the title.
 - `motion-reduce:transition-none` on every transition.
 
 ## Internationalization
 
-| Key                        | English source                     | Override prop |
-| -------------------------- | ---------------------------------- | ------------- |
-| `settingsGroup.copyLink`   | `Copy link to the {title} section` | —             |
-| `settingsGroup.linkCopied` | `Link copied`                      | —             |
+| Key                        | English source      | Override prop |
+| -------------------------- | ------------------- | ------------- |
+| `settingsGroup.copyLink`   | `Copy section link` | —             |
+| `settingsGroup.linkCopied` | `Link copied`       | —             |
 
 - Formatting: none. The `label`, `hint` and the `info` slot are the consumer's text.
 

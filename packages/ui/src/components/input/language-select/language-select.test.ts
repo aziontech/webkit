@@ -30,6 +30,10 @@ const waitFor = async (check: () => boolean) => {
 
 const searchInput = () => document.activeElement as HTMLInputElement
 
+const MANY = ['en', 'pt-BR', 'es', 'fr-FR', 'de-DE', 'it-IT', 'ja-JP', 'ko-KR'].map((value) => ({
+  value
+}))
+
 afterEach(() => {
   document.body
     .querySelectorAll('[data-testid="select-content"], [data-testid="language-select__content"]')
@@ -106,10 +110,10 @@ describe('LanguageSelect', () => {
 
   it('filters by name, tag and country, and picks with Enter', async () => {
     const user = userEvent.setup()
-    const { getByRole, emitted } = render(LanguageSelect)
+    const { getByRole, emitted } = render(LanguageSelect, { props: { options: MANY } })
     getByRole('combobox').focus()
     await user.keyboard('{Enter}')
-    await waitFor(() => items().length === 3)
+    await waitFor(() => items().length === 8)
     await user.keyboard('brazil')
     await waitFor(() => items().length === 1)
     expect(items()[0].textContent).toContain('Português (Brasil)')
@@ -123,11 +127,24 @@ describe('LanguageSelect', () => {
     expect(document.activeElement).toBe(getByRole('combobox'))
   })
 
+  it('opens seven or fewer languages as a plain list with no search box', async () => {
+    const user = userEvent.setup()
+    const { getByRole, emitted } = render(LanguageSelect)
+    getByRole('combobox').focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => items().length === 3)
+    expect(document.body.querySelector('[data-testid="language-select__search"]')).toBeNull()
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(emitted()['update:modelValue']?.length).toBe(1)
+  })
+
   it('shows the empty line as a status when nothing matches', async () => {
     const user = userEvent.setup()
-    const { getByRole } = render(LanguageSelect, { props: { emptyTitle: 'Nothing here' } })
+    const { getByRole } = render(LanguageSelect, {
+      props: { emptyTitle: 'Nothing here', options: MANY }
+    })
     await user.click(getByRole('combobox'))
-    await waitFor(() => items().length === 3)
+    await waitFor(() => items().length === 8)
     await user.keyboard('zzz')
     await waitFor(() => items().length === 0)
     const empty = document.body.querySelector(
@@ -281,13 +298,13 @@ describe('LanguageSelect', () => {
     const Wrapper = defineComponent({
       setup: () => () =>
         h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR, es } }, () =>
-          h(LanguageSelect)
+          h(LanguageSelect, { options: MANY })
         )
     })
     const { getByRole } = render(Wrapper)
     const trigger = getByRole('combobox', { name: 'Idioma' })
     await user.click(trigger)
-    await waitFor(() => items().length === 3)
+    await waitFor(() => items().length === 8)
     expect(searchInput().getAttribute('placeholder')).toBe('Buscar idioma')
   })
 

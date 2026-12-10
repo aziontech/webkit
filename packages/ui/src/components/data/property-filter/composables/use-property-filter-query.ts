@@ -48,6 +48,7 @@ export interface UsePropertyFilterQueryReturn {
   suggestions: ComputedRef<Suggestion[]>
   syncCaret: (event: Event) => void
   touch: (value: boolean) => void
+  reset: () => void
   payload: (operation: PropertyFilterOperation) => PropertyFilterSubmit
 }
 
@@ -132,6 +133,15 @@ const spliceAt = (text: string, from: number, to: number, insert: string): strin
   return `${text.slice(0, from)}${insert}${/^\s/.test(after) ? '' : ' '}${after}`
 }
 
+const submitPayload = (
+  text: string,
+  parsed: ReturnType<typeof parseQuery>,
+  operation: PropertyFilterOperation
+): PropertyFilterSubmit => ({
+  text,
+  query: text.trim() ? flatQuery(parsed) : { tokens: [], operation }
+})
+
 const announceShownError = (shown: ComputedRef<boolean>, error: ComputedRef<string>): void => {
   const { announce } = useAnnouncer()
   watch(
@@ -197,9 +207,10 @@ export function usePropertyFilterQuery(
     touch: (value) => {
       touched.value = value
     },
-    payload: (operation) => ({
-      text: text.value,
-      query: text.value.trim() ? flatQuery(builtInParse.value) : { tokens: [], operation }
-    })
+    reset: () => {
+      text.value = ''
+      touched.value = false
+    },
+    payload: (operation) => submitPayload(text.value, builtInParse.value, operation)
   }
 }

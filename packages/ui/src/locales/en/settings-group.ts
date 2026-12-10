@@ -1,4 +1,4 @@
 export const settingsGroup = {
-  copyLink: 'Copy link to the {title} section',
+  copyLink: 'Copy section link',
   linkCopied: 'Link copied'
 } as const

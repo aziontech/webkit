@@ -1246,7 +1246,7 @@ export const es: Messages = {
     linkCopied: 'Enlace copiado'
   },
   settingsGroup: {
-    copyLink: 'Copiar enlace a la sección {title}',
+    copyLink: 'Copiar enlace a la sección',
     linkCopied: 'Enlace copiado'
   },
   severityTag: {

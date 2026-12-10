@@ -55,10 +55,17 @@ function flatMarkdown(dir) {
     .map((e) => e.name)
 }
 
+function markdownTree(dir, prefix) {
+  return listDir(dir).flatMap((e) => {
+    if (e.isDirectory()) return markdownTree(join(dir, e.name), `${prefix}${e.name}/`)
+    return e.isFile() && e.name.endsWith('.md') ? [`${prefix}${e.name}`] : []
+  })
+}
+
 function skillFiles(dir) {
   return listDir(dir)
     .filter((e) => e.isDirectory() && existsSync(join(dir, e.name, 'SKILL.md')))
-    .map((e) => `${e.name}/SKILL.md`)
+    .flatMap((e) => markdownTree(join(dir, e.name), `${e.name}/`))
 }
 
 export function listBundle(templatesDir = AI_TEMPLATES) {

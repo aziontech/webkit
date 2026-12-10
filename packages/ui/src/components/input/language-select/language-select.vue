@@ -205,7 +205,18 @@
     })
   })
 
+  const searchable = computed(() => props.options.length > 7)
+
+  const onTrigger = (event: KeyboardEvent) => {
+    if (searchable.value) onTriggerKeydown(event)
+  }
+
+  const onContent = (event: KeyboardEvent) => {
+    if (searchable.value) onContentKeydown(event)
+  }
+
   const filteredOptions = computed(() => {
+    if (!searchable.value) return props.options
     const keys = new Set(filtered.value.map((item) => item.key))
     return props.options.filter((o) => keys.has(o.value))
   })
@@ -231,7 +242,7 @@
       :aria-label="triggerLabel"
       :data-testid="`${testId}__trigger`"
       class="pointer-coarse:min-h-11 data-[variant=ghost]:[&>[data-slot=value]]:sr-only"
-      @keydown="onTriggerKeydown"
+      @keydown="onTrigger"
     >
       <template #leading>
         <i
@@ -255,9 +266,12 @@
     <SelectContent
       class="min-w-max"
       :data-testid="`${testId}__content`"
-      @keydown="onContentKeydown"
+      @keydown="onContent"
     >
-      <template #search>
+      <template
+        v-if="searchable"
+        #search
+      >
         <Input
           :id="searchId"
           :model-value="query"
@@ -279,7 +293,7 @@
         :id="optionId(option.value)"
         :key="option.value"
         :value="option.value"
-        :data-active="index === activeIndex || null"
+        :data-active="(searchable && index === activeIndex) || null"
         :data-testid="`${testId}__item`"
         class="pointer-coarse:min-h-11 data-[active]:bg-(--bg-hover)"
         @mousemove="setActive(index)"
@@ -301,7 +315,7 @@
         >
       </SelectItem>
       <p
-        v-if="filteredOptions.length === 0"
+        v-if="searchable && filteredOptions.length === 0"
         role="status"
         :data-testid="`${testId}__search-empty`"
         class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"

@@ -1,6 +1,7 @@
 <script setup>
   import Button from '@aziontech/ui/button'
   import CodeEditor from '@aziontech/ui/code-editor'
+  import Kbd from '@aziontech/ui/kbd'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
@@ -50,6 +51,7 @@
     pad-line-numbers
     height="12rem"
     aria-label="Function editor"
+    @submit="run"
   >
     <template #toolbar>
       <ToggleGroup
@@ -70,12 +72,19 @@
         >{{ output }}</span
       >
       <Button
-        label="Run"
         variant="secondary"
         size="small"
         icon="az az-play"
         @click="run"
-      />
+      >
+        Run
+        <Kbd
+          meta
+          key-name="enter"
+          size="small"
+          aria-hidden="true"
+        />
+      </Button>
     </template>
   </CodeEditor>
 </template>

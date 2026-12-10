@@ -33,6 +33,8 @@ const RULE_PURPOSE = {
     'text Input used for a number, a date, a phone number or a secret (native type or a date format)',
   'prefer-date-picker': 'date or time typed as text instead of DatePicker or DateRangePicker',
   'no-raw-id-input': 'resource ID typed as text instead of a searchable picker',
+  'prefer-table-cell-category':
+    'Tag with no or a constant severity in a DataTable cell instead of TableCellCategory',
   'no-dropped-children':
     'content inside an Azion UI component with no default slot, never rendered',
   'require-stable-slot-forwarding':
@@ -50,6 +52,7 @@ const TEMPLATE_ONLY_RULES = [
   'prefer-value-control',
   'prefer-date-picker',
   'no-raw-id-input',
+  'prefer-table-cell-category',
   'no-dropped-children',
   'prefer-hint',
   'require-stable-slot-forwarding'

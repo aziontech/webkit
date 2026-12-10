@@ -28,6 +28,7 @@ import preferDatePicker from './rules/prefer-date-picker.js'
 import preferDefineModel from './rules/prefer-define-model.js'
 import preferHint from './rules/prefer-hint.js'
 import preferHrefInMenuNode from './rules/prefer-href-in-menu-node.js'
+import preferTableCellCategory from './rules/prefer-table-cell-category.js'
 import preferTreeShakeableRoot from './rules/prefer-tree-shakeable-root.js'
 import preferValueControl from './rules/prefer-value-control.js'
 import requireAccessibleName from './rules/require-accessible-name.js'
@@ -81,7 +82,8 @@ const rules = {
   'no-schema-form-page': noSchemaFormPage,
   'no-tabs-in-page-header': noTabsInPageHeader,
   'require-confirm-destructive': requireConfirmDestructive,
-  'require-tag-severity': requireTagSeverity
+  'require-tag-severity': requireTagSeverity,
+  'prefer-table-cell-category': preferTableCellCategory
 }
 
 const FILES = [
@@ -153,7 +155,8 @@ const RECOMMENDED = {
   'no-schema-form-page': 'warn',
   'no-tabs-in-page-header': 'warn',
   'require-confirm-destructive': 'warn',
-  'require-tag-severity': 'warn'
+  'require-tag-severity': 'warn',
+  'prefer-table-cell-category': 'error'
 }
 
 export const HEURISTIC_RULES = Object.freeze([

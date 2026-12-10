@@ -38,9 +38,9 @@ A database whose tables cannot be listed (`tablesUnavailableReason` set; the dat
 
 The pane opens with the table name and a `ToggleGroup` switching Data and Definition. Data has a Filter rows `Input`, an outlined Sort `Button`, a Refresh `IconButton` and the primary Insert `Button`, over the rows. The rows are a compact `DataTable` (`row-key="__k"`, `selectable`, `sortable`, `paginated` at 25 rows with 25, 50 and 100 per page) named `Rows of <table>`: one column per table column with a `header-<name>` slot that shows the name, its type muted and a key on the primary key, a `cell-<name>` slot that renders values in the code font and `NULL` in muted italics, and a trailing action column with a Delete row `IconButton` that asks in a small `ConfirmDialog` (`Delete row`, the table named in the sentence) before the row goes. Sorting by a header sorts the loaded rows; selection resets when another table is picked. An empty table fills the `#empty` slot with a small `EmptyState` holding Insert row and Import data from CSV, and a CSV dropped on it emits `import-csv` with the drop event (the files are on `event.dataTransfer`), as the button does with its click; a filter that matches nothing shows a small `EmptyState` named with the filter text and a Clear filter button. Each Delete row button names its row (`Delete row 3`).
 
-### E. Table definition — `Button`, `Card`, `DataTable`, `Tag` (optional)
+### E. Table definition — `Button`, `Card`, `DataTable`, `TableCellCategory` (optional)
 
-Definition shows a Columns heading with an Add column `Button`, over a flush `Card` holding a `DataTable` of the column name, its type as a secondary `Tag`, and its constraints.
+Definition shows a Columns heading with an Add column `Button`, over a flush `Card` holding a `DataTable` of the column name, its type as a `TableCellCategory` chip, and its constraints.
 
 ### F. Query history — `Sidebar`, `Input`, `DropdownMenu` (required)
 

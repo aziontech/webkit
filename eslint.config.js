@@ -144,6 +144,7 @@ export default [
     plugins: { 'azion-ui': azionUiPlugin },
     rules: {
       'azion-ui/no-physical-direction': 'error',
+      'azion-ui/prefer-table-cell-category': 'error',
       'azion-ui/require-stable-slot-forwarding': 'error',
       'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$'] }]
     }

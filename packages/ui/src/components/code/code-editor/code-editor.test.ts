@@ -9,6 +9,7 @@ import Diff from '../../../../examples/code-editor/diff.vue'
 import ReadonlyExample from '../../../../examples/code-editor/readonly.vue'
 import WithToolbar from '../../../../examples/code-editor/with-toolbar.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
+import { provideShortcutsEnabled } from '../../../composables/use-shortcuts'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import Field from '../../input/field/field.vue'
@@ -129,6 +130,24 @@ const pressTab = (input: HTMLElement, shiftKey = false) =>
   input.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true })
   )
+
+const apple = /mac/i.test(navigator.platform || navigator.userAgent)
+const submitPress = () =>
+  new KeyboardEvent('keydown', {
+    key: 'Enter',
+    metaKey: apple,
+    ctrlKey: !apple,
+    bubbles: true,
+    cancelable: true
+  })
+const pagePresses = () => {
+  const seen: KeyboardEvent[] = []
+  const listener = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') seen.push(event)
+  }
+  window.addEventListener('keydown', listener)
+  return { seen, stop: () => window.removeEventListener('keydown', listener) }
+}
 
 describe('CodeEditor', () => {
   it('renders the plain editor with a gutter and updates v-model', async () => {
@@ -724,10 +743,93 @@ describe('CodeEditor', () => {
     await waitFor(() => expect(input.tabIndex).toBe(-1))
   })
 
+  it('emits submit on meta+enter in the plain editor and lets the press reach the page', async () => {
+    const onSubmit = vi.fn()
+    const { container } = render(CodeEditor, {
+      props: { modelValue: 'x', ariaLabel: 'Query', onSubmit }
+    })
+    const input = textarea(container)
+    expect(input.getAttribute('aria-keyshortcuts')).toContain('Enter')
+    const page = pagePresses()
+    const press = submitPress()
+    input.dispatchEvent(press)
+    page.stop()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit.mock.calls[0]?.[0]).toBe(press)
+    expect(page.seen).toEqual([press])
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not submit while disabled or with the shortcuts switch off', async () => {
+    const onSubmit = vi.fn()
+    const disabled = ref(true)
+    const enabled = ref(true)
+    const view = render(
+      defineComponent({
+        components: { CodeEditor },
+        setup: () => {
+          provideShortcutsEnabled(enabled)
+          return { disabled, onSubmit }
+        },
+        template: `<CodeEditor model-value="x" aria-label="Query" :disabled="disabled" @submit="onSubmit" />`
+      })
+    )
+    const input = textarea(view.container)
+    input.dispatchEvent(submitPress())
+    expect(input.hasAttribute('aria-keyshortcuts')).toBe(false)
+    disabled.value = false
+    enabled.value = false
+    await nextTick()
+    input.dispatchEvent(submitPress())
+    expect(input.hasAttribute('aria-keyshortcuts')).toBe(false)
+    expect(onSubmit).not.toHaveBeenCalled()
+    enabled.value = true
+    await nextTick()
+    input.dispatchEvent(submitPress())
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops the Monaco binding on meta+enter, emits submit and passes a copy to the page', async () => {
+    const fake = fakeMonaco()
+    const onSubmit = vi.fn()
+    const view = render(CodeEditor, {
+      props: {
+        modelValue: 'x',
+        ariaLabel: 'Query',
+        loader: () => Promise.resolve(fake.api),
+        onSubmit
+      }
+    })
+    const root = view.getByTestId('code-editor')
+    await waitFor(() => expect(root.getAttribute('data-mode')).toBe('monaco'))
+    const input = view.getByTestId('code-editor__monaco').querySelector('textarea')!
+    await waitFor(() => expect(input.getAttribute('aria-keyshortcuts')).toContain('Enter'))
+    let reachedMonaco = false
+    input.addEventListener('keydown', () => (reachedMonaco = true))
+    const page = pagePresses()
+    const press = submitPress()
+    input.dispatchEvent(press)
+    page.stop()
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(press.defaultPrevented).toBe(true)
+    expect(reachedMonaco).toBe(false)
+    expect(page.seen).toHaveLength(1)
+    expect(page.seen[0]).not.toBe(press)
+    expect(page.seen[0]?.defaultPrevented).toBe(false)
+    expect(page.seen[0]?.ctrlKey).toBe(press.ctrlKey)
+  })
+
   it('runs the With toolbar example and shows the response', async () => {
     const view = render(WithToolbar)
     await fireEvent.click(view.getByRole('button', { name: 'Run' }))
     expect(view.getByText('Response: Hello').getAttribute('role')).toBe('status')
+  })
+
+  it('runs the With toolbar example from inside the editor with meta+enter', async () => {
+    const view = render(WithToolbar)
+    textarea(view.container).dispatchEvent(submitPress())
+    await waitFor(() => expect(view.getByText('Response: Hello')).toBeTruthy())
   })
 
   it.each([

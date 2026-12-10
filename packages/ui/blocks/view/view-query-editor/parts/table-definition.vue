@@ -2,7 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
   import type { QueryEditorTable } from '../types'
@@ -59,11 +59,7 @@
             <span class="min-w-0 truncate">{{ value }}</span>
           </template>
           <template #cell-type="{ value }">
-            <Tag
-              :label="value"
-              severity="neutral"
-              size="medium"
-            />
+            <TableCellCategory :label="value" />
           </template>
           <template #cell-constraints="{ value }">
             <span class="text-body-sm text-(--text-muted)">{{ value || '—' }}</span>

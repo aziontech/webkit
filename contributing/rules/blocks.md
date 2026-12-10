@@ -50,6 +50,12 @@ A block is a screen an app feeds, not a demo. The page SFC:
   `row-action`, `submit`…; activation events put the DOM event first) and owns two-way state
   the parent must control through `defineModel` (time range, open folder, active tab);
 - fakes no backend: no `setTimeout` refresh, save or upload; the parent sets `loading`.
+- keeps its copy in a typed catalog beside it (`lib/<what>-copy.ts`, or `<stem>-copy.ts` in a
+  flat block: an object of English strings, or one per locale), reads every visible string from
+  it, and takes `labels?: Partial<…Copy>` (exported as `<Name>Labels`) that replaces the defaults
+  key by key, so an app translates or rewords the screen without forking it (decision F12-PV-13;
+  `auth/auth-sign-in`, its `token-sign-in.vue` and `dashboard/dashboard-home` carry it, and every
+  other block takes it when its copy is next touched).
 
 `sample.ts` holds every record, series and fixed clock (`Date.UTC`), typed with
 `import type { … } from './<name>.vue'` (the `validate-references` hook lets that type import

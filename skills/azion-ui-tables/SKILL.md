@@ -440,20 +440,11 @@ colour _is_ the information.
     icon="az az-layers"
   />
 </template>
-
-<template #cell-repository="{ value }">
-  <Tag
-    severity="neutral"
-    size="medium"
-    icon="az az-github"
-    class="max-w-full"
-  >
-    <span class="min-w-0 truncate">{{ value }}</span>
-  </Tag>
-</template>
 ```
 
-A status cell is `TableCellStatus` (below).
+A status cell is `TableCellStatus` (below). The lint rule `azion-ui/prefer-table-cell-category`
+reports a `Tag` with no `severity`, or a constant one, inside a `#cell-*` slot of `DataTable`, so
+a category chip cannot slip back in as a bare `Tag`.
 
 **A boolean column is not a Yes / No chip.** A flag the API returns as `true` / `false` (`active`,
 `is_default`, `secret`, `debug`) becomes one of three things:

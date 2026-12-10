@@ -1245,7 +1245,7 @@ export const ptBR: Messages = {
     linkCopied: 'Link copiado'
   },
   settingsGroup: {
-    copyLink: 'Copiar link da seção {title}',
+    copyLink: 'Copiar link da seção',
     linkCopied: 'Link copiado'
   },
   severityTag: {

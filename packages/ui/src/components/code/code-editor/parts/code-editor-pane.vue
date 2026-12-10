@@ -37,6 +37,8 @@
     controlId: string | undefined
     /** Accessible name of the text area outside a diff. */
     plainLabel: string | undefined
+    /** Shortcuts the main text area announces; empty announces none. */
+    keyShortcuts: string
     /** Ids that describe the main text area. */
     describedBy: string
     /** The value is invalid. */
@@ -175,6 +177,7 @@
           :aria-invalid="(pane.main && invalid) || undefined"
           :aria-readonly="!pane.editable || undefined"
           :aria-describedby="pane.main ? describedBy : undefined"
+          :aria-keyshortcuts="(pane.main && keyShortcuts) || undefined"
           :class="INPUT_CLASS"
           :data-testid="`${testId}__${pane.main ? 'input' : 'original'}`"
           @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"

@@ -117,9 +117,8 @@
         v-if="anchor"
         type="button"
         :data-testid="`${testId}__copy-link`"
-        :aria-label="
-          copied ? t('settingsGroup.linkCopied') : t('settingsGroup.copyLink', { title: label })
-        "
+        :aria-label="copied ? t('settingsGroup.linkCopied') : t('settingsGroup.copyLink')"
+        :aria-describedby="anchor"
         :data-state="copied ? 'copied' : undefined"
         :class="COPY_LINK_CLASS"
         @click="copyLink"

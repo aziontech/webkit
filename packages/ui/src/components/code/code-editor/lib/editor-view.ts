@@ -87,3 +87,8 @@ export function withoutKeys(
   for (const [key, value] of Object.entries(attrs)) if (!keys.includes(key)) rest[key] = value
   return rest
 }
+
+export const labelTextFor = (id: string | undefined): string => {
+  const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null
+  return label?.textContent?.trim() ?? ''
+}
