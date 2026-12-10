@@ -136,6 +136,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - Build the rows on `AttributeEditor` so add, remove, focus and announcements behave the same on every key and value editor.
 - Keep the label of each field inside its `InputGroupAddon`, tied to the field by `for`.
 - Reset the drawer on open so a closed and reopened drawer never shows stale rows.
+- Open the drawer from a URL flag (a link such as `?create=1`) in `onMounted`, after the page renders in the browser, so a server render never draws an open drawer the browser then has to tear down.
 - Follow `skills/azion-ui-form` for required states and `skills/azion-ui-lists` for the list page.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 

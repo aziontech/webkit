@@ -297,6 +297,10 @@ none.
 - The breadcrumb and an in-page `PageHeader` are **different roles**: the crumb is top chrome that
   says _where you are_ once you are below a module; the `PageHeader` is the page's own title +
   description + actions.
+- **Two breadcrumbs on one page take two names.** A page whose body draws its own trail (the
+  path of `view/view-file-browser` under the header's trail) names that one for what it walks
+  (`aria-label="Folder path"`), so a screen reader's landmark list reads two navigations, not two
+  called Breadcrumb.
 
 ### Shell 2 — focused creation: the `top-bar/top-bar-creation` bar
 

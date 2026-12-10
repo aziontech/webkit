@@ -1327,6 +1327,10 @@ attribute, which is how you lock the scope on submit.
 Rules:
 
 - **`<legend>` is the fieldset's first child**, and `sr-only` when a visible title already shows it.
+- **Wrap the sections in one `div` inside the `fieldset`.** A `SettingsGroup` inserted or removed by
+  `v-if` as a direct child of a `fieldset`, in the same frame as a text change inside a container
+  query, can lose its layout box in Chromium, and its fields vanish; the wrapper keeps them
+  (`create/create-drawer` does this).
 - **Related radios/checkboxes are their own group** — a set of checkboxes is a `<fieldset>` whose
   `<legend>` is the question; the choice cards are the options. A set of radios is one `RadioGroup`
   (a `radiogroup` named by `aria-label`, or by the `Field.Legend` of the `Field.Set` around it). `Field.Set` + `Field.Legend` render that

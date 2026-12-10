@@ -6602,7 +6602,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
   (Traffic by default, Usage for consumption).
 - The empty first page of one resource list: use `state/state-first-use`.
 - Only the shell, with another page inside: use `shell/shell-console`.
-- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`.
+- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`. They draw the first paint, before the app knows which Home to render; once this block is on screen, its own `loading` state (section F) holds the tiles and panels while their data arrives. One owner per moment: the wire before the route resolves, this block after.
 
 ## Building blocks
 
@@ -9242,6 +9242,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-variables
 - Build the rows on `AttributeEditor` so add, remove, focus and announcements behave the same on every key and value editor.
 - Keep the label of each field inside its `InputGroupAddon`, tied to the field by `for`.
 - Reset the drawer on open so a closed and reopened drawer never shows stale rows.
+- Open the drawer from a URL flag (a link such as `?create=1`) in `onMounted`, after the page renders in the browser, so a server render never draws an open drawer the browser then has to tear down.
 - Follow `skills/azion-ui-form` for required states and `skills/azion-ui-lists` for the list page.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
