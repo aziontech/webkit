@@ -5885,3 +5885,9 @@ Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the prov
 ## Run phase 1-2, integration of lanes 7 to 12 (2026-12-10)
 
 Budget-raise: unpacked package 38,460,000 → 38,610,000 bytes (measured 38,609,440): console-p0 (block products, `resource-definition`, the route checks and five lint rules, its own raise 38,380,000 → 38,410,000), new-parts (`useReferenceLabels`, `TableCellCategory`), cli-leftovers (`init/nuxt-config.js`), file-size (`FileSize`) and console-shell, with the `llms/` pages that repeat their specs and guidelines (F12-INT-4). The raise is above the 120 KB a lane may take without review (R4-OD-3), because it adds five lanes together (R4-INT-2).
+
+## Run phase 1-2, lane pkg-size (2026-12-10)
+
+The package shrinks by 10.1%: the block and component pages under `llms/` name the shipped `blocks/` and `examples/` files instead of repeating their code (F12-PS-1); the docs site still serves them with the code inline. Measured with `npm pack --dry-run --ignore-scripts`: unpacked 38,609,670 → 34,721,343 bytes, packed 9,762,206 → 8,874,003 bytes.
+
+Package unpacked size 38,610,000 → 35,420,000 bytes and packed 9,815,000 → 9,050,000 bytes (measured 34,721,343 and 8,874,003): a lowered budget with about 2% of room, so a few new blocks fit without a raise (F12-PS-2).
