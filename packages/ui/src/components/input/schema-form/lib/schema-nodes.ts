@@ -7,14 +7,8 @@ import type {
   SchemaFormVariant,
   SchemaFormWidget
 } from '../schema'
+import { discriminatorOf, withChoices } from './schema-choices'
 import { isRecord } from './schema-paths'
-
-const discriminatorOf = (schema: SchemaFormSchema): string => {
-  const discriminator = schema.discriminator
-  if (!Array.isArray(schema.oneOf) || !isRecord(discriminator)) return ''
-  const name = discriminator['propertyName']
-  return typeof name === 'string' ? name : ''
-}
 
 const isStringMap = (schema: SchemaFormSchema) => {
   const extra = schema.additionalProperties
@@ -84,38 +78,6 @@ const pickWidget = (
   if (asked === 'repeat') return type === 'array' && repeatable(schema) ? 'repeat' : natural
   if (asked === 'map') return type === 'object' ? 'map' : natural
   return asked
-}
-
-interface ConstChoice {
-  value: string | number
-  title?: string
-}
-
-const constChoice = (option: unknown): ConstChoice | null => {
-  if (!isRecord(option)) return null
-  const value = option['const']
-  if (typeof value !== 'string' && typeof value !== 'number') return null
-  const title = option['title']
-  return typeof title === 'string' ? { value, title } : { value }
-}
-
-const constChoices = (schema: SchemaFormSchema): ConstChoice[] | null => {
-  if (schema.enum?.length || discriminatorOf(schema) || !Array.isArray(schema.oneOf)) return null
-  const choices = schema.oneOf.map(constChoice)
-  return choices.length && choices.every((choice) => choice !== null) ? choices : null
-}
-
-const withChoices = (schema: SchemaFormSchema): SchemaFormSchema => {
-  const choices = constChoices(schema)
-  if (!choices) return schema
-  return {
-    ...schema,
-    oneOf: undefined,
-    enum: choices.map((choice) => choice.value),
-    'x-enum-labels': Object.fromEntries(
-      choices.flatMap((choice) => (choice.title ? [[String(choice.value), choice.title]] : []))
-    )
-  }
 }
 
 const schemaLabels = (schema: SchemaFormSchema): Record<string, string> => {
