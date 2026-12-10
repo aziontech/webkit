@@ -877,6 +877,75 @@ describe('ConsoleLayout', () => {
     })
   })
 
+  describe('focus on route change from an overlay', () => {
+    const titles: Record<string, string> = { '/': 'Home', '/workloads': 'Workloads' }
+    const lateRouter = (delay: number) => {
+      const currentRoute = ref({ path: '/' })
+      const push = (to: string) => {
+        setTimeout(() => {
+          currentRoute.value = { path: to }
+        }, delay)
+      }
+      return { currentRoute, push }
+    }
+    const mountRouted = (router: ReturnType<typeof lateRouter>, width: number) =>
+      render(
+        defineComponent({
+          render: () =>
+            h('div', { style: { width: `${width}px` } }, [
+              h(
+                ConsoleLayout,
+                { navigation },
+                {
+                  default: () => h('h1', titles[router.currentRoute.value.path])
+                }
+              )
+            ])
+        }),
+        { global: { config: { globalProperties: { $router: router } } } }
+      )
+    const workloadsHeading = () =>
+      within(document.body).getByRole('heading', { level: 1, name: 'Workloads' })
+
+    it.each([0, 120])(
+      'ends on the new page h1 after a palette pick, the route committing %i ms later',
+      async (delay) => {
+        const user = userEvent.setup()
+        const router = lateRouter(delay)
+        mountRouted(router, 1200)
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+        await user.keyboard('{Control>}k{/Control}')
+        await waitFor(() => within(document.body).getByRole('dialog'))
+        await user.keyboard('Workl')
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(document.activeElement).toBe(workloadsHeading()))
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(document.activeElement).toBe(workloadsHeading())
+      }
+    )
+
+    it.each([0, 120])(
+      'ends on the new page h1 after a compact drawer row, the route committing %i ms later',
+      async (delay) => {
+        const user = userEvent.setup()
+        const router = lateRouter(delay)
+        const { getByRole } = mountRouted(router, 480)
+        const open = await waitFor(() =>
+          within(getByRole('banner')).getByRole('button', { name: 'Open navigation' })
+        )
+        await user.click(open)
+        const row = await waitFor(() =>
+          within(document.body).getAllByRole('link', { name: 'Workloads' }).at(-1)!
+        )
+        row.focus()
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(document.activeElement).toBe(workloadsHeading()))
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(document.activeElement).toBe(workloadsHeading())
+      }
+    )
+  })
+
   describe('navigation rail state', () => {
     const rail = (view: ReturnType<typeof render>) => view.getByTestId('console-layout__navigation')
 
