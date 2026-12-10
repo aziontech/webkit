@@ -77,7 +77,9 @@ export const scanSourceOptions = (copy: ScanResultsCopy): ScanFilterOption[] => 
   }))
 ]
 
-const scanColumnShapes: (Omit<TableColumn, 'header'> & { headerKey: keyof ScanResultsCopy })[] = [
+const scanColumnShapes: (Omit<TableColumn, 'header'> & {
+  headerKey: Extract<keyof ScanResultsCopy, `column${string}`>
+})[] = [
   {
     accessorKey: 'name',
     id: 'name',
