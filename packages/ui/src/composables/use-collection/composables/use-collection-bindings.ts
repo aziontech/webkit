@@ -67,6 +67,8 @@ export function useCollectionBindings<T extends object, C extends CollectionColu
       query: query.value,
       properties: s.properties.value,
       totalCount: view.totalCount.value,
+      showOperations: options.propertyFiltering?.showOperations ?? true,
+      freeText: options.propertyFiltering?.freeText ?? true,
       'onUpdate:query': filters.setQuery
     })),
     cardListProps: computed(() => ({

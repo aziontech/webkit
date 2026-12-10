@@ -78,6 +78,10 @@ export interface UseCollectionOptions<
   propertyFiltering?: {
     properties: MaybeRefOrGetter<readonly FilteringProperty[]>
     defaultQuery?: PropertyFilterQuery
+    /** Offers Match all / Match any; false keeps every token combined with AND (a server that has no OR). Default true. */
+    showOperations?: boolean
+    /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */
+    freeText?: boolean
   }
   /** Sorting: initial state, several columns at once, custom comparators by column id. */
   sorting?: {
@@ -141,6 +145,8 @@ export interface CollectionPropertyFilterProps {
   query: PropertyFilterQuery
   properties: FilteringProperty[]
   totalCount: number
+  showOperations: boolean
+  freeText: boolean
   'onUpdate:query': (query: PropertyFilterQuery) => void
 }
 

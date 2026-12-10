@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page — the one shape every resource index takes on @aziontech/ui, and the collection model behind it. Every list runs on `useCollection` (`@aziontech/ui/use-collection`), in client mode (in-memory items) or server mode (a `fetch` that returns one page and the total) — it owns the text and property filters, sorting, pagination, selection across pages, the empty vs no-match states, the filter, sort and page in the URL and the saved preferences, and hands back props to bind on `Table`, `Pagination`, `PropertyFilter`, `CollectionPreferences` and `CardList`. Fixes the page skeleton (shell → page heading carrying the create action → controls row with the PropertyFilter and CollectionPreferences → card-wrapped Table, or CardList), which columns become filter properties, and the two empty states. Use when building or reviewing any resource index, list, card view or "all X" page. The page-level companion to /azion-ui-tables (which owns the Table and its cell recipes).
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -201,7 +201,7 @@ const { tableProps, paginationProps, exportItems } = useCollection({
   fetch: ({ filter, sort, page, pageSize, signal }) =>
     api.listApplications({ filter, sort, page, pageSize }, { signal }),
   columns,
-  propertyFiltering: { properties },
+  propertyFiltering: { properties, showOperations: false },
   pagination: { pageSize: 25 },
   selection: {}
 })
@@ -220,10 +220,12 @@ what the server applies.
 - **Offer only what the server applies.** A filter the request drops is a list that lies.
   - A property is listed only when the endpoint filters that field, and its `operators` are limited
     to the ones the endpoint has (`operators: ['=']` for an exact match, `[':']` for contains).
-  - The API cannot combine filters with OR: set `:show-operations="false"` on `PropertyFilter`, so
-    Match any is not offered and the tokens stay AND.
-  - The endpoint has no free-text search: set `:free-text="false"`, so text without a property is
-    not accepted. Where it has one, send the free-text tokens to it.
+  - The API cannot combine filters with OR: set `propertyFiltering.showOperations: false` on
+    `useCollection` (it reaches `PropertyFilter` through `propertyFilterProps`), so Match any is
+    not offered and the tokens stay AND.
+  - The endpoint has no free-text search (or ignores its `search` parameter): set
+    `propertyFiltering.freeText: false`, so text without a property is not accepted. Where it has
+    one, send the free-text tokens to it.
   - Every token on screen is in the request. A second token on one property is a second
     condition, never a silent replacement of the first.
   - A column is `sortable` only when the endpoint orders by it.

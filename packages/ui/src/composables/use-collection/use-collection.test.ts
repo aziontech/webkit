@@ -157,6 +157,18 @@ describe('useCollection — client mode', () => {
     expect(c.totalCount.value).toBe(23)
   })
 
+  it('sets the PropertyFilter operations and free text once on the collection', () => {
+    const open = setup({ items: rows, propertyFiltering: { properties } })
+    expect(open.propertyFilterProps.value.showOperations).toBe(true)
+    expect(open.propertyFilterProps.value.freeText).toBe(true)
+    const andOnly = setup({
+      items: rows,
+      propertyFiltering: { properties, showOperations: false, freeText: false }
+    })
+    expect(andOnly.propertyFilterProps.value.showOperations).toBe(false)
+    expect(andOnly.propertyFilterProps.value.freeText).toBe(false)
+  })
+
   it('tells empty from no match', () => {
     const items = ref<Row[]>([])
     const c = setup({ items, propertyFiltering: { properties } })
