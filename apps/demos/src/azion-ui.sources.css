@@ -683,6 +683,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-body/table-body.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-caption/table-caption.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-actions/table-cell-actions.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-category/table-cell-category.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-id/table-cell-id.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-link/table-cell-link.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-status/table-cell-status.vue";
@@ -904,12 +905,14 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/card-grid/card-grid.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/config-provider/config-provider.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-nav-audit.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-route-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-breadcrumb/console-layout-breadcrumb.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-tools-trigger/console-layout-tools-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/dev.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/layout-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/lib/reveal-active.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-header-start.vue";
