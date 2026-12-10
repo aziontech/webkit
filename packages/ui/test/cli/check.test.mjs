@@ -230,6 +230,11 @@ test('check warns when a copied block drifted from the canonical one', () => {
       checksum: 'sha256:x'
     })
     writeFileSync(manifestPath, JSON.stringify(manifest))
+    const copy = join(dir, 'src/views/top-bar-auth.vue')
+    writeFileSync(
+      copy,
+      readFileSync(copy, 'utf8').replace('<template>', '<template>\n  <!-- local -->')
+    )
     const r = cliJson(dir, 'check', '--no-lint')
     const drift = by(r.json, 'blocks')
     const changed = drift.find((f) => f.file === 'src/views/top-bar-auth.vue')
@@ -245,6 +250,21 @@ test('check warns when a copied block drifted from the canonical one', () => {
     )
     assert.ok(drift.some((f) => f.file === 'src/views/Gone.vue' && /file is gone/.test(f.message)))
     assert.ok(drift.every((f) => f.severity === 'warn'))
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('check says nothing of a stale checksum whose copy already matches the canonical block', () => {
+  const dir = initialised({ 'src/main.ts': "import './azion-ui.css'\n" })
+  try {
+    assert.equal(cli(dir, 'add', 'top-bar/top-bar-auth').code, 0)
+    const manifestPath = join(dir, 'azion-ui.blocks.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.blocks['top-bar/top-bar-auth'].version = '0.0.1'
+    manifest.blocks['top-bar/top-bar-auth'].files[0].checksum = 'sha256:old'
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    assert.deepEqual(by(cliJson(dir, 'check', '--no-lint').json, 'blocks'), [])
   } finally {
     cleanup(dir)
   }
