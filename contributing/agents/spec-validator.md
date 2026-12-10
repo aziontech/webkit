@@ -14,11 +14,11 @@ You are the `spec-validator` sub-agent. The orchestrator runs you at Step 1 of `
 ## What to do
 
 1. Execute the `spec-validate` skill verbatim.
-2. Parse frontmatter with Ajv against `.specs/_schema.json`.
+2. Check the frontmatter with `validateFrontmatter` from `contributing/hooks/lib/spec.mjs` (it follows `.specs/_schema.json`).
 3. Parse body sections via `contributing/hooks/lib/spec.mjs` (Props/Events/Slots/Sub-components/Motion/Tokens tables), and run `templateSectionErrors` (template-2 sections: Internationalization, Right-to-left, Responsive, Performance).
 4. Run every check in the skill's Workflow list. Stop at the first violation **per category** but report all categories.
 5. If all checks pass and input had `status: draft`:
-   - Compute `sha256` of the body (everything after the closing `---` of frontmatter, normalized to LF).
+   - Compute the checksum with `bodyChecksum(body)` from `contributing/hooks/lib/spec.mjs` (sha256 of everything after the closing `---` of frontmatter, normalized to LF).
    - Write the hash to `checksum:` in frontmatter.
    - Flip `status: draft → approved`.
    - Refresh `last_updated: <today>`.
