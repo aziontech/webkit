@@ -36,7 +36,7 @@ describe('top-bar/top-bar-creation', () => {
 
   it('emits account-select with the chosen menu item', async () => {
     const view = render(TopBarCreation)
-    await fireEvent.click(view.getByRole('button', { name: 'Account menu' }))
+    await fireEvent.click(view.getByRole('button', { name: /Account menu$/ }))
     const logout = await waitFor(() => {
       const item = Array.from(document.body.querySelectorAll('[role="menuitem"]')).find((el) =>
         el.textContent?.includes('Log out')
