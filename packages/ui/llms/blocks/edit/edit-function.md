@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-function")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageTabs](../../components/page-tabs.md), [RadioGroup](../../components/radio-group.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageTabs](../../components/page-tabs.md), [RadioGroup](../../components/radio-group.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
 ## Asked as
@@ -77,9 +77,15 @@ The form column with four `SettingsGroup`s: General (Name, required on Save), Ru
 
 ### J. Save bar — `SaveBar`, `Button`, `Alert` (required)
 
-A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `loading`. While the save runs, Save shows its loading state, Discard, the field list and the Settings fields are disabled, and both editors turn read-only; when `loading` ends with no `error`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`error` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useUnsavedChanges`, which also asks the browser to confirm a reload or a tab close while code, arguments or settings hold unsaved edits. With unsaved edits, a click on any link on the page that leaves it in the same tab (the breadcrumb, the sidebar, a back button; `leavingLink` from `@aziontech/ui/utils/leave-link` skips new-tab, download and in-page links) first opens the guard's `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), as `account/account-team-permissions` does in Edit team; nothing typed is lost silently.
+A `SaveBar` slides up on the first change to code, arguments or settings, with an outlined Discard and a primary Save, both medium. If Save finds Name empty, it switches to the Settings tab and moves focus to Name; an empty Code document takes focus on the Code tab. Save emits `submit` with the values and the page sets `saving`. While the save runs, Save shows its loading state, Discard, the field list and the Settings fields are disabled, and both editors turn read-only; when `saving` ends with no `saveError`, a success toast says "image-optimizer saved." and the bar leaves. A failed save (`saveError` set) keeps the bar and every change, and puts a small danger `Alert` with the message in its leading region ("Not saved. You are offline; check your connection and save again."); Save retries, and Discard emits `discard` so the page clears the error. The dirty state comes from `useUnsavedChanges`, which also asks the browser to confirm a reload or a tab close while code, arguments or settings hold unsaved edits. With unsaved edits, a click on any link on the page that leaves it in the same tab (the breadcrumb, the sidebar, a back button; `leavingLink` from `@aziontech/ui/utils/leave-link` skips new-tab, download and in-page links) first opens the guard's `Unsaved changes` `ConfirmDialog` (Keep editing or Discard changes), as `account/account-team-permissions` does in Edit team; nothing typed is lost silently.
 
-### K. Shortcut keycap — `Kbd` (optional)
+### K. Load states — `Skeleton`, `Alert` (required)
+
+While the service loads (`loading`), the `PageTabs` stay so the page keeps its frame, and the open tab is held by skeletons shaped like what is coming: on Code, the toolbar's document switch and a column of code lines with a line-number gutter; on Settings, two settings groups in the form column. Each skeleton is a `role="status"` region named "Loading the source code" or "Loading the settings" with `aria-busy`. No `CodeEditor` mounts (Monaco loads only once there is code to show), no save bar can rise, and the sample never shows. A failed load (`error`) puts a danger `Alert` with the message and Retry (`retry`) in the form column instead.
+
+The page's one `h1` is visually hidden at the top of the page body, above the tabs: the tabs head the page and the layout's breadcrumb already shows the name. It reads the service name, and "Function" while the service loads or failed, so the heading never names the sample or a blank.
+
+### L. Shortcut keycap — `Kbd` (optional)
 
 A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ S to save, ⌘ Enter to submit or run, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
@@ -87,21 +93,24 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
 
-| Prop               | Type                             | What it does                                                                                        |
-| ------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and argument schema (JSON text).                |
-| `fields`           | `FunctionEditorField[]`          | The saved argument fields, in order. Pass `[]` for a service with no form.                          |
-| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                         |
-| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                               |
-| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.              |
-| `defaultOpenKeys`  | `string[]`                       | Ids of the fields that open expanded.                                                               |
-| `loading`          | `boolean`                        | The save is in flight; when it ends with no `error` the editor takes the draft as saved and toasts. |
-| `error`            | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                   |
+| Prop               | Type                             | What it does                                                                                            |
+| ------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and argument schema (JSON text).                    |
+| `fields`           | `FunctionEditorField[]`          | The saved argument fields, in order. Pass `[]` for a service with no form.                              |
+| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                             |
+| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                   |
+| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                  |
+| `defaultOpenKeys`  | `string[]`                       | Ids of the fields that open expanded.                                                                   |
+| `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                  |
+| `error`            | `string`                         | Why the service failed to load, shown in a danger `Alert` with Retry in place of the tab.               |
+| `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts. |
+| `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                       |
 
 | Event          | Payload           | When                                                                                   |
 | -------------- | ----------------- | -------------------------------------------------------------------------------------- |
 | `submit`       | `(event, values)` | Save, once Name and Code are filled; `values` holds the fields too.                    |
 | `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                 |
+| `retry`        | `(event)`         | Retry in the load error alert.                                                         |
 | `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter. |
 
 | Slot             | What it holds                                                                                                                    |
@@ -115,7 +124,7 @@ To go live, render the block from a page that owns the request:
 <script setup lang="ts">
   import EditFunction from './edit-function.vue'
 
-  const { service, fields } = useFunction()
+  const { service, fields, pending: loading, error: loadError, refresh } = useFunction()
   const { run, pending, error, reset } = useSaveFunction()
 </script>
 
@@ -123,8 +132,11 @@ To go live, render the block from a page that owns the request:
   <EditFunction
     :service="service"
     :fields="fields"
-    :loading="pending"
-    :error="error ? 'Not saved. Check your connection and save again.' : ''"
+    :loading="loading"
+    :error="loadError ? `Couldn't load the function. Check your connection and retry.` : ''"
+    :saving="pending"
+    :save-error="error ? 'Not saved. Check your connection and save again.' : ''"
+    @retry="refresh"
     @submit="(event, values) => run(values)"
     @discard="reset"
   />
@@ -187,7 +199,9 @@ Then delete `sample.ts` and its import.
 - NoArguments: a `service` with an empty schema and `fields` `[]`: the Arguments document of a service with no form, the empty schema and the no fields empty state.
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
-- Saving: `loading` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
+- Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
+- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Retry holds the open tab.
+- Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
 
 ## Related
 
@@ -207,6 +221,8 @@ Then delete `sample.ts` and its import.
 - `Settings` — The Settings tab of image-optimizer: the General, Runtime, Execution environment and Status sections in the form column, the runtime locked; editing anything raises the unsaved-changes bar.
 - `TestRun` — The Code document after a test run of image-optimizer: Run test in the editor toolbar, and under the editor a resizable Test run pane with the run status and ID, the request and its outcome, the run details, the `Trace` waterfall with the origin fetch selected, and the run logs in a `LogViewer`. Run test again shows the running state until the run finishes.
 - `Saving` — The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the fields are disabled and the editors are read-only until the request ends.
+- `Loading` — The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.
+- `LoadError` — The service failed to load: a danger Alert with the message and Retry, which emits retry, holds the open tab in the form column, under the tabs.
 
 Each variant is the same screen in another state: `get_block("edit/edit-function", { variant })`, or the file under `blocks/edit/edit-function/variants/`.
 
@@ -227,9 +243,17 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { useFunctionFields } from './composables/use-function-fields'
-  import { documents, loadMonaco, plainCopy, runtimeLabel, tabs } from './lib/function-editor'
+  import {
+    documents,
+    emptyService,
+    loadMonaco,
+    plainCopy,
+    runtimeLabel,
+    tabs
+  } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
+  import FunctionLoadState from './parts/function-load-state.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
   import FunctionSettingsTab from './parts/function-settings-tab.vue'
   import { sampleFields, sampleService } from './sample'
@@ -312,10 +336,14 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     defaultDraft?: Partial<FunctionEditorService>
     /** Ids of the fields that open expanded. */
     defaultOpenKeys?: string[]
-    /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
+    /** The service is loading: skeleton lines hold the open tab, and no editor or save bar mounts. */
     loading?: boolean
-    /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
+    /** Why the service could not load; a danger alert with Retry holds the open tab. */
     error?: string
+    /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
+    saving?: boolean
+    /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
+    saveError?: string
   }
 
   const props = withDefaults(defineProps<FunctionEditorProps>(), {
@@ -324,12 +352,15 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     defaultDraft: () => ({}),
     defaultOpenKeys: () => [],
     loading: false,
-    error: ''
+    error: '',
+    saving: false,
+    saveError: ''
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: FunctionEditorValues]
     discard: [event: MouseEvent]
+    retry: [event: MouseEvent]
     'editor-ready': [editor: unknown]
   }>()
 
@@ -345,8 +376,13 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
 
   type SchemaField = FunctionEditorField
 
-  const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
-  const savedFields = computed<SchemaField[]>(() => props.fields ?? sampleFields)
+  const pending = computed(() => props.loading || props.error !== '')
+  const savedService = computed<FunctionEditorService>(
+    () => props.service ?? (pending.value ? emptyService : sampleService)
+  )
+  const savedFields = computed<SchemaField[]>(
+    () => props.fields ?? (pending.value ? [] : sampleFields)
+  )
 
   const split = () => Boolean(slots['code-panel'])
   const SPLIT_CLASS =
@@ -370,8 +406,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   })
   Object.assign(form, props.defaultDraft)
   const dirty = guard.isDirty
-  const saving = computed(() => props.loading)
-  const saveError = computed(() => props.error)
+  const saving = computed(() => props.saving)
+  const saveError = computed(() => props.saveError)
 
   watch(
     () => JSON.stringify({ service: savedService.value, fields: savedFields.value }),
@@ -383,9 +419,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   )
 
   watch(
-    () => props.loading,
+    () => props.saving,
     (now, before) => {
-      if (!before || now || props.error) return
+      if (!before || now || props.saveError) return
       guard.commit()
       toast.success(`${form.name} saved.`)
     }
@@ -434,7 +470,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <h1 class="sr-only">{{ form.name }}</h1>
+    <h1 class="sr-only">{{ pending ? 'Function' : form.name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs"
@@ -443,7 +479,14 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
         :label="tab.label"
       />
     </PageTabs>
+    <FunctionLoadState
+      v-if="pending"
+      :tab="activeTab"
+      :error="error"
+      @retry="(event: MouseEvent) => emit('retry', event)"
+    />
     <section
+      v-else
       :data-tab="activeTab"
       class="flex min-h-0 flex-1 flex-col overflow-auto data-[tab=code]:overflow-hidden"
     >
@@ -560,7 +603,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
       </div>
     </section>
     <FunctionSaveBar
-      :open="dirty || saving"
+      :open="!pending && (dirty || saving)"
       :saving="saving"
       :error="saveError"
       @shortcut="onSaveShortcut"
@@ -784,7 +827,7 @@ export const sampleRunId = 'run_7f21c9'
 ```ts
 import type { CodeEditorMonacoModule } from '@aziontech/ui/code-editor'
 
-import type { FunctionEditorField } from '../edit-function.vue'
+import type { FunctionEditorField, FunctionEditorService } from '../edit-function.vue'
 
 export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
   const [{ default: EditorWorker }, { default: JsonWorker }, { default: TsWorker }] =
@@ -827,6 +870,13 @@ export const itemTypes = [
 
 export const runtimeLabel = 'JavaScript'
 export const cleanSchema = JSON.stringify({ type: 'object', properties: {} }, null, 2)
+export const emptyService: FunctionEditorService = {
+  name: '',
+  executionEnvironment: 'request',
+  active: true,
+  code: '',
+  schema: cleanSchema
+}
 
 export const fieldTypeLabel = (type: string) =>
   fieldTypes.find((option) => option.value === type)?.label ?? type
@@ -2206,5 +2256,112 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       />
     </template>
   </ConfirmDialog>
+</template>
+```
+
+## `parts/function-load-state.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Skeleton from '@aziontech/ui/skeleton'
+
+  import type { FunctionEditorTab } from '../edit-function.vue'
+
+  export interface FunctionLoadStateProps {
+    /** The tab the skeleton stands in for. */
+    tab: FunctionEditorTab
+    /** Why the function could not load; set, a danger alert with Retry replaces the skeleton. */
+    error?: string
+  }
+
+  withDefaults(defineProps<FunctionLoadStateProps>(), { error: '' })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+
+  const codeLines = ['40%', '64%', '52%', '0', '72%', '48%', '80%', '36%', '0', '56%', '68%', '28%']
+</script>
+
+<template>
+  <section class="flex min-h-0 flex-1 flex-col overflow-auto">
+    <div
+      v-if="error"
+      class="layout-column-form layout-boundary flex min-w-0 flex-col"
+    >
+      <div class="layout-section-start">
+        <Alert
+          severity="danger"
+          :label="error"
+          action-label="Retry"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+      </div>
+    </div>
+    <div
+      v-else-if="tab === 'code'"
+      class="flex min-h-0 flex-1 flex-col"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading the source code"
+      data-testid="edit-function__loading"
+    >
+      <div
+        class="flex shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+      >
+        <Skeleton
+          width="var(--size-40)"
+          height="var(--size-8)"
+        />
+        <Skeleton
+          width="var(--size-48)"
+          height="var(--size-3)"
+        />
+      </div>
+      <div class="flex flex-col gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-sm)">
+        <div
+          v-for="(width, line) in codeLines"
+          :key="line"
+          class="flex h-(--size-4) items-center gap-(--spacing-md)"
+        >
+          <Skeleton
+            width="var(--size-4)"
+            height="var(--size-3)"
+          />
+          <Skeleton
+            v-if="width !== '0'"
+            :width="width"
+            height="var(--size-3)"
+          />
+        </div>
+      </div>
+    </div>
+    <div
+      v-else
+      class="layout-column-form layout-boundary flex min-w-0 flex-col"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading the settings"
+      data-testid="edit-function__loading"
+    >
+      <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
+        <div
+          v-for="group in 2"
+          :key="group"
+          class="flex flex-col gap-(--spacing-sm)"
+        >
+          <Skeleton
+            width="var(--size-24)"
+            height="var(--size-4)"
+          />
+          <Skeleton
+            height="var(--size-32)"
+            class="w-full"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
 </template>
 ```

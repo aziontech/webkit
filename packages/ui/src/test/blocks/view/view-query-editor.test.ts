@@ -11,6 +11,7 @@ import Templates from '../../../../blocks/view/view-query-editor/variants/templa
 import ViewQueryEditor, {
   type QueryEditorTable
 } from '../../../../blocks/view/view-query-editor/view-query-editor.vue'
+import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -288,6 +289,23 @@ describe('view/view-query-editor data contract', () => {
     expect(view.container.textContent).toContain("Couldn't load the rows of ledger.")
     await userEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('retry')).toHaveLength(1)
+  })
+  it('says the tables are not available instead of claiming none exist', async () => {
+    const view = render(ViewQueryEditor, {
+      props: { tables: [ledger], tablesUnavailableReason: "The tables can't be listed here." }
+    })
+    expect(view.container.textContent).toContain('Tables not available')
+    expect(view.container.textContent).toContain("The tables can't be listed here.")
+    expect(view.container.textContent).not.toContain('No tables yet')
+    expect(view.container.textContent).not.toContain('ledger')
+    expect(view.queryByRole('button', { name: 'Create table' })).toBeNull()
+    expect(view.getByRole('textbox', { name: 'Search tables' }).hasAttribute('disabled')).toBe(true)
+    await expectNoA11yViolations(view.container)
+    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('refresh-tables')).toHaveLength(1)
+    await userEvent.click(view.getByRole('button', { name: 'Open editor' }))
+    expect(view.emitted('update:tab')).toEqual([['editor']])
+    await waitFor(() => expect(view.getByRole('button', { name: /Run query/ })).toBeTruthy())
   })
 })
 

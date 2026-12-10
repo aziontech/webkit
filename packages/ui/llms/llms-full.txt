@@ -8606,7 +8606,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-delete-di
 - Surface: app
 - Source: `blocks/edit/edit-function/edit-function.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-function")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyButton, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, KeyValueList, Link, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Tabs, Tag, Textarea, Toast, ToggleGroup, Tooltip, Trace, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, CopyButton, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, KeyValueList, Link, `LogViewerContent`, LogViewer, PageTabs, RadioGroup, `ResizableHandle`, `ResizablePane`, `ResizableRoot`, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, Tabs, Tag, Textarea, Toast, ToggleGroup, Tooltip, Trace, `use-shortcuts`, `use-unsaved-changes`, `utils/leave-link`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
 ## Asked as
@@ -8642,7 +8642,8 @@ The editing page of a service whose behavior lives in source code. The user writ
 - H. Field settings — `SettingsRow`, `Input`, `Select`, `Switch`, `Textarea`, `FieldError` (required)
 - I. Settings tab — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `RadioGroup`, `Switch`, `FieldError` (required)
 - J. Save bar — `SaveBar`, `Button`, `Alert` (required)
-- K. Shortcut keycap — `Kbd` (optional)
+- K. Load states — `Skeleton`, `Alert` (required)
+- L. Shortcut keycap — `Kbd` (optional)
 
 What each part takes: [blocks/edit/edit-function.md](blocks/edit/edit-function.md).
 
@@ -8650,9 +8651,9 @@ What each part takes: [blocks/edit/edit-function.md](blocks/edit/edit-function.m
 
 The block takes the saved service and the request state through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorField`, `FunctionEditorValues` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service and fields the block renders when `service` or `fields` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue` with `function-field-item.vue` and `function-field-settings.vue`, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `composables/use-function-fields.ts` the field list behavior (names, expand, add, duplicate, remove, move), `composables/use-function-test-run.ts` the TestRun run and save simulation, and `lib/function-editor.ts` the Monaco loader, the option lists and the field helpers. `azion-ui add` copies them all.
 
-Prop: `service`, `fields`, `defaultDraft`, `v-model:tab`, `v-model:document`, `defaultOpenKeys`, `loading`, `error`.
+Prop: `service`, `fields`, `defaultDraft`, `v-model:tab`, `v-model:document`, `defaultOpenKeys`, `loading`, `error`, `saving`, `saveError`.
 
-Event: `submit`, `discard`, `editor-ready`.
+Event: `submit`, `discard`, `retry`, `editor-ready`.
 
 Slot: `editor-actions`, `code-panel`.
 
@@ -8712,7 +8713,9 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-function.
 - NoArguments: a `service` with an empty schema and `fields` `[]`: the Arguments document of a service with no form, the empty schema and the no fields empty state.
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
-- Saving: `loading` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
+- Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
+- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Retry holds the open tab.
+- Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the fields are disabled and the editors are read-only.
 
 ## Related
 
@@ -8726,7 +8729,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-function.
 
 ## Variants
 
-`Code` (primary) · `Arguments` · `NoArguments` · `Settings` · `TestRun` · `Saving`. Code: [blocks/edit/edit-function.md](blocks/edit/edit-function.md), `get_block("edit/edit-function", { variant })`.
+`Code` (primary) · `Arguments` · `NoArguments` · `Settings` · `TestRun` · `Saving` · `Loading` · `LoadError`. Code: [blocks/edit/edit-function.md](blocks/edit/edit-function.md), `get_block("edit/edit-function", { variant })`.
 
 ---
 
@@ -11962,7 +11965,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 
 ## Asked as
 
-query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados
+query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados; tables not available
 
 The workspace of one SQL database. The user comes here to see which tables exist, read and edit a table's rows or its definition, and write and run queries against the data. Two tabs share one layout: a resizable side panel that lists things (tables, or past queries) beside a working pane that shows the one in use.
 
@@ -12004,7 +12007,7 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`.
+Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -12043,10 +12046,11 @@ the page runs through that same endpoint.
 
 **No v6 source: database tables.** v6 lists no tables. When the database answers the schema
 catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
-honest source: open the page on the Editor tab (`v-model:tab="editor"`) and keep the editor and
-its history working. Do not pass `[]` as if the database were empty, because No tables yet and
-Create table would claim a fact the page does not know. The block has no "tables not available"
-state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+honest source: pass `tables-unavailable-reason` (TablesUnavailable) so the tab says the tables
+are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and
+its history work at once. Do not pass `[]` as if the database were empty, because No tables yet
+and Create table would claim a fact the page does not know. The gap is in the API v6 gaps list
+(`API_V6_GAPS.md` in the Azion UI repository).
 
 ## Do
 
@@ -12099,6 +12103,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
+- TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Retry, and nothing offers Create table.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
@@ -12121,7 +12126,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 
 ## Variants
 
-`Tables` (primary) · `Schema` · `NoTables` · `NoMatch` · `RowNoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
+`Tables` (primary) · `Schema` · `NoTables` · `TablesUnavailable` · `NoMatch` · `RowNoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
 
 ---
 
@@ -12134,12 +12139,12 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-shortcuts`
+- Components: Accordion, Alert, AttributeEditor, Button, Card, Combobox, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellTime`, Tag, Toast, Tooltip, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
-rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes; enable disable rule; lista de regras; ordem das regras; reordenar regras; regras do firewall; fases de requisição e resposta; lista de reglas; reordenar reglas
+rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes; enable disable rule; lista de regras; ordem das regras; reordenar regras; regras do firewall; fases de requisição e resposta; lista de reglas; reordenar reglas; read-only rules; locked version rules; regras somente leitura
 
 An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
 
@@ -12174,7 +12179,7 @@ What each part takes: [blocks/view/view-rule-list.md](blocks/view/view-rule-list
 
 The block takes its rules through props and emits every action; it fetches nothing. `RuleListRule`, `RuleListEdit` and `RuleListProps` are exported from `view-rule-list.vue`, and `sample.ts` holds the sample application and firewall rules the block renders when `rules` is left out (and never while `loading` or `error` is set). Moves and switches stay a local draft until Save. A new `rules` list (a rule edited or added elsewhere) updates the rows and keeps the unsaved moves and switches on top of it; a rule that was not there before lands where the list puts it and opens its phase.
 
-Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
+Prop: `subject`, `rules`, `loading`, `error`, `saving`, `saveError`, `readonly`, `readonlyReason`, `defaultEdits`, `defaultSearch`, `defaultReviewOpen`.
 
 Event: `edit`, `create`, `retry`, `save`.
 
@@ -12220,8 +12225,10 @@ Reduced states the page handles:
   column and the switch from the copied page instead of showing switches that save nothing.
 - **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
   the request phase because its `order` is lowest.
-- **A parent version that cannot change.** The block has no read-only list yet; the gap is in
-  the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names
+  the version and what to do instead (Readonly). Which versions cannot change is the app's
+  call: the v6 version states have no single "locked" flag (`API_V6_GAPS.md` in the Azion UI
+  repository).
 
 ## Do
 
@@ -12275,6 +12282,7 @@ Reduced states the page handles:
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -12286,7 +12294,7 @@ Reduced states the page handles:
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
+`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule` · `Readonly`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
 
 ---
 
