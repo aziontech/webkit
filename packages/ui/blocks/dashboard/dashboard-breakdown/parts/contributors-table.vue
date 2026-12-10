@@ -2,6 +2,7 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Progress from '@aziontech/ui/progress'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
 
@@ -110,11 +111,7 @@
     </template>
 
     <template #cell-category="{ row }">
-      <Tag
-        :label="row.category"
-        severity="neutral"
-        size="small"
-      />
+      <TableCellCategory :label="row.category" />
     </template>
 
     <template #cell-amount="{ row }">

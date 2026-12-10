@@ -507,6 +507,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useLocale](composables/use-locale.md): `useLocale` and 20 more exports (options, return, helpers and types).
 - [usePinnedRow](composables/use-pinned-row.md): `usePinnedRow` and 2 more exports (options, return, helpers and types).
 - [usePlacement](composables/use-placement.md): `usePlacement` and 12 more exports (options, return, helpers and types).
+- [useReferenceLabels](composables/use-reference-labels.md): `useReferenceLabels` and 5 more exports (options, return, helpers and types).
 - [useShortcuts](composables/use-shortcuts.md): `useShortcuts` and 21 more exports (options, return, helpers and types).
 - [useTimeRange](composables/use-time-range.md): `useTimeRange` and 5 more exports (options, return, helpers and types).
 - [useUnsavedChanges](composables/use-unsaved-changes.md): `useUnsavedChanges` and 3 more exports (options, return, helpers and types).

@@ -135,7 +135,7 @@
 
   const SORT_CLASS =
     'flex h-full shrink-0 items-center justify-center opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
-    'motion-reduce:transition-none group-hover/head:opacity-100 focus-within:opacity-100 ' +
+    'motion-reduce:transition-none group-hover/head:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 ' +
     'group-data-[sort=ascending]/head:opacity-100 group-data-[sort=descending]/head:opacity-100'
 
   const RESIZE_CLASS =

@@ -113,6 +113,7 @@ import { propertyFilter } from './en/property-filter'
 import { qrCode } from './en/qr-code'
 import { rating } from './en/rating'
 import { reasoning } from './en/reasoning'
+import { referenceLabels } from './en/reference-labels'
 import { resizable } from './en/resizable'
 import { responseBranches } from './en/response-branches'
 import { responseLoading } from './en/response-loading'
@@ -285,6 +286,7 @@ export {
   qrCode,
   rating,
   reasoning,
+  referenceLabels,
   resizable,
   responseBranches,
   responseLoading,
@@ -457,6 +459,7 @@ export const en = {
   propertyFilter,
   qrCode,
   rating,
+  referenceLabels,
   reasoning,
   resizable,
   responseBranches,

@@ -157,8 +157,10 @@ Reduced states the page handles:
   without it the collection exports the loaded page only, so name the copied action for what it
   writes (Download this page as CSV).
 - **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
-  list endpoints), so a reference cell shows the id with `TableCellId` until the name resolves,
-  never Unknown for a lookup that has not run.
+  list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
+  into one lookup, shows the id while it runs, and tells an id that does not exist
+  (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for
+  a lookup that has not run. The Environment column is a `TableCellCategory`.
 
 ## Do
 
@@ -213,7 +215,7 @@ Reduced states the page handles:
 - Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
-- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment as a `TableCellCategory` and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 

@@ -1195,6 +1195,10 @@ export const ptBR: Messages = {
     empty: 'Sem avaliação',
     clear: 'Limpar avaliação'
   },
+  referenceLabels: {
+    unknown: 'Não encontrado: {noun} (ID {id})',
+    unavailable: 'Nome indisponível (ID {id})'
+  },
   resizable: {
     handle: 'Redimensionar painel',
     pixels: '{value} pixels',

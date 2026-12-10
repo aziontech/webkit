@@ -2,7 +2,7 @@
 name: azion-ui-tables
 description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (one chip per row), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-tokens, ui-verify]
 ---
@@ -425,13 +425,21 @@ failed.
 is going_ — an environment, a type, a tier. Branching its colour (`Production` blue, everything else
 grey) makes the tag carry a second meaning the reader has to learn, and it competes with the status
 colour that earned the row's attention. The tag's **name** is what distinguishes the values, so the
-severity is a constant. Keep that constant in **one shared helper** rather than per call site: the
-moment two lists map the same category themselves, they drift into two palettes.
+severity is a constant. Draw it with **`TableCellCategory`** (`@aziontech/ui/table-cell-category`):
+it is that constant, neutral and quiet, so two lists can never drift into two palettes. Give it the
+`label` and, when the column has one, an `icon` shared by the column.
 
 Reserve the branching severity for genuine status (`success` / `danger` / `warning`), where the
 colour _is_ the information.
 
 ```vue
+<template #cell-environment="{ value }">
+  <TableCellCategory
+    :label="value"
+    icon="az az-layers"
+  />
+</template>
+
 <template #cell-repository="{ value }">
   <Tag
     severity="neutral"
@@ -646,7 +654,7 @@ visually hidden header (`#header-actions` → `<span class="sr-only">Actions</sp
 - Body scrolls internally: `min-h-0 flex-1` parent → `Card h-full` → `Table max-height="100%" class="h-full"` — the page doesn't scroll.
 - Principal column names the **whole** (the unit a reader owns and opens), not an artifact inside it with a second column chipping that artifact's kind.
 - Every name that leaves the screen is `TableCellLink` (12px `az-external-link`, a tooltip naming the destination, underline on hover, **no mark** without a destination); no hand-made copy.
-- Only **one** status chip per row (plus at most one category chip and a `Current` marker), and a category chip is one tag in one severity from a shared helper — branching colour is reserved for real status.
+- Only **one** status chip per row (plus at most one category chip and a `Current` marker), and a category chip is a `TableCellCategory`, never a branching `Tag` — branching colour is reserved for real status.
 - Domain cell = `TableCellLink` with `copyable` (and `more` for the other domains); copy buttons align across rows.
 - In a 320 px box the grid scrolls sideways inside the table (no `stackable` on a console list) and the toolbar wraps.
 - Measured at a narrow viewport: **zero** cells where `scrollWidth > clientWidth` (catches a link wrapper that cannot shrink, which looks fine when wide).

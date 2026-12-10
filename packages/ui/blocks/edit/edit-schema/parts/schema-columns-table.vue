@@ -6,6 +6,7 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
@@ -129,11 +130,7 @@
           <span class="min-w-0 truncate text-label-code-sm">{{ value }}</span>
         </template>
         <template #cell-type="{ value }">
-          <Tag
-            :label="value"
-            severity="neutral"
-            size="medium"
-          />
+          <TableCellCategory :label="value" />
         </template>
         <template #cell-constraints="{ value }">
           <span class="text-body-sm text-(--text-muted)">{{ value || 'None' }}</span>

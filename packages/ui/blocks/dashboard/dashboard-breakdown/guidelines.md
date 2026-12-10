@@ -87,9 +87,9 @@ shorter period is picked) replaces the cards. When only some regions are empty, 
 table keep their box with an empty state: `No spend in this range` /
 `Nothing was billed to the organization in the selected period.`
 
-### N. Category and change — `Tag` (required)
+### N. Category and change — `TableCellCategory` and `Tag` (required)
 
-The category of each contributor, and its change against last month, are `Tag`s. A rise in spend reads
+The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads
 as bad in the change tag too.
 
 ### O. Share of total — `Progress` (required)

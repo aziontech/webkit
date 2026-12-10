@@ -11,6 +11,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
@@ -209,11 +210,7 @@
               </Tooltip>
             </template>
             <template #cell-type="{ value }">
-              <Tag
-                :label="value"
-                severity="info"
-                size="small"
-              />
+              <TableCellCategory :label="value" />
             </template>
             <template #cell-bindingPolicy="{ value }">
               <span class="truncate">{{ bindingLabel(value) }}</span>

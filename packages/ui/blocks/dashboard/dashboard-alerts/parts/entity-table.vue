@@ -2,7 +2,7 @@
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
-  import Tag from '@aziontech/ui/tag'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
   import type { AlertsDashboardEntity } from '../dashboard-alerts.vue'
@@ -76,11 +76,7 @@
     :loading="loading"
   >
     <template #cell-type="{ row }">
-      <Tag
-        :label="row.type"
-        severity="neutral"
-        size="small"
-      />
+      <TableCellCategory :label="row.type" />
     </template>
     <template #cell-score="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-sm)">

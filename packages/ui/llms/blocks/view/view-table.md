@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [StatusIndicator](../../components/status-indicator.md), `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -169,8 +169,10 @@ Reduced states the page handles:
   without it the collection exports the loaded page only, so name the copied action for what it
   writes (Download this page as CSV).
 - **A reference by id with no name.** Most v6 references carry only an id (`id__in` exists on 2
-  list endpoints), so a reference cell shows the id with `TableCellId` until the name resolves,
-  never Unknown for a lookup that has not run.
+  list endpoints), so resolve the names with `useReferenceLabels`: it batches the ids on the page
+  into one lookup, shows the id while it runs, and tells an id that does not exist
+  (`Unknown <noun> (ID n)`) from a lookup that failed (`Name unavailable (ID n)`), never Unknown for
+  a lookup that has not run. The Environment column is a `TableCellCategory`.
 
 ## Do
 
@@ -225,7 +227,7 @@ Reduced states the page handles:
 - Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
-- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment as a `TableCellCategory` and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
 - Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
@@ -668,7 +670,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
 ```ts
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-import type { TagSeverity } from '@aziontech/ui/tag'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
 /** Where a deployment run stands. */
@@ -708,9 +709,6 @@ export const DEPLOYMENT_STATUS: Record<
   Queued: { severity: 'neutral', loading: false },
   Canceled: { severity: 'neutral', loading: false }
 }
-
-export const environmentSeverity = (environment: string): TagSeverity =>
-  environment === 'Production' ? 'info' : 'neutral'
 
 const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
 
@@ -1097,6 +1095,7 @@ export function sampleFetch(records: TableViewResource[]) {
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -1107,7 +1106,7 @@ export function sampleFetch(records: TableViewResource[]) {
   } from '@aziontech/ui/use-collection'
   import { ref } from 'vue'
 
-  import { type Deployment, DEPLOYMENT_STATUS, environmentSeverity } from '../lib/deployments'
+  import { type Deployment, DEPLOYMENT_STATUS } from '../lib/deployments'
 
   defineProps<{
     tableProps: CollectionTableProps<Deployment, TableColumn>
@@ -1185,11 +1184,7 @@ export function sampleFetch(records: TableViewResource[]) {
       />
     </template>
     <template #cell-environment="{ value }">
-      <Tag
-        :label="value"
-        :severity="environmentSeverity(value)"
-        size="medium"
-      />
+      <TableCellCategory :label="value" />
     </template>
     <template #cell-deployedAt="{ row }">
       <TableCellTime

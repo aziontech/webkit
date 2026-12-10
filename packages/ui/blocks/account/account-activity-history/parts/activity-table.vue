@@ -6,6 +6,7 @@
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
   import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import type {
@@ -62,11 +63,9 @@
         aria-label="Activity history"
       >
         <template #cell-category="{ value }">
-          <Tag
+          <TableCellCategory
             :label="value"
             :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
-            severity="neutral"
-            size="small"
           />
         </template>
         <template #cell-event="{ row, value }">

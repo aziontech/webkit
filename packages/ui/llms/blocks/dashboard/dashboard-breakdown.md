@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-breakdown")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), [DonutChart](../../components/donut-chart.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), [DonutChart](../../components/donut-chart.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Progress](../../components/progress.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -99,9 +99,9 @@ shorter period is picked) replaces the cards. When only some regions are empty, 
 table keep their box with an empty state: `No spend in this range` /
 `Nothing was billed to the organization in the selected period.`
 
-### N. Category and change — `Tag` (required)
+### N. Category and change — `TableCellCategory` and `Tag` (required)
 
-The category of each contributor, and its change against last month, are `Tag`s. A rise in spend reads
+The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads
 as bad in the change tag too.
 
 ### O. Share of total — `Progress` (required)
@@ -861,6 +861,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Progress from '@aziontech/ui/progress'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
 
@@ -969,11 +970,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
     </template>
 
     <template #cell-category="{ row }">
-      <Tag
-        :label="row.category"
-        severity="neutral"
-        size="small"
-      />
+      <TableCellCategory :label="row.category" />
     </template>
 
     <template #cell-amount="{ row }">

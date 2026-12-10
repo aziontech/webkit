@@ -2,7 +2,7 @@
 name: azion-ui-api-data
 description: Showing API data correctly on @aziontech/ui screens — references rendered by name (never a bare ID) with one resolution order and a visible unresolved state, remote pickers on Select / MultiSelect (server search, loading, selected values that are not in the loaded page), data freshness (revalidate on open, on focus and after a save; no session-long cache), records typed from the API contract with one formatter per shape, codes turned into text, and server-owned lists (useCollection server mode, a default order that shows what the person is looking for). Use when a screen lists, edits or summarizes resources that come from an API, especially resources that point at other resources.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-api-data, azion-ui-component-states, ui-verify, review]
 ---
@@ -58,22 +58,33 @@ Resolve every reference in this order, and stop at the first that answers:
 2. **The loaded options** of that collection (the lookup cache).
 3. **One batched fetch of the missing IDs** (`GET /network_services?id__in=1797,1798`, or the API's
    bulk read), merged into the cache. Never one request per ID.
-4. **The unresolved state**: `Unknown network service (ID 1797)`, rendered as a warning (a
+4. **The unresolved state**, and it has two kinds. An ID the lookup answered without is missing:
+   `Unknown network service (ID 1797)`. A lookup that failed is not proof the ID is gone:
+   `Name unavailable (ID 1797)`, with a way to try again. Render either as a warning (a
    `StatusIndicator` with `severity="warning"`, or muted text plus an icon with a name). The ID stays
-   visible so the person can report it, and the state does not look like data.
+   visible so the person can report it, and the state does not look like data. While the lookup
+   runs, show the ID itself, never Unknown for a lookup that has not run.
+
+`useReferenceLabels` (`@aziontech/ui/use-reference-labels`) runs steps 2 to 4: give it the IDs on
+screen, the noun, the options already loaded and the batched fetch, and read the name back.
 
 ```ts
-export function referenceLabel(kind: LookupKind, id: number | string, embedded?: { name?: string | null }) {
-  if (embedded?.name) return embedded.name
-  const hit = cachedOptions(kind).find((option) => String(option.value) === String(id))
-  if (hit) return hit.label
-  void resolveMissing(kind, [id])
-  return `Unknown ${NOUNS[kind]} (ID ${id})`
-}
+import { useReferenceLabels } from '@aziontech/ui/use-reference-labels'
+
+const services = useReferenceLabels({
+  ids: () => rows.value.map((row) => row.networkServiceId),
+  noun: t('nouns.networkService'),
+  known: () => networkServiceOptions.value,
+  knownLoading: () => networkServicesLoading.value,
+  load: (ids, { signal }) => fetchNetworkServices({ idIn: ids, signal })
+})
 ```
 
-`resolveMissing` batches the IDs it receives in the same tick, fetches them once, and updates the
-cache. Because the cache is reactive, the cell re-renders with the name.
+It batches every ID asked for in the same tick into one `load` call, drops an answer that arrives
+after the IDs changed, aborts the call when the screen unmounts, and loads nothing on the server.
+`labelOf(id)` is the text to show, `stateOf(id)` is `loading`, `resolved`, `missing` or `error`,
+and `reload()` asks again after a failure. Step 1 stays yours: when the record embeds the name, show
+it and skip the composable for that column.
 
 In a table, the reference cell is a `TableCellLink` to the referenced resource, labelled with its name.
 `TableCellId` or `CopyText` may show the ID next to it when people need it for support.

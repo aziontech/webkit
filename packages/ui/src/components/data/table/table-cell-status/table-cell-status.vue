@@ -40,7 +40,11 @@
     size="medium"
     class="max-w-full min-w-0"
   >
-    <span class="min-w-0 truncate">{{ label }}</span>
+    <span
+      dir="auto"
+      class="min-w-0 truncate"
+      >{{ label }}</span
+    >
   </Tag>
   <span
     v-else

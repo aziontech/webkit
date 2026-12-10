@@ -5873,3 +5873,9 @@ Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,
 
 Budget-raise: console-layout-root 97.05 KB → 97.3 KB (measured 97.27 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
 Budget-raise: console-layout 97.65 KB → 97.95 KB (measured 97.89 KB): the route focus of ConsoleLayout, which moves focus to the new page's h1 after a route change (F12-CS-1).
+
+New entries for lane NP of run "Fase 1-2": table-cell-category 1.5 KB (measured 1.45 KB, the preset over TableCellStatus) and use-reference-labels 2.35 KB (measured 2.25 KB, the composable with the `useTranslate` it shares).
+
+Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.45 KB, was 16.40 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the English catalog the provider bundles. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
+
+Budget-raise: locales-pt-BR 14.85 KB → 14.95 KB (measured 14.87 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the Portuguese catalog. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
