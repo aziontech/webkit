@@ -10,7 +10,7 @@
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
   import { useEventsExplorerDocument } from './composables/use-events-explorer-document'
@@ -22,6 +22,7 @@
   import { useEventsExplorerLog } from './composables/use-events-explorer-log'
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
+  import { useFieldsFold } from './composables/use-fields-fold'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './lib/events-explorer-copy'
   import EventDocument from './parts/event-document.vue'
   import EventsTable from './parts/events-table.vue'
@@ -234,20 +235,7 @@
   )
   const { documentEvent, documentDrawerOpen, documentPaneExpanded, closeDocument } = selection
 
-  const ROOMY_WIDTH = 1440
-  let fieldsFolded = false
-  watch(documentPaneExpanded, (open) => {
-    if (open) {
-      const width = explorerEl.value?.offsetWidth ?? 0
-      if (width > 0 && width < ROOMY_WIDTH && fieldsOpen.value) {
-        fieldsOpen.value = false
-        fieldsFolded = true
-      }
-    } else if (fieldsFolded) {
-      fieldsOpen.value = true
-      fieldsFolded = false
-    }
-  })
+  useFieldsFold(documentPaneExpanded, explorerEl, fieldsOpen)
   const { documentFields, documentRows, documentTabs } = useEventsExplorerDocument(
     log,
     selection.selectedEvent,

@@ -34,11 +34,6 @@ export const customPageResourceOf = (copy: CustomPagesCopy) =>
       { key: 'status', label: copy.propertyStatus, options: ['active', 'inactive'] },
       { key: 'connector', label: copy.propertyConnector }
     ],
-    rowActions: [
-      { value: 'edit', label: copy.edit },
-      { value: 'duplicate', label: copy.clone },
-      { value: 'delete', label: copy.delete, danger: true }
-    ],
     empty: { title: copy.emptyTitle, description: copy.emptyDescription },
     firstUse: [
       {
@@ -46,6 +41,11 @@ export const customPageResourceOf = (copy: CustomPagesCopy) =>
         description: copy.firstUseDescription,
         actionLabel: copy.createCustomPage
       }
+    ],
+    rowActions: [
+      { value: 'edit', label: copy.edit },
+      { value: 'duplicate', label: copy.clone },
+      { value: 'delete', label: copy.delete, danger: true }
     ],
     deleteConsequence: copy.deleteConsequence,
     form: [
