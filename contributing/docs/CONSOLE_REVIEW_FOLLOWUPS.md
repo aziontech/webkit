@@ -425,3 +425,25 @@ Done (decisions F12-BS-1 to F12-BS-4 in `DECISIONS.md`):
 Still open from V1.2 and V2.3: the read-only version of a resource whose editing lives on the
 Settings tab, the FunctionInstance drawer's pending and load-error states, and the V2.3 tooling
 items (the Nuxt `~` type import, stale checksums, baselines of the non-default states).
+
+## Status after the reduced-states lane (2026-12-10)
+
+Done (decisions F12-RS-1 to F12-RS-6 in `DECISIONS.md`), each with a test, its `block.json` and
+guidelines, and the API gap in `API_V6_GAPS.md`:
+
+- **First use with one method and no promos (V1.2 reduced states).** `state/state-first-use` takes
+  `methods` and `promos`; one way in makes its button the primary and no promo row is drawn
+  (variant SingleMethod).
+- **A server list that cannot filter by a column it names.** `view/view-table` takes
+  `filterableKeys`; the filter offers only those, a note names the rest, the columns stay
+  (variant NoDomainFilter).
+- **Download CSV in server mode.** `view/view-table` takes `exportAll`; without it Download CSV is
+  disabled but focusable and says why (variant NoExport).
+- **A version page that cannot tell which version serves.** `detail/detail-version` takes
+  `liveUnknownReason`; a built version offers Deploy behind a confirmation, never Revert or a
+  Deployed tag (variant LiveUnknown).
+- **Create route with no form or no create endpoint.** The new `state/state-create-unavailable`
+  (variant NoEndpoint).
+
+Still open from V1.2 reduced states: the shell without an agent or system status, and the rule
+list without `active` or a locked rule.

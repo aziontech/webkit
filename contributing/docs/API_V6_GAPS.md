@@ -38,6 +38,10 @@ degraded state.
 | CORS answers "PATH" instead of "PATCH" in `Access-Control-Allow-Methods`                 | every write from the browser                                | The browser calls its own origin through the same-origin proxy (`skills/azion-ui-azion-api`), so no preflight reaches the API.                                                                                                                                                                                                       | Documented                                                                                                                                       |
 | `traffic_role` is case-sensitive                                                         | any filter or form with that field                          | The value sent is the option's value verbatim, never typed text or a lower-cased label.                                                                                                                                                                                                                                              | Documented here                                                                                                                                  |
 | `id` is typed as a string and returned as an integer                                     | every adapter                                               | Adapters normalise every key with `String(id)`, so row keys, selections and routes stay strings.                                                                                                                                                                                                                                     | Adapters (F12-P12-5)                                                                                                                             |
+| No export of a whole result: every list is paged on the server                           | `view/view-table`                                           | `exportAll` walks every page of the query for Download CSV; without it Download CSV stays disabled but focusable and says the list loads one page at a time, never writing one page as the list (NoExport).                                                                                                                          | Implemented (F12-RS-2)                                                                                                                           |
+| A list filters only some of the columns it shows                                         | `view/view-table`                                           | `filterableKeys` keeps in the `PropertyFilter` only what the endpoint filters; a note under the controls names the rest, and their columns stay (NoDomainFilter).                                                                                                                                                                    | Implemented (F12-RS-3)                                                                                                                           |
+| No field says which version an environment serves                                        | `detail/detail-version`                                     | With no `liveVersionId`, `liveUnknownReason` makes a built version read Viewing a built version with Deploy behind a confirmation, never a Revert against an unnamed version or a Deployed tag (LiveUnknown).                                                                                                                        | Implemented (F12-RS-4)                                                                                                                           |
+| A resource kind with no create endpoint, or no form in the app yet                       | every create route                                          | `state/state-create-unavailable` keeps the route's heading and says what cannot be done, why, and what is still possible; NoEndpoint drops the CLI row.                                                                                                                                                                              | Implemented (F12-RS-5)                                                                                                                           |
 
 ## (b) Requests for the API roadmap
 
@@ -92,6 +96,19 @@ they land.
     an enum.
 14. **Bug: `id` typed string, returned as integer.** The schema types `id` as a string and the
     answers carry an integer. Request: one type in the schema and the answers.
+
+15. **Export a whole result.** Problem: every list is paged, so a CSV of every matching row means
+    walking the pages from the browser. Request: an export form of each list endpoint (the same
+    filters, no paging, CSV or a stream). Use: Download CSV on every server table (`exportAll`).
+16. **Filter coverage.** Problem: a list filters by some of the fields it returns, not all. Request:
+    a filter parameter for every field a list returns, or the schema listing the filterable ones.
+    Use: `filterableKeys` from the schema instead of a hand-kept list.
+17. **The version an environment serves.** Problem: no field names the live version, so a version
+    page cannot mark Deployed or offer Revert. Request: the serving version id on the environment
+    (or the resource). Use: `liveVersionId` of `detail/detail-version`.
+18. **Create on every resource kind, or say which cannot.** Problem: a kind with no create endpoint
+    is discovered only by its absence. Request: a create endpoint per kind, or the schema marking
+    the kinds that cannot be created. Use: Create shown, or `state/state-create-unavailable`.
 
 ## Recommendations left open
 
