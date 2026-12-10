@@ -7,9 +7,13 @@
   import Item from '@aziontech/ui/item-root'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
 
+  import type { FirstUsePromo } from '../state-first-use.vue'
+
   export interface FirstUsePromosProps {
     /** Where Set up your coding agent goes. */
     agentSetupHref: string
+    /** The promotions shown, in order. */
+    promos: FirstUsePromo[]
   }
 
   defineProps<FirstUsePromosProps>()
@@ -38,8 +42,12 @@
 </script>
 
 <template>
-  <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
+  <div
+    class="grid w-full gap-(--spacing-lg) md:data-[columns=2]:grid-cols-2"
+    :data-columns="promos.length"
+  >
     <Card
+      v-if="promos.includes('templates')"
       :padded="false"
       class="w-full"
     >
@@ -102,6 +110,8 @@
     </Card>
 
     <Card
+      key="card-2"
+      v-if="promos.includes('agent')"
       :padded="false"
       class="w-full"
     >

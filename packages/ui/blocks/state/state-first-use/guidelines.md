@@ -65,14 +65,16 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-| Prop             | Type      | What it does                                                                                        |
-| ---------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `loading`        | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint.                               |
-| `title`          | `string`  | The `EmptyState` title (`Create your first resource`).                                              |
-| `description`    | `string`  | The sentence under it.                                                                              |
-| `docsHref`       | `string`  | Where Documentation goes, in a new tab.                                                             |
-| `command`        | `string`  | The command the Via CLI row shows and copies (`azion deploy`).                                      |
-| `agentSetupHref` | `string`  | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default). |
+| Prop             | Type               | What it does                                                                                                             |
+| ---------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `loading`        | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint.                                                    |
+| `title`          | `string`           | The `EmptyState` title (`Create your first resource`).                                                                   |
+| `description`    | `string`           | The sentence under it.                                                                                                   |
+| `docsHref`       | `string`           | Where Documentation goes, in a new tab.                                                                                  |
+| `command`        | `string`           | The command the Via CLI row shows and copies (`azion deploy`).                                                           |
+| `agentSetupHref` | `string`           | Where Set up your coding agent goes: Home, whose `AgentSetupCard` holds the setup (`/` by default).                      |
+| `methods`        | `FirstUseMethod[]` | The ways in, in order: `github`, `cli`, `scratch` (all three by default). The first one with a button takes the primary. |
+| `promos`         | `FirstUsePromo[]`  | The promotions that apply: `templates`, `agent` (both by default). Empty hides the promo row.                            |
 
 | Event    | Payload   | When                     |
 | -------- | --------- | ------------------------ |
@@ -106,6 +108,7 @@ To go live, render the block while the list request is pending or returns nothin
 - Show the Catalog template promo only for resource kinds that have a template catalog.
 - Keep one primary action across the whole block, on the method most users take.
 - Keep the documentation link as the only action in the `EmptyState`.
+- List only the ways this resource can really be created (`methods`), and only the promotions that apply (`promos`). With one way in, say in the lead which ways it does not have, so the short list reads as a fact about the product and not as a page that failed to load.
 - Hold the block's own footprint while the account reloads (the empty-state band, one row per method and the promo cards, in `Skeleton`s), so it does not jump in.
 
 ## Don't
@@ -115,6 +118,7 @@ To go live, render the block while the list request is pending or returns nothin
 - Don't render this block for a filtered list with no matches; that state says how to clear the filter.
 - Don't show it while the list is still loading; the user would see "create your first" for an account that has items.
 - Don't add a second primary button to a promo card; the whole card is the action.
+- Don't show a method row or a promo whose action leads nowhere for this resource kind (a Catalog with no template for it, an import the API does not accept); leave it out of `methods` or `promos`.
 
 ## Copy
 
@@ -126,6 +130,7 @@ To go live, render the block while the list request is pending or returns nothin
 - **Promo title:** sentence case, product names capitalized: `Start from a Catalog template`, `Set up your coding agent`.
 - **Promo description:** one sentence on the result: `Deploy a framework starter and the resource that serves it, in one step.`
 - **Documentation link:** `Documentation`.
+- **Lead with one way in:** what the kind starts from, then what it lacks: `This kind of resource starts from scratch: it can't be imported from GitHub or deployed with the CLI yet, and no template creates it.`
 
 ## Accessibility
 
@@ -138,7 +143,8 @@ To go live, render the block while the list request is pending or returns nothin
 ## States
 
 - Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
+- SingleMethod: `methods` set to `['scratch']` and `promos` to `[]`, for a kind with one way in and nothing to promote. The card keeps the `EmptyState` and one method row, whose Create is the primary; the lead says which ways in the kind lacks; the promo row is not drawn.
 
 ## Related
 

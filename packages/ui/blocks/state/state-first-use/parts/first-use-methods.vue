@@ -4,13 +4,20 @@
   import Input from '@aziontech/ui/input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Item from '@aziontech/ui/item'
+  import { computed } from 'vue'
+
+  import type { FirstUseMethod } from '../state-first-use.vue'
 
   export interface FirstUseMethodsProps {
     /** The command the Via CLI row shows and copies. */
     command: string
+    /** The ways to create the first resource, in order; the first one that has a button takes the primary. */
+    methods: FirstUseMethod[]
   }
 
-  defineProps<FirstUseMethodsProps>()
+  const props = defineProps<FirstUseMethodsProps>()
+
+  const primary = computed(() => props.methods.find((method) => method !== 'cli'))
 
   const emit = defineEmits<{
     import: [event: MouseEvent]
@@ -21,7 +28,7 @@
 <template>
   <div class="border-t border-(--border-muted)">
     <Item.List>
-      <Item>
+      <Item v-if="methods.includes('github')">
         <Item.Media type="icon">
           <i
             class="az az-github text-body-lg leading-none text-(--text-default)"
@@ -35,13 +42,16 @@
         <Item.Actions>
           <Button
             label="Import"
-            variant="primary"
+            :variant="primary === 'github' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
           />
         </Item.Actions>
       </Item>
-      <Item>
+      <Item
+        key="item-2"
+        v-if="methods.includes('cli')"
+      >
         <Item.Media type="icon">
           <i
             class="az az-code text-body-lg leading-none text-(--text-default)"
@@ -73,7 +83,10 @@
           </Item.Actions>
         </div>
       </Item>
-      <Item>
+      <Item
+        key="item-3"
+        v-if="methods.includes('scratch')"
+      >
         <Item.Media type="icon">
           <i
             class="az az-globe text-body-lg leading-none text-(--text-default)"
@@ -87,7 +100,7 @@
         <Item.Actions>
           <Button
             label="Create"
-            variant="outline"
+            :variant="primary === 'scratch' ? 'primary' : 'outline'"
             size="medium"
             @click="(event: MouseEvent) => emit('create', event)"
           />

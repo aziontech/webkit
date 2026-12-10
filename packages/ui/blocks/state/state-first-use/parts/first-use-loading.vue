@@ -3,8 +3,16 @@
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
 
-  const methods = ['github', 'cli', 'scratch']
-  const promos = ['catalog', 'agent']
+  import type { FirstUseMethod, FirstUsePromo } from '../state-first-use.vue'
+
+  export interface FirstUseLoadingProps {
+    /** One placeholder row per method. */
+    methods: FirstUseMethod[]
+    /** One placeholder card per promotion. */
+    promos: FirstUsePromo[]
+  }
+
+  defineProps<FirstUseLoadingProps>()
 </script>
 
 <template>
@@ -36,7 +44,10 @@
           />
         </div>
 
-        <div class="border-t border-(--border-muted)">
+        <div
+          v-if="methods.length"
+          class="border-t border-(--border-muted)"
+        >
           <Item.List>
             <Item
               v-for="method in methods"
@@ -72,7 +83,11 @@
       </template>
     </Card>
 
-    <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
+    <div
+      v-if="promos.length"
+      class="grid w-full gap-(--spacing-lg) md:data-[columns=2]:grid-cols-2"
+      :data-columns="promos.length"
+    >
       <Card
         v-for="promo in promos"
         :key="promo"
