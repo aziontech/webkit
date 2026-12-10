@@ -10,6 +10,7 @@ export type ListScenario =
   | 'dropdown-menu-1k-items-move'
   | 'context-menu-1k-move'
   | 'navigation-menu-200-hover'
+  | 'navigation-menu-200-active'
   | 'log-viewer-1k-update-one'
   | 'transfer-list-1k-select-one'
   | 'bar-list-1k-update-one'
@@ -103,6 +104,14 @@ export const LIST_CASES: Record<ListScenario, UpdateCase> = {
       hoverLink(100)
     },
     changed: () => selectorPlace() !== before
+  },
+  'navigation-menu-200-active': {
+    view: 'navigation-menu-active',
+    lists: true,
+    state: { value: 'i1' },
+    open: () => {},
+    change: (state) => (state.value = 'i100'),
+    changed: () => document.querySelector('[aria-current="page"]')?.getAttribute('href') === '/i100'
   },
   'log-viewer-1k-update-one': {
     view: 'log-viewer',

@@ -5921,3 +5921,13 @@ Budget-raise: stat-tile 9.8 KB → 9.95 KB (measured 9.90 KB): `@vueuse/core` 15
 Budget-raise: bar-list 9.5 KB → 9.65 KB (measured 9.64 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
 
 Budget-raise: spark-chart 5.15 KB → 5.3 KB (measured 5.29 KB): `@vueuse/core` 15 (F12-DEPS-1) grows `usePreferredReducedMotion`, whose `useMediaQuery` gained SSR width and listener handling; the entry reaches it through `useChartEntrance` or `useAutoplayProgress`.
+
+## Run phase 1-2, lane nav-perf (2026-12-10)
+
+Budget-raise: navigation-menu 27.65 KB → 27.75 KB (measured 27.71 KB), site-header-section 63.8 KB → 63.95 KB (measured 63.92 KB), site-layout 95.35 KB → 95.45 KB (measured 95.40 KB): NavigationMenu takes the current page as a root `activeKey` matched against each item's `value`, read by each link trigger through its own computed, and a panel hides its item's key from its links, so moving the current page among 200 links re-renders 4 components instead of 600 (F12-NV-1).
+
+Budget-raise: sidebar-menu 22.2 KB → 22.3 KB (measured 22.25 KB), sidebar-menu-root 21.8 KB → 21.85 KB (measured 21.82 KB), console-layout 97.65 KB → 97.7 KB (measured 97.68 KB), console-layout-root 97.05 KB → 97.1 KB (measured 97.08 KB), doc-layout 85.5 KB → 85.6 KB (measured 85.58 KB): SidebarMenu's data mode reads each row's current-page flag through its own cached computed and gives its top-level sections stable slots that read the groups prop themselves, so moving the current page among 1k rows re-renders 6 components instead of 24 (F12-NV-2).
+
+## Run phase 1-2, integration of lanes 13 to 15 (2026-12-10)
+
+Budget-raise: site-layout 95.35 KB → 95.65 KB (measured 95.54 KB), site-header-section 63.8 KB → 64.2 KB (measured 64.08 KB): the header holds two features that grow it, `@vueuse/core` 15's larger `usePreferredReducedMotion` (F12-DEPS-1) and the root `activeKey` that marks `NavigationMenu`'s current page (F12-NV-1).

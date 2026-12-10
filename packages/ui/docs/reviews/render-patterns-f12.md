@@ -37,6 +37,7 @@ list. `azion-ui/require-stable-slot-forwarding` runs at `error` in the `recommen
 | Component                              | Scenario                                               | Updates before | Updates after | Finding                                                                                              |
 | -------------------------------------- | ------------------------------------------------------ | -------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
 | NavigationMenu                         | `navigation-menu-200-hover`                            | 601            | 0             | Fixed (F12-PF-1): the list read its highlight style in its render, beside the items' slot            |
+| NavigationMenu                         | `navigation-menu-200-active`                           | 600            | 4             | Fixed (F12-NV-1): the current page now comes from the root `activeKey`, not from each item's slot    |
 | Table (composed)                       | `table-1k-select-one`                                  | 3              | 3             | Clean; rows memoized by the app (2,001 without `v-memo`, F12-PF-2)                                   |
 | Item.List                              | `item-list-1k-update-one`                              | 2              | 2             | Clean; rows memoized by the app (1,000 without `v-memo`, F12-PF-2)                                   |
 | Timeline                               | `timeline-1k-update-one`                               | 11             | 11            | Clean: one item and the 10 groups whose slot reads the loop variable                                 |
@@ -52,7 +53,7 @@ list. `azion-ui/require-stable-slot-forwarding` runs at `error` in the `recommen
 
 Already measured before this run, and still passing: Tree (`tree-1k-select`, 4), Tracker
 (`tracker-1k-active`, 2), CardList (`card-list-1k-select-one`, 2), Trace (`trace-1k-select`, 5),
-SidebarMenu (`sidebar-menu-1k-active`, 24: one section of rows each, never every row), Accordion
+SidebarMenu (`sidebar-menu-1k-active`, 24 then 6 after F12-NV-2), Accordion
 (`accordion-200-open`, 10), Tabs (`tabs-200-switch`, 5), Command (`command-1k-move`,
 `command-1k-items-move`, 4 each), Select (`select-1k-move`, 0), Combobox (`combobox-1k-move`, 4),
 MultiSelect (`multi-select-1k-toggle-one`, 4), ConversationHistory (`conversation-history-1k-select`,
@@ -90,5 +91,79 @@ re-runs it. Measured: one selection in a 1,000-row composed Table re-renders 2,0
 and one changed item in Item.List 1,000; with `v-memo` on each row the same changes re-render 3
 and 2. Where the state is read inside the row's own slot, `v-memo` cannot help: moving the active
 link of a 200-link NavigationMenu (`:active` on the `Link` inside each `Item`) re-renders 601
-components after the fix (904 before), because each `Item` runs that slot itself. `rules/azion-ui-performance.md` now
+components after the fix (904 before), because each `Item` runs that slot itself. The root's `activeKey` (F12-NV-1, below) moves the current page without any slot reading it: 4 updates. `rules/azion-ui-performance.md` now
 tells apps to give large lists to the data-driven component or to memoize each row (F12-PF-2).
+
+## Lane nav-perf: the current page by key (2026-12-10)
+
+Run phase 1-2, lane nav-perf; decisions F12-NV-1 to F12-NV-3.
+
+### NavigationMenu: `activeKey`
+
+`v-memo` cannot save a row whose own slot reads the app's state: each `NavigationMenu.Item` runs
+its slot itself, so the slot's read of `state.value` subscribes the item's render, and every item
+re-renders, with its `Link` and `Trigger` (their slots read the loop variable, so Vue forces
+them). Measured: 600 updates with or without `v-memo` on the item.
+
+The fix is a way to say the current page that no slot reads. The root takes `activeKey`, and each
+`Item` compares it with its own `value` in a computed it provides to its parts. A link trigger
+(`NavigationMenu.Link` or `NavigationMenu.Trigger` with an `href`) reads that computed beside its
+own `active`, and an entry item (`layout="entry"`) reads it for its anchor. Changing `activeKey`
+re-renders the app's component (it binds the prop), the root (its prop changed), and the trigger
+that loses the page and the one that gets it. The root's slot is stable, so the list and the items
+never run again. A `Content` provides its item's context with the key hidden, so the links of a
+panel never take the current page from the item that opens the panel. `active` keeps working;
+`activeKey` is a new optional prop, so the change is a minor one (spec version 16).
+
+| Measure (200 links)                       | Slot reads the state | `activeKey` |
+| ----------------------------------------- | -------------------- | ----------- |
+| Move the current page (updates)           | 600                  | 4           |
+| Move it 20 times (median of 5, this host) | 390.7 ms             | 22.3 ms     |
+| Mount                                     | 72.5 ms              | 84.3 ms     |
+
+### SidebarMenu: a computed per row and stable section slots
+
+The data mode built each section's rows in the section's slot, and each row read
+`props.activeId`, so every section subscribed to the current page and the ten sections re-rendered
+(with their transitions) on each move. Two changes, both inside `sidebar-menu.vue`:
+
+1. Each row reads its flag through its own cached computed (`activeId === row id`), so a section
+   subscribes to its rows' flags only, and a move dirties the two sections that hold the old and
+   new row.
+2. The top-level sections take `$stable` slots (Vue's `RawSlots` flag for render functions), so a
+   re-render of the root (its `activeId` prop changed) no longer forces every section. The slot
+   reads `props.groups[index]` itself, so a new `groups` array with the same labels still reaches
+   the section through its own effect (`sidebar-menu.test.ts` pins it). Drilled levels keep plain
+   slots: their rows come from the node data, which only reaches them through a re-render.
+
+| Measure (1k rows, 10 sections)            | Before   | After    |
+| ----------------------------------------- | -------- | -------- |
+| Move the current page (updates)           | 24       | 6        |
+| Move it 20 times (median of 5, this host) | 677.3 ms | 174.6 ms |
+
+The remaining time is the two sections' slots building their 100 row vnodes again; only the two
+changed rows patch.
+
+### Timings for the count scenarios
+
+Every count scenario the perf-slots lane added without a timing now has one in
+`performance.test.ts` (cases in `src/test/performance-lists-cases.ts`, mounted from the same
+fixtures). Medians of three runs on the shared host while it was loaded (calibration 114 to 117 ms
+against `hostMs` 65, so ×1.78); budgets are three times the median scaled back to the host, with
+the 25 ms floor.
+
+| Scenario                          | Mount (median) | Update (median) | Budget (host ms) |
+| --------------------------------- | -------------- | --------------- | ---------------- |
+| `navigation-menu-200-active`      | 84.3 ms        | 22.3 ms         | 145 / 40         |
+| `sidebar-menu-1k-active`          | 505.5 ms       | 174.6 ms        | 855 / 295        |
+| `timeline-1k-update`              | 139.5 ms       | 326.3 ms        | 240 / 550        |
+| `spark-chart-100-update`          | 37.3 ms        | 30.9 ms         | 65 / 55          |
+| `doc-table-of-contents-1k-active` | 99.6 ms        | 116.3 ms        | 170 / 200        |
+| `table-1k-select` (memoized rows) | 178.7 ms       | 30.0 ms         | 305 / 55         |
+| `dropdown-menu-1k-move`           | 554.2 ms       | 27.3 ms         | 935 / 50         |
+| `context-menu-1k-move`            | 414.6 ms       | 27.7 ms         | 700 / 50         |
+
+Each update is 20 changes. Two stand out and are left for a later lane (F12-NV-3): Timeline
+spends 16 ms a change for 11 component updates, because the 10 groups whose slot reads the loop
+variable run again and rebuild their 100 items' vnodes; DocTableOfContents spends 6 ms a change
+for 2 updates, because one component draws all 1k entries.

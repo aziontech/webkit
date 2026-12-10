@@ -226,6 +226,46 @@
       "update": 25,
       "update_is": "hover 20 of 200 links, moving the sliding highlight each time"
     },
+    "navigation-menu-200-active": {
+      "mount": 145,
+      "update": 40,
+      "update_is": "move the current page among 200 links 20 times, by the root activeKey"
+    },
+    "sidebar-menu-1k-active": {
+      "mount": 855,
+      "update": 295,
+      "update_is": "move the current page among 1k rows in 10 groups 20 times"
+    },
+    "timeline-1k-update": {
+      "mount": 240,
+      "update": 550,
+      "update_is": "change the severity of one of 1k items in 10 groups, 20 times"
+    },
+    "spark-chart-100-update": {
+      "mount": 65,
+      "update": 55,
+      "update_is": "change the values of one of 100 spark charts, 20 times"
+    },
+    "doc-table-of-contents-1k-active": {
+      "mount": 170,
+      "update": 200,
+      "update_is": "move the active heading of 1k headings 20 times"
+    },
+    "table-1k-select": {
+      "mount": 305,
+      "update": 55,
+      "update_is": "select another of 1k composed rows memoized with v-memo, 20 times"
+    },
+    "dropdown-menu-1k-move": {
+      "mount": 935,
+      "update": 50,
+      "update_is": "move the highlighted row down 20 times in an open menu of 1k composed items (mount includes opening it)"
+    },
+    "context-menu-1k-move": {
+      "mount": 700,
+      "update": 50,
+      "update_is": "move the highlighted row down 20 times in an open context menu of 1k composed items (mount includes opening it)"
+    },
     "trace-1k": {
       "mount": 190,
       "update": 30,
@@ -292,7 +332,7 @@
     }
   },
   "renderUpdates": {
-    "note": "Counted by src/test/render-updates.test.ts: how many components re-render (beforeUpdate) when one item of a large list changes its active, selected or open state, mounted from a template fixture, so a slot that reads its v-for variable is dynamic as in an app. The count does not depend on the machine, so each budget is the measured count plus 2. A component whose rows read the active state beside heavy derived data, or whose slots are forwarded behind a slots check (the require-stable-slot-forwarding lint rule), re-renders every row and fails: MultiSelect re-rendered all 100 shown rows when one value was added (104) until each row read its checked state through its own computed (6). SidebarMenu re-renders each section of rows (ten here, never every row) because its data mode builds the rows in the section slot.",
+    "note": "Counted by src/test/render-updates.test.ts: how many components re-render (beforeUpdate) when one item of a large list changes its active, selected or open state, mounted from a template fixture, so a slot that reads its v-for variable is dynamic as in an app. The count does not depend on the machine, so each budget is the measured count plus 2. A component whose rows read the active state beside heavy derived data, or whose slots are forwarded behind a slots check (the require-stable-slot-forwarding lint rule), re-renders every row and fails: MultiSelect re-rendered all 100 shown rows when one value was added (104) until each row read its checked state through its own computed (6). SidebarMenu re-rendered every section of rows (24) until each row read its current-page flag through its own computed and the sections took stable slots (6). NavigationMenu re-rendered every item, link and trigger (600) while each item's slot read the app's current page; with the root activeKey only the two triggers re-render (4).",
     "tree-1k-select": {
       "maxUpdates": 5,
       "update_is": "select another node of 20 open folders of 49 nodes"
@@ -310,7 +350,7 @@
       "update_is": "select another span of 1k spans"
     },
     "sidebar-menu-1k-active": {
-      "maxUpdates": 26,
+      "maxUpdates": 8,
       "update_is": "move the current page among 1k rows in 10 groups"
     },
     "accordion-200-open": {
@@ -396,6 +436,10 @@
     "navigation-menu-200-hover": {
       "maxUpdates": 2,
       "update_is": "hover another of 200 links, moving the sliding highlight"
+    },
+    "navigation-menu-200-active": {
+      "maxUpdates": 6,
+      "update_is": "move the active link to another of 200 links"
     },
     "log-viewer-1k-update-one": {
       "maxUpdates": 7,

@@ -6,11 +6,14 @@ import type {
   UseNavigationMenuRootReturn
 } from './composables/use-navigation-menu-root'
 
-export type NavigationMenuRootContext = UseNavigationMenuRootReturn
+export interface NavigationMenuRootContext extends UseNavigationMenuRootReturn {
+  activeKey: ComputedRef<string>
+}
 
 export interface NavigationMenuItemContext {
   itemValue: ComputedRef<NavigationMenuItemValue>
   open: ComputedRef<boolean>
+  active: ComputedRef<boolean>
   contentId: string
   triggerId: string
 }

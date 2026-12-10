@@ -26,7 +26,7 @@
     closeOnClick?: boolean
     /** Marks the entry as the current page. */
     active?: boolean
-    /** Submenu item value (auto-generated when omitted). */
+    /** Item key: the submenu it opens, and the page it links to when it matches the root `activeKey` (auto-generated when omitted). */
     value?: string | number
   }
 
@@ -55,10 +55,15 @@
   const itemValue = computed(() => props.value ?? autoId)
   const open = computed(() => root.isItemOpen(itemValue.value))
   const isEntry = computed(() => props.layout === 'entry')
+  const keyActive = computed(
+    () => props.value !== undefined && String(props.value) === root.activeKey.value
+  )
+  const isActive = computed(() => props.active || keyActive.value)
 
   provideNavigationMenuItemContext({
     itemValue,
     open,
+    active: keyActive,
     contentId: `${autoId}-content`,
     triggerId: `${autoId}-trigger`
   })
@@ -101,9 +106,9 @@
       :href="safeHref(href) ?? undefined"
       :class="cn(ENTRY_CLASS, attrs.class as string | undefined)"
       :data-testid="`${testId}__link`"
-      :data-active="active ? '' : undefined"
+      :data-active="isActive ? '' : undefined"
       :data-featured="featured ? '' : undefined"
-      :aria-current="active ? 'page' : undefined"
+      :aria-current="isActive ? 'page' : undefined"
       @click="onEntryClick"
     >
       <span

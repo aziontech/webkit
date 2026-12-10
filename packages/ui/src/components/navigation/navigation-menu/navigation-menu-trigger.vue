@@ -46,6 +46,7 @@
   const controlEl = ref<HTMLElement | null>(null)
 
   const isLink = computed(() => props.href !== '')
+  const isActive = computed(() => props.active || (itemContext?.active.value ?? false))
 
   const itemOpen = computed(() => itemContext?.open.value ?? false)
   const itemValueResolved = computed(() => itemContext?.itemValue.value ?? '')
@@ -67,7 +68,7 @@
   const resolveElement = () => resolveHostElement(controlEl.value)
 
   const syncHighlight = () => {
-    if (isLink.value && props.active) {
+    if (isLink.value && isActive.value) {
       listHighlight?.setTarget(resolveElement())
     }
   }
@@ -174,7 +175,7 @@
   })
 
   watch(controlEl, syncTriggerRegistration)
-  watch(() => props.active, syncHighlight)
+  watch(isActive, syncHighlight)
 
   watch(itemOpen, (open) => {
     if (!isLink.value && open) {
@@ -203,8 +204,8 @@
     :data-testid="testId"
     :aria-expanded="!isLink ? itemOpen : undefined"
     :aria-controls="controlsId"
-    :aria-current="isLink && active ? 'page' : undefined"
-    :data-active="isLink && active ? '' : undefined"
+    :aria-current="isLink && isActive ? 'page' : undefined"
+    :data-active="isLink && isActive ? '' : undefined"
     :data-popup-open="!isLink && itemOpen ? '' : undefined"
     :data-pressed="!isLink && itemOpen ? '' : undefined"
     @pointerenter="onPointerenter"
