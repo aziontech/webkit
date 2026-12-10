@@ -2,6 +2,7 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableColumn,
@@ -21,7 +22,6 @@
   import { computed, ref, watch } from 'vue'
 
   import { sampleResources } from './table-view.sample'
-  import CollectionControls from './table-view-collection-controls.vue'
 
   /** Whether a resource serves traffic. */
   export type TableViewResourceStatus = 'Live' | 'Inactive'
@@ -119,7 +119,6 @@
     propertyFilterProps,
     preferencesProps,
     status,
-    matchingItems,
     clearFilters,
     loading: fetching
   } = useCollection({
@@ -187,7 +186,6 @@
             label="Filter resources"
             :loading="loading"
             :disabled="blocked"
-            :download-disabled="blocked || !matchingItems.length"
             @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
