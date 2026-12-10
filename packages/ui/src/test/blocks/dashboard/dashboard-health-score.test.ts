@@ -42,6 +42,22 @@ describe('dashboard/dashboard-health-score', () => {
     expect(links.length).toBeGreaterThan(0)
   })
 
+  it('renames its heading, cards and incidents through labels', () => {
+    const view = render(Health, {
+      props: {
+        labels: {
+          title: 'Pontuação de experiência',
+          overallScore: 'Pontuação geral',
+          openIncidents: 'Incidentes abertos'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Pontuação de experiência')
+    expect(view.container.textContent).toContain('Pontuação geral')
+    expect(view.container.textContent).toContain('Incidentes abertos')
+    expect(view.container.textContent).toContain('Score per application')
+  })
+
   it('prints a dash for the overall score when the period is empty', () => {
     const view = render(HealthEmpty)
     const figure = byTestId('dashboard-health-score__score', view.container as HTMLElement)!

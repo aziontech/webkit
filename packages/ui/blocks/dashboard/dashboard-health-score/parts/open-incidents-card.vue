@@ -4,8 +4,10 @@
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { HealthScoreIncident } from '../dashboard-health-score.vue'
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
 
   export interface OpenIncidentsCardProps {
     /** The incidents still open. */
@@ -16,14 +18,20 @@
     error: string
     /** The period in words, for the empty state. */
     phrase: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HealthScoreCopy>
   }
 
-  defineProps<OpenIncidentsCardProps>()
+  const props = withDefaults(defineProps<OpenIncidentsCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
 </script>
 
 <template>
   <Card
-    title="Open incidents"
+    :title="copy.openIncidents"
     :padded="error !== ''"
   >
     <template #default>
@@ -84,8 +92,8 @@
           <Item.Content>
             <Item.Title>{{ incident.name }} · {{ incident.cause }}</Item.Title>
             <Item.Description>
-              {{ incident.scope }} · {{ incident.devices }} devices, {{ incident.share }}% of
-              samples · Opened
+              {{ incident.scope }} · {{ copy.incidentImpact(incident.devices, incident.share) }} ·
+              {{ copy.opened }}
               <time :datetime="incident.opened">{{ incident.openedLabel }}</time>
             </Item.Description>
           </Item.Content>
@@ -106,8 +114,8 @@
           :heading-level="3"
           size="small"
           icon="az az-circle-check"
-          :title="'No open incidents in ' + phrase"
-          description="An incident opens when an application or a location stays poor for several samples in a row."
+          :title="copy.noOpenIncidents(phrase)"
+          :description="copy.noOpenIncidentsDescription"
         />
       </div>
     </template>
