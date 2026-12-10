@@ -341,7 +341,7 @@ describe('ConsoleLayout', () => {
       )
       expect(getByText('Ana Souza')).toBeTruthy()
       const trigger = within(getByRole('banner')).getByRole('button', {
-        name: 'AS, Ana Souza, account menu'
+        name: 'AS, Ana Souza, Account menu'
       })
       await userEvent.click(trigger)
       await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'))
@@ -362,7 +362,7 @@ describe('ConsoleLayout', () => {
         { 'account-menu': accountMenu }
       )
       const trigger = within(getByRole('banner')).getByRole('button', {
-        name: 'JD, Jane Doe, account menu'
+        name: 'JD, Jane Doe, Account menu'
       })
       await userEvent.click(trigger)
       const option = await waitFor(() =>
@@ -412,7 +412,7 @@ describe('ConsoleLayout', () => {
         { 'account-menu': accountMenu }
       )
       const trigger = within(getByRole('banner')).getByRole('button', {
-        name: 'JD, Jane Doe, account menu'
+        name: 'JD, Jane Doe, Account menu'
       })
       expect(trigger.textContent?.trim()).toBe('JD')
       const results = await axe.run(container, {

@@ -11,7 +11,6 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
-  import { initials } from '../../../utils/initials'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import SearchTrigger from '../../action/search-trigger/search-trigger.vue'
   import Avatar from '../../content/avatar/avatar.vue'
@@ -188,14 +187,6 @@
       emit
     })
   )
-
-  const accountTriggerLabel = computed(() => {
-    const name = props.account?.name.trim() ?? ''
-    const short = initials(name)
-    return props.account?.src || !short
-      ? t('consoleLayout.accountMenu')
-      : t('consoleLayout.accountMenuFor', { initials: short, name })
-  })
 
   const pageTrail = computed(() => trails.value[trails.value.length - 1] ?? null)
 
@@ -402,7 +393,7 @@
                   <AppHeaderAccount
                     :src="account.src"
                     :name="account.name"
-                    :aria-label="accountTriggerLabel"
+                    :aria-label="t('consoleLayout.accountMenu')"
                   />
                 </DropdownMenuTrigger>
                 <slot name="account-menu" />
