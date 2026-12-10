@@ -10,7 +10,12 @@
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
-  import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
+  import {
+    ADD_ENVIRONMENT,
+    ADD_VERSION,
+    readonlyNotice,
+    VERSION_TABS as tabs
+  } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
   import SettingsPanel from './parts/settings-panel.vue'
@@ -136,6 +141,8 @@
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Why the viewed version cannot change, shown in the read-only Settings tab; empty uses a line for its state. */
+    readonlyReason?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -148,7 +155,8 @@
     reverting: false,
     now: undefined,
     loading: false,
-    error: ''
+    error: '',
+    readonlyReason: ''
   })
 
   const emit = defineEmits<{
@@ -384,6 +392,7 @@
                     :resource-name="resource.name"
                     :version-name="viewed.name"
                     :is-draft="isDraft"
+                    :notice="readonlyNotice(viewed.state, readonlyReason)"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
