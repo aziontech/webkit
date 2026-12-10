@@ -6,11 +6,21 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
 
+  import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import type { ShellConsoleNotification, ShellConsoleNotificationKind } from '../sample'
 
-  defineProps<{ unread: number }>()
+  const props = withDefaults(
+    defineProps<{
+      unread: number
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ConsoleCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const notifications = defineModel<ShellConsoleNotification[]>('notifications', { required: true })
+
+  const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
   const icons: Record<ShellConsoleNotificationKind, string> = {
     'deploy-failed': 'az az-circle-x',
@@ -35,10 +45,10 @@
   const clearAll = () => {
     const cleared = notifications.value
     notifications.value = []
-    toast.info('Notifications cleared.', {
+    toast.info(copy.value.notificationsCleared, {
       id: 'notifications-cleared',
       action: {
-        label: 'Undo',
+        label: copy.value.undo,
         onClick: () => {
           notifications.value = cleared
         }
@@ -55,24 +65,24 @@
 
 <template>
   <section
-    aria-label="Notification list"
+    :aria-label="copy.notificationList"
     class="flex min-h-full flex-col"
   >
     <div
       v-if="notifications.length"
       class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
     >
-      <span class="text-label-sm text-(--text-muted)">{{ unread }} unread</span>
+      <span class="text-label-sm text-(--text-muted)">{{ copy.unreadCount(unread) }}</span>
       <div class="flex items-center gap-(--spacing-2xs)">
         <Button
-          label="Mark all as read"
+          :label="copy.markAllRead"
           variant="ghost"
           size="small"
           :disabled="!unread"
           @click="markAllRead"
         />
         <Button
-          label="Clear all"
+          :label="copy.clearAll"
           variant="ghost"
           size="small"
           @click="clearAll"
@@ -82,7 +92,7 @@
 
     <Item.List
       v-if="notifications.length"
-      aria-label="Notifications"
+      :aria-label="copy.notifications"
     >
       <Item
         v-for="item in visibleNotifications"
@@ -102,12 +112,12 @@
             <span
               v-if="!item.read"
               class="sr-only"
-              >Unread:
-            </span>
+              >{{ copy.unreadPrefix }}</span
+            >
             {{ item.title }}
             <Tag
               v-if="!item.read"
-              label="New"
+              :label="copy.newTag"
               severity="info"
               size="small"
               aria-hidden="true"
@@ -117,13 +127,13 @@
           <span class="pb-(--spacing-2xs) text-label-sm text-(--text-muted)">{{ item.time }}</span>
           <Item.Actions v-if="item.kind !== 'info'">
             <Button
-              label="Edit"
+              :label="copy.edit"
               variant="outline"
               size="small"
               @click="markRead(item.id)"
             />
             <Button
-              label="Redeploy"
+              :label="copy.redeploy"
               variant="outline"
               size="small"
               icon="az az-refresh"
@@ -138,7 +148,7 @@
       class="flex justify-center px-(--spacing-md) py-(--spacing-xs)"
     >
       <Button
-        :label="`Show ${Math.min(hiddenCount, PAGE_SIZE)} older`"
+        :label="copy.showOlder(Math.min(hiddenCount, PAGE_SIZE))"
         variant="ghost"
         size="small"
         @click="showOlder"
@@ -150,8 +160,8 @@
       class="flex flex-1 items-center justify-center p-(--spacing-md)"
     >
       <EmptyState
-        title="You are all caught up"
-        description="Deploys, invitations and alerts for this account show up here."
+        :title="copy.caughtUpTitle"
+        :description="copy.caughtUpDescription"
         icon="az az-bell"
         size="small"
       />

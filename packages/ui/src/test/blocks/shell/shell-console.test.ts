@@ -125,6 +125,16 @@ describe('shell/shell-console', () => {
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
   })
 
+  it('rewords its header actions and stand-in page through labels', () => {
+    const view = render(ConsoleShell, {
+      props: { labels: { agent: 'Agente', pageTitle: 'Aplicações', documentation: 'Documentação' } }
+    })
+    expect(view.getByRole('link', { name: 'Agente' })).toHaveAttribute('href', '/assistant')
+    expect(view.getByRole('heading', { name: 'Aplicações' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Documentação')
+    expect(view.container.textContent).toContain('Create application')
+  })
+
   it('the header Agent goes to the assistant page as a link, not a button', () => {
     const view = render(ConsoleShell)
     expect(view.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/assistant')

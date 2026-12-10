@@ -16,6 +16,7 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
 
+  import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import {
     sampleAccountTypes as accountTypes,
     sampleSwitchAccounts as accounts,
@@ -29,10 +30,13 @@
   export interface AccountSwitchProps {
     /** Why the account list failed to load; set, a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ConsoleCopy>
   }
 
-  withDefaults(defineProps<AccountSwitchProps>(), {
-    error: ''
+  const props = withDefaults(defineProps<AccountSwitchProps>(), {
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -41,6 +45,8 @@
   }>()
 
   const switchOpen = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
   const childrenOf = (id: string | null) => accounts.filter((entry) => entry.parentId === id)
 
@@ -55,7 +61,9 @@
   const shortcut = ref('Ctrl+O')
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const switchLabel = computed(() =>
-    shortcutsEnabled.value ? `Switch account (${shortcut.value})` : 'Switch account'
+    shortcutsEnabled.value
+      ? copy.value.switchAccountShortcut(shortcut.value)
+      : copy.value.switchAccount
   )
 
   const matchesQuery = (entry: Account, needle: string) =>
@@ -118,12 +126,12 @@
   const chooseAccount = (row: Account) => {
     switchOpen.value = false
     if (row.id === currentAccountId.value) {
-      toast.info(`You are already on ${row.name}.`)
+      toast.info(copy.value.alreadyOnAccount(row.name))
       return
     }
     currentAccountId.value = row.id
-    toast.success(`Switched to ${row.name}.`, {
-      description: `ID ${row.id} · Client ID ${row.clientId}`
+    toast.success(copy.value.switchedToAccount(row.name), {
+      description: copy.value.accountIds(row.id, row.clientId)
     })
   }
 
@@ -151,7 +159,10 @@
 
 <template>
   <div>
-    <ShellConsole @sign-out="(event) => emit('sign-out', event)">
+    <ShellConsole
+      :labels="labels"
+      @sign-out="(event) => emit('sign-out', event)"
+    >
       <template #sidebar-header="{ compact }">
         <Tooltip
           v-if="!compact"
@@ -162,7 +173,7 @@
           <Item
             clickable
             variant="option"
-            :aria-label="`Account: ${currentAccount.name}. Switch account`"
+            :aria-label="copy.accountTrigger(currentAccount.name)"
             aria-haspopup="dialog"
             :aria-keyshortcuts="shortcutsEnabled ? 'Control+O Meta+O' : undefined"
             @click="openSwitch"
@@ -194,7 +205,7 @@
             size="small"
             icon="az az-chevron-down"
             icon-position="trailing"
-            :aria-label="`Account: ${currentAccount.name}. Switch account`"
+            :aria-label="copy.accountTrigger(currentAccount.name)"
             aria-haspopup="dialog"
             :aria-keyshortcuts="shortcutsEnabled ? 'Control+O Meta+O' : undefined"
             @click="openSwitch"
@@ -217,18 +228,16 @@
     >
       <DialogContent>
         <PanelHeader class="w-full">
-          <DialogTitle>Switch account</DialogTitle>
+          <DialogTitle>{{ copy.switchAccount }}</DialogTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-            <DialogDescription>
-              Pick the account to work in. Search matches a name, an ID or a client ID.
-            </DialogDescription>
+            <DialogDescription>{{ copy.switchAccountDescription }}</DialogDescription>
             <Input
               :id="searchId"
               v-model="accountQuery"
-              placeholder="Search accounts"
-              aria-label="Search accounts"
+              :placeholder="copy.searchAccounts"
+              :aria-label="copy.searchAccounts"
             >
               <template #leading>
                 <i
@@ -242,7 +251,7 @@
               severity="danger"
               size="medium"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
             <AccountSwitchTable
@@ -251,6 +260,7 @@
               :rows="accountRows"
               :loading="accountsLoading"
               :current-id="currentAccountId"
+              :labels="labels"
               @toggle="(_event, row) => toggleAccount(row)"
               @choose="(_event, row) => chooseAccount(row)"
             />
@@ -268,14 +278,13 @@
                 <span class="truncate text-label-sm text-(--text-default)">{{
                   currentAccount.name
                 }}</span>
-                <span class="text-body-xs text-(--text-muted)"
-                  >Current · ID {{ currentAccount.id }} · Client ID
-                  {{ currentAccount.clientId }}</span
-                >
+                <span class="text-body-xs text-(--text-muted)">{{
+                  copy.currentAccountLine(currentAccount.id, currentAccount.clientId)
+                }}</span>
               </div>
             </div>
             <Button
-              label="Account settings"
+              :label="copy.accountSettings"
               variant="outline"
               size="medium"
               href="/settings"

@@ -56,7 +56,6 @@
   "settings/settings-api-key",
   "settings/settings-canned-responses",
   "settings/settings-form",
-  "shell/shell-console",
   "shell/shell-docs",
   "state/state-async-submit",
   "state/state-edge-error-page",
