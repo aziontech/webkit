@@ -2,20 +2,19 @@
   import { computed, ref, useAttrs, useId, watch } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
-  import { passPress } from '../../../composables/use-shortcuts/lib/pass-press'
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
   import { useCodeEditorMonaco } from './composables/use-code-editor-monaco'
+  import { useCodeEditorSubmit } from './composables/use-code-editor-submit'
   import {
     changesBySide,
     editorPanes,
+    labelTextFor,
     monacoOptions,
     withoutKeys,
     worstSeverityByLine
   } from './lib/editor-view'
-  import { isSubmitPress, submitKeyshortcuts } from './lib/submit-press'
   import type { CodeEditorMonacoModule } from './monaco'
   import CodeEditorPane from './parts/code-editor-pane.vue'
   import CodeEditorProblems from './parts/code-editor-problems.vue'
@@ -51,10 +50,7 @@
   /** Which editor is live: the plain editor, the plain editor while Monaco loads, or Monaco. */
   export type CodeEditorMode = 'plain' | 'loading' | 'monaco'
 
-  defineOptions({
-    name: 'CodeEditor',
-    inheritAttrs: false
-  })
+  defineOptions({ name: 'CodeEditor', inheritAttrs: false })
 
   export interface CodeEditorProps {
     /** Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The plain editor ignores it. */
@@ -159,9 +155,12 @@
 
   const isReadonly = computed(() => props.readonly || isDisabled.value)
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const submitOn = computed(() => shortcutsEnabled.value && !isDisabled.value)
-  const keyShortcuts = computed(() => (submitOn.value ? submitKeyshortcuts() : ''))
+  const { keyShortcuts, onSubmitPress } = useCodeEditorSubmit({
+    rootEl,
+    hostEl: monacoHostEl,
+    disabled: isDisabled,
+    onSubmit: (event) => emit('submit', event)
+  })
 
   const markerByLine = computed(() => worstSeverityByLine(props.markers))
 
@@ -180,12 +179,8 @@
     })
   )
 
-  const accessibleName = () => {
-    if (props.ariaLabel) return props.ariaLabel
-    const id = controlId.value
-    const label = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null
-    return label?.textContent?.trim() || t('codeEditor.label')
-  }
+  const accessibleName = () =>
+    props.ariaLabel || labelTextFor(controlId.value) || t('codeEditor.label')
 
   const editorOptions = () =>
     monacoOptions(isReadonly.value, props.showLineNumbers, props.padLineNumbers, accessibleName())
@@ -223,15 +218,6 @@
     [isReadonly, () => props.showLineNumbers, () => props.padLineNumbers, () => props.ariaLabel],
     refresh
   )
-
-  const onSubmitPress = (event: KeyboardEvent) => {
-    const root = rootEl.value
-    if (!root || event.target === root || !submitOn.value || !isSubmitPress(event)) return
-    emit('submit', event)
-    const host = monacoHostEl.value
-    if (!(event.target instanceof Node) || !host?.contains(event.target)) return
-    passPress(event, root)
-  }
 
   const goTo = (marker: CodeEditorMarker) => {
     const column = marker.column ?? 1

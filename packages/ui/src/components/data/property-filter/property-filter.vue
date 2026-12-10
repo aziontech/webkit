@@ -219,10 +219,7 @@
     submit: submitQuery,
     commitTyped: draftState.commitTyped,
     removeLast: tokenState.removeLast,
-    resetQuery: () => {
-      queryText.value = ''
-      queryState.touch(false)
-    }
+    resetQuery: queryState.reset
   })
 
   const onInput = (value: string): void => {
