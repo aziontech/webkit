@@ -13,6 +13,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import { parseCertificates } from '../lib/pem-certificate'
   import { sampleCertificatePem } from '../sample'
   import FormDrawer from './form-drawer.vue'
@@ -33,27 +34,32 @@
     message: string
   }
 
-  const KINDS: ToggleGroupOption[] = [
-    { label: 'Server certificate', value: 'server' },
-    { label: 'Trusted CA', value: 'ca' }
-  ]
-  const KIND_HINTS: Record<string, string> = {
-    server:
-      'The certificate your domains present, with the private key that signed it. Intermediate certificates go after it in the same field.',
-    ca: 'A certificate authority whose client certificates your services accept for mutual TLS.'
-  }
   const props = withDefaults(
     defineProps<{
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
     }>(),
-    { loading: false }
+    { loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     /** A valid Create certificate, with the parsed expiry: run the request, then close the drawer and confirm it. */
     submit: [values: CertificateForm & { name: string; notAfter: Date }]
   }>()
+
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const KINDS = computed<ToggleGroupOption[]>(() => [
+    { label: copy.value.serverCertificate, value: 'server' },
+    { label: copy.value.trustedCa, value: 'ca' }
+  ])
+  const kindHint = computed(() =>
+    form.kind === 'server' ? copy.value.serverHint : form.kind === 'ca' ? copy.value.caHint : ''
+  )
+
+  const certificateHeader = '-----BEGIN CERTIFICATE-----'
+  const privateKeyHeader = '-----BEGIN PRIVATE KEY-----'
 
   const DAY = 86_400_000
   const RENEW_WITHIN_DAYS = 30
@@ -98,20 +104,20 @@
     if (daysLeft.value < 0) {
       return {
         severity: 'danger',
-        label: 'Expired',
-        message: `This certificate expired on ${formatDate(notAfter)}. Paste a current one.`
+        label: copy.value.expired,
+        message: copy.value.expiredMessage(formatDate(notAfter))
       }
     }
     if (daysLeft.value <= RENEW_WITHIN_DAYS) {
       return {
         severity: 'warning',
-        label: `Expires in ${daysLeft.value} ${daysLeft.value === 1 ? 'day' : 'days'}`,
-        message: 'It can be saved, but renew it before it expires or the domains stop serving TLS.'
+        label: copy.value.expiresIn(daysLeft.value),
+        message: copy.value.expiresSoonMessage
       }
     }
     return {
       severity: 'success',
-      label: `Valid for ${daysLeft.value} more days`,
+      label: copy.value.validFor(daysLeft.value),
       message: ''
     }
   })
@@ -119,18 +125,14 @@
   const errors = computed((): FormErrors => {
     if (!submitted.value) return {}
     const list: FormErrors = {}
-    if (!form.name.trim()) list.name = 'Name is required.'
-    if (!form.certificate.trim()) list.certificate = 'Paste or upload the certificate.'
-    else if (!parsed.value || parsed.value.invalid)
-      list.certificate =
-        'This is not a PEM certificate. It starts with -----BEGIN CERTIFICATE----- and ends with -----END CERTIFICATE-----.'
+    if (!form.name.trim()) list.name = copy.value.nameRequired
+    if (!form.certificate.trim()) list.certificate = copy.value.certificateMissing
+    else if (!parsed.value || parsed.value.invalid) list.certificate = copy.value.certificateInvalid
     else if (expiry.value?.severity === 'danger') list.certificate = expiry.value.message
     if (form.kind === 'server') {
-      if (!form.privateKey.trim())
-        list.privateKey = 'Paste the private key that signed the certificate.'
+      if (!form.privateKey.trim()) list.privateKey = copy.value.privateKeyMissing
       else if (!/-----BEGIN (EC |RSA )?PRIVATE KEY-----/.test(form.privateKey))
-        list.privateKey =
-          'This is not a PEM private key. It starts with -----BEGIN PRIVATE KEY-----.'
+        list.privateKey = copy.value.privateKeyInvalid
     }
     return list
   })
@@ -139,9 +141,7 @@
     const [file] = await certificatePicker.open()
     if (!file) return
     form.certificate = await file.text()
-    uploadStatus.value = parsed.value?.subject
-      ? `${file.name} loaded: ${parsed.value.subject}.`
-      : `${file.name} loaded.`
+    uploadStatus.value = copy.value.fileLoaded(file.name, parsed.value?.subject ?? '')
   }
 
   const submit = async (event: Event) => {
@@ -168,10 +168,11 @@
 <template>
   <FormDrawer
     :open="open"
-    title="Create certificate"
-    description="Import a TLS certificate to serve your domains or to verify client certificates."
-    submit-label="Save"
-    shortcut-label="Save certificate"
+    :title="copy.createCertificate"
+    :description="copy.certificateDescription"
+    :submit-label="copy.save"
+    :shortcut-label="copy.saveCertificate"
+    :labels="labels"
     :busy="submitting"
     @update:open="onOpenChange"
     @submit="submit"
@@ -180,7 +181,7 @@
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button
-            label="Create certificate"
+            :label="copy.createCertificate"
             icon="az az-plus"
             variant="primary"
             size="large"
@@ -191,18 +192,18 @@
     </template>
 
     <SettingsGroup
-      label="General"
-      hint="Names the certificate where domains and workloads pick it."
+      :label="copy.general"
+      :hint="copy.certificateGeneralHint"
     >
       <Field
         required
         :invalid="Boolean(errors.name)"
       >
-        <Field.Label>Name</Field.Label>
+        <Field.Label>{{ copy.nameTitle }}</Field.Label>
         <Input
           v-model="form.name"
           size="large"
-          placeholder="shop.example.com"
+          :placeholder="copy.certificateNamePlaceholder"
           autocomplete="off"
         />
         <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
@@ -210,14 +211,14 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Certificate"
-      :hint="KIND_HINTS[form.kind]"
+      :label="copy.certificate"
+      :hint="kindHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <ToggleGroup
           v-model="form.kind"
           :options="KINDS"
-          aria-label="Certificate type"
+          :aria-label="copy.certificateType"
           size="medium"
         />
 
@@ -226,10 +227,10 @@
           :invalid="Boolean(errors.certificate)"
         >
           <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-xs)">
-            <Field.Label>Certificate (PEM)</Field.Label>
+            <Field.Label>{{ copy.certificatePem }}</Field.Label>
             <Button
               type="button"
-              label="Upload file"
+              :label="copy.uploadFile"
               icon="az az-upload"
               variant="outline"
               size="small"
@@ -241,11 +242,9 @@
             :rows="8"
             monospace
             spellcheck="false"
-            placeholder="-----BEGIN CERTIFICATE-----"
+            :placeholder="certificateHeader"
           />
-          <Field.Description
-            >Paste the certificate, or upload a .pem, .crt or .cer file.</Field.Description
-          >
+          <Field.Description>{{ copy.certificatePemHint }}</Field.Description>
           <Field.Error v-if="errors.certificate">{{ errors.certificate }}</Field.Error>
         </Field>
         <p
@@ -259,23 +258,23 @@
         <section
           v-if="parsed && !parsed.invalid"
           class="flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-md)"
-          aria-label="Certificate details"
+          :aria-label="copy.certificateDetails"
           data-testid="certificate-details"
         >
           <KeyValueList
             :columns="2"
-            aria-label="Certificate details"
+            :aria-label="copy.certificateDetails"
           >
-            <KeyValueList.Item label="Issued to">{{
-              parsed.subject || 'No common name'
+            <KeyValueList.Item :label="copy.issuedTo">{{
+              parsed.subject || copy.noCommonName
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Issued by">{{
-              parsed.issuer || 'No common name'
+            <KeyValueList.Item :label="copy.issuedBy">{{
+              parsed.issuer || copy.noCommonName
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Valid from">{{
+            <KeyValueList.Item :label="copy.validFrom">{{
               formatDate(parsed.notBefore)
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Expires">
+            <KeyValueList.Item :label="copy.expires">
               <span class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
                 <span>{{ formatDate(parsed.notAfter) }}</span>
                 <StatusIndicator
@@ -289,8 +288,7 @@
             v-if="parsed.chain > 1"
             class="m-0 text-body-sm text-(--text-muted)"
           >
-            {{ parsed.chain - 1 }} intermediate
-            {{ parsed.chain === 2 ? 'certificate' : 'certificates' }} follow it.
+            {{ copy.intermediates(parsed.chain - 1) }}
           </p>
           <p
             v-if="expiry?.message && expiry.severity === 'warning'"
@@ -305,19 +303,16 @@
           required
           :invalid="Boolean(errors.privateKey)"
         >
-          <Field.Label>Private key (PEM)</Field.Label>
+          <Field.Label>{{ copy.privateKeyPem }}</Field.Label>
           <Textarea
             v-model="form.privateKey"
             :rows="6"
             monospace
             spellcheck="false"
             autocomplete="off"
-            placeholder="-----BEGIN PRIVATE KEY-----"
+            :placeholder="privateKeyHeader"
           />
-          <Field.Description
-            >Stored encrypted and never shown again; paste a new key to replace
-            it.</Field.Description
-          >
+          <Field.Description>{{ copy.privateKeyHint }}</Field.Description>
           <Field.Error v-if="errors.privateKey">{{ errors.privateKey }}</Field.Error>
         </Field>
       </div>

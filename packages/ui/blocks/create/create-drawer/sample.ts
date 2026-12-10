@@ -151,3 +151,8 @@ export const sampleFunctionInstances: FunctionInstanceRecord[] = [
     args: { targetUrl: 'https://eu.example.com', countries: ['DE', 'FR'], status: 302 }
   }
 ]
+
+export const sampleRuleOrigins: { value: string; label: string }[] = [
+  { value: 'origin-api', label: 'api-backend' },
+  { value: 'origin-static', label: 'static-assets' }
+]

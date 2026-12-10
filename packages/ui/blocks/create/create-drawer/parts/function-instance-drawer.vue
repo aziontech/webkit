@@ -18,6 +18,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import { parseJsonObject } from '../lib/parse-json-object'
   import { type FunctionInstanceRecord, sampleFunctionInstances, sampleFunctions } from '../sample'
   import FormDrawer from './form-drawer.vue'
@@ -34,19 +35,16 @@
     return await import('monaco-editor')
   }
 
-  const VIEWS = [
-    { label: 'Fields', value: 'fields' },
-    { label: 'JSON', value: 'json' }
-  ]
-
   const props = withDefaults(
     defineProps<{
       /** The function instances of the resource. Left out, the sample renders. */
       instances?: FunctionInstanceRecord[]
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
     }>(),
-    { instances: undefined, loading: false }
+    { instances: undefined, loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -55,6 +53,11 @@
   }>()
 
   const instances = computed(() => props.instances ?? sampleFunctionInstances)
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const VIEWS = computed(() => [
+    { label: copy.value.viewFields, value: 'fields' },
+    { label: copy.value.viewJson, value: 'json' }
+  ])
 
   const open = defineModel<boolean>('open', { default: false })
   const editingId = ref('')
@@ -73,7 +76,7 @@
   const functionLabel = (value: string) =>
     sampleFunctions.find((option) => option.value === value)?.label ?? ''
   const title = computed(() =>
-    editingId.value ? 'Edit function instance' : 'Add function instance'
+    editingId.value ? copy.value.editFunctionInstance : copy.value.addFunctionInstance
   )
 
   const stringify = (value: Record<string, unknown>) => JSON.stringify(value, null, 2)
@@ -116,7 +119,7 @@
 
   const onJson = (text: string) => {
     json.value = text
-    const result = parseJsonObject(text)
+    const result = parseJsonObject(text, copy.value)
     if ('message' in result) {
       jsonMarkers.value = [{ line: 1, severity: 'danger', message: result.message }]
       return
@@ -138,8 +141,8 @@
 
   const submit = async () => {
     if (submitting.value) return
-    errors.name = form.name.trim() ? '' : 'This field is required.'
-    errors.functionId = form.functionId ? '' : 'Select a function.'
+    errors.name = form.name.trim() ? '' : copy.value.required
+    errors.functionId = form.functionId ? '' : copy.value.functionRequired
     const argsValid = await validateArgs()
     if (errors.name || errors.functionId || !argsValid) return
     emit('submit', {
@@ -160,10 +163,12 @@
 <template>
   <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
     <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
-      <h2 class="m-0 text-title-sm text-(--text-default)">Function instances</h2>
+      <h2 class="m-0 text-title-sm text-(--text-default)">
+        {{ copy.functionInstances }}
+      </h2>
       <Button
         type="button"
-        label="Add function instance"
+        :label="copy.addFunctionInstance"
         variant="outline"
         size="medium"
         icon="az az-plus"
@@ -172,7 +177,7 @@
     </div>
     <Card :padded="false">
       <template #default>
-        <Item.List aria-label="Function instances">
+        <Item.List :aria-label="copy.functionInstances">
           <Item
             v-for="instance in instances"
             :key="instance.id"
@@ -187,7 +192,7 @@
                 icon="az az-pencil"
                 variant="ghost"
                 size="medium"
-                :aria-label="`Edit ${instance.name}`"
+                :aria-label="copy.editInstance(instance.name)"
                 @click="openFor(instance)"
               />
             </Item.Actions>
@@ -200,29 +205,30 @@
   <FormDrawer
     :open="open"
     :title="title"
-    description="An instance runs a function on this resource with its own arguments."
-    :submit-label="editingId ? 'Save' : 'Add function instance'"
-    :shortcut-label="editingId ? 'Save function instance' : 'Add function instance'"
+    :description="copy.functionInstanceDescription"
+    :submit-label="editingId ? copy.save : copy.addFunctionInstance"
+    :shortcut-label="editingId ? copy.saveFunctionInstance : copy.addFunctionInstance"
+    :labels="labels"
     :busy="submitting"
     @update:open="onOpenChange"
     @submit="submit"
   >
     <SettingsGroup
-      label="General"
-      hint="The function this instance runs, and the name it is listed under."
+      :label="copy.general"
+      :hint="copy.functionGeneralHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field
           required
           :invalid="!!errors.functionId"
         >
-          <Field.Label for="instance-function">Function</Field.Label>
+          <Field.Label for="instance-function">{{ copy.function }}</Field.Label>
           <Select
             :options="sampleFunctions"
             :model-value="form.functionId"
             size="large"
             class="w-full"
-            placeholder="Select a function"
+            :placeholder="copy.selectFunction"
             :disabled="submitting"
             :invalid="!!errors.functionId"
             :display-value="functionLabel"
@@ -236,51 +242,43 @@
           </Select>
           <Field.Description id="instance-function-helper">{{
             errors.functionId ||
-            (selected
-              ? `${selected.runtime}. Changing the function clears the arguments.`
-              : 'Its arguments appear below once a function is chosen.')
+            (selected ? copy.functionChosen(selected.runtime) : copy.functionPick)
           }}</Field.Description>
         </Field>
         <Field
           required
           :invalid="!!errors.name"
         >
-          <Field.Label>Name</Field.Label>
+          <Field.Label>{{ copy.nameTitle }}</Field.Label>
           <Input
             v-model="form.name"
             size="large"
-            placeholder="resize-product-images"
+            :placeholder="copy.instanceNamePlaceholder"
             autocomplete="off"
             :spellcheck="false"
             :disabled="submitting"
             @update:model-value="errors.name = ''"
           />
-          <Field.Description>{{
-            errors.name || 'How this instance is listed on the resource.'
-          }}</Field.Description>
+          <Field.Description>{{ errors.name || copy.instanceNameHint }}</Field.Description>
         </Field>
       </div>
     </SettingsGroup>
 
     <SettingsGroup
       v-if="selected"
-      label="Arguments"
-      hint="The values this instance passes to the function, as the fields it declares or as JSON."
+      :label="copy.argumentsTitle"
+      :hint="copy.argumentsHint"
     >
       <div class="flex min-w-0 flex-col gap-(--spacing-md)">
         <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
           <ToggleGroup
             v-model="view"
             :options="VIEWS"
-            aria-label="Arguments view"
+            :aria-label="copy.argumentsView"
             size="small"
           />
           <p class="m-0 min-w-0 truncate text-body-xs text-(--text-muted)">
-            {{
-              view === 'fields'
-                ? 'The arguments this function declares.'
-                : 'What this instance sends as its arguments.'
-            }}
+            {{ view === 'fields' ? copy.fieldsNote : copy.jsonNote }}
           </p>
         </div>
         <div v-show="view === 'fields'">
@@ -305,13 +303,11 @@
             :markers="jsonMarkers"
             :invalid="jsonMarkers.length > 0"
             :disabled="submitting"
-            aria-label="Arguments JSON"
+            :aria-label="copy.argumentsJson"
             @update:model-value="onJson"
           />
-          <FieldError v-if="jsonMarkers.length"
-            >Fix the JSON to keep these arguments. The fields keep the last valid value.</FieldError
-          >
-          <FieldDescription v-else>Edits here update the fields.</FieldDescription>
+          <FieldError v-if="jsonMarkers.length">{{ copy.jsonInvalid }}</FieldError>
+          <FieldDescription v-else>{{ copy.jsonEditsNote }}</FieldDescription>
         </div>
       </div>
     </SettingsGroup>

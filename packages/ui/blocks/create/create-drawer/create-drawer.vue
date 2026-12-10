@@ -11,6 +11,7 @@
 
   import { useDrawerGuard } from './composables/use-drawer-guard'
   import { certificateForDomain } from './lib/certificate-match'
+  import { DRAWER_COPY, type DrawerCopy } from './lib/drawer-copy'
   import FormDrawer from './parts/form-drawer.vue'
   import UnsavedChangesDialog from './parts/unsaved-changes-dialog.vue'
   import { sampleCertificates, sampleConnectedEnvironments, sampleEnvironments } from './sample'
@@ -59,10 +60,13 @@
     host: string
   }
 
+  /** The drawer's own copy; any key replaces the English default. */
+  export type CreateDrawerLabels = Partial<DrawerCopy>
+
   export interface CreateDrawerProps {
-    /** Drawer title, trigger label and form name. */
+    /** Drawer title, trigger label and form name; empty uses the `title` key of `labels`. */
     title?: string
-    /** Muted line under the title. */
+    /** Muted line under the title; empty uses the `intro` key of `labels`. */
     description?: string
     /** Footer button label; empty uses the title. */
     submitLabel?: string
@@ -80,12 +84,13 @@
     loading?: boolean
     /** Why the save failed, shown in a danger alert with Retry above the footer. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateDrawerLabels
   }
 
   const props = withDefaults(defineProps<CreateDrawerProps>(), {
-    title: 'Add domain',
-    description:
-      'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
+    title: '',
+    description: '',
     submitLabel: '',
     defaultValues: () => ({}),
     defaultOpen: false,
@@ -93,7 +98,8 @@
     connectedEnvironments: undefined,
     certificates: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -112,6 +118,10 @@
 
   if (props.defaultOpen) open.value = true
 
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const platformSuffix = '.azion.app'
+  const drawerTitle = computed(() => props.title || copy.value.title)
+
   const environmentSelectOpen = ref(false)
 
   const CREATE_ENVIRONMENT = '__create-environment__'
@@ -120,22 +130,14 @@
     () => props.connectedEnvironments ?? sampleConnectedEnvironments
   )
   const certificateOptions = computed(() => props.certificates ?? sampleCertificates)
-  const policyLabels: Record<CreateDrawerDeploymentPolicy, string> = {
-    single_version: 'Single',
-    versioned_urls: 'Versioned'
-  }
-  const kindOptions = [
-    {
-      value: 'free',
-      label: 'Use a free platform domain',
-      description: 'You can use a free azion.app subdomain.'
-    },
-    {
-      value: 'own',
-      label: 'Bring my own domain',
-      description: 'Use your own DNS and point it to this resource.'
-    }
-  ]
+  const policyLabels = computed<Record<CreateDrawerDeploymentPolicy, string>>(() => ({
+    single_version: copy.value.policySingle,
+    versioned_urls: copy.value.policyVersioned
+  }))
+  const kindOptions = computed(() => [
+    { value: 'free', label: copy.value.kindFree, description: copy.value.kindFreeDescription },
+    { value: 'own', label: copy.value.kindOwn, description: copy.value.kindOwnDescription }
+  ])
 
   const initialForm = (): CreateDrawerValues => ({
     kind: 'free',
@@ -190,13 +192,11 @@
   }
 
   const certificateHint = computed(() => {
-    if (!form.certificate) {
-      return 'Served by the free platform certificate, issued and renewed automatically.'
-    }
+    if (!form.certificate) return copy.value.certificateFree
     const name = certificateLabel(form.certificate)
     return certificateTouched.value
-      ? `Served with ${name}.`
-      : `${name} already covers this address, so it is selected. Change it if another one should serve it.`
+      ? copy.value.certificateChosen(name)
+      : copy.value.certificateMatched(name)
   })
 
   const chosen = computed(() =>
@@ -208,11 +208,11 @@
   )
 
   const environmentHint = computed(() => {
-    if (!chosen.value) return 'Where this domain answers. Pick one, or create it from here.'
-    const policy = policyLabels[chosen.value.deploymentPolicy]
+    if (!chosen.value) return copy.value.environmentPick
+    const policy = policyLabels.value[chosen.value.deploymentPolicy]
     return joinsResource.value
-      ? `This resource doesn't publish into ${chosen.value.label} yet. Adding this domain connects it, served by the Deployment Settings set to ${policy}.`
-      : `${chosen.value.label} publishes with the Deployment Settings set to ${policy}.`
+      ? copy.value.environmentJoins(chosen.value.label, policy)
+      : copy.value.environmentPublishes(chosen.value.label, policy)
   })
 
   const onEnvironmentModel = (value: string) => {
@@ -240,8 +240,8 @@
   })
 
   const validate = () => {
-    errors.domain = form.domain.trim() ? '' : 'This field is required.'
-    errors.environment = form.environment ? '' : 'This field is required.'
+    errors.domain = form.domain.trim() ? '' : copy.value.required
+    errors.environment = form.environment ? '' : copy.value.required
     return !errors.domain && !errors.environment
   }
 
@@ -259,7 +259,7 @@
   >
     <Button
       type="button"
-      :label="title"
+      :label="drawerTitle"
       variant="outline"
       size="medium"
       icon="az az-plus"
@@ -269,31 +269,32 @@
 
   <FormDrawer
     :open="open"
-    :title="title"
-    :description="description"
+    :title="drawerTitle"
+    :description="description || copy.intro"
     :submit-label="submitLabel"
-    :shortcut-label="submitLabel || title"
+    :shortcut-label="submitLabel || drawerTitle"
+    :labels="labels"
     :busy="loading"
     @update:open="onOpenChange"
     @submit="submit"
   >
     <SettingsGroup
-      label="Environment"
-      hint="Where the domain answers."
+      :label="copy.environment"
+      :hint="copy.environmentHint"
     >
       <Field
         required
         :invalid="!!errors.environment"
       >
         <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-          <Field.Label for="domain-environment">Environment</Field.Label>
+          <Field.Label for="domain-environment">{{ copy.environment }}</Field.Label>
         </div>
         <Select
           v-model:open="environmentSelectOpen"
           :model-value="form.environment"
           size="large"
           class="w-full"
-          placeholder="Select an environment"
+          :placeholder="copy.selectEnvironment"
           :disabled="loading"
           :invalid="!!errors.environment"
           :display-value="environmentLabel"
@@ -313,7 +314,7 @@
                 :value="CREATE_ENVIRONMENT"
                 class="w-full"
               >
-                Create environment
+                {{ copy.createEnvironment }}
               </Select.Item>
             </template>
           </Select.Content>
@@ -324,17 +325,17 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Domain"
-      hint="The address this resource answers on, where it comes from, and the certificate it is served with."
+      :label="copy.domain"
+      :hint="copy.domainHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">Domain source</Field.Legend>
+          <Field.Legend type="label">{{ copy.domainSource }}</Field.Legend>
           <RadioGroup
             v-model="form.kind"
             variant="card"
             name="domain-kind"
-            aria-label="Domain source"
+            :aria-label="copy.domainSource"
             :disabled="loading"
           >
             <RadioGroup.Item
@@ -352,14 +353,14 @@
           required
           :invalid="!!errors.domain"
         >
-          <Field.Label>Domain</Field.Label>
+          <Field.Label>{{ copy.domain }}</Field.Label>
           <InputGroup>
             <InputGroup.Input
               v-model="form.domain"
-              placeholder="my-resource"
+              :placeholder="copy.domainPlaceholder"
               @update:model-value="errors.domain = ''"
             />
-            <InputGroup.Addon v-if="form.kind === 'free'">.azion.app</InputGroup.Addon>
+            <InputGroup.Addon v-if="form.kind === 'free'">{{ platformSuffix }}</InputGroup.Addon>
           </InputGroup>
           <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
         </Field>
@@ -367,7 +368,7 @@
         <template v-if="form.kind === 'own'">
           <Field>
             <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-              <Field.Label for="domain-certificate">Certificate</Field.Label>
+              <Field.Label for="domain-certificate">{{ copy.certificate }}</Field.Label>
             </div>
             <Select
               :options="certificateOptions"
@@ -392,7 +393,7 @@
 
         <Alert
           severity="info"
-          label="Your resource is always accessible at an azion.app subdomain based on its name. Custom domains allow visitors to reach it at your own domain."
+          :label="copy.platformDomainNote"
         />
       </div>
     </SettingsGroup>
@@ -404,7 +405,7 @@
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="submit"
         />
       </div>

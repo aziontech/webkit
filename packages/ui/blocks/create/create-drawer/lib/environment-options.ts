@@ -1,47 +1,34 @@
 import type { CreateDrawerDeploymentPolicy } from '../create-drawer.vue'
+import type { DrawerCopy } from './drawer-copy'
 
 export type RobotsPolicy = 'preserve_origin' | 'index' | 'noindex'
 export type BranchMode = 'branch_is' | 'branch_starts_with' | 'branch_ends_with'
 
-export const DEPLOYMENT_POLICIES: {
-  value: CreateDrawerDeploymentPolicy
-  label: string
-  description: string
-}[] = [
-  {
-    value: 'single_version',
-    label: 'Single',
-    description: 'One version serves the environment. Deploying replaces what is live.'
-  },
+export const deploymentPolicies = (
+  copy: DrawerCopy
+): { value: CreateDrawerDeploymentPolicy; label: string; description: string }[] => [
+  { value: 'single_version', label: copy.policySingle, description: copy.policySingleDescription },
   {
     value: 'versioned_urls',
-    label: 'Versioned',
-    description: 'Each version keeps its own URL, so several are reachable at once.'
+    label: copy.policyVersioned,
+    description: copy.policyVersionedDescription
   }
 ]
-export const ROBOTS_POLICIES: { value: RobotsPolicy; label: string; description: string }[] = [
+export const robotsPolicies = (
+  copy: DrawerCopy
+): { value: RobotsPolicy; label: string; description: string }[] => [
   {
     value: 'preserve_origin',
-    label: 'Preserve origin',
-    description: 'Serves the robots.txt the resource returns.'
+    label: copy.robotsPreserve,
+    description: copy.robotsPreserveDescription
   },
-  {
-    value: 'index',
-    label: 'Index',
-    description:
-      'The edge answers with a robots.txt that allows indexing. The origin is not reached.'
-  },
-  {
-    value: 'noindex',
-    label: 'No index',
-    description:
-      'The edge answers with a robots.txt that blocks indexing. The origin is not reached.'
-  }
+  { value: 'index', label: copy.robotsIndex, description: copy.robotsIndexDescription },
+  { value: 'noindex', label: copy.robotsNoIndex, description: copy.robotsNoIndexDescription }
 ]
-export const BRANCH_MODES: { value: BranchMode; label: string }[] = [
-  { value: 'branch_is', label: 'Branch is' },
-  { value: 'branch_starts_with', label: 'Branch starts with' },
-  { value: 'branch_ends_with', label: 'Branch ends with' }
+export const branchModes = (copy: DrawerCopy): { value: BranchMode; label: string }[] => [
+  { value: 'branch_is', label: copy.branchIs },
+  { value: 'branch_starts_with', label: copy.branchStartsWith },
+  { value: 'branch_ends_with', label: copy.branchEndsWith }
 ]
 
 const isOctet = (octet: string) =>

@@ -9,26 +9,36 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
-  import { nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
-  const protocols = [
-    { label: 'HTTPS only', value: 'https' },
-    { label: 'HTTP only', value: 'http' },
-    { label: 'Match the request', value: 'match' }
-  ]
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const protocols = computed(() => [
+    { label: copy.value.protocolHttps, value: 'https' },
+    { label: copy.value.protocolHttp, value: 'http' },
+    { label: copy.value.protocolMatch, value: 'match' }
+  ])
   const protocolLabel = (value: string) =>
-    protocols.find((option) => option.value === value)?.label ?? ''
-  const regions = [
-    { label: 'US East (Washington)', value: 'us-east' },
-    { label: 'South America (São Paulo)', value: 'sa-east' },
-    { label: 'Europe (Frankfurt)', value: 'eu-west' }
-  ]
+    protocols.value.find((option) => option.value === value)?.label ?? ''
+  const regions = computed(() => [
+    { label: copy.value.regionUsEast, value: 'us-east' },
+    { label: copy.value.regionSaEast, value: 'sa-east' },
+    { label: copy.value.regionEuWest, value: 'eu-west' }
+  ])
   const regionLabel = (value: string) =>
-    regions.find((option) => option.value === value)?.label ?? ''
+    regions.value.find((option) => option.value === value)?.label ?? ''
 
   const origins = ref([
     { id: 'origin-1', name: 'storefront-bucket', protocol: 'https' },
@@ -65,11 +75,10 @@
 
   const validate = () => {
     const name = form.name.trim()
-    if (!name) errors.name = 'This field is required.'
-    else if (!NAME_PATTERN.test(name))
-      errors.name = 'Use lower-case letters, numbers, and hyphen only.'
+    if (!name) errors.name = copy.value.required
+    else if (!NAME_PATTERN.test(name)) errors.name = copy.value.originNameInvalid
     else errors.name = ''
-    errors.protocol = form.protocol ? '' : 'This field is required.'
+    errors.protocol = form.protocol ? '' : copy.value.required
     return !errors.name && !errors.protocol
   }
 
@@ -80,7 +89,7 @@
       ...origins.value
     ]
     drawerOpen.value = false
-    toast.success(`${form.name.trim()} added.`)
+    toast.success(copy.value.added(form.name.trim()))
   }
 
   const { guard, onOpenChange: onDrawerOpenChange } = useDrawerGuard({
@@ -94,13 +103,13 @@
 <template>
   <div class="layout-boundary flex min-h-0 flex-1 flex-col">
     <PageHeader
-      title="Origins"
-      description="Where storefront fetches the content it serves."
+      :title="copy.origins"
+      :description="copy.originsDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add origin"
+          :label="copy.addOrigin"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -122,23 +131,24 @@
 
     <FormDrawer
       :open="drawerOpen"
-      title="Add origin"
-      description="An origin is a server storefront fetches content from. Name it, then say how to reach it."
-      shortcut-label="Add origin"
+      :title="copy.addOrigin"
+      :description="copy.addOriginDescription"
+      :shortcut-label="copy.addOrigin"
+      :labels="labels"
       :busy="submitting"
       spaced
       @update:open="onDrawerOpenChange"
       @submit="submit"
     >
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">General</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.general }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 required
-                title="Name"
-                description="A unique identifier. Lower-case letters, numbers, and hyphen."
+                :title="copy.nameTitle"
+                :description="copy.originNameDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -148,8 +158,8 @@
                         size="large"
                         :disabled="submitting"
                         class="w-full"
-                        aria-label="Name"
-                        placeholder="my-origin"
+                        :aria-label="copy.nameTitle"
+                        :placeholder="copy.originNamePlaceholder"
                         required
                         :invalid="!!errors.name"
                         :aria-describedby="errors.name ? 'origin-name-error' : undefined"
@@ -165,8 +175,8 @@
                 </div>
               </SettingsRow>
               <SettingsRow
-                title="Description"
-                description="A short note about what this origin serves."
+                :title="copy.description"
+                :description="copy.originDescriptionHint"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <Input
@@ -174,8 +184,8 @@
                     size="large"
                     :disabled="submitting"
                     class="w-full"
-                    aria-label="Description"
-                    placeholder="Optional"
+                    :aria-label="copy.description"
+                    :placeholder="copy.optional"
                   />
                 </div>
               </SettingsRow>
@@ -185,14 +195,14 @@
       </section>
 
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">Connection</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.connection }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 required
-                title="Protocol"
-                description="How storefront connects to the origin."
+                :title="copy.protocol"
+                :description="copy.protocolDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -202,7 +212,7 @@
                       size="large"
                       :disabled="submitting"
                       class="w-full"
-                      placeholder="Select a protocol"
+                      :placeholder="copy.selectProtocol"
                       required
                       :invalid="!!errors.protocol"
                       :display-value="protocolLabel"
@@ -210,7 +220,7 @@
                     >
                       <Select.Trigger
                         id="origin-protocol"
-                        aria-label="Protocol"
+                        :aria-label="copy.protocol"
                         :aria-describedby="errors.protocol ? 'origin-protocol-error' : undefined"
                       />
                       <Select.Content />
@@ -224,8 +234,8 @@
                 </div>
               </SettingsRow>
               <SettingsRow
-                title="Region"
-                description="Where the origin server runs."
+                :title="copy.region"
+                :description="copy.regionDescription"
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <Select
@@ -238,7 +248,7 @@
                   >
                     <Select.Trigger
                       id="origin-region"
-                      aria-label="Region"
+                      :aria-label="copy.region"
                     />
                     <Select.Content />
                   </Select>
@@ -250,29 +260,29 @@
       </section>
 
       <section class="flex flex-col gap-(--layout-group-gap)">
-        <p class="text-heading-2xs text-(--text-default)">Options</p>
+        <p class="text-heading-2xs text-(--text-default)">{{ copy.options }}</p>
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Active"
-                description="Send traffic to the origin as soon as it is added."
+                :title="copy.active"
+                :description="copy.originActiveDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.active"
-                  aria-label="Active"
+                  :aria-label="copy.active"
                   :disabled="submitting"
                 />
               </SettingsRow>
               <SettingsRow
-                title="Request logging"
-                description="Record the requests storefront sends to this origin."
+                :title="copy.requestLogging"
+                :description="copy.requestLoggingDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.logging"
-                  aria-label="Request logging"
+                  :aria-label="copy.requestLogging"
                   :disabled="submitting"
                 />
               </SettingsRow>

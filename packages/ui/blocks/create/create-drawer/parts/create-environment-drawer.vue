@@ -15,12 +15,13 @@
     type CreateDrawerEnvironment,
     type CreateDrawerSubmission
   } from '../create-drawer.vue'
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import {
-    BRANCH_MODES,
     type BranchMode,
-    DEPLOYMENT_POLICIES,
+    branchModes,
+    deploymentPolicies,
     isIpOrCidr,
-    ROBOTS_POLICIES,
+    robotsPolicies,
     type RobotsPolicy
   } from '../lib/environment-options'
   import { sampleEnvironments } from '../sample'
@@ -48,8 +49,10 @@
       loading?: boolean
       /** The Create environment save is in flight. The app adds the environment to `environments` and closes it through `v-model:environment-open`. */
       environmentLoading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<DrawerCopy>
     }>(),
-    { environments: undefined, loading: false, environmentLoading: false }
+    { environments: undefined, loading: false, environmentLoading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -60,6 +63,12 @@
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const DEPLOYMENT_POLICIES = computed(() => deploymentPolicies(copy.value))
+  const ROBOTS_POLICIES = computed(() => robotsPolicies(copy.value))
+  const BRANCH_MODES = computed(() => branchModes(copy.value))
+  const cidrPlaceholder = '203.0.113.0/24'
+  const branchPlaceholder = 'main'
   const submitting = computed(() => props.loading)
   const environmentOptions = computed(() => props.environments ?? sampleEnvironments)
 
@@ -89,20 +98,23 @@
   })
 
   const labelIn =
-    <T extends { value: string; label: string }>(list: T[]) =>
+    <T extends { value: string; label: string }>(list: () => T[]) =>
     (value: string) =>
-      list.find((option) => option.value === value)?.label ?? ''
-  const deploymentPolicyLabel = labelIn(DEPLOYMENT_POLICIES)
-  const robotsPolicyLabel = labelIn(ROBOTS_POLICIES)
-  const branchModeLabel = labelIn(BRANCH_MODES)
-  const policyHint = computed(
-    () =>
-      DEPLOYMENT_POLICIES.find((option) => option.value === environment.deploymentPolicy)
-        ?.description ?? ''
+      list().find((option) => option.value === value)?.label ?? ''
+  const deploymentPolicyLabel = labelIn(() => DEPLOYMENT_POLICIES.value)
+  const robotsPolicyLabel = labelIn(() => ROBOTS_POLICIES.value)
+  const branchModeLabel = labelIn(() => BRANCH_MODES.value)
+  const policyHint = computed(() =>
+    copy.value.deploymentPolicyHint(
+      DEPLOYMENT_POLICIES.value.find((option) => option.value === environment.deploymentPolicy)
+        ?.description ?? '',
+      deploymentPolicyLabel(environment.deploymentPolicy)
+    )
   )
   const robotsHint = computed(
     () =>
-      ROBOTS_POLICIES.find((option) => option.value === environment.robotsPolicy)?.description ?? ''
+      ROBOTS_POLICIES.value.find((option) => option.value === environment.robotsPolicy)
+        ?.description ?? ''
   )
 
   const allowlistEntries = () =>
@@ -114,20 +126,19 @@
   const validateEnvironment = () => {
     const name = environment.name.trim()
     environmentErrors.name = !name
-      ? 'This field is required.'
+      ? copy.value.required
       : environmentOptions.value.some((option) => option.label.toLowerCase() === name.toLowerCase())
-        ? 'An environment with this name already exists.'
+        ? copy.value.environmentExists
         : ''
     environmentErrors.cidrs = ''
     if (environment.allowlist) {
       const entries = allowlistEntries()
       const invalid = entries.filter((entry) => !isIpOrCidr(entry))
-      if (!entries.length) environmentErrors.cidrs = 'Add at least one IPv4 address or CIDR range.'
-      else if (invalid.length)
-        environmentErrors.cidrs = `Invalid IPv4 address or CIDR range: ${invalid.join(', ')}.`
+      if (!entries.length) environmentErrors.cidrs = copy.value.cidrsMissing
+      else if (invalid.length) environmentErrors.cidrs = copy.value.cidrsInvalid(invalid.join(', '))
     }
     environmentErrors.branchMatch =
-      environment.branchTracking && !environment.branchMatch.trim() ? 'This field is required.' : ''
+      environment.branchTracking && !environment.branchMatch.trim() ? copy.value.required : ''
     return !environmentErrors.name && !environmentErrors.cidrs && !environmentErrors.branchMatch
   }
 
@@ -150,13 +161,14 @@
     v-model:environment-open="environmentOpen"
     :environments="environmentOptions"
     :loading="submitting"
+    :labels="labels"
     @submit="onSubmit"
   >
     <template #trigger="{ open: openDrawer }">
       <div class="flex flex-wrap items-center gap-(--spacing-sm)">
         <Button
           type="button"
-          label="Create environment"
+          :label="copy.createEnvironment"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -164,7 +176,7 @@
         />
         <Button
           type="button"
-          label="Add domain"
+          :label="copy.addDomain"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -176,55 +188,56 @@
 
   <FormDrawer
     :open="environmentOpen"
-    title="Create environment"
-    description="An environment is where a deployment lands. Its deployment policy decides which Deployment Settings can serve it."
-    shortcut-label="Create environment"
+    :title="copy.createEnvironment"
+    :description="copy.createEnvironmentDescription"
+    :shortcut-label="copy.createEnvironment"
+    :labels="labels"
     :busy="environmentSubmitting"
     :size="open ? 'medium' : 'large'"
     @update:open="onEnvironmentOpenChange"
     @submit="submitEnvironment"
   >
     <SettingsGroup
-      label="General"
-      hint="How this environment is identified across the console."
+      :label="copy.general"
+      :hint="copy.environmentGeneralHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field
           required
           :invalid="!!environmentErrors.name"
         >
-          <Field.Label>Name</Field.Label>
+          <Field.Label>{{ copy.nameTitle }}</Field.Label>
           <Input
             v-model="environment.name"
             size="large"
-            placeholder="Preview"
+            :placeholder="copy.environmentNamePlaceholder"
             autocomplete="off"
             :disabled="environmentSubmitting"
             @update:model-value="environmentErrors.name = ''"
           />
           <Field.Description>{{
-            environmentErrors.name || 'A clear name for this deployment stage.'
+            environmentErrors.name || copy.environmentNameHint
           }}</Field.Description>
         </Field>
         <Field>
-          <Field.Label>Description</Field.Label>
+          <Field.Label>{{ copy.description }}</Field.Label>
           <Textarea
             v-model="environment.description"
             :rows="2"
             :disabled="environmentSubmitting"
           />
-          <Field.Description>Optional and internal: it never reaches traffic.</Field.Description>
+          <Field.Description>{{ copy.environmentDescriptionHint }}</Field.Description>
         </Field>
       </div>
     </SettingsGroup>
 
     <SettingsGroup
-      label="Settings"
-      hint="How this environment's URLs are organized, and how the edge answers robots.txt for it."
+      :label="copy.settings"
+      :hint="copy.environmentSettingsHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field>
-          <Field.Label for="environment-deployment-policy">Deployment policy</Field.Label>
+          <Field.Label for="environment-deployment-policy">{{ copy.deploymentPolicy }}</Field.Label>
           <Select
             :options="DEPLOYMENT_POLICIES"
             v-model="environment.deploymentPolicy"
@@ -239,14 +252,12 @@
             />
             <Select.Content />
           </Select>
-          <FieldDescription id="environment-deployment-policy-helper"
-            >{{ policyHint }} Only Deployment Settings set to
-            {{ deploymentPolicyLabel(environment.deploymentPolicy) }} can serve this
-            environment.</FieldDescription
-          >
+          <FieldDescription id="environment-deployment-policy-helper">{{
+            policyHint
+          }}</FieldDescription>
         </Field>
         <Field>
-          <Field.Label for="environment-robots-policy">Robots policy</Field.Label>
+          <Field.Label for="environment-robots-policy">{{ copy.robotsPolicy }}</Field.Label>
           <Select
             :options="ROBOTS_POLICIES"
             v-model="environment.robotsPolicy"
@@ -269,8 +280,8 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Protection"
-      hint="Restrict who can reach this environment."
+      :label="copy.protection"
+      :hint="copy.protectionHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field.Label>
@@ -283,10 +294,8 @@
               @update:model-value="environmentErrors.cidrs = ''"
             />
             <Field.Content>
-              <Field.Title>IP allowlist</Field.Title>
-              <Field.Description
-                >Only allow access from the listed IP addresses or CIDR ranges.</Field.Description
-              >
+              <Field.Title>{{ copy.ipAllowlist }}</Field.Title>
+              <Field.Description>{{ copy.ipAllowlistDescription }}</Field.Description>
             </Field.Content>
           </Field>
         </Field.Label>
@@ -294,23 +303,23 @@
           v-if="environment.allowlist"
           :invalid="!!environmentErrors.cidrs"
         >
-          <Field.Label>IP addresses and CIDR ranges</Field.Label>
+          <Field.Label>{{ copy.cidrs }}</Field.Label>
           <Textarea
             v-model="environment.cidrs"
             :rows="3"
-            placeholder="203.0.113.0/24"
+            :placeholder="cidrPlaceholder"
             :disabled="environmentSubmitting"
             @update:model-value="environmentErrors.cidrs = ''"
           />
           <Field.Error v-if="environmentErrors.cidrs">{{ environmentErrors.cidrs }}</Field.Error>
-          <Field.Description v-else>One IPv4 address or CIDR range per line.</Field.Description>
+          <Field.Description v-else>{{ copy.cidrsHint }}</Field.Description>
         </Field>
       </div>
     </SettingsGroup>
 
     <SettingsGroup
-      label="Branch tracking"
-      hint="Build this environment automatically when a matching Git branch is updated."
+      :label="copy.branchTracking"
+      :hint="copy.branchTrackingHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field.Label>
@@ -323,14 +332,14 @@
               @update:model-value="environmentErrors.branchMatch = ''"
             />
             <Field.Content>
-              <Field.Title>Branch tracking</Field.Title>
-              <Field.Description>Track a Git branch pattern to trigger builds.</Field.Description>
+              <Field.Title>{{ copy.branchTracking }}</Field.Title>
+              <Field.Description>{{ copy.branchTrackingDescription }}</Field.Description>
             </Field.Content>
           </Field>
         </Field.Label>
         <template v-if="environment.branchTracking">
           <Field>
-            <Field.Label for="environment-branch-mode">Mode</Field.Label>
+            <Field.Label for="environment-branch-mode">{{ copy.mode }}</Field.Label>
             <Select
               :options="BRANCH_MODES"
               v-model="environment.branchMode"
@@ -345,26 +354,26 @@
               />
               <Select.Content />
             </Select>
-            <FieldDescription id="environment-branch-mode-helper"
-              >How the branch name is matched.</FieldDescription
-            >
+            <FieldDescription id="environment-branch-mode-helper">{{
+              copy.branchModeHint
+            }}</FieldDescription>
           </Field>
           <Field
             required
             :invalid="!!environmentErrors.branchMatch"
           >
-            <Field.Label>Branch match</Field.Label>
+            <Field.Label>{{ copy.branchMatch }}</Field.Label>
             <Input
               v-model="environment.branchMatch"
               size="large"
-              placeholder="main"
+              :placeholder="branchPlaceholder"
               autocomplete="off"
               :spellcheck="false"
               :disabled="environmentSubmitting"
               @update:model-value="environmentErrors.branchMatch = ''"
             />
             <Field.Description>{{
-              environmentErrors.branchMatch || 'The branch name or pattern to match.'
+              environmentErrors.branchMatch || copy.branchMatchHint
             }}</Field.Description>
           </Field>
         </template>

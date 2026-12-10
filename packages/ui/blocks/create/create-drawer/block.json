@@ -87,6 +87,7 @@
     "sample.ts",
     "composables/use-drawer-guard.ts",
     "lib/certificate-match.ts",
+    "lib/drawer-copy.ts",
     "parts/form-drawer.vue",
     "parts/submit-button.vue",
     "parts/unsaved-changes-dialog.vue"
