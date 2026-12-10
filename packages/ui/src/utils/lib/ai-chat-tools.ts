@@ -30,6 +30,19 @@ export function toolStatusOf(
   return TOOL_STATUS_RULES.find(([matches]) => matches(call, result))?.[1] ?? 'running'
 }
 
+export function toolOutputOf<T = unknown>(
+  call: AiChatToolCallPart,
+  result?: AiChatToolResultPart
+): T | undefined {
+  if (call.output !== undefined && call.output !== null) return call.output as T
+  if (typeof result?.content !== 'string') return undefined
+  try {
+    return JSON.parse(result.content) as T
+  } catch {
+    return undefined
+  }
+}
+
 export function structuredOf(part: AiChatStructuredOutputPart): string {
   if (part.status === 'complete') return json(part.data)
   return json(part.partial) || part.raw

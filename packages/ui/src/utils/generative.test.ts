@@ -5,6 +5,7 @@ import {
   type GenerativeCatalog,
   generativeNodeState,
   type GenerativeTree,
+  generativeTreeOf,
   loadGenerativeCatalog,
   validateGenerativeTree
 } from './generative'
@@ -262,5 +263,32 @@ describe('generativeNodeState', () => {
       issues: [{ path: 'props.size', message: expect.stringMatching(/string/) }]
     })
     expect(generativeNodeState('text', catalog, true).state).toBe('invalid')
+  })
+})
+
+describe('generativeTreeOf', () => {
+  const tree = [tile({ label: 'Requests', value: 182400 })]
+
+  it('reads the tree of a complete input first', () => {
+    expect(generativeTreeOf({ tree }, '{"tree":[]}')).toEqual(tree)
+  })
+
+  it('reads a partial tree from the raw arguments while they stream', () => {
+    const raw = JSON.stringify({ tree })
+    expect(generativeTreeOf(undefined, raw)).toEqual(tree)
+    expect(generativeTreeOf(undefined, raw.slice(0, raw.indexOf('182400')))).toEqual([
+      { component: 'StatTile', key: 'tile', props: { label: 'Requests' } }
+    ])
+    expect(generativeTreeOf(undefined, '{"tree":[{"component":"Stat')).toEqual([
+      { component: 'Stat' }
+    ])
+    expect(generativeTreeOf(null, '{"tr')).toEqual([])
+  })
+
+  it('returns an empty tree for anything that is not a tree', () => {
+    expect(generativeTreeOf(undefined)).toEqual([])
+    expect(generativeTreeOf(undefined, 'not json')).toEqual([])
+    expect(generativeTreeOf({ tree: 'nope' })).toEqual([])
+    expect(generativeTreeOf(undefined, '{"tree":[1]} trailing')).toEqual([])
   })
 })
