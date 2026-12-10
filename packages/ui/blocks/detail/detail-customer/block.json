@@ -45,7 +45,8 @@
     "parts/customer-details-panel.vue",
     "parts/customer-tickets-tab.vue",
     "parts/customer-activity-tab.vue",
-    "parts/customer-notes-tab.vue"
+    "parts/customer-notes-tab.vue",
+    "customer-copy.ts"
   ],
   "variants": [
     {

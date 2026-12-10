@@ -123,4 +123,14 @@ describe('detail/detail-customer', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
+
+  it('rewords its tabs, actions and details through labels', () => {
+    const view = render(DetailCustomer, {
+      props: { labels: { tabTickets: 'Chamados', newTicket: 'Novo chamado', email: 'E-mail' } }
+    })
+    expect(view.getByRole('tab', { name: 'Chamados' })).toBeTruthy()
+    expect(view.getAllByRole('button', { name: 'Novo chamado' }).length).toBeGreaterThan(0)
+    expect(view.container.textContent).toContain('E-mail')
+    expect(view.getByRole('tab', { name: 'Activity' })).toBeTruthy()
+  })
 })
