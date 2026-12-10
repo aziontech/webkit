@@ -1543,6 +1543,19 @@ A component joins when a model can draw it from JSON alone and the view only sho
 
 **Result (run R4, 2026-12-05).** 29 components (46 names) joined; the catalog holds 96 names (R4-GU-1). Three stayed out: `CardList` (its cards draw only through scoped slots), `PlanFeatureList` (renders nothing with no items, so it fails the required-props test) and the `ItemSeparator` part (an `li role="none"` axe reports inside `ItemGroup`) (R4-GU-2). Wave B changes stayed in the chat entry and `GenerativeView` (R4-GU-4), apart from two additive props, `MapChart` `valueFormat` and `IntegrationCard` `logoName` (R4-GU-5). A2UI `Row` maps to `BentoGrid` or `CardGrid` (R4-GU-7). "Show every component" draws all 46 names in the demos assistant; its end-to-end test is written, not yet run (R4-GU-8).
 
+## Toolchain upgrade, run "Phase 1-2", lane test-gates (2026-12-10)
+
+| Item                                                                               | Status                                                                                              |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Vitest 5.1.2, memory measured before and after                                     | Done (F12-TG-1): no change in memory or speed                                                       |
+| stylelint 18, vue-tsc 3.4.1, Vue 3.5.47, Vite 8.4.2, Tailwind 4.3.5, Prettier 3.10 | Done (F12-TG-2 to F12-TG-4)                                                                         |
+| Local gate cache                                                                   | Done (F12-TG-5): 954 s cold, 24 s warm; CI stays uncached                                           |
+| Vue 3.6 and TypeScript 7 spikes                                                    | Done as a report (F12-TG-6)                                                                         |
+| Adopt Vue 3.6 when it is final                                                     | Open: guard the 12 server cleanup sites and fix `use-has-listener` first (`vue36-ts7-spike.md`)     |
+| Adopt TypeScript 7                                                                 | Open: waits for a vue-tsc release that runs on it                                                   |
+| Raise the stylelint floor `azion-ui init` writes to `^18`                          | Open: when the Node floor of consuming apps reaches 22.22.2                                         |
+| Give the `types-tests` gate more heap                                              | Open: it needs about 5 GB; document `NODE_OPTIONS=--max-old-space-size=8192` or split the typecheck |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
