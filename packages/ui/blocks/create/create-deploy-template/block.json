@@ -44,7 +44,7 @@
     "name": "ConnectGit",
     "file": "create-deploy-template.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "deploy-template-copy.ts"],
   "variants": [
     {
       "name": "WhereItRuns",

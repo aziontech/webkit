@@ -6,8 +6,10 @@
   import InputGroupInput from '@aziontech/ui/input-group-input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import type { DeployTemplateLabels } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import type { DeployFormVariable } from '../sample'
 
   export interface DeployVariableFieldProps {
@@ -15,9 +17,16 @@
     field: DeployFormVariable
     /** The message under the field once Deploy flags it. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
-  withDefaults(defineProps<DeployVariableFieldProps>(), { error: '' })
+  const props = withDefaults(defineProps<DeployVariableFieldProps>(), {
+    error: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
   const value = defineModel<string>({ default: '' })
 
@@ -30,7 +39,7 @@
       class="flex min-w-0 flex-col gap-(--spacing-2xs) sm:hidden"
       :data-testid="`${field.name}-key-line`"
     >
-      <span class="text-label-sm text-(--text-muted)">Key</span>
+      <span class="text-label-sm text-(--text-muted)">{{ copy.variableKey }}</span>
       <span class="break-all text-body-sm text-(--text-default)">{{ field.variable }}</span>
     </p>
     <div class="max-sm:hidden">
@@ -43,7 +52,7 @@
             :for="`${field.name}-key`"
             class="w-20"
           >
-            Key
+            {{ copy.variableKey }}
           </label>
         </InputGroupAddon>
         <InputGroupInput
@@ -60,7 +69,7 @@
     >
       <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
         <div class="sm:hidden">
-          <Field.Label>Value</Field.Label>
+          <Field.Label>{{ copy.variableValue }}</Field.Label>
         </div>
         <InputGroupRoot
           size="large"
@@ -69,7 +78,7 @@
           <div class="hidden self-stretch sm:flex">
             <InputGroupAddon>
               <span class="w-20">
-                <Field.Label>Value</Field.Label>
+                <Field.Label>{{ copy.variableValue }}</Field.Label>
               </span>
             </InputGroupAddon>
           </div>
@@ -82,28 +91,22 @@
           />
           <Tooltip
             v-if="field.secret"
-            :content="revealed ? 'Hide value' : 'Show value'"
+            :content="revealed ? copy.hideValue : copy.showValue"
           >
             <IconButton
               :icon="revealed ? 'az az-eye-off' : 'az az-eye'"
               variant="outline"
               size="large"
-              :aria-label="revealed ? 'Hide value' : 'Show value'"
+              :aria-label="revealed ? copy.hideValue : copy.showValue"
               :aria-pressed="Boolean(revealed)"
               @click="revealed = !revealed"
             />
           </Tooltip>
           <div class="hidden self-stretch sm:flex">
             <InputGroupAddon>
-              <Tooltip
-                :content="
-                  field.secret
-                    ? 'The template keeps this value secret.'
-                    : 'The template stores this value as plain text.'
-                "
-              >
+              <Tooltip :content="field.secret ? copy.secretKept : copy.secretPlain">
                 <span class="flex items-center gap-(--spacing-xs)">
-                  <label :for="`${field.name}-secret`">Secret</label>
+                  <label :for="`${field.name}-secret`">{{ copy.secretLabel }}</label>
                   <Checkbox
                     :model-value="field.secret"
                     disabled
@@ -119,11 +122,7 @@
           </div>
         </InputGroupRoot>
         <p class="text-body-xs text-(--text-muted) sm:hidden">
-          {{
-            field.secret
-              ? 'The template keeps this value secret.'
-              : 'The template stores this value as plain text.'
-          }}
+          {{ field.secret ? copy.secretKept : copy.secretPlain }}
         </p>
       </div>
       <Field.Error v-if="error">{{ error }}</Field.Error>

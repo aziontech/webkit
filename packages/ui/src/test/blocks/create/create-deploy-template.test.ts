@@ -266,3 +266,21 @@ describe('create-deploy-template form states', () => {
     expect(await screen.findByText('This field is required.')).toBeTruthy()
   })
 })
+
+describe('create-deploy-template labels', () => {
+  it('translates the connect step through labels', () => {
+    render(CreateDeployTemplate, {
+      props: {
+        labels: {
+          connectTitle: 'Conecte um provedor Git',
+          connectGithub: 'Continuar com GitHub',
+          crumb: 'Começar de um template'
+        }
+      }
+    })
+    expect(screen.getByText('Conecte um provedor Git')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continuar com GitHub' })).toBeTruthy()
+    expect(screen.getByText('Começar de um template')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continue without Git' })).toBeTruthy()
+  })
+})

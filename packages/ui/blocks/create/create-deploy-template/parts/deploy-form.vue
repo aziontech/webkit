@@ -17,7 +17,11 @@
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, onMounted, reactive, ref } from 'vue'
 
-  import CreateDeployTemplate, { type DeployTemplateTemplate } from '../create-deploy-template.vue'
+  import CreateDeployTemplate, {
+    type DeployTemplateLabels,
+    type DeployTemplateTemplate
+  } from '../create-deploy-template.vue'
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
   import {
     type DeployFormSetting,
     type DeployFormVariable,
@@ -55,6 +59,8 @@
     defaultBuildOpen?: boolean
     /** The template settings are loading: Skeleton bands stand in for them and Deploy is disabled. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
   const props = withDefaults(defineProps<DeployFormProps>(), {
@@ -68,8 +74,11 @@
     detectedPreset: '',
     defaultSubmitted: false,
     defaultBuildOpen: false,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
+
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const settings = computed(() => props.settings ?? sampleSettings)
@@ -107,12 +116,15 @@
     required: boolean
     label?: string
     variable?: string
-  }) => (submitted.value && isMissing(field) ? `${field.label ?? field.variable} is required.` : '')
+  }) =>
+    submitted.value && isMissing(field)
+      ? copy.value.fieldRequired(field.label ?? field.variable ?? '')
+      : ''
 
   const panelEl = ref<HTMLElement | null>(null)
 
   const repoNameError = computed(() =>
-    submitted.value && !repoName.value.trim() ? 'Repository name is required.' : ''
+    submitted.value && !repoName.value.trim() ? copy.value.repoNameRequired : ''
   )
 
   const deploy = () => {
@@ -124,8 +136,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Deploy',
-    group: 'Page',
+    label: () => copy.value.deploy,
+    group: () => copy.value.shortcutGroup,
     element: panelEl,
     when: () => !props.loading,
     handler: deploy
@@ -144,6 +156,7 @@
   <CreateDeployTemplate
     :crumb="crumb"
     :template="template"
+    :labels="labels"
     @back="onLeave"
   >
     <div
@@ -154,16 +167,16 @@
       <Card class="w-full">
         <template #default>
           <div class="flex flex-col gap-(--spacing-lg)">
-            <DeployHeading />
+            <DeployHeading :labels="labels" />
 
             <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
               <Field>
-                <Field.Label>Scope</Field.Label>
+                <Field.Label>{{ copy.scopeLabel }}</Field.Label>
                 <Select
                   :options="sampleScopes"
                   v-model="scope"
                   size="large"
-                  placeholder="Select a scope"
+                  :placeholder="copy.scopePlaceholder"
                 >
                   <Select.Trigger />
                   <Select.Content />
@@ -174,12 +187,12 @@
                 required
                 :invalid="Boolean(repoNameError)"
               >
-                <Field.Label for="repoName">Repository name</Field.Label>
+                <Field.Label for="repoName">{{ copy.repoNameLabel }}</Field.Label>
                 <Input
                   id="repoName"
                   v-model="repoName"
                   size="large"
-                  placeholder="my-repository"
+                  :placeholder="copy.repoNamePlaceholder"
                 />
                 <Field.Error v-if="repoNameError">{{ repoNameError }}</Field.Error>
               </Field>
@@ -193,13 +206,9 @@
                   variant="privacy"
                 />
                 <Field.Content>
-                  <Field.Label>Public repository</Field.Label>
+                  <Field.Label>{{ copy.publicLabel }}</Field.Label>
                   <Field.Description>
-                    {{
-                      isPublic
-                        ? 'Anyone can see the code. Turn it off to keep the repository private.'
-                        : 'Only people you give access can see the code.'
-                    }}
+                    {{ isPublic ? copy.publicOn : copy.publicOff }}
                   </Field.Description>
                 </Field.Content>
               </Field>
@@ -234,7 +243,7 @@
                   class="sr-only"
                   role="status"
                 >
-                  Loading the template settings.
+                  {{ copy.settingsLoading }}
                 </span>
               </div>
               <div
@@ -242,7 +251,9 @@
                 class="flex flex-col gap-(--spacing-lg)"
               >
                 <template v-if="settings.length">
-                  <h3 class="text-heading-2xs text-(--text-default)">Template settings</h3>
+                  <h3 class="text-heading-2xs text-(--text-default)">
+                    {{ copy.templateSettings }}
+                  </h3>
                   <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
                     <Field
                       v-for="field in settings"
@@ -278,9 +289,9 @@
                       >
                         <Accordion.Item value="build">
                           <Accordion.Trigger>
-                            <span class="text-label-sm text-(--text-default)"
-                              >Build and output settings</span
-                            >
+                            <span class="text-label-sm text-(--text-default)">{{
+                              copy.buildSettings
+                            }}</span>
                           </Accordion.Trigger>
                           <Accordion.Content>
                             <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
@@ -288,6 +299,7 @@
                                 v-if="showPreset"
                                 v-model="preset"
                                 :detected-preset="detectedPreset"
+                                :labels="labels"
                               />
                               <div
                                 class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
@@ -332,9 +344,9 @@
                       >
                         <Accordion.Item value="variables">
                           <Accordion.Trigger>
-                            <span class="text-label-sm text-(--text-default)"
-                              >Environment variables</span
-                            >
+                            <span class="text-label-sm text-(--text-default)">{{
+                              copy.environmentVariables
+                            }}</span>
                           </Accordion.Trigger>
                           <Accordion.Content>
                             <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
@@ -344,9 +356,10 @@
                                 v-model="values[field.name]"
                                 :field="field"
                                 :error="errorOf(field)"
+                                :labels="labels"
                               />
                               <p class="text-body-xs text-(--text-muted)">
-                                These values are passed to the build of {{ templateName }}.
+                                {{ copy.variablesNote(templateName) }}
                               </p>
                             </div>
                           </Accordion.Content>
@@ -367,7 +380,7 @@
                 v-if="loading"
                 key="loading"
                 class="w-full"
-                label="Deploy"
+                :label="copy.deploy"
                 variant="primary"
                 size="large"
                 disabled
@@ -381,7 +394,7 @@
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
                 @click="deploy"
               >
-                Deploy
+                {{ copy.deploy }}
                 <Kbd
                   meta
                   key-name="enter"
@@ -395,7 +408,7 @@
       </Card>
 
       <Button
-        label="Browse templates"
+        :label="copy.browseTemplates"
         variant="outline"
         size="medium"
       />

@@ -15,7 +15,6 @@
   "ai/ai-chat",
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
-  "create/create-deploy-template",
   "create/create-drawer",
   "create/create-page",
   "create/create-wizard",
