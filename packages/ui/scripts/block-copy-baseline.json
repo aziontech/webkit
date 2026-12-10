@@ -27,7 +27,6 @@
   "dashboard/dashboard-home",
   "dashboard/dashboard-scan-results",
   "dashboard/dashboard-security",
-  "dashboard/dashboard-service-monitoring",
   "dashboard/dashboard-switcher",
   "detail/detail-customer",
   "detail/detail-deployment-logs",

@@ -83,4 +83,20 @@ describe('dashboard/dashboard-service-monitoring', () => {
     await fireEvent.click(view.getByRole('radio', { name: '1h' }))
     expect(view.emitted('update:window')?.at(-1)).toEqual(['1h'])
   })
+
+  it('rewords its title, charts and rail through labels', () => {
+    const view = render(ServiceMonitoring, {
+      props: {
+        labels: {
+          title: 'Monitoramento de serviços',
+          latencyTitle: 'Latência',
+          openAlerts: 'Alertas abertos'
+        }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Monitoramento de serviços' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Latência')
+    expect(view.container.textContent).toContain('Alertas abertos')
+    expect(view.container.textContent).toContain('Error rate')
+  })
 })
