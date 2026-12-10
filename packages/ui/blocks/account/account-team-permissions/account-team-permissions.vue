@@ -22,6 +22,8 @@
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { allPermissions, permissionLabel } from './lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from './lib/team-permissions-copy'
   import { sampleTeams } from './sample'
 
   /** Whether a team grants its permissions. */
@@ -43,6 +45,9 @@
     status: TeamPermissionsStatus
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type TeamPermissionsLabels = Partial<TeamPermissionsCopy>
+
   export interface TeamPermissionsProps {
     /** The teams to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     teams?: TeamPermissionsTeam[]
@@ -50,12 +55,15 @@
     loading?: boolean
     /** Why the teams could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TeamPermissionsLabels
   }
 
   const props = withDefaults(defineProps<TeamPermissionsProps>(), {
     teams: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -70,26 +78,7 @@
 
   type TeamRow = TeamPermissionsTeam & { permissionNames: string[] }
 
-  const permissionLabels: Record<string, string> = {
-    'applications.view': 'View applications',
-    'applications.edit': 'Edit applications',
-    'domains.view': 'View domains',
-    'domains.edit': 'Edit domains',
-    'firewall.view': 'View firewall',
-    'firewall.edit': 'Edit firewall',
-    'certificates.view': 'View certificates',
-    'certificates.edit': 'Edit certificates',
-    'storage.view': 'View storage',
-    'storage.edit': 'Edit storage',
-    'metrics.view': 'View metrics',
-    'logs.view': 'View logs',
-    'billing.view': 'View billing',
-    'billing.edit': 'Edit billing',
-    'users.view': 'View users',
-    'users.edit': 'Edit users',
-    'tokens.edit': 'Manage personal tokens'
-  }
-  const allPermissions = Object.keys(permissionLabels)
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
   const source = computed<TeamPermissionsTeam[]>(
     () => props.teams ?? (props.loading || props.error ? [] : sampleTeams)
@@ -106,24 +95,30 @@
   const rows = computed<TeamRow[]>(() =>
     items.value.map((team) => ({
       ...team,
-      permissionNames: team.permissions.map((id) => permissionLabels[id] ?? id)
+      permissionNames: team.permissions.map((id) => permissionLabel(copy.value, id))
     }))
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'permissionNames', header: 'Permissions', grow: 2 },
-    { accessorKey: 'members', header: 'Members', sortable: true, minWidth: 100 },
-    { accessorKey: 'status', header: 'Status', minWidth: 110, narrow: false },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'permissionNames', header: copy.value.columnPermissions, grow: 2 },
+    { accessorKey: 'members', header: copy.value.columnMembers, sortable: true, minWidth: 100 },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 110, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
+    { key: 'name', label: copy.value.columnName },
+    { key: 'description', label: copy.value.columnDescription },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.columnStatus,
       options: [...new Set(rows.value.map((row) => row.status))].sort().map((value) => ({ value }))
     }
   ])
@@ -150,6 +145,8 @@
 
   const statusSeverity = (value: TeamPermissionsStatus): TagSeverity =>
     value === 'Active' ? 'success' : 'neutral'
+  const statusLabel = (value: TeamPermissionsStatus) =>
+    value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
   const loadFailed = computed(() => props.error !== '')
   const refreshing = computed(() => props.loading && items.value.length > 0)
@@ -185,13 +182,13 @@
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Teams and permissions"
-        description="A team is a named set of permissions. A person's role decides what they can do on the account; their teams decide which resources they reach."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -199,7 +196,7 @@
             target="_blank"
           />
           <Button
-            label="Create team"
+            :label="copy.createTeam"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -216,13 +213,13 @@
           <div class="flex min-w-0 grow basis-(--container-2xs)">
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Filter teams"
-              aria-label="Filter teams"
+              :placeholder="copy.filterPlaceholder"
+              :aria-label="copy.filterLabel"
             />
           </div>
           <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -230,12 +227,12 @@
                 variant="outline"
                 size="medium"
                 :loading="refreshing"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
             <Tooltip
-              content="Download CSV"
+              :content="copy.downloadCsv"
               class="shrink-0"
             >
               <IconButton
@@ -243,13 +240,13 @@
                 variant="outline"
                 size="medium"
                 :disabled="!matchingItems.length"
-                aria-label="Download CSV"
+                :aria-label="copy.downloadCsv"
                 @click="exportCsv"
               />
             </Tooltip>
             <CollectionPreferences
               v-bind="preferencesProps"
-              title="Table preferences"
+              :title="copy.tablePreferences"
             />
           </div>
         </header>
@@ -261,7 +258,7 @@
           {{ error }}
           <template #actions>
             <Button
-              label="Retry"
+              :label="copy.retry"
               variant="secondary"
               size="small"
               @click="emit('retry', $event)"
@@ -278,12 +275,12 @@
             <EmptyState
               size="medium"
               icon="az az-users"
-              title="No teams yet"
-              description="Create a team for each role in your organization, then add people to it."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <Button
-                  label="Create team"
+                  :label="copy.createTeam"
                   icon="az az-plus"
                   variant="secondary"
                   size="small"
@@ -306,7 +303,7 @@
               :loading="loading"
               sortable
               :bordered="false"
-              aria-label="Teams"
+              :aria-label="copy.tableLabel"
               @row-click="onRowOpen"
               @row-remove="(event, row) => onAction(event, 'delete', row)"
             >
@@ -321,7 +318,7 @@
                     <TableCellLink
                       :label="row.name"
                       :href="`/account/teams/${row.id}`"
-                      destination="Team settings"
+                      :destination="copy.teamSettings"
                     />
                     <span class="truncate text-body-xs text-(--text-muted)">{{
                       row.description
@@ -332,7 +329,7 @@
                       class="mt-(--spacing-2xs) sm:hidden"
                     >
                       <TableCellStatus
-                        :label="row.status"
+                        :label="statusLabel(row.status)"
                         :severity="statusSeverity(row.status)"
                       />
                     </div>
@@ -347,7 +344,7 @@
                 <span
                   v-else
                   class="text-body-sm text-(--text-default)"
-                  >All permissions</span
+                  >{{ copy.allPermissions }}</span
                 >
               </template>
               <template #cell-members="{ value }">
@@ -355,12 +352,12 @@
               </template>
               <template #cell-status="{ value }">
                 <TableCellStatus
-                  :label="value"
+                  :label="statusLabel(value)"
                   :severity="statusSeverity(value)"
                 />
               </template>
               <template #header-actions>
-                <span class="sr-only">Actions</span>
+                <span class="sr-only">{{ copy.columnActions }}</span>
               </template>
               <template #cell-actions="{ row }">
                 <TableCellActions
@@ -370,17 +367,17 @@
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="edit"
-                      label="Edit"
+                      :label="copy.edit"
                     />
                     <DropdownMenu.Item
                       value="duplicate"
-                      label="Duplicate"
+                      :label="copy.duplicate"
                     />
                   </DropdownMenu.Group>
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="delete"
-                      label="Delete"
+                      :label="copy.delete"
                       severity="danger"
                     />
                   </DropdownMenu.Group>
@@ -390,12 +387,12 @@
                 <EmptyState
                   size="small"
                   icon="az az-search"
-                  title="No matching teams"
-                  description="No team matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -417,13 +414,13 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete team"
+      :title="copy.deleteTitle"
       :description="
         pending?.members
-          ? `The ${pending.members} members of “${pending.name}” lose the permissions it grants, unless another team grants them.`
-          : `“${pending?.name ?? ''}” has no members. Deleting it removes it from this list.`
+          ? copy.deleteMembersDescription(pending.members, pending.name)
+          : copy.deleteEmptyDescription(pending?.name ?? '')
       "
-      confirm-label="Delete team"
+      :confirm-label="copy.deleteConfirm"
       size="small"
       @confirm="remove"
     />

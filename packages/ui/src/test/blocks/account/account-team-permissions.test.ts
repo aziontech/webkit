@@ -30,6 +30,22 @@ const memberNames = () =>
     item.querySelector('[data-member-name]')?.textContent?.trim()
   )
 describe('account-team-permissions', () => {
+  it('rewords the list and the team pages through labels', async () => {
+    const view = render(AccountTeamPermissions, {
+      props: {
+        labels: { title: 'Times e permissões', createTeam: 'Criar time', statusActive: 'Ativo' }
+      }
+    })
+    expect(view.getByRole('heading', { name: 'Times e permissões' })).toBeTruthy()
+    expect(view.getAllByText('Criar time').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Ativo').length).toBeGreaterThan(0)
+    expect(view.getByRole('button', { name: 'Refresh' })).toBeTruthy()
+    cleanup()
+    const create = render(CreateTeamPage, { props: { labels: { selectAll: 'Selecionar tudo' } } })
+    expect(create.getByRole('button', { name: 'Selecionar tudo' })).toBeTruthy()
+    expect(create.getByRole('button', { name: 'Clear' })).toBeTruthy()
+  })
+
   it('repeats each team status in the name cell for a phone', () => {
     const view = render(AccountTeamPermissions)
     const summaries = [

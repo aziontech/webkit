@@ -11,6 +11,7 @@
   import { computed, ref } from 'vue'
 
   import { focusById } from '../lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
 
   type PermissionAction = 'view' | 'edit'
 
@@ -25,41 +26,54 @@
     resources: PermissionResource[]
   }
 
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
   const selected = defineModel<string[]>({ required: true })
   const error = defineModel<string>('error', { default: '' })
 
-  const groups: PermissionGroup[] = [
-    {
-      label: 'Applications',
-      resources: [
-        { key: 'applications', label: 'Applications' },
-        { key: 'domains', label: 'Domains' }
-      ]
-    },
-    {
-      label: 'Security',
-      resources: [
-        { key: 'firewall', label: 'Firewall' },
-        { key: 'certificates', label: 'Certificates' }
-      ]
-    },
-    { label: 'Storage', resources: [{ key: 'storage', label: 'Storage' }] },
-    {
-      label: 'Observability',
-      resources: [
-        { key: 'metrics', label: 'Metrics', only: 'view' },
-        { key: 'logs', label: 'Logs', only: 'view' }
-      ]
-    },
-    { label: 'Billing', resources: [{ key: 'billing', label: 'Billing' }] },
-    {
-      label: 'Account',
-      resources: [
-        { key: 'users', label: 'Users' },
-        { key: 'tokens', label: 'Personal tokens', only: 'edit' }
-      ]
-    }
-  ]
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
+
+  const groups = computed<PermissionGroup[]>(() => {
+    const c = copy.value
+    return [
+      {
+        label: c.groupApplications,
+        resources: [
+          { key: 'applications', label: c.resourceApplications },
+          { key: 'domains', label: c.resourceDomains }
+        ]
+      },
+      {
+        label: c.groupSecurity,
+        resources: [
+          { key: 'firewall', label: c.resourceFirewall },
+          { key: 'certificates', label: c.resourceCertificates }
+        ]
+      },
+      { label: c.groupStorage, resources: [{ key: 'storage', label: c.resourceStorage }] },
+      {
+        label: c.groupObservability,
+        resources: [
+          { key: 'metrics', label: c.resourceMetrics, only: 'view' },
+          { key: 'logs', label: c.resourceLogs, only: 'view' }
+        ]
+      },
+      { label: c.groupBilling, resources: [{ key: 'billing', label: c.resourceBilling }] },
+      {
+        label: c.groupAccount,
+        resources: [
+          { key: 'users', label: c.resourceUsers },
+          { key: 'tokens', label: c.resourceTokens, only: 'edit' }
+        ]
+      }
+    ]
+  })
 
   const ACTIONS: PermissionAction[] = ['view', 'edit']
   const permissionsOf = (resource: PermissionResource): string[] =>
@@ -67,7 +81,7 @@
       (action) => `${resource.key}.${action}`
     )
   const groupIds = (group: PermissionGroup): string[] => group.resources.flatMap(permissionsOf)
-  const allIds = groups.flatMap(groupIds)
+  const allIds = computed(() => groups.value.flatMap(groupIds))
 
   const has = (resource: PermissionResource, action: PermissionAction) =>
     permissionsOf(resource).includes(`${resource.key}.${action}`)
@@ -80,7 +94,7 @@
     const [key, action] = id.split('.')
     if (checked && action === 'edit') next.add(`${key}.view`)
     if (!checked && action === 'view') next.delete(`${key}.edit`)
-    selected.value = allIds.filter((item) => next.has(item))
+    selected.value = allIds.value.filter((item) => next.has(item))
     error.value = ''
   }
 
@@ -92,7 +106,7 @@
   const toggleGroup = (group: PermissionGroup, checked: boolean) => {
     const ids = new Set(groupIds(group))
     selected.value = checked
-      ? allIds.filter((id) => ids.has(id) || isChecked(id))
+      ? allIds.value.filter((id) => ids.has(id) || isChecked(id))
       : selected.value.filter((id) => !ids.has(id))
     error.value = ''
   }
@@ -100,8 +114,8 @@
   const query = ref('')
   const visibleGroups = computed<PermissionGroup[]>(() => {
     const needle = query.value.trim().toLowerCase()
-    if (!needle) return groups
-    return groups
+    if (!needle) return groups.value
+    return groups.value
       .map((group) => ({
         ...group,
         resources: group.label.toLowerCase().includes(needle)
@@ -112,7 +126,7 @@
   })
 
   const selectAll = () => {
-    selected.value = [...allIds]
+    selected.value = [...allIds.value]
     error.value = ''
   }
   const clearQuery = () => {
@@ -126,8 +140,8 @@
 
 <template>
   <SettingsGroup
-    label="Permissions"
-    :hint="`What this team can see and change. ${selected.length} of ${allIds.length} selected.`"
+    :label="copy.permissions"
+    :hint="copy.permissionsHint(selected.length, allIds.length)"
   >
     <Card>
       <template #default>
@@ -137,8 +151,8 @@
               <Input
                 id="team-permissions-filter"
                 v-model="query"
-                placeholder="Filter permissions"
-                aria-label="Filter permissions"
+                :placeholder="copy.filterPermissions"
+                :aria-label="copy.filterPermissions"
                 class="w-full"
               >
                 <template #leading>
@@ -151,14 +165,14 @@
             </div>
             <Button
               type="button"
-              label="Select all"
+              :label="copy.selectAll"
               variant="outline"
               size="medium"
               @click="selectAll"
             />
             <Button
               type="button"
-              label="Clear"
+              :label="copy.clear"
               variant="ghost"
               size="medium"
               @click="clearAll"
@@ -176,13 +190,13 @@
             v-if="!visibleGroups.length"
             size="small"
             icon="az az-search"
-            title="No matching permissions"
-            :description="`No permission matches “${query}”.`"
+            :title="copy.noMatchingPermissions"
+            :description="copy.noPermissionMatches(query)"
           >
             <template #actions>
               <Button
                 type="button"
-                label="Clear filter"
+                :label="copy.clearFilter"
                 variant="outline"
                 size="small"
                 @click="clearQuery"
@@ -192,13 +206,13 @@
           <Table
             v-else
             bordered
-            aria-label="Permissions granted by this team"
+            :aria-label="copy.permissionsTableLabel"
           >
             <Table.Header>
               <Table.Row>
-                <Table.HeadCell principal>Resource</Table.HeadCell>
-                <Table.HeadCell align="center">View</Table.HeadCell>
-                <Table.HeadCell align="center">Edit</Table.HeadCell>
+                <Table.HeadCell principal>{{ copy.resource }}</Table.HeadCell>
+                <Table.HeadCell align="center">{{ copy.view }}</Table.HeadCell>
+                <Table.HeadCell align="center">{{ copy.editAction }}</Table.HeadCell>
               </Table.Row>
             </Table.Header>
             <Table.Body
@@ -238,7 +252,11 @@
                   <Checkbox
                     v-if="has(resource, action)"
                     :model-value="isChecked(`${resource.key}.${action}`)"
-                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.label.toLowerCase()}`"
+                    :aria-label="
+                      action === 'view'
+                        ? copy.viewResource(resource.label)
+                        : copy.editResource(resource.label)
+                    "
                     @update:model-value="
                       (checked) => setChecked(`${resource.key}.${action}`, checked)
                     "
@@ -246,14 +264,14 @@
                   <span
                     v-else
                     class="text-body-sm text-(--text-muted)"
-                    >–<span class="sr-only">Not available</span></span
+                    >–<span class="sr-only">{{ copy.notAvailable }}</span></span
                   >
                 </Table.Cell>
               </Table.Row>
             </Table.Body>
           </Table>
           <p class="text-body-xs text-(--text-muted)">
-            Edit includes View: checking Edit checks View, and clearing View clears Edit.
+            {{ copy.editIncludesView }}
           </p>
         </div>
       </template>

@@ -5,32 +5,38 @@
   import IconButton from '@aziontech/ui/icon-button'
   import { computed } from 'vue'
 
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
+
   export interface TeamFormHeaderProps {
     /** The page after the Teams and permissions crumb. */
     page: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TeamPermissionsCopy>
   }
 
-  const props = defineProps<TeamFormHeaderProps>()
+  const props = withDefaults(defineProps<TeamFormHeaderProps>(), { labels: () => ({}) })
+
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
   const breadcrumb = computed(() => [
-    { label: 'Teams and permissions', href: '/account/teams' },
+    { label: copy.value.title, href: '/account/teams' },
     { label: props.page }
   ])
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to Teams and permissions"
+        :aria-label="copy.backToTeams"
         variant="outline"
         size="small"
         href="/account/teams"
       />
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.homeLabel"
       >
         <Brand
           variant="default"
@@ -43,7 +49,7 @@
       <span
         aria-hidden="true"
         class="min-w-0 truncate text-label-md text-(--text-default) sm:hidden"
-        >Teams and permissions</span
+        >{{ copy.title }}</span
       >
     </AppHeader.Start>
     <AppHeader.Center />
