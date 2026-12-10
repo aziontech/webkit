@@ -61,11 +61,11 @@ export default defineConfig({
     ],
     sequence: { sequencer: DurationSequencer },
     provide: { perfOnCi: Boolean(process.env.CI) },
+    api: { host: '127.0.0.1', port: browserPort },
     browser: {
       enabled: true,
       provider: playwright({ contextOptions: { locale: 'en-US', timezoneId: 'UTC' } }),
       headless: true,
-      api: { host: '127.0.0.1', port: browserPort },
       instances: [{ browser: 'chromium' }],
       commands: {
         ariaSnapshot,

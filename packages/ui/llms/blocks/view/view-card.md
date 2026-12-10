@@ -630,8 +630,7 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
         {{ deleteConsequence }}
         <bdi class="text-(--text-default)">{{
           selectedItems.map((item) => item.name).join(', ')
-        }}</bdi
-        >.
+        }}</bdi>.
       </p>
     </div>
   </ConfirmDialog>

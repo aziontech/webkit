@@ -15,7 +15,7 @@ describe('StatusCode', () => {
     expect(root).toHaveAttribute('data-status-class', 'invalid')
     expect(root).toHaveAttribute('data-severity', 'neutral')
     expect(root).toHaveAttribute('data-size', 'medium')
-    expect(getByTestId('status-code__code')).toHaveTextContent('—')
+    expect(getByTestId('status-code__code')).toMatchTextContent('—')
     expect(queryByTestId('status-code__method')).toBeNull()
   })
 
@@ -26,8 +26,8 @@ describe('StatusCode', () => {
     })
 
     expect(getByTestId('request-status')).toBeInTheDocument()
-    expect(getByTestId('request-status__method')).toHaveTextContent('GET')
-    expect(getByTestId('request-status__code')).toHaveTextContent('200')
+    expect(getByTestId('request-status__method')).toMatchTextContent('GET')
+    expect(getByTestId('request-status__code')).toMatchTextContent('200')
     expect(queryByTestId('status-code')).toBeNull()
   })
 
@@ -48,7 +48,7 @@ describe('StatusCode', () => {
     const root = getByTestId('status-code')
     expect(root).toHaveAttribute('data-status-class', statusClass)
     expect(root).toHaveAttribute('data-severity', severity)
-    expect(getByTestId('status-code__code')).toHaveTextContent(String(code))
+    expect(getByTestId('status-code__code')).toMatchTextContent(String(code))
   })
 
   it('marks only an invalid code as invalid', () => {
@@ -71,7 +71,7 @@ describe('StatusCode', () => {
 
     const root = getByTestId('status-code')
     expect(root).toHaveAttribute('dir', 'ltr')
-    expect(root).toHaveTextContent(/^POST\s*503$/)
+    expect(root).toMatchTextContent(/^POST\s*503$/)
   })
 
   it('renders 1,000 codes in one list', () => {

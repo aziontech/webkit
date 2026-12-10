@@ -23,7 +23,7 @@ describe('ToolApproval', () => {
     })
     expect(getByRole('group', { name: 'Allow rm <b>x</b>?' })).toBeTruthy()
     const title = getByTestId('tool-approval__title')
-    expect(title.querySelector('code')).toHaveTextContent('rm <b>x</b>')
+    expect(title.querySelector('code')).toMatchTextContent('rm <b>x</b>')
     expect(title.querySelector('b')).toBeNull()
   })
 
@@ -83,7 +83,7 @@ describe('ToolApproval', () => {
     expect(field).not.toHaveAttribute('aria-invalid')
     await userEvent.type(field, 'frnt!')
     expect(field).toHaveAttribute('aria-invalid', 'true')
-    expect(getByTestId('tool-approval__phrase-error')).toHaveTextContent('storefront')
+    expect(getByTestId('tool-approval__phrase-error')).toMatchTextContent('storefront')
     expect(field.getAttribute('aria-describedby')).toContain(
       getByTestId('tool-approval__phrase-error').id
     )
@@ -145,7 +145,7 @@ describe('ToolApproval', () => {
     expect(field).toHaveAccessibleDescription(
       'These arguments are not valid. Correct them to approve.'
     )
-    expect(getByTestId('tool-approval__arguments-error')).toHaveTextContent(
+    expect(getByTestId('tool-approval__arguments-error')).toMatchTextContent(
       'These arguments are not valid. Correct them to approve.'
     )
     const approve = getByRole('button', { name: 'Approve' })
@@ -204,7 +204,7 @@ describe('ToolApproval', () => {
     const { queryByRole, getByTestId, rerender } = render(ToolApproval, { props: base })
     await rerender({ ...base, status })
     expect(queryByRole('button')).toBeNull()
-    expect(getByTestId('tool-approval__outcome')).toHaveTextContent(text)
+    expect(getByTestId('tool-approval__outcome')).toMatchTextContent(text)
     expect(announced()).toBe(text)
     expect(getByTestId('tool-approval')).toHaveAttribute('data-status', status)
   })

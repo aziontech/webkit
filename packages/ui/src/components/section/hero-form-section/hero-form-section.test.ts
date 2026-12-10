@@ -82,7 +82,7 @@ describe('HeroFormSection', () => {
 
   it('stands the client marquee on the floor from marqueeMarks and ignores the removed carouselMarks', async () => {
     const current = band()
-    expect(await current.findByTestId('marquee', {}, { timeout: 5000 })).toHaveTextContent(
+    expect(await current.findByTestId('marquee', {}, { timeout: 5000 })).toMatchTextContent(
       'Trusted by teams'
     )
     current.unmount()

@@ -31,7 +31,7 @@ describe('PromptQueue', () => {
       expect.stringContaining(items[0]!.text),
       expect.stringContaining(items[1]!.text)
     ])
-    expect(getByTestId('prompt-queue__title')).toHaveTextContent('2 messages queued')
+    expect(getByTestId('prompt-queue__title')).toMatchTextContent('2 messages queued')
   })
 
   it('takes the list name from ariaLabel', () => {
@@ -46,7 +46,7 @@ describe('PromptQueue', () => {
     const { getAllByTestId } = render(PromptQueue, { props: { items } })
     const counts = getAllByTestId('prompt-queue__attachments')
     expect(counts).toHaveLength(1)
-    expect(counts[0]).toHaveTextContent('2 attachments')
+    expect(counts[0]).toMatchTextContent('2 attachments')
   })
 
   it('names each remove button and describes it with its message', () => {
@@ -73,19 +73,19 @@ describe('PromptQueue', () => {
     const { getByTestId, queryByRole, getByRole } = render(PromptQueue)
     expect(getByTestId('prompt-queue')).toHaveAttribute('data-empty')
     expect(queryByRole('list')).toBeNull()
-    expect(getByRole('status')).toHaveTextContent('')
+    expect(getByRole('status')).toMatchTextContent('')
   })
 
   it('announces nothing on mount and every count change after it', async () => {
     const { getByRole, rerender } = render(PromptQueue, { props: { items } })
     const status = getByRole('status')
-    expect(status).toHaveTextContent('')
+    expect(status).toMatchTextContent('')
     await rerender({ items: [items[0]!] })
-    expect(status).toHaveTextContent('1 message queued')
+    expect(status).toMatchTextContent('1 message queued')
     await rerender({ items: [] })
-    expect(status).toHaveTextContent('No messages queued')
+    expect(status).toMatchTextContent('No messages queued')
     await rerender({ items })
-    expect(status).toHaveTextContent('2 messages queued')
+    expect(status).toMatchTextContent('2 messages queued')
   })
 
   it('moves focus to the button now at that position after a removal', async () => {

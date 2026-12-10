@@ -46,7 +46,7 @@ describe('Quote', () => {
   it('renders the quotation inside a blockquote', () => {
     const { container } = render(Quote, { props })
 
-    expect(container.querySelector('blockquote')).toHaveTextContent(props.text)
+    expect(container.querySelector('blockquote')).toMatchTextContent(props.text)
   })
 
   it('lets the default slot replace the text prop', () => {
@@ -55,7 +55,7 @@ describe('Quote', () => {
       slots: { default: 'A quotation composed by the consumer.' }
     })
 
-    expect(container.querySelector('blockquote')).toHaveTextContent(
+    expect(container.querySelector('blockquote')).toMatchTextContent(
       'A quotation composed by the consumer.'
     )
     expect(queryByText(props.text)).toBeNull()
@@ -65,8 +65,8 @@ describe('Quote', () => {
     const { container } = render(Quote, { props })
     const caption = container.querySelector('figcaption')
 
-    expect(caption).toHaveTextContent(props.name)
-    expect(caption).toHaveTextContent(props.jobTitle)
+    expect(caption).toMatchTextContent(props.name)
+    expect(caption).toMatchTextContent(props.jobTitle)
   })
 
   it('stacks the name and the role one step apart, as one attribution', () => {
@@ -123,8 +123,8 @@ describe('Quote', () => {
     const { container } = render(Quote, { props: { ...props, variant: 'signed' } })
     const caption = container.querySelector('figcaption')
 
-    expect(caption).toHaveTextContent(props.name)
-    expect(caption).toHaveTextContent(props.jobTitle)
+    expect(caption).toMatchTextContent(props.name)
+    expect(caption).toMatchTextContent(props.jobTitle)
   })
 
   it.each(['signed', 'highlight'] as const)(
@@ -191,7 +191,7 @@ describe('Quote', () => {
     )
 
     expect(quotation).toHaveAttribute('data-highlighted')
-    expect(quotation).toHaveTextContent(props.text)
+    expect(quotation).toMatchTextContent(props.text)
     expect(phrases).toEqual(highlights)
   })
 

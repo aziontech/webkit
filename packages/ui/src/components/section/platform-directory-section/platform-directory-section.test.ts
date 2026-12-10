@@ -91,7 +91,7 @@ describe('PlatformDirectorySection', () => {
     const items = groups.flatMap((group) => group.items)
     const links = getAllByRole('link')
     expect(links.map((link) => link.getAttribute('href'))).toEqual(items.map((item) => item.href))
-    links.forEach((link, index) => expect(link).toHaveTextContent(items[index].title))
+    links.forEach((link, index) => expect(link).toMatchTextContent(items[index].title))
   })
 
   it('skips items without a title or an href, and groups left empty', () => {

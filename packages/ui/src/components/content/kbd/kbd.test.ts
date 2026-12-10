@@ -51,8 +51,8 @@ describe('Kbd', () => {
     })
 
     const root = getByTestId('kbd')
-    expect(root).toHaveTextContent('⇧')
-    expect(root).toHaveTextContent('K')
+    expect(root).toMatchTextContent('⇧')
+    expect(root).toMatchTextContent('K')
   })
 
   it('has no axe violations on the default render', async () => {
@@ -75,10 +75,10 @@ describe('Kbd', () => {
 
     it('prints a named key from the active catalog', () => {
       const { getByTestId, unmount } = render(inProvider({ keyName: 'space' }, { locale: 'pt-BR' }))
-      expect(getByTestId('kbd')).toHaveTextContent('Espaço')
+      expect(getByTestId('kbd')).toMatchTextContent('Espaço')
       unmount()
       const english = render(inProvider({ keyName: 'escape' }, { locale: 'en' }))
-      expect(english.getByTestId('kbd')).toHaveTextContent('Esc')
+      expect(english.getByTestId('kbd')).toMatchTextContent('Esc')
     })
 
     it('renames a modifier through the provider messages (Strg)', () => {
@@ -92,28 +92,28 @@ describe('Kbd', () => {
           }
         )
       )
-      expect(getByTestId('kbd')).toHaveTextContent('StrgEntf')
+      expect(getByTestId('kbd')).toMatchTextContent('StrgEntf')
     })
 
     it('keeps the ⌘ symbol on macOS whatever the locale', async () => {
       vi.stubGlobal('navigator', { platform: 'MacIntel', userAgent: 'Macintosh' })
       const { getByTestId } = render(inProvider({ meta: true }, { locale: 'pt-BR' }))
       await nextTick()
-      expect(getByTestId('kbd')).toHaveTextContent('⌘')
+      expect(getByTestId('kbd')).toMatchTextContent('⌘')
     })
 
     it('prints the macOS glyphs for meta, ctrl and alt once mounted', async () => {
       vi.stubGlobal('navigator', { platform: 'MacIntel', userAgent: 'Macintosh' })
       const { getByTestId } = render(Kbd, { props: { meta: true, ctrl: true, alt: true } })
       await nextTick()
-      expect(getByTestId('kbd')).toHaveTextContent('⌘⌃⌥')
+      expect(getByTestId('kbd')).toMatchTextContent('⌘⌃⌥')
     })
 
     it('prints Ctrl and Alt for meta, ctrl and alt on other platforms', async () => {
       vi.stubGlobal('navigator', { platform: 'Win32', userAgent: 'Windows' })
       const { getByTestId } = render(Kbd, { props: { meta: true, ctrl: true, alt: true } })
       await nextTick()
-      expect(getByTestId('kbd')).toHaveTextContent('CtrlCtrlAlt')
+      expect(getByTestId('kbd')).toMatchTextContent('CtrlCtrlAlt')
     })
   })
 
@@ -122,21 +122,21 @@ describe('Kbd', () => {
 
     it('prints the arrow keys and the Return glyph from the catalog', () => {
       const { getByTestId } = render(Kbd, { props: { keys: ['arrow-up', 'arrow-down', 'return'] } })
-      expect(getByTestId('kbd')).toHaveTextContent('↑↓↵')
+      expect(getByTestId('kbd')).toMatchTextContent('↑↓↵')
     })
 
     it('matches a named key in camelCase, kebab-case or the DOM spelling', () => {
       const { getByTestId } = render(Kbd, {
         props: { keyName: 'arrowLeft', keys: ['arrowUp', 'ArrowDown', 'arrow-right'] }
       })
-      expect(getByTestId('kbd')).toHaveTextContent('←↑↓→')
+      expect(getByTestId('kbd')).toMatchTextContent('←↑↓→')
     })
 
     it('resolves modifiers, named keys and single characters in a keys list', async () => {
       vi.stubGlobal('navigator', { platform: 'MacIntel', userAgent: 'Macintosh' })
       const { getByTestId } = render(Kbd, { props: { keys: ['meta', 'shift', 'p', 'Enter'] } })
       await nextTick()
-      expect(getByTestId('kbd')).toHaveTextContent('⌘⇧PEnter')
+      expect(getByTestId('kbd')).toMatchTextContent('⌘⇧PEnter')
     })
 
     it('draws one keycap by default and one nested keycap per key with variant=separate', () => {

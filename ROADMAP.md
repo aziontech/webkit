@@ -1555,6 +1555,19 @@ A component joins when a model can draw it from JSON alone and the view only sho
 | 2    | Oxlint as a first lint pass for the JS and TS rules                                                                                         | Measured, not adopted: −8.5 % on `packages/ui` (F12-LT-5, `packages/ui/docs/reviews/oxlint-first-pass.md`). Open: retry when Oxlint runs JS plugins or Vue templates, or Oxfmt sorts imports |
 | 3    | Oxfmt in place of Prettier                                                                                                                  | Spike done, not switched (F12-LT-6, `packages/ui/docs/reviews/oxfmt-spike.md`). Open: the owner decides; the switch plan is in the report                                                    |
 
+## Toolchain upgrade, run "Phase 1-2", lane test-gates (2026-12-10)
+
+| Item                                                                               | Status                                                                                              |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Vitest 5.1.2, memory measured before and after                                     | Done (F12-TG-1): no change in memory or speed                                                       |
+| stylelint 18, vue-tsc 3.4.1, Vue 3.5.47, Vite 8.4.2, Tailwind 4.3.5, Prettier 3.10 | Done (F12-TG-2 to F12-TG-4)                                                                         |
+| Local gate cache                                                                   | Done (F12-TG-5): 954 s cold, 24 s warm; CI stays uncached                                           |
+| Vue 3.6 and TypeScript 7 spikes                                                    | Done as a report (F12-TG-6)                                                                         |
+| Adopt Vue 3.6 when it is final                                                     | Open: guard the 12 server cleanup sites and fix `use-has-listener` first (`vue36-ts7-spike.md`)     |
+| Adopt TypeScript 7                                                                 | Open: waits for a vue-tsc release that runs on it                                                   |
+| Raise the stylelint floor `azion-ui init` writes to `^18`                          | Open: when the Node floor of consuming apps reaches 22.22.2                                         |
+| Give the `types-tests` gate more heap                                              | Open: it needs about 5 GB; document `NODE_OPTIONS=--max-old-space-size=8192` or split the typecheck |
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in

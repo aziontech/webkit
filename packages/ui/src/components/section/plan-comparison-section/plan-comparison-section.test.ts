@@ -207,7 +207,7 @@ describe('PlanComparisonSection', () => {
     const row = getByRole('rowheader', { name: /Rules Engine/ })
     await userEvent.click(await within(row).findByTestId('hint__trigger'))
 
-    await waitFor(() => expect(document.body).toHaveTextContent('Conditional rules.'))
+    await waitFor(() => expect(document.body).toMatchTextContent('Conditional rules.'))
   })
 
   it('draws included and not-included marks with tooltips of their labels', () => {

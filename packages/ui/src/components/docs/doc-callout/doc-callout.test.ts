@@ -69,8 +69,8 @@ describe('DocCallout', () => {
       })
       const type = getByTestId('doc-callout__type')
       expect(type).toHaveClass('sr-only')
-      expect(type).toHaveTextContent(`${word}:`)
-      expect(getByTestId('doc-callout')).toHaveTextContent(`${word}: Warm-up is per location.`)
+      expect(type).toMatchTextContent(`${word}:`)
+      expect(getByTestId('doc-callout')).toMatchTextContent(`${word}: Warm-up is per location.`)
     })
 
     it('lets a consumer role win', () => {

@@ -21,17 +21,17 @@ describe('ResponseLoading', () => {
     const { getByRole } = render(ResponseLoading, { props: { delay: 60 } })
     const status = getByRole('status')
     expect(status).toHaveAttribute('data-state', 'closed')
-    expect(status).toHaveTextContent('')
+    expect(status).toMatchTextContent('')
     await wait(120)
     expect(status).toHaveAttribute('data-state', 'open')
-    expect(status).toHaveTextContent('Generating a response')
+    expect(status).toMatchTextContent('Generating a response')
   })
 
   it('shows immediately with delay 0 and uses the label prop', () => {
     const { getByRole } = render(ResponseLoading, {
       props: { delay: 0, label: 'Loading list of workloads' }
     })
-    expect(getByRole('status')).toHaveTextContent('Loading list of workloads')
+    expect(getByRole('status')).toMatchTextContent('Loading list of workloads')
   })
 
   it('renders dots for inline and a hidden bar for bar', () => {
@@ -62,7 +62,7 @@ describe('ResponseLoading', () => {
           )
       })
     )
-    expect(getByRole('status')).toHaveTextContent('Gerando uma resposta')
+    expect(getByRole('status')).toMatchTextContent('Gerando uma resposta')
   })
 
   it('has no axe violations', async () => {

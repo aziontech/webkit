@@ -266,7 +266,7 @@ describe('JobPostingSection', () => {
   it('shows the error alert under the form', () => {
     const { getByRole, getByTestId } = band({ failed: true })
 
-    expect(getByRole('alert')).toHaveTextContent('We could not send your application.')
+    expect(getByRole('alert')).toMatchTextContent('We could not send your application.')
     expect(getByTestId(TESTID)).toHaveAttribute('data-failed', 'true')
   })
 

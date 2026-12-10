@@ -146,7 +146,7 @@ describe('ai/ai-chat', () => {
     ]
     const view = render(AiChat, { props: { messages } })
     await waitFor(() =>
-      expect(view.getByTestId('ai-chat-media-segment__held')).toHaveTextContent('example.org')
+      expect(view.getByTestId('ai-chat-media-segment__held')).toMatchTextContent('example.org')
     )
     const sources = () => Array.from(document.querySelectorAll('img')).map((img) => img.src)
     expect(sources()).not.toContain('https://example.org/b.png')
@@ -362,7 +362,7 @@ describe('ai/ai-chat', () => {
     await userEvent.click(await view.findByRole('menuitemcheckbox', { name: /Web search/ }))
     expect(view.emitted('update:toolKeys')).toEqual([[['web-search']]])
     await userEvent.keyboard('{Escape}')
-    expect(view.getByRole('list', { name: 'Enabled tools' })).toHaveTextContent('Web search')
+    expect(view.getByRole('list', { name: 'Enabled tools' })).toMatchTextContent('Web search')
   })
 
   it('opens the conversation history and starts a new chat from it', async () => {

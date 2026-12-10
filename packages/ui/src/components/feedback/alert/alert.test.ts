@@ -553,8 +553,8 @@ describe('Alert', () => {
       const title = getByTestId('alert__title')
       const content = getByTestId('alert__content')
       expect(root).toHaveAttribute('data-titled')
-      expect(title).toHaveTextContent('Deploy failed')
-      expect(content).toHaveTextContent('Check the logs.')
+      expect(title).toMatchTextContent('Deploy failed')
+      expect(content).toMatchTextContent('Check the logs.')
       expect(title.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
@@ -564,14 +564,14 @@ describe('Alert', () => {
         slots: { default: 'Requests above the limit are throttled.' }
       })
 
-      expect(getByTestId('alert__title')).toHaveTextContent('Request limit at 90%')
-      expect(getByTestId('alert__content')).toHaveTextContent('throttled')
+      expect(getByTestId('alert__title')).toMatchTextContent('Request limit at 90%')
+      expect(getByTestId('alert__content')).toMatchTextContent('throttled')
     })
 
     it('renders only the title when there is no copy', () => {
       const { getByTestId, queryByTestId } = render(Alert, { props: { title: 'Saved' } })
 
-      expect(getByTestId('alert__title')).toHaveTextContent('Saved')
+      expect(getByTestId('alert__title')).toMatchTextContent('Saved')
       expect(queryByTestId('alert__content')).toBeNull()
     })
 
@@ -589,8 +589,8 @@ describe('Alert', () => {
       const region = getByRole('alert')
       const title = region.querySelector('[data-testid="alert__title"]')
       const content = region.querySelector('[data-testid="alert__content"]')
-      expect(title).toHaveTextContent('Deploy failed')
-      expect(content).toHaveTextContent('Check the logs.')
+      expect(title).toMatchTextContent('Deploy failed')
+      expect(content).toMatchTextContent('Check the logs.')
       expect(
         title!.compareDocumentPosition(content!) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy()

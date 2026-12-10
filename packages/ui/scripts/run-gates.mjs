@@ -5,9 +5,19 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import {
+  cacheEnabled,
+  fingerprintFiles,
+  gateKey,
+  globalFacts,
+  openCache,
+  PACKAGE_INPUTS
+} from './lib/gate-cache.mjs'
+
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '../..')
 const GATE_LOG_DIR = resolve(ROOT, 'node_modules/.cache/gates')
+const GATE_CACHE_FILE = resolve(GATE_LOG_DIR, 'passed.json')
 const ICONS_BUILD = resolve(ROOT, 'packages/icons/dist/index.css')
 export const ICONS_HINT =
   'The icons package is not built: run `pnpm build:icons` at the repo root, then the gates again.'
@@ -113,6 +123,7 @@ export const GATES = [
   },
   {
     id: 'size',
+    inputs: PACKAGE_INPUTS,
     label: 'Bundle budget',
     steps: [
       ['node', 'scripts/check-size.mjs'],
@@ -129,16 +140,19 @@ export const GATES = [
   },
   {
     id: 'look-alikes',
+    inputs: PACKAGE_INPUTS,
     label: 'No new pair of components that do the same job without reusing each other',
     steps: [['node', 'scripts/check-look-alikes.mjs']]
   },
   {
     id: 'duplication',
+    inputs: PACKAGE_INPUTS,
     label: 'No copy-pasted code in components or inside a block',
     steps: [['node', 'scripts/check-duplication.mjs']]
   },
   {
     id: 'maintainability',
+    inputs: PACKAGE_INPUTS,
     label:
       'No file, script block, function, line, prop or model count over the CODE_QUALITY.md 3.1 limits',
     steps: [['node', 'scripts/check-maintainability.mjs']]
@@ -167,12 +181,14 @@ export const GATES = [
   },
   {
     id: 'sfc-type-coverage',
+    inputs: PACKAGE_INPUTS,
     label:
       'The count of identifiers typed any in component SFC scripts and templates does not grow',
     steps: [['node', 'scripts/check-sfc-type-coverage.mjs']]
   },
   {
     id: 'quality-lint',
+    inputs: PACKAGE_INPUTS,
     label:
       'No line over 200 characters and no accessibility lint finding in components, blocks and examples',
     root: true,
@@ -207,6 +223,7 @@ export const GATES = [
   },
   {
     id: 'stylelint',
+    inputs: PACKAGE_INPUTS,
     label: 'Stylelint',
     root: true,
     steps: [['pnpm', 'run', 'lint:ui:style']]
@@ -219,36 +236,42 @@ export const GATES = [
   },
   {
     id: 'lint',
+    inputs: PACKAGE_INPUTS,
     label: 'ESLint on the package source, no warning',
     root: true,
     steps: [['pnpm', 'run', 'lint:ui']]
   },
   {
     id: 'typecheck',
+    inputs: PACKAGE_INPUTS,
     label: 'TypeScript check (vue-tsc)',
     root: true,
     steps: [['pnpm', 'run', 'typecheck:ui']]
   },
   {
     id: 'type-coverage',
+    inputs: PACKAGE_INPUTS,
     label: 'Type coverage of the .ts files, at least 95%',
     root: true,
     steps: [['pnpm', 'run', 'check:ui:type-coverage']]
   },
   {
     id: 'ssr',
+    inputs: PACKAGE_INPUTS,
     label: 'Server render of every block and example',
     root: true,
     steps: [['pnpm', '--filter', '@aziontech/ui', 'test:ssr']]
   },
   {
     id: 'types-tests',
+    inputs: PACKAGE_INPUTS,
     label: 'Tests TypeScript check',
     root: true,
     steps: [['pnpm', 'run', 'typecheck:ui:tests']]
   },
   {
     id: 'format',
+    inputs: PACKAGE_INPUTS,
     label: 'Prettier check',
     root: true,
     steps: [['pnpm', 'run', 'check:ui:format']]
@@ -280,13 +303,14 @@ export const GATES = [
 ]
 
 export function parseGateArgs(argv) {
-  const opts = { only: null, bail: false, json: false, full: false }
+  const opts = { only: null, bail: false, json: false, full: false, noCache: false }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') continue
     if (arg === '--bail') opts.bail = true
     else if (arg === '--full') opts.full = true
     else if (arg === '--json') opts.json = true
+    else if (arg === '--no-cache') opts.noCache = true
     else if (arg === '--only') opts.only = (argv[++i] ?? '').split(',').filter(Boolean)
     else if (arg.startsWith('--only=')) opts.only = arg.slice(7).split(',').filter(Boolean)
     else throw new Error(`unknown argument: ${arg}`)
@@ -343,7 +367,7 @@ function runGate(gate, env) {
 export function formatTable(results) {
   const rows = results.map(
     (r) =>
-      `| ${r.label} | \`${r.steps.map((s) => s.join(' ')).join(' && ')}\` | ${r.pass ? 'pass' : '**FAIL**'} | ${r.seconds.toFixed(1)} s |`
+      `| ${r.label} | \`${r.steps.map((s) => s.join(' ')).join(' && ')}\` | ${r.pass ? (r.cached ? 'pass (cached)' : 'pass') : '**FAIL**'} | ${r.seconds.toFixed(1)} s |`
   )
   const failed = results.filter((r) => !r.pass).length
   return [
@@ -400,14 +424,38 @@ export function runGates(opts) {
   const pr = resolvePrTitle()
   const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
   if (!opts.json) process.stderr.write(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
+  const cache = cacheEnabled({ noCache: opts.noCache }) ? gateCache(env) : null
   for (const gate of GATES) {
     if (opts.only && !opts.only.includes(gate.id)) continue
-    if (!opts.json) process.stderr.write(`… ${gate.label}\n`)
-    const result = runGate(gate, env)
+    const result = cache ? cache.run(gate, opts) : announcedRun(gate, env, opts)
     results.push(result)
     if (!result.pass && opts.bail) break
   }
   return results
+}
+
+function announcedRun(gate, env, opts, note = '') {
+  if (!opts.json) process.stderr.write(`… ${gate.label}${note}\n`)
+  return runGate(gate, env)
+}
+
+export function gateCache(env, { root = ROOT, file = GATE_CACHE_FILE } = {}) {
+  const facts = globalFacts(root, env)
+  const store = openCache(file)
+  const keyOf = (gate) => gateKey(gate, fingerprintFiles(root), facts)
+  return {
+    run(gate, opts) {
+      const key = keyOf(gate)
+      if (store.hit(gate.id, key)) {
+        if (!opts.json) process.stderr.write(`… ${gate.label} (cached: inputs unchanged)\n`)
+        return { ...gate, pass: true, cached: true, seconds: 0, output: '' }
+      }
+      const result = announcedRun(gate, env, opts)
+      if (result.pass && keyOf(gate) === key) store.store(gate.id, key)
+      else store.drop(gate.id)
+      return result
+    }
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -416,7 +464,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     opts = parseGateArgs(process.argv.slice(2))
   } catch (e) {
     process.stderr.write(
-      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json]\n`
+      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json] [--no-cache]\n`
     )
     process.exit(2)
   }
@@ -425,7 +473,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (opts.json) {
     process.stdout.write(
       JSON.stringify(
-        results.map(({ id, label, pass, seconds }) => ({ id, label, pass, seconds })),
+        results.map(({ id, label, pass, cached, seconds }) => ({
+          id,
+          label,
+          pass,
+          cached: Boolean(cached),
+          seconds
+        })),
         null,
         2
       ) + '\n'

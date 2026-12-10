@@ -35,7 +35,7 @@ describe('DocSteps', () => {
       expect(getByRole('list').tagName).toBe('OL')
       const items = getAllByRole('listitem')
       expect(items).toHaveLength(3)
-      expect(items[1]).toHaveTextContent('Link the project')
+      expect(items[1]).toMatchTextContent('Link the project')
     })
 
     it('renders the column with the derived testid and every step title', () => {

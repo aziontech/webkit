@@ -172,7 +172,7 @@ describe('ClosingCallToActionSection', () => {
       })
 
       const line = await findByRole('group', { name: 'Command' })
-      expect(line).toHaveTextContent('npm create azion@latest')
+      expect(line).toMatchTextContent('npm create azion@latest')
       expect(getByRole('button', { name: 'Copy command' })).toBeInTheDocument()
       const first = getAllByRole('link')[0]!
       expect(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

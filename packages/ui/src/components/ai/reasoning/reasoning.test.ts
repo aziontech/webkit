@@ -20,22 +20,22 @@ describe('Reasoning', () => {
 
   it('reads Thinking while streaming and the duration when done', async () => {
     const { getByTestId, rerender } = render(Reasoning, { props: { streaming: true }, slots })
-    expect(getByTestId('reasoning__label')).toHaveTextContent('Thinking')
+    expect(getByTestId('reasoning__label')).toMatchTextContent('Thinking')
     expect(getByTestId('reasoning')).toHaveAttribute('data-streaming')
     await rerender({ streaming: false, duration: 14 })
-    expect(getByTestId('reasoning__label')).toHaveTextContent('Thought for 14 seconds')
+    expect(getByTestId('reasoning__label')).toMatchTextContent('Thought for 14 seconds')
     expect(announced()).toBe('Thought for 14 seconds')
   })
 
   it('measures the duration when the server gives none', async () => {
     const { getByTestId, rerender } = render(Reasoning, { props: { streaming: true }, slots })
     await rerender({ streaming: false })
-    expect(getByTestId('reasoning__label')).toHaveTextContent('Thought for 1 second')
+    expect(getByTestId('reasoning__label')).toMatchTextContent('Thought for 1 second')
   })
 
   it('says a few seconds when nothing was measured', () => {
     const { getByTestId } = render(Reasoning, { slots })
-    expect(getByTestId('reasoning__label')).toHaveTextContent('Thought for a few seconds')
+    expect(getByTestId('reasoning__label')).toMatchTextContent('Thought for a few seconds')
   })
 
   it('is collapsed by default and toggles by keyboard', async () => {

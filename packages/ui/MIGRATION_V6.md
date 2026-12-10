@@ -1070,10 +1070,10 @@ and `.ts` sources (`default`).
 Keep `vue-tsc` off 3.3.12 to 3.3.14: in those releases a static attribute containing `//` on a
 component (`href="https://…"`) inside a `v-for` drops the loop variable from type-checking
 (TS2304), and 3.3.14 also types later template expressions as refs ("Property 'value' does not
-exist"); upstream tracks it in vuejs/language-tools#6240. `azion-ui init` leaves your `vue-tsc`
-version as it is and prints the pin (`npm i -D vue-tsc@3.3.11`) when your range admits an affected
-release, and `azion-ui doctor` warns when one is installed. Binding the value from a script constant
-avoids it on every release.
+exist"); upstream tracked it in vuejs/language-tools#6240, and 3.4.1 type-checks it correctly.
+`azion-ui init` leaves your `vue-tsc` version as it is and prints the upgrade
+(`npm i -D vue-tsc@3.4.1`) when your range admits an affected release, and `azion-ui doctor` warns
+when one is installed. Binding the value from a script constant avoids it on every release.
 
 ### `vee-validate` is no longer a dependency; `@aziontech/ui/vite` is removed
 

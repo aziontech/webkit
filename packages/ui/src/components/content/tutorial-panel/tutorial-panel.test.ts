@@ -222,7 +222,7 @@ describe('TutorialPanel', () => {
   it('shows the EmptyState with no tutorials', () => {
     const { getByText, getByTestId } = render(Page, { props: { list: [] } })
     expect(getByText('No tutorials yet.')).toBeTruthy()
-    expect(getByTestId('tutorial-panel__empty__title')).toHaveTextContent('No tutorials yet.')
+    expect(getByTestId('tutorial-panel__empty__title')).toMatchTextContent('No tutorials yet.')
   })
 
   it('keeps the running tutorial and step locally when v-model is unbound', async () => {

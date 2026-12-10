@@ -88,7 +88,7 @@ describe('ThirdPartyLogo', () => {
     expect(mark).toHaveAttribute('data-route', 'wordmark')
     expect(mark.querySelector('img')).toBeNull()
     const word = mark.querySelector('span')!
-    expect(word).toHaveTextContent('Acme Inc.')
+    expect(word).toMatchTextContent('Acme Inc.')
     expect(word).toHaveAttribute('dir', 'auto')
   })
 

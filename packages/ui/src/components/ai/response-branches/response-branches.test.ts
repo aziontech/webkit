@@ -40,14 +40,14 @@ describe('ResponseBranches', () => {
     const view = render(Harness)
     const group = view.getByRole('group', { name: 'Response versions' })
     expect(view.getByText('First')).toBeTruthy()
-    expect(view.getByTestId('response-branches__position')).toHaveTextContent('1/3')
+    expect(view.getByTestId('response-branches__position')).toMatchTextContent('1/3')
     expect(view.getByTestId('response-branches__position')).toHaveAttribute('aria-hidden', 'true')
     expect(view.getByText('Version 1 of 3')).not.toHaveAttribute('aria-live')
     expect(view.getByRole('button', { name: 'Previous version' })).toBeDisabled()
 
     await fireEvent.click(view.getByRole('button', { name: 'Next version' }))
     expect(view.getByText('Second')).toBeTruthy()
-    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 2 of 3')
+    expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 2 of 3')
     expect(announced()).toBe('Version 2 of 3')
     await fireEvent.click(view.getByRole('button', { name: 'Next version' }))
     expect(view.getByRole('button', { name: 'Next version' })).toBeDisabled()
@@ -109,18 +109,18 @@ describe('ResponseBranches', () => {
 
   it('regenerates into a new version in the example, without axe violations', async () => {
     const view = render(Default)
-    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 3 of 3')
+    expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 3 of 3')
     await expectNoA11yViolations(view.container)
     await fireEvent.click(view.getByRole('button', { name: 'Regenerate response' }))
     await new Promise((resolve) => setTimeout(resolve, 900))
     await nextTick()
-    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 4 of 4')
+    expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 4 of 4')
   })
 
   it('renders the pager alone when given no slot, as in an action row', () => {
     const view = render(ResponseBranches, { props: { count: 2, modelValue: 1 } })
     expect(view.getByRole('group', { name: 'Response versions' })).toBeTruthy()
-    expect(view.getByTestId('response-branches__position')).toHaveTextContent('2/2')
+    expect(view.getByTestId('response-branches__position')).toMatchTextContent('2/2')
   })
 
   describe('naming and test ids', () => {

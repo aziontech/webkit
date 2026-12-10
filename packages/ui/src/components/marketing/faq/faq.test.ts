@@ -179,7 +179,7 @@ describe('Faq', () => {
   it('keeps the heading and the questions in one band when framed', () => {
     const { getByRole } = render(Faq, { props: { title: TITLE, items, framed: true } })
 
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(TITLE)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(TITLE)
     expect(getByRole('button', { name: items[0].question })).toBeInTheDocument()
   })
 })

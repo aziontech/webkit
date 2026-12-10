@@ -29,21 +29,21 @@ describe('ToolCall', () => {
   ] as const)('shows %s as text in a status region', (status, text) => {
     const { getByTestId, getByRole } = render(ToolCall, { props: { name: 'purge_urls', status } })
     expect(getByTestId('tool-call')).toHaveAttribute('data-status', status)
-    expect(getByRole('status')).toHaveTextContent(text)
+    expect(getByRole('status')).toMatchTextContent(text)
   })
 
   it('tells preparing apart from running in text and busy state', async () => {
     const { getByRole, getByTestId, rerender } = render(ToolCall, {
       props: { name: 'create_cache_rule', status: 'streaming' }
     })
-    expect(getByRole('status')).toHaveTextContent('Preparing')
+    expect(getByRole('status')).toMatchTextContent('Preparing')
     expect(getByTestId('tool-call__status')).toHaveAttribute('aria-busy', 'true')
     expect(getByTestId('tool-call__status')).toHaveAttribute('data-severity', 'neutral')
     await rerender({ name: 'create_cache_rule', status: 'running' })
-    expect(getByRole('status')).toHaveTextContent('Running')
+    expect(getByRole('status')).toMatchTextContent('Running')
     expect(getByTestId('tool-call__status')).toHaveAttribute('data-severity', 'info')
     await rerender({ name: 'create_cache_rule', status: 'canceled' })
-    expect(getByRole('status')).toHaveTextContent('Canceled')
+    expect(getByRole('status')).toMatchTextContent('Canceled')
     expect(getByTestId('tool-call__status')).not.toHaveAttribute('aria-busy')
   })
 
@@ -77,8 +77,8 @@ describe('ToolCall', () => {
     trigger.focus()
     await userEvent.keyboard('{Enter}')
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(getByRole('region', { name: 'Input' })).toHaveTextContent('{ "id": 1 }')
-    expect(getByRole('region', { name: 'Output' })).toHaveTextContent('{ "ttl": 60 }')
+    expect(getByRole('region', { name: 'Input' })).toMatchTextContent('{ "id": 1 }')
+    expect(getByRole('region', { name: 'Output' })).toMatchTextContent('{ "ttl": 60 }')
     expect(emitted('update:open')?.[0]).toEqual([true])
   })
 

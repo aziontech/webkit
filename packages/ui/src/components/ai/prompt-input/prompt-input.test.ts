@@ -158,7 +158,7 @@ describe('PromptInput', () => {
   it('counts characters and blocks submit over the limit', async () => {
     const { getByRole, getByTestId, submitted } = harness({ initial: 'abcdef', maxLength: 4 })
     const textarea = getByRole('textbox')
-    expect(getByTestId('prompt-input__counter')).toHaveTextContent('6/4')
+    expect(getByTestId('prompt-input__counter')).toMatchTextContent('6/4')
     expect(textarea).toHaveAttribute('aria-invalid', 'true')
     expect(getByTestId('prompt-input')).toHaveAttribute('data-invalid')
     expect(textarea.getAttribute('aria-describedby')).toContain(
@@ -179,7 +179,7 @@ describe('PromptInput', () => {
     expect(textarea).not.toHaveAttribute('aria-describedby')
     value.value = 'abcdefgh'
     await nextTick()
-    expect(queryByTestId('prompt-input__counter')).toHaveTextContent('8/10')
+    expect(queryByTestId('prompt-input__counter')).toMatchTextContent('8/10')
     expect(textarea.getAttribute('aria-describedby')).toContain(
       queryByTestId('prompt-input__counter')!.id
     )
@@ -206,7 +206,7 @@ describe('PromptInput', () => {
     )
     const textarea = getByRole('textbox') as HTMLTextAreaElement
     const line = getByTestId('prompt-input__disabled-reason')
-    expect(line).toHaveTextContent(reason)
+    expect(line).toMatchTextContent(reason)
     expect(getByTestId('prompt-input')).toHaveAttribute('data-disabled')
     expect(textarea).not.toHaveAttribute('disabled')
     expect(textarea).toHaveAttribute('aria-disabled', 'true')
@@ -240,7 +240,7 @@ describe('PromptInput', () => {
     )
     const hint = getByTestId('prompt-input__hint')
     expect(getByRole('textbox').getAttribute('aria-describedby')).toContain(hint.id)
-    expect(getByTestId('prompt-input__attachments')).toHaveTextContent('log.txt')
+    expect(getByTestId('prompt-input__attachments')).toMatchTextContent('log.txt')
   })
 
   it('starts with minRows rows and stacks the composer above one row', () => {
@@ -370,7 +370,7 @@ describe('PromptInput', () => {
       await typeInto(textbox(), 'Check @im')
       const option = listbox()!.querySelector('[role="option"]')!
       expect(option.querySelectorAll('[dir="auto"]').length).toBeGreaterThanOrEqual(1)
-      expect(option.querySelector('[dir="auto"]')).toHaveTextContent('image-resize')
+      expect(option.querySelector('[dir="auto"]')).toMatchTextContent('image-resize')
     })
 
     it('exports the query and filter helpers another component reuses', () => {
@@ -588,7 +588,7 @@ describe('PromptInput', () => {
       drop(box, [sample('a.txt')], 'dragenter')
       await nextTick()
       expect(box).toHaveAttribute('data-dragging')
-      expect(getByTestId('prompt-input__drop')).toHaveTextContent('Drop files to attach')
+      expect(getByTestId('prompt-input__drop')).toMatchTextContent('Drop files to attach')
       drop(box, [sample('a.txt')])
       await nextTick()
       expect(box).not.toHaveAttribute('data-dragging')
@@ -635,9 +635,9 @@ describe('PromptInput', () => {
       const line = getByTestId('prompt-input__rejected')
       expect(line).not.toHaveAttribute('aria-live')
       expect(announced()).toContain('1 file not added: up to 2 files')
-      expect(line).toHaveTextContent('1 file not added: not an accepted type')
-      expect(line).toHaveTextContent('1 file not added: larger than 100')
-      expect(line).toHaveTextContent('1 file not added: up to 2 files')
+      expect(line).toMatchTextContent('1 file not added: not an accepted type')
+      expect(line).toMatchTextContent('1 file not added: larger than 100')
+      expect(line).toMatchTextContent('1 file not added: up to 2 files')
     })
 
     it('blocks submit while a file is uploading or failed, and allows files without text', async () => {
@@ -766,8 +766,8 @@ describe('PromptInput', () => {
         }
       }))
       const trigger = await findByTestId('prompt-input-model-picker')
-      expect(trigger).toHaveTextContent('Sol 6.1')
-      expect(trigger).toHaveTextContent('Low')
+      expect(trigger).toMatchTextContent('Sol 6.1')
+      expect(trigger).toMatchTextContent('Low')
       expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
       await userEvent.click(trigger)
       await userEvent.click(await screen.findByRole('button', { name: 'Terra 6.1' }))
@@ -969,12 +969,12 @@ describe('PromptInput', () => {
         }
       }))
       const trigger = await findByTestId('prompt-input-context-picker')
-      expect(trigger).toHaveTextContent('Choose project')
+      expect(trigger).toMatchTextContent('Choose project')
       await userEvent.click(trigger)
       await userEvent.click(await screen.findByRole('menuitem', { name: /acme-store/ }))
       expect(scope.project!.value).toBe('acme-store')
       await nextTick()
-      expect(trigger).toHaveTextContent('acme-store')
+      expect(trigger).toMatchTextContent('acme-store')
       await userEvent.click(trigger)
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove context' }))
       expect(scope.project!.value).toBe('')
@@ -999,7 +999,7 @@ describe('PromptInput', () => {
       await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Web search/ }))
       expect(scope.tools!.value).toEqual(['search', 'research'])
       await keys.keyboard('{Escape}')
-      expect(getByRole('list', { name: 'Enabled tools' })).toHaveTextContent('Web search')
+      expect(getByRole('list', { name: 'Enabled tools' })).toMatchTextContent('Web search')
       await userEvent.click(getByRole('button', { name: /Remove Web search/ }))
       expect(scope.tools!.value).toEqual(['research'])
     })
@@ -1031,7 +1031,7 @@ describe('PromptInput', () => {
       await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Web search/ }))
       expect(scope.tools!.value).toEqual(['web-search'])
       await keys.keyboard('{Escape}')
-      expect(getByRole('list', { name: 'Enabled tools' })).toHaveTextContent('Web search')
+      expect(getByRole('list', { name: 'Enabled tools' })).toMatchTextContent('Web search')
       expect(getByTestId('prompt-input__box')).toHaveAttribute('data-multiline')
       const photos = getByTestId('prompt-input-attach-button__photos-input') as HTMLInputElement
       expect(photos).toHaveAttribute('accept', 'image/*')

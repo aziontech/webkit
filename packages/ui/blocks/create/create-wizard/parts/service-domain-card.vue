@@ -140,8 +140,8 @@
         </div>
         <p class="text-label-sm text-(--text-muted)">
           The service is created as
-          <span class="text-(--text-default)">{{ names.service || 'unnamed' }}</span
-          >. Add more domains to it once it exists.
+          <span class="text-(--text-default)">{{ names.service || 'unnamed' }}</span>. Add more
+          domains to it once it exists.
         </p>
       </div>
     </template>

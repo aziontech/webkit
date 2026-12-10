@@ -155,8 +155,8 @@
         >MCP server</DocHeading
       >
       <p>
-        One HTTP endpoint at <code>{{ MCP_SERVER_URL }}</code
-        >, authenticated with your Personal Token. It exposes these tools:
+        One HTTP endpoint at <code>{{ MCP_SERVER_URL }}</code>, authenticated with your Personal
+        Token. It exposes these tools:
       </p>
       <div
         data-doc-block

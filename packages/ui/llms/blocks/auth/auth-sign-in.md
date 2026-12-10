@@ -2257,8 +2257,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         inline
         :href="privacyHref"
         target="_blank"
-        >{{ terms.privacy }}</Link
-      >.
+        >{{ terms.privacy }}</Link>.
     </p>
   </div>
 </template>
@@ -3063,8 +3062,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         Allowing sends you back to
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
-        }}</span
-        >. You can revoke access at any time in
+        }}</span>. You can revoke access at any time in
         <Link
           inline
           href="/account/authorized-apps"

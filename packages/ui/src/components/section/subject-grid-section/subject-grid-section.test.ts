@@ -129,7 +129,7 @@ describe('SubjectGridSection', () => {
   it('renders the closing call to action with both actions', () => {
     const { getByRole } = band()
 
-    expect(getByRole('heading', { level: 2 })).toHaveTextContent(closing.title)
+    expect(getByRole('heading', { level: 2 })).toMatchTextContent(closing.title)
     expect(getByRole('link', { name: closing.primaryAction.label })).toHaveAttribute(
       'href',
       closing.primaryAction.href

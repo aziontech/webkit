@@ -19,7 +19,7 @@ describe('HeroTitle', () => {
     const { getByTestId, getByRole } = render(HeroTitle, { props })
 
     expect(getByTestId(TESTID)).toBeInTheDocument()
-    expect(getByRole('heading', { level: 1 })).toHaveTextContent('Run it everywhere.')
+    expect(getByRole('heading', { level: 1 })).toMatchTextContent('Run it everywhere.')
   })
 
   it('renders no highlight span and aligns to the start by default', () => {
@@ -36,7 +36,7 @@ describe('HeroTitle', () => {
     })
     const heading = getByRole('heading', { level: 1 })
 
-    expect(heading.querySelector('span')).toHaveTextContent('Build anything.')
+    expect(heading.querySelector('span')).toMatchTextContent('Build anything.')
     expect(heading.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Build anything. Run it everywhere.'
     )
@@ -217,13 +217,13 @@ describe('HeroTitle', () => {
       const { getByTestId, getByRole } = render(Default)
 
       expect(getByTestId(TESTID)).toHaveAttribute('data-align', 'start')
-      expect(getByRole('heading', { level: 1 })).toHaveTextContent('Run it everywhere.')
+      expect(getByRole('heading', { level: 1 })).toMatchTextContent('Run it everywhere.')
     })
 
     it('renders the Highlight story with the accent phrase in the h1', () => {
       const { getByRole } = render(Highlight)
 
-      expect(getByRole('heading', { level: 1 }).querySelector('span')).toHaveTextContent(
+      expect(getByRole('heading', { level: 1 }).querySelector('span')).toMatchTextContent(
         'Build anything.'
       )
     })
