@@ -158,6 +158,11 @@
     "limit": "11.9 KB"
   },
   {
+    "name": "use-reference-labels",
+    "path": "src/composables/use-reference-labels/index.ts",
+    "limit": "2.35 KB"
+  },
+  {
     "name": "use-collection",
     "path": "src/composables/use-collection/index.ts",
     "limit": "6.65 KB"
@@ -175,7 +180,7 @@
   {
     "name": "spacer",
     "path": "src/components/layout/spacer/spacer.vue",
-    "limit": "3 KB"
+    "limit": "2.35 KB"
   },
   {
     "name": "module-header",
@@ -1181,12 +1186,12 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "16.45 KB"
+    "limit": "16.55 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "14.85 KB"
+    "limit": "14.95 KB"
   },
   {
     "name": "locales-es",
@@ -1545,6 +1550,11 @@
     "limit": "1.42 KB"
   },
   {
+    "name": "table-cell-category",
+    "path": "src/components/data/table/table-cell-category/table-cell-category.vue",
+    "limit": "1.5 KB"
+  },
+  {
     "name": "table-cell-link",
     "path": "src/components/data/table/table-cell-link/table-cell-link.vue",
     "limit": "20.75 KB",
@@ -1683,7 +1693,7 @@
   {
     "name": "avatar-group",
     "path": "src/components/content/avatar-group/avatar-group.vue",
-    "limit": "3 KB"
+    "limit": "2.35 KB"
   },
   {
     "name": "badge",
@@ -2161,7 +2171,7 @@
   {
     "name": "context-menu",
     "path": "src/components/navigation/context-menu/index.ts",
-    "limit": "16.45 KB"
+    "limit": "16.55 KB"
   },
   {
     "name": "context-menu-root",

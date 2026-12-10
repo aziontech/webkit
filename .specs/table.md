@@ -2,7 +2,7 @@
 name: table
 category: data
 structure: composition
-status: approved
+status: implemented
 spec_version: 31
 template: 2
 figma:

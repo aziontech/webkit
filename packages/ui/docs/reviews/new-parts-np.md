@@ -130,6 +130,45 @@ reads the same in a cell):
   its `types` path), which re-exports `useReferenceLabels`, `UseReferenceLabelsOptions`,
   `UseReferenceLabelsReturn`, `ReferenceLabelId`, `ReferenceLabelOption` and `ReferenceLabelState`, the code in `use-reference-labels.ts` and the test in
   `use-reference-labels.test.ts` beside it.
-- A `.size-limit.json` entry `use-reference-labels` at about 1.2 KB gzip (the composable plus the
+- A `.size-limit.json` entry `use-reference-labels` at 2.35 KB gzip (measured 2.25 KB: the composable plus the
   `useTranslate` it shares with every component).
 - The llms page `llms/composables/use-reference-labels.md`, generated from the typed source.
+
+## Where the parts are used
+
+- `TableCellCategory` replaces the category `Tag` in ten blocks: `detail/detail-domains-card` and
+  `edit/edit-resource` (environment), `view/view-table` (environment; `environmentSeverity` is
+  removed from its `lib/deployments.ts`), `account/account-deployment-settings`,
+  `detail/detail-dns-zone`, `edit/edit-schema`, `dashboard/dashboard-alerts` and
+  `account/account-hierarchy` (type), `account/account-activity-history` and
+  `dashboard/dashboard-breakdown` (category). The hierarchy type loses its accent, info and neutral
+  colours: a level is a category, so all three read in one neutral colour (F12-NP-5).
+- `useReferenceLabels` resolves the Function column of `detail/detail-version` (Functions Instances
+  tab) from the loaded function options. The sample gains an instance whose function was deleted,
+  so the block shows `Unknown function (ID geo-redirect)` as a warning `StatusIndicator` instead of
+  a link to nothing.
+- The recorded copies in `apps/demos` are left as recorded.
+
+## ui-craft review (2026-12-10)
+
+- **Mechanics.** Flat imports (`@aziontech/ui/table-cell-category`,
+  `@aziontech/ui/use-reference-labels`), both exports typed and budgeted; the preset has no style
+  of its own, so it cannot drift from `TableCellStatus`.
+- **Structure and states.** The category cell has one state beyond its label: an empty value is the
+  muted dash of `TableCellStatus`. A reference has five (`none`, `loading`, `resolved`, `missing`,
+  `error`) and the block draws each: the id while loading, the link when resolved, the warning
+  indicator when missing.
+- **Tables.** One status chip per row holds in every touched block: the category reads neutral
+  beside the row's status, and no block branches a category's colour any more (rule 10 of
+  `ui-craft`: one shape per recurring element, built once).
+- **Microcopy.** `Unknown {noun} (ID {id})` and `Name unavailable (ID {id})` are sentence case
+  with no full stop, like every cell value; the pt-BR and es forms do not inflect on the noun.
+- **Right-to-left and themes.** The label is `dir="auto"`, so a Latin name in an Arabic table keeps
+  its own order; colours are the neutral `Tag` and warning indicator roles, unchanged in both
+  themes.
+- **Keyboard.** Nothing new is focusable: the category is text, and the resolved reference is the
+  `TableCellLink` the column already had.
+- **Verify.** The browser tests (presets, composable, the eleven blocks) pass with axe. The styled
+  visual suite needs a pushed branch to regenerate its baselines (the `baselines-regenerate` CI
+  workflow), so the pixels of the eleven blocks and the CellPresets example are not re-baselined in
+  this lane (F12-NP-6).

@@ -1022,6 +1022,11 @@ export const rating = {
   clear: 'Clear rating'
 } as const
 
+export const referenceLabels = {
+  unknown: 'Unknown {noun} (ID {id})',
+  unavailable: 'Name unavailable (ID {id})'
+} as const
+
 export const resizable = {
   handle: 'Resize panel',
   pixels: '{value} pixels',
@@ -2032,6 +2037,7 @@ export const en = {
   agentActivity,
   reasoning,
   rating,
+  referenceLabels,
   resizable,
   schemaForm,
   subheader,

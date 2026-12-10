@@ -1196,6 +1196,10 @@ export const es: Messages = {
     empty: 'Sin valoración',
     clear: 'Borrar valoración'
   },
+  referenceLabels: {
+    unknown: 'No encontrado: {noun} (ID {id})',
+    unavailable: 'Nombre no disponible (ID {id})'
+  },
   resizable: {
     handle: 'Redimensionar panel',
     pixels: '{value} píxeles',

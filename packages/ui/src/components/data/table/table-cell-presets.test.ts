@@ -9,6 +9,7 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import TableCellActions from './table-cell-actions/table-cell-actions.vue'
+import TableCellCategory from './table-cell-category/table-cell-category.vue'
 import TableCellId from './table-cell-id/table-cell-id.vue'
 import TableCellLink from './table-cell-link/table-cell-link.vue'
 import TableCellStatus from './table-cell-status/table-cell-status.vue'
@@ -31,6 +32,38 @@ describe('Table', () => {
       cleanup()
       const empty = render(TableCellStatus)
       expect(empty.getByText('—')).toBeTruthy()
+    })
+
+    it('CellStatus isolates the label direction for app data', () => {
+      const view = render(TableCellStatus, { props: { label: 'production' } })
+      expect(view.getByText('production').getAttribute('dir')).toBe('auto')
+    })
+
+    it('CellCategory renders one neutral chip with its own slot and testid', async () => {
+      const view = render(TableCellCategory, {
+        props: { label: 'Production', icon: 'az az-layers' }
+      })
+      const root = view.getByTestId('table-cell-category')
+      expect(root.getAttribute('data-slot')).toBe('table-cell-category')
+      expect(root.getAttribute('data-severity')).toBe('neutral')
+      expect(root.querySelector('.az-layers')).not.toBeNull()
+      expect(view.getByText('Production').getAttribute('dir')).toBe('auto')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('CellCategory takes no severity: a passed severity never colours it', () => {
+      const view = render(TableCellCategory, {
+        props: { label: 'Staging' },
+        attrs: { severity: 'danger' }
+      })
+      expect(view.getByTestId('table-cell-category').getAttribute('data-severity')).toBe('neutral')
+    })
+
+    it('CellCategory renders a muted dash when empty and keeps a consumer testid', () => {
+      const view = render(TableCellCategory, { attrs: { 'data-testid': 'env-cell' } })
+      const dash = view.getByTestId('env-cell')
+      expect(dash.textContent).toBe('—')
+      expect(dash.getAttribute('data-slot')).toBe('table-cell-category')
     })
 
     it('CellId names its copy button after the resource and keeps the value ltr', () => {

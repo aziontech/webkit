@@ -862,6 +862,10 @@
       "types": "./types/components/data/table/table-cell-status/table-cell-status.vue.d.ts",
       "default": "./src/components/data/table/table-cell-status/table-cell-status.vue"
     },
+    "./table-cell-category": {
+      "types": "./types/components/data/table/table-cell-category/table-cell-category.vue.d.ts",
+      "default": "./src/components/data/table/table-cell-category/table-cell-category.vue"
+    },
     "./table-cell-link": {
       "types": "./types/components/data/table/table-cell-link/table-cell-link.vue.d.ts",
       "default": "./src/components/data/table/table-cell-link/table-cell-link.vue"
@@ -2681,6 +2685,10 @@
       "types": "./types/locales/console-mockup/es.d.ts",
       "default": "./src/locales/console-mockup/es.ts"
     },
+    "./use-reference-labels": {
+      "types": "./types/composables/use-reference-labels/index.d.ts",
+      "default": "./src/composables/use-reference-labels/index.ts"
+    },
     "./use-collection": {
       "types": "./types/composables/use-collection/index.d.ts",
       "default": "./src/composables/use-collection/index.ts"
@@ -3315,6 +3323,9 @@
       ],
       "table-cell-status": [
         "./types/components/data/table/table-cell-status/table-cell-status.vue.d.ts"
+      ],
+      "table-cell-category": [
+        "./types/components/data/table/table-cell-category/table-cell-category.vue.d.ts"
       ],
       "table-cell-link": [
         "./types/components/data/table/table-cell-link/table-cell-link.vue.d.ts"
@@ -4410,6 +4421,9 @@
       ],
       "locales/es/console-mockup": [
         "./types/locales/console-mockup/es.d.ts"
+      ],
+      "use-reference-labels": [
+        "./types/composables/use-reference-labels/index.d.ts"
       ],
       "use-collection": [
         "./types/composables/use-collection/index.d.ts"

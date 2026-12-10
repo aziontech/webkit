@@ -3,6 +3,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import TableCellCategory from '@aziontech/ui/table-cell-category'
   import TableCellId from '@aziontech/ui/table-cell-id'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
@@ -21,6 +22,7 @@
       name: 'storefront',
       repository: 'example/storefront',
       status: 'Active',
+      environment: 'Production',
       domains: ['shop.example.com', 'www.shop.example.com', 'm.shop.example.com'],
       tags: ['production', 'checkout', 'payments', 'europe'],
       updatedAt: new Date(NOW - 2 * HOUR),
@@ -31,6 +33,7 @@
       name: 'image-optimizer',
       repository: 'example/image-optimizer',
       status: 'Pending',
+      environment: 'Staging',
       domains: ['img.example.com'],
       tags: ['media'],
       updatedAt: new Date(NOW - 26 * HOUR),
@@ -41,6 +44,7 @@
       name: 'docs-portal',
       repository: '',
       status: 'Failed',
+      environment: '',
       domains: ['docs.example.com', 'help.example.com'],
       tags: [],
       updatedAt: new Date(NOW - 9 * 24 * HOUR),
@@ -51,6 +55,7 @@
   const columns = [
     { accessorKey: 'name', header: 'Name', principal: true },
     { accessorKey: 'status', header: 'Status', minWidth: 96 },
+    { accessorKey: 'environment', header: 'Environment', minWidth: 140 },
     { accessorKey: 'id', header: 'ID', minWidth: 140 },
     { accessorKey: 'repository', header: 'Repository', grow: 2 },
     { accessorKey: 'domains', header: 'Domain', grow: 2 },
@@ -75,6 +80,12 @@
           :label="row.name"
           :to="`/workloads/${row.id}`"
           destination="Workloads"
+        />
+      </template>
+      <template #cell-environment="{ value }">
+        <TableCellCategory
+          :label="value"
+          icon="az az-layers"
         />
       </template>
       <template #cell-id="{ value }">
