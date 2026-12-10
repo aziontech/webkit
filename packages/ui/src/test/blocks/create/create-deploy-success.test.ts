@@ -85,4 +85,13 @@ describe('create-deploy-success', () => {
     expect((emitted['next-step'][0] as unknown[])[1]).toEqual(step)
     expect(emitted.manage).toHaveLength(1)
   })
+
+  it('renames its heading and actions through labels', () => {
+    render(CreateDeploySuccess, {
+      props: { labels: { title: 'Recurso implantado', manageService: 'Gerenciar serviço' } }
+    })
+    expect(screen.getByRole('heading', { level: 1, name: 'Recurso implantado' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Gerenciar serviço' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Next steps' })).toBeTruthy()
+  })
 })

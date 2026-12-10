@@ -5,18 +5,23 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
-  import { ACTIONS_STEPS, cliSteps, PATHS } from '../lib/connect-paths'
+  import { actionsSteps, cliSteps, connectPaths } from '../lib/connect-paths'
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from '../lib/deploy-success-copy'
 
   export interface ConnectPathsProps {
     /** The project name the CLI steps use. */
     getStarted: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploySuccessCopy>
   }
 
-  const props = defineProps<ConnectPathsProps>()
+  const props = withDefaults(defineProps<ConnectPathsProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
 
   const path = ref('cli')
   const steps = computed(() =>
-    path.value === 'actions' ? ACTIONS_STEPS : cliSteps(props.getStarted)
+    path.value === 'actions' ? actionsSteps(copy.value) : cliSteps(copy.value, props.getStarted)
   )
 </script>
 
@@ -24,22 +29,22 @@
   <div class="@container flex min-w-0 flex-col gap-(--spacing-md)">
     <div class="flex flex-wrap items-start justify-between gap-(--spacing-md)">
       <div class="flex min-w-0 grow basis-64 flex-col gap-(--spacing-2xs)">
-        <h2 class="text-label-md text-(--text-default)">Get started</h2>
+        <h2 class="text-label-md text-(--text-default)">{{ copy.getStarted }}</h2>
         <p class="text-pretty text-body-sm text-(--text-muted)">
-          Two ways to build and deploy this resource. Select one and follow the steps, or read the
+          {{ copy.getStartedIntro }}
           <Link
             href="https://example.com/docs/cli"
             target="_blank"
             inline
-            >CLI docs</Link
-          >.
+            >{{ copy.cliDocs }}</Link
+          >{{ copy.getStartedEnd }}
         </p>
       </div>
       <ToggleGroup
         v-model="path"
-        :options="PATHS"
+        :options="connectPaths(copy)"
         size="large"
-        aria-label="Deploy with"
+        :aria-label="copy.deployWith"
       />
     </div>
 
@@ -78,7 +83,7 @@
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
-                    :copy-aria-label="`Copy the commands for ${step.title}`"
+                    :copy-aria-label="copy.copyCommands(step.title)"
                     class="w-full"
                   />
                 </div>

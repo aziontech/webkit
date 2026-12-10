@@ -6,14 +6,19 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from '../lib/deploy-success-copy'
   import type { DeploySuccessDeployment } from '../types'
 
   export interface DeploymentCardProps {
     /** The deployment that went live. */
     deployment: DeploySuccessDeployment
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploySuccessCopy>
   }
 
-  const props = defineProps<DeploymentCardProps>()
+  const props = withDefaults(defineProps<DeploymentCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
 
   const source = computed(() => props.deployment.source)
 </script>
@@ -29,7 +34,7 @@
                 {{ deployment.name }}
               </h2>
               <Tag
-                label="Live"
+                :label="copy.live"
                 severity="success"
                 size="small"
               />
@@ -38,8 +43,8 @@
           </div>
 
           <Button
-            label="Visit site"
-            aria-label="Visit site (opens in a new tab)"
+            :label="copy.visitSite"
+            :aria-label="copy.visitSiteLabel"
             variant="outline"
             size="medium"
             icon="az az-external-link"
@@ -58,7 +63,7 @@
               />
               <div class="min-w-0">
                 <Tooltip
-                  :content="`Open ${deployment.domain} in a new tab`"
+                  :content="copy.openInNewTab(deployment.domain)"
                   class="w-full"
                 >
                   <span class="text-body-sm">
@@ -73,7 +78,7 @@
               </div>
             </span>
             <Button
-              label="Add custom domain"
+              :label="copy.addCustomDomain"
               variant="link"
               size="small"
               icon="az az-circle-plus"
@@ -92,7 +97,7 @@
               />
               <div class="min-w-0">
                 <Tooltip
-                  :content="`Open ${source.repository} in a new tab`"
+                  :content="copy.openInNewTab(source.repository)"
                   class="w-full"
                 >
                   <span class="text-body-sm">
