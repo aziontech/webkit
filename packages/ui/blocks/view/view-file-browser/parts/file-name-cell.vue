@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import FileSize from '@aziontech/ui/file-size'
   import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
@@ -60,11 +61,10 @@
         data-slot="narrow-summary"
         class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted) @sm/table:hidden"
       >
-        <span
-          dir="ltr"
+        <FileSize
+          :bytes="item.bytes"
           class="shrink-0"
-          >{{ item.size }}</span
-        >
+        />
         <TableCellTime
           v-if="item.modifiedAt"
           :value="item.modifiedAt"

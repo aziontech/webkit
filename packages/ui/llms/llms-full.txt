@@ -4580,7 +4580,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-progress-dialog")`
-- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-locale`
+- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, FileSize, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4792,7 +4792,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-deploy-template/create-deploy-template.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-template")`
-- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
+- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -6666,7 +6666,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
+- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -8205,7 +8205,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -11453,7 +11453,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11485,7 +11485,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - C. Toolbar actions — `Tooltip`, `IconButton` (optional)
 - D. Columns — `CollectionPreferences` (optional)
 - E. Path and create — `Breadcrumb`, `SplitButton` (required)
-- F. Cell recipes — `TableCellTime` (optional)
+- F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 - I. Empty folder — `EmptyState`, `SplitButton` (required)

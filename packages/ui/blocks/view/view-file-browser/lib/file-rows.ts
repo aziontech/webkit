@@ -15,8 +15,6 @@ export interface FileRow {
   kind: FileRowKind
   /** The file glyph. */
   icon?: string
-  /** The size as shown. */
-  size: string
   /** The size in bytes, for sorting. */
   bytes: number
   /** When the file changed last. */
@@ -69,20 +67,17 @@ export const addToFilesActions = [
 
 export const UPLOAD_LIMIT = 300 * 1024 * 1024
 
-type FormatSize = (bytes: number) => string
-
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
 const folderName = (name: string) => (name.endsWith('/') ? name : `${name}/`)
 
-const fileRow = (name: string, formatSize: FormatSize, entry?: FileBrowserEntry): FileRow => {
+const fileRow = (name: string, entry?: FileBrowserEntry): FileRow => {
   const bytes = entry?.bytes ?? 0
   return {
     name,
     id: name,
     kind: 'file',
     icon: GLYPHS[extensionOf(name)] ?? 'az az-file',
-    size: formatSize(bytes),
     bytes,
     modifiedAt: entry?.modifiedAt,
     author: entry?.editor,
@@ -90,19 +85,13 @@ const fileRow = (name: string, formatSize: FormatSize, entry?: FileBrowserEntry)
   }
 }
 
-const toRow = (
-  kind: FileRowKind,
-  name: string,
-  formatSize: FormatSize,
-  entry?: FileBrowserEntry
-): FileRow => {
-  if (kind === 'file') return fileRow(name, formatSize, entry)
+const toRow = (kind: FileRowKind, name: string, entry?: FileBrowserEntry): FileRow => {
+  if (kind === 'file') return fileRow(name, entry)
   return {
     name,
     id: name,
     kind,
     icon: undefined,
-    size: '-',
     bytes: 0,
     modifiedAt: undefined,
     author: undefined,
@@ -110,20 +99,14 @@ const toRow = (
   }
 }
 
-export const listRows = (
-  entries: FileBrowserEntry[],
-  nested: boolean,
-  formatSize: FormatSize
-): FileRow[] => {
+export const listRows = (entries: FileBrowserEntry[], nested: boolean): FileRow[] => {
   const ofKind = (kind: FileBrowserEntryKind) =>
     entries
       .filter((entry) => entry.kind === kind)
-      .map((entry) =>
-        toRow(kind, kind === 'folder' ? folderName(entry.name) : entry.name, formatSize, entry)
-      )
+      .map((entry) => toRow(kind, kind === 'folder' ? folderName(entry.name) : entry.name, entry))
       .sort((a, b) => a.name.localeCompare(b.name))
   const list: FileRow[] = [...ofKind('folder'), ...ofKind('file')]
-  if (nested && list.length) list.unshift(toRow('parent', '..', formatSize))
+  if (nested && list.length) list.unshift(toRow('parent', '..'))
   return list
 }
 

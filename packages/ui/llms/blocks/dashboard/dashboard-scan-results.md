@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [FileSize](../../components/file-size.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -832,16 +832,15 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { matchesText } from '@aziontech/ui/use-collection'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
   import type { ScanResultsSubmission } from '../dashboard-scan-results.vue'
   import {
     formatScanScore,
-    formatScanSize,
     scanColumns,
     scanSourceLabels,
     scanSourceOptions,
@@ -861,8 +860,6 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   }
 
   const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
-
-  const { formatNumber } = useLocale()
 
   const search = ref(props.defaultSearch)
   const status = ref('all')
@@ -977,7 +974,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
         <span class="tabular-nums">{{ formatScanScore(row.score) }}</span>
       </template>
       <template #cell-size="{ row }">
-        <span class="tabular-nums">{{ formatScanSize(row.size, formatNumber) }}</span>
+        <FileSize :bytes="row.size" />
       </template>
       <template #cell-source="{ row }">
         {{ scanSourceLabels[row.source] }}
@@ -1227,21 +1224,6 @@ export const scanColumns: TableColumn[] = [
     minWidth: 136
   }
 ]
-
-const sizeUnits = ['B', 'KB', 'MB', 'GB']
-
-export const formatScanSize = (
-  value: number,
-  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
-): string => {
-  let size = value
-  let unit = 0
-  while (size >= 1000 && unit < sizeUnits.length - 1) {
-    size /= 1000
-    unit += 1
-  }
-  return `${formatNumber(size, { minimumFractionDigits: unit ? 1 : 0, maximumFractionDigits: unit ? 1 : 0 })} ${sizeUnits[unit]}`
-}
 
 export const formatScanScore = (value: number | null): string =>
   value === null ? '—' : String(value)

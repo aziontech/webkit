@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
+  import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -37,12 +38,10 @@
 
   const countFormat = (value: number) => formatNumber(value)
 
-  const formatSize = (bytes: number): string => formatFileSize(bytes)
-
   const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0)
   const folderSummary = `${folderName} · ${countFormat(files.length)} ${
     files.length === 1 ? 'file' : 'files'
-  } · ${formatSize(totalBytes)}`
+  } · ${formatFileSize(totalBytes)}`
   const shownFiles = files.slice(0, FILE_LIMIT)
   const hiddenFileCount = files.length - shownFiles.length
 
@@ -157,8 +156,8 @@
                       >
                         {{ file.path }}
                       </span>
-                      <span class="shrink-0 tabular-nums text-body-xs text-(--text-muted)">
-                        {{ formatSize(file.bytes) }}
+                      <span class="shrink-0 text-body-xs text-(--text-muted)">
+                        <FileSize :bytes="file.bytes" />
                       </span>
                     </li>
                   </ul>

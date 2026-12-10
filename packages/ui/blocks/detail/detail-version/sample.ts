@@ -251,7 +251,7 @@ export const sampleFunctionInstances: FunctionInstance[] = [
   }
 ]
 
-type SourceFile = { size: string; ext: string; modifiedAt: string; author: string }
+type SourceFile = { bytes: number; ext: string; modifiedAt: string; author: string }
 type SourceFolder = { children: SourceTree }
 export type SourceTreeEntry = SourceFile | SourceFolder
 export interface SourceTree {
@@ -262,8 +262,8 @@ export const isSourceFolder = (entry: SourceTreeEntry | undefined): entry is Sou
   Boolean(entry && 'children' in entry)
 
 export const sampleBucket = 'web-app-assets'
-const file = (size: string, ext: string, author: string): SourceFile => ({
-  size,
+const file = (bytes: number, ext: string, author: string): SourceFile => ({
+  bytes,
   ext,
   modifiedAt: '2026-11-12T14:02:38Z',
   author
@@ -271,21 +271,21 @@ const file = (size: string, ext: string, author: string): SourceFile => ({
 export const sampleSourceTree: SourceTree = {
   'assets/': {
     children: {
-      'index-4f2a91.js': file('182.4 KB', 'js', 'Jane Doe'),
-      'index-8c03de.css': file('24.1 KB', 'css', 'Jane Doe'),
-      'logo.svg': file('3.2 KB', 'svg', 'Sam Lee')
+      'index-4f2a91.js': file(186_778, 'js', 'Jane Doe'),
+      'index-8c03de.css': file(24_678, 'css', 'Jane Doe'),
+      'logo.svg': file(3_277, 'svg', 'Sam Lee')
     }
   },
   'images/': {
     children: {
-      'hero.webp': file('412.7 KB', 'webp', 'Sam Lee'),
-      'og-card.png': file('96.3 KB', 'png', 'Sam Lee')
+      'hero.webp': file(422_605, 'webp', 'Sam Lee'),
+      'og-card.png': file(98_611, 'png', 'Sam Lee')
     }
   },
-  '404.html': file('4.8 KB', 'html', 'Jane Doe'),
-  'favicon.svg': file('1.2 KB', 'svg', 'Jane Doe'),
-  'index.html': file('6.0 KB', 'html', 'Jane Doe'),
-  'robots.txt': file('64 B', 'txt', 'Alex Morgan')
+  '404.html': file(4_915, 'html', 'Jane Doe'),
+  'favicon.svg': file(1_229, 'svg', 'Jane Doe'),
+  'index.html': file(6_144, 'html', 'Jane Doe'),
+  'robots.txt': file(64, 'txt', 'Alex Morgan')
 }
 
 export const sampleCacheSettings: CacheSetting[] = [
