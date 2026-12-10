@@ -44,6 +44,23 @@ describe('account/account-user-profile', () => {
     await expectNoA11yViolations(view.container)
   })
 
+  it('renames its tabs and metrics through labels', () => {
+    const view = render(UserProfile, {
+      props: {
+        labels: {
+          tabOverview: 'Visão geral',
+          tabSecurity: 'Segurança e acesso',
+          contributions: 'Contribuições'
+        }
+      }
+    })
+    const tabs = view.getAllByRole('tab').map((tab) => tab.textContent?.trim())
+    expect(tabs).toContain('Visão geral')
+    expect(tabs).toContain('Segurança e acesso')
+    expect(tabs).toContain('Preferences')
+    expect(view.container.textContent).toContain('Contribuições')
+  })
+
   it('puts the year filter above everything it changes and switches the year', async () => {
     const view = render(UserProfile)
     const years = view.getByRole('radiogroup', { name: 'Contribution year' })

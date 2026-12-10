@@ -13,8 +13,9 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref, watch } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    CATEGORY_OPTIONS,
+    categoryOptions,
     filterHistory,
     type UserProfileContributionCategory,
     type UserProfileYearActivity
@@ -25,11 +26,15 @@
     years: UserProfileYearActivity[]
     /** The activity is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileOverviewProps>()
+  const props = withDefaults(defineProps<ProfileOverviewProps>(), { labels: () => ({}) })
 
   const selectedYear = defineModel<number>('selectedYear', { required: true })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const category = ref<'all' | UserProfileContributionCategory>('all')
   const selectedDate = ref<string | null>(null)
@@ -76,10 +81,10 @@
   }
 
   const emptyTitle = computed(() => {
-    if (!filtered.value) return 'No contributions yet'
+    if (!filtered.value) return copy.value.historyEmptyTitle
     if (selectedDate.value && category.value === 'all')
-      return `Nothing in the history on ${formatDay(selectedDate.value)}`
-    return 'Nothing matches these filters'
+      return copy.value.historyNothingOn(formatDay(selectedDate.value))
+    return copy.value.historyNoMatchTitle
   })
 
   function resetFilters() {
@@ -99,7 +104,7 @@
         v-model="yearValue"
         :options="yearOptions"
         size="small"
-        aria-label="Contribution year"
+        :aria-label="copy.contributionYear"
       />
       <Select
         :options="yearOptions"
@@ -108,7 +113,7 @@
         variant="ghost"
         size="medium"
       >
-        <Select.Trigger aria-label="Contribution year" />
+        <Select.Trigger :aria-label="copy.contributionYear" />
         <Select.Content />
       </Select>
     </div>
@@ -125,70 +130,70 @@
     <div
       class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
       role="group"
-      aria-label="Platform contribution metrics"
+      :aria-label="copy.metricsLabel"
       data-slot="metrics-compact"
     >
       <StatTile
-        label="Contributions"
+        :label="copy.contributions"
         :value="activeYear?.totalContributions ?? 0"
         :delta="activeYear?.contributionsDelta || null"
-        delta-label="vs. last year"
+        :delta-label="copy.contributionsDelta"
         :loading="loading"
       />
       <StatTile
-        label="Deployments"
+        :label="copy.deployments"
         :value="activeYear?.deployments ?? 0"
         :loading="loading"
       />
       <StatTile
-        label="Agent tasks"
+        :label="copy.agentTasks"
         :value="activeYear?.copilotTasks ?? 0"
         :loading="loading"
       />
       <StatTile
-        label="Longest streak"
+        :label="copy.longestStreak"
         :value="activeYear?.longestStreakDays ?? 0"
-        unit="days"
+        :unit="copy.days"
         :loading="loading"
       />
       <StatTile
         class="col-span-2"
-        label="Current streak"
+        :label="copy.currentStreak"
         :value="activeYear?.currentStreakDays ?? 0"
-        unit="days"
+        :unit="copy.days"
         :loading="loading"
       />
     </div>
     <div class="max-md:hidden">
-      <StatTileGroup aria-label="Platform contribution metrics">
+      <StatTileGroup :aria-label="copy.metricsLabel">
         <StatTile
-          label="Contributions"
+          :label="copy.contributions"
           :value="activeYear?.totalContributions ?? 0"
           :delta="activeYear?.contributionsDelta || null"
-          delta-label="vs. last year"
+          :delta-label="copy.contributionsDelta"
           :loading="loading"
         />
         <StatTile
-          label="Deployments"
+          :label="copy.deployments"
           :value="activeYear?.deployments ?? 0"
           :loading="loading"
         />
         <StatTile
-          label="Agent tasks"
+          :label="copy.agentTasks"
           :value="activeYear?.copilotTasks ?? 0"
           :loading="loading"
         />
         <StatTile
-          label="Longest streak"
+          :label="copy.longestStreak"
           :value="activeYear?.longestStreakDays ?? 0"
-          unit="days"
+          :unit="copy.days"
           :loading="loading"
         />
         <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
           <StatTile
-            label="Current streak"
+            :label="copy.currentStreak"
             :value="activeYear?.currentStreakDays ?? 0"
-            unit="days"
+            :unit="copy.days"
             :loading="loading"
           />
         </div>
@@ -200,17 +205,17 @@
         <div class="flex flex-wrap items-start justify-between gap-(--spacing-sm)">
           <div class="flex flex-col gap-(--spacing-2xs)">
             <h2 class="text-heading-xs text-(--text-default)">
-              Platform contributions in {{ shownYear }}
+              {{ copy.contributionsIn(shownYear) }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              Deploys, Functions, firewall rules and Agent workflows, one square per day.
+              {{ copy.contributionsDescription }}
             </p>
           </div>
           <ToggleGroup
             v-model="category"
-            :options="CATEGORY_OPTIONS"
+            :options="categoryOptions(copy)"
             size="small"
-            aria-label="Contribution category"
+            :aria-label="copy.contributionCategory"
           />
         </div>
 
@@ -223,7 +228,7 @@
             :items="graphItems"
             :year="shownYear"
             :loading="loading"
-            :aria-label="`Platform contributions in ${shownYear}`"
+            :aria-label="copy.contributionsIn(shownYear)"
           />
         </div>
       </div>
@@ -232,7 +237,7 @@
     <Card>
       <div class="flex flex-col gap-(--spacing-md)">
         <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-          <h2 class="text-heading-xs text-(--text-default)">Contribution history</h2>
+          <h2 class="text-heading-xs text-(--text-default)">{{ copy.historyTitle }}</h2>
           <Tag
             v-if="selectedDate"
             :label="formatDay(selectedDate)"
@@ -240,7 +245,7 @@
           <Button
             v-if="selectedDate"
             type="button"
-            label="Show all days"
+            :label="copy.showAllDays"
             variant="ghost"
             size="small"
             @click="showAllDays"
@@ -251,11 +256,7 @@
           :heading-level="3"
           v-if="!loading && history.length === 0"
           :title="emptyTitle"
-          :description="
-            filtered
-              ? 'The history keeps the larger changes of each month. Pick another day or category, or show everything again.'
-              : 'Deploys, Functions and firewall changes you make show up here.'
-          "
+          :description="filtered ? copy.historyNoMatchDescription : copy.historyEmptyDescription"
           icon="az az-history"
           size="small"
         >
@@ -265,7 +266,7 @@
           >
             <Button
               type="button"
-              label="Reset filters"
+              :label="copy.resetFilters"
               variant="outline"
               size="small"
               @click="resetFilters"
@@ -277,7 +278,7 @@
           :loading="loading"
           :loading-count="5"
           time-format="utc"
-          aria-label="Contribution history"
+          :aria-label="copy.historyTitle"
           :heading-level="3"
         >
           <Timeline.Group

@@ -94,6 +94,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `user-profile-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - History titles are past tense and name the product: "Deployed 14 releases across 3 Applications".
 - Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, Agent.
 
