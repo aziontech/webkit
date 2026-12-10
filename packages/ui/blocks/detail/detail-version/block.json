@@ -59,6 +59,7 @@
     "azion-version.ts",
     "parts/creating-wire.vue",
     "parts/environment-switcher.vue",
+    "parts/external-tab-panel.vue",
     "parts/revert-diff.vue",
     "parts/settings-panel.vue",
     "parts/version-load-state.vue",
@@ -134,7 +135,7 @@
     },
     {
       "name": "LiveUnknown",
-      "summary": "The API cannot say which version serves traffic: the app passes `liveUnknownReason` and no version marked deployed, so the built AEO25I38 reads Viewing a built version with the reason in the version bar, keeps Read-only, and offers Add version and a primary Deploy AEO25I38 behind a ConfirmDialog that says the version serving now stays in history. It never offers Revert against a version it cannot name, never shows a Deployed tag, and the history labels its first entry Selected version.",
+      "summary": "The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a ConfirmDialog, never Revert or a Deployed tag.",
       "file": "variants/live-unknown.vue"
     }
   ]
