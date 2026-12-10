@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import TableCellStatus from '../table-cell-status/table-cell-status.vue'
+  import Tag from '../../../content/tag/tag.vue'
 
   defineOptions({
     name: 'TableCellCategory',
@@ -28,12 +28,28 @@
 </script>
 
 <template>
-  <TableCellStatus
+  <Tag
+    v-if="label"
     data-slot="table-cell-category"
     v-bind="$attrs"
     :data-testid="testId"
-    :label="label"
-    :icon="icon || undefined"
     severity="neutral"
-  />
+    :icon="icon"
+    size="medium"
+    class="max-w-full min-w-0"
+  >
+    <span
+      dir="auto"
+      class="min-w-0 truncate"
+      >{{ label }}</span
+    >
+  </Tag>
+  <span
+    v-else
+    data-slot="table-cell-category"
+    v-bind="$attrs"
+    :data-testid="testId"
+    class="text-body-sm text-(--text-muted)"
+    >—</span
+  >
 </template>

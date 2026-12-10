@@ -7,5 +7,6 @@
     title="Settings"
     description="Core configuration for this resource."
     size="small"
+    :heading-level="2"
   />
 </template>

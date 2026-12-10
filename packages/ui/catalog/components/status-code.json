@@ -28,7 +28,7 @@
   "A detail panel summarizes the response of one request next to its timing and size."
  ],
  "avoidWhen": [
-  "The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `tag` or `TableCellStatus`.",
+  "The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `status-indicator`, or `TableCellStatus` in a table cell.",
   "The value is a security or incident level → use `severity-tag`.",
   "A dot that says whether a service is up → use `status-indicator`."
  ],

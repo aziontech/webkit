@@ -37,7 +37,7 @@ A full-bleed `PageTabs` with one `Tabs.Trigger` per tab, Settings last, in a `st
 
 ### B. Page heading — `PageHeader` (required)
 
-A small `PageHeader` titled Settings with one sentence about what these settings cover. It sits at the top of the form column, inside the scrolling region.
+A small `PageHeader` titled Settings with one sentence about what these settings cover. It sits at the top of the form column, inside the scrolling region. Under the resource tabs it is an `h2` (`heading-level="2"`): the page's only `h1` is the resource name, visually hidden before the tabs (the layout's breadcrumb shows it). A first-level resource with no tabs keeps the `PageHeader` as its `h1`.
 
 ### C. Settings sections — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `FieldError`, `Switch` (required)
 
@@ -479,6 +479,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     data-block="edit/edit-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
+    <h1 class="sr-only">{{ record.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="activeTab">
         <Tabs.Trigger
@@ -506,6 +507,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                 title="Settings"
                 description="Core configuration for this project."
                 size="small"
+                :heading-level="2"
               />
 
               <div
@@ -1586,7 +1588,9 @@ export function useDeployOnSave<T extends object>(
   export interface SettingsTabPageProps {
     /** The tabs of the resource; the settings page is one of them. */
     tabs: { value: string; label: string }[]
-    /** The page heading. */
+    /** The resource name, the page's visually hidden h1 above the tabs. */
+    name: string
+    /** The heading of the settings tab. */
     title: string
     /** The sentence under the heading. */
     description: string
@@ -1640,6 +1644,7 @@ export function useDeployOnSave<T extends object>(
     data-block="edit/edit-resource"
     class="flex min-h-0 flex-1 flex-col"
   >
+    <h1 class="sr-only">{{ name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -1660,6 +1665,7 @@ export function useDeployOnSave<T extends object>(
               :title="title"
               :description="description"
               size="small"
+              :heading-level="2"
             >
               <template #actions>
                 <Button
@@ -1942,6 +1948,7 @@ export function useDeployOnSave<T extends object>(
     data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
+    :name="samplePolicy.name"
     title="Settings"
     description="Core configuration for this policy."
     docs-href="https://example.com/docs/security-policies"
@@ -4183,6 +4190,7 @@ export const ttlDuration = (
     class="flex min-h-0 flex-1 flex-col"
   >
     <DeployableEnvironmentSwitcher />
+    <h1 class="sr-only">{{ record.name }}</h1>
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -4211,6 +4219,7 @@ export const ttlDuration = (
             title="Settings"
             description="Manage this resource’s configuration."
             size="small"
+            :heading-level="2"
           />
 
           <form
@@ -5418,6 +5427,7 @@ export const ttlDuration = (
     data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="tabs"
+    :name="record.name"
     title="Main settings"
     description="How this rule set is identified, and what it inspects requests for."
     docs-href="https://example.com/docs/waf-rule-sets"

@@ -31,7 +31,7 @@
   import { navigated } from '../router'
   import { type CreatePageDomainErrors, validateDomainForm } from './create-page.domain-validation'
 
-  /** The values of the Create Resource form. */
+  /** The values of the Create resource form. */
   export interface CreatePageValues {
     /** What the resource is called in the list. */
     name: string

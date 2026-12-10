@@ -86,6 +86,7 @@ The block takes its records through props and emits every action; it fetches not
 
 | Prop                      | Type                        | What it does                                                                                                                         |
 | ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`                    | `string`                    | The database name, the page's visually hidden `h1` above the tabs (a tab heading is an `h2`).                                        |
 | `tables`                  | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                                          |
 | `history`                 | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                                          |
 | `result`                  | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute.                  |
@@ -207,7 +208,7 @@ and Create table would claim a fact the page does not know. The gap is in the AP
 ## Copy
 
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
+- **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".

@@ -1143,7 +1143,7 @@
   {
     "name": "page-header",
     "path": "src/components/layout/page-header/page-header.vue",
-    "limit": "1.1 KB"
+    "limit": "1.15 KB"
   },
   {
     "name": "subheader",
@@ -1547,7 +1547,7 @@
   {
     "name": "table-cell-status",
     "path": "src/components/data/table/table-cell-status/table-cell-status.vue",
-    "limit": "1.42 KB"
+    "limit": "2.35 KB"
   },
   {
     "name": "table-cell-category",

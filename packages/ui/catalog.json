@@ -16503,7 +16503,7 @@
     "@aziontech/ui/utils/focus-invalid"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
+   "guidelinesSummary": "The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.",
    "variants": [
     {
      "name": "CreateZone",
@@ -20642,7 +20642,6 @@
     "Select",
     "StatusIndicator",
     "TableCellId",
-    "TableCellStatus",
     "Tabs",
     "Tag",
     "toast",
@@ -20682,7 +20681,6 @@
     "@aziontech/ui/select",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/table-cell-id",
-    "@aziontech/ui/table-cell-status",
     "@aziontech/ui/tabs",
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",

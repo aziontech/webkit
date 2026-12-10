@@ -16,7 +16,7 @@
 
 - Give every property a `title` and a one-sentence `description`; the key is only the fallback label.
 - Put limits in the schema (`minimum`, `maxLength`, `pattern`, `enum`) so the form checks them; say the rule in the `description` when it is a `pattern`: the pattern message repeats it (`Check the format: …`), since the built-in message cannot name the rule on its own.
-- Keep the default `validate-on="blur"` for short forms; use `submit` when the form sits in a drawer or dialog with one Save.
+- Keep the default `validate-on="submit"`, the kit's one validation timing (`skills/azion-ui-form`): nothing turns red until the form is submitted, then each field updates as the user types. Use `blur` only for a long form filled top to bottom outside a drawer or dialog, where a format error is cheaper to fix while the field is fresh.
 - Call `validate()` on submit and stop when it returns `valid: false`; it shows every message and focuses the first invalid field.
 - Pass server rejections in `errors` keyed by path (`origin.host`): the field turns invalid with that message until the user edits it (the form-validation rule). Put a section-level failure in an `Alert` above the form, not in `errors`.
 - Use a `field:<path>` slot for a control the schema cannot express (`RadioGroup` cards, a resource picker); the slot keeps the label, description and messages.
@@ -54,7 +54,7 @@
 | `schema` | `SchemaFormSchema` | `—` | true | JSON schema of an object (draft-07 subset); each property becomes a Field. |
 | `errors` | `Record<string, string>` | `{}` | false | Server or external messages by field path; a field shows its message until it is edited. |
 | `ui` | `Record<string, SchemaFormUi>` | `{}` | false | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections. |
-| `validateOn` | `'blur' \| 'submit'` | `'blur'` | false | When fields first show their validation message: on leaving the field, or only after `validate()`. |
+| `validateOn` | `'blur' \| 'submit'` | `'submit'` | false | When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. |
 | `disabled` | `boolean` | `false` | false | Disables every field. |
 | `readonly` | `boolean` | `false` | false | Shows every value without letting it change. |
 | `modelValue` | `SchemaFormValue` | `—` | false | Two-way value (`v-model`). |
@@ -109,7 +109,7 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 
 - Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock (OD-1129-6).
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
-- Validation timing: a field shows its own message after the user leaves it (`validate-on="blur"`), after `validate()` in both modes, and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
+- Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON."
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
@@ -306,7 +306,6 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
       :schema="schema"
       :errors="serverErrors"
       :disabled="saving"
-      validate-on="submit"
     />
     <div class="flex justify-end">
       <Button

@@ -4968,7 +4968,7 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 
 create page; create resource page; create zone; full page create form; top-level create page; new resource form; creation page; página de criação
 
-The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
+The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
 
 ## When to use
 
@@ -6416,7 +6416,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 
 - Refresh, search and every filter have an `aria-label`.
 - The donut and the bar list have `aria-label`s (`Verdicts`, `Sources`).
-- Verdicts are words in a `Tag`, never color alone.
+- Verdicts are words beside a status dot (`TableCellStatus`), never color alone.
 - Loading regions set `aria-busy="true"`; figures use `tabular-nums`.
 
 ## States
@@ -7595,7 +7595,7 @@ On the block page: [blocks/detail/detail-resource.md](blocks/detail/detail-resou
 ## Accessibility
 
 - The body renders no landmark of its own: the layout's single `main` holds the tab bar and the tab content, and the rail and header are the layout's.
-- The page names itself with a visually hidden `h1` of the resource name (the layout's breadcrumb shows it), so the tab panels' headings sit under it.
+- The page names itself with a visually hidden `h1` of the resource name (the layout's breadcrumb shows it), rendered by the tab bar part before the tabs, so the tab panels' headings sit under it: a tab's `PageHeader` t…
 - The tab bar is a tablist; arrow keys move between tabs and the active tab is announced.
 - Links that open a new tab add "(opens in a new tab)" in visually hidden text; decorative icons are `aria-hidden`.
 - Every icon-only button has an `aria-label` and a `Tooltip` with the same words, e.g.
@@ -7608,7 +7608,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 
 ### Resource
 
-- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its own route.
+- ResourceOverview: the Overview tab of a resource made from the CLI (`resource`, `tab` is `overview`), the summary card followed by Get started; any other `tab` shows the Open link to its `?tab=` address.
 - Resource: the summary card alone, in its resource shape.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy.
@@ -7846,7 +7846,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Accessibility
 
-- The body renders no `main`: the layout's single `main` holds the workspace; the Settings `PageHeader` title is its heading, and the history pane is a region labelled by its "Version history" `h2`.
+- The body renders no `main`: the layout's single `main` holds the workspace; the page's only `h1` is the version (`Version <name>`, visually hidden after the trail, which shows it), every tab's small `PageHeader` is an…
 - The resize handle has an `aria-label` and works with arrow keys.
 - The version `Select` trigger is named "Switch version"; its search input is named "Search versions".
 - Every `Switch` and `Input` in a setting row has an `aria-label` that matches the row title.
@@ -9283,7 +9283,7 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellStatus`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-shortcuts`
+- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -9928,14 +9928,15 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When to use
 
-- Use state-first-use on a list page before the account owns any resource of that kind.
-- The first visit to a list page (Resources, Services, Domains…) when the account has none of that resource.
+- Use state-first-use on a first-level list page whose source is empty (`useCollection` reports `empty`): before the account owns any resource of that kind, and after it deleted the last one. The screen follows the data; the app cannot tell the two apart.
+- A list page the rail routes to (Resources, Services, Domains…) when the account has none of that resource.
 - When there is more than one way to create the first item and each deserves its own action.
 
 ## When not to use
 
 - A list that has items but a filter or search matched none: use the no-match state of `view/view-table`.
 - An empty panel inside a dashboard or detail page: use `EmptyState` alone, without the method list.
+- An empty list tab inside a resource, a settings list, or a module with one way to create: use the empty card of `view/view-table`.
 - Choosing what to create across every resource kind: use `create/create-hub`.
 - The Home page before the first project: use `dashboard/dashboard-home` (its Empty state).
 - A list that failed to load: that is an error, not first use; see `skills/azion-ui-states`.
@@ -10537,7 +10538,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - Templates to start from: use `view/view-template-browser`.
 - Choosing a starting point to create from (products): use `create/create-hub` or `create/create-deploy-template`.
 - Files and folders of a storage resource: use `view/view-file-browser`.
-- An account that has never created the resource: use `state/state-first-use`.
+- A first-level module list whose source is empty and that has ways to start: use `state/state-first-use`, whether the account never created one or deleted them all.
 
 ## Building blocks
 
@@ -10583,7 +10584,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 - Don't vary a card's height or field order from one card to the next; every card shows the same fields in the same order, with a dash for a missing value.
 - Don't truncate the name in the header to fit a badge; the status lives in the fields.
 - Don't hide Delete when nothing is selected; disable it so its place in the row stays put.
-- Don't show the state-first-use empty state when filters hide every card, or Clear filters when the account has none.
+- Don't show the state-first-use screen when filters hide every card, or Clear filters when the source has none.
 
 ## Copy
 
@@ -11053,7 +11054,7 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`.
+Prop: `name`, `tables`, `history`, `result`, `loading`, `running`, `error`, `tablesUnavailableReason`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -11277,7 +11278,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - People on the account: use `account/account-users`. Teams and their permissions: use `account/account-team-permissions`. API tokens: use `account/account-personal-tokens`. The audit log: use `account/account-activity-history`.
 - Files and folders of a storage resource: use `view/view-file-browser`.
 - Events or logs explored over time with a chart and a document pane: use `view/view-events-explorer`.
-- An account that has never created the resource: use `state/state-first-use`, which teaches the module before any list exists.
+- A first-level module list whose source is empty (`status` is `empty`) and that has ways to start: use `state/state-first-use` in the table's place, whether the account never created one or deleted them all.
 - Choosing one existing resource inside a form: use `create/create-resource-picker`.
 
 ## Building blocks
@@ -11327,7 +11328,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Don't build a columns popover of `Switch`es; column visibility and order belong to `CollectionPreferences`.
 - Don't wrap a bordered table in a padded card, or let the page scroll sideways for a wide table.
 - Don't add a second create button to the controls row.
-- Don't show the state-first-use empty state when filters hide every row, or Clear filters when the account has none.
+- Don't show the state-first-use screen when filters hide every row, or Clear filters when the source has none.
 - Don't replace the heading and controls with a full-page empty state when the rows run out; only the table area changes.
 
 ## Copy
@@ -11350,7 +11351,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 ## States
 
 - Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
-- Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces t…
+- Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resourc…
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
@@ -21834,7 +21835,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 ## Don’t
 
-- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `tag` or `TableCellStatus`.
+- The status is a resource lifecycle (`Active`, `Pending`, `Failed`) → use `status-indicator`, or `TableCellStatus` in a table cell.
 - The value is a security or incident level → use `severity-tag`.
 - A dot that says whether a service is up → use `status-indicator`.
 
@@ -24455,8 +24456,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-live-button/table-live-button.vue` — context-aware live-tail toggle (a `Button`, outlined, label from the catalog `Live` with a leading dot that turns success-coloured and pulses while live, `motion-reduce:anim…
 - `table-cell-link/table-cell-link.vue` — cross-resource link preset.
 - `table-cell-id/table-cell-id.vue` — identifier preset: the value (`dir="ltr"`, tabular numbers, truncating) and a `CopyButton` pinned to the end edge named `Copy <resource> ID`.
-- `table-cell-status/table-cell-status.vue` — status preset: one `Tag` (`size="medium"`, truncating, the label text `dir="auto"`).
-- `table-cell-category/table-cell-category.vue` — category preset: renders `TableCellStatus` with `severity="neutral"` fixed, so it is one neutral `Tag` (`size="medium"`, truncating) or a muted dash, with `data-slot="ta…
+- `table-cell-status/table-cell-status.vue` — status preset: one `StatusIndicator` (a severity dot and the label, truncating).
+- `table-cell-category/table-cell-category.vue` — category preset: one neutral `Tag` (`size="medium"`, truncating, the label text `dir="auto"`) or a muted dash, with `data-slot="table-cell-category"` and the testid fall…
 - `table-cell-tags/table-cell-tags.vue` — tag list preset: neutral tags, as many as fit the cell (measured with a `ResizeObserver` against a hidden ruler), the rest behind an `OverflowCount`.
 - `table-cell-time/table-cell-time.vue` — last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute…
 - `table-cell-actions/table-cell-actions.vue` — row actions preset: a `DropdownMenu` (`side="bottom"` + `align="end"`) triggered by an outlined ellipsis `IconButton` named `Actions for <name>`.
@@ -28899,7 +28900,7 @@ packages/ui/src/components/input/radio-group/
 
 - Give every property a `title` and a one-sentence `description`; the key is only the fallback label.
 - Put limits in the schema (`minimum`, `maxLength`, `pattern`, `enum`) so the form checks them; say the rule in the `description` when it is a `pattern`: the pattern message repeats it (`Check the format: …`), since the built-in message cannot name the rule on its own.
-- Keep the default `validate-on="blur"` for short forms; use `submit` when the form sits in a drawer or dialog with one Save.
+- Keep the default `validate-on="submit"`, the kit's one validation timing (`skills/azion-ui-form`): nothing turns red until the form is submitted, then each field updates as the user types. Use `blur` only for a long form filled top to bottom outside a drawer or dialog, where a format error is cheaper to fix while the field is fresh.
 - Call `validate()` on submit and stop when it returns `valid: false`; it shows every message and focuses the first invalid field.
 - Pass server rejections in `errors` keyed by path (`origin.host`): the field turns invalid with that message until the user edits it (the form-validation rule). Put a section-level failure in an `Alert` above the form, not in `errors`.
 - Use a `field:<path>` slot for a control the schema cannot express (`RadioGroup` cards, a resource picker); the slot keeps the label, description and messages.
@@ -28931,7 +28932,7 @@ packages/ui/src/components/input/radio-group/
 | `schema` | `SchemaFormSchema` | `—` | true | JSON schema of an object (draft-07 subset); each property becomes a Field. |
 | `errors` | `Record<string, string>` | `{}` | false | Server or external messages by field path; a field shows its message until it is edited. |
 | `ui` | `Record<string, SchemaFormUi>` | `{}` | false | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections. |
-| `validateOn` | `'blur' \| 'submit'` | `'blur'` | false | When fields first show their validation message: on leaving the field, or only after `validate()`. |
+| `validateOn` | `'blur' \| 'submit'` | `'submit'` | false | When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. |
 | `disabled` | `boolean` | `false` | false | Disables every field. |
 | `readonly` | `boolean` | `false` | false | Shows every value without letting it change. |
 | `modelValue` | `SchemaFormValue` | `—` | false | Two-way value (`v-model`). |
@@ -28986,7 +28987,7 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 
 - Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only.
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
-- Validation timing: a field shows its own message after the user leaves it (`validate-on="blur"`), after `validate()` in both modes, and from then on updates as the user types.
+- Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
 - Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON."
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
@@ -31132,7 +31133,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 # Page Header
 
-> The heading that opens a console page: an h1 in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcrumbs`, or `size="small"`), a one-line description, and the actions the page owns on the right. When the row runs out of room the actions move below the copy together; on a phone they stack, each at full width.
+> The heading that opens a console page: an h1 (an h2 with `headingLevel` 2, on a tab under the page's own h1) in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcrumbs`, or `size="small"`), a one-line description, and the actions the page owns on the right. When the row runs out of room the actions move below the copy together; on a phone they stack, each at full width.
 
 - Import: `import PageHeader from '@aziontech/ui/page-header'`
 - Category: layout · Surface: app · Structure: monolithic
@@ -31142,11 +31143,12 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - Use PageHeader once per console page for the h1, description and page actions; a band inside the page uses Subheader.
 - The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline or the card of a sign-in screen (`large`).
 - A page that owns actions (Documentation, a create action) that belong next to its title.
-- A resource detail page whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`).
+- The heading of one tab of a tabbed resource page (`size="small"`, `heading-level="2"`): the page's h1 is the resource name, so the tab's heading sits under it.
+- A detail page outside `ConsoleLayout`, whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`). Inside the console a tabbed resource page opens on `PageTabs` and renders no PageHeader above it (`skills/azion-ui-navigation`).
 
 ## Do
 
-- One PageHeader per page; it renders the page's only h1.
+- One PageHeader per page; at level 1 it renders the page's only h1. On a tab of a tabbed resource page, whose h1 is the resource name, set `heading-level="2"` so the tab's heading never adds a second h1.
 - Put the Documentation link first and the create action on the outer edge. Every action is `size="medium"`, so the row keeps one height; the create action is `variant="primary"`, Documentation and the others `variant="outline"` (`azion-ui/consistent-header-action-size`).
 - Do not set `class="w-full"` on the action buttons; the header makes them full width on a phone.
 - Set `titleId` when a form or landmark names itself with `aria-labelledby`.
@@ -31154,7 +31156,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - `icon`: one decorative glyph or a square `Avatar`, at most 32 px; it is `aria-hidden` by default, since the title already names the page.
 - `meta`: one or two small `Tag`s (status, environment). Longer facts (owner, created date) belong in the page body, not the header.
 - Page help: put `ConsoleLayout.ToolsTrigger` first in `meta`, so the `Info` link sits right after the title on the same line and opens the page's `HelpPanel` in the console's tools region. One per page. Never a boxed `IconButton`, a typed `?` or a `Tooltip` beside the title; a one-line explanation is the `description`.
-- `tabs`: a `Tabs` row of the page's sections. A page that already shows `PageTabs` above the header leaves this slot empty; never both.
+- `tabs`: a `Tabs` row of the page's sections, on a detail page outside `ConsoleLayout` or a first-level page whose content splits into in-content tabs. A console page that shows `PageTabs` leaves this slot empty; never both.
 
 ## Don’t
 
@@ -31174,6 +31176,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 | `description` | `string` | `''` | false | One sentence under the title that says what the page is for. |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
 | `titleId` | `string` | `''` | false | Id set on the h1, so a landmark or form can name itself with aria-labelledby. |
+| `headingLevel` | `1 \| 2` | `1` | false | Level of the title heading: 1 for the page's h1, 2 for the heading of a tab under the page's own h1. |
 
 ## Slots
 
@@ -31190,6 +31193,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 - Visual states: `default`
 - `data-size` mirrors the `size` prop on the root and the h1
+- The title is an `h1`, or an `h2` when `headingLevel` is 2; the level changes no style
 - `data-nested` on the h1 when the page is a deeper page (a `breadcrumbs` slot, or `size="small"`)
 - Each region renders only when its slot is filled: `__breadcrumbs` (a full-width row above the title row), `__icon` (before the h1, `aria-hidden`), `__meta` (after the h1 on the same line, wrapping under it), `__tabs`…
 - Responsive: the root is the `@container/page-header`.
@@ -31197,7 +31201,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 ## Accessibility
 
 - Keyboard map: `Tab` moves through the actions in DOM order; the header itself is not interactive.
-- ARIA: the root is a `header` element and the title is the page's only `h1`.
+- ARIA: the root is a `header` element and the title is the page's only `h1`; with `headingLevel` 2 it is an `h2`, for a tab whose page names itself with its own `h1` (a tabbed resource page's visually hidden resource n…
 - Keyboard map with regions: `Tab` reaches the breadcrumb links, then the actions, then the tabs (which own their arrow-key model).
 
 ## Examples

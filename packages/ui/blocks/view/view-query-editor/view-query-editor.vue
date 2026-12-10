@@ -17,7 +17,7 @@
   import TableDefinition from './parts/table-definition.vue'
   import TablesSidebar from './parts/tables-sidebar.vue'
   import TemplatesDrawer from './parts/templates-drawer.vue'
-  import { sampleHistory, sampleSql, sampleTables } from './sample'
+  import { sampleDatabaseName, sampleHistory, sampleSql, sampleTables } from './sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -39,6 +39,8 @@
   } from './types'
 
   export interface QueryEditorProps {
+    /** The database name, the page's visually hidden h1 above the tabs. */
+    name?: string
     /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
     tables?: QueryEditorTable[]
     /** Past queries, newest first. Left out, the sample renders. */
@@ -66,6 +68,7 @@
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
+    name: sampleDatabaseName,
     tables: undefined,
     history: undefined,
     result: undefined,
@@ -233,6 +236,7 @@
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
+    <h1 class="sr-only">{{ name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
         v-for="tab in tabs"

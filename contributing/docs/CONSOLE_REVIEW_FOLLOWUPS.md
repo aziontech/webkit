@@ -425,3 +425,20 @@ Done (decisions F12-BS-1 to F12-BS-4 in `DECISIONS.md`):
 Still open from V1.2 and V2.3: the read-only version of a resource whose editing lives on the
 Settings tab, the FunctionInstance drawer's pending and load-error states, and the V2.3 tooling
 items (the Nuxt `~` type import, stale checksums, baselines of the non-default states).
+
+## Status after the console-calls lane (2026-12-10)
+
+Decided by the best recommendation and built (decisions F12-CC-1 to F12-CC-7 in `DECISIONS.md`);
+`contributing/docs/reviews/console-calls-memo.md` gives one paragraph per call (what, why, how to
+revert) for the owner to confirm. These are the rows of "Left" in the P1 and P2 lane status, and
+the matching rows of "P1: decisions for maintainers":
+
+- Detail page header (F12-CC-1): one `h1` per tabbed page, the resource name, before the tabs (screen-reader only where the breadcrumb shows it); a tab's heading is a level 2 through the new `PageHeader` `headingLevel`, so the Settings tab of `edit/edit-resource` no longer draws a second `h1`. Test: `src/test/blocks/tabbed-page-headings.test.ts`.
+- Active tab (F12-CC-2): the tab lives in `?tab=`, not in a path segment, because a path change runs the shell's route focus (F12-CS-1) and would pull focus off the tab list. This departs from the earlier recommendation of one route per tab, for that reason.
+- Create label (F12-CC-3): sentence case everywhere (`Create function`); the skills now match the blocks.
+- Empty list (F12-CC-4): `state/state-first-use` for an empty first-level module list with ways to start, the empty card for every other list.
+- Validation timing (F12-CC-5): `SchemaForm` validates on submit by default; the earlier recommendation (keep `blur`, state the exception) was not taken, because the form pattern's own timing is the better default and SchemaForm is unreleased.
+- Rail depth (F12-CC-6): the sample conforms; the rule now says a group title is a category and the threshold counts one product's resources.
+- `TableCellStatus` against `StatusIndicator` (F12-CC-7): `TableCellStatus` renders a `StatusIndicator`, gains `loading` (the V2.1 "`TableCellStatus` loading" item) and drops `icon`; a category is a `Tag`. A job outcome is a status too, so the earlier split (a `Tag` for a job outcome) was not kept: one look per fact.
+
+Not done here: `useReferenceLabels` / `TableCellReference` / `TableCellCategory`, the shell regions, the block copy catalogs, the axe `region` row, the consumer preset, skill reference files and the other V2.1 and V1.2 rows stay as listed above. The visual baselines of the tabbed blocks (screen-reader headings only, no pixel change expected) and of every status column (dot instead of chip) need a refresh after merge.

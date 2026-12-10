@@ -86,7 +86,7 @@ To go live, pass the session's user and the list the flow started from:
     :account="{ name: user.name, email: user.email }"
     back-href="/domains"
     back-label="Back to domains"
-    :breadcrumb="[{ label: 'Domains', href: '/domains' }, { label: 'Create Domain' }]"
+    :breadcrumb="[{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }]"
     @account-select="onAccount"
   />
 </template>

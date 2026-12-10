@@ -41,7 +41,7 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 ### C. Version tab bar — `PageTabs`, `Tabs`, `Tag`, `DropdownMenu`, `IconButton`, `EmptyState` (required)
 
-`PageTabs` with one `Tabs.Trigger` per area: Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is its own route: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), and a tab with no slot shows an `EmptyState` with an Open link to its own page.
+`PageTabs` with one `Tabs.Trigger` per area: Settings, Source, Device Groups, Cache Settings, Functions Instances, Rules Engine. The tab row ends on the version's state `Tag` and an outlined Version actions `IconButton` whose `DropdownMenu` holds Edit version info and the toggle for Version history. Each tab is a view of the version page, addressed by `?tab=`: the open tab's panel goes in the slot named after the tab (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`, `#rules-engine`), and a tab with no slot shows an `EmptyState` with an Open link to its `?tab=` address.
 
 ### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
 
@@ -201,7 +201,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
 - **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add function instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
 - **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
 - **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add version".
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
@@ -210,7 +210,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Accessibility
 
-- The body renders no `main`: the layout's single `main` holds the workspace; the Settings `PageHeader` title is its heading, and the history pane is a region labelled by its "Version history" `h2`.
+- The body renders no `main`: the layout's single `main` holds the workspace; the page's only `h1` is the version (`Version <name>`, visually hidden after the trail, which shows it), every tab's small `PageHeader` is an `h2` (`heading-level="2"`), and the history pane is a region labelled by its "Version history" `h2`.
 - The resize handle has an `aria-label` and works with arrow keys.
 - The version `Select` trigger is named "Switch version"; its search input is named "Search versions".
 - Every `Switch` and `Input` in a setting row has an `aria-label` that matches the row title.
@@ -592,6 +592,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
+        <h1 class="sr-only">{{ `Version ${viewed.name}` }}</h1>
         <nav
           aria-label="Breadcrumb"
           class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
@@ -681,14 +682,14 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                           size="medium"
                           icon="az az-external-link"
                           :title="tabLabel"
-                          :description="`${tabLabel} opens on its own page.`"
+                          :description="`${tabLabel} loads when you open its tab.`"
                         >
                           <template #actions>
                             <Button
                               :label="`Open ${tabLabel}`"
                               variant="outline"
                               size="small"
-                              :href="`/resources/${resource.name}/${activeTab}`"
+                              :href="`?tab=${activeTab}`"
                             />
                           </template>
                         </EmptyState>
@@ -1635,6 +1636,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                 title="Settings"
                 description="Core configuration for this resource."
                 size="small"
+                :heading-level="2"
               />
 
               <fieldset class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0">

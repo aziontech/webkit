@@ -1,6 +1,6 @@
 # Single page create
 
-The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <Object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
+The page a first-level resource is created on when everything it needs fits on one screen. The user arrives from the module's `Create <object>` button, answers the required fields at the top, leaves the defaulted ones folded under Advanced, and commits from a bar that never scrolls away. The page has its own URL, its own creation header and no sidebar, so it survives a reload and the back button, and leaving it returns to the list.
 
 ## When to use
 
@@ -148,7 +148,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 ## Copy
 
-- **Title and breadcrumb:** the create label, verb first with the entity's capitalization, e.g. "Create domain". Identical to the button that opened the page.
+- **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
 - **Row descriptions:** a full sentence with a period, saying what the value does, e.g. "Identifies the domain in this list. It is not the hostname."
@@ -184,5 +184,5 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 - `create/create-drawer` — create inside a resource without leaving it.
 - `settings/settings-form` — the edit page that reuses these sections.
 - `state/state-form-validation` — required and invalid states on submit.
-- `view/view-table` — the list whose `Create <Object>` button opens this page.
+- `view/view-table` — the list whose `Create <object>` button opens this page.
 - `SettingsRow` — the field row every section is built from; see `skills/azion-ui-form`.

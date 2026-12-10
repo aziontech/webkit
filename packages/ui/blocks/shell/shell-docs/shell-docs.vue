@@ -113,7 +113,7 @@
             >Create the function</DocHeading
           >
           <p>
-            Open Functions in the console, select Create Function, paste your handler and save it.
+            Open Functions in the console, select Create function, paste your handler and save it.
           </p>
           <DocHeading
             anchor="instantiate-the-function"

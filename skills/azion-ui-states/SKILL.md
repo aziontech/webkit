@@ -81,18 +81,18 @@ the person may not see it, or the server failed before the page had anything to 
 an `Alert` with Retry over an empty frame, and never the framework's default error screen. It is one
 of the whole-page blocks:
 
-| What happened                                         | Status | Render                                                                                                             |
-| ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
-| The address matches no route                          | 404    | `state/state-error-page` (the primary: Go to home and Docs)                                                        |
-| The route is valid and its record does not exist      | 404    | `state/state-error-page` `ResourceNotFound`, naming the resource and its ID, with the way back to its list         |
-| A version link that points nowhere                    | 404    | `detail/detail-version` `NotFound`                                                                                 |
-| The person's role does not include the page           | 403    | `state/state-error-page` `Forbidden`                                                                               |
-| The account sent too many requests                    | 429    | `state/state-error-page` `RateLimited`                                                                             |
-| The page failed on the server                         | 500    | `state/state-error-page` `ServerError`                                                                             |
-| Scheduled maintenance                                 | 503    | `state/state-error-page` `Maintenance`                                                                             |
-| The session ended while the person was away           | 401    | `state/state-error-page` `SessionExpired`, signed out, without the rail                                            |
-| The whole page or shell is still arriving             |        | `state/state-page-skeleton`: `Session` over a list, `SessionDetail`, `SessionForm`, `SessionHome`, `VersionDetail` |
-| A first-level list before the account owns a resource |        | `state/state-first-use` ([List pages](../azion-ui-lists/SKILL.md), Empty is not no-match)                          |
+| What happened                                    | Status | Render                                                                                                             |
+| ------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| The address matches no route                     | 404    | `state/state-error-page` (the primary: Go to home and Docs)                                                        |
+| The route is valid and its record does not exist | 404    | `state/state-error-page` `ResourceNotFound`, naming the resource and its ID, with the way back to its list         |
+| A version link that points nowhere               | 404    | `detail/detail-version` `NotFound`                                                                                 |
+| The person's role does not include the page      | 403    | `state/state-error-page` `Forbidden`                                                                               |
+| The account sent too many requests               | 429    | `state/state-error-page` `RateLimited`                                                                             |
+| The page failed on the server                    | 500    | `state/state-error-page` `ServerError`                                                                             |
+| Scheduled maintenance                            | 503    | `state/state-error-page` `Maintenance`                                                                             |
+| The session ended while the person was away      | 401    | `state/state-error-page` `SessionExpired`, signed out, without the rail                                            |
+| The whole page or shell is still arriving        |        | `state/state-page-skeleton`: `Session` over a list, `SessionDetail`, `SessionForm`, `SessionHome`, `VersionDetail` |
+| A first-level list whose source is empty         |        | `state/state-first-use` ([List pages](../azion-ui-lists/SKILL.md), Empty is not no-match)                          |
 
 - **Every app ships a catch-all and an error boundary** that render `state/state-error-page`
   inside the shell (every state but `SessionExpired` keeps the rail, so the person can move on).

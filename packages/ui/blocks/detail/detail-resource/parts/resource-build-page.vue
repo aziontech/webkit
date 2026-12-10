@@ -14,7 +14,7 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
-  import { buildToken, resourceTabs as tabs } from '../sample'
+  import { buildToken, resourceTabs as tabs, sampleResource } from '../sample'
   import ResourceBuildRepository from './resource-build-repository.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
@@ -72,6 +72,7 @@
   >
     <ResourceTabBar
       v-model="activeTab"
+      :heading="sampleResource.name"
       :tabs="tabs"
     />
 
@@ -93,6 +94,7 @@
                     : 'This resource has no repository. Connect one here, or keep deploying from your terminal.'
                 "
                 size="small"
+                :heading-level="2"
               >
                 <template #actions>
                   <Button
@@ -291,7 +293,7 @@
     >
       <TabRouteEmpty
         :label="tabLabel"
-        :href="`/resources/analytics-app/${activeTab}`"
+        :href="`/resources/analytics-app?tab=${activeTab}`"
       />
     </div>
   </div>

@@ -1,6 +1,6 @@
 ---
 name: azion-ui-tables
-description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (one chip per row), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
+description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (one status per row: a severity dot and its word), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
 status: active
 last_updated: 2026-12-10
 scope: general
@@ -408,13 +408,14 @@ only.
 
 ### Tag / chip cell + status-severity cell
 
-Use `Tag` for a chip; for status, map the value to a semantic `severity` — **never a raw color**.
+Use `Tag` for a chip and `TableCellStatus` for a status (a `StatusIndicator`: a severity dot and the
+word, never a chip); for both, map the value to a semantic `severity` — **never a raw color**.
 
-**One status chip per row.** A row where three columns are chips has no emphasis left to spend on
-the one fact a reader scans the list for. Chip the thing that is genuinely a _status_ — what
-happened, what is live — and render every other enumerable value as a glyph plus plain text, with
-two exceptions the console uses: one **category** chip (the environment, below) and one **marker**
-tag on the version that is live (`Current`). If two chips both survive that test, check whether they
+**One status per row.** A row where three columns are chips has no emphasis left to spend on
+the one fact a reader scans the list for. Give the dot to the thing that is genuinely a _status_ —
+what happened, what is live — and render every other enumerable value as a glyph plus plain text,
+with two exceptions the console uses: one **category** chip (the environment, below) and one
+**marker** tag on the version that is live (`Current`). If two chips both survive that test, check whether they
 are restating one fact.
 
 The one highlighted value of a set (the `Owner` role among Admin / Member) is
@@ -458,7 +459,7 @@ A status cell is `TableCellStatus` (below).
 `is_default`, `secret`, `debug`) becomes one of three things:
 
 - **The row's status**, when the flag is what the reader scans for: `active` renders as the Status
-  column, `Active` / `Inactive` through `TableCellStatus`, never as a second chip.
+  column, `Active` / `Inactive` through `TableCellStatus`, never as a chip.
 - **A marker on the rows where it is true**, when it is true on few rows: a `Default` or `Current`
   tag beside the name, and nothing on the others.
 - **Nothing in the table**, when it is false (or true) on almost every row: it stays in the detail
@@ -573,7 +574,9 @@ the end edge, named after what it copies (`resource="workload"` → `Copy worklo
 ```
 
 `statusSeverity` is one shared helper per status set (see the chip rules above). An empty value
-renders a muted dash.
+renders a muted dash. A transitional status (`Deploying`, `Provisioning`) passes `loading`: a spinner
+replaces the dot and the word gains an ellipsis. A category (a type, a plan, a region) is a `Tag`,
+not a `TableCellStatus`.
 
 ### Last modified — `TableCellTime`
 
@@ -654,7 +657,7 @@ visually hidden header (`#header-actions` → `<span class="sr-only">Actions</sp
 - Body scrolls internally: `min-h-0 flex-1` parent → `Card h-full` → `Table max-height="100%" class="h-full"` — the page doesn't scroll.
 - Principal column names the **whole** (the unit a reader owns and opens), not an artifact inside it with a second column chipping that artifact's kind.
 - Every name that leaves the screen is `TableCellLink` (12px `az-external-link`, a tooltip naming the destination, underline on hover, **no mark** without a destination); no hand-made copy.
-- Only **one** status chip per row (plus at most one category chip and a `Current` marker), and a category chip is a `TableCellCategory`, never a branching `Tag` — branching colour is reserved for real status.
+- Only **one** status per row, as `TableCellStatus` (plus at most one category chip and a `Current` marker), and a category chip is a `TableCellCategory`, never a branching `Tag` — branching colour is reserved for real status.
 - Domain cell = `TableCellLink` with `copyable` (and `more` for the other domains); copy buttons align across rows.
 - In a 320 px box the grid scrolls sideways inside the table (no `stackable` on a console list) and the toolbar wraps.
 - Measured at a narrow viewport: **zero** cells where `scrollWidth > clientWidth` (catches a link wrapper that cannot shrink, which looks fine when wide).
