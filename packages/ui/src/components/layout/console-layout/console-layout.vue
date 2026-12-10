@@ -40,6 +40,7 @@
     type ConsoleLayoutTrail,
     ConsoleLayoutTrailsInjectionKey
   } from './injection-key'
+  import { dev } from './lib/dev'
   import { createLayoutContext } from './lib/layout-context'
   import { revealActive } from './lib/reveal-active'
   import ConsoleLayoutHeaderStart from './parts/console-layout-header-start.vue'
@@ -168,7 +169,6 @@
   const menuExpanded = ref<string[]>([])
   const navEl = ref<globalThis.HTMLElement | null>(null)
   const mainEl = ref<globalThis.HTMLElement | null>(null)
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
   const NAV_VALUE = 'console-layout:nav:'
 

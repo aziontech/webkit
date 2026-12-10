@@ -21,9 +21,10 @@
   })
 
   const attrs = useAttrs()
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'table-cell-category'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'table-cell-category'
+  })
 </script>
 
 <template>

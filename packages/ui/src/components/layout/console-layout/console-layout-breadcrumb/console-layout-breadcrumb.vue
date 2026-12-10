@@ -3,6 +3,7 @@
 
   import type { BreadcrumbItemData } from '../console-layout.vue'
   import { type ConsoleLayoutTrail, ConsoleLayoutTrailsInjectionKey } from '../injection-key'
+  import { dev } from '../lib/dev'
 
   defineOptions({
     name: 'ConsoleLayoutBreadcrumb',
@@ -31,8 +32,6 @@
     hasControl: () => Boolean(slots.default),
     control: () => slots.default?.()
   }
-
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
   if (dev) {
     let warned = false
