@@ -20,13 +20,24 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
-  import { teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { roleHintOf, teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  const props = defineProps<{ teamOptions: UsersTeam[]; emails: string[] }>()
+  const props = withDefaults(
+    defineProps<{
+      teamOptions: UsersTeam[]
+      emails: string[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
@@ -35,9 +46,7 @@
     role: 'Developer',
     teams: ['developers']
   })
-  const roleHint = computed(
-    () => USERS_ROLES.find((role) => role.value === invite.role)?.hint ?? ''
-  )
+  const roleHint = computed(() => roleHintOf(copy.value, invite.role))
   const submitted = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,10 +54,10 @@
     if (!submitted.value) return {}
     const email = invite.email.trim().toLowerCase()
     const out: { email?: string; teams?: string } = {}
-    if (!email) out.email = 'Enter the email address to invite.'
-    else if (!EMAIL.test(email)) out.email = 'Enter an email address like name@example.com.'
-    else if (props.emails.includes(email)) out.email = 'This person is already in the account.'
-    if (!invite.teams.length) out.teams = 'Choose at least one team, or they get no access.'
+    if (!email) out.email = copy.value.emailRequired
+    else if (!EMAIL.test(email)) out.email = copy.value.emailInvalid
+    else if (props.emails.includes(email)) out.email = copy.value.emailTaken
+    if (!invite.teams.length) out.teams = copy.value.teamsRequired
     return out
   })
 
@@ -75,8 +84,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Send invitation',
-    group: 'Drawer',
+    label: () => copy.value.sendInvitation,
+    group: () => copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -93,37 +102,36 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Invite user"
+        :aria-label="copy.inviteUser"
         novalidate
         @submit.prevent="sendInvite"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Invite user</DrawerTitle>
+          <DrawerTitle>{{ copy.inviteUser }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-            <legend class="sr-only">Invite user</legend>
+            <legend class="sr-only">{{ copy.inviteUser }}</legend>
             <DrawerDescription>
-              They get an email with a link to join this account. Their role decides what they can
-              do on the account; their teams decide which resources they reach.
+              {{ copy.inviteDescription }}
             </DrawerDescription>
             <Field
               required
               :invalid="Boolean(errors.email)"
             >
-              <Field.Label for="invite-email">Email</Field.Label>
+              <Field.Label for="invite-email">{{ copy.email }}</Field.Label>
               <Input
                 id="invite-email"
                 v-model="invite.email"
                 type="email"
                 size="large"
                 autocomplete="off"
-                placeholder="name@example.com"
+                :placeholder="copy.emailPlaceholder"
               />
               <Field.Error v-if="errors.email">{{ errors.email }}</Field.Error>
             </Field>
             <Field required>
-              <Field.Label for="invite-role">Role</Field.Label>
+              <Field.Label for="invite-role">{{ copy.role }}</Field.Label>
               <Select
                 v-model="invite.role"
                 size="large"
@@ -146,25 +154,22 @@
               required
               :invalid="Boolean(errors.teams)"
             >
-              <Field.Label for="invite-teams">Teams</Field.Label>
+              <Field.Label for="invite-teams">{{ copy.teams }}</Field.Label>
               <MultiSelect
                 :options="teamOptions"
                 v-model="invite.teams"
                 size="large"
                 class="w-full"
-                placeholder="Choose teams"
-                :display-value="() => teamsLabelOf(teamOptions, invite.teams)"
+                :placeholder="copy.chooseTeams"
+                :display-value="() => teamsLabelOf(copy, teamOptions, invite.teams)"
               >
                 <MultiSelect.Trigger
                   id="invite-teams"
-                  aria-label="Teams"
+                  :aria-label="copy.teams"
                 />
                 <MultiSelect.Content />
               </MultiSelect>
-              <Field.Description v-if="!errors.teams"
-                >Permissions add up across teams. Change them later from the
-                list.</Field.Description
-              >
+              <Field.Description v-if="!errors.teams">{{ copy.teamsHint }}</Field.Description>
               <Field.Error v-else>{{ errors.teams }}</Field.Error>
             </Field>
           </fieldset>
@@ -173,7 +178,7 @@
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               @click="open = false"
             />
@@ -183,7 +188,7 @@
               icon="az az-send"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Send invitation
+              {{ copy.sendInvitation }}
               <Kbd
                 meta
                 key-name="enter"

@@ -17,7 +17,7 @@
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { reactive, ref } from 'vue'
+  import { computed, reactive, ref } from 'vue'
 
   import type { UsersTeam, UsersUser } from '../account-users.vue'
   import {
@@ -27,13 +27,19 @@
     statusSeverity,
     teamsLabelOf
   } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{
-    tableProps: CollectionTableProps<UsersUser, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    teamOptions: UsersTeam[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<UsersUser, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      teamOptions: UsersTeam[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'row-click': [event: MouseEvent | KeyboardEvent, user: UsersUser]
@@ -42,6 +48,8 @@
     teams: [user: UsersUser, selected: unknown[]]
     clear: []
   }>()
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const usersTableEl = ref<TableExposed<UsersUser> | null>(null)
 
@@ -68,7 +76,7 @@
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Users"
+        :aria-label="copy.tableAriaLabel"
         @row-click="(event, row) => emit('row-click', event, row)"
         @row-remove="(event, row) => emit('row-remove', event, row)"
       >
@@ -119,7 +127,7 @@
         </template>
         <template #cell-teams="{ row }">
           <Tooltip
-            :content="row.owner ? 'The account owner is always an administrator.' : ''"
+            :content="row.owner ? copy.ownerTeamsTooltip : ''"
             :disabled="!row.owner"
             class="w-full"
           >
@@ -128,13 +136,13 @@
               :model-value="teamsOf(row)"
               size="small"
               class="w-full"
-              placeholder="No team"
+              :placeholder="copy.noTeam"
               :disabled="row.owner || row.status === 'Inactive'"
-              :display-value="() => teamsLabelOf(teamOptions, teamsOf(row))"
+              :display-value="() => teamsLabelOf(copy, teamOptions, teamsOf(row))"
               @update:model-value="(next) => (drafts[row.id] = next.map(String))"
               @update:open="(now) => now || commitTeams(row)"
             >
-              <MultiSelect.Trigger :aria-label="`Teams of ${displayName(row)}`" />
+              <MultiSelect.Trigger :aria-label="copy.teamsOf(displayName(row))" />
               <MultiSelect.Content />
             </MultiSelect>
           </Tooltip>
@@ -153,11 +161,11 @@
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Not signed in yet</span
+            >{{ copy.notSignedIn }}</span
           >
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -167,12 +175,12 @@
             <DropdownMenu.Group key="profile">
               <DropdownMenu.Item
                 value="view"
-                label="View profile"
+                :label="copy.viewProfile"
               />
               <DropdownMenu.Item
                 v-if="!row.owner"
                 value="role"
-                label="Edit role"
+                :label="copy.editRole"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
@@ -181,7 +189,7 @@
             >
               <DropdownMenu.Item
                 value="resend"
-                label="Resend invitation"
+                :label="copy.resendInvitation"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
@@ -190,7 +198,7 @@
             >
               <DropdownMenu.Item
                 value="remove"
-                :label="row.status === 'Invited' ? 'Cancel invitation' : 'Remove from account'"
+                :label="row.status === 'Invited' ? copy.cancelInvitation : copy.removeFromAccount"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -200,12 +208,12 @@
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching users"
-            description="No user matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"

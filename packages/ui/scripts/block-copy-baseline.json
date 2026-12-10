@@ -6,7 +6,6 @@
   "account/account-onboarding-form",
   "account/account-team-permissions",
   "account/account-user-profile",
-  "account/account-users",
   "ai/ai-action-approval",
   "ai/ai-chat",
   "ai/ai-chat-drawer",
