@@ -2,8 +2,10 @@
   import Card from '@aziontech/ui/card'
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { ScanResultsSummary } from '../dashboard-scan-results.vue'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from '../scan-results-copy'
 
   export interface HeldFlaggedCardProps {
     /** The summary figures; null holds the skeleton. */
@@ -14,14 +16,18 @@
     error: string
     /** Writes a count. */
     formatCount: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ScanResultsCopy>
   }
 
-  defineProps<HeldFlaggedCardProps>()
+  const props = withDefaults(defineProps<HeldFlaggedCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="lg:col-span-4">
-    <Card title="Held and flagged">
+    <Card :title="copy.heldFlagged">
       <template #default>
         <div
           v-if="error"
@@ -47,22 +53,25 @@
         >
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{ formatCount(summary.held) }} deliveries held for a verdict now,
-              {{ formatCount(summary.heldLast24h) }} in the last 24 hours.
+              {{ copy.heldSentence(formatCount(summary.held), formatCount(summary.heldLast24h)) }}
             </p>
             <Link
-              label="Held deliveries"
+              :label="copy.heldLink"
               href="#held"
               size="small"
             />
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{ formatCount(summary.alertsOpen) }} open alerts of
-              {{ formatCount(summary.alertsTotal) }} for items delivered before they were flagged.
+              {{
+                copy.alertsSentence(
+                  formatCount(summary.alertsOpen),
+                  formatCount(summary.alertsTotal)
+                )
+              }}
             </p>
             <Link
-              label="Early delivery alerts"
+              :label="copy.alertsLink"
               href="#alerts"
               size="small"
             />

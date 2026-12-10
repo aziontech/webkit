@@ -7,6 +7,7 @@ import type {
   ScanResultsSummary,
   ScanResultsVerdict
 } from './dashboard-scan-results.vue'
+import type { ScanResultsCopy } from './scan-results-copy'
 
 /** One option of a Submissions filter. */
 export interface ScanFilterOption {
@@ -16,138 +17,71 @@ export interface ScanFilterOption {
   label: string
 }
 
-export const scanFigures: {
-  key: keyof ScanResultsSummary
-  label: string
-  description: string
-}[] = [
-  {
-    key: 'submitted',
-    label: 'Submitted',
-    description: 'Items sent for analysis in the selected period.'
-  },
-  {
-    key: 'analyzing',
-    label: 'In analysis',
-    description: 'Items waiting for a verdict right now.'
-  },
-  {
-    key: 'last24h',
-    label: 'Last 24 hours',
-    description: 'Items submitted in the last 24 hours.'
-  },
-  {
-    key: 'flagged',
-    label: 'Flagged',
-    description: 'Items whose verdict marks them as harmful.'
-  },
-  {
-    key: 'held',
-    label: 'Held for a verdict',
-    description: 'Deliveries paused until their analysis finishes.'
-  },
-  {
-    key: 'alertsOpen',
-    label: 'Open alerts',
-    description: 'Items delivered before they were flagged that nobody has reviewed yet.'
-  }
-]
+export const scanFigures = (
+  copy: ScanResultsCopy
+): { key: keyof ScanResultsSummary; label: string; description: string }[] =>
+  (['submitted', 'analyzing', 'last24h', 'flagged', 'held', 'alertsOpen'] as const).map((key) => ({
+    key,
+    label: copy[key],
+    description: copy[`${key}Hint`]
+  }))
 
-export const scanVerdicts: Record<
-  ScanResultsVerdict,
-  { label: string; severity: TagSeverity; color: ChartColor }
-> = {
-  clean: {
-    label: 'Clean',
-    severity: 'success',
-    color: 'success'
-  },
-  suspicious: {
-    label: 'Suspicious',
-    severity: 'warning',
-    color: 'warning'
-  },
-  flagged: {
-    label: 'Flagged',
-    severity: 'danger',
-    color: 'danger'
-  },
-  pending: {
-    label: 'Pending',
-    severity: 'neutral',
-    color: 'other'
-  }
+const verdictTones: Record<ScanResultsVerdict, { severity: TagSeverity; color: ChartColor }> = {
+  clean: { severity: 'success', color: 'success' },
+  suspicious: { severity: 'warning', color: 'warning' },
+  flagged: { severity: 'danger', color: 'danger' },
+  pending: { severity: 'neutral', color: 'other' }
 }
 
-export const scanSourceLabels: Record<ScanResultsSource, string> = {
-  inline: 'Inline scan',
-  api: 'API submission',
-  upload: 'Manual upload',
-  scheduled: 'Scheduled scan'
-}
+const verdictKeys = {
+  clean: 'verdictClean',
+  suspicious: 'verdictSuspicious',
+  flagged: 'verdictFlagged',
+  pending: 'verdictPending'
+} as const satisfies Record<ScanResultsVerdict, keyof ScanResultsCopy>
 
-export const scanStatusOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any status'
-  },
-  {
-    value: 'analyzing',
-    label: 'In analysis'
-  },
-  {
-    value: 'completed',
-    label: 'Completed'
-  }
+export const scanVerdict = (copy: ScanResultsCopy, verdict: ScanResultsVerdict) => ({
+  label: copy[verdictKeys[verdict]],
+  ...verdictTones[verdict]
+})
+
+const sourceKeys = {
+  inline: 'sourceInline',
+  api: 'sourceApi',
+  upload: 'sourceUpload',
+  scheduled: 'sourceScheduled'
+} as const satisfies Record<ScanResultsSource, keyof ScanResultsCopy>
+
+export const scanSourceLabel = (copy: ScanResultsCopy, source: ScanResultsSource): string =>
+  copy[sourceKeys[source]]
+
+export const scanStatusOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anyStatus },
+  { value: 'analyzing', label: copy.analyzing },
+  { value: 'completed', label: copy.completed }
 ]
 
-export const scanVerdictOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any verdict'
-  },
-  {
-    value: 'clean',
-    label: 'Clean'
-  },
-  {
-    value: 'suspicious',
-    label: 'Suspicious'
-  },
-  {
-    value: 'flagged',
-    label: 'Flagged'
-  }
+export const scanVerdictOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anyVerdict },
+  ...(['clean', 'suspicious', 'flagged'] as const).map((value) => ({
+    value,
+    label: copy[verdictKeys[value]]
+  }))
 ]
 
-export const scanSourceOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any source'
-  },
-  {
-    value: 'inline',
-    label: 'Inline scan'
-  },
-  {
-    value: 'api',
-    label: 'API submission'
-  },
-  {
-    value: 'upload',
-    label: 'Manual upload'
-  },
-  {
-    value: 'scheduled',
-    label: 'Scheduled scan'
-  }
+export const scanSourceOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anySource },
+  ...(Object.keys(sourceKeys) as ScanResultsSource[]).map((value) => ({
+    value,
+    label: scanSourceLabel(copy, value)
+  }))
 ]
 
-export const scanColumns: TableColumn[] = [
+export const scanColumns = (copy: ScanResultsCopy): TableColumn[] => [
   {
     accessorKey: 'name',
     id: 'name',
-    header: 'Name',
+    header: copy.columnName,
     align: 'start',
     sortable: true,
     principal: true,
@@ -156,7 +90,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'verdict',
     id: 'verdict',
-    header: 'Verdict',
+    header: copy.columnVerdict,
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -164,7 +98,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'category',
     id: 'category',
-    header: 'Category',
+    header: copy.columnCategory,
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -172,7 +106,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'score',
     id: 'score',
-    header: 'Score',
+    header: copy.columnScore,
     align: 'end',
     sortable: true,
     minWidth: 80
@@ -180,7 +114,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'type',
     id: 'type',
-    header: 'Type',
+    header: copy.columnType,
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -189,7 +123,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'size',
     id: 'size',
-    header: 'Size',
+    header: copy.columnSize,
     align: 'end',
     sortable: true,
     minWidth: 88,
@@ -198,7 +132,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'source',
     id: 'source',
-    header: 'Source',
+    header: copy.columnSource,
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -207,7 +141,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'submitter',
     id: 'submitter',
-    header: 'First submitter',
+    header: copy.columnSubmitter,
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -216,7 +150,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'lastSeen',
     id: 'lastSeen',
-    header: 'Last seen',
+    header: copy.columnLastSeen,
     align: 'start',
     sortable: true,
     minWidth: 136

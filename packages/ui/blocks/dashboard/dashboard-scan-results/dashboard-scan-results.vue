@@ -16,6 +16,8 @@
   import SubmissionsTable from './parts/submissions-table.vue'
   import { sampleSources, sampleSubmissions, sampleSummary, sampleVerdictSplit } from './sample'
   import { scanFigures } from './scan-results-config'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from './scan-results-copy'
+
   /** The verdict an item received; pending while its analysis runs. */
   export type ScanResultsVerdict = 'clean' | 'suspicious' | 'flagged' | 'pending'
   /** Where an item came from. */
@@ -65,6 +67,9 @@
     alertsTotal: number
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ScanResultsDashboardLabels = Partial<ScanResultsCopy>
+
   export interface ScanResultsDashboardProps {
     /** The summary figures. Left out, the sample renders. */
     summary?: ScanResultsSummary
@@ -80,6 +85,8 @@
     error?: string
     /** The Submissions search the dashboard opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ScanResultsDashboardLabels
   }
 
   const props = withDefaults(defineProps<ScanResultsDashboardProps>(), {
@@ -89,13 +96,17 @@
     submissions: undefined,
     loading: false,
     error: '',
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
+  const figures = computed(() => scanFigures(copy.value))
 
   const blocked = computed(() => props.loading || props.error !== '')
   const summary = computed<ScanResultsSummary | null>(
@@ -119,15 +130,15 @@
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Scan results"
-        description="Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </template>
@@ -135,18 +146,18 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the scan results. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-scan-results__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <section aria-label="Summary">
+      <section :aria-label="copy.summary">
         <ul
           class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
         >
           <li
-            v-for="figure in scanFigures"
+            v-for="figure in figures"
             :key="figure.key"
             class="flex min-w-0 flex-col"
           >
@@ -171,8 +182,8 @@
         <ChartCard :span="4">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Verdicts</ChartCard.Title>
-              <Hint content="Every item analyzed in the period, by the verdict it received." />
+              <ChartCard.Title>{{ copy.verdicts }}</ChartCard.Title>
+              <Hint :content="copy.verdictsHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -187,11 +198,11 @@
               :series="verdictSplit"
               :format-value="formatCompact"
               size="small"
-              total-label="Items"
-              empty-title="No verdict yet"
-              empty-description="Verdicts appear once the first item finishes its analysis."
+              :total-label="copy.verdictsTotal"
+              :empty-title="copy.verdictsEmptyTitle"
+              :empty-description="copy.verdictsEmptyDescription"
               :loading="loading"
-              aria-label="Verdicts"
+              :aria-label="copy.verdicts"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -199,10 +210,8 @@
         <ChartCard :span="4">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Sources</ChartCard.Title>
-              <Hint
-                content="Where the items came from: scanned inline, sent through the API, uploaded by hand or picked up by a scheduled scan."
-              />
+              <ChartCard.Title>{{ copy.sources }}</ChartCard.Title>
+              <Hint :content="copy.sourcesHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -216,9 +225,9 @@
               v-else
               :items="sourceItems"
               :format-value="formatCompact"
-              empty-title="No items yet"
+              :empty-title="copy.sourcesEmptyTitle"
               :loading="loading"
-              aria-label="Sources"
+              :aria-label="copy.sources"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -228,15 +237,14 @@
           :loading="loading"
           :error="error"
           :format-count="formatCount"
+          :labels="labels"
         />
 
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Submissions</ChartCard.Title>
-              <Hint
-                content="Every item sent for analysis, newest first, with its verdict and where it came from."
-              />
+              <ChartCard.Title>{{ copy.submissions }}</ChartCard.Title>
+              <Hint :content="copy.submissionsHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -251,14 +259,15 @@
               :submissions="submissions"
               :loading="loading"
               :default-search="defaultSearch"
+              :labels="labels"
             />
             <EmptyState
               :heading-level="3"
               v-else
               size="small"
               icon="az az-file"
-              title="No items yet"
-              description="Items sent for analysis inline or through the API appear here."
+              :title="copy.submissionsEmptyTitle"
+              :description="copy.submissionsEmptyDescription"
             />
           </ChartCard.Content>
         </ChartCard>

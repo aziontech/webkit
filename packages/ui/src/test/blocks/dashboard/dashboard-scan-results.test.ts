@@ -39,6 +39,18 @@ describe('dashboard/dashboard-scan-results', () => {
     expect(view.queryByRole('textbox', { name: 'Search by name or submitter' })).toBeNull()
   })
 
+  it('rewords its title, cards and filters through labels', () => {
+    const view = render(ScanResults, {
+      props: {
+        labels: { title: 'Resultados da análise', verdicts: 'Vereditos', statusFilter: 'Situação' }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Resultados da análise' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Vereditos')
+    expect(view.getByRole('combobox', { name: 'Situação' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Held and flagged')
+  })
+
   it('emits refresh from the page heading', async () => {
     const view = render(ScanResults)
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
