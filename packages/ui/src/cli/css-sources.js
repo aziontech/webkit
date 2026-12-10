@@ -15,7 +15,7 @@ export function exclusionsFor(srcDir) {
 export const SOURCE_EXCLUSIONS = exclusionsFor('src')
 export const exclusionLine = (path) => `@source not '${path}';`
 
-function sourcesFile(projectDir) {
+export function sourcesFile(projectDir) {
   return inSrc(appLayout(projectDir), 'azion-ui.sources.css')
 }
 

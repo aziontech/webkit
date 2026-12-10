@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const NUXT_CONFIG_CANDIDATES = [
+export const NUXT_CONFIG_CANDIDATES = [
   'nuxt.config.ts',
   'nuxt.config.js',
   'nuxt.config.mjs',

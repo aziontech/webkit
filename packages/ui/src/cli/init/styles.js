@@ -11,6 +11,8 @@ import {
   SOURCE_EXCLUSIONS,
   SOURCES_IMPORT
 } from '../css-sources.js'
+import { unifiedDiff } from '../text-diff.js'
+import { patchNuxtConfig } from './nuxt-config.js'
 import { BUILD_OUTPUT_DIRS, firstExisting, read, VITE_CONFIG_CANDIDATES } from './project-files.js'
 
 export function styleEntryContent(exclusions = SOURCE_EXCLUSIONS) {
@@ -128,18 +130,42 @@ export function patchViteConfig(src) {
   return `${withPlugin.slice(0, end)}\n${VITE_PLUGIN_IMPORT}${withPlugin.slice(end)}`
 }
 
+const NUXT_CONFIG_LINES = `import tailwindcss from '@tailwindcss/vite'
+${VITE_PLUGIN_IMPORT}
+
+export default defineNuxtConfig({
+  css: ['~/azion-ui.css'],
+  vite: {
+    plugins: [tailwindcss(), azionUi()],
+    ssr: { noExternal: ['@aziontech/ui'] }
+  }
+})`
+
 function nuxtPluginActions(projectDir, layout, sourcesFile) {
   const text = nuxtConfigText(projectDir, layout)
-  if (text.includes(VITE_PLUGIN_SPECIFIER) && text.includes('azion-ui.css')) return []
+  const patch = patchNuxtConfig(text)
+  if (patch.content === text) return []
+  const why = `so ${styleEntryPath(layout)} loads and ${sourcesFile} follows your imports`
+  if (patch.refused) {
+    return [
+      {
+        type: 'advise',
+        message:
+          `Nuxt app (srcDir: ${layout.srcDir}, ${layout.srcReason}). ${layout.nuxtConfig} was not ` +
+          `edited: ${patch.refused}. Merge these lines into it by hand, ${why}:\n${NUXT_CONFIG_LINES}`
+      }
+    ]
+  }
   return [
     {
-      type: 'advise',
-      message:
-        `Nuxt app (srcDir: ${layout.srcDir}, ${layout.srcReason}). Wire Azion UI in ` +
-        `${layout.nuxtConfig} so ${styleEntryPath(layout)} loads and ${sourcesFile} follows your imports:\n` +
-        `import tailwindcss from '@tailwindcss/vite'\n${VITE_PLUGIN_IMPORT}\n` +
-        `// css: ['~/azion-ui.css'],\n` +
-        `// vite: { plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })], ssr: { noExternal: ['@aziontech/ui'] } }`
+      type: 'write',
+      path: layout.nuxtConfig,
+      content: patch.content,
+      note: `added the Azion UI stylesheet and Vite plugins, ${why}`,
+      diff: unifiedDiff(text, patch.content, {
+        oldLabel: layout.nuxtConfig,
+        newLabel: layout.nuxtConfig
+      })
     }
   ]
 }

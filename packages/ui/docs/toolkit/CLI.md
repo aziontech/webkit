@@ -20,7 +20,7 @@ On a TTY (and without `--yes`), `init` first asks about the optional pieces — 
    Next to it, **`.prettierrc.json`**: the options the copied blocks are formatted with (`semi: false`, `singleQuote`, `printWidth: 100`, `trailingComma: "none"`, `singleAttributePerLine`, `vueIndentScriptAndStyle`), so a format run does not restyle every block you `add`. Written only when the app has no Prettier config (no `.prettierrc*`, `prettier.config.*` or `prettier` key in `package.json`); otherwise `init` prints the options and keeps yours.
 4. **`src/azion-ui.css`** — the one CSS entry: `@import '@aziontech/theme'` (tokens + Tailwind v4 + fonts) and `@import '@aziontech/ui/styles'`, which registers Azion UI's source with Tailwind so its component classes compile. Both resolve by package name — no `../node_modules` path in your CSS (the `@source` ships inside the package and resolves relative to it, so hoisting/workspace layouts can't break it).
 5. **`.mcp.json`** — the `azion-ui` MCP server (`npx -y @aziontech/ui-mcp@^<major>`, the major of the installed Azion UI, since every Azion UI package shares one version) merged in (other servers untouched); a v5 entry that still runs the removed `azion-ui-mcp` bin of `@aziontech/ui`, or an unpinned `@aziontech/ui-mcp`, is pointed at the pinned range.
-6. **`prepare` script + `.husky/pre-commit`** — lint on commit, added only in a git repository (or where `.husky/pre-commit` already exists). Outside one, `init` adds no hook at all (no `husky` dependency, no `prepare`, no `.husky/`) and prints one line: after `git init`, run `init` again to add it. The hook lints the source only (`npx eslint src`, `npx stylelint "src/**/*.{css,scss,vue}" --allow-empty-input`), so a build never breaks the next commit; a whole-tree hook written by an older `init` is rewritten in place, keeping your own lines. Activation depends on git:
+6. **`prepare` script + `.husky/pre-commit`** — lint on commit, added only in a git repository (or where `.husky/pre-commit` already exists). Outside one, `init` adds no hook at all (no `husky` dependency, no `prepare`, no `.husky/`) and prints one line: after `git init`, run `init` again to add it. The hook lints the app source only, so a build never breaks the next commit: `src/` in a Vite app (`npx eslint src`, `npx stylelint "src/**/*.{css,scss,vue}" --allow-empty-input`), the `srcDir` in a Nuxt app (`app/`, the folder the config names, or the project root as `npx eslint .` and `"./**/*.{css,scss,vue}"`, where the ESLint `ignores` and `.stylelintignore` keep `.nuxt/` and `.output/` out). A hook an older `init` wrote (the whole tree, or `src/` in a Nuxt app) is rewritten in place to the app's folder, keeping your own lines. Activation depends on git:
    - **a git repository with husky installed** — `init` runs husky itself (`core.hooksPath = .husky/_`);
    - **a git repository, husky not installed yet** — the install runs `prepare` (husky), which activates the hooks;
    - **a `.husky/pre-commit` you kept, outside a git repository** — `init` says husky cannot activate it until `git init` and `npx husky`;
@@ -200,7 +200,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({ plugins: [azionUi(), vue()] })
 ```
 
-`azionUi({ file })` moves the list (default `src/azion-ui.sources.css`, relative to the Vite root). `add`
+`azionUi({ file })` moves the list (a path relative to the Vite root). Without `file` the plugin
+writes `<src>/azion-ui.sources.css` of the project, the file `init` and `css` write: it finds the
+project from the Vite root (the nearest folder with a `package.json` or a `nuxt.config`) and
+resolves `<src>` as the CLI does, so a Nuxt app whose Vite root is its `srcDir` and a Vite app both
+get the right file. `add`
 rewrites the list after it copies a block. An app that renders every component imports
 `@aziontech/ui/styles/all` instead.
 
@@ -223,7 +227,7 @@ The toolkit is fail-open by design (a missing catalog disables the lint rules ra
 - **azion-ui css sources** — `src/azion-ui.sources.css` lists every Azion UI file the app's imports reach (`FAIL` when stale: the components it misses render unstyled; `npx @aziontech/ui css` rewrites it);
 - **Azion UI vite plugin** — the Vite config runs `@aziontech/ui/vite-plugin`, which keeps that list current (`WARN` when missing);
 - **mcp server** registered in `.mcp.json` (`FAIL` when it still runs the v5 `azion-ui-mcp` bin of `@aziontech/ui`);
-- **husky** `prepare` script + `.husky/pre-commit` lint block present (`WARN` when the hook still lints the whole tree, build output included — re-run `init`);
+- **husky** `prepare` script + `.husky/pre-commit` lint block present (`WARN` when the hook still lints the whole tree, build output included, or lints `src/` in a Nuxt app whose source is elsewhere — re-run `init`);
 - **git hooks** — the folder is a git repository and `core.hooksPath` points at `.husky/` (`WARN` when the install ran before `git init`: run `npx husky`). Outside a git repository with no hook wired, it is `OK` (init skipped the hooks on purpose) and the two husky checks are not shown;
 - **build output ignored** — the ESLint config and `.stylelintignore` (or Stylelint's `ignoreFiles`) skip `dist/`;
 - **raw colours in styles** — shown only when a stylesheet under `src/` has hex/rgb/hsl values the Azion UI stylelint will reject on commit (`WARN`);
@@ -310,7 +314,7 @@ files. `<src>` is the app's `srcDir` (`app/` in Nuxt 4, the project root in Nuxt
 | A catch-all route and an error boundary               | `<src>/error.vue` rendering `state/state-error-page` from `error.statusCode`. It replaces `app.vue`, so it mounts `ConfigProvider` and `<NuxtLayout>` itself                |
 | `src/main.*`: `.use(ToastPlugin)`, `@aziontech/icons` | a plugin in `<src>/plugins/`: `nuxtApp.vueApp.use(ToastPlugin)` and `import '@aziontech/icons'`                                                                             |
 | `import './azion-ui.css'` at the entry                | `css: ['~/azion-ui.css']` in `nuxt.config`, the file in `<src>`                                                                                                             |
-| `azionUi()` in `vite.config`                          | `vite: { plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })], ssr: { noExternal: ['@aziontech/ui'] } }` in `nuxt.config`; `file` is relative to `<src>`     |
+| `azionUi()` in `vite.config`                          | `vite: { plugins: [tailwindcss(), azionUi()], ssr: { noExternal: ['@aziontech/ui'] } }` in `nuxt.config`; the plugin writes `<src>/azion-ui.sources.css`                    |
 | `add` into the views folder, plus a route entry       | `add <block-id>` copies into `<src>/views`, outside `pages/`; the file under `pages/` is the routed page that feeds the block, and there is no route entry to add           |
 | `<html lang>` and `data-theme` in `index.html`        | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change                                                                     |
 | Focus on the `h1` or the first field after navigation | one handler for every route (a plugin on the `page:finish` hook, or the layout), not an `onMounted` in each page                                                            |
@@ -325,7 +329,7 @@ export default defineNuxtConfig({
   css: ['~/azion-ui.css'],
   app: { head: { htmlAttrs: { lang: 'en' } } },
   vite: {
-    plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })],
+    plugins: [tailwindcss(), azionUi()],
     ssr: { noExternal: ['@aziontech/ui'] }
   }
 })
@@ -345,12 +349,18 @@ makes `init`, `add`, `css`, `doctor` and `check` treat the app as Nuxt and resol
 `app/` when that folder exists (Nuxt 4), else the project root (Nuxt 3).
 
 - **`init`** writes `<src>/azion-ui.css` and `<src>/azion-ui.sources.css` (the `@source not` lines
-  point at the guidance files from `<src>`), lists stylesheets with raw colours under `<src>`, and
-  prints the `nuxt.config` lines (`css: ['~/azion-ui.css']`, the `vite` plugins) and the icons
-  plugin instead of editing an entry. It does not edit `nuxt.config`. The steps that do not depend
-  on the framework apply as before: `eslint.config.mjs`, `.stylelintrc.json`, `.mcp.json`, the
-  pre-commit hook, the `.agents/` files and the `AGENTS.md` block. The pre-commit hook still lints
-  `src/`; point it at `<src>` by hand.
+  point at the guidance files from `<src>`), lists stylesheets with raw colours under `<src>`, adds
+  `@tailwindcss/vite` instead of `@tailwindcss/postcss` and writes no `postcss.config.mjs`, and
+  prints the icons plugin instead of editing an entry. It edits `nuxt.config` with a text edit,
+  never by running it: it adds the two imports, `'~/azion-ui.css'` (first in an existing `css`
+  array, or a new `css` entry) and the `vite` entry above. `--dry-run` prints the edit as a diff.
+  It edits only a config whose default export is one plain object literal
+  (`export default defineNuxtConfig({ … })` or `export default { … }`) of `key: value` entries;
+  a spread, a shorthand, a method, a `css` that is not an array, an existing `vite` entry, a
+  division or code after the export make it leave the file as it is and print the lines to merge,
+  with the reason. The steps that do not depend on the framework apply as before:
+  `eslint.config.mjs`, `.stylelintrc.json`, `.mcp.json`, the `.agents/` files and the `AGENTS.md`
+  block; the pre-commit hook lints `<src>`.
 - **`doctor`** reads `<src>/azion-ui.css`, the Vite plugin and the `css` entry in `nuxt.config`,
   the icons import and `ToastPlugin` in `<src>/plugins/`, and looks for `ConfigProvider` under
   `<src>`. When `<src>/azion-ui.css` does not exist (the app loads another stylesheet), the theme
@@ -360,8 +370,7 @@ makes `init`, `add`, `css`, `doctor` and `check` treat the app as Nuxt and resol
 - **`add`** copies into `<src>/views` (outside `pages/`, which Nuxt routes) unless `--dest` says
   otherwise, and prints no route entry: the file location decides the route, so it names the page
   under `<src>/pages/` to import the block from.
-- **`css`** rewrites `<src>/azion-ui.sources.css`, the file the Vite plugin keeps current with
-  `azionUi({ file: 'azion-ui.sources.css' })`.
+- **`css`** rewrites `<src>/azion-ui.sources.css`, the file `azionUi()` keeps current.
 - **`check`** lints and scans `<src>`.
 
 ## Project contract

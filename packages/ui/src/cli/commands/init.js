@@ -76,7 +76,13 @@ const PLAN_LINES = {
     `PLAN   remove the starter ${action.files.join(', ')} and its import in ${action.path}\n`,
   fence: (action) => `PLAN   fence ${action.path}\n`,
   report: (action) => `PLAN   report ${action.state}: ${action.path}\n`,
-  'activate-hooks': () => 'PLAN   activate git hooks (npx husky)\n'
+  'activate-hooks': () => 'PLAN   activate git hooks (npx husky)\n',
+  write: (action) => (action.diff ? editLine(action) : otherLine(action))
+}
+
+function editLine(action) {
+  const diff = action.diff.trimEnd().replace(/^/gm, '         ')
+  return `PLAN   edit ${action.path}\n${diff}\n`
 }
 
 const otherLine = (action) => `PLAN   ${action.type} ${action.path || ''}\n`

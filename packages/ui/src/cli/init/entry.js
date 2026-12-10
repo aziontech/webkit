@@ -4,15 +4,13 @@ import { appLayout, inSrc } from '../app-layout.js'
 import { read } from './project-files.js'
 
 function nuxtEntryAction(layout, icons) {
+  if (!icons) return null
   const plugin = inSrc(layout, 'plugins/azion-ui.ts')
   return {
     type: 'advise',
     message:
-      `Nuxt app: no entry file to edit. Load the styles with \`css: ['~/azion-ui.css']\` in ` +
-      `${layout.nuxtConfig}` +
-      (icons
-        ? `, and the icon font from a plugin, ${plugin}:\nimport '@aziontech/icons'\nexport default defineNuxtPlugin(() => {})`
-        : '.')
+      `Nuxt app: no entry file to edit (the stylesheet loads from \`css\` in ${layout.nuxtConfig}). ` +
+      `Load the icon font from a plugin, ${plugin}:\nimport '@aziontech/icons'\nexport default defineNuxtPlugin(() => {})`
   }
 }
 

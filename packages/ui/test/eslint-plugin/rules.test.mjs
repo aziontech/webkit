@@ -1239,6 +1239,12 @@ test('require-authoring-standards (shared engine: hook + ratchet + consumer lint
           '<div><Eyebrow prefix="//">Run</Eyebrow></div>'
         ),
         filename: '/app/src/pages/page.vue'
+      },
+      {
+        code: sfc(
+          '\n/**\n * @adr ADR-0012 the pricing page\n * @never fetches on the server\n */\n\ntype Size = "small"\ndefineProps<{ size?: Size }>()'
+        ),
+        filename: '/app/src/pages/pricing.vue'
       }
     ],
     invalid: [
@@ -1301,11 +1307,25 @@ test('require-authoring-standards (shared engine: hook + ratchet + consumer lint
         code: sfc('/** File header. */\n\ntype Size = "small"\ndefineProps<{ size?: Size }>()'),
         filename: 'g.vue',
         errors: [{ messageId: 'prose-comment' }]
+      },
+      {
+        code: sfc('const a = 1\n/** @adr ADR-0012 */\nconst b = 2'),
+        filename: 'h.vue',
+        errors: [{ messageId: 'prose-comment' }]
+      },
+      {
+        code: sfc('// @adr ADR-0012\nconst a = 1'),
+        filename: 'k.vue',
+        errors: [{ messageId: 'prose-comment' }]
       }
     ]
   })
   js.run('require-authoring-standards', requireAuthoringStandards, {
     valid: [
+      {
+        code: '#!/usr/bin/env node\n/** @file Builds the sitemap. */\n\nexport const a = 1',
+        filename: '/app/scripts/sitemap.mjs'
+      },
       // a well-formed composable in .ts
       {
         code: 'export function useOk() { const v = 1; return { v } }',
@@ -1363,6 +1383,11 @@ test('require-authoring-standards (shared engine: hook + ratchet + consumer lint
       {
         code: '/** Builds the thing. */\nexport function build() {}',
         filename: 'src/build.ts',
+        errors: [{ messageId: 'prose-comment' }]
+      },
+      {
+        code: '/** @adr ADR-0012 */\nexport function build() {}',
+        filename: '/app/src/build.ts',
         errors: [{ messageId: 'prose-comment' }]
       },
       {
