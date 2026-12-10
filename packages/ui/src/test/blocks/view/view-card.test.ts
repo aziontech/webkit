@@ -7,6 +7,22 @@ import CardViewLoading from '../../../../blocks/view/view-card/variants/loading.
 import ViewCard from '../../../../blocks/view/view-card/view-card.vue'
 
 describe('view/view-card block', () => {
+  it('renames its heading, actions and filter through labels', () => {
+    const view = render(ViewCard, {
+      props: {
+        labels: {
+          title: 'Aplicações',
+          createApplication: 'Criar aplicação',
+          filterAriaLabel: 'Filtrar aplicações'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Aplicações')
+    expect(view.getByRole('button', { name: 'Criar aplicação' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar aplicações' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Documentation')
+  })
+
   it('names each card with a Link to the application', () => {
     const view = render(ViewCard)
     expect(view.getByRole('link', { name: 'storefront' })).toHaveAttribute(

@@ -4,6 +4,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
 
+  import { CARD_COPY, type CardCopy } from '../card-copy'
   import type { CardViewApplication } from '../view-card.vue'
 
   export interface DeleteApplicationsDialogProps {
@@ -11,10 +12,13 @@
     selectedItems: CardViewApplication[]
     /** Disables the Delete trigger. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CardCopy>
   }
 
   const props = withDefaults(defineProps<DeleteApplicationsDialogProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -23,32 +27,26 @@
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
+
   const selectedCount = computed(() => props.selectedItems.length)
-  const deleteNoun = computed(() =>
-    selectedCount.value === 1 ? 'application' : `${selectedCount.value} applications`
-  )
-  const deleteConsequence = computed(() =>
-    selectedCount.value === 1
-      ? 'The selected application will be deleted, along with its domains and settings:'
-      : 'The selected applications will be deleted, along with their domains and settings:'
-  )
   const deletePhrase = computed(() =>
-    selectedCount.value === 1 ? (props.selectedItems[0]?.name ?? '') : 'delete'
+    selectedCount.value === 1 ? (props.selectedItems[0]?.name ?? '') : copy.value.deletePhrase
   )
 </script>
 
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="`Delete ${deleteNoun}`"
+    :title="copy.deleteTitle(selectedCount)"
     size="medium"
-    :confirm-label="selectedCount === 1 ? 'Delete application' : 'Delete applications'"
+    :confirm-label="copy.deleteConfirm(selectedCount)"
     :confirmation-phrase="deletePhrase"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
   >
     <template #trigger>
       <Button
-        :label="selectedCount ? `Delete (${selectedCount})` : 'Delete'"
+        :label="selectedCount ? copy.deleteCount(selectedCount) : copy.delete"
         icon="az az-trash"
         variant="outline"
         size="medium"
@@ -58,10 +56,10 @@
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ deleteConsequence }}
+        {{ copy.deleteConsequence(selectedCount) }}
         <bdi class="text-(--text-default)">{{
           selectedItems.map((item) => item.name).join(', ')
         }}</bdi

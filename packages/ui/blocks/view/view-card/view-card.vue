@@ -9,8 +9,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Pagination from '@aziontech/ui/pagination-root'
   import PropertyFilter from '@aziontech/ui/property-filter'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CARD_COPY, type CardCopy } from './card-copy'
   import ApplicationFields from './parts/application-fields.vue'
   import DeleteApplicationsDialog from './parts/delete-applications-dialog.vue'
   import { useViewCard } from './use-view-card'
@@ -36,6 +37,9 @@
     owner: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type CardViewLabels = Partial<CardCopy>
+
   export interface CardViewProps {
     /** The applications to list; filtered and paged in the browser. Left out, the sample renders. */
     applications?: CardViewApplication[]
@@ -45,13 +49,16 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CardViewLabels
   }
 
   const props = withDefaults(defineProps<CardViewProps>(), {
     applications: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -60,7 +67,12 @@
     delete: [event: Event, applications: CardViewApplication[]]
   }>()
 
-  const { collection, blocked, shownFields, removeSelected } = useViewCard(() => props)
+  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
+
+  const { collection, blocked, shownFields, removeSelected } = useViewCard(
+    () => props,
+    () => copy.value
+  )
   const {
     cardListProps,
     paginationProps,
@@ -85,13 +97,13 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Applications"
-        description="View and manage your applications."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -100,7 +112,7 @@
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create application"
+            :label="copy.createApplication"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -115,8 +127,8 @@
               <PropertyFilter
                 v-bind="propertyFilterProps"
                 :show-clear="loading || propertyFilterProps.totalCount > 0"
-                placeholder="Filter applications"
-                aria-label="Filter applications"
+                :placeholder="copy.filterPlaceholder"
+                :aria-label="copy.filterAriaLabel"
                 :disabled="blocked"
               />
             </div>
@@ -124,12 +136,13 @@
               <DeleteApplicationsDialog
                 v-model:open="deleteOpen"
                 :selected-items="selectedItems"
+                :labels="labels"
                 :disabled="blocked"
                 @confirm="confirmDelete"
               />
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Card preferences"
+                :title="copy.preferencesTitle"
                 :sections="['page-size', 'columns']"
                 :disabled="blocked"
               />
@@ -140,7 +153,7 @@
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <Card
@@ -151,12 +164,12 @@
               <EmptyState
                 size="medium"
                 icon="az az-layout-grid"
-                title="No applications yet"
-                description="Create an application to start serving traffic."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="Create application"
+                    :label="copy.createApplication"
                     icon="az az-plus"
                     variant="primary"
                     size="medium"
@@ -171,7 +184,7 @@
             <CardList
               v-bind="cardListProps"
               :loading="loading"
-              aria-label="Applications"
+              :aria-label="copy.listAriaLabel"
             >
               <template #header="{ item }">
                 <Link
@@ -190,12 +203,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  title="No matching applications"
-                  description="No application matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
