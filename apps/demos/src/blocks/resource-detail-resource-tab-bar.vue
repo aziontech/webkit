@@ -3,6 +3,8 @@
   import Tabs from '@aziontech/ui/tabs'
 
   defineProps<{
+    /** The resource name, the page's visually hidden h1 above the tabs. */
+    heading: string
     /** The tabs, in order. */
     tabs: { value: string; label: string }[]
     /** The tab that holds unsaved changes; empty when none does. */
@@ -15,6 +17,7 @@
 </script>
 
 <template>
+  <h1 class="sr-only">{{ heading }}</h1>
   <div class="sticky top-0 z-1 bg-(--bg-canvas)">
     <PageTabs v-model="model">
       <Tabs.Trigger

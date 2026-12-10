@@ -9,9 +9,10 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
-  import type { ResourceDetailResource } from './resource-detail.vue'
+  import type { ResourceDetailFact, ResourceDetailResource } from './resource-detail.vue'
   import SummaryFact from './resource-detail-summary-fact.vue'
   import SummaryFacts from './resource-detail-summary-facts.vue'
+  import SummaryModified from './resource-detail-summary-modified.vue'
   import SummaryStateBand from './resource-detail-summary-state-band.vue'
   import SummarySubjectBand from './resource-detail-summary-subject-band.vue'
 
@@ -34,7 +35,10 @@
   }>()
 
   const address = computed(() => `https://${props.resource.domain}`)
-  const deployed = computed(() => props.resource.deploymentId !== '')
+  const missing = (fact: ResourceDetailFact) => props.resource.unavailable?.includes(fact) ?? false
+  const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
+  const addressed = computed(() => deployed.value && !missing('domains'))
+  const createdKnown = computed(() => !missing('created'))
 
   const menu = [
     [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
@@ -43,29 +47,36 @@
 </script>
 
 <template>
-  <Card :padded="false">
+  <Card
+    data-block="detail/detail-resource"
+    :padded="false"
+  >
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"
-        :label="deployed ? resource.domain : ''"
-        :href="deployed ? address : ''"
-        :visit="deployed ? address : ''"
+        :label="addressed ? resource.domain : ''"
+        :href="addressed ? address : ''"
+        :visit="addressed ? address : ''"
         actions-label="Resource actions"
         :menu="menu"
         @select="(event, value) => emit('action', event, value)"
       >
         <template
-          v-if="!deployed"
+          v-if="!addressed"
           #subject
         >
-          <span class="truncate text-body-sm text-(--text-muted)">Not deployed yet</span>
+          <span class="truncate text-body-sm text-(--text-muted)">{{
+            missing('deployment') || missing('domains')
+              ? 'Address not available'
+              : 'Not deployed yet'
+          }}</span>
         </template>
       </SummarySubjectBand>
 
       <SummaryFacts>
         <SummaryFact
           label="Deployment"
-          empty="None"
+          :empty="missing('deployment') ? 'Not available' : 'None'"
           class="lg:col-span-2"
         >
           <template v-if="deployed">
@@ -92,11 +103,11 @@
 
         <SummaryFact
           label="Domains"
-          empty="None"
+          :empty="missing('domains') ? 'Not available' : 'None'"
           class="lg:col-span-2"
         >
           <div
-            v-if="deployed"
+            v-if="addressed"
             class="flex min-w-0"
           >
             <TableCellLink
@@ -108,18 +119,33 @@
 
         <SummaryFact
           label="Status"
-          empty="Not deployed"
+          :empty="missing('status') ? 'Not available' : 'Not deployed'"
           value-class=""
           class="lg:col-span-2"
         >
           <StatusIndicator
-            v-if="deployed"
+            v-if="deployed && !missing('status')"
             :severity="resource.statusSeverity"
             :label="resource.status"
           />
         </SummaryFact>
 
         <SummaryFact
+          v-if="!createdKnown"
+          key="modified"
+          label="Last modified"
+          empty="Not available"
+          class="lg:col-span-2"
+        >
+          <SummaryModified
+            v-if="resource.modifiedAt"
+            :at="resource.modifiedAt"
+            :by="resource.modifiedBy ?? ''"
+          />
+        </SummaryFact>
+        <SummaryFact
+          v-else
+          key="created"
           label="Created"
           class="lg:col-span-2"
         >
@@ -148,6 +174,8 @@
         </SummaryFact>
 
         <SummaryFact
+          v-if="!missing('framework')"
+          key="framework"
           label="Framework"
           class="lg:col-span-2"
         >

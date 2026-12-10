@@ -160,6 +160,7 @@
 
 <template>
   <form
+    data-block="settings/settings-api-key"
     class="flex flex-1 flex-col"
     :aria-labelledby="titleId"
     novalidate

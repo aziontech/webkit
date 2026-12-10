@@ -193,7 +193,7 @@ export const serviceTargets: Record<string, TopologyTarget> = {
   }
 }
 
-export const serviceTopology: Record<string, FlowDiagramNodeData> = {
+export const serviceTopology = {
   domains: {
     id: 'domains',
     eyebrow: 'Domains',
@@ -259,7 +259,7 @@ export const serviceTopology: Record<string, FlowDiagramNodeData> = {
       { label: 'Size', value: '1.2 MB' }
     ]
   }
-}
+} satisfies Record<string, FlowDiagramNodeData>
 
 export const serviceEdges: FlowDiagramEdgeData[] = [
   { from: 'domains', to: 'service' },
@@ -359,7 +359,7 @@ export const applicationTargets: Record<string, TopologyTarget> = {
   }
 }
 
-export const applicationTopology: Record<string, FlowDiagramNodeData> = {
+export const applicationTopology = {
   domain: {
     id: 'domain',
     eyebrow: 'Domain',
@@ -384,7 +384,7 @@ export const applicationTopology: Record<string, FlowDiagramNodeData> = {
     status: 'Active',
     severity: 'success'
   }
-}
+} satisfies Record<string, FlowDiagramNodeData>
 
 export const applicationEdges: FlowDiagramEdgeData[] = [
   { from: 'domain', to: 'workload' },

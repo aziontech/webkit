@@ -535,7 +535,13 @@ export const sampleModels: PromptInputMenuOption[] = [
     icon: 'az-color az-claude',
     shortcut: '⌘5'
   },
-  { value: 'gpt-5-2', label: 'GPT-5.2', provider: 'openai', icon: 'az-color az-openai', shortcut: '⌘6' },
+  {
+    value: 'gpt-5-2',
+    label: 'GPT-5.2',
+    provider: 'openai',
+    icon: 'az-color az-openai',
+    shortcut: '⌘6'
+  },
   {
     value: 'gpt-5-mini',
     label: 'GPT-5 Mini',

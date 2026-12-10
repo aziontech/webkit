@@ -51,6 +51,26 @@ the browser captures, all under the shared heavy lock, which had 34 jobs queued 
 is unchanged from `m2.10-44-site-page-parity.md` § Method; run it before the marketing site migration
 (M2.8).
 
+## Re-run on the merged tree
+
+Date: 2026-12-10, lane demos-parity (DP), on the integration branch after batch A (`19c7ef1b4`), the
+tree with every phase 1-2 lane merged but labels-all and reduced-states (F12-DP-4). Same sample
+commit (`origin/design/sample` at `a1392c83f`), same `capture.mjs`, run on both trees:
+
+| Tree                                    | Pages | Entries | Pages clean | Entries clean |
+| --------------------------------------- | ----- | ------- | ----------- | ------------- |
+| lane site-parity head (`2ae997f52`)     | 80    | 577     | 76          | 570           |
+| integration after batch A (`19c7ef1b4`) | 80    | 577     | 76          | 570           |
+
+The two `out.json` files hold the same rows, entry by entry, and the summaries match line by line:
+the merge lost no section, prop, item type or scene, so there was no parity regression to fix. The
+four pages with a finding are the ones below (`ai-gateway`, `careers-home`, `website-bundle`,
+`lp/programa-creditos-retail`).
+
+The pixel pass is still not rerun: it needs the sample monorepo installed and built and the
+Playwright container, and it runs before the marketing site migration (M2.8), as F12-SP-1 says.
+Nothing in this check needs the live site.
+
 ## Result
 
 **76 of 80 pages** map with no prop, section or scene lost; **570 of 577 entries** are clean. Against

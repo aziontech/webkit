@@ -287,7 +287,10 @@
 </script>
 
 <template>
-  <div class="flex h-(--demo-viewport-height) flex-col bg-(--bg-canvas)">
+  <div
+    data-block="create/create-ticket"
+    class="flex h-(--demo-viewport-height) flex-col bg-(--bg-canvas)"
+  >
     <TicketCreationHeader @back="onCancel" />
 
     <main

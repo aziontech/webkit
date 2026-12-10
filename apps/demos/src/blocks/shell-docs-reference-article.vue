@@ -20,6 +20,7 @@
 
 <template>
   <article
+    data-block="shell/shell-docs"
     class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
   >
     <DocPageHeader

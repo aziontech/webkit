@@ -46,6 +46,7 @@
 
 <template>
   <SitePage
+    data-block="page/page-contact"
     :hero="hero"
     :sections="page.sections"
     @submit="(event, payload) => emit('submit', event, payload)"

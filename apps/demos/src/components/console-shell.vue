@@ -101,6 +101,7 @@
 
 <template>
   <ConsoleLayoutRoot
+    data-block="shell/shell-console"
     :navigation="copilot ? [] : navigation"
     :breadcrumbs="breadcrumbs"
     :account="account"
@@ -114,7 +115,7 @@
           <DropdownMenu.Trigger>
             <IconButton
               icon="az az-circle-plus"
-              variant="outline"
+              variant="primary"
               size="medium"
               aria-label="Create"
             />
@@ -145,7 +146,7 @@
           <DropdownMenu.Trigger>
             <Button
               label="Create"
-              variant="outline"
+              variant="primary"
               size="medium"
               icon="az az-circle-plus"
             />
