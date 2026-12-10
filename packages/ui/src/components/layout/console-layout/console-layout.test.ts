@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, onMounted, ref } from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 
@@ -1478,6 +1479,30 @@ describe('ConsoleLayout', () => {
       await userEvent.click(getByRole('button', { name: 'Close help' }))
       await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'))
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('landmarks', () => {
+    const outsideLandmarks = async () => {
+      const results = await axe.run(document, { runOnly: { type: 'rule', values: ['region'] } })
+      return results.violations.flatMap((rule) => rule.nodes.map((node) => node.target.join(' ')))
+    }
+
+    it('keeps the rail header, the account footer and the resize handle inside the navigation', async () => {
+      await page.viewport(1280, 900)
+      try {
+        const { getByTestId, getByRole } = render(SidebarHeaderExample)
+        await waitFor(() => expect(getByTestId('console-layout__navigation')).toBeTruthy())
+        const nav = getByRole('navigation', { name: 'Main navigation' })
+        expect(nav).toBe(getByTestId('console-layout__navigation'))
+        expect(nav.contains(getByTestId('console-layout__navigation__header'))).toBe(true)
+        expect(nav.contains(getByTestId('console-layout__navigation__handle'))).toBe(true)
+        expect(await outsideLandmarks()).toEqual([])
+        await fireEvent.click(getByTestId('console-layout__navigation__collapse'))
+        await waitFor(async () => expect(await outsideLandmarks()).toEqual([]))
+      } finally {
+        await page.viewport(414, 896)
+      }
     })
   })
 })

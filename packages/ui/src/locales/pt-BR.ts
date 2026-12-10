@@ -1345,7 +1345,8 @@ export const ptBR: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    actions: 'Ações'
   },
   tableRefreshButton: {
     label: 'Atualizar'

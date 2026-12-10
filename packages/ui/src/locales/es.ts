@@ -1346,7 +1346,8 @@ export const es: Messages = {
     label: 'Exportar CSV'
   },
   tableHeadCell: {
-    sortBy: 'Ordenar por'
+    sortBy: 'Ordenar por',
+    actions: 'Acciones'
   },
   tableRefreshButton: {
     label: 'Actualizar'
