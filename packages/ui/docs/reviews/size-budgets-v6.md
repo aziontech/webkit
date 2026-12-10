@@ -5858,3 +5858,7 @@ Budget-raise: chart-tooltip 3.2 KB → 3.25 KB (measured 3.21 KB): the tooltip m
 `feature-scroll-section` and `feature-tabs-section` were set by two lanes: en-split lowered them (23.1 KB, 55.25 KB) and kit-fixes raised the old values (28.1 KB, 60 KB). On the merged tree they measure 23.06 KB and 55.20 KB, so the budgets are 23.15 KB and 55.3 KB, both below their values before the run (28 KB, 59.9 KB); no raise (F12-INT-2).
 
 Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.46 KB): `ConfigProvider` carries the whole English catalog, and the merged run adds one string to it, the `tableHeadCell.actions` name of the row-actions column header (F12-KF-3), which replaces the `dataTable.actionsColumn` string of the console-p1p2 lane (F12-INT-1).
+
+Budget-raise: use-collection 6.65 KB → 6.75 KB (measured 6.66 KB): `useCollection` takes `propertyFiltering.showOperations` and `freeText` and passes them to the property filter, so a server list without OR or search sets them once (F12-P12-9, console-p1p2 lane; the lane did not re-measure the entry).
+
+Budget-raise: unpacked package 38,380,000 → 38,460,000 bytes (measured 38,455,707): the six merged lanes together, chiefly the console-p1p2 API v6 block modules (`azion-application.ts`, `azion-version.ts`, `azion-data-stream.ts`, `azion-rules.ts`), the detail load-state parts and their longer guidelines, which `llms/` repeats (F12-INT-3).

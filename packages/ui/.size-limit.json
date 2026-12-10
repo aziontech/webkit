@@ -160,7 +160,7 @@
   {
     "name": "use-collection",
     "path": "src/composables/use-collection/index.ts",
-    "limit": "6.65 KB"
+    "limit": "6.75 KB"
   },
   {
     "name": "use-color-mode",
