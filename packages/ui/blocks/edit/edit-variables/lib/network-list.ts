@@ -1,3 +1,5 @@
+import type { VariablesCopy } from './variables-copy'
+
 /** One row of a network list: the address or ASN, a comment, and whether it came from a paste. */
 export type NetworkListEntry = { value: string; note: string; pasted: boolean }
 
@@ -10,39 +12,45 @@ export type NetworkListCopy = {
   hint: string
 }
 
-export const NETWORK_LIST_TYPES = [
-  { label: 'IP/CIDR', value: 'ip' },
-  { label: 'ASN', value: 'asn' },
-  { label: 'Countries', value: 'countries' }
+export const networkListTypes = (copy: VariablesCopy) => [
+  { label: copy.networkTypeIp, value: 'ip' },
+  { label: copy.networkTypeAsn, value: 'asn' },
+  { label: copy.networkTypeCountries, value: 'countries' }
 ]
 
-export const NETWORK_LIST_COPY: Record<string, NetworkListCopy | undefined> = {
-  ip: {
-    column: 'Address',
-    placeholder: '203.0.113.0/24',
-    noun: 'address',
-    rule: 'an IPv4 or IPv6 address, or a CIDR range',
-    hint: 'One IPv4 or IPv6 address or CIDR range per row, with an optional comment.'
-  },
-  asn: {
-    column: 'ASN',
-    placeholder: 'AS64500',
-    noun: 'ASN',
-    rule: 'a number from 1 to 4294967295, with or without AS',
-    hint: 'One autonomous system number per row, written 64500 or AS64500.'
-  }
+export const networkListWords = (
+  copy: VariablesCopy,
+  kind: string
+): NetworkListCopy | undefined => {
+  if (kind === 'ip')
+    return {
+      column: copy.ipColumn,
+      placeholder: copy.ipPlaceholder,
+      noun: copy.ipNoun,
+      rule: copy.ipRule,
+      hint: copy.ipHint
+    }
+  if (kind === 'asn')
+    return {
+      column: copy.asnColumn,
+      placeholder: copy.asnPlaceholder,
+      noun: copy.asnNoun,
+      rule: copy.asnRule,
+      hint: copy.asnHint
+    }
+  return undefined
 }
 
-export const COUNTRIES = [
-  { value: 'AR', label: 'Argentina' },
-  { value: 'BR', label: 'Brazil' },
-  { value: 'CL', label: 'Chile' },
-  { value: 'DE', label: 'Germany' },
-  { value: 'IN', label: 'India' },
-  { value: 'JP', label: 'Japan' },
-  { value: 'MX', label: 'Mexico' },
-  { value: 'PT', label: 'Portugal' },
-  { value: 'US', label: 'United States' }
+export const countryOptions = (copy: VariablesCopy) => [
+  { value: 'AR', label: copy.countryArgentina },
+  { value: 'BR', label: copy.countryBrazil },
+  { value: 'CL', label: copy.countryChile },
+  { value: 'DE', label: copy.countryGermany },
+  { value: 'IN', label: copy.countryIndia },
+  { value: 'JP', label: copy.countryJapan },
+  { value: 'MX', label: copy.countryMexico },
+  { value: 'PT', label: copy.countryPortugal },
+  { value: 'US', label: copy.countryUnitedStates }
 ]
 
 export const NETWORK_LIST_LIMIT = 200
@@ -73,11 +81,11 @@ const validAsn = (raw: string) => {
   return /^\d{1,10}$/.test(digits) && Number(digits) >= 1 && Number(digits) <= 4294967295
 }
 
-export const entryError = (kind: string, value: string): string => {
+export const entryError = (copy: VariablesCopy, kind: string, value: string): string => {
   const text = value.trim()
-  if (!text) return `Enter ${kind === 'ip' ? 'an address' : 'an ASN'}.`
+  if (!text) return kind === 'ip' ? copy.ipRequired : copy.asnRequired
   const ok = kind === 'ip' ? validIp(text) : validAsn(text)
-  return ok ? '' : `${text} is not ${NETWORK_LIST_COPY[kind]?.rule}.`
+  return ok ? '' : copy.entryInvalid(text, kind === 'ip' ? copy.ipRule : copy.asnRule)
 }
 
 const normalize = (kind: string, value: string) =>
@@ -90,6 +98,7 @@ export const createListEntry = (value = '', note = '', pasted = false): NetworkL
 })
 
 export const listPasteReport = (
+  copy: VariablesCopy,
   text: string,
   kind: string,
   rows: NetworkListEntry[]
@@ -110,7 +119,7 @@ export const listPasteReport = (
       return
     }
     seen.add(key)
-    if (entryError(kind, value)) invalid.push(index + 1)
+    if (entryError(copy, kind, value)) invalid.push(index + 1)
     lines.push(createListEntry(value, comment.join('#').trim(), true))
   })
   return { lines, duplicates, invalid }

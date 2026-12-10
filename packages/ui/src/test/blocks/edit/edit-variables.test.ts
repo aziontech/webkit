@@ -206,6 +206,20 @@ describe('variables data contract', () => {
     expect(header.getAttribute('data-frozen')).toBe('start')
   })
 
+  it('rewords the page, the empty state and the drawer through labels', async () => {
+    const labels = {
+      pageTitle: 'Variáveis',
+      emptyTitle: 'Nenhuma variável ainda',
+      createDrawerTitle: 'Criar variável'
+    }
+    render(VariablesList, { props: { variables: [], labels, defaultOpen: true } })
+    await waitFor(() => expect(document.body.textContent).toContain('Nenhuma variável ainda'))
+    expect(document.body.textContent).toContain('Variáveis')
+    const panel = await openedDrawer()
+    expect(panel.textContent).toContain('Criar variável')
+    expect(panel.textContent).toContain('Add variable')
+  })
+
   it('shows the state-first-use empty state for an empty list', async () => {
     render(VariablesList, { props: { variables: [] } })
     await waitFor(() => expect(document.body.textContent).toContain('No variables yet'))

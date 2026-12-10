@@ -4,7 +4,6 @@
   "ai/ai-chat-drawer",
   "auth/auth-sign-in",
   "edit/edit-resource",
-  "edit/edit-variables",
   "state/state-async-submit",
   "state/state-edge-error-page",
   "state/state-error-page",

@@ -4,16 +4,18 @@
   import { computed } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
-  import { lineList } from '../lib/paste-report'
-  import { envPasteReport, plural, type VariablesPair } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import { envPasteReport, type VariablesPair } from '../lib/variables-format'
   import PastePanel from './paste-panel.vue'
 
   export interface EnvPastePanelProps {
     /** The id of the text field. */
     id: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  defineProps<EnvPastePanelProps>()
+  const props = withDefaults(defineProps<EnvPastePanelProps>(), { labels: () => ({}) })
 
   const text = defineModel<string>({ default: '' })
 
@@ -23,6 +25,7 @@
   }>()
 
   const { filledEntries } = useVariablesFormContext()
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   const report = computed(() =>
     envPasteReport(
@@ -30,21 +33,22 @@
       filledEntries.value.map((entry) => entry.key.trim())
     )
   )
-  const found = computed(() => plural(report.value.pairs.length, 'variable', 'variables'))
+  const found = computed(() => copy.value.variablesCount(report.value.pairs.length))
 </script>
 
 <template>
   <PastePanel
     :id="id"
     v-model="text"
-    label="Paste .env contents"
+    :label="copy.pasteEnvLabel"
     :rows="6"
     monospace
     :invalid="report.invalidLines.length > 0"
-    :apply-label="`Add ${found}`"
+    :apply-label="copy.addFound(found)"
     apply-testid="paste-env-apply"
     :apply-disabled="!report.pairs.length"
     data-testid="paste-env-panel"
+    :labels="labels"
     @apply="(event) => emit('apply', event, report.pairs)"
     @cancel="(event) => emit('cancel', event)"
   >
@@ -52,27 +56,19 @@
       <FieldError
         v-if="report.invalidLines.length"
         key="invalid"
-        >{{
-          `${lineList(report.invalidLines)} not KEY=value with an uppercase key and will be skipped.`
-        }}</FieldError
+        >{{ copy.envInvalid(copy.lineList(report.invalidLines)) }}</FieldError
       >
       <FieldDescription
         v-if="report.repeated.length"
         key="repeated"
-        >{{
-          `${report.repeated.join(', ')} appears more than once; the last value is kept.`
-        }}</FieldDescription
+        >{{ copy.envRepeated(report.repeated.join(', ')) }}</FieldDescription
       >
       <FieldDescription
         v-if="report.replaced.length"
         key="replaced"
-        >{{
-          `${report.replaced.join(', ')} is already in the list; its value will be replaced.`
-        }}</FieldDescription
+        >{{ copy.envReplaced(report.replaced.join(', ')) }}</FieldDescription
       >
-      <FieldDescription key="found">{{
-        `${found} found. Lines starting with # are ignored.`
-      }}</FieldDescription>
+      <FieldDescription key="found">{{ copy.envFound(found) }}</FieldDescription>
     </template>
   </PastePanel>
 </template>

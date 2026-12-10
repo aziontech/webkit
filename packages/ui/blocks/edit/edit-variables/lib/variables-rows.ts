@@ -1,19 +1,21 @@
 import type { VariablesDraft, VariablesVariable } from '../edit-variables.vue'
+import type { VariablesCopy } from './variables-copy'
 
 /** A table row: the variable with its Plain or Secret type for the filter. */
 export type VariablesRow = VariablesVariable & { type: string }
 
 export const SECRET_MASK = '••••••••'
 
-export const withType = (variable: VariablesVariable): VariablesRow => ({
+export const withType = (copy: VariablesCopy, variable: VariablesVariable): VariablesRow => ({
   ...variable,
-  type: variable.secret ? 'Secret' : 'Plain'
+  type: variable.secret ? copy.typeSecret : copy.typePlain
 })
 
 export const touched = (
+  copy: VariablesCopy,
   variable: Omit<VariablesVariable, 'lastEditor' | 'lastEditorAvatar' | 'lastModified'>
 ): VariablesRow =>
-  withType({
+  withType(copy, {
     ...variable,
     lastEditor: 'Jane Doe',
     lastEditorAvatar: '',
@@ -21,13 +23,14 @@ export const touched = (
   })
 
 export const updateRow = (
+  copy: VariablesCopy,
   rows: VariablesRow[],
   id: string,
   [changed]: VariablesDraft[]
 ): VariablesRow[] =>
   rows.map((variable) =>
     variable.id === id
-      ? touched({
+      ? touched(copy, {
           ...variable,
           ...changed,
           value: changed.secret && !changed.value ? variable.value : changed.value

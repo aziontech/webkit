@@ -12,21 +12,27 @@
 
   import { useNetworkListFormContext } from '../composables/use-network-list-form'
   import {
-    COUNTRIES,
+    countryOptions,
     createListEntry,
     NETWORK_LIST_LIMIT,
-    NETWORK_LIST_TYPES
+    networkListTypes
   } from '../lib/network-list'
-  import { lineList } from '../lib/paste-report'
-  import { plural } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import PastePanel from './paste-panel.vue'
+
+  export interface NetworkListFieldsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
+  }
+
+  const props = withDefaults(defineProps<NetworkListFieldsProps>(), { labels: () => ({}) })
 
   const {
     name,
     type,
     countries,
     rows,
-    copy,
+    words,
     columns,
     rowErrors,
     nameMissing,
@@ -47,45 +53,46 @@
     pasteToggleEl.value = el as { $el?: HTMLElement } | null
   }
 
-  const found = computed(() => plural(pasteReport.value.lines.length, 'entry', 'entries'))
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const found = computed(() => copy.value.entriesCount(pasteReport.value.lines.length))
 </script>
 
 <template>
   <SettingsGroup
-    label="General"
-    hint="Names the list where firewall rules pick it."
+    :label="copy.networkGeneral"
+    :hint="copy.networkGeneralHint"
   >
     <Field
       required
       :invalid="nameMissing"
     >
-      <Field.Label>Name</Field.Label>
+      <Field.Label>{{ copy.networkName }}</Field.Label>
       <Input
         v-model="name"
         size="large"
-        placeholder="Office and partners"
+        :placeholder="copy.networkNamePlaceholder"
         autocomplete="off"
       />
-      <Field.Error v-if="nameMissing">Name is required.</Field.Error>
+      <Field.Error v-if="nameMissing">{{ copy.networkNameRequired }}</Field.Error>
     </Field>
   </SettingsGroup>
 
   <SettingsGroup
-    label="Entries"
-    :hint="copy?.hint ?? 'The countries the list matches, by where the request comes from.'"
+    :label="copy.networkEntries"
+    :hint="words?.hint ?? copy.networkCountriesHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div class="flex flex-wrap items-center justify-between gap-(--spacing-xs)">
         <ToggleGroup
           v-model="type"
-          :options="NETWORK_LIST_TYPES"
-          aria-label="List type"
+          :options="networkListTypes(copy)"
+          :aria-label="copy.networkTypeAriaLabel"
           size="medium"
         />
         <Button
-          v-if="copy"
+          v-if="words"
           :ref="setPasteToggle"
-          label="Paste list"
+          :label="copy.pasteList"
           icon="az az-clipboard"
           variant="outline"
           size="medium"
@@ -95,45 +102,44 @@
         />
       </div>
 
-      <template v-if="copy">
+      <template v-if="words">
         <PastePanel
           v-if="pasteOpen"
           :id="pasteId"
           v-model="pasteText"
-          :label="`Paste one ${copy.noun} per line`"
+          :label="copy.networkPasteLabel(words.noun)"
           :rows="7"
           monospace
-          :apply-label="`Add ${found}`"
+          :apply-label="copy.addFound(found)"
           apply-testid="network-list-paste-apply"
           :apply-disabled="!pasteReport.lines.length"
           data-testid="network-list-paste-panel"
+          :labels="labels"
           @apply="applyPaste"
           @cancel="cancelPaste"
         >
           <template #report>
-            <FieldDescription key="found">{{
-              `${found} found. Text after # is kept as the comment.`
-            }}</FieldDescription>
+            <FieldDescription key="found">{{ copy.networkFound(found) }}</FieldDescription>
             <FieldError
               v-if="pasteReport.invalid.length"
               key="invalid"
               >{{
-                `${lineList(pasteReport.invalid)} not ${copy.rule}; ${pasteReport.invalid.length === 1 ? 'it is' : 'they are'} added with an error to fix.`
+                copy.networkInvalid(
+                  copy.lineList(pasteReport.invalid),
+                  words.rule,
+                  pasteReport.invalid.length
+                )
               }}</FieldError
             >
             <FieldDescription
               v-if="pasteReport.duplicates.length"
               key="duplicates"
-              >{{
-                `${lineList(pasteReport.duplicates)} already in the list and will be skipped.`
-              }}</FieldDescription
+              >{{ copy.networkDuplicates(copy.lineList(pasteReport.duplicates)) }}</FieldDescription
             >
             <FieldError
               v-if="pasteOverflow"
               key="overflow"
-              >{{
-                `A list holds at most ${NETWORK_LIST_LIMIT} entries; the last ${pasteOverflow} will be skipped.`
-              }}</FieldError
+              >{{ copy.networkOverflow(NETWORK_LIST_LIMIT, pasteOverflow) }}</FieldError
             >
           </template>
         </PastePanel>
@@ -152,15 +158,15 @@
           :min-items="1"
           :limit="NETWORK_LIST_LIMIT"
           size="large"
-          :add-button-label="`Add ${copy.noun}`"
-          :remove-button-label="`Remove ${copy.noun}`"
-          :aria-label="`${copy.column} entries`"
+          :add-button-label="copy.addNoun(words.noun)"
+          :remove-button-label="copy.removeNoun(words.noun)"
+          :aria-label="copy.networkEntriesAriaLabel(words.column)"
         >
           <template #cell-value="{ value, update, invalid }">
             <Input
               :model-value="value"
               size="large"
-              :placeholder="copy.placeholder"
+              :placeholder="words.placeholder"
               autocomplete="off"
               :spellcheck="false"
               monospace
@@ -176,18 +182,18 @@
         required
         :invalid="countriesMissing"
       >
-        <Field.Label>Countries</Field.Label>
+        <Field.Label>{{ copy.countriesLabel }}</Field.Label>
         <MultiSelect
-          :options="COUNTRIES"
+          :options="countryOptions(copy)"
           v-model="countries"
           size="large"
-          placeholder="Select countries"
+          :placeholder="copy.countriesPlaceholder"
           :display-value="countryDisplay"
         >
-          <MultiSelect.Trigger aria-label="Countries" />
+          <MultiSelect.Trigger :aria-label="copy.countriesLabel" />
           <MultiSelect.Content />
         </MultiSelect>
-        <Field.Error v-if="countriesMissing">Select at least one country.</Field.Error>
+        <Field.Error v-if="countriesMissing">{{ copy.countriesMissing }}</Field.Error>
       </Field>
     </div>
   </SettingsGroup>

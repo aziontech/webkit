@@ -12,7 +12,9 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
   export interface VariablesDrawerFormProps {
     /** The drawer title, also the name of the form. */
@@ -27,12 +29,15 @@
     submitting?: boolean
     /** Why the save failed, in a danger alert above the sections. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
   const props = withDefaults(defineProps<VariablesDrawerFormProps>(), {
     active: false,
     submitting: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -47,11 +52,12 @@
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   useShortcuts({
     keys: 'meta+enter',
     label: props.shortcutLabel,
-    group: 'Drawer',
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => props.active && !props.submitting,
     handler: () => formEl.value?.requestSubmit()
@@ -100,7 +106,7 @@
         <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
           <Button
             type="button"
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             :disabled="submitting"
@@ -113,7 +119,7 @@
             type="submit"
             :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           >
-            Save
+            {{ copy.save }}
             <Kbd
               meta
               key-name="enter"
