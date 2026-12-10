@@ -6870,7 +6870,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Keyboard map: `Tab` moves between the three mark links; `Enter` follows.
 - ARIA: the band is a `<section>`; the grid is a list named by `ariaLabel` whose items are the columns; each mark carries the client `name` as `alt`, and the one focusable link per column is named "<link label>, <client…
-- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<link label>, <client>: <story>", so its logo is decorative (`alt=""`); focu…
+- `reveal="hover"`: the list carries the one accessible name (`ariaLabel`, else the built-in "Customer stories"); each card is one link named "<client>: <story>, <link label>", which holds the words the card shows in th…
 
 ## Examples
 
@@ -10713,7 +10713,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Recognition Marquee Section
 
-> The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame` and `quote`.
+> The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.
 
 - Import: `import RecognitionMarqueeSection from '@aziontech/ui/recognition-marquee-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -10726,6 +10726,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ## Do
 
 - Five to eight items; the loop needs enough width to read as continuous.
+- Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.
 - Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).
 
 ## Don’t
@@ -10745,19 +10746,20 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `title` | `string` | `''` | false | Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the scrolling region. |
 | `duration` | `number` | `0` | false | Seconds one loop of the strip takes; `0` paces it at twelve seconds per item. |
-| `items` | `RecognitionMarqueeSectionItem[]` | `[]` | false | The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme. |
+| `items` | `RecognitionMarqueeSectionItem[]` | `[]` | false | The recognitions, in order; each is `{ text, reportName, date?, firmName, logo, logoLight?, tag?, action? }` where `logo` is the firm's mark on the dark theme and `logoLight` the one on the light theme, `tag` a short label over the card and `action` `{ label, href, trailing?, target? }` a link under the attribution. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 
 ## States
 
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `items` is empty the band renders nothing
+- An item with a `tag` draws an accent `Tag` over its quote; an item with an `action` draws a ghost link button under the attribution (a trailing chevron when `trailing`)
 - The list is rendered twice for a seamless loop; the duplicate is `aria-hidden` and hidden under reduced motion, where the region scrolls by hand instead
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
-- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`; each firm mark carries `firmName` as `alt`; each recogniti…
+- Keyboard map: `Tab` reaches the region, which pauses the loop, then each item's action link (focus inside the strip keeps it paused), then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced mo…
+- ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`, and its action links take `tabindex="-1"` so nothing hidde…
 
 ## Examples
 
@@ -11634,7 +11636,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `defaultQuery` | `string` | `''` | false | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
 | `emptyTitle` | `string` | `''` | false | Message of the no-match state; the state renders only with it. |
 | `emptyActionLabel` | `string` | `''` | false | Label of the no-match state's button that clears every filter; no button renders without it. |
-| `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the lead of its accessible name. |
+| `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the end of its accessible name. |
 | `moreLabel` | `string` | `''` | false | Label of the load-more button under the grid; without it every match is listed and no button renders. |
 | `pageSize` | `number` | `12` | false | Stories listed per page when `moreLabel` is set; the load-more button reveals the next page. |
 | `filterLabel` | `string` | `''` | false | Label of the filter button below `lg`; empty uses the locale catalog (`Filters`). |

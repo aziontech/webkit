@@ -3,7 +3,7 @@
 Composable `@aziontech/ui/use-placement`. The signatures and option tables below are read from its typed source, [`src/composables/use-placement/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-placement/index.ts).
 
 ```ts
-import { usePlacement, getClippingBoundary, computePlacement } from '@aziontech/ui/use-placement'
+import { usePlacement, usePanelStyleWriter, getClippingBoundary, computePlacement } from '@aziontech/ui/use-placement'
 import type { UsePlacementOptions, UsePlacementReturn, Align, CollisionPadding, ComputePlacementInput, ComputePlacementResult, PhysicalSide, Rect, Side, Size } from '@aziontech/ui/use-placement'
 ```
 
@@ -41,6 +41,12 @@ function usePlacement(options: UsePlacementOptions): UsePlacementReturn
 | `panelStyle` | `Readonly<Ref<Record<string, string>>>` | yes |  |
 | `anchored` | `Readonly<Ref<boolean>>` | yes | True one frame after the opening placements landed, so only re-anchors transition. |
 | `updatePosition` | `() => void` | yes |  |
+
+## `usePanelStyleWriter`
+
+```ts
+function usePanelStyleWriter(panelRef: MaybeRefOrGetter<globalThis.HTMLElement | null>, panelStyle: MaybeRefOrGetter<PanelStyle>): void
+```
 
 ## `getClippingBoundary`
 

@@ -96,7 +96,7 @@ export const codeLabel = (code: string) => (code === 'default' ? 'Any other erro
 
 export type CustomPageEntryErrors = Partial<Record<keyof ViewCustomPagesEntry, string>>
 
-export function entryErrors(
+function entryErrors(
   entry: ViewCustomPagesEntry,
   repeated: boolean
 ): CustomPageEntryErrors | undefined {

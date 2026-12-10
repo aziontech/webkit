@@ -35,6 +35,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Patterns
 
 - [Building a console screen](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-product-screens/SKILL.md): Where to start a console screen: the block, the pattern and the rule for each problem.
+- [Console screens to blocks](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-product-screens/references/console-screens.md): Which block and variant draws each Azion console screen, and how many resources share one engine.
 - [Building a site page](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-site-pages/SKILL.md): How a marketing page is built from page sections, in order, from the content up.
 - [Forms](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-form/SKILL.md): Which control each value takes, labels, grouping, the two layouts and how a form submits.
 - [Create flows](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-create-surface/SKILL.md): Page, drawer or dialog: the surface follows what is created, with one shared anatomy.
@@ -51,7 +52,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Interface text](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-microcopy/SKILL.md): Punctuation and case, which surface owns which words, and one word per concept.
 - [AI chat and actions](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-ai-surfaces/SKILL.md): The conversation, a streamed answer and the step where a person authorizes an action.
 - [Generative UI](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-generative-ui/SKILL.md): A model answers with Azion UI components: the catalog, the tree, validation and actions.
-- [Console screens to blocks](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-azion-resources/SKILL.md): Which block and variant draws each Azion console screen, and how many resources share one engine.
 - [Calling the Azion API](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-azion-api/SKILL.md): CORS, a dev proxy and an edge proxy, and where the personal token lives.
 - [Query explorer](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-query-explorer/SKILL.md): A Metrics and Events GraphQL explorer built from Azion UI components.
 
@@ -289,6 +289,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Components: Data
 
 - [CardList](components/card-list.md): Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard.
+- [CollectionControls](components/collection-controls.md): Preview. The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order.
 - [CollectionPreferences](components/collection-preferences.md): The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wr…
 - [DataGrid](components/data-grid.md): An editable, spreadsheet-like grid: rows of records and typed columns where people move a cell cursor with the keyboard, edit cells in place, select ranges, copy them and paste a block of cells from a spreadsheet, the…
 - [DataTable](components/data-table.md): The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`,…
@@ -353,7 +354,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Hint](components/hint.md): Click-open note (a "toggletip") on a small muted `az az-circle-info` glyph.
 - [Input](components/input.md): Single-line text input for forms and inline editing.
 - [InputGroup](components/input-group.md): Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it).
-- [LanguageSelect](components/language-select.md): A searchable picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the lan…
+- [LanguageSelect](components/language-select.md): A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the language named…
 - [MarkdownEditor](components/markdown-editor.md): Preview. The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar (bold, italic, link, bulleted list, numbered list, quote, code) or with Ctrl/⌘+B, I and K, checks the result on a…
 - [MultiSelect](components/multi-select.md): Select control specialised for choosing many options from a list.
 - [NumberInput](components/number-input.md): Numeric input field with optional increment/decrement spinner buttons.
@@ -511,7 +512,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useHeadingNavigation](composables/use-heading-navigation.md): `useHeadingNavigation` and 7 more exports (options, return, helpers and types).
 - [useLocale](composables/use-locale.md): `useLocale` and 20 more exports (options, return, helpers and types).
 - [usePinnedRow](composables/use-pinned-row.md): `usePinnedRow` and 2 more exports (options, return, helpers and types).
-- [usePlacement](composables/use-placement.md): `usePlacement` and 12 more exports (options, return, helpers and types).
+- [usePlacement](composables/use-placement.md): `usePlacement` and 13 more exports (options, return, helpers and types).
 - [useReferenceLabels](composables/use-reference-labels.md): `useReferenceLabels` and 5 more exports (options, return, helpers and types).
 - [useShortcuts](composables/use-shortcuts.md): `useShortcuts` and 21 more exports (options, return, helpers and types).
 - [useTimeRange](composables/use-time-range.md): `useTimeRange` and 5 more exports (options, return, helpers and types).
@@ -519,6 +520,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Optional
 
-- [llms-full.txt](llms-full.txt): every foundation, block and product (`app`) component page in one file: block guidelines with their parts and variants as names and without their code, and the first example of each component (the pages above hold the code, every example and every detail).
+- [llms-full.txt](llms-full.txt): every foundation, block and product (`app`) component page in one file: block guidelines with their parts and variants as names and without their code, and the first example of each component (the pages above name every file and example and hold every detail).
 - [llms-full-site.txt](llms-full-site.txt): the same cut for the marketing and documentation site components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

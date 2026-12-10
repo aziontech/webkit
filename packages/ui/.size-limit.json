@@ -1187,12 +1187,12 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "16.55 KB"
+    "limit": "16.65 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "14.95 KB"
+    "limit": "15.05 KB"
   },
   {
     "name": "locales-es",

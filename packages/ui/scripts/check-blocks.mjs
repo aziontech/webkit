@@ -172,7 +172,11 @@ function sourceFile(id, name, path) {
 export function blockSources(id, p) {
   const sources = [
     { name: p.primary, file: sourceFile(id, p.primary, p.source), sfc: p.sfc },
-    ...(p.variants || []).map((v) => ({ name: v.name, file: sourceFile(id, v.name, v.file), sfc: v.sfc }))
+    ...(p.variants || []).map((v) => ({
+      name: v.name,
+      file: sourceFile(id, v.name, v.file),
+      sfc: v.sfc
+    }))
   ]
   const local = { ...(p.files || {}), ...(p.localSources || {}) }
   for (const [file, sfc] of Object.entries(local).sort(([a], [b]) => a.localeCompare(b)))

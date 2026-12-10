@@ -11,9 +11,9 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## How this file is cut
 
 - Each component appears with the first two sentences of its purpose, its first example only, its sub-component, state and accessibility notes cut to their first sentence (a note that hands work to the app stays whole), related components as names, and without its right-to-left, internationalization and responsive notes.
-- Each block appears with its guidelines, its first eight request phrases, its building blocks, related blocks and variants as names, its state and accessibility notes cut to their first sentence, and without its copy and API v6 notes; the code is on the block page.
+- Each block appears with its guidelines, its first eight request phrases, its building blocks, related blocks and variants as names, its state and accessibility notes cut to their first sentence, and without its copy and API v6 notes; the block page names its files.
 - Classes on a component tag: Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot. A component marked style seam says so on its own entry.
-- Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part and variant.
+- Every page under `llms/` is complete: open it (the path is in the comment above each entry) for every example, part, variant and file.
 
 ---
 
@@ -1972,7 +1972,7 @@ on the docs site:
 | Every interface string | `azion-ui-microcopy` | `/patterns/microcopy` |
 | AI chat, streamed answers and actions the reader approves | `azion-ui-ai-surfaces` | `/patterns/ai-surfaces` |
 | A model that answers with Azion UI components (generative UI) | `azion-ui-generative-ui` | `/patterns/generative-ui` |
-| Which block and variant draws each Azion console screen; many resources on one engine | `azion-ui-azion-resources` | `/patterns/azion-resources` |
+| Which block and variant draws each Azion console screen; many resources on one engine | `azion-ui-product-screens` (`references/console-screens.md`) | `/patterns/product-screens/console-screens` |
 | Calling the Azion API: CORS, the dev and edge proxy, the token | `azion-ui-azion-api` | `/patterns/azion-api` |
 | A Metrics or Events GraphQL explorer | `azion-ui-query-explorer` | `/patterns/query-explorer` |
 
@@ -2073,7 +2073,7 @@ Do not guess a component name or import path. Look it up.
    - `get_component`, `get_import`, `get_usage_example`, `get_best_practices` — **`name`** (kebab-case, e.g. `"bar-list"`).
    - `list_components` — `category`, `surface`, `cursor`, `limit`; `list_categories` — none; `list_tokens` — `category` (a group such as `bg`, or one token name such as `--bg-surface`; each semantic token comes with its light and dark value and its purpose); `list_assets` — `kind`, `query`.
    - `validate_usage` — `import`, `classes`, `component`: confirm a subpath is real and a class string is allowed.
-2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants, the primary SFC), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one compact file (purpose, API tables, do and don't, first example; long notes cut to their first sentence), and each page holds the rest.
+2. No MCP? Read `node_modules/@aziontech/ui/llms/llms.txt`. It links one Markdown page per block (`llms/blocks/<id>.md`: guidelines, variants and the path of each file the block ships under `blocks/`), per component (`llms/components/<name>.md`: props, events, slots, examples, accessibility, do and don't, with the same data as JSON in `<name>.json`) and per foundation (`llms/foundations/`: tokens, color, typography, spacing, motion, i18n, RTL, devices). `llms-full.txt` is every page in one compact file (purpose, API tables, do and don't, first example; long notes cut to their first sentence), and each page holds the rest.
 3. Read the catalog directly. `node_modules/@aziontech/ui/catalog.json` has an `imports` object; every key is a real published subpath (`button`, `empty-state`, `table`, ...). If a subpath is not a key there, it does not exist.
 
 ## App-level setup (`setup` in the catalog)
@@ -4963,7 +4963,7 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 - Surface: app
 - Source: `blocks/create/create-page/create-page.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-page")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, Tag, TagEditor, Textarea, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Switch, Tag, TagEditor, Textarea, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -4993,7 +4993,7 @@ The page a first-level resource is created on when everything it needs fits on o
 - A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 - B. Page heading — `PageHeader` (required)
 - C. Sections — `SettingsGroup`, `Card`, `Item` (required)
-- D. Field rows — `SettingsRow`, `Field`, `Input`, `FieldError` (required)
+- D. Field rows — `SettingsRow`, `Field`, `Input` (required)
 - E. Switch rows — `Switch` (optional)
 - F. Tags — `TagEditor` (optional)
 - G. Commit bar — `SaveBar`, `Button` (required)
@@ -6250,7 +6250,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
   (Traffic by default, Usage for consumption).
 - The empty first page of one resource list: use `state/state-first-use`.
 - Only the shell, with another page inside: use `shell/shell-console`.
-- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`.
+- A placeholder while Home loads: use the Overview and Onboarding wires of `state/state-page-skeleton`. They draw the first paint, before the app knows which Home to render; once this block is on screen, its own `loading` state (section F) holds the tiles and panels while their data arrives. One owner per moment: the wire before the route resolves, this block after.
 
 ## Building blocks
 
@@ -8446,6 +8446,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 - Don't let the user switch an existing rule's phase; tell them to create a rule in the other phase.
 - Don't open the drawer in a medium size; condition rows need three columns side by side.
 - Don't clear the form while the drawer is closing.
+- Don't bind a `CodeEditor`'s `submit` to Save; the form's ⌘ Enter shortcut already receives the press from Monaco.
 
 ## Copy
 
@@ -8459,6 +8460,7 @@ On the block page: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-buil
 - Decorative icons carry `aria-hidden="true"`.
 - The drawer traps focus while open and returns it to the trigger on close; motion respects reduced motion.
 - ⌘ Enter (`Ctrl Enter` off Apple) submits the rule from any field, the same as Save; it does nothing while saving.
+- A `CodeEditor` added to the form (an argument written as code in your copy) keeps that promise inside Monaco with no wiring: its `submit` press stops Monaco's insert-line binding and hands the press on to the form's s…
 
 ## States
 
@@ -8591,7 +8593,7 @@ On the block page: [blocks/edit/edit-schema.md](blocks/edit/edit-schema.md).
 - Surface: app
 - Source: `blocks/edit/edit-variables/edit-variables.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-variables")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionPreferences, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, SettingsGroup, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-collection`, `use-file-picker`, `use-shortcuts`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CollectionControls, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Field, `FieldDescription`, `FieldError`, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Kbd, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, SettingsGroup, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellTime`, Textarea, Toast, ToggleGroup, Tooltip, `use-collection`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`
 
 ## Asked as
@@ -8617,7 +8619,7 @@ A list of key and value pairs and the drawer that edits them, here environment v
 ## Building blocks
 
 - A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
-- B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+- B. Controls row — `CollectionControls` (required)
 - C. Variables table — `Card`, `DataTable`, `TableCellId`, `TableCellLink`, `TableCellTime`, `Tooltip` (required)
 - D. Row actions — `TableCellActions`, `DropdownMenu` (required)
 - E. Create and edit drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody` (required)
@@ -8655,6 +8657,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-variables
 - Build the rows on `AttributeEditor` so add, remove, focus and announcements behave the same on every key and value editor.
 - Keep the label of each field inside its `InputGroupAddon`, tied to the field by `for`.
 - Reset the drawer on open so a closed and reopened drawer never shows stale rows.
+- Open the drawer from a URL flag (a link such as `?create=1`) in `onMounted`, after the page renders in the browser, so a server render never draws an open drawer the browser then has to tear down.
 - Follow `skills/azion-ui-form` for required states and `skills/azion-ui-lists` for the list page.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
@@ -10750,7 +10753,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - Source: `blocks/view/view-connectors/view-connectors.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, NumberInput, PageHeader, PropertyFilter, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -10773,7 +10776,7 @@ The Connectors screens of the console: the list of connectors and the page that 
 ## Building blocks
 
 - A. Page heading — `PageHeader`, `Button` (required)
-- B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+- B. Controls row — `CollectionControls` (required)
 - C. Connectors table — `Card`, `DataTable`, `DataTablePagination` (required)
 - D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTime` (required)
 - E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
@@ -10866,7 +10869,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AttributeEditor, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, IconButton, Input, Item, Kbd, NumberInput, PageHeader, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
+- Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -10889,7 +10892,7 @@ The Custom Pages screens of the console: the list of custom pages and the page t
 ## Building blocks
 
 - A. Page heading — `PageHeader`, `Button` (required)
-- B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
+- B. Controls row — `CollectionControls` (required)
 - C. Custom pages table — `Card`, `DataTable`, `DataTablePagination` (required)
 - D. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellId`, `TableCellTime` (required)
 - E. Row menu and delete — `TableCellActions`, `ConfirmDialog`, `Alert` (required)
@@ -11356,7 +11359,7 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11387,7 +11390,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `DropdownMenu` (required)
 - C. Empty database — `EmptyState`, `Button` (required)
 - D. Table data — `ToggleGroup`, `Input`, `Button`, `Tooltip`, `IconButton`, `DataTable` (required)
-- E. Table definition — `Button`, `Card`, `DataTable`, `Tag` (optional)
+- E. Table definition — `Button`, `Card`, `DataTable`, `TableCellCategory` (optional)
 - F. Query history — `Sidebar`, `Input`, `DropdownMenu` (required)
 - G. Editor — `Button`, `CodeEditor` (required)
 - H. Results — `Input`, `ToggleGroup`, `Tooltip`, `IconButton`, `DataTable`, `CodeBlock`, `Skeleton`, `Alert`, `EmptyState` (required)
@@ -11447,7 +11450,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces th…
-- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs.
+- `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, plain or Monaco (CodeEditor stops Monaco's own binding and hands the press to the page, so the one `useShortcuts` b…
 - Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
 
@@ -11726,7 +11729,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-table")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, IconButton, PageHeader, PropertyFilter, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, PageHeader, StatusIndicator, `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, Toast, `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -11757,9 +11760,9 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 ## Building blocks
 
 - A. Page heading — `PageHeader`, `Button` (required)
-- B. Property filter — `PropertyFilter` (required)
-- C. Listing actions — `Tooltip`, `IconButton` (optional)
-- D. Table preferences — `CollectionPreferences` (required)
+- B. Property filter — `CollectionControls` (required)
+- C. Listing actions — `CollectionControls` (required)
+- D. Table preferences — `CollectionControls` (required)
 - E. Resource table — `Card`, `DataTable`, `DataTablePagination` (required)
 - F. Cell presets — `TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTime` (optional)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
@@ -11771,7 +11774,7 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the part `parts/collection-controls.vue`, typed by `ViewTableCollectionControlsProps`, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
 
@@ -17934,7 +17937,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 - Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state.
 - Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`.
-- When the band shows: always for `no-data`; for `error` and the other kinds when `trend` is not empty (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1)…
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (F12-PV-4, console review V2.1…
 - Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
@@ -18483,6 +18486,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | `ready` | `unknown` | Monaco mounted; the payload is the editor instance (for actions). |
 | `load-error` | `unknown` | The loader rejected; the plain editor stays. |
 | `markers-change` | `CodeEditorMarker[]` | The diagnostics Monaco's language services (JSON syntax and `schema`, TypeScript) put on the value, as markers sorted by line, each time they change. The `markers` prop is not echoed back; the plain editor never fires it. |
+| `submit` | `(event: KeyboardEvent)` | `⌘ Enter` (`Ctrl Enter` off Apple) in either editor, while the keyboard-shortcuts switch is on (`useShortcutsEnabled`) and the editor is not disabled: run the action the editor's form or page submits (Run, Save, Create). In Monaco the press no longer inserts a line below; the editor stops Monaco's binding and dispatches a copy of the press from its root, so a page shortcut bound with `useShortcuts('meta+enter')` (a form dialog, a drawer, a query editor) runs as it does from any other field. Bind `submit` or the page shortcut, not both. |
 
 ## Slots
 
@@ -23394,6 +23398,141 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ---
 
+<!-- components/collection-controls.md -->
+
+# Collection Controls
+
+> The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`).
+
+- Import: `import CollectionControls from '@aziontech/ui/collection-controls'`
+- Category: data · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- The filter, refresh, download and preferences row above a table or card list driven by `useCollection`.
+- A list read from a paged API (server mode) that cannot export every match or filter every property, and must say so.
+- A console list page that needs the standard collection controls without wiring four components.
+
+## Do
+
+- Name the filter after the list (`label="Filter connectors"`): it is the placeholder and the accessible name.
+- In server mode, pass `downloadScope="page"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters; never let a control promise what the server does not do.
+- Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again.
+
+## Don’t
+
+- Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.
+- A list with one free-text search and no properties → use `table-search` or `search-input`.
+- A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly.
+
+## Related
+
+`use-collection`, `property-filter`, `collection-preferences`, `table-export-button`, `data-table`.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `propertyFilterProps` | `CollectionPropertyFilterProps` | `—` | true | The `propertyFilterProps` of `useCollection`, bound to the filter; its `totalCount` of zero disables Download. |
+| `preferencesProps` | `CollectionPreferencesProps` | `—` | true | The `preferencesProps` of `useCollection`, bound to the preferences dialog. |
+| `label` | `string` | `''` | false | Placeholder and accessible name of the filter. Empty uses the filter's own locale text. |
+| `loading` | `boolean` | `false` | false | A request is in flight: Refresh spins and cannot fire again. |
+| `disabled` | `boolean` | `false` | false | The list cannot be filtered yet (first load, failed load): disables the filter, Download and the preferences; Refresh stays enabled. |
+| `downloadScope` | `'filtered' \| 'page' \| 'none'` | `'filtered'` | false | What Download writes: every item that matches the filters, only the loaded page (server mode without `exportAll`), or nothing (the server cannot export). |
+| `filterableKeys` | `string[]` | `undefined` | false | Property keys the data source can filter (server mode). The other properties leave the suggestions and are named in a note; the query is never edited. Unset, every property filters. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `refresh` | `(event: MouseEvent)` | Refresh was activated; the host calls `refresh()` (server mode) or reloads its items. |
+| `download` | `(event: MouseEvent)` | Download was activated while enabled; the host writes the CSV (`exportCsv`, `exportItems`). |
+
+## States
+
+- Visual states: `default`, `loading` (Refresh spins), `disabled` (filter, Download and preferences disabled), reduced download (`page`, `none`), reduced filter (the note under the row)
+- `data-disabled` on the root mirrors `disabled`
+- `data-loading` on the root mirrors `loading`
+- `data-download-scope` on the root mirrors `downloadScope`
+- Download is disabled with a reason when `disabled`, when `downloadScope` is `none`, or when `propertyFilterProps.totalCount` is `0`; it stays focusable (`aria-disabled`) and carries the reason in `title`
+- Download stays enabled while `loading` (a refresh with rows on screen): it writes the rows the person sees
+- A property outside `filterableKeys` is not offered and the note names it; a token already on it stays in the field and is never removed by the row
+
+## Accessibility
+
+- Keyboard map: `Tab` moves filter → Refresh → Download → preferences; `Enter`/`Space` activates a button; `/` focuses the filter (the filter's shortcut, obeys the keyboard-shortcuts switch); `Esc` closes the filter sug…
+- ARIA: the filter is named by `label`; Refresh and Download are icon buttons named by their locale text, Download's name changes with `downloadScope`; a disabled Download keeps focus with `aria-disabled` and its reason…
+
+## Examples
+
+### Default
+
+```vue
+<script setup lang="ts">
+  import CollectionControls from '@aziontech/ui/collection-controls'
+  import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
+  import { useCollection } from '@aziontech/ui/use-collection'
+  import { ref } from 'vue'
+
+  interface Application {
+    name: string
+    status: string
+    domain: string
+  }
+
+  const applications = ref<Application[]>([
+    { name: 'production', status: 'Live', domain: 'example.com' },
+    { name: 'staging', status: 'Inactive', domain: 'staging.example.com' },
+    { name: 'docs-site', status: 'Live', domain: 'docs.example.com' },
+    { name: 'acme-store', status: 'Live', domain: 'store.example.com' }
+  ])
+
+  const columns: TableColumn[] = [
+    { accessorKey: 'name', header: 'Name', principal: true, hideable: false },
+    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'domain', header: 'Domain' }
+  ]
+
+  const { propertyFilterProps, preferencesProps, tableProps } = useCollection({
+    items: applications,
+    columns,
+    propertyFiltering: {
+      properties: [
+        { key: 'name', label: 'Name' },
+        { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] }
+      ]
+    },
+    pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] }
+  })
+
+  const tableEl = ref<TableExposed<Application> | null>(null)
+  const reload = () => {
+    applications.value = [...applications.value]
+  }
+</script>
+
+<template>
+  <div class="flex flex-col gap-(--layout-group-gap)">
+    <CollectionControls
+      :property-filter-props="propertyFilterProps"
+      :preferences-props="preferencesProps"
+      label="Filter applications"
+      @refresh="reload"
+      @download="tableEl?.exportCsv({ filename: 'applications.csv' })"
+    />
+    <DataTable
+      ref="tableEl"
+      v-bind="tableProps"
+    />
+  </div>
+</template>
+```
+
+2 more example(s) in [components/collection-controls.md](components/collection-controls.md).
+
+---
+
 <!-- components/collection-preferences.md -->
 
 # Collection Preferences
@@ -24762,7 +24901,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Page search key: while mounted and not `disabled`, the filter registers `/` with `useShortcuts` (listed in `ShortcutsDialog` as `propertyFilter.focusShortcut`, Focus search), so `/` focuses the field from anywhere on…
 - Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret a…
 - In query mode an invalid query sets `aria-invalid` on the field and `aria-describedby` to the message under the field, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` §…
-- Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text; `Escape` closes the suggestions, then cle…
+- Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label o…
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
@@ -28117,7 +28256,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 # Language Select
 
-> A searchable picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the lan…
+> A picker for the interface language, built like the country picker inside `phone-input`: every option is a BCP 47 language tag (`en`, `pt-BR`, `es`, `en-GB`), shown with its country's round flag and the language named…
 
 - Import: `import LanguageSelect from '@aziontech/ui/language-select'`
 - Category: input · Surface: app · Structure: monolithic
@@ -28178,12 +28317,14 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - States that cannot occur: `loading` and `error` (the options are static data, never fetched), and `readonly` (no prop; a fixed language is shown as text, or with `select` and its `readonly`).
 - An empty `options` array: the trigger still opens, and the list shows only the empty line (`No language found.`).
 - Each row shows the round flag and the language name; the picked row carries the Select's check mark.
-- Search: typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive.
+- Search shows only past 7 options (F12-PV-5, rule 3 of `azion-ui-ux-heuristics`: more than 7 options turns search on, 7 or fewer hides it).
+- Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive.
 - The flag sprite (`src/images/country-flags.webp`, shared with `phone-input`) loads with a dynamic `import()` after mount in the browser; until it arrives the flag boxes stay blank.
 
 ## Accessibility
 
-- Keyboard map: `Tab` focuses the trigger; `Enter`, `Space` or `ArrowDown` opens the list with focus in the search box; typing a printable key on the closed trigger opens it and starts the search; `ArrowUp` / `ArrowDown…
+- Keyboard map with 7 options or fewer: `Select`'s own map (no search box; `Enter`, `Space` or `ArrowDown` opens the list on the selected option, arrows move, `Enter` or `Space` picks, typing jumps to the matching optio…
+- Keyboard map with more than 7 options: `Tab` focuses the trigger; `Enter`, `Space` or `ArrowDown` opens the list with focus in the search box; typing a printable key on the closed trigger opens it and starts the searc…
 - ARIA: the WAI-ARIA APG select-only combobox with a listbox popup: the trigger is the `Select` combobox button with `aria-expanded`, `aria-haspopup="listbox"`, and its name from the enclosing `Field.Label`, else `ariaL…
 - Each option row renders the label inside the row with `lang` set to its own tag, so a screen reader reads `Español` with Spanish pronunciation.
 - In `variant="ghost"` the visible short code is `aria-hidden`; the trigger's value is the full name in visually hidden text.
@@ -30310,7 +30451,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 - ARIA: landmark only on root.
 - Brand label: with `href` the visible `label` is `aria-hidden` and the link name says where it goes, product included (`appHeader.productHome`, `Azion Docs home`), so the product is read once and the visible word is inside the name (WCAG 2.5.3); a consumer `aria-label` should keep the product word. Without `href` the label stays readable text after the mark. Spacing is logical (`gap`, `px`), so the label follows the mark in the inline direction under `dir="rtl"`.
 - Keyboard (brand link): Tab reaches it, Enter follows it; the `focus-visible` ring uses `--ring-color`.
-- `AppHeaderAccount` is a native `button` named by `ariaLabel` (locale fallback `appHeader.account`); the avatar inside is decoration of that name.
+- `AppHeaderAccount` is a native `button` named by `ariaLabel` (locale fallback `appHeader.account`), led by the initials the avatar draws and the account name (`JD, Jane Doe, Account menu`); with a photo the name is th…
 
 ## Examples
 
@@ -31652,7 +31793,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 | `description` | `string` | `''` | false | One sentence under the title that says what the page is for. |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
 | `titleId` | `string` | `''` | false | Id set on the h1, so a landmark or form can name itself with aria-labelledby. |
-| `headingLevel` | `1 \| 2` | `1` | false | Level of the title heading: 1 for the page's h1, 2 for the heading of a tab under the page's own h1. |
+| `headingLevel` | ``PageHeaderHeadingLevel` (`1 \| 2`)` | `1` | false | Level of the title heading: 1 for the page's own h1, 2 for the heading of a tab or section under a page that already draws its h1 (a tabbed detail page's Settings tab). |
 
 ## Slots
 
@@ -31670,6 +31811,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - Visual states: `default`
 - `data-size` mirrors the `size` prop on the root and the h1
 - The title is an `h1`, or an `h2` when `headingLevel` is 2; the level changes no style
+- `data-heading-level` mirrors `headingLevel` on the title; the look (size, nested) does not change with the level
 - `data-nested` on the h1 when the page is a deeper page (a `breadcrumbs` slot, or `size="small"`)
 - Each region renders only when its slot is filled: `__breadcrumbs` (a full-width row above the title row), `__icon` (before the h1, `aria-hidden`), `__meta` (after the h1 on the same line, wrapping under it), `__tabs`…
 - Responsive: the root is the `@container/page-header`.
@@ -31677,7 +31819,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 ## Accessibility
 
 - Keyboard map: `Tab` moves through the actions in DOM order; the header itself is not interactive.
-- ARIA: the root is a `header` element and the title is the page's only `h1`; with `headingLevel` 2 it is an `h2`, for a tab whose page names itself with its own `h1` (a tabbed resource page's visually hidden resource n…
+- ARIA: the root is a `header` element and the title is the page's only `h1` (with `headingLevel` 2, an `h2` under the page's own `h1`, with no `tabindex`: focus on navigation goes to the page's `h1`, F12-PV-8).
 - Keyboard map with regions: `Tab` reaches the breadcrumb links, then the actions, then the tabs (which own their arrow-key model).
 
 ## Examples
@@ -37126,7 +37268,7 @@ What a pinned row exposes to its band.
 Composable `@aziontech/ui/use-placement`. The signatures and option tables below are read from its typed source, [`src/composables/use-placement/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-placement/index.ts).
 
 ```ts
-import { usePlacement, getClippingBoundary, computePlacement } from '@aziontech/ui/use-placement'
+import { usePlacement, usePanelStyleWriter, getClippingBoundary, computePlacement } from '@aziontech/ui/use-placement'
 import type { UsePlacementOptions, UsePlacementReturn, Align, CollisionPadding, ComputePlacementInput, ComputePlacementResult, PhysicalSide, Rect, Side, Size } from '@aziontech/ui/use-placement'
 ```
 
@@ -37167,7 +37309,7 @@ function usePlacement(options: UsePlacementOptions): UsePlacementReturn
 
 ## Other exports
 
-`getClippingBoundary` · `computePlacement` · `Align` · `CollisionPadding` · `ComputePlacementInput` · `ComputePlacementResult` · `PhysicalSide` · `Rect` · `Side` · `Size`. Signatures and fields: [composables/use-placement.md](composables/use-placement.md).
+`usePanelStyleWriter` · `getClippingBoundary` · `computePlacement` · `Align` · `CollisionPadding` · `ComputePlacementInput` · `ComputePlacementResult` · `PhysicalSide` · `Rect` · `Side` · `Size`. Signatures and fields: [composables/use-placement.md](composables/use-placement.md).
 
 ---
 

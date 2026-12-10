@@ -19,6 +19,7 @@
   import type { TextureVariant } from '../../components/content/texture/texture.vue'
   import DataTable from '../../components/data/data-table/data-table.vue'
   import DataTablePagination from '../../components/data/data-table/data-table-pagination/data-table-pagination.vue'
+  import TableCellCategory from '../../components/data/table/table-cell-category/table-cell-category.vue'
   import FieldDescription from '../../components/input/field/field-description/field-description.vue'
   import FieldLabel from '../../components/input/field/field-label/field-label.vue'
   import Input from '../../components/input/input/input.vue'
@@ -282,12 +283,7 @@
                 :open-keys="openKeys"
               >
                 <template #cell-status="{ value }">
-                  <Tag
-                    v-if="value"
-                    :label="String(value)"
-                    severity="success"
-                    size="small"
-                  />
+                  <TableCellCategory :label="value ? String(value) : ''" />
                 </template>
                 <template #pagination>
                   <DataTablePagination
