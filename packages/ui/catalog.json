@@ -19183,6 +19183,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "StatusIndicator",
     "Switch",
     "Tabs",
@@ -19222,6 +19223,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/tabs",
@@ -19252,6 +19254,12 @@
     },
     {
      "name": "Saving"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "LoadError"
     }
    ],
    "file": "catalog/blocks/edit/edit-function.json"
@@ -21875,7 +21883,8 @@
     "import data",
     "csv import",
     "importar csv",
-    "importar dados"
+    "importar dados",
+    "tables not available"
    ],
    "skills": [
     "azion-ui-layout",
@@ -21986,6 +21995,9 @@
      "name": "NoTables"
     },
     {
+     "name": "TablesUnavailable"
+    },
+    {
      "name": "NoMatch"
     },
     {
@@ -22037,7 +22049,10 @@
     "regras do firewall",
     "fases de requisição e resposta",
     "lista de reglas",
-    "reordenar reglas"
+    "reordenar reglas",
+    "read-only rules",
+    "locked version rules",
+    "regras somente leitura"
    ],
    "skills": [
     "azion-ui-lists",
@@ -22078,6 +22093,7 @@
     "SettingsGroup",
     "SettingsRow",
     "Skeleton",
+    "StatusIndicator",
     "Switch",
     "TableCellTime",
     "Tag",
@@ -22118,6 +22134,7 @@
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
     "@aziontech/ui/skeleton",
+    "@aziontech/ui/status-indicator",
     "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-time",
     "@aziontech/ui/tag",
@@ -22154,6 +22171,9 @@
     },
     {
      "name": "EditRule"
+    },
+    {
+     "name": "Readonly"
     }
    ],
    "file": "catalog/blocks/view/view-rule-list.json"

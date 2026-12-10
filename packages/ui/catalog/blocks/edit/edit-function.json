@@ -24,6 +24,16 @@
    "name": "Saving",
    "summary": "The Code document of image-optimizer while a change is being saved: the save bar stays up, Save shows its loading state, Discard and the fields are disabled and the editors are read-only until the request ends.",
    "file": "blocks/edit/edit-function/variants/saving.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The service is loading: the Code and Settings tabs stay, and skeletons shaped like what is coming hold the open tab (the document switch and a column of code lines with a line-number gutter on Code, two settings groups on Settings) in a named, busy status region. No editor or save bar mounts, the visually hidden h1 reads Function, and the sample never shows.",
+   "file": "blocks/edit/edit-function/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "The service failed to load: a danger Alert with the message and Retry, which emits retry, holds the open tab in the form column, under the tabs.",
+   "file": "blocks/edit/edit-function/variants/load-error.vue"
   }
  ],
  "sfcFile": "blocks/edit/edit-function/edit-function.vue",
@@ -39,6 +49,7 @@
   "parts/function-save-bar.vue",
   "parts/function-settings-tab.vue",
   "parts/function-test-run-pane.vue",
-  "parts/function-leave-dialog.vue"
+  "parts/function-leave-dialog.vue",
+  "parts/function-load-state.vue"
  ]
 }

@@ -5,12 +5,12 @@
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
-rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes; enable disable rule; lista de regras; ordem das regras; reordenar regras; regras do firewall; fases de requisição e resposta; lista de reglas; reordenar reglas
+rules list; rules engine list; reorder rules; rule order; drag and drop reorder; firewall rules; request and response phases; review changes; enable disable rule; lista de regras; ordem das regras; reordenar regras; regras do firewall; fases de requisição e resposta; lista de reglas; reordenar reglas; read-only rules; locked version rules; regras somente leitura
 
 An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only). Order is behavior here, so the list is built to change the order safely: drag, keys, a typed position or Move up and Move down move a rule, every move is announced, and nothing runs in the new order until the user reviews the changes and saves.
 
@@ -60,6 +60,8 @@ Any move or status change raises a `SaveBar` counting the changes, with Discard 
 
 Loading: triggers read Loading, the search and Add rule are disabled and each `DataTable` shows as many skeleton rows as the phase had when it last loaded, or three, never a full page of ten, so the page does not jump when the rules land (`loading`). Load failure: the heading and the disabled search stay and a danger `Alert`, "Couldn't load the rules. Check your connection and retry.", with Retry takes the phases' place. Empty phase: a small `EmptyState` ("No request rules yet") with an outlined Add rule. No match in a phase: a small `EmptyState` in the table's `empty` slot, "No request rule matches “cache”", with an outlined Clear search.
 
+Read-only (`readonly`): the rules of a version that cannot change (a version that serves traffic, or one locked by its parent). The header keeps Documentation, drops Add rule and shows a small `Tag` "Read-only" with a lock beside the title; an info `Alert` with the lock icon says why, from `readonlyReason` ("Version 4 serves production traffic, so its rules can't change. Create a new version to edit them."), or a generic line. The tables drop the Position column, the grip and the Move menu; each name is plain text, not a link; each status is a `StatusIndicator` (Active or Inactive) instead of a `Switch`; an empty phase says "No request rules in this version" with no Add rule. Nothing can raise the save bar, `defaultEdits` is ignored and ⌘ S does nothing. Search still narrows the list, with no reordering notice. Do not disable the controls instead: a page of disabled switches and grips reads as broken, while the tag and the notice say once, plainly, that the version cannot change.
+
 A rule's name is a `Button variant="link"` named "Edit <rule>" that emits `edit` with the event and the rule; the page opens `edit/edit-rule-builder` from it, as EditRule shows.
 
 Each phase renders every rule, unpaged: paging an ordered list would hide the neighbours a move lands between. A phase is sized for the tens of rules people manage by hand; past about 200 rules, split them across phases or rule sets rather than paging one phase.
@@ -80,6 +82,8 @@ The block takes its rules through props and emits every action; it fetches nothi
 | `error`             | `string`                      | Why the rules failed to load, shown in the danger `Alert` with Retry that replaces the phases.               |
 | `saving`            | `boolean`                     | The save is in flight. When it turns off with no `saveError`, the draft becomes the saved order.             |
 | `saveError`         | `string`                      | Why the save failed, shown at the top of the review dialog; Save reads Save again.                           |
+| `readonly`          | `boolean`                     | The rules belong to a version that cannot change: Read-only tag and notice, no reorder, switch, edit or add. |
+| `readonlyReason`    | `string`                      | Why the rules cannot change, shown in the read-only notice. Empty uses a generic line.                       |
 | `defaultEdits`      | `RuleListEdit[]`              | Unsaved moves and switches the list opens with.                                                              |
 | `defaultSearch`     | `string`                      | The search the list opens with.                                                                              |
 | `defaultReviewOpen` | `boolean`                     | Opens the Review changes dialog.                                                                             |
@@ -161,8 +165,10 @@ Reduced states the page handles:
   column and the switch from the copied page instead of showing switches that save nothing.
 - **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
   the request phase because its `order` is lowest.
-- **A parent version that cannot change.** The block has no read-only list yet; the gap is in
-  the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+- **A parent version that cannot change.** Pass `readonly` with a `readonly-reason` that names
+  the version and what to do instead (Readonly). Which versions cannot change is the app's
+  call: the v6 version states have no single "locked" flag (`API_V6_GAPS.md` in the Azion UI
+  repository).
 
 ## Do
 
@@ -216,6 +222,7 @@ Reduced states the page handles:
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -237,6 +244,7 @@ Reduced states the page handles:
 - `Loading` — While the rules load: both phases read Loading, the search is disabled, and each table shows three skeleton rows shaped like the columns.
 - `LoadError` — The rules could not load: the heading and the disabled search stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.
 - `EditRule` — The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.
+- `Readonly` — The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.
 
 Each variant is the same screen in another state: `get_block("view/view-rule-list", { variant })`, or the file under `blocks/view/view-rule-list/variants/`.
 
@@ -244,16 +252,13 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
 ```vue
 <script setup lang="ts">
-  import Accordion from '@aziontech/ui/accordion'
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
-  import Skeleton from '@aziontech/ui/skeleton'
+  import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
@@ -267,11 +272,10 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     ALL_PHASES,
     matchesSearch,
     pageDescription,
-    phaseCount,
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
-  import RulePhaseTable from './parts/rule-phase-table.vue'
+  import RulePhasesCard from './parts/rule-phases-card.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
 
@@ -331,6 +335,10 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** The rules belong to a version that cannot change: a Read-only tag and notice, no reorder, switch, edit or Add rule. */
+    readonly?: boolean
+    /** Why the rules cannot change, shown in the read-only notice. Empty uses a generic line. */
+    readonlyReason?: string
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -342,7 +350,9 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    readonly: false,
+    readonlyReason: ''
   })
 
   const emit = defineEmits<{
@@ -354,7 +364,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
+  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject, props.readonly))
   const PHASES = computed(() =>
     props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
   )
@@ -377,7 +387,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     changeCount,
     markSaved,
     discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+  } = useRuleListDraft(draft, source, PHASES, () => (props.readonly ? [] : props.defaultEdits))
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -425,10 +435,10 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, props.readonly))
 
   const setActive = (item: RuleListRule, value: boolean) => {
-    item.active = value
+    if (!props.readonly) item.active = value
   }
 
   const discard = () => {
@@ -489,6 +499,17 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
         :description="PAGE_DESCRIPTION"
         size="small"
       >
+        <template
+          v-if="readonly"
+          #meta
+        >
+          <Tag
+            label="Read-only"
+            icon="az az-lock"
+            severity="neutral"
+            size="small"
+          />
+        </template>
         <template #actions>
           <Button
             label="Documentation"
@@ -500,6 +521,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             target="_blank"
           />
           <Button
+            v-if="!readonly"
             label="Add rule"
             icon="az az-plus"
             variant="outline"
@@ -547,86 +569,41 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Alert
+          v-else-if="readonly"
+          key="readonly"
+          severity="info"
+          icon="az az-lock"
+          :label="
+            readonlyReason ||
+            'This version is read-only. Its rules keep this order and status, and none can be added or edited.'
+          "
+        />
+        <Alert
           v-else-if="searching"
           key="searching"
           severity="info"
           label="Reordering is off while a search narrows the list. Clear the search to change the order rules run in."
         />
 
-        <Card
+        <RulePhasesCard
           v-if="!loadFailed"
-          :padded="false"
-        >
-          <template #default>
-            <Accordion
-              v-model="openPhases"
-              type="multiple"
-              size="large"
-              icon-position="leading"
-            >
-              <Accordion.Item
-                v-for="group in groups"
-                :key="group.value"
-                :value="group.value"
-              >
-                <Accordion.Trigger :heading-level="2">
-                  <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate">{{ group.label }} phase</span>
-                    <span
-                      class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
-                      :data-loading="loading || null"
-                      :data-testid="`rule-list__count-${group.value}`"
-                    >
-                      <Skeleton
-                        v-if="loading"
-                        width="var(--size-12)"
-                        height="var(--size-3)"
-                      />
-                      <span class="in-data-[loading]:sr-only">{{
-                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
-                      }}</span>
-                    </span>
-                  </span>
-                </Accordion.Trigger>
-                <Accordion.Content :padded="false">
-                  <div>
-                    <RulePhaseTable
-                      v-if="loading || group.total"
-                      :group="group"
-                      :columns="columns"
-                      :loading="loading"
-                      :saving="saving"
-                      :narrow="narrow"
-                      :search="search"
-                      :reorder="reorder"
-                      :positioning="positioning"
-                      @edit="(event, rule) => emit('edit', event, rule)"
-                      @set-active="setActive"
-                      @clear-search="search = ''"
-                    />
-                    <EmptyState
-                      :heading-level="3"
-                      v-else
-                      size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
-                    >
-                      <template #actions>
-                        <Button
-                          label="Add rule"
-                          icon="az az-plus"
-                          variant="outline"
-                          size="medium"
-                          @click="(event: MouseEvent) => emit('create', event, group.value)"
-                        />
-                      </template>
-                    </EmptyState>
-                  </div>
-                </Accordion.Content>
-              </Accordion.Item>
-            </Accordion>
-          </template>
-        </Card>
+          v-model:open="openPhases"
+          :groups="groups"
+          :subject="SUBJECT"
+          :columns="columns"
+          :loading="loading"
+          :saving="saving"
+          :narrow="narrow"
+          :search="search"
+          :searching="searching"
+          :readonly="readonly"
+          :reorder="reorder"
+          :positioning="positioning"
+          @edit="(event, rule) => emit('edit', event, rule)"
+          @create="(event, phase) => emit('create', event, phase)"
+          @set-active="setActive"
+          @clear-search="search = ''"
+        />
 
         <p
           role="status"
@@ -2337,25 +2314,35 @@ const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last mod
 const statusColumn: TableColumn = { id: 'status', header: 'Status' }
 const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-export const ruleColumns = (narrow: boolean): TableColumn[] =>
+const readonlyColumns = (narrow: boolean): TableColumn[] =>
   narrow
-    ? [
-        nameColumn,
-        { ...statusColumn, width: 64, frozen: 'end' },
-        { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
-      ]
-    : [
-        { ...moveColumn, width: 168 },
-        nameColumn,
-        descriptionColumn,
-        { ...statusColumn, width: 152 },
-        modifiedColumn
-      ]
+    ? [nameColumn, { ...statusColumn, width: 112, frozen: 'end' }]
+    : [nameColumn, descriptionColumn, { ...statusColumn, width: 152 }, modifiedColumn]
 
-export const pageDescription = (subject: string) =>
-  subject === 'firewall'
-    ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
-    : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+export const ruleColumns = (narrow: boolean, readonly = false): TableColumn[] =>
+  readonly
+    ? readonlyColumns(narrow)
+    : narrow
+      ? [
+          nameColumn,
+          { ...statusColumn, width: 64, frozen: 'end' },
+          { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
+        ]
+      : [
+          { ...moveColumn, width: 168 },
+          nameColumn,
+          descriptionColumn,
+          { ...statusColumn, width: 152 },
+          modifiedColumn
+        ]
+
+export const pageDescription = (subject: string, readonly = false) => {
+  const order =
+    subject === 'firewall'
+      ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it.'
+      : 'Rules run top to bottom within each phase, so their order is their behavior.'
+  return readonly ? order : `${order} Turn a rule off to skip it without losing its place.`
+}
 
 export const phaseCount = (shown: number, total: number, searching: boolean) =>
   searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`
@@ -3201,6 +3188,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import Field from '@aziontech/ui/field'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
   import Switch from '@aziontech/ui/switch'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
@@ -3233,13 +3221,15 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     narrow: boolean
     /** The search text. */
     search: string
+    /** The rules cannot change: names read as text and status as a status dot. */
+    readonly?: boolean
     /** Moving rules within their phase. */
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
     positioning: UseRuleListPositionReturn
   }
 
-  const props = defineProps<RulePhaseTableProps>()
+  const props = withDefaults(defineProps<RulePhaseTableProps>(), { readonly: false })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
@@ -3272,7 +3262,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     row-key="id"
     :bordered="false"
     :loading="loading"
-    :reorderable="!narrow"
+    :reorderable="!narrow && !readonly"
     :row-reorderable="reorderable(group.value)"
     :aria-label="`${group.label} phase rules, in the order they run`"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
@@ -3300,7 +3290,14 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     </template>
     <template #cell-name="{ row }">
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
+        <span
+          v-if="readonly"
+          class="min-w-0 truncate text-label-md text-(--text-default)"
+          data-rule-name
+          >{{ row.name }}</span
+        >
         <Button
+          v-else
           variant="link"
           :label="row.name"
           data-rule-name
@@ -3321,7 +3318,15 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">
-        <Field orientation="horizontal">
+        <StatusIndicator
+          v-if="readonly"
+          :severity="row.active ? 'success' : 'neutral'"
+          :label="row.active ? 'Active' : 'Inactive'"
+        />
+        <Field
+          v-else
+          orientation="horizontal"
+        >
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"
@@ -3478,5 +3483,143 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       </PanelFooter>
     </DialogContent>
   </Dialog>
+</template>
+```
+
+## `parts/rule-phases-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Accordion from '@aziontech/ui/accordion'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Skeleton from '@aziontech/ui/skeleton'
+  import type { TableColumn } from '@aziontech/ui/data-table'
+
+  import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
+  import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
+  import { phaseCount } from '../lib/rule-list'
+  import type { RuleListPhase, RuleListRule, RuleListSubject } from '../view-rule-list.vue'
+  import RulePhaseTable, { type RulePhaseGroup } from './rule-phase-table.vue'
+
+  export interface RulePhasesCardProps {
+    /** The phases and their rules. */
+    groups: RulePhaseGroup[]
+    /** What runs the rules. */
+    subject: RuleListSubject
+    /** The table columns for the layout. */
+    columns: TableColumn[]
+    /** The rules are loading. */
+    loading: boolean
+    /** The save is in flight. */
+    saving: boolean
+    /** The narrow layout. */
+    narrow: boolean
+    /** The search text. */
+    search: string
+    /** A search narrows the list. */
+    searching: boolean
+    /** The rules cannot change: no order controls, no switches, no edit or add. */
+    readonly: boolean
+    /** Moving rules within their phase. */
+    reorder: UseRuleListReorderReturn
+    /** The typed position and the Move menu. */
+    positioning: UseRuleListPositionReturn
+  }
+
+  defineProps<RulePhasesCardProps>()
+
+  const emit = defineEmits<{
+    edit: [event: MouseEvent, rule: RuleListRule]
+    create: [event: MouseEvent, phase: RuleListPhase]
+    'set-active': [rule: RuleListRule, value: boolean]
+    'clear-search': []
+  }>()
+
+  /** The phases that are open, by value. */
+  const openPhases = defineModel<string[]>('open', { required: true })
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <Accordion
+        v-model="openPhases"
+        type="multiple"
+        size="large"
+        icon-position="leading"
+      >
+        <Accordion.Item
+          v-for="group in groups"
+          :key="group.value"
+          :value="group.value"
+        >
+          <Accordion.Trigger :heading-level="2">
+            <span class="flex min-w-0 items-center gap-(--spacing-sm)">
+              <span class="truncate">{{ group.label }} phase</span>
+              <span
+                class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
+                :data-loading="loading || null"
+                :data-testid="`rule-list__count-${group.value}`"
+              >
+                <Skeleton
+                  v-if="loading"
+                  width="var(--size-12)"
+                  height="var(--size-3)"
+                />
+                <span class="in-data-[loading]:sr-only">{{
+                  loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                }}</span>
+              </span>
+            </span>
+          </Accordion.Trigger>
+          <Accordion.Content :padded="false">
+            <div>
+              <RulePhaseTable
+                v-if="loading || group.total"
+                :group="group"
+                :columns="columns"
+                :loading="loading"
+                :saving="saving"
+                :narrow="narrow"
+                :search="search"
+                :readonly="readonly"
+                :reorder="reorder"
+                :positioning="positioning"
+                @edit="(event, rule) => emit('edit', event, rule)"
+                @set-active="(rule, value) => emit('set-active', rule, value)"
+                @clear-search="emit('clear-search')"
+              />
+              <EmptyState
+                v-else
+                :heading-level="3"
+                size="small"
+                :title="`No ${group.label.toLowerCase()} rules ${readonly ? 'in this version' : 'yet'}`"
+                :description="
+                  readonly
+                    ? `This version runs no rule on a ${group.label.toLowerCase()}, and it can't change.`
+                    : `Add a rule to act on every ${group.label.toLowerCase()} this ${subject} handles.`
+                "
+              >
+                <template
+                  v-if="!readonly"
+                  #actions
+                >
+                  <Button
+                    label="Add rule"
+                    icon="az az-plus"
+                    variant="outline"
+                    size="medium"
+                    @click="(event: MouseEvent) => emit('create', event, group.value)"
+                  />
+                </template>
+              </EmptyState>
+            </div>
+          </Accordion.Content>
+        </Accordion.Item>
+      </Accordion>
+    </template>
+  </Card>
 </template>
 ```

@@ -44,6 +44,11 @@
    "name": "EditRule",
    "summary": "The list composed with `edit/edit-rule-builder`: a rule's name opens the large edit-rule-builder `Drawer` as Edit rule, seeded with that rule's criteria and behaviors and its phase locked; Add rule in the header (or in an empty phase) opens it as Add rule in that phase. Saving an edit updates the row in place and confirms it in a toast; a new rule lands last in its phase, the phase opens, and the toast offers Edit. Neither changes the run order, so the SaveBar only counts moves and status switches.",
    "file": "blocks/view/view-rule-list/variants/edit-rule.vue"
+  },
+  {
+   "name": "Readonly",
+   "summary": "The rules of a version that cannot change: a Read-only `Tag` beside the title and an info `Alert` with a lock that says why, no Add rule, no Position column, grip or Move menu, each name as plain text and each status as a `StatusIndicator` (Active or Inactive) instead of a `Switch`, so nothing raises the save bar. Search still narrows the list.",
+   "file": "blocks/view/view-rule-list/variants/readonly.vue"
   }
  ],
  "sfcFile": "blocks/view/view-rule-list/view-rule-list.vue",
@@ -67,6 +72,7 @@
   "parts/rule-criteria-editor.vue",
   "parts/rule-move-cell.vue",
   "parts/rule-phase-table.vue",
-  "parts/rule-review-dialog.vue"
+  "parts/rule-review-dialog.vue",
+  "parts/rule-phases-card.vue"
  ]
 }

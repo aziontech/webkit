@@ -10,7 +10,7 @@
 
 ## Asked as
 
-query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados
+query editor; sql editor; run query; query results; sql query page; query history; sql code editor; código sql; editor de consultas; editor sql; executar consulta; sql database; database tables; database detail; table schema; data grid; sql templates; banco de dados; banco de dados sql; tabelas do banco; create database; criar banco de dados; table rows; linhas da tabela; import csv; import data; csv import; importar csv; importar dados; tables not available
 
 The workspace of one SQL database. The user comes here to see which tables exist, read and edit a table's rows or its definition, and write and run queries against the data. Two tabs share one layout: a resizable side panel that lists things (tables, or past queries) beside a working pane that shows the one in use.
 
@@ -43,6 +43,8 @@ A resizable, collapsible start `Sidebar` named Tables, 288px at rest. Below `md`
 ### C. Empty database — `EmptyState`, `Button` (required)
 
 A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create table `Button`. The side panel says the same thing in its own words; the tabs stay.
+
+A database whose tables cannot be listed (`tablesUnavailableReason` set; the database does not answer the schema catalog query) is a different fact, drawn differently: the pane's `EmptyState` reads Tables not available with the reason as its description, a secondary Open editor `Button` that switches to the Editor tab (queries still run there) and an outlined Retry that emits `refresh-tables`. The side panel says Tables not available, its search turns off and its Create table leaves, because a table created from here could not be shown. Never pass `tables` `[]` for this case: No tables yet and Create table would claim a fact the page does not know.
 
 ### D. Table data — `ToggleGroup`, `Input`, `Button`, `Tooltip`, `IconButton`, `DataTable` (required)
 
@@ -94,27 +96,28 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-| Prop                   | Type                        | What it does                                                                                                        |
-| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tables`               | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                         |
-| `history`              | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                         |
-| `result`               | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |
-| `loading`              | `boolean`                   | The tables and rows are loading: `Skeleton` lines hold the side panel and the rows table shows its loading state.   |
-| `running`              | `boolean`                   | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results.                          |
-| `error`                | `string`                    | Why the selected table's rows failed to load, shown in the danger `Alert` with Retry.                               |
-| `defaultTableView`     | `'data' \| 'definition'`    | The view of the selected table the pane opens on.                                                                   |
-| `defaultSelectedKeys`  | `string[]`                  | Rows selected when the page opens, by row key.                                                                      |
-| `defaultTemplatesOpen` | `boolean`                   | The SQL quick templates drawer starts open.                                                                         |
-| `v-model:tab`          | `'tables' \| 'editor'`      | The open tab.                                                                                                       |
-| `v-model:table`        | `string \| null`            | The id of the open table; the first table when `null`.                                                              |
-| `v-model:sql`          | `string`                    | The statement in the editor.                                                                                        |
-| `defaultSearch`        | `string`                    | The table search the side panel opens with.                                                                         |
-| `defaultRowFilter`     | `string`                    | The row filter the Data view opens with.                                                                            |
+| Prop                      | Type                        | What it does                                                                                                                         |
+| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `tables`                  | `QueryEditorTable[]`        | The tables with their columns and rows. Pass `[]` for a database with none.                                                          |
+| `history`                 | `QueryEditorHistoryEntry[]` | Past queries, newest first.                                                                                                          |
+| `result`                  | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute.                  |
+| `loading`                 | `boolean`                   | The tables and rows are loading: `Skeleton` lines hold the side panel and the rows table shows its loading state.                    |
+| `running`                 | `boolean`                   | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results.                                           |
+| `error`                   | `string`                    | Why the selected table's rows failed to load, shown in the danger `Alert` with Retry.                                                |
+| `tablesUnavailableReason` | `string`                    | Why the tables cannot be listed; set, the Tables tab draws Tables not available with Open editor and Retry, and `tables` is ignored. |
+| `defaultTableView`        | `'data' \| 'definition'`    | The view of the selected table the pane opens on.                                                                                    |
+| `defaultSelectedKeys`     | `string[]`                  | Rows selected when the page opens, by row key.                                                                                       |
+| `defaultTemplatesOpen`    | `boolean`                   | The SQL quick templates drawer starts open.                                                                                          |
+| `v-model:tab`             | `'tables' \| 'editor'`      | The open tab.                                                                                                                        |
+| `v-model:table`           | `string \| null`            | The id of the open table; the first table when `null`.                                                                               |
+| `v-model:sql`             | `string`                    | The statement in the editor.                                                                                                         |
+| `defaultSearch`           | `string`                    | The table search the side panel opens with.                                                                                          |
+| `defaultRowFilter`        | `string`                    | The row filter the Data view opens with.                                                                                             |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
 | `run`              | `(event, sql)`             | Run query, Refresh results, or Run query in a history row's menu.                    |
-| `refresh-tables`   | `(event)`                  | Refresh tables in the side panel.                                                    |
+| `refresh-tables`   | `(event)`                  | Refresh tables in the side panel, or Retry in the Tables not available state.        |
 | `create-table`     | `(event)`                  | Create table, in the side panel or the empty database.                               |
 | `delete-table`     | `(event, table)`           | Delete table in a table's menu, once the table name is typed in its `ConfirmDialog`. |
 | `refresh`          | `(event)`                  | Refresh in the Data toolbar.                                                         |
@@ -187,10 +190,11 @@ the page runs through that same endpoint.
 
 **No v6 source: database tables.** v6 lists no tables. When the database answers the schema
 catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
-honest source: open the page on the Editor tab (`v-model:tab="editor"`) and keep the editor and
-its history working. Do not pass `[]` as if the database were empty, because No tables yet and
-Create table would claim a fact the page does not know. The block has no "tables not available"
-state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+honest source: pass `tables-unavailable-reason` (TablesUnavailable) so the tab says the tables
+are not available, and open the page on the Editor tab (`v-model:tab="editor"`) so the editor and
+its history work at once. Do not pass `[]` as if the database were empty, because No tables yet
+and Create table would claim a fact the page does not know. The gap is in the API v6 gaps list
+(`API_V6_GAPS.md` in the Azion UI repository).
 
 ## Do
 
@@ -243,6 +247,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
+- TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Retry, and nothing offers Create table.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
@@ -268,6 +273,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 - `Tables` — primary (the code below)
 - `Schema` — The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a Tag, and its constraints.
 - `NoTables` — A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.
+- `TablesUnavailable` — A database whose tables cannot be listed (it does not answer the schema catalog query): the side panel says Tables not available with its search off and no Create table, and the pane says the same with the reason, Open editor (which switches to the Editor tab, where queries still run) and Retry. It never claims No tables yet.
 - `NoMatch` — A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.
 - `RowNoMatch` — A row filter that matches no row of the events table: the Data toolbar keeps the filter, and the rows table says No rows match with Clear filter, which brings the 137 rows back.
 - `Query` — The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.
@@ -293,6 +299,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
+  import { useQueryEditorDeletes } from './composables/use-query-editor-deletes'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
   import NoTablesState from './parts/no-tables-state.vue'
@@ -335,6 +342,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     running?: boolean
     /** Why the selected table's rows could not load; a danger alert with Retry replaces the rows. */
     error?: string
+    /** Why the tables cannot be listed (no schema catalog answer); set, the Tables tab says they are not available, never that none exist. */
+    tablesUnavailableReason?: string
     /** The view of the selected table the pane opens on. */
     defaultTableView?: QueryEditorTableView
     /** Rows selected when the page opens, by row key. */
@@ -354,6 +363,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     loading: false,
     running: false,
     error: '',
+    tablesUnavailableReason: '',
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
@@ -385,8 +395,11 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     { value: 'editor', label: 'Editor' }
   ]
 
-  const tableSource = computed<QueryEditorTable[]>(
-    () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
+  const tablesUnavailable = computed(() => props.tablesUnavailableReason !== '')
+  const tableSource = computed<QueryEditorTable[]>(() =>
+    tablesUnavailable.value
+      ? []
+      : (props.tables ?? (props.loading || props.error ? [] : sampleTables))
   )
   const tableList = ref<QueryEditorTable[]>([])
   watch(
@@ -406,20 +419,6 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     selectedTableId.value = id
     if (narrowViewport()) leftOpen.value = false
   }
-  const tablePendingDelete = ref<QueryEditorTable | null>(null)
-  const tableDeleteOpen = ref(false)
-  const onTableAction = (_event: Event, value: unknown, table: QueryEditorTable) => {
-    if (value !== 'delete') return
-    tablePendingDelete.value = table
-    tableDeleteOpen.value = true
-  }
-  const confirmTableDelete = (event: MouseEvent) => {
-    const table = tablePendingDelete.value
-    if (!table) return
-    tableDeleteOpen.value = false
-    emit('delete-table', event, table)
-  }
-
   const leftWidth = ref(288)
   const narrowViewport = () => Boolean(globalThis.matchMedia?.('(width < 48rem)').matches)
   const leftOpen = ref(true)
@@ -442,31 +441,21 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
       ? [{ line: results.value.line, severity: 'danger', message: results.value.text }]
       : []
   )
-  const removeRows = (event: Event, table: QueryEditorTable, keys: Set<string>) => {
-    const rows = table.rows.filter((row) => keys.has(row.__k))
-    if (!rows.length) return
-    table.rows = table.rows.filter((row) => !keys.has(row.__k))
-    emit('delete-rows', event, { table, rows })
-  }
-  const rowsPendingDelete = ref<string[]>([])
-  const rowsDeleteOpen = ref(false)
-  const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const rowsDeleteNoun = computed(() => (rowsDeleteCount.value === 1 ? 'row' : 'rows'))
-  const askDeleteRows = (keys: string[]) => {
-    if (!keys.length) return
-    rowsPendingDelete.value = keys
-    rowsDeleteOpen.value = true
-  }
-  const deleteRow = (_event: MouseEvent, row: QueryEditorRow) => askDeleteRows([row.__k])
-  const deleteSelected = () => askDeleteRows([...selectedKeys.value])
-  const confirmRowsDelete = (event: MouseEvent) => {
-    const table = tableList.value.find((item) => item.id === selectedTable.value?.id)
-    const keys = new Set(rowsPendingDelete.value)
-    rowsDeleteOpen.value = false
-    if (!table || !keys.size) return
-    removeRows(event, table, keys)
-    selectedKeys.value = selectedKeys.value.filter((key) => !keys.has(key))
-  }
+  const {
+    tablePendingDelete,
+    tableDeleteOpen,
+    rowsDeleteOpen,
+    rowsDeleteCount,
+    rowsDeleteNoun,
+    onTableAction,
+    confirmTableDelete,
+    deleteRow,
+    deleteSelected,
+    confirmRowsDelete
+  } = useQueryEditorDeletes(tableList, selectedTable, selectedKeys, {
+    table: (event, table) => emit('delete-table', event, table),
+    rows: (event, table, rows) => emit('delete-rows', event, { table, rows })
+  })
 
   const historySource = computed<QueryEditorHistoryEntry[]>(
     () => props.history ?? (props.loading || props.error ? [] : sampleHistory)
@@ -558,6 +547,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
           :tables="tableList"
           :selected="selectedTable"
           :loading="loading"
+          :unavailable="tablesUnavailable"
           :default-search="defaultSearch"
           @select="selectTable"
           @table-action="onTableAction"
@@ -568,7 +558,10 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
         <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
           <NoTablesState
             v-if="!selectedTable"
+            :unavailable-reason="tablesUnavailableReason"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
+            @open-editor="activeTab = 'editor'"
+            @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
           />
 
           <div
@@ -1838,12 +1831,15 @@ export const SIDEBAR_FRAME_CLASS =
     selected: QueryEditorTable | null
     /** The tables are loading: skeleton lines hold the panel. */
     loading?: boolean
+    /** The tables cannot be listed: the panel says so, the search turns off and Create table leaves. */
+    unavailable?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
+    unavailable: false,
     defaultSearch: ''
   })
 
@@ -1894,7 +1890,10 @@ export const SIDEBAR_FRAME_CLASS =
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
-              <Tooltip content="Create table">
+              <Tooltip
+                v-if="!unavailable"
+                content="Create table"
+              >
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
@@ -1911,6 +1910,7 @@ export const SIDEBAR_FRAME_CLASS =
             class="w-full"
             placeholder="Search tables"
             aria-label="Search tables"
+            :disabled="unavailable"
           >
             <template #leading>
               <i
@@ -1935,6 +1935,12 @@ export const SIDEBAR_FRAME_CLASS =
             height="1.5rem"
           />
         </div>
+        <p
+          v-else-if="unavailable"
+          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+        >
+          Tables not available
+        </p>
         <p
           v-else-if="!tables.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
@@ -2217,8 +2223,17 @@ export interface QueryEditorHistoryEntry {
 
   defineOptions({ name: 'NoTablesState' })
 
+  export interface NoTablesStateProps {
+    /** Why the tables cannot be listed; set, the pane says the tables are not available instead of claiming none exist. */
+    unavailableReason?: string
+  }
+
+  withDefaults(defineProps<NoTablesStateProps>(), { unavailableReason: '' })
+
   const emit = defineEmits<{
     'create-table': [event: MouseEvent]
+    'open-editor': [event: MouseEvent]
+    'refresh-tables': [event: MouseEvent]
   }>()
 </script>
 
@@ -2227,13 +2242,37 @@ export interface QueryEditorHistoryEntry {
     <EmptyState
       bordered
       size="medium"
-      icon="az az-table"
-      title="No tables yet"
-      description="Create your first table to store your data."
+      :icon="unavailableReason ? 'az az-database' : 'az az-table'"
+      :title="unavailableReason ? 'Tables not available' : 'No tables yet'"
+      :description="unavailableReason || 'Create your first table to store your data.'"
       class="w-full max-w-(--container-2xl)"
     >
       <template #actions>
-        <div class="w-full md:w-fit">
+        <div
+          v-if="unavailableReason"
+          class="flex w-full flex-col gap-(--spacing-xs) md:w-fit md:flex-row"
+        >
+          <Button
+            label="Open editor"
+            icon="az az-code"
+            variant="secondary"
+            size="medium"
+            class="w-full"
+            @click="(event: MouseEvent) => emit('open-editor', event)"
+          />
+          <Button
+            label="Retry"
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            class="w-full"
+            @click="(event: MouseEvent) => emit('refresh-tables', event)"
+          />
+        </div>
+        <div
+          v-else
+          class="w-full md:w-fit"
+        >
           <Button
             label="Create table"
             icon="az az-plus"
@@ -2247,4 +2286,96 @@ export interface QueryEditorHistoryEntry {
     </EmptyState>
   </div>
 </template>
+```
+
+## `composables/use-query-editor-deletes.ts`
+
+```ts
+import { computed, ref, type Ref, type WritableComputedRef } from 'vue'
+
+import type { QueryEditorRow, QueryEditorTable } from '../types'
+
+export interface QueryEditorDeleteEmits {
+  table: (event: MouseEvent, table: QueryEditorTable) => void
+  rows: (event: Event, table: QueryEditorTable, rows: QueryEditorRow[]) => void
+}
+
+export interface UseQueryEditorDeletesReturn {
+  tablePendingDelete: Readonly<Ref<QueryEditorTable | null>>
+  tableDeleteOpen: WritableComputedRef<boolean>
+  rowsDeleteOpen: WritableComputedRef<boolean>
+  rowsDeleteCount: Readonly<Ref<number>>
+  rowsDeleteNoun: Readonly<Ref<string>>
+  onTableAction: (event: Event, value: unknown, table: QueryEditorTable) => void
+  confirmTableDelete: (event: MouseEvent) => void
+  deleteRow: (event: MouseEvent, row: QueryEditorRow) => void
+  deleteSelected: () => void
+  confirmRowsDelete: (event: MouseEvent) => void
+}
+
+const writable = (source: Ref<boolean>) =>
+  computed({
+    get: () => source.value,
+    set: (value: boolean) => {
+      source.value = value
+    }
+  })
+
+export function useQueryEditorDeletes(
+  tableList: Ref<QueryEditorTable[]>,
+  selectedTable: Readonly<Ref<QueryEditorTable | null>>,
+  selectedKeys: Ref<string[]>,
+  emits: QueryEditorDeleteEmits
+): UseQueryEditorDeletesReturn {
+  const tablePendingDelete = ref<QueryEditorTable | null>(null)
+  const tableDeleteOpen = ref(false)
+  const onTableAction = (_event: Event, value: unknown, table: QueryEditorTable) => {
+    if (value !== 'delete') return
+    tablePendingDelete.value = table
+    tableDeleteOpen.value = true
+  }
+  const confirmTableDelete = (event: MouseEvent) => {
+    const table = tablePendingDelete.value
+    if (!table) return
+    tableDeleteOpen.value = false
+    emits.table(event, table)
+  }
+
+  const rowsPendingDelete = ref<string[]>([])
+  const rowsDeleteOpen = ref(false)
+  const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
+  const rowsDeleteNoun = computed(() => (rowsDeleteCount.value === 1 ? 'row' : 'rows'))
+  const askDeleteRows = (keys: string[]) => {
+    if (!keys.length) return
+    rowsPendingDelete.value = keys
+    rowsDeleteOpen.value = true
+  }
+  const deleteRow = (_event: MouseEvent, row: QueryEditorRow) => askDeleteRows([row.__k])
+  const deleteSelected = () => askDeleteRows([...selectedKeys.value])
+  const confirmRowsDelete = (event: MouseEvent) => {
+    const table = tableList.value.find((item) => item.id === selectedTable.value?.id)
+    const keys = new Set(rowsPendingDelete.value)
+    rowsDeleteOpen.value = false
+    if (!table || !keys.size) return
+    const rows = table.rows.filter((row) => keys.has(row.__k))
+    if (rows.length) {
+      table.rows = table.rows.filter((row) => !keys.has(row.__k))
+      emits.rows(event, table, rows)
+    }
+    selectedKeys.value = selectedKeys.value.filter((key) => !keys.has(key))
+  }
+
+  return {
+    tablePendingDelete: computed(() => tablePendingDelete.value),
+    tableDeleteOpen: writable(tableDeleteOpen),
+    rowsDeleteOpen: writable(rowsDeleteOpen),
+    rowsDeleteCount,
+    rowsDeleteNoun,
+    onTableAction,
+    confirmTableDelete,
+    deleteRow,
+    deleteSelected,
+    confirmRowsDelete
+  }
+}
 ```
