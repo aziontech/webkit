@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -55,23 +55,19 @@
             variant="stacked"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
-              <Textarea
-                id="profile-billingEmails"
-                v-model="form.billingEmails"
-                class="w-full"
-                :rows="3"
-                aria-label="Billing emails"
-                required
-                :invalid="!!errors.billingEmails"
-                :aria-describedby="errors.billingEmails ? 'profile-billingEmails-error' : undefined"
-                :disabled="saving"
-                @update:model-value="errors.billingEmails = ''"
-              />
-              <FieldError
-                v-if="errors.billingEmails"
-                id="profile-billingEmails-error"
-                >{{ errors.billingEmails }}</FieldError
-              >
+              <Field :invalid="!!errors.billingEmails">
+                <Textarea
+                  id="profile-billingEmails"
+                  v-model="form.billingEmails"
+                  class="w-full"
+                  :rows="3"
+                  aria-label="Billing emails"
+                  required
+                  :disabled="saving"
+                  @update:model-value="errors.billingEmails = ''"
+                />
+                <Field.Error v-if="errors.billingEmails">{{ errors.billingEmails }}</Field.Error>
+              </Field>
             </div>
           </SettingsRow>
         </Item.List>

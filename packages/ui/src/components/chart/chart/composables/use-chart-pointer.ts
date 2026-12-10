@@ -25,7 +25,9 @@ function indexAt(options: UseChartPointerOptions, event: MouseEvent): number | n
   const stage = options.stageEl.value
   if (!stage || !options.count.value) return null
   const rect = stage.getBoundingClientRect()
-  const offset = options.vertical.value ? event.clientX - rect.left : event.clientY - rect.top
+  const offset = options.vertical.value
+    ? (event.clientX - rect.left) / (rect.width / stage.offsetWidth || 1)
+    : (event.clientY - rect.top) / (rect.height / stage.offsetHeight || 1)
   return options.category().indexAt(offset)
 }
 

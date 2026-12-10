@@ -32,4 +32,4 @@ Used by: [ArchitectureTabsSection](../components/architecture-tabs-section.md), 
 | `texture-dither` | `Texture` (`variant="dither"`) | A dithered field that fades out |
 | `texture-pixelate` | `Texture` (`variant="pixelate"`) | A pixelated field that fades out |
 | `network-map` | `NetworkMap` | The dotted world map with the Azion network, full-bleed and decorative |
-| `spinning-globe` | `SpinningGlobe` | The spinning globe disc |
+| `network-globe` | `NetworkMap` | The dotted globe with the Azion network, turning into place once |

@@ -6,14 +6,16 @@ import {
 } from './migrate-attributes.js'
 import { escapeRe, kebab, PREFIX, scanTag } from './migrate-syntax.js'
 
+const hasProp = (attrs, prop) =>
+  [...new Set([prop, kebab(prop)])].some((form) =>
+    new RegExp(`\\s(?::|v-bind:)?${escapeRe(form)}(?=[\\s=/>]|$)`).test(attrs)
+  )
+
 function removedPropWarnings(attrs, rules, { subpath, binding }) {
   const warnings = []
   for (const [prop, spec] of Object.entries(rules)) {
     if (typeof spec === 'string' || !spec.removed) continue
-    const used = [...new Set([prop, kebab(prop)])].some((form) =>
-      new RegExp(`\\s(?::|v-bind:)?${escapeRe(form)}(?=[\\s=/>]|$)`).test(attrs)
-    )
-    if (used) {
+    if (hasProp(attrs, prop)) {
       warnings.push(
         `${PREFIX}${subpath}: <${binding}> prop ${prop} was removed in v6: ${spec.removed}`
       )
@@ -106,6 +108,33 @@ export function migrateTags(source, bindings, props, { changes, warnings }) {
     if (!edits.length) continue
     out = applyEdits(out, edits)
     changes.push(`<${binding}> props, slots and events`)
+  }
+  return out
+}
+
+function addedPropEdits(source, binding, props) {
+  const tagRe = new RegExp(`<(${escapeRe(binding)}|${escapeRe(kebab(binding))})(?=[\\s/>])`, 'g')
+  const edits = []
+  for (const m of source.matchAll(tagRe)) {
+    const start = m.index + m[0].length
+    const end = scanTag(source, start)
+    if (end < 0) continue
+    const attrs = source.slice(start, end)
+    const missing = Object.entries(props).filter(([prop]) => !hasProp(attrs, prop))
+    const text = missing.map(([prop, value]) => ` ${kebab(prop)}="${value}"`).join('')
+    if (text) edits.push([start, start, text])
+  }
+  return edits
+}
+
+export function addTagProps(source, added, { changes }) {
+  let out = source
+  for (const [binding, props] of added) {
+    const edits = addedPropEdits(out, binding, props)
+    if (!edits.length) continue
+    out = applyEdits(out, edits)
+    const set = Object.entries(props).map(([prop, value]) => `${kebab(prop)}="${value}"`)
+    changes.push(`<${binding}> ${set.join(' ')}`)
   }
   return out
 }

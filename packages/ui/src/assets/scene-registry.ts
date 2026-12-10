@@ -1,4 +1,4 @@
-import { type Component, defineAsyncComponent, markRaw } from 'vue'
+import { type Component, defineAsyncComponent, defineComponent, h, markRaw } from 'vue'
 
 import type { ContentSceneName } from './content-scenes'
 
@@ -55,8 +55,8 @@ export const sceneAssets = {
   StatTileGroup: contentScene('StatTileGroup'),
   StatusIndicator: contentScene('StatusIndicator'),
   Tracker: contentScene('Tracker'),
-  RuntimeApiCloud: () => import('./scenes/runtime-api/runtime-api-cloud.vue'),
-  SpinningGlobe: () => import('./globe/spinning-globe.vue')
+  NetworkMap: () => import('../components/content/network-map/network-map.vue'),
+  RuntimeApiCloud: () => import('./scenes/runtime-api/runtime-api-cloud.vue')
 } satisfies Record<string, SceneLoader>
 
 /** Name of a scene a section draws, as the page data spells it. */
@@ -71,12 +71,27 @@ const backdropScenes: readonly SceneName[] = [
   'DiagramSet',
   'FunctionsHeroCanvas',
   'Illustration',
-  'RuntimeApiCloud',
-  'SpinningGlobe'
+  'NetworkMap',
+  'RuntimeApiCloud'
 ]
 
+const globeOf = (map: Component): Component =>
+  defineComponent({
+    name: 'SpinningGlobe',
+    inheritAttrs: false,
+    setup:
+      (_, { attrs }) =>
+      () =>
+        h(map, { projection: 'globe', ...attrs })
+  })
+
+const sceneAliases: Record<string, SceneLoader> = {
+  SpinningGlobe: () =>
+    sceneAssets.NetworkMap().then((module) => ({ default: globeOf(module.default) }))
+}
+
 export function isBackdropScene(name: string): boolean {
-  return (backdropScenes as readonly string[]).includes(name)
+  return (backdropScenes as readonly string[]).includes(name) || Object.hasOwn(sceneAliases, name)
 }
 
 /** A live scene a section draws in a media cell, named by the page data. */
@@ -95,17 +110,19 @@ const Nothing: Component = { name: 'SceneUnavailable', render: () => null }
 
 const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
-function isSceneName(name: string): name is SceneName {
-  return Object.prototype.hasOwnProperty.call(sceneAssets, name)
+function sceneLoader(name: string): SceneLoader | null {
+  if (Object.hasOwn(sceneAssets, name)) return sceneAssets[name as SceneName]
+  return Object.hasOwn(sceneAliases, name) ? sceneAliases[name] : null
 }
 
 export function resolveScene(name: string): Component | null {
-  if (!isSceneName(name)) return null
+  const loader = sceneLoader(name)
+  if (!loader) return null
   const cached = resolved.get(name)
   if (cached) return cached
   const component = markRaw(
     defineAsyncComponent({
-      loader: sceneAssets[name] as SceneLoader,
+      loader,
       timeout: 10000,
       errorComponent: Nothing,
       onError: (error, _retry, fail) => {

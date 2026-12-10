@@ -1084,3 +1084,21 @@ test('the azion-ui-migrate-ok marker is a tool directive, so the comments rule l
     ['prose']
   )
 })
+
+test('SpinningGlobe becomes NetworkMap with projection="globe", once', () => {
+  const sfc = [
+    '<script setup>',
+    "import SpinningGlobe from '@aziontech/ui/assets/spinning-globe'",
+    '</script>',
+    '<template>',
+    '  <SpinningGlobe animated :scale="1" />',
+    '  <spinning-globe projection="map" :tilt="20" />',
+    '</template>'
+  ].join('\n')
+  const first = migrateSource(sfc, loadMigration(6))
+  assert.match(first.source, /import NetworkMap from '@aziontech\/ui\/network-map'/)
+  assert.match(first.source, /<NetworkMap projection="globe" animated :scale="1" \/>/)
+  assert.match(first.source, /<network-map projection="map" :tilt="20" \/>/)
+  assert.ok(first.warnings.some((w) => w.includes('prop tilt was removed')))
+  assert.equal(migrateSource(first.source, loadMigration(6)).source, first.source)
+})

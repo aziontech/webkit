@@ -25,7 +25,7 @@
 ## Related
 
 - `Hero` — the `background` slot it fills.
-- `NetworkMap`, `SpinningGlobe` — what it draws.
+- `NetworkMap` — what it draws, flat or as a globe.
 - `Texture` — the dot lattice.
 - `Banner` — the announcement band (unrelated surface).
 

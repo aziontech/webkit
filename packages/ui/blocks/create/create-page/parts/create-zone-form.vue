@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
@@ -215,24 +215,20 @@
               title="Name"
               description="Identifies the zone in this list. It is not the domain."
             >
-              <Input
-                ref="nameEl"
-                v-model="form.name"
-                size="large"
-                class="w-full"
-                aria-label="Name"
-                placeholder="My zone"
-                autocomplete="off"
-                required
-                :invalid="!!errors.name"
-                :aria-describedby="errors.name ? 'create-zone-name-message' : undefined"
-                @update:model-value="errors.name = ''"
-              />
-              <FieldError
-                v-if="errors.name"
-                id="create-zone-name-message"
-                >{{ errors.name }}</FieldError
-              >
+              <Field :invalid="!!errors.name">
+                <Input
+                  ref="nameEl"
+                  v-model="form.name"
+                  size="large"
+                  class="w-full"
+                  aria-label="Name"
+                  placeholder="My zone"
+                  autocomplete="off"
+                  required
+                  @update:model-value="errors.name = ''"
+                />
+                <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+              </Field>
             </SettingsRow>
             <SettingsRow
               required
@@ -240,24 +236,20 @@
               title="Domain name"
               description="The root domain, without a subdomain. Paste a zone file to import it."
             >
-              <Input
-                v-model="form.domain"
-                size="large"
-                class="w-full"
-                aria-label="Domain name"
-                placeholder="example.com"
-                autocomplete="off"
-                required
-                :invalid="!!errors.domain"
-                :aria-describedby="errors.domain ? 'create-zone-domain-message' : undefined"
-                @update:model-value="errors.domain = ''"
-                @paste="onDomainPaste"
-              />
-              <FieldError
-                v-if="errors.domain"
-                id="create-zone-domain-message"
-                >{{ errors.domain }}</FieldError
-              >
+              <Field :invalid="!!errors.domain">
+                <Input
+                  v-model="form.domain"
+                  size="large"
+                  class="w-full"
+                  aria-label="Domain name"
+                  placeholder="example.com"
+                  autocomplete="off"
+                  required
+                  @update:model-value="errors.domain = ''"
+                  @paste="onDomainPaste"
+                />
+                <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
+              </Field>
             </SettingsRow>
           </Item.List>
         </template>

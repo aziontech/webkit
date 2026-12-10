@@ -1354,6 +1354,35 @@ describe('DataTable', () => {
     })
   })
 
+  it.each([
+    ['en', 'Actions'],
+    ['pt-BR', 'Ações'],
+    ['es', 'Acciones']
+  ])(
+    'names the row-actions column header in %s, so axe finds no empty header',
+    async (locale, name) => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              ConfigProvider,
+              { locale, catalogs: LOCALES },
+              {
+                default: () =>
+                  h(
+                    DataTable,
+                    { data: rows, columns: [...columns, { id: 'actions', type: 'action' }] },
+                    { 'cell-actions': () => h('button', { type: 'button' }, 'Edit') }
+                  )
+              }
+            )
+        })
+      )
+      expect(view.getByRole('columnheader', { name })).toBeTruthy()
+      await expectNoA11yViolations(view.container)
+    }
+  )
+
   it('renames the memoised row checkboxes when the locale changes at runtime', async () => {
     const locale = ref('en')
     const view = render(

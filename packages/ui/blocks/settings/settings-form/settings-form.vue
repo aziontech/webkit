@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
@@ -167,55 +167,39 @@
                   required
                   description="The name shown across your account."
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="full-name"
-                        v-model="form.fullName"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Full name"
-                        required
-                        :invalid="submitted && nameEmpty"
-                        :aria-describedby="submitted && nameEmpty ? 'full-name-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && nameEmpty"
-                        id="full-name-error"
-                        >This field is required.</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && nameEmpty">
+                    <Input
+                      id="full-name"
+                      v-model="form.fullName"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      aria-label="Full name"
+                      required
+                    />
+                    <Field.Error v-if="submitted && nameEmpty">This field is required.</Field.Error>
+                  </Field>
                 </SettingsRow>
                 <SettingsRow
                   title="Email"
                   required
                   description="Used for sign-in and notifications."
                 >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Email"
-                        required
-                        :invalid="submitted && (emailEmpty || emailInvalid)"
-                        :aria-describedby="submitted && emailInvalid ? 'email-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && emailInvalid"
-                        id="email-error"
-                        >{{
-                          emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
-                        }}</FieldError
-                      >
-                    </div>
-                  </div>
+                  <Field :invalid="submitted && (emailEmpty || emailInvalid)">
+                    <Input
+                      id="email"
+                      v-model="form.email"
+                      type="email"
+                      size="large"
+                      :disabled="submitting"
+                      class="w-full"
+                      aria-label="Email"
+                      required
+                    />
+                    <Field.Error v-if="submitted && emailInvalid">{{
+                      emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
+                    }}</Field.Error>
+                  </Field>
                 </SettingsRow>
               </Item.List>
             </template>

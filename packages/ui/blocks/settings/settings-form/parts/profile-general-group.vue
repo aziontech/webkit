@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -29,23 +29,19 @@
             description="What this account is called across the console."
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
-              <Input
-                id="profile-accountName"
-                v-model="form.accountName"
-                size="large"
-                class="w-full"
-                aria-label="Account name"
-                required
-                :invalid="!!errors.accountName"
-                :aria-describedby="errors.accountName ? 'profile-accountName-error' : undefined"
-                :disabled="saving"
-                @update:model-value="errors.accountName = ''"
-              />
-              <FieldError
-                v-if="errors.accountName"
-                id="profile-accountName-error"
-                >{{ errors.accountName }}</FieldError
-              >
+              <Field :invalid="!!errors.accountName">
+                <Input
+                  id="profile-accountName"
+                  v-model="form.accountName"
+                  size="large"
+                  class="w-full"
+                  aria-label="Account name"
+                  required
+                  :disabled="saving"
+                  @update:model-value="errors.accountName = ''"
+                />
+                <Field.Error v-if="errors.accountName">{{ errors.accountName }}</Field.Error>
+              </Field>
             </div>
           </SettingsRow>
           <SettingsRow

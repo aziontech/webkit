@@ -765,6 +765,14 @@
       "to": "flow-diagram-group",
       "from": "FlowParallel",
       "binding": "FlowDiagramGroup"
+    },
+    "assets/spinning-globe": {
+      "to": "network-map",
+      "from": "SpinningGlobe",
+      "binding": "NetworkMap",
+      "props": {
+        "projection": "globe"
+      }
     }
   },
   "removed": {

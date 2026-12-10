@@ -240,9 +240,10 @@
 </script>
 
 <template>
-  <div
+  <nav
     :ref="setRailEl"
     v-bind="$attrs"
+    :aria-label="labels.root"
     :class="rootClass"
     :style="asideStyle"
     :data-testid="testId"
@@ -273,9 +274,8 @@
           :rail="rail"
         />
       </div>
-      <nav
+      <div
         :class="NAV_CLASS"
-        :aria-label="labels.root"
         :data-testid="`${testId}__nav`"
       >
         <ScrollArea
@@ -286,7 +286,7 @@
         >
           <slot :rail="rail" />
         </ScrollArea>
-      </nav>
+      </div>
       <div
         v-if="$slots['footer'] || collapseMode !== null"
         :class="footerRegionClass"
@@ -339,14 +339,15 @@
     >
       <span :class="RESIZE_INDICATOR_CLASS" />
     </div>
-  </div>
+  </nav>
 
   <Transition
     enter-active-class="animate-fade-in motion-reduce:animate-none"
     leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
-    <div
+    <nav
       v-if="collapseMode === 'offcanvas' && collapsed"
+      :aria-label="labels.root"
       :data-resizing="resizing ? '' : undefined"
       :data-preview="previewing ? '' : undefined"
       :data-testid="`${testId}__expand`"
@@ -385,6 +386,6 @@
           />
         </Tooltip>
       </div>
-    </div>
+    </nav>
   </Transition>
 </template>

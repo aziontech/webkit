@@ -94,7 +94,6 @@
   "chart-card::state:data-resizable",
   "chart-card::state:data-resizing",
   "chart::prop:cap",
-  "chart::prop:height",
   "chart::prop:otherLabel",
   "chart::state:data-entered",
   "chart::state:data-error",

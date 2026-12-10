@@ -2353,10 +2353,6 @@
     "./assets/sky-extended-mono.svg": "./src/assets/logos/clients/sky-extended-mono.svg",
     "./assets/sky-extended-reversed.svg": "./src/assets/logos/clients/sky-extended-reversed.svg",
     "./assets/soc-symbol-color.svg": "./src/assets/logos/certifications/soc-symbol-color.svg",
-    "./assets/spinning-globe": {
-      "types": "./types/assets/globe/spinning-globe.vue.d.ts",
-      "default": "./src/assets/globe/spinning-globe.vue"
-    },
     "./assets/sqlite-symbol-mono.svg": "./src/assets/logos/frameworks/sqlite-symbol-mono.svg",
     "./assets/stone-extended-color.svg": "./src/assets/logos/clients/stone-extended-color.svg",
     "./assets/stripe-extended-color.svg": "./src/assets/logos/frameworks/stripe-extended-color.svg",
@@ -4204,9 +4200,6 @@
       ],
       "assets/runtime-api-scene": [
         "./types/assets/scenes/runtime-api/runtime-api-scene.vue.d.ts"
-      ],
-      "assets/spinning-globe": [
-        "./types/assets/globe/spinning-globe.vue.d.ts"
       ],
       "architecture-tabs-section": [
         "./types/components/section/architecture-tabs-section/architecture-tabs-section.vue.d.ts"

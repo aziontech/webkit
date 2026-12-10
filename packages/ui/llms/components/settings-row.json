@@ -12,7 +12,7 @@
  "setup": null,
  "useWhen": [
   "Every row of a settings card: account settings, build settings, create pages, resource settings.",
-  "A field with a validation message under it (put the `FieldError` in the default slot after the control)."
+  "A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label)."
  ],
  "avoidWhen": [
   "A stand-alone form field with a visible label above it → use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).",
@@ -22,7 +22,7 @@
  "related": [
   "`settings-group` — the band the card of rows sits in.",
   "`item` — the row primitive it renders; place rows in an `Item.List` inside the card.",
-  "`field-error` — the required or invalid message under the control."
+  "`field` — wraps a validated control and its `Field.Error` message under it."
  ],
  "bestPractices": [
   "The title is the label: give the control the same text as `aria-label`.",

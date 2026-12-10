@@ -5822,3 +5822,17 @@ Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm la
 Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
 
 Budget-raise: unpacked package 38,410,000 → 38,750,000 bytes (measured 38,730,628): lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). Each is above the 120 KB a new block may take without review (R4-OD-3), so this raise needs review: both blocks hold the list and the full create and settings page of a console product, as `edit/edit-resource` (237 KB of source) does.
+
+## Lane kit-fixes (2026-12-10)
+
+Budget-raise: brand-globe-scene 15 KB → 18.85 KB (measured 18.76 KB): SpinningGlobe is retired (F12-KF-1), so the brand globe scene draws NetworkMap projection="globe", the one globe the site keeps; its land, city and edge-location data replaces the smaller SpinningGlobe drawing.
+
+Budget-raise: site-page 10.75 KB → 10.85 KB (measured 10.80 KB): the scene registry keeps SpinningGlobe as a data alias that loads NetworkMap with projection="globe", so stored page JSON naming the retired scene still renders (F12-KF-1).
+
+Budget-raise: feature-scroll-section 28 KB → 28.1 KB (measured 28.04 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1).
+
+Budget-raise: feature-tabs-section 59.9 KB → 60 KB (measured 59.95 KB): the same scene-registry alias for the retired SpinningGlobe scene (F12-KF-1), plus the chart tooltip's scale-aware placement (F12-KF-2).
+
+Budget-raise: console-application-scene 125.85 KB → 125.9 KB (measured 125.86 KB): the chart tooltip and pointer divide their measurements by the ConsoleMockup scale, so the tooltip lands on the hovered point inside a scaled product visual (F12-KF-2).
+
+Budget-raise: chart-tooltip 3.2 KB → 3.25 KB (measured 3.21 KB): the tooltip measures its panel in the chart's layout space and keeps inside the chart on both axes (F12-KF-2).

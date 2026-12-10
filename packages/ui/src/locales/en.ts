@@ -1178,7 +1178,8 @@ export const tableExportButton = {
 } as const
 
 export const tableHeadCell = {
-  sortBy: 'Sort by'
+  sortBy: 'Sort by',
+  actions: 'Actions'
 } as const
 
 export const tableRefreshButton = {

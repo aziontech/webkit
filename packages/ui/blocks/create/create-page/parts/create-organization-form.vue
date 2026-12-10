@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
   import Card from '@aziontech/ui/card'
-  import FieldError from '@aziontech/ui/field-error'
+  import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import RadioGroup from '@aziontech/ui/radio-group-root'
@@ -202,25 +202,21 @@
               title="Name"
               description="Usually your company's name. Everyone you invite sees it."
             >
-              <Input
-                ref="nameEl"
-                v-model="form.name"
-                size="large"
-                class="w-full"
-                aria-label="Name"
-                placeholder="Acme Studio"
-                autocomplete="off"
-                :disabled="submitting"
-                required
-                :invalid="!!errors.name"
-                :aria-describedby="errors.name ? 'create-organization-name-message' : undefined"
-                @update:model-value="errors.name = ''"
-              />
-              <FieldError
-                v-if="errors.name"
-                id="create-organization-name-message"
-                >{{ errors.name }}</FieldError
-              >
+              <Field :invalid="!!errors.name">
+                <Input
+                  ref="nameEl"
+                  v-model="form.name"
+                  size="large"
+                  class="w-full"
+                  aria-label="Name"
+                  placeholder="Acme Studio"
+                  autocomplete="off"
+                  :disabled="submitting"
+                  required
+                  @update:model-value="errors.name = ''"
+                />
+                <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
+              </Field>
             </SettingsRow>
             <SettingsRow
               title="Mark"
@@ -338,26 +334,20 @@
               title="Name"
               description="Where the organization's first workloads and resources live. You can add more workspaces once the organization exists."
             >
-              <Input
-                v-model="form.workspace"
-                size="large"
-                class="w-full"
-                aria-label="Workspace name"
-                :placeholder="DEFAULT_WORKSPACE"
-                autocomplete="off"
-                :disabled="submitting"
-                required
-                :invalid="!!errors.workspace"
-                :aria-describedby="
-                  errors.workspace ? 'create-organization-workspace-message' : undefined
-                "
-                @update:model-value="errors.workspace = ''"
-              />
-              <FieldError
-                v-if="errors.workspace"
-                id="create-organization-workspace-message"
-                >{{ errors.workspace }}</FieldError
-              >
+              <Field :invalid="!!errors.workspace">
+                <Input
+                  v-model="form.workspace"
+                  size="large"
+                  class="w-full"
+                  aria-label="Workspace name"
+                  :placeholder="DEFAULT_WORKSPACE"
+                  autocomplete="off"
+                  :disabled="submitting"
+                  required
+                  @update:model-value="errors.workspace = ''"
+                />
+                <Field.Error v-if="errors.workspace">{{ errors.workspace }}</Field.Error>
+              </Field>
             </SettingsRow>
           </Item.List>
         </template>
