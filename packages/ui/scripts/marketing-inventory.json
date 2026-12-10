@@ -27,7 +27,7 @@
     "sample:site/ui/ConsoleTraceScene": "assets/console-trace-scene",
     "sample:site/ui/FrameworkStackScene": "illustration (name=\"modern-frontends\") in a scene slot",
     "sample:site/ui/FunctionsHeroCanvas": "assets/runtime-api-scene (hero-section #bottom or #top)",
-    "sample:site/ui/RecognitionSealScene": "an <img> of the badge in a scene slot (hero-section #bottom or console-showcase-section #scene)",
+    "sample:site/ui/RecognitionSealScene": "scene RecognitionSealScene (src/assets/scenes/recognition-seal, the badge picture in a 592:300 box) in media-split-section and media-split-stack-section bands, F12-SP-3",
     "sample:site/ui/RuntimeApiCloud": "assets/runtime-api-cloud",
     "sample:site/ui/SpinningGlobe": "network-map (projection=\"globe\"; SpinningGlobe retired, F12-KF-1)",
     "sample:site/ui/WorkloadTopologyScene": "console-mockup (name=\"workload-topology-flow\") in hero-section #bottom",

@@ -134,6 +134,65 @@ describe('RecognitionMarqueeSection', () => {
     expect(track).not.toHaveAttribute('data-paused')
   })
 
+  it('draws an item tag over its quote and no tag when it has none', () => {
+    const { getAllByText } = band({
+      items: [{ ...items[0], tag: 'Recognition' }, items[1]]
+    })
+
+    expect(getAllByText('Recognition')).toHaveLength(2)
+    expect(outsideCopy(document.body, 'Recognition')).toHaveLength(1)
+  })
+
+  it('links an item action in the visible copy and keeps the duplicate out of the tab order', () => {
+    const { getAllByRole, container } = band({
+      items: [
+        { ...items[0], action: { label: 'Read the report', href: 'https://example.com/report' } },
+        items[1]
+      ]
+    })
+
+    const links = Array.from(container.querySelectorAll('a[href="https://example.com/report"]'))
+    expect(links).toHaveLength(2)
+    expect(links[0]).not.toHaveAttribute('tabindex')
+    expect(links[1]).toHaveAttribute('tabindex', '-1')
+    expect(getAllByRole('link', { name: 'Read the report' })).toHaveLength(1)
+  })
+
+  it('names a new-tab action as opening a new tab', () => {
+    const { getByRole } = band({
+      items: [
+        {
+          ...items[0],
+          action: {
+            label: 'Read the report',
+            href: 'https://example.com/report',
+            target: '_blank',
+            trailing: true
+          }
+        }
+      ]
+    })
+
+    const link = getByRole('link', { name: /Read the report/ })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.getAttribute('aria-label')).not.toBe('Read the report')
+  })
+
+  it('has no a11y violations with a tag and an action', async () => {
+    const { container } = band({
+      items: [
+        {
+          ...items[0],
+          tag: 'Recognition',
+          action: { label: 'Read the report', href: 'https://example.com/report', trailing: true }
+        },
+        items[1]
+      ]
+    })
+
+    await expectNoA11yViolations(container)
+  })
+
   it('has no a11y violations with a full band', async () => {
     const { container } = band()
 
