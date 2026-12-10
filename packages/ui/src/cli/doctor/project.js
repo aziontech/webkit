@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
-import { read } from '../init/project-files.js'
+import { BUILD_OUTPUT_DIRS, read } from '../init/project-files.js'
 
 const AZION_UI_PKGS = ['@aziontech/ui']
 
@@ -24,7 +24,7 @@ export function resolveCatalog(projectDir) {
 
 const SRC_EXTENSIONS = ['.vue', '.ts', '.js', '.mts', '.mjs', '.tsx', '.jsx']
 
-export function listSrcFiles(projectDir) {
+export function listSrcFiles(projectDir, srcDir = 'src') {
   const files = []
   const walk = (dir) => {
     let entries = []
@@ -34,13 +34,13 @@ export function listSrcFiles(projectDir) {
       return
     }
     for (const entry of entries) {
-      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
+      if (entry.name.startsWith('.') || BUILD_OUTPUT_DIRS.includes(entry.name)) continue
       const path = join(dir, entry.name)
       if (entry.isDirectory()) walk(path)
       else if (SRC_EXTENSIONS.some((ext) => entry.name.endsWith(ext))) files.push(path)
     }
   }
-  walk(join(projectDir, 'src'))
+  walk(join(projectDir, srcDir))
   return files
 }
 

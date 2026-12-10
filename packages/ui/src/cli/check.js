@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import { physicalDirectionClasses } from '../eslint-plugin/lib/direction-classes.js'
+import { lintRoot } from './app-layout.js'
 import { blockDrift } from './blocks.js'
 import { canonicalCopies, MIGRATION_MAJOR, migrationFindings } from './check-migration.js'
 import { cssScanFindings, stylelintFindings } from './css-check.js'
@@ -108,7 +109,7 @@ function lintFindings(projectDir) {
   } catch {
     return { ran: false, reason: 'ESLint is not installed', findings: [] }
   }
-  const lint = runESLint(projectDir, [existsSync(join(projectDir, 'src')) ? 'src' : '.'])
+  const lint = runESLint(projectDir, [lintRoot(projectDir)])
   if (!lint.ok) return { ran: false, reason: lint.reason.split('\n')[0], findings: [] }
   const findings = []
   for (const result of lint.results) {
@@ -128,12 +129,16 @@ function lintFindings(projectDir) {
   return { ran: true, findings }
 }
 
+const DOCTOR_SEVERITY = { fail: 'error', warn: 'warn', skip: 'not-checked' }
+
+const countOf = (findings, severity) => findings.filter((f) => f.severity === severity).length
+
 function doctorFindings(projectDir) {
   return planDoctor(projectDir)
     .filter((c) => c.status !== 'ok')
     .map((c) => ({
       source: 'doctor',
-      severity: c.status === 'fail' ? 'error' : 'warn',
+      severity: DOCTOR_SEVERITY[c.status],
       check: c.check,
       message: c.detail
     }))
@@ -197,7 +202,7 @@ export function runCheck(projectDir, ui, { lint = true } = {}) {
     ...stylelintOutcome(projectDir, styled),
     ...blockDrift(projectDir, ui).map((f) => ({ source: 'blocks', ...f }))
   ]
-  const errors = findings.filter((f) => f.severity === 'error').length
+  const errors = countOf(findings, 'error')
   return {
     package: PACKAGE_NAME,
     version: ui.version,
@@ -206,7 +211,7 @@ export function runCheck(projectDir, ui, { lint = true } = {}) {
     stylelint: styled.ran,
     scanned: files.length,
     errors,
-    warnings: findings.length - errors,
+    warnings: countOf(findings, 'warn'),
     findings
   }
 }
@@ -214,12 +219,11 @@ export function runCheck(projectDir, ui, { lint = true } = {}) {
 export async function withNavigation(result, projectDir, urls, options) {
   if (!urls?.length) return result
   const findings = [...result.findings, ...(await runNavigationCheck(projectDir, urls, options))]
-  const errors = findings.filter((f) => f.severity === 'error').length
   return {
     ...result,
     routes: urls,
-    errors,
-    warnings: findings.length - errors,
+    errors: countOf(findings, 'error'),
+    warnings: countOf(findings, 'warn'),
     findings
   }
 }
@@ -248,11 +252,13 @@ function findingPlace(f) {
   return `${f.file}${f.line ? `:${f.line}` : ''}`
 }
 
+const SEVERITY_LABEL = { error: 'ERROR', warn: 'WARN ', 'not-checked': 'NOT CHECKED' }
+
 function findingLines(f) {
   const where = findingPlace(f)
   const [head, ...rest] = f.message.split('\n')
   return [
-    `${f.severity === 'error' ? 'ERROR' : 'WARN '} ${where ? `${where} — ` : ''}${head}`,
+    `${SEVERITY_LABEL[f.severity] ?? 'WARN '} ${where ? `${where} — ` : ''}${head}`,
     ...rest.map((line) => `      ${line}`)
   ]
 }
@@ -270,8 +276,10 @@ export function formatCheck(result, maxWarnings) {
   }
   const limit = hasLimit(maxWarnings) ? ` (max ${maxWarnings})` : ''
   const routes = result.routes?.length ? ` and ${result.routes.length} route(s)` : ''
+  const skipped = countOf(result.findings, 'not-checked')
+  const notChecked = skipped ? `, ${skipped} not checked` : ''
   out.push(
-    `${result.errors} error(s), ${result.warnings} warning(s)${limit} in ${result.scanned} source file(s)${routes}.`,
+    `${result.errors} error(s), ${result.warnings} warning(s)${limit}${notChecked} in ${result.scanned} source file(s)${routes}.`,
     ''
   )
   return out.join('\n')

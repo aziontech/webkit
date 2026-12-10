@@ -78,9 +78,10 @@ Commands:
                    type textbox "Name" "shop-api", press Enter, select, open, close,
                    expect text "was created") and print the accessibility tree. Exits 1
                    when a step fails. \`page --help\` lists the steps.
-  css             Rewrite src/azion-ui.sources.css, the Azion UI files Tailwind compiles,
-                   from this app's @aziontech/ui imports (the Vite plugin,
-                   @aziontech/ui/vite-plugin, does it on every dev and build). --check writes nothing and
+  css             Rewrite src/azion-ui.sources.css (in <srcDir>/ in a Nuxt app), the
+                   Azion UI files Tailwind compiles, from this app's @aziontech/ui
+                   imports (the Vite plugin, @aziontech/ui/vite-plugin, does it on
+                   every dev and build). --check writes nothing and
                    exits 1 when the file is stale.
   report          Measure ui adoption via this project's own ESLint.
   canary          Prove the design-system lint rules still reach this project.
@@ -109,7 +110,8 @@ Options (init):
 Options (add):
   --variant <name>  Also copy this variant (state) of the block, as <Name><Variant>.vue.
   --dest <path>     Directory (or .vue file) for the copy; default: the router's views
-                    directory, else src/views, else src/pages.
+                    directory, else src/views, else src/pages; in a Nuxt app
+                    <srcDir>/views (pages/ is routed by file, so no route is printed).
   --with-guidelines Copy the block guidelines next to it as <Name>.guidelines.md.
   --dry-run         Print what would be written; write nothing.
   --force           Overwrite files that already exist.

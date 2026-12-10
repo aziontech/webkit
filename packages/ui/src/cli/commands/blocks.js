@@ -1,5 +1,5 @@
 import { applyAdd, applyRemove, MANIFEST, planAdd, planDiff, planRemove } from '../blocks.js'
-import { planSources, SOURCES_FILE, writeSources } from '../css-sources.js'
+import { planSources, writeSources } from '../css-sources.js'
 import { catalogFor, resolveAzionUi } from '../source.js'
 import { colorize, diffStats } from '../text-diff.js'
 import { err, json, out, useColor } from './output.js'
@@ -7,7 +7,7 @@ import { err, json, out, useColor } from './output.js'
 function refreshSourcesAfterAdd(projectDir) {
   const plan = planSources(projectDir)
   if (plan.current === null || !plan.resolved) return
-  if (writeSources(plan)) out(`updated ${SOURCES_FILE} — ${plan.files.length} Azion UI file(s)\n`)
+  if (writeSources(plan)) out(`updated ${plan.file} — ${plan.files.length} Azion UI file(s)\n`)
 }
 
 function addReport(plan, parsed, written) {
@@ -40,15 +40,18 @@ function printAddFiles(plan, dryRun) {
   out(`${dryRun ? 'would record' : 'recorded'} ${plan.id} in ${MANIFEST}\n`)
 }
 
+function routeText(route) {
+  if (route.fileRouted) return `\nNo route to add: ${route.note}\n`
+  return `\nAdd the route${route.router ? ` in ${route.router}` : ''}:\n  ${route.entry}\n`
+}
+
 function printAdded(plan, dryRun) {
   out(`\n${plan.id} (${plan.name}) from @aziontech/ui@${plan.version}\n`)
   if (plan.viewsReason) out(`views directory: ${plan.viewsReason}\n`)
   out('\n')
   printAddFiles(plan, dryRun)
   out(`imports: ${plan.imports.ui.length} @aziontech/ui subpath(s), all exported\n`)
-  out(
-    `\nAdd the route${plan.route.router ? ` in ${plan.route.router}` : ''}:\n  ${plan.route.entry}\n`
-  )
+  out(routeText(plan.route))
   out(
     `\nChange only the content (copy, data, handlers); keep the components, their order and the classes. Read the guidelines: npx @aziontech/ui view ${plan.id}\n`
   )
