@@ -7,8 +7,11 @@
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
-  withDefaults(
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
+
+  const props = withDefaults(
     defineProps<{
       propertyFilterProps: CollectionPropertyFilterProps
       preferencesProps: CollectionPreferencesProps
@@ -16,14 +19,18 @@
       loading?: boolean
       disabled?: boolean
       downloadDisabled?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TableCopy>
     }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
+    { loading: false, disabled: false, downloadDisabled: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -39,7 +46,7 @@
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -47,12 +54,12 @@
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -60,13 +67,13 @@
           variant="outline"
           size="medium"
           :disabled="downloadDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
       <CollectionPreferences
         v-bind="preferencesProps"
-        title="Table preferences"
+        :title="copy.preferencesTitle"
         :disabled="disabled"
       />
     </div>

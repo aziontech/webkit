@@ -5,7 +5,6 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
-    type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -18,9 +17,11 @@
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { resourceColumnsOf, resourcePropertiesOf } from './lib/resource-table'
+  import { TABLE_COPY, type TableCopy } from './lib/table-copy'
   import CollectionControls from './parts/collection-controls.vue'
   import { sampleResources } from './sample'
 
@@ -45,6 +46,9 @@
     modifiedAt: Date
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TableViewLabels = Partial<TableCopy>
+
   export interface TableViewProps {
     /** The resources to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     resources?: TableViewResource[]
@@ -58,6 +62,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
     deleteError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TableViewLabels
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -66,7 +72,8 @@
     error: '',
     defaultText: '',
     deleting: false,
-    deleteError: ''
+    deleteError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -79,6 +86,8 @@
     ]
     delete: [event: Event, resource: TableViewResource]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const source = computed<TableViewResource[]>(
     () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
@@ -95,31 +104,13 @@
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
 
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'owner',
-      label: 'Author',
-      options: [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
-    },
-    { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
-    { key: 'domain', label: 'Domain' }
-  ])
-
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
-    { accessorKey: 'id', header: 'ID', minWidth: 80, narrow: false },
-    { accessorKey: 'domain', header: 'Domains', grow: 2, narrow: false },
-    {
-      accessorKey: 'modifiedAt',
-      header: 'Last modified',
-      sortable: true,
-      minWidth: 80,
-      narrow: false
-    },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const properties = computed(() =>
+    resourcePropertiesOf(
+      copy.value,
+      items.value.map((item) => item.owner)
+    )
+  )
+  const columns = computed(() => resourceColumnsOf(copy.value))
 
   const {
     paginationProps,
@@ -193,13 +184,13 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Resources"
-        description="View and manage your resources."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -208,7 +199,7 @@
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create resource"
+            :label="copy.createResource"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -221,7 +212,8 @@
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter resources"
+            :label="copy.filterResources"
+            :labels="labels"
             :loading="loading"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
@@ -233,7 +225,7 @@
               v-if="error"
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
             <Card
@@ -245,12 +237,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-box"
-                  title="No resources yet"
-                  description="Create a resource to start serving traffic on your domains."
+                  :title="copy.emptyTitle"
+                  :description="copy.emptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Create resource"
+                      :label="copy.createResource"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"
@@ -279,13 +271,13 @@
                     <TableCellLink
                       :label="row.name"
                       :to="`/resources/${row.id}`"
-                      destination="Resources"
+                      :destination="copy.resourceDestination"
                     />
                   </template>
                   <template #cell-id="{ value }">
                     <TableCellId
                       :value="value"
-                      resource="resource"
+                      :resource="copy.resourceNoun"
                     />
                   </template>
                   <template #cell-domain="{ row }">
@@ -295,7 +287,7 @@
                       :more="
                         row.domains.slice(1).map((label) => ({ label, href: `https://${label}` }))
                       "
-                      :noun="{ one: 'domain', other: 'domains' }"
+                      :noun="copy.domainNoun"
                       copyable
                       wrap-lines
                     />
@@ -320,7 +312,7 @@
                       <DropdownMenuGroup>
                         <DropdownMenuItem
                           value="deploy"
-                          label="Deploy"
+                          :label="copy.deploy"
                         >
                           <template #leading
                             ><i
@@ -330,7 +322,7 @@
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           value="view"
-                          label="View details"
+                          :label="copy.viewDetails"
                         >
                           <template #leading
                             ><i
@@ -340,7 +332,7 @@
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           value="duplicate"
-                          label="Clone"
+                          :label="copy.clone"
                         >
                           <template #leading
                             ><i
@@ -352,7 +344,7 @@
                       <DropdownMenuGroup>
                         <DropdownMenuItem
                           value="delete"
-                          label="Delete"
+                          :label="copy.delete"
                           severity="danger"
                         >
                           <template #leading
@@ -368,12 +360,12 @@
                     <EmptyState
                       size="medium"
                       icon="az az-filter-off"
-                      title="No matching resources"
-                      description="No resource matches these filters."
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
                     >
                       <template #actions>
                         <Button
-                          label="Clear filters"
+                          :label="copy.clearFilters"
                           variant="outline"
                           size="small"
                           @click="clearFilters"
@@ -396,9 +388,9 @@
     </div>
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete resource"
+      :title="copy.deleteTitle"
       size="medium"
-      confirm-label="Delete resource"
+      :confirm-label="copy.deleteConfirm"
       :loading="deleting"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
@@ -414,10 +406,10 @@
           v-else
           key="delete-warning"
           severity="warning"
-          label="Once confirmed, this action can't be reversed."
+          :label="copy.deleteWarning"
         />
         <p class="m-0 text-body-sm text-(--text-muted)">
-          The selected resource will be deleted, along with its domains and settings.
+          {{ copy.deleteConsequence }}
         </p>
       </div>
     </ConfirmDialog>

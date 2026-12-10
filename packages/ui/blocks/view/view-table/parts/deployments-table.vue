@@ -20,21 +20,29 @@
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { type Deployment, DEPLOYMENT_STATUS } from '../lib/deployments'
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
 
-  defineProps<{
-    tableProps: CollectionTableProps<Deployment, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<Deployment, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TableCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: Deployment]
     action: [event: Event, payload: { value: DropdownMenuItemValue; row: Deployment }]
     'clear-filters': [event: MouseEvent]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const tableEl = ref<TableExposed<Deployment> | null>(null)
 
@@ -62,7 +70,7 @@
         </span>
         <Tag
           v-if="row.current"
-          label="Current"
+          :label="copy.current"
           severity="info"
           size="small"
           icon="az az-circle-arrow-up"
@@ -73,7 +81,7 @@
     <template #cell-id="{ value }">
       <TableCellId
         :value="value"
-        resource="deployment"
+        :resource="copy.deploymentNoun"
       />
     </template>
     <template #cell-status="{ row }">
@@ -95,7 +103,7 @@
       <TableCellLink
         :label="row.project"
         :to="`/projects/${row.projectId}`"
-        destination="Projects"
+        :destination="copy.projectDestination"
         icon="az az-box"
       />
     </template>
@@ -116,7 +124,7 @@
         <DropdownMenuGroup>
           <DropdownMenuItem
             value="view"
-            label="View details"
+            :label="copy.viewDetails"
           >
             <template #leading
               ><i
@@ -126,7 +134,7 @@
           </DropdownMenuItem>
           <DropdownMenuItem
             value="redeploy"
-            label="Redeploy"
+            :label="copy.redeploy"
           >
             <template #leading
               ><i
@@ -136,7 +144,7 @@
           </DropdownMenuItem>
           <DropdownMenuItem
             value="promote"
-            label="Promote to production"
+            :label="copy.promoteToProduction"
             :disabled="row.environment === 'Production' || row.status !== 'Ready'"
           >
             <template #leading
@@ -152,12 +160,12 @@
       <EmptyState
         size="medium"
         icon="az az-filter-off"
-        title="No matching deployments"
-        description="No deployment matches these filters."
+        :title="copy.deploymentsNoMatchTitle"
+        :description="copy.deploymentsNoMatchDescription"
       >
         <template #actions>
           <Button
-            label="Clear filters"
+            :label="copy.clearFilters"
             variant="outline"
             size="small"
             @click="(event: MouseEvent) => emit('clear-filters', event)"

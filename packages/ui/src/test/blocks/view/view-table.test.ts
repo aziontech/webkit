@@ -17,6 +17,22 @@ const resourceNames = (root: HTMLElement) =>
     .map((a) => a.textContent?.trim() ?? '')
     .filter((text) => /^resource-\d+$/.test(text))
 describe('view/view-table block', () => {
+  it('renames its heading, filter and columns through labels', () => {
+    const view = render(ViewTable, {
+      props: {
+        labels: {
+          createResource: 'Criar recurso',
+          filterResources: 'Filtrar recursos',
+          columnStatus: 'Situação'
+        }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Criar recurso' })).toBeTruthy()
+    expect(view.getByRole('combobox', { name: 'Filtrar recursos' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Situação')
+    expect(view.container.textContent).toContain('Last modified')
+  })
+
   it('sorts Last modified on the timestamp, not on a relative string', async () => {
     const view = render(ViewTable)
     const head = Array.from(view.container.querySelectorAll('th')).find((th) =>

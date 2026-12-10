@@ -7,12 +7,24 @@
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
+  import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
   import CollectionControls from './collection-controls.vue'
   import DeploymentsTable from './deployments-table.vue'
+
+  export interface DeploymentsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TableCopy>
+  }
+
+  const props = withDefaults(defineProps<DeploymentsPageProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const items = ref<Deployment[]>(sampleDeployments)
 
@@ -27,9 +39,9 @@
     loading: fetching
   } = useCollection({
     items,
-    columns: deploymentColumns,
+    columns: () => deploymentColumnsOf(copy.value),
     filtering: { fields: ['version', 'id', 'project', 'environment', 'author', 'status'] },
-    propertyFiltering: { properties: deploymentProperties },
+    propertyFiltering: { properties: () => deploymentPropertiesOf(copy.value) },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
@@ -71,7 +83,7 @@
       },
       ...items.value
     ]
-    toast.success(`${row.version} queued for redeploy.`, { description: row.project })
+    toast.success(copy.value.redeployQueued(row.version), { description: row.project })
   }
 
   const pendingPromotion = ref<Deployment | null>(null)
@@ -87,7 +99,7 @@
       return row
     })
     promoteOpen.value = false
-    toast.success(`${promoted.version} promoted to production.`, {
+    toast.success(copy.value.promoted(promoted.version), {
       description: promoted.project
     })
   }
@@ -106,13 +118,13 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Deployments"
-        description="Every deployment of your projects, newest first."
+        :title="copy.deploymentsTitle"
+        :description="copy.deploymentsDescription"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -126,7 +138,8 @@
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter deployments"
+            :label="copy.filterDeployments"
+            :labels="labels"
             :loading="loading"
             :download-disabled="!matchingItems.length"
             @refresh="refresh"
@@ -142,13 +155,13 @@
                 <EmptyState
                   size="medium"
                   icon="az az-cloud-upload"
-                  title="No deployments yet"
-                  description="Deploy a project and every run shows up here, with its version, status and environment."
+                  :title="copy.deploymentsEmptyTitle"
+                  :description="copy.deploymentsEmptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Documentation"
-                      aria-label="Documentation (opens in a new tab)"
+                      :label="copy.documentation"
+                      :aria-label="copy.documentationAriaLabel"
                       icon="az az-book"
                       variant="outline"
                       size="small"
@@ -170,6 +183,7 @@
                   :table-props="tableProps"
                   :pagination-props="paginationProps"
                   :loading="loading || fetching"
+                  :labels="labels"
                   @open="(_event, row) => openDeployment(row)"
                   @action="(_event, { value, row }) => onRowAction(value, row)"
                   @clear-filters="clearFilters"
@@ -182,15 +196,16 @@
     </div>
     <ConfirmDialog
       v-model:open="promoteOpen"
-      title="Promote to production"
+      :title="copy.promoteToProduction"
       variant="primary"
       size="medium"
-      confirm-label="Promote"
+      :confirm-label="copy.promote"
       @confirm="confirmPromote"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingPromotion?.version }} becomes the current production deployment of
-        {{ pendingPromotion?.project }}, in place of the one serving traffic now.
+        {{
+          copy.promoteDescription(pendingPromotion?.version ?? '', pendingPromotion?.project ?? '')
+        }}
       </p>
     </ConfirmDialog>
   </div>

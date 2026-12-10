@@ -1,0 +1,70 @@
+export const TABLE_COPY = {
+  title: 'Resources',
+  description: 'View and manage your resources.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  createResource: 'Create resource',
+  filterResources: 'Filter resources',
+  retry: 'Retry',
+
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  preferencesTitle: 'Table preferences',
+
+  propertyName: 'Name',
+  propertyAuthor: 'Author',
+  propertyStatus: 'Status',
+  propertyDomain: 'Domain',
+  columnName: 'Name',
+  columnStatus: 'Status',
+  columnId: 'ID',
+  columnDomains: 'Domains',
+  columnModified: 'Last modified',
+  resourceDestination: 'Resources',
+  resourceNoun: 'resource',
+  domainNoun: { one: 'domain', other: 'domains' },
+
+  deploy: 'Deploy',
+  viewDetails: 'View details',
+  clone: 'Clone',
+  delete: 'Delete',
+
+  emptyTitle: 'No resources yet',
+  emptyDescription: 'Create a resource to start serving traffic on your domains.',
+  noMatchTitle: 'No matching resources',
+  noMatchDescription: 'No resource matches these filters.',
+  clearFilters: 'Clear filters',
+
+  deleteTitle: 'Delete resource',
+  deleteConfirm: 'Delete resource',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteConsequence: 'The selected resource will be deleted, along with its domains and settings.',
+
+  deploymentsTitle: 'Deployments',
+  deploymentsDescription: 'Every deployment of your projects, newest first.',
+  filterDeployments: 'Filter deployments',
+  deploymentsEmptyTitle: 'No deployments yet',
+  deploymentsEmptyDescription:
+    'Deploy a project and every run shows up here, with its version, status and environment.',
+  deploymentsNoMatchTitle: 'No matching deployments',
+  deploymentsNoMatchDescription: 'No deployment matches these filters.',
+  propertyVersion: 'Version',
+  propertyProject: 'Project',
+  propertyEnvironment: 'Environment',
+  columnVersion: 'Version',
+  columnProject: 'Project',
+  columnEnvironment: 'Environment',
+  columnDeployed: 'Deployed',
+  current: 'Current',
+  deploymentNoun: 'deployment',
+  projectDestination: 'Projects',
+  redeploy: 'Redeploy',
+  promoteToProduction: 'Promote to production',
+  promote: 'Promote',
+  promoteDescription: (version: string, project: string) =>
+    `${version} becomes the current production deployment of ${project}, in place of the one serving traffic now.`,
+  redeployQueued: (version: string) => `${version} queued for redeploy.`,
+  promoted: (version: string) => `${version} promoted to production.`
+}
+
+export type TableCopy = typeof TABLE_COPY
