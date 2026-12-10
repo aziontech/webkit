@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "bytes",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Byte count to show; left empty, the component prints its unknown-size placeholder."
+  }
+ ],
+ "purpose": "Shows a byte count as a short, readable size (`1.2 MB`) in the reader's locale, so every screen that lists files, objects or data transferred writes sizes the same way instead of formatting its own string. It wraps `formatFileSize` of `useLocale` (binary steps of 1024, one decimal from KB up) and adds what a bare call does not: one translated placeholder for an unknown size, the exact byte count in a machine-readable `value`, a size that never breaks between number and unit, and one tag a block template or a table cell writes. It renders inline text that takes the type of the text around it.",
+ "useWhen": [
+  "A file, object or bucket size in a table cell, a list row or a details list (Storage file browser, deployment assets, uploads).",
+  "Data transferred or stored, stated as one figure inside a sentence or a key-value list."
+ ],
+ "avoidWhen": [
+  "A size measured against a limit or a quota → use `meter`.",
+  "A file shown as a card with its name, type and preview → use `file-preview`, which already prints the size.",
+  "A size that is a headline metric with a trend → use `stat-tile`."
+ ],
+ "related": [
+  "`file-preview` — a whole file card; prints its size the same way.",
+  "`meter` — a reading against a known limit (storage used of the plan).",
+  "`currency-amount` — the same idea for money.",
+  "`useLocale().formatFileSize` — the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter)."
+ ],
+ "bestPractices": [
+  "Use it in an app (`app` channel) only. It is an inline text atom: a docs page writes a size as text and a site band states sizes in its copy, so it is not registered as a content component (`rules/azion-ui-content-channels.md`).",
+  "Pass the raw byte count, never a preformatted string, so the locale and the unit step stay consistent.",
+  "Leave the size empty when the source does not know it; the component prints its own placeholder."
+ ]
+}

@@ -6,6 +6,7 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import FileSize from '@aziontech/ui/file-size'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
@@ -111,7 +112,9 @@
                 aria-hidden="true"
               />
               <span class="min-w-0 truncate">{{ item.name }}</span>
-              <span class="ms-auto shrink-0 text-(--text-muted)">{{ item.size }}</span>
+              <span class="ms-auto shrink-0 text-(--text-muted)">
+                <FileSize :bytes="item.bytes" />
+              </span>
             </li>
           </ul>
           <Field :invalid="!!destinationError">

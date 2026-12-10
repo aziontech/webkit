@@ -33,6 +33,13 @@ describe('dashboard/dashboard-scan-results', () => {
     expect(view.container.textContent).not.toContain('quarterly-report.pdf')
   })
 
+  it('shows each size through FileSize, with the byte count as its machine value', () => {
+    const view = render(ScanResults, { props: { submissions: [submission] } })
+    const size = view.container.querySelector('[data-slot="file-size"]')
+    expect(size?.tagName).toBe('DATA')
+    expect(size?.getAttribute('value')).toBe('120000')
+  })
+
   it('shows one empty state when there are no submissions', () => {
     const view = render(ScanResults, { props: { submissions: [] } })
     expect(view.container.textContent).toContain('No items yet')

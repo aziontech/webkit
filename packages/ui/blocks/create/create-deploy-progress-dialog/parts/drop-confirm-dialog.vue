@@ -4,6 +4,7 @@
   import DialogDescription from '@aziontech/ui/dialog-description'
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
+  import FileSize from '@aziontech/ui/file-size'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -27,23 +28,13 @@
   /** Whether the dialog is open. */
   const open = defineModel<boolean>('open', { default: false })
 
-  const { formatNumber } = useLocale()
-
-  const sizeFormat = (value: number) =>
-    formatNumber(value, {
-      style: 'unit',
-      unit: 'kilobyte',
-      unitDisplay: 'short',
-      maximumFractionDigits: 1
-    })
-
-  const formatSize = (bytes: number) => sizeFormat(bytes / 1000)
+  const { formatFileSize } = useLocale()
 
   const FILE_LIMIT = 100
   const shownFiles = sampleDroppedFiles.slice(0, FILE_LIMIT)
   const hiddenFileCount = sampleDroppedFiles.length - shownFiles.length
 
-  const manifest = `${sampleDroppedFiles.length} files · ${formatSize(
+  const manifest = `${sampleDroppedFiles.length} files · ${formatFileSize(
     sampleDroppedFiles.reduce((total, file) => total + file.size, 0)
   )}`
 
@@ -117,8 +108,8 @@
                 >
                   {{ file.path }}
                 </span>
-                <span class="ms-auto shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                  {{ formatSize(file.size) }}
+                <span class="ms-auto shrink-0 text-body-xs text-(--text-muted)">
+                  <FileSize :bytes="file.size" />
                 </span>
               </li>
               <li

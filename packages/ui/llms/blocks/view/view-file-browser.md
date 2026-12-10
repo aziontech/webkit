@@ -1,11 +1,11 @@
 # ViewFileBrowser (`view/view-file-browser`)
 
-> The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, Add folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The file browser a storage resource opens on: one flush `Card` holding a borderless `DataTable` whose toolbar is the whole page header. The toolbar stacks the storage name beside the storage glyph, a large row of the table’s own search plus the refresh and download IconButtons and the `CollectionPreferences` (columns section), then a `Breadcrumb` of the folder path beside the Add to files `SplitButton` (Upload file, Add folder). Folders stay first under any sort with a link-coloured folder glyph and a link-button name that opens them, a .. row leads back up once inside a folder, Size sorts on bytes and Last modified on the timestamp, the rows page at 50, files take a glyph by extension, Size is muted and Last modified is `TableCellTime` (the editor's avatar and a relative time); folders carry Open and files Download in their row menu, with Delete below, which opens a `ConfirmDialog` (a warning `Alert` and its typed confirmation phrase, the name). An empty folder renders the table’s empty slot: an `EmptyState` (This folder is empty) with a secondary Add to files split button, and a search that matches nothing shows No matching files with Clear search; inside a folder the .. row always remains. Built from `Card`, `DataTable` with `TableSearch`, `IconButton`, `Tooltip`, `CollectionPreferences` (columns section), `Breadcrumb`, `SplitButton`, `TableCellTime`, `FileSize`, `TableCellActions` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileSize](../../components/file-size.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -52,9 +52,9 @@ The last toolbar control is `CollectionPreferences` with only its columns sectio
 
 A `Breadcrumb` of the folder path, named `aria-label="Folder path"` so its landmark never shares the name of the layout's own breadcrumb, starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
 
-### F. Cell recipes — `TableCellTime` (optional)
+### F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 
-Folders sort first with a link-coloured folder glyph; the folder name is a `Button variant="link"` that opens it (a row click does the same for a pointer), and the `..` name is a link button named Go up to the parent folder; a `..` row leads back up once inside a folder; files take a glyph by extension (`az-json` for JSON, the generic `az-file` for a font or any type without its own glyph). Size (96 px) is muted. Last modified (176 px) is `TableCellTime`: the editor's avatar and a relative time that updates every minute, with the absolute time in its tooltip; both columns have fixed widths, so the loading rows lay out like the loaded table. While the table is narrower than `--container-sm` both columns hide (`narrow: false`) and a file's size and relative time move under its name, so the frozen actions column never covers half a cell.
+Folders sort first with a link-coloured folder glyph; the folder name is a `Button variant="link"` that opens it (a row click does the same for a pointer), and the `..` name is a link button named Go up to the parent folder; a `..` row leads back up once inside a folder; files take a glyph by extension (`az-json` for JSON, the generic `az-file` for a font or any type without its own glyph). Size (96 px) is a muted `FileSize` from the `bytes` field, so the byte count is formatted in the reader's locale and kept as the `value` of a `data` element; a folder shows a dash. Last modified (176 px) is `TableCellTime`: the editor's avatar and a relative time that updates every minute, with the absolute time in its tooltip; both columns have fixed widths, so the loading rows lay out like the loaded table. While the table is narrower than `--container-sm` both columns hide (`narrow: false`) and a file's size and relative time move under its name, so the frozen actions column never covers half a cell.
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -306,6 +306,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import FileSize from '@aziontech/ui/file-size'
   import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
@@ -616,11 +617,13 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
               </template>
 
               <template #cell-bytes="{ row: item }">
-                <span
-                  dir="ltr"
-                  class="text-(--text-muted)"
-                  >{{ item.size }}</span
-                >
+                <span class="text-(--text-muted)">
+                  <FileSize
+                    v-if="item.kind === 'file'"
+                    :bytes="item.bytes"
+                  />
+                  <template v-else>-</template>
+                </span>
               </template>
 
               <template #cell-modifiedAt="{ row: item }">
@@ -843,8 +846,6 @@ export interface FileRow {
   kind: FileRowKind
   /** The file glyph. */
   icon?: string
-  /** The size as shown. */
-  size: string
   /** The size in bytes, for sorting. */
   bytes: number
   /** When the file changed last. */
@@ -897,20 +898,17 @@ export const addToFilesActions = [
 
 export const UPLOAD_LIMIT = 300 * 1024 * 1024
 
-type FormatSize = (bytes: number) => string
-
 const extensionOf = (name: string) => name.split('.').pop()?.toLowerCase() ?? ''
 
 const folderName = (name: string) => (name.endsWith('/') ? name : `${name}/`)
 
-const fileRow = (name: string, formatSize: FormatSize, entry?: FileBrowserEntry): FileRow => {
+const fileRow = (name: string, entry?: FileBrowserEntry): FileRow => {
   const bytes = entry?.bytes ?? 0
   return {
     name,
     id: name,
     kind: 'file',
     icon: GLYPHS[extensionOf(name)] ?? 'az az-file',
-    size: formatSize(bytes),
     bytes,
     modifiedAt: entry?.modifiedAt,
     author: entry?.editor,
@@ -918,19 +916,13 @@ const fileRow = (name: string, formatSize: FormatSize, entry?: FileBrowserEntry)
   }
 }
 
-const toRow = (
-  kind: FileRowKind,
-  name: string,
-  formatSize: FormatSize,
-  entry?: FileBrowserEntry
-): FileRow => {
-  if (kind === 'file') return fileRow(name, formatSize, entry)
+const toRow = (kind: FileRowKind, name: string, entry?: FileBrowserEntry): FileRow => {
+  if (kind === 'file') return fileRow(name, entry)
   return {
     name,
     id: name,
     kind,
     icon: undefined,
-    size: '-',
     bytes: 0,
     modifiedAt: undefined,
     author: undefined,
@@ -938,20 +930,14 @@ const toRow = (
   }
 }
 
-export const listRows = (
-  entries: FileBrowserEntry[],
-  nested: boolean,
-  formatSize: FormatSize
-): FileRow[] => {
+export const listRows = (entries: FileBrowserEntry[], nested: boolean): FileRow[] => {
   const ofKind = (kind: FileBrowserEntryKind) =>
     entries
       .filter((entry) => entry.kind === kind)
-      .map((entry) =>
-        toRow(kind, kind === 'folder' ? folderName(entry.name) : entry.name, formatSize, entry)
-      )
+      .map((entry) => toRow(kind, kind === 'folder' ? folderName(entry.name) : entry.name, entry))
       .sort((a, b) => a.name.localeCompare(b.name))
   const list: FileRow[] = [...ofKind('folder'), ...ofKind('file')]
-  if (nested && list.length) list.unshift(toRow('parent', '..', formatSize))
+  if (nested && list.length) list.unshift(toRow('parent', '..'))
   return list
 }
 
@@ -1045,6 +1031,7 @@ export const destinationOptionsOf = (paths: string[]) => [
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import FileSize from '@aziontech/ui/file-size'
   import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
@@ -1105,11 +1092,10 @@ export const destinationOptionsOf = (paths: string[]) => [
         data-slot="narrow-summary"
         class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted) @sm/table:hidden"
       >
-        <span
-          dir="ltr"
+        <FileSize
+          :bytes="item.bytes"
           class="shrink-0"
-          >{{ item.size }}</span
-        >
+        />
         <TableCellTime
           v-if="item.modifiedAt"
           :value="item.modifiedAt"
@@ -1421,6 +1407,7 @@ export const destinationOptionsOf = (paths: string[]) => [
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import FileSize from '@aziontech/ui/file-size'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
@@ -1526,7 +1513,9 @@ export const destinationOptionsOf = (paths: string[]) => [
                 aria-hidden="true"
               />
               <span class="min-w-0 truncate">{{ item.name }}</span>
-              <span class="ms-auto shrink-0 text-(--text-muted)">{{ item.size }}</span>
+              <span class="ms-auto shrink-0 text-(--text-muted)">
+                <FileSize :bytes="item.bytes" />
+              </span>
             </li>
           </ul>
           <Field :invalid="!!destinationError">
@@ -1982,7 +1971,6 @@ export const destinationOptionsOf = (paths: string[]) => [
 ## `use-view-file-browser.ts`
 
 ```ts
-import { useLocale } from '@aziontech/ui/use-locale'
 import {
   computed,
   type ComputedRef,
@@ -2141,7 +2129,6 @@ const entryDialogs = (
 
 export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewFileBrowserReturn {
   const { path, selectedKeys } = options
-  const { formatFileSize } = useLocale()
 
   const rootName = computed(() => toValue(options.storageName) ?? sampleStorageName)
   const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
@@ -2156,9 +2143,7 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     items.value = [...source.value]
   })
 
-  const rows = computed<FileRow[]>(() =>
-    listRows(items.value, folderPath.value.length > 0, formatFileSize)
-  )
+  const rows = computed<FileRow[]>(() => listRows(items.value, folderPath.value.length > 0))
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, toValue(options.sorting)[0]))
 
   const openFolder = (target: string) => {

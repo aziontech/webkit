@@ -1,0 +1,16 @@
+{
+  "component": "file-size",
+  "title": "Components/Content/FileSize",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "Sizes from zero bytes to gigabytes, each passed as a raw `bytes` count.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Unknown",
+      "summary": "No `bytes`: the translated unknown-size placeholder, in muted text.",
+      "file": "unknown.vue"
+    }
+  ]
+}

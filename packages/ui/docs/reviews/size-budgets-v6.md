@@ -5879,3 +5879,5 @@ New entries for lane NP of run "Fase 1-2": table-cell-category 1.5 KB (measured 
 Budget-raise: config-provider 16.45 KB → 16.55 KB (measured 16.45 KB, was 16.40 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the English catalog the provider bundles. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
 
 Budget-raise: locales-pt-BR 14.85 KB → 14.95 KB (measured 14.87 KB): the two `referenceLabels` strings of `useReferenceLabels` (decision F12-NP-3) in the Portuguese catalog. Lane NP of run "Fase 1-2"; waits for the owner's approval (R4-OD-3).
+
+Budget-raise: config-provider 16.45 KB → 16.5 KB (measured 16.46 KB): the provider's English catalog gains the `fileSize` group (one string, the unknown-size placeholder of the new FileSize component, F12-FS-1); the entry had no headroom after the English split.

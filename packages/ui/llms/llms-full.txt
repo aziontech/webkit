@@ -4584,7 +4584,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-progress-dialog")`
-- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-locale`
+- Components: Button, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, FileSize, Item, OutcomeIcon, `PanelBody`, `PanelFooter`, `PanelHeader`, Progress, Spinner, Tag, Toast, ToggleGroup, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4796,7 +4796,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-deploy-template/create-deploy-template.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-template")`
-- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
+- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-escape-to-cancel`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/radio-list`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -6734,7 +6734,7 @@ First access reads only the lists that have a source: with `projects` and `domai
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
+- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, FileSize, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -8308,7 +8308,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-reference-labels`, `use-shortcuts`
+- Components: Alert, Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, FileSize, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, StatusIndicator, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-reference-labels`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -11645,7 +11645,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
+- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileSize, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11677,7 +11677,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - C. Toolbar actions — `Tooltip`, `IconButton` (optional)
 - D. Columns — `CollectionPreferences` (optional)
 - E. Path and create — `Breadcrumb`, `SplitButton` (required)
-- F. Cell recipes — `TableCellTime` (optional)
+- F. Cell recipes — `TableCellTime`, `FileSize` (optional)
 - G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 - I. Empty folder — `EmptyState`, `SplitButton` (required)
@@ -21258,6 +21258,82 @@ The root is a `Tag`; its `data-severity` and `data-size` come from Tag.
 ```
 
 2 more example(s) in [components/file-preview.md](components/file-preview.md).
+
+---
+
+<!-- components/file-size.md -->
+
+# File Size
+
+> Shows a byte count as a short, readable size (`1.2 MB`) in the reader's locale, so every screen that lists files, objects or data transferred writes sizes the same way instead of formatting its own string. It wraps `formatFileSize` of `useLocale` (binary steps of 1024, one decimal from KB up) and adds what a bare call does not: one translated placeholder for an unknown size, the exact byte count in a machine-readable `value`, a size that never breaks between number and unit, and one tag a block template or a table cell writes. It renders inline text that takes the type of the text around it.
+
+- Import: `import FileSize from '@aziontech/ui/file-size'`
+- Category: content · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- A file, object or bucket size in a table cell, a list row or a details list (Storage file browser, deployment assets, uploads).
+- Data transferred or stored, stated as one figure inside a sentence or a key-value list.
+
+## Do
+
+- Use it in an app (`app` channel) only. It is an inline text atom: a docs page writes a size as text and a site band states sizes in its copy, so it is not registered as a content component (`rules/azion-ui-content-channels.md`).
+- Pass the raw byte count, never a preformatted string, so the locale and the unit step stay consistent.
+- Leave the size empty when the source does not know it; the component prints its own placeholder.
+
+## Don’t
+
+- A size measured against a limit or a quota → use `meter`.
+- A file shown as a card with its name, type and preview → use `file-preview`, which already prints the size.
+- A size that is a headline metric with a trend → use `stat-tile`.
+
+## Related
+
+- `file-preview` — a whole file card; prints its size the same way.
+- `meter` — a reading against a known limit (storage used of the plan).
+- `currency-amount` — the same idea for money.
+- `useLocale().formatFileSize` — the formatter this component wraps; call it directly only where a string is needed (an `aria-label`, a message parameter).
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `bytes` | `number` | `undefined` | false | Byte count to show; left empty, the component prints its unknown-size placeholder. |
+
+## States
+
+- Visual states: `default` (any finite count of zero or more; `0` prints `0 B`), `unknown` (no byte count, or a value that is not a finite number of zero or more)
+- `data-unknown` is set when the size is unknown
+- It owns no loading, error, disabled, readonly or invalid state: a table or card around it renders `Skeleton` while the size loads
+
+## Accessibility
+
+- Not interactive and not focusable; no keyboard map.
+- With a known size the root is a native `data` element whose `value` holds the exact byte count; with an unknown size it is a `span` (a `data` element needs a `value`). Screen readers read the visible text: the formatted size, or the placeholder.
+- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="file-size"` and the `data-testid` fallback `file-size` on the root, a consumer `class` merged onto the root by Vue's attribute fallthrough (`cn` would add tailwind-merge, about 10 KB, to a 2 KB entry, and an inline atom has no utility a consumer needs to override), and the exported `FileSizeProps`.
+
+## Examples
+
+### Default
+
+```vue
+<script setup>
+  import FileSize from '@aziontech/ui/file-size'
+</script>
+
+<template>
+  <ul class="flex flex-col gap-(--spacing-xs)">
+    <li><FileSize :bytes="0" /></li>
+    <li><FileSize :bytes="512" /></li>
+    <li><FileSize :bytes="24678" /></li>
+    <li><FileSize :bytes="1258291" /></li>
+    <li><FileSize :bytes="5368709120" /></li>
+  </ul>
+</template>
+```
+
+1 more example(s) in [components/file-size.md](components/file-size.md).
 
 ---
 

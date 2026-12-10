@@ -11,6 +11,7 @@ import DeviceGroups from '../../../../blocks/detail/detail-version/variants/devi
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
 import NotFound from '../../../../blocks/detail/detail-version/variants/not-found.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
+import Source from '../../../../blocks/detail/detail-version/variants/source.vue'
 import VersionHistory from '../../../../blocks/detail/detail-version/variants/version-history.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { useToastRegion } from '../../toast-region'
@@ -237,6 +238,15 @@ describe('detail-version#VersionHistory', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('shows each source file size through FileSize and a dash for a folder', () => {
+    render(Source)
+    const table = screen.getByRole('table', { name: 'Source files' })
+    const sizes = Array.from(table.querySelectorAll('[data-slot="file-size"]'))
+    expect(sizes.map((size) => size.getAttribute('value'))).toContain('6144')
+    const folder = within(table).getByRole('button', { name: 'Open assets/' })
+    expect(folder.closest('tr')?.textContent).toContain('-')
   })
 })
 

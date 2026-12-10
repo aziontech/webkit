@@ -3,16 +3,15 @@
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
+  import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { matchesText } from '@aziontech/ui/use-collection'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
   import type { ScanResultsSubmission } from '../dashboard-scan-results.vue'
   import {
     formatScanScore,
-    formatScanSize,
     scanColumns,
     scanSourceLabels,
     scanSourceOptions,
@@ -32,8 +31,6 @@
   }
 
   const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
-
-  const { formatNumber } = useLocale()
 
   const search = ref(props.defaultSearch)
   const status = ref('all')
@@ -148,7 +145,7 @@
         <span class="tabular-nums">{{ formatScanScore(row.score) }}</span>
       </template>
       <template #cell-size="{ row }">
-        <span class="tabular-nums">{{ formatScanSize(row.size, formatNumber) }}</span>
+        <FileSize :bytes="row.size" />
       </template>
       <template #cell-source="{ row }">
         {{ scanSourceLabels[row.source] }}
