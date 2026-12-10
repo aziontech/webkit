@@ -77,8 +77,12 @@ describe('CollectionControls', () => {
     const view = mount()
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
-    expect(view.emitted('refresh')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
-    expect(view.emitted('download')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect((view.emitted('refresh') as unknown[][] | undefined)?.[0]?.[0]).toBeInstanceOf(
+      MouseEvent
+    )
+    expect((view.emitted('download') as unknown[][] | undefined)?.[0]?.[0]).toBeInstanceOf(
+      MouseEvent
+    )
   })
 
   it('moves Tab from the filter to Refresh, Download and the preferences; Enter and Space activate', async () => {
