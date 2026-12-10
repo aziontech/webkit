@@ -158,6 +158,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/function-copy.ts`; pass `labels` with any key (`{ addField: 'Adicionar campo' }`) to replace it.
 - **Tabs and documents:** single nouns, e.g. the tabs "Code" and "Settings", the documents "Source" and "Arguments"; a document never repeats its tab's name.
 - **Field count:** a number and the noun, e.g. "1 field", "2 fields".
 - **Buttons:** verb first, three words or fewer, e.g. "Add field", "Remove form", "Discard", "Save".
@@ -227,7 +228,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { useFunctionFields } from './composables/use-function-fields'
-  import { documents, loadMonaco, plainCopy, runtimeLabel, tabs } from './lib/function-editor'
+  import { FUNCTION_COPY, type FunctionCopy } from './lib/function-copy'
+  import { documents, loadMonaco, plainCopy, tabs } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
@@ -316,7 +318,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     loading?: boolean
     /** Why the save failed, shown in a danger alert in the save bar; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FunctionEditorLabels
   }
+
+  /** The editor's own copy; any key replaces the English default. */
+  export type FunctionEditorLabels = Partial<FunctionCopy>
 
   const props = withDefaults(defineProps<FunctionEditorProps>(), {
     service: undefined,
@@ -324,7 +331,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     defaultDraft: () => ({}),
     defaultOpenKeys: () => [],
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -345,6 +353,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
 
   type SchemaField = FunctionEditorField
 
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
+
   const savedService = computed<FunctionEditorService>(() => props.service ?? sampleService)
   const savedFields = computed<SchemaField[]>(() => props.fields ?? sampleFields)
 
@@ -359,7 +369,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   const formId = useId()
   const nameMessageId = useId()
   const groupName = useId()
-  const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys)
+  const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys, copy)
   const { moveStatus } = fieldList
 
   const guard = useUnsavedChanges(() => ({ form: { ...form }, fields: draftFields.value }), {
@@ -387,7 +397,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     (now, before) => {
       if (!before || now || props.error) return
       guard.commit()
-      toast.success(`${form.name} saved.`)
+      toast.success(copy.value.savedToast(form.name))
     }
   )
 
@@ -399,8 +409,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   }
   const save = (event: Event) => {
     if (saving.value) return
-    nameError.value = form.name.trim() ? '' : 'This field is required.'
-    codeError.value = form.code.trim() ? '' : 'This field is required.'
+    nameError.value = form.name.trim() ? '' : copy.value.required
+    codeError.value = form.code.trim() ? '' : copy.value.required
     if (codeError.value) {
       activeTab.value = 'code'
       activeDocument.value = 'code'
@@ -436,7 +446,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     <h1 class="sr-only">{{ form.name }}</h1>
     <PageTabs v-model="activeTab">
       <Tabs.Trigger
-        v-for="tab in tabs"
+        v-for="tab in tabs(copy)"
         :key="tab.value"
         :value="tab.value"
         :label="tab.label"
@@ -448,7 +458,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     >
       <div class="flex min-h-0 flex-1 flex-col">
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
-          <legend class="sr-only">{{ form.name }} settings</legend>
+          <legend class="sr-only">{{ copy.settingsLegend(form.name) }}</legend>
           <p
             class="sr-only"
             aria-live="polite"
@@ -469,14 +479,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
                 >
                   <ToggleGroup
                     v-model="activeDocument"
-                    :options="documents"
-                    aria-label="Editor document"
+                    :options="documents(copy)"
+                    :aria-label="copy.documentSwitch"
                   />
                   <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
                     {{
-                      activeDocument === 'code'
-                        ? runtimeLabel + ', running on request'
-                        : 'The fields an instance is asked for, and their defaults.'
+                      activeDocument === 'code' ? copy.codeHint(copy.runtime) : copy.argumentsHint
                     }}
                   </p>
                   <slot name="editor-actions" />
@@ -489,12 +497,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
                     <component
                       :is="split() ? ResizableRoot : 'div'"
                       :orientation="split() ? 'vertical' : undefined"
-                      :aria-label="split() ? 'Code and test run' : undefined"
+                      :aria-label="split() ? copy.codeAndTestRun : undefined"
                       :class="split() ? SPLIT_CLASS : 'flex min-h-0 w-full flex-1 flex-col'"
                     >
                       <component
                         :is="split() ? ResizablePane : 'div'"
-                        :aria-label="split() ? 'Source code' : undefined"
+                        :aria-label="split() ? copy.sourceCode : undefined"
                         class="flex min-h-0 w-full flex-1 flex-col"
                       >
                         <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -510,7 +518,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
                               pad-line-numbers
                               :loader="loadMonaco"
                               :invalid="!!codeError"
-                              aria-label="Source code"
+                              :aria-label="copy.sourceCode"
                               @ready="(editor: unknown) => emit('editor-ready', editor)"
                               @update:model-value="codeError = ''"
                             />
@@ -536,6 +544,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
                       :saving="saving"
                       :form-id="formId"
                       :fields="fieldList"
+                      :labels="labels"
                     />
                   </div>
                 </div>
@@ -553,6 +562,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
               :saving="saving"
               :name-message-id="nameMessageId"
               :group-name="groupName"
+              :labels="labels"
             />
           </Transition>
         </fieldset>
@@ -562,6 +572,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
       :open="dirty || saving"
       :saving="saving"
       :error="saveError"
+      :labels="labels"
       @shortcut="onSaveShortcut"
       @discard="discard"
       @save="save"
@@ -784,6 +795,7 @@ export const sampleRunId = 'run_7f21c9'
 import type { CodeEditorMonacoModule } from '@aziontech/ui/code-editor'
 
 import type { FunctionEditorField } from '../edit-function.vue'
+import type { FunctionCopy } from './function-copy'
 
 export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
   const [{ default: EditorWorker }, { default: JsonWorker }, { default: TsWorker }] =
@@ -802,38 +814,40 @@ export const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
   return await import('monaco-editor')
 }
 
-export const tabs = [
-  { value: 'code', label: 'Code' },
-  { value: 'settings', label: 'Settings' }
+export const tabs = (copy: FunctionCopy) => [
+  { value: 'code', label: copy.tabCode },
+  { value: 'settings', label: copy.tabSettings }
 ]
-export const documents = [
-  { label: 'Source', value: 'code' },
-  { label: 'Arguments', value: 'arguments' }
+export const documents = (copy: FunctionCopy) => [
+  { label: copy.documentSource, value: 'code' },
+  { label: copy.documentArguments, value: 'arguments' }
 ]
-export const fieldTypes = [
-  { value: 'string', label: 'Text' },
-  { value: 'integer', label: 'Integer' },
-  { value: 'number', label: 'Number' },
-  { value: 'boolean', label: 'True / false' },
-  { value: 'select', label: 'Choice' },
-  { value: 'array', label: 'List' }
+export const fieldTypes = (copy: FunctionCopy) => [
+  { value: 'string', label: copy.fieldTypeText },
+  { value: 'integer', label: copy.fieldTypeInteger },
+  { value: 'number', label: copy.fieldTypeNumber },
+  { value: 'boolean', label: copy.fieldTypeBoolean },
+  { value: 'select', label: copy.fieldTypeChoice },
+  { value: 'array', label: copy.fieldTypeList }
 ]
-export const itemTypes = [
-  { value: 'string', label: 'Text' },
-  { value: 'integer', label: 'Integer' },
-  { value: 'number', label: 'Number' }
+export const itemTypes = (copy: FunctionCopy) => [
+  { value: 'string', label: copy.fieldTypeText },
+  { value: 'integer', label: copy.fieldTypeInteger },
+  { value: 'number', label: copy.fieldTypeNumber }
 ]
 
-export const runtimeLabel = 'JavaScript'
 export const cleanSchema = JSON.stringify({ type: 'object', properties: {} }, null, 2)
 
-export const fieldTypeLabel = (type: string) =>
-  fieldTypes.find((option) => option.value === type)?.label ?? type
-export const itemTypeLabel = (type: string) =>
-  itemTypes.find((option) => option.value === type)?.label ?? type
-export const summary = (field: FunctionEditorField) =>
-  field.type === 'array' ? 'List of ' + itemTypeLabel(field.itemType) : fieldTypeLabel(field.type)
-export const fieldName = (field: FunctionEditorField) => field.key || 'this field'
+export const fieldTypeLabel = (copy: FunctionCopy, type: string) =>
+  fieldTypes(copy).find((option) => option.value === type)?.label ?? type
+export const itemTypeLabel = (copy: FunctionCopy, type: string) =>
+  itemTypes(copy).find((option) => option.value === type)?.label ?? type
+export const summary = (copy: FunctionCopy, field: FunctionEditorField) =>
+  field.type === 'array'
+    ? copy.listOfType(itemTypeLabel(copy, field.itemType))
+    : fieldTypeLabel(copy, field.type)
+export const fieldName = (copy: FunctionCopy, field: FunctionEditorField) =>
+  field.key || copy.thisField
 
 export const linesToList = (text: string) =>
   text
@@ -872,12 +886,159 @@ export const emptyField = (id: string): FunctionEditorField => ({
 export const plainCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 ```
 
+## `lib/function-copy.ts`
+
+```ts
+export const FUNCTION_COPY = {
+  tabCode: 'Code',
+  tabSettings: 'Settings',
+  documentSource: 'Source',
+  documentArguments: 'Arguments',
+  documentSwitch: 'Editor document',
+  runtime: 'JavaScript',
+  codeHint: (runtime: string) => `${runtime}, running on request`,
+  argumentsHint: 'The fields an instance is asked for, and their defaults.',
+  settingsLegend: (name: string) => `${name} settings`,
+  codeAndTestRun: 'Code and test run',
+  sourceCode: 'Source code',
+  required: 'This field is required.',
+  savedToast: (name: string) => `${name} saved.`,
+
+  fieldTypeText: 'Text',
+  fieldTypeInteger: 'Integer',
+  fieldTypeNumber: 'Number',
+  fieldTypeBoolean: 'True / false',
+  fieldTypeChoice: 'Choice',
+  fieldTypeList: 'List',
+  listOfType: (type: string) => `List of ${type}`,
+  thisField: 'this field',
+
+  fieldsCount: (count: number) => (count === 1 ? '1 field' : `${count} fields`),
+  addField: 'Add field',
+  removeForm: 'Remove form',
+  removeFormDescription: (count: number) =>
+    `The ${count} ${count === 1 ? 'field' : 'fields'} of the argument form are removed. Discard brings them back until you save.`,
+  argumentForm: 'Argument form',
+  schema: 'Schema',
+  schemaEditor: 'Argument form schema, as JSON',
+  resizeSchema: 'Resize the schema',
+  fields: 'Fields',
+  emptyTitle: 'This form has no fields',
+  emptyDescription: 'Add the first argument the service reads.',
+  readAboutArguments: 'Read about arguments',
+
+  orderOf: (name: string) => `Order of ${name}`,
+  moveUp: (name: string) => `Move ${name} up`,
+  moveDown: (name: string) => `Move ${name} down`,
+  unnamedField: 'Unnamed field',
+  requiredTag: 'Required',
+  needsName: 'Needs a name',
+  duplicateTooltip: 'Duplicate this field',
+  duplicate: (name: string) => `Duplicate ${name}`,
+  removeTooltip: 'Remove this field',
+  remove: (name: string) => `Remove ${name}`,
+  showSettings: (name: string) => `Show the settings for ${name}`,
+  hideSettings: (name: string) => `Hide the settings for ${name}`,
+  moved: (name: string, position: number, count: number) =>
+    `${name} moved to position ${position} of ${count}.`,
+  keyMissing: 'Give the field a name.',
+  keyInvalid: 'Letters, digits and underscore, not starting with a digit.',
+  keyTaken: 'Another field already uses this name.',
+
+  fieldName: 'Name',
+  fieldNamePlaceholder: 'cookie_name',
+  fieldNameDescription: 'The key in the arguments object, and what the service reads.',
+  fieldType: 'Type',
+  fieldTypeDescription: 'What the field accepts, and the control the form renders.',
+  fieldLabel: 'Label',
+  fieldLabelDescription: 'How the field is named in the form. Falls back to the key.',
+  fieldLabelPlaceholder: 'Max Age (seconds)',
+  fieldDescription: 'Description',
+  fieldDescriptionDescription: 'The guidance under the field.',
+  fieldDescriptionPlaceholder: 'What this argument does',
+  fieldRequired: 'Required',
+  fieldRequiredDescription: 'The form refuses to save without it.',
+  fieldDefault: 'Default',
+  fieldDefaultDescription: 'Seeds the arguments an instance starts from.',
+  noDefault: 'No default',
+  oneValuePerLine: 'One value per line',
+  minimumLength: 'Minimum length',
+  maximumLength: 'Maximum length',
+  noMinimum: 'No minimum',
+  noMaximum: 'No maximum',
+  pattern: 'Pattern',
+  patternPlaceholder: '^[a-z0-9_-]+$',
+  patternDescription: 'A regular expression the value has to match.',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  choices: 'Choices',
+  choicesPlaceholder: 'webp\navif\njpeg',
+  choicesDescription: 'One per line. These are the values the form offers.',
+  listOf: 'List of',
+  listOfDescription: 'The type of every value in the list.',
+
+  general: 'General',
+  name: 'Name',
+  nameDescription: 'Give a unique and descriptive name to identify your service.',
+  runtimeGroup: 'Runtime',
+  runtimeTitle: 'Runtime',
+  runtimeDescription: "The runtime isn't editable after the service is created.",
+  executionEnvironment: 'Execution environment',
+  executionEnvironmentHint:
+    'Where in the request path the service runs, each stage handing the code a different request.',
+  runsOn: 'Runs on',
+  onRequest: 'On request',
+  onRequestDescription: 'Runs on each request the service handles, after routing.',
+  atGateway: 'At the gateway',
+  atGatewayDescription:
+    'Runs at the gateway, before routing, where a request can still be refused.',
+  status: 'Status',
+  active: 'Active',
+  activeDescription: 'An inactive service keeps its code and stops running.',
+
+  saving: 'Saving changes…',
+  unsaved: 'You have unsaved changes.',
+  discard: 'Discard',
+  save: 'Save',
+  offline: 'Not saved. You are offline; check your connection and save again.',
+
+  testRun: 'Test run',
+  runTest: 'Run test',
+  shortcutGroup: 'Page',
+  running: 'Running',
+  completed: 'Completed',
+  copyRunId: 'Copy the run ID',
+  waiting: 'Waiting for the function to answer.',
+  runResult: '200, served from the transform and written to cache.',
+  runDetails: 'Run details',
+  trace: 'Trace',
+  traceHint:
+    "One row per span, placed against the run's own clock. Select a row to read what it measured.",
+  traceLabel: 'Trace of the test run',
+  tracePending: 'The trace appears when the run finishes.',
+  logs: 'Logs',
+  runningTest: 'Running the test…',
+  noLogs: 'No log lines yet.'
+}
+
+export type FunctionCopy = typeof FUNCTION_COPY
+```
+
 ## `composables/use-function-fields.ts`
 
 ```ts
-import { computed, type ComputedRef, nextTick, type Ref, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  type Ref,
+  ref,
+  toValue
+} from 'vue'
 
 import type { FunctionEditorField } from '../edit-function.vue'
+import type { FunctionCopy } from '../lib/function-copy'
 import { emptyField, fieldName } from '../lib/function-editor'
 
 export interface UseFunctionFieldsReturn {
@@ -914,14 +1075,17 @@ function useFieldExpansion(defaultOpenKeys: string[]) {
   return { isExpanded, toggle, open, close }
 }
 
-function useFieldKeys(draftFields: Ref<FunctionEditorField[]>) {
+function useFieldKeys(
+  draftFields: Ref<FunctionEditorField[]>,
+  copy: MaybeRefOrGetter<FunctionCopy>
+) {
   const touched = ref(new Set<string>())
   const keyError = (field: FunctionEditorField) => {
     const key = field.key.trim()
-    if (!key) return touched.value.has(field.id) ? 'Give the field a name.' : ''
-    if (!VALID_KEY.test(key)) return 'Letters, digits and underscore, not starting with a digit.'
+    if (!key) return touched.value.has(field.id) ? toValue(copy).keyMissing : ''
+    if (!VALID_KEY.test(key)) return toValue(copy).keyInvalid
     return draftFields.value.some((other) => other.id !== field.id && other.key.trim() === key)
-      ? 'Another field already uses this name.'
+      ? toValue(copy).keyTaken
       : ''
   }
   const touch = (id: string) => {
@@ -940,10 +1104,11 @@ function focusMoved(formId: string, id: string, direction: number) {
 export function useFunctionFields(
   draftFields: Ref<FunctionEditorField[]>,
   formId: string,
-  defaultOpenKeys: string[]
+  defaultOpenKeys: string[],
+  copy: MaybeRefOrGetter<FunctionCopy>
 ): UseFunctionFieldsReturn {
   const { isExpanded, toggle, open, close } = useFieldExpansion(defaultOpenKeys)
-  const { keyError, touch } = useFieldKeys(draftFields)
+  const { keyError, touch } = useFieldKeys(draftFields, copy)
   const status = ref('')
   let sequence = draftFields.value.length
   const nextId = () => 'field-' + (sequence += 1)
@@ -968,7 +1133,8 @@ export function useFunctionFields(
     if (to < 0 || to >= draftFields.value.length) return
     const [moved] = draftFields.value.splice(index, 1)
     draftFields.value.splice(to, 0, moved)
-    status.value = `${fieldName(moved)} moved to position ${to + 1} of ${draftFields.value.length}.`
+    const words = toValue(copy)
+    status.value = words.moved(fieldName(words, moved), to + 1, draftFields.value.length)
     nextTick(() => focusMoved(formId, moved.id, direction))
   }
 
@@ -991,9 +1157,20 @@ export function useFunctionFields(
 ```ts
 import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
-import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  onScopeDispose,
+  readonly,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 import type { FunctionEditorDocument, FunctionEditorTab } from '../edit-function.vue'
+import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -1018,7 +1195,7 @@ export interface UseFunctionTestRunReturn {
   clearError: () => void
 }
 
-function useSimulatedSave() {
+function useSimulatedSave(copy: MaybeRefOrGetter<FunctionCopy>) {
   const saving = ref(false)
   const saveError = ref('')
   let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -1028,8 +1205,7 @@ function useSimulatedSave() {
     saving.value = true
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
-      if (globalThis.navigator?.onLine === false)
-        saveError.value = 'Not saved. You are offline; check your connection and save again.'
+      if (globalThis.navigator?.onLine === false) saveError.value = toValue(copy).offline
       saving.value = false
     }, 900)
   }
@@ -1067,7 +1243,9 @@ function useEditorRunShortcut(running: Readonly<Ref<boolean>>, runTest: () => vo
   return onEditorReady
 }
 
-export function useFunctionTestRun(): UseFunctionTestRunReturn {
+export function useFunctionTestRun(
+  copy: MaybeRefOrGetter<FunctionCopy> = FUNCTION_COPY
+): UseFunctionTestRunReturn {
   const activeTab = ref<FunctionEditorTab>('code')
   const activeDocument = ref<FunctionEditorDocument>('code')
   const runStatus = ref('completed')
@@ -1092,8 +1270,8 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   onScopeDispose(() => clearTimeout(runTimer))
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Run test',
-    group: 'Page',
+    label: toValue(copy).runTest,
+    group: toValue(copy).shortcutGroup,
     when: () => activeTab.value === 'code' && !running.value,
     handler: () => runTest()
   })
@@ -1108,7 +1286,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     running,
     runTest,
     onEditorReady,
-    ...useSimulatedSave()
+    ...useSimulatedSave(copy)
   }
 }
 ```
@@ -1131,6 +1309,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import { cleanSchema, loadMonaco } from '../lib/function-editor'
   import FunctionFieldItem from './function-field-item.vue'
 
@@ -1141,9 +1320,13 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     formId: string
     /** The field list behaviour. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionArgumentsProps>()
+  const props = withDefaults(defineProps<FunctionArgumentsProps>(), { labels: () => ({}) })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
   const schema = defineModel<string>('schema', { required: true })
   const draftFields = defineModel<FunctionEditorField[]>('draftFields', { required: true })
@@ -1187,11 +1370,11 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
     >
       <span class="text-label-sm text-(--text-muted)">
-        {{ draftFields.length }} {{ draftFields.length === 1 ? 'field' : 'fields' }}
+        {{ copy.fieldsCount(draftFields.length) }}
       </span>
       <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
         <Button
-          label="Add field"
+          :label="copy.addField"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -1200,15 +1383,15 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
         />
         <ConfirmDialog
           v-model:open="removeFormOpen"
-          title="Remove form"
-          :description="`The ${draftFields.length} ${draftFields.length === 1 ? 'field' : 'fields'} of the argument form are removed. Discard brings them back until you save.`"
-          confirm-label="Remove form"
+          :title="copy.removeForm"
+          :description="copy.removeFormDescription(draftFields.length)"
+          :confirm-label="copy.removeForm"
           size="small"
           @confirm="removeForm"
         >
           <template #trigger>
             <Button
-              label="Remove form"
+              :label="copy.removeForm"
               variant="outline"
               size="medium"
               icon="az az-x"
@@ -1225,7 +1408,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       <ResizableRoot
         class="w-full"
         :orientation="splitStacked ? 'vertical' : 'horizontal'"
-        aria-label="Argument form"
+        :aria-label="copy.argumentForm"
       >
         <ResizablePane
           :basis="splitStacked ? schemaHeight : schemaWidth"
@@ -1233,7 +1416,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           collapsible
           :min="splitStacked ? 160 : 280"
           :max="schemaMax"
-          aria-label="Schema"
+          :aria-label="copy.schema"
           @update:basis="setSchemaBasis"
         >
           <div class="flex min-h-0 w-full flex-1 flex-col">
@@ -1248,14 +1431,14 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                   :bordered="false"
                   pad-line-numbers
                   :loader="loadMonaco"
-                  aria-label="Argument form schema, as JSON"
+                  :aria-label="copy.schemaEditor"
                 />
               </div>
             </div>
           </div>
         </ResizablePane>
-        <ResizableHandle aria-label="Resize the schema" />
-        <ResizablePane aria-label="Fields">
+        <ResizableHandle :aria-label="copy.resizeSchema" />
+        <ResizablePane :aria-label="copy.fields">
           <div
             v-if="draftFields.length === 0"
             class="flex min-h-0 flex-1 p-(--spacing-sm)"
@@ -1264,20 +1447,20 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
               <EmptyState
                 bordered
                 icon="az az-circle-plus"
-                title="This form has no fields"
-                description="Add the first argument the service reads."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
                 class="w-full"
               >
                 <template #actions>
                   <Button
-                    label="Add field"
+                    :label="copy.addField"
                     variant="secondary"
                     size="medium"
                     icon="az az-plus"
                     @click="fields.addField"
                   />
                   <Link
-                    label="Read about arguments"
+                    :label="copy.readAboutArguments"
                     size="medium"
                     href="https://example.com/docs/arguments"
                     target="_blank"
@@ -1305,6 +1488,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                       :count="draftFields.length"
                       :form-id="formId"
                       :fields="fields"
+                      :labels="labels"
                     />
                   </Item.List>
                 </template>
@@ -1326,9 +1510,11 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import { fieldName, summary } from '../lib/function-editor'
   import FunctionFieldSettings from './function-field-settings.vue'
 
@@ -1341,9 +1527,13 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     formId: string
     /** The field list the item belongs to. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionFieldItemProps>()
+  const props = withDefaults(defineProps<FunctionFieldItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
   const field = defineModel<FunctionEditorField>('field', { required: true })
 
@@ -1363,7 +1553,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
         <div
           class="flex shrink-0 items-center"
           role="group"
-          :aria-label="'Order of ' + fieldName(field)"
+          :aria-label="copy.orderOf(fieldName(copy, field))"
         >
           <IconButton
             :id="`${formId}-up-${field.id}`"
@@ -1371,7 +1561,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
             variant="ghost"
             size="small"
             :disabled="index === 0"
-            :aria-label="'Move ' + fieldName(field) + ' up'"
+            :aria-label="copy.moveUp(fieldName(copy, field))"
             @click="fields.move(index, -1)"
           />
           <IconButton
@@ -1380,7 +1570,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
             variant="ghost"
             size="small"
             :disabled="index === count - 1"
-            :aria-label="'Move ' + fieldName(field) + ' down'"
+            :aria-label="copy.moveDown(fieldName(copy, field))"
             @click="fields.move(index, 1)"
           />
         </div>
@@ -1391,12 +1581,12 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                 :data-empty="!field.key || null"
                 class="truncate text-label-code-sm data-empty:text-(--text-muted)"
               >
-                {{ field.key || 'Unnamed field' }}
+                {{ field.key || copy.unnamedField }}
               </span>
             </Item.Title>
             <div class="hidden min-w-0 md:block">
               <Item.Description>
-                <span class="block truncate">{{ summary(field) }}</span>
+                <span class="block truncate">{{ summary(copy, field) }}</span>
               </Item.Description>
             </div>
           </div>
@@ -1405,32 +1595,32 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           <Tag
             v-if="field.required"
             key="required"
-            label="Required"
+            :label="copy.requiredTag"
             severity="info"
             size="small"
           />
           <Tag
             v-if="fields.keyError(field)"
             key="needs-name"
-            label="Needs a name"
+            :label="copy.needsName"
             severity="warning"
             size="small"
           />
-          <Tooltip content="Duplicate this field">
+          <Tooltip :content="copy.duplicateTooltip">
             <IconButton
               icon="az az-copy"
               variant="outline"
               size="small"
-              :aria-label="'Duplicate ' + (field.key || 'this field')"
+              :aria-label="copy.duplicate(fieldName(copy, field))"
               @click="fields.duplicateField(index)"
             />
           </Tooltip>
-          <Tooltip content="Remove this field">
+          <Tooltip :content="copy.removeTooltip">
             <IconButton
               icon="az az-trash"
               variant="outline"
               size="small"
-              :aria-label="'Remove ' + (field.key || 'this field')"
+              :aria-label="copy.remove(fieldName(copy, field))"
               @click="fields.removeField(index)"
             />
           </Tooltip>
@@ -1441,9 +1631,9 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
             :aria-expanded="fields.isExpanded(field.id)"
             :aria-controls="formId + '-body-' + field.id"
             :aria-label="
-              (fields.isExpanded(field.id) ? 'Hide' : 'Show') +
-              ' the settings for ' +
-              (field.key || 'this field')
+              fields.isExpanded(field.id)
+                ? copy.hideSettings(fieldName(copy, field))
+                : copy.showSettings(fieldName(copy, field))
             "
             @click="fields.toggle(field.id)"
           />
@@ -1460,6 +1650,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
               v-model:field="field"
               :form-id="formId"
               :fields="fields"
+              :labels="labels"
             />
           </div>
         </div>
@@ -1480,9 +1671,11 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import {
     fieldTypeLabel,
     fieldTypes,
@@ -1498,30 +1691,34 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     formId: string
     /** The field list the row belongs to. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionFieldSettingsProps>()
+  const props = withDefaults(defineProps<FunctionFieldSettingsProps>(), { labels: () => ({}) })
 
   const field = defineModel<FunctionEditorField>('field', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
   <Item.List>
     <SettingsRow
       stackable
-      title="Name"
-      description="The key in the arguments object, and what the service reads."
+      :title="copy.fieldName"
+      :description="copy.fieldNameDescription"
     >
       <div class="contents">
         <Input
           :id="formId + '-key-' + field.id"
           v-model="field.key"
           size="medium"
-          placeholder="cookie_name"
+          :placeholder="copy.fieldNamePlaceholder"
           autocomplete="off"
           :spellcheck="false"
           class="w-full"
-          aria-label="Name"
+          :aria-label="copy.fieldName"
           :invalid="!!fields.keyError(field)"
           :aria-describedby="fields.keyError(field) ? formId + '-message-' + field.id : undefined"
           @blur="fields.touch(field.id)"
@@ -1535,57 +1732,57 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Type"
-      description="What the field accepts, and the control the form renders."
+      :title="copy.fieldType"
+      :description="copy.fieldTypeDescription"
     >
       <Select
-        :options="fieldTypes"
+        :options="fieldTypes(copy)"
         v-model="field.type"
         size="medium"
         class="w-full"
-        :display-value="fieldTypeLabel"
+        :display-value="(type: string) => fieldTypeLabel(copy, type)"
         @update:model-value="resetForType(field)"
       >
-        <Select.Trigger aria-label="Type" />
+        <Select.Trigger :aria-label="copy.fieldType" />
         <Select.Content />
       </Select>
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Label"
-      description="How the field is named in the form. Falls back to the key."
+      :title="copy.fieldLabel"
+      :description="copy.fieldLabelDescription"
     >
       <Input
         v-model="field.title"
         size="medium"
-        :placeholder="field.key || 'Max Age (seconds)'"
+        :placeholder="field.key || copy.fieldLabelPlaceholder"
         autocomplete="off"
         class="w-full"
-        aria-label="Label"
+        :aria-label="copy.fieldLabel"
       />
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Description"
-      description="The guidance under the field."
+      :title="copy.fieldDescription"
+      :description="copy.fieldDescriptionDescription"
     >
       <Input
         v-model="field.description"
         size="medium"
-        placeholder="What this argument does"
+        :placeholder="copy.fieldDescriptionPlaceholder"
         autocomplete="off"
         class="w-full"
-        aria-label="Description"
+        :aria-label="copy.fieldDescription"
       />
     </SettingsRow>
     <SettingsRow
-      title="Required"
-      description="The form refuses to save without it."
+      :title="copy.fieldRequired"
+      :description="copy.fieldRequiredDescription"
       variant="compact"
     >
       <Switch
         v-model="field.required"
-        aria-label="Required"
+        :aria-label="copy.fieldRequired"
       />
     </SettingsRow>
     <Item size="small">
@@ -1594,8 +1791,8 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
         :class="field.type === 'array' ? 'flex-col items-stretch' : 'items-center'"
       >
         <Item.Content>
-          <Item.Title>Default</Item.Title>
-          <Item.Description>Seeds the arguments an instance starts from.</Item.Description>
+          <Item.Title>{{ copy.fieldDefault }}</Item.Title>
+          <Item.Description>{{ copy.fieldDefaultDescription }}</Item.Description>
         </Item.Content>
         <div
           class="flex"
@@ -1611,7 +1808,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
             <Switch
               v-if="field.type === 'boolean'"
               v-model="field.default"
-              aria-label="Default"
+              :aria-label="copy.fieldDefault"
             />
             <div
               v-else
@@ -1622,10 +1819,10 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                 v-model="field.default"
                 size="medium"
                 class="w-full"
-                placeholder="No default"
+                :placeholder="copy.noDefault"
                 :disabled="field.options.length === 0"
               >
-                <Select.Trigger aria-label="Default" />
+                <Select.Trigger :aria-label="copy.fieldDefault" />
                 <Select.Content>
                   <Select.Item
                     v-for="option in field.options"
@@ -1643,9 +1840,9 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                 <Textarea
                   :model-value="listToLines(field.default)"
                   :rows="3"
-                  placeholder="One value per line"
+                  :placeholder="copy.oneValuePerLine"
                   class="w-full"
-                  aria-label="Default"
+                  :aria-label="copy.fieldDefault"
                   @update:model-value="field.default = linesToList($event)"
                 />
               </div>
@@ -1659,10 +1856,10 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
                   :inputmode="
                     field.type === 'integer' || field.type === 'number' ? 'numeric' : undefined
                   "
-                  placeholder="No default"
+                  :placeholder="copy.noDefault"
                   autocomplete="off"
                   class="w-full"
-                  aria-label="Default"
+                  :aria-label="copy.fieldDefault"
                 />
               </div>
             </div>
@@ -1673,48 +1870,48 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     <SettingsRow
       stackable
       v-if="field.type === 'string'"
-      title="Minimum length"
+      :title="copy.minimumLength"
     >
       <Input
         v-model="field.minLength"
         size="medium"
         inputmode="numeric"
-        placeholder="No minimum"
+        :placeholder="copy.noMinimum"
         class="w-full"
-        aria-label="Minimum length"
+        :aria-label="copy.minimumLength"
       />
     </SettingsRow>
     <SettingsRow
       stackable
       key="settings-row-2"
       v-if="field.type === 'string'"
-      title="Maximum length"
+      :title="copy.maximumLength"
     >
       <Input
         v-model="field.maxLength"
         size="medium"
         inputmode="numeric"
-        placeholder="No maximum"
+        :placeholder="copy.noMaximum"
         class="w-full"
-        aria-label="Maximum length"
+        :aria-label="copy.maximumLength"
       />
     </SettingsRow>
     <SettingsRow
       key="settings-row-3"
       v-if="field.type === 'string'"
-      title="Pattern"
-      description="A regular expression the value has to match."
+      :title="copy.pattern"
+      :description="copy.patternDescription"
       variant="stacked"
     >
       <div class="contents">
         <Input
           v-model="field.pattern"
           size="medium"
-          placeholder="^[a-z0-9_-]+$"
+          :placeholder="copy.patternPlaceholder"
           autocomplete="off"
           :spellcheck="false"
           class="w-full"
-          aria-label="Pattern"
+          :aria-label="copy.pattern"
         />
       </div>
     </SettingsRow>
@@ -1722,46 +1919,46 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       stackable
       key="settings-row-4"
       v-if="field.type === 'integer' || field.type === 'number'"
-      title="Minimum"
+      :title="copy.minimum"
     >
       <Input
         v-model="field.minimum"
         size="medium"
         inputmode="numeric"
-        placeholder="No minimum"
+        :placeholder="copy.noMinimum"
         class="w-full"
-        aria-label="Minimum"
+        :aria-label="copy.minimum"
       />
     </SettingsRow>
     <SettingsRow
       stackable
       key="settings-row-5"
       v-if="field.type === 'integer' || field.type === 'number'"
-      title="Maximum"
+      :title="copy.maximum"
     >
       <Input
         v-model="field.maximum"
         size="medium"
         inputmode="numeric"
-        placeholder="No maximum"
+        :placeholder="copy.noMaximum"
         class="w-full"
-        aria-label="Maximum"
+        :aria-label="copy.maximum"
       />
     </SettingsRow>
     <SettingsRow
       key="settings-row-6"
       v-if="field.type === 'select'"
-      title="Choices"
-      description="One per line. These are the values the form offers."
+      :title="copy.choices"
+      :description="copy.choicesDescription"
       variant="stacked"
     >
       <div class="contents">
         <Textarea
           :model-value="listToLines(field.options)"
           :rows="3"
-          placeholder="webp&#10;avif&#10;jpeg"
+          :placeholder="copy.choicesPlaceholder"
           class="w-full"
-          aria-label="Choices"
+          :aria-label="copy.choices"
           @update:model-value="field.options = linesToList($event)"
         />
       </div>
@@ -1770,17 +1967,17 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       stackable
       key="settings-row-7"
       v-if="field.type === 'array'"
-      title="List of"
-      description="The type of every value in the list."
+      :title="copy.listOf"
+      :description="copy.listOfDescription"
     >
       <Select
-        :options="itemTypes"
+        :options="itemTypes(copy)"
         v-model="field.itemType"
         size="medium"
         class="w-full"
-        :display-value="itemTypeLabel"
+        :display-value="(type: string) => itemTypeLabel(copy, type)"
       >
-        <Select.Trigger aria-label="List of" />
+        <Select.Trigger :aria-label="copy.listOf" />
         <Select.Content />
       </Select>
     </SettingsRow>
@@ -1797,6 +1994,9 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
   export interface FunctionSaveBarProps {
     /** The bar shows: there are unsaved edits or a save is in flight. */
@@ -1805,9 +2005,11 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     saving: boolean
     /** Why the save failed. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionSaveBarProps>()
+  const props = withDefaults(defineProps<FunctionSaveBarProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: Event]
@@ -1815,6 +2017,8 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     discard: [event: MouseEvent]
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1840,12 +2044,12 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           data-testid="code-editor-save-error"
         />
       </template>
-      {{ saving ? 'Saving changes…' : 'You have unsaved changes.' }}
+      {{ saving ? copy.saving : copy.unsaved }}
 
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -1858,7 +2062,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           @click="(event: Event) => emit('save', event)"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"
@@ -1884,9 +2088,10 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { FunctionEditorService } from '../edit-function.vue'
-  import { runtimeLabel } from '../lib/function-editor'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
   export interface FunctionSettingsTabProps {
     /** The save is in flight: the fields lock. */
@@ -1895,12 +2100,16 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     nameMessageId: string
     /** Name of the execution environment radio group. */
     groupName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionSettingsTabProps>()
+  const props = withDefaults(defineProps<FunctionSettingsTabProps>(), { labels: () => ({}) })
 
   const form = defineModel<FunctionEditorService>('form', { required: true })
   const nameError = defineModel<string>('nameError', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1909,22 +2118,22 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       class="layout-section-start m-0 flex min-w-0 flex-col border-0 p-0"
       :disabled="saving"
     >
-      <SettingsGroup label="General">
+      <SettingsGroup :label="copy.general">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 stackable
-                title="Name"
+                :title="copy.name"
                 required
-                description="Give a unique and descriptive name to identify your service."
+                :description="copy.nameDescription"
               >
                 <Input
                   id="service-name"
                   v-model="form.name"
                   size="large"
                   class="w-full"
-                  aria-label="Name"
+                  :aria-label="copy.name"
                   autocomplete="off"
                   required
                   :invalid="!!nameError"
@@ -1942,20 +2151,20 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
         </Card>
       </SettingsGroup>
 
-      <SettingsGroup label="Runtime">
+      <SettingsGroup :label="copy.runtimeGroup">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 stackable
-                title="Runtime"
-                description="The runtime isn't editable after the service is created."
+                :title="copy.runtimeTitle"
+                :description="copy.runtimeDescription"
               >
                 <Input
-                  :model-value="runtimeLabel"
+                  :model-value="copy.runtime"
                   size="large"
                   class="w-full"
-                  aria-label="Runtime"
+                  :aria-label="copy.runtimeTitle"
                   readonly
                   disabled
                 >
@@ -1973,31 +2182,31 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       </SettingsGroup>
 
       <SettingsGroup
-        label="Execution environment"
-        hint="Where in the request path the service runs, each stage handing the code a different request."
+        :label="copy.executionEnvironment"
+        :hint="copy.executionEnvironmentHint"
       >
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Runs on"
+                :title="copy.runsOn"
                 variant="stacked"
               >
                 <RadioGroup
                   v-model="form.executionEnvironment"
                   variant="card"
                   :name="groupName"
-                  aria-label="Execution environment"
+                  :aria-label="copy.executionEnvironment"
                 >
                   <RadioGroup.Item
                     value="request"
-                    description="Runs on each request the service handles, after routing."
-                    >On request</RadioGroup.Item
+                    :description="copy.onRequestDescription"
+                    >{{ copy.onRequest }}</RadioGroup.Item
                   >
                   <RadioGroup.Item
                     value="gateway"
-                    description="Runs at the gateway, before routing, where a request can still be refused."
-                    >At the gateway</RadioGroup.Item
+                    :description="copy.atGatewayDescription"
+                    >{{ copy.atGateway }}</RadioGroup.Item
                   >
                 </RadioGroup>
               </SettingsRow>
@@ -2006,18 +2215,18 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
         </Card>
       </SettingsGroup>
 
-      <SettingsGroup label="Status">
+      <SettingsGroup :label="copy.status">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Active"
-                description="An inactive service keeps its code and stops running."
+                :title="copy.active"
+                :description="copy.activeDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.active"
-                  aria-label="Active"
+                  :aria-label="copy.active"
                 />
               </SettingsRow>
             </Item.List>
@@ -2040,7 +2249,9 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Trace from '@aziontech/ui/trace'
+  import { computed } from 'vue'
 
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import {
     sampleRunDetails,
     sampleRunId,
@@ -2052,13 +2263,17 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   export interface FunctionTestRunPaneProps {
     /** The test run is in flight. */
     running: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionTestRunPaneProps>()
+  const props = withDefaults(defineProps<FunctionTestRunPaneProps>(), { labels: () => ({}) })
 
   const basis = defineModel<number>('basis', { required: true })
   const open = defineModel<boolean>('open', { required: true })
   const selectedSpan = defineModel<string>('selectedKey', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -2068,7 +2283,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     collapsible
     :min="200"
     :max="720"
-    aria-label="Test run"
+    :aria-label="copy.testRun"
   >
     <section
       aria-labelledby="test-run-title"
@@ -2079,17 +2294,17 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           id="test-run-title"
           class="text-label-md text-(--text-default)"
         >
-          Test run
+          {{ copy.testRun }}
         </h2>
         <StatusIndicator
           :severity="running ? 'info' : 'success'"
-          :label="running ? 'Running' : 'Completed'"
+          :label="running ? copy.running : copy.completed"
           :loading="running"
         />
         <span class="truncate text-label-code-sm text-(--text-muted)">{{ sampleRunId }}</span>
         <CopyButton
           :value="sampleRunId"
-          aria-label="Copy the run ID"
+          :aria-label="copy.copyRunId"
           variant="outline"
           size="small"
         />
@@ -2104,18 +2319,14 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           sampleRunRequest
         }}</span>
         <span class="text-body-sm text-(--text-muted)">
-          {{
-            running
-              ? 'Waiting for the function to answer.'
-              : '200, served from the transform and written to cache.'
-          }}
+          {{ running ? copy.waiting : copy.runResult }}
         </span>
       </div>
 
       <KeyValueList
         :columns="4"
         :loading="running"
-        aria-label="Run details"
+        :aria-label="copy.runDetails"
       >
         <KeyValueList.Item
           v-for="detail in sampleRunDetails"
@@ -2127,36 +2338,35 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       </KeyValueList>
 
       <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">Trace</h3>
+        <h3 class="text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
         <p class="text-body-sm text-(--text-muted)">
-          One row per span, placed against the run's own clock. Select a row to read what it
-          measured.
+          {{ copy.traceHint }}
         </p>
         <Trace
           v-if="!running"
           v-model:selected-key="selectedSpan"
           :spans="sampleRunSpans"
-          aria-label="Trace of the test run"
+          :aria-label="copy.traceLabel"
         />
         <p
           v-else
           role="status"
           class="rounded-(--shape-card) border border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
         >
-          The trace appears when the run finishes.
+          {{ copy.tracePending }}
         </p>
       </div>
 
       <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">Logs</h3>
+        <h3 class="text-label-sm text-(--text-default)">{{ copy.logs }}</h3>
         <LogViewer
           :lines="sampleRunLines"
           :loading="running"
-          loading-label="Running the test…"
+          :loading-label="copy.runningTest"
           copyable
         >
           <LogViewerContent>
-            <template #empty>No log lines yet.</template>
+            <template #empty>{{ copy.noLogs }}</template>
           </LogViewerContent>
         </LogViewer>
       </div>

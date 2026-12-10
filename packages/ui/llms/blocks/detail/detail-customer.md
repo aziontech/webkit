@@ -158,6 +158,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `customer-copy.ts`; pass `labels` with any key (`{ newTicket: 'Novo chamado' }`) to replace it.
 - **Heading:** the customer's full name, with the organization ("Acme Inc.") as the description; "Customer" while loading or failed.
 - **Actions:** "Edit", "New ticket"; the menu "More actions" with "Merge customer", "Export data", "Delete customer".
 - **Details:** "Details" over "Email", "Phone", "Local time" ("9:45 AM" then "America/New_York"), "Language" ("English (United States)"), "Organization", "Tags", "Customer since" ("March 12, 2024"); copy buttons "Copy email", "Copy phone number".
@@ -222,6 +223,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from './customer-copy'
   import CustomerActivityTab from './parts/customer-activity-tab.vue'
   import CustomerClock from './parts/customer-clock.vue'
   import CustomerDetailsPanel from './parts/customer-details-panel.vue'
@@ -324,6 +326,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
     body: string
   }
 
+  export type DetailCustomerLabels = Partial<CustomerCopy>
+
   export interface DetailCustomerProps {
     /** The customer the page shows. Left out, the sample renders. */
     customer?: DetailCustomerCustomer
@@ -343,6 +347,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
     error?: string
     /** A note is being saved; Add note shows its loading state. */
     saving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DetailCustomerLabels
   }
 
   const props = withDefaults(defineProps<DetailCustomerProps>(), {
@@ -354,7 +360,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
     now: undefined,
     loading: false,
     error: '',
-    saving: false
+    saving: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -371,6 +378,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 
   const tab = defineModel<DetailCustomerTab>('tab', { default: 'tickets' })
   const draft = defineModel<string>('draft', { default: '' })
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const blocked = computed(() => props.loading || props.error !== '')
   const customer = computed(() => props.customer ?? (blocked.value ? undefined : sampleCustomer))
@@ -389,7 +398,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 <template>
   <CustomerClock :now="clock">
     <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-col">
-      <PageHeader :title="customer?.name ?? 'Customer'">
+      <PageHeader :title="customer?.name ?? copy.titleFallback">
         <template #icon>
           <Skeleton
             v-if="loading"
@@ -415,7 +424,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
         >
           <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
             <Button
-              label="Edit"
+              :label="copy.edit"
               icon="az az-pencil"
               variant="outline"
               size="medium"
@@ -429,12 +438,12 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
               @select="(event, value) => emit('customer-action', event, value)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip content="More actions">
+                <Tooltip :content="copy.moreActions">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="outline"
                     size="medium"
-                    aria-label="More actions"
+                    :aria-label="copy.moreActions"
                     :disabled="loading"
                   />
                 </Tooltip>
@@ -442,7 +451,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="merge"
-                  label="Merge customer"
+                  :label="copy.mergeCustomer"
                 >
                   <template #leading>
                     <i
@@ -453,7 +462,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="export"
-                  label="Export data"
+                  :label="copy.exportData"
                 >
                   <template #leading>
                     <i
@@ -464,7 +473,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete customer"
+                  :label="copy.deleteCustomer"
                   severity="danger"
                 >
                   <template #leading>
@@ -477,7 +486,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
               </DropdownMenu.Group>
             </DropdownMenu>
             <Button
-              label="New ticket"
+              :label="copy.newTicket"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -492,9 +501,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
         <Alert
           v-if="error"
           severity="danger"
-          title="Couldn't load this customer"
+          :title="copy.loadErrorTitle"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <div
@@ -506,6 +515,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
             :satisfaction="satisfaction"
             :now="clock"
             :loading="loading"
+            :labels="labels"
           />
           <Tabs
             v-model="tab"
@@ -514,15 +524,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
             <Tabs.List>
               <Tabs.Trigger
                 value="tickets"
-                label="Tickets"
+                :label="copy.tabTickets"
               />
               <Tabs.Trigger
                 value="activity"
-                label="Activity"
+                :label="copy.tabActivity"
               />
               <Tabs.Trigger
                 value="notes"
-                label="Notes"
+                :label="copy.tabNotes"
               />
             </Tabs.List>
             <Tabs.Content value="tickets">
@@ -530,6 +540,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 :tickets="tickets"
                 :name="name"
                 :loading="loading"
+                :labels="labels"
                 @open-ticket="(event, ticket) => emit('open-ticket', event, ticket)"
                 @new-ticket="(event) => emit('new-ticket', event)"
               />
@@ -540,6 +551,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 :name="name"
                 :loading="loading"
                 :now="clock"
+                :labels="labels"
               />
             </Tabs.Content>
             <Tabs.Content value="notes">
@@ -549,6 +561,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
                 :name="name"
                 :loading="loading"
                 :saving="saving"
+                :labels="labels"
                 @add-note="(event, text) => emit('add-note', event, text)"
               />
             </Tabs.Content>
@@ -755,6 +768,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
   import type { DetailCustomerCustomer, DetailCustomerSatisfaction } from '../detail-customer.vue'
 
   export interface CustomerDetailsPanelProps {
@@ -766,16 +780,21 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     now?: string | number | Date
     /** Skeletons stand in for the values. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerDetailsPanelProps>(), {
     customer: undefined,
     satisfaction: undefined,
     now: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
-  const { formatDate, formatNumber, plural } = useLocale()
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
+
+  const { formatDate, formatNumber } = useLocale()
 
   const tick = ref<number | undefined>(undefined)
   let timer: ReturnType<typeof setInterval> | undefined
@@ -803,39 +822,40 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   const score = computed(() =>
     formatNumber(props.satisfaction?.average ?? 0, { maximumFractionDigits: 1 })
   )
-  const surveys = computed(() =>
-    plural(props.satisfaction?.surveys ?? 0, { one: '{count} survey', other: '{count} surveys' })
-  )
+  const surveys = computed(() => {
+    const count = props.satisfaction?.surveys ?? 0
+    return copy.value.surveysCount(count, formatNumber(count))
+  })
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-    <Card title="Details">
+    <Card :title="copy.detailsTitle">
       <KeyValueList
         :loading="loading"
-        aria-label="Customer details"
+        :aria-label="copy.detailsLabel"
       >
-        <KeyValueList.Item label="Email">
+        <KeyValueList.Item :label="copy.email">
           <template v-if="customer">
             <bdi class="min-w-0 truncate">{{ customer.email }}</bdi>
             <CopyButton
               :value="customer.email"
-              aria-label="Copy email"
+              :aria-label="copy.copyEmail"
               size="small"
             />
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Phone">
+        <KeyValueList.Item :label="copy.phone">
           <template v-if="customer?.phone">
             <bdi dir="ltr">{{ customer.phone }}</bdi>
             <CopyButton
               :value="customer.phone"
-              aria-label="Copy phone number"
+              :aria-label="copy.copyPhone"
               size="small"
             />
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Local time">
+        <KeyValueList.Item :label="copy.localTime">
           <template v-if="customer">
             <bdi v-if="localTime">{{ localTime }}</bdi>
             <span class="text-(--text-muted)"
@@ -843,10 +863,10 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
             >
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Language">
+        <KeyValueList.Item :label="copy.language">
           <template v-if="customer">{{ customer.language }}</template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Organization">
+        <KeyValueList.Item :label="copy.organization">
           <template v-if="customer">
             <Link
               v-if="customer.organizationHref"
@@ -858,11 +878,11 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
             <bdi v-else>{{ customer.organization }}</bdi>
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Tags">
+        <KeyValueList.Item :label="copy.tags">
           <ul
             v-if="customer?.tags.length"
             class="flex min-w-0 flex-wrap gap-(--spacing-2xs)"
-            aria-label="Tags"
+            :aria-label="copy.tags"
           >
             <li
               v-for="tag in customer.tags"
@@ -876,13 +896,13 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
             </li>
           </ul>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Customer since">
+        <KeyValueList.Item :label="copy.customerSince">
           <template v-if="customer">{{ since }}</template>
         </KeyValueList.Item>
       </KeyValueList>
     </Card>
 
-    <Card title="Satisfaction">
+    <Card :title="copy.satisfactionTitle">
       <Skeleton
         v-if="loading"
         width="12rem"
@@ -897,13 +917,13 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
           readonly
           size="small"
         />
-        <p class="text-body-sm text-(--text-muted)">{{ score }} out of 5 from {{ surveys }}</p>
+        <p class="text-body-sm text-(--text-muted)">{{ copy.ratingSummary(score, surveys) }}</p>
       </div>
       <p
         v-else
         class="text-body-sm text-(--text-muted)"
       >
-        No ratings yet
+        {{ copy.noRatings }}
       </p>
     </Card>
   </div>
@@ -923,7 +943,9 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
   import type { DetailCustomerTicket, DetailCustomerTicketStatus } from '../detail-customer.vue'
 
   export interface CustomerTicketsTabProps {
@@ -933,29 +955,39 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     name?: string
     /** Skeleton rows stand in for the tickets. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
-  withDefaults(defineProps<CustomerTicketsTabProps>(), { name: '', loading: false })
+  const props = withDefaults(defineProps<CustomerTicketsTabProps>(), {
+    name: '',
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'open-ticket': [event: MouseEvent, ticket: DetailCustomerTicket]
     'new-ticket': [event: MouseEvent]
   }>()
 
-  const columns: TableColumn[] = [
-    { id: 'subject', accessorKey: 'subject', header: 'Subject', principal: true },
-    { id: 'status', accessorKey: 'status', header: 'Status', minWidth: 96 },
-    { id: 'priority', accessorKey: 'priority', header: 'Priority', minWidth: 120 },
-    { id: 'sla', accessorKey: 'dueAt', header: 'Next reply', minWidth: 144 },
-    { id: 'updated', accessorKey: 'updatedAt', header: 'Updated', minWidth: 120 }
-  ]
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
-  const statuses: Record<DetailCustomerTicketStatus, { label: string; severity: TagSeverity }> = {
-    open: { label: 'Open', severity: 'info' },
-    pending: { label: 'Pending', severity: 'warning' },
-    solved: { label: 'Solved', severity: 'success' },
-    closed: { label: 'Closed', severity: 'neutral' }
-  }
+  const columns = computed<TableColumn[]>(() => [
+    { id: 'subject', accessorKey: 'subject', header: copy.value.columnSubject, principal: true },
+    { id: 'status', accessorKey: 'status', header: copy.value.columnStatus, minWidth: 96 },
+    { id: 'priority', accessorKey: 'priority', header: copy.value.columnPriority, minWidth: 120 },
+    { id: 'sla', accessorKey: 'dueAt', header: copy.value.columnNextReply, minWidth: 144 },
+    { id: 'updated', accessorKey: 'updatedAt', header: copy.value.columnUpdated, minWidth: 120 }
+  ])
+
+  const statuses = computed<
+    Record<DetailCustomerTicketStatus, { label: string; severity: TagSeverity }>
+  >(() => ({
+    open: { label: copy.value.statusOpen, severity: 'info' },
+    pending: { label: copy.value.statusPending, severity: 'warning' },
+    solved: { label: copy.value.statusSolved, severity: 'success' },
+    closed: { label: copy.value.statusClosed, severity: 'neutral' }
+  }))
 
   const running = (ticket: DetailCustomerTicket) =>
     ticket.dueAt !== '' && (ticket.status === 'open' || ticket.status === 'pending')
@@ -971,7 +1003,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     :loading="loading"
   >
     <template #caption>
-      <span class="sr-only">{{ name ? `Tickets from ${name}` : 'Tickets' }}</span>
+      <span class="sr-only">{{ copy.ticketsOf(name) }}</span>
     </template>
     <template #cell-subject="{ row }">
       <span class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -1010,7 +1042,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
           aria-hidden="true"
           >—</span
         >
-        <span class="sr-only">No SLA running</span>
+        <span class="sr-only">{{ copy.noSla }}</span>
       </template>
     </template>
     <template #cell-updated="{ row }">
@@ -1021,12 +1053,12 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
         :heading-level="3"
         size="small"
         icon="az az-ticket"
-        title="No tickets yet"
-        :description="`${name || 'This customer'} has not contacted support yet.`"
+        :title="copy.ticketsEmptyTitle"
+        :description="copy.ticketsEmptyDescription(name)"
       >
         <template #actions>
           <Button
-            label="New ticket"
+            :label="copy.newTicket"
             icon="az az-plus"
             variant="secondary"
             size="small"
@@ -1048,6 +1080,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onMounted, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
   import type { DetailCustomerEvent, DetailCustomerEventType } from '../detail-customer.vue'
 
   export interface CustomerActivityTabProps {
@@ -1059,13 +1092,18 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     loading?: boolean
     /** A fixed reference time; while set, the day headings read in UTC. */
     now?: string | number | Date
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerActivityTabProps>(), {
     name: '',
     loading: false,
-    now: undefined
+    now: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const markers: Record<DetailCustomerEventType, { icon: string; severity: TimelineItemSeverity }> =
     {
@@ -1100,14 +1138,14 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     v-if="!loading && !activity.length"
     size="small"
     icon="az az-history"
-    title="No activity yet"
-    description="Tickets, replies and ratings show here as they happen."
+    :title="copy.activityEmptyTitle"
+    :description="copy.activityEmptyDescription"
   />
   <Timeline
     v-else
     :loading="loading"
     time-format="relative"
-    :aria-label="name ? `Activity of ${name}` : 'Activity'"
+    :aria-label="copy.activityOf(name)"
   >
     <Timeline.Group
       v-for="day in days"
@@ -1139,6 +1177,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
   import Textarea from '@aziontech/ui/textarea'
   import { computed, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
   import type { DetailCustomerNote } from '../detail-customer.vue'
 
   export interface CustomerNotesTabProps {
@@ -1150,17 +1189,22 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     loading?: boolean
     /** A note is being saved. */
     saving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerNotesTabProps>(), {
     name: '',
     loading: false,
-    saving: false
+    saving: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'add-note': [event: MouseEvent, text: string]
   }>()
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const draft = defineModel<string>('draft', { default: '' })
 
@@ -1181,7 +1225,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
       v-if="loading || notes.length"
       :loading="loading"
       timestamp-format="relative"
-      :aria-label="name ? `Notes on ${name}` : 'Notes'"
+      :aria-label="copy.notesOf(name)"
     >
       <MessageThread.Item
         v-for="note in notes"
@@ -1206,26 +1250,90 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
         :invalid="missing"
         :disabled="loading"
       >
-        <Field.Label>Add a note</Field.Label>
+        <Field.Label>{{ copy.addNoteLabel }}</Field.Label>
         <Textarea
           v-model="draft"
           auto-resize
           :min-rows="3"
           dir="auto"
         />
-        <Field.Description>Only agents can read notes.</Field.Description>
-        <Field.Error v-if="missing">Write the note first.</Field.Error>
+        <Field.Description>{{ copy.notesHint }}</Field.Description>
+        <Field.Error v-if="missing">{{ copy.noteMissing }}</Field.Error>
       </Field>
       <Button
-        label="Add note"
+        :label="copy.addNote"
         variant="secondary"
         size="medium"
         :loading="saving"
-        loading-label="Saving the note"
+        :loading-label="copy.savingNote"
         :disabled="loading"
         @click="onAdd"
       />
     </div>
   </div>
 </template>
+```
+
+## `customer-copy.ts`
+
+```ts
+export const CUSTOMER_COPY = {
+  titleFallback: 'Customer',
+  edit: 'Edit',
+  moreActions: 'More actions',
+  mergeCustomer: 'Merge customer',
+  exportData: 'Export data',
+  deleteCustomer: 'Delete customer',
+  newTicket: 'New ticket',
+  loadErrorTitle: "Couldn't load this customer",
+  retry: 'Retry',
+  tabTickets: 'Tickets',
+  tabActivity: 'Activity',
+  tabNotes: 'Notes',
+
+  detailsTitle: 'Details',
+  detailsLabel: 'Customer details',
+  email: 'Email',
+  copyEmail: 'Copy email',
+  phone: 'Phone',
+  copyPhone: 'Copy phone number',
+  localTime: 'Local time',
+  language: 'Language',
+  organization: 'Organization',
+  tags: 'Tags',
+  customerSince: 'Customer since',
+  satisfactionTitle: 'Satisfaction',
+  surveysCount: (count: number, formatted: string) =>
+    count === 1 ? `${formatted} survey` : `${formatted} surveys`,
+  ratingSummary: (score: string, surveys: string) => `${score} out of 5 from ${surveys}`,
+  noRatings: 'No ratings yet',
+
+  columnSubject: 'Subject',
+  columnStatus: 'Status',
+  columnPriority: 'Priority',
+  columnNextReply: 'Next reply',
+  columnUpdated: 'Updated',
+  statusOpen: 'Open',
+  statusPending: 'Pending',
+  statusSolved: 'Solved',
+  statusClosed: 'Closed',
+  ticketsOf: (name: string) => (name ? `Tickets from ${name}` : 'Tickets'),
+  noSla: 'No SLA running',
+  ticketsEmptyTitle: 'No tickets yet',
+  ticketsEmptyDescription: (name: string) =>
+    `${name || 'This customer'} has not contacted support yet.`,
+
+  activityEmptyTitle: 'No activity yet',
+  activityEmptyDescription: 'Tickets, replies and ratings show here as they happen.',
+  activityOf: (name: string) => (name ? `Activity of ${name}` : 'Activity'),
+
+  notesOf: (name: string) => (name ? `Notes on ${name}` : 'Notes'),
+  addNoteLabel: 'Add a note',
+  notesHint: 'Only agents can read notes.',
+  noteMissing: 'Write the note first.',
+  addNote: 'Add note',
+  savingNote: 'Saving the note'
+}
+
+export type CustomerCopy = typeof CUSTOMER_COPY
 ```

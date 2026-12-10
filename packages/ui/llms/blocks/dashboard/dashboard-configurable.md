@@ -108,12 +108,13 @@ The block takes its series through props and emits every change; it fetches noth
 
 | Prop              | Type                          | What it does                                                                                                                            |
 | ----------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `labels`          | `string[]`                    | The interval labels of the time charts.                                                                                                 |
+| `periods`         | `string[]`                    | The interval names of the time charts, oldest first.                                                                                    |
 | `series`          | `ConfigurableDashboardSeries` | The series of each chart card, by card (`requests`, `regions`, `transfer`, `errors`, `latency`). A card left out shows its empty state. |
 | `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
 | `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
 | `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
 | `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
+| `labels`          | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                    |
 | `v-model:editing` | `boolean`                     | Edit mode (handles, resize corners, span tags and the help line); default `false`.                                                      |
 
 | Event            | Payload   | When                                                               |
@@ -135,7 +136,7 @@ To go live, render the block from a page that owns the request and the saved lay
 <template>
   <DashboardConfigurable
     v-model:layout="layout"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? {}"
     :sources="data?.sources ?? []"
     :loading="pending"
@@ -166,6 +167,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `configurable-copy.ts`; pass `labels` with any key (`{ editLayout: 'Editar layout' }`) to replace it.
 - **Title:** `Traffic overview`. **Description:** `Requests, regions, errors and response time for the period, in the layout you set.`
 - **Mode button:** `Edit layout`, then `Done`. Never `Save`; changes apply as they happen.
 - **Reset:** `Reset layout`.
@@ -219,8 +221,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import DashboardGrid, { type DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from './configurable-copy'
   import DashboardCard from './parts/dashboard-card.vue'
   import LayoutControls from './parts/layout-controls.vue'
   import { useDashboardConfigurable } from './use-dashboard-configurable'
@@ -237,9 +240,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     Record<ConfigurableDashboardChartId, ChartSeries[]>
   >
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ConfigurableDashboardLabels = Partial<ConfigurableCopy>
+
   export interface ConfigurableDashboardProps {
-    /** The interval labels of the time charts. Left out, the sample renders. */
-    labels?: string[]
+    /** The interval names of the time charts, oldest first. Left out, the sample renders. */
+    periods?: string[]
     /** The series of each chart card. Left out, the sample renders. */
     series?: ConfigurableDashboardSeries
     /** The services ranked in Top sources. Left out, the sample renders. */
@@ -248,14 +254,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ConfigurableDashboardLabels
   }
 
   const props = withDefaults(defineProps<ConfigurableDashboardProps>(), {
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     sources: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -265,9 +274,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const layoutModel = defineModel<DashboardGridLayoutItem[]>('layout')
   const editing = defineModel<boolean>('editing', { default: false })
 
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
+
   const {
     layout,
-    labels,
+    periods,
     sources,
     nothing,
     customized,
@@ -277,7 +288,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     formatterOf,
     reset,
     moveCard
-  } = useDashboardConfigurable(() => props, layoutModel)
+  } = useDashboardConfigurable(
+    () => props,
+    layoutModel,
+    () => copy.value
+  )
 
   const activeIndex = ref<number | null>(null)
 </script>
@@ -286,14 +301,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Traffic overview"
-        description="Requests, regions, errors and response time for the period, in the layout you set."
+        :title="copy.title"
+        :description="copy.description"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the traffic overview. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-configurable__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -301,13 +316,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="nothing"
         bordered
         icon="az az-chart-bar"
-        title="No requests yet"
-        description="Requests, regions, errors and response time appear here once a service serves its first request."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         data-testid="dashboard-configurable__empty"
       >
         <template #actions>
           <Button
-            label="Create application"
+            :label="copy.createApplication"
             icon="az az-plus"
             size="medium"
             href="/applications/new"
@@ -319,6 +334,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="!nothing"
         v-model:editing="editing"
         :customized="customized"
+        :labels="labels"
         @reset="reset"
       />
 
@@ -326,7 +342,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="!nothing"
         v-model:layout="layout"
         :editing="editing"
-        aria-label="Traffic overview cards"
+        :aria-label="copy.gridLabel"
         :min-span="3"
         :max-span="12"
         :min-height="280"
@@ -347,6 +363,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :editing="editing"
             :loading="loading"
             :error="error"
+            :periods="periods"
             :labels="labels"
             :series="seriesOf(card.id)"
             :sources="sources"
@@ -497,6 +514,54 @@ export const sampleSources: BarListItem[] = [
 ]
 ```
 
+## `configurable-copy.ts`
+
+```ts
+export const CONFIGURABLE_COPY = {
+  title: 'Traffic overview',
+  description: 'Requests, regions, errors and response time for the period, in the layout you set.',
+  loadError: (error: string) => `Couldn't load the traffic overview. ${error}`,
+  retry: 'Retry',
+  gridLabel: 'Traffic overview cards',
+
+  emptyTitle: 'No requests yet',
+  emptyDescription:
+    'Requests, regions, errors and response time appear here once a service serves its first request.',
+  createApplication: 'Create application',
+
+  editHelp:
+    'Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use the arrow keys. On a narrow screen, use Move up and Move down.',
+  resetLayout: 'Reset layout',
+  editLayout: 'Edit layout',
+  done: 'Done',
+  layoutReset: 'Layout reset to the default.',
+  cardMoved: (title: string, position: number, count: number) =>
+    `${title} moved to position ${position} of ${count}.`,
+
+  moveCard: (title: string) => `Move ${title}`,
+  moveCardUp: (title: string) => `Move ${title} up`,
+  moveCardDown: (title: string) => `Move ${title} down`,
+  resizeCard: (title: string) => `Resize ${title}`,
+  cardEmptyTitle: 'No requests yet',
+  cardEmptyDescription: 'Metrics appear here once a service serves requests.',
+
+  requestsTitle: 'Requests over time',
+  requestsHint: 'Requests served by every service, per interval.',
+  regionsTitle: 'Requests by region',
+  regionsHint: 'Share of requests by the region that served them.',
+  transferTitle: 'Data transferred',
+  transferHint: 'Data delivered to clients and received from them, per interval.',
+  errorsTitle: 'Errors by status',
+  errorsHint: 'Requests that ended in a client or server error, per interval.',
+  sourcesTitle: 'Top sources',
+  sourcesHint: 'The services that received the most requests in the period.',
+  latencyTitle: 'Response time',
+  latencyHint: 'Time to the first byte at the 95th percentile, per interval.'
+}
+
+export type ConfigurableCopy = typeof CONFIGURABLE_COPY
+```
+
 ## `use-dashboard-configurable.ts`
 
 ```ts
@@ -506,6 +571,7 @@ import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
 import { useLocale } from '@aziontech/ui/use-locale'
 import { computed, type ComputedRef, readonly, type Ref, ref, type WritableComputedRef } from 'vue'
 
+import type { ConfigurableCopy } from './configurable-copy'
 import type {
   ConfigurableDashboardCardId,
   ConfigurableDashboardChartId,
@@ -531,43 +597,16 @@ export interface ConfigurableDashboardCard {
   format: ConfigurableDashboardCardFormat
 }
 
-const cards: Record<ConfigurableDashboardCardId, ConfigurableDashboardCard> = {
-  requests: {
-    title: 'Requests over time',
-    hint: 'Requests served by every service, per interval.',
-    kind: 'area',
-    format: 'count'
-  },
-  regions: {
-    title: 'Requests by region',
-    hint: 'Share of requests by the region that served them.',
-    kind: 'donut',
-    format: 'count'
-  },
-  transfer: {
-    title: 'Data transferred',
-    hint: 'Data delivered to clients and received from them, per interval.',
-    kind: 'line',
-    format: 'bytes'
-  },
-  errors: {
-    title: 'Errors by status',
-    hint: 'Requests that ended in a client or server error, per interval.',
-    kind: 'bar',
-    format: 'count'
-  },
-  sources: {
-    title: 'Top sources',
-    hint: 'The services that received the most requests in the period.',
-    kind: 'bar-list',
-    format: 'count'
-  },
-  latency: {
-    title: 'Response time',
-    hint: 'Time to the first byte at the 95th percentile, per interval.',
-    kind: 'line',
-    format: 'ms'
-  }
+const cards: Record<
+  ConfigurableDashboardCardId,
+  Pick<ConfigurableDashboardCard, 'kind' | 'format'>
+> = {
+  requests: { kind: 'area', format: 'count' },
+  regions: { kind: 'donut', format: 'count' },
+  transfer: { kind: 'line', format: 'bytes' },
+  errors: { kind: 'bar', format: 'count' },
+  sources: { kind: 'bar-list', format: 'count' },
+  latency: { kind: 'line', format: 'ms' }
 }
 
 const defaultSpans: Record<ConfigurableDashboardCardId, number> = {
@@ -611,7 +650,7 @@ export interface UseDashboardConfigurableReturn {
   /** The cards in order, with their span and height. */
   layout: WritableComputedRef<DashboardGridLayoutItem[]>
   /** The interval labels of the time charts. */
-  labels: ComputedRef<string[]>
+  periods: ComputedRef<string[]>
   /** The services ranked in Top sources. */
   sources: ComputedRef<BarListItem[]>
   /** Nothing was recorded in the period. */
@@ -634,7 +673,8 @@ export interface UseDashboardConfigurableReturn {
 
 export function useDashboardConfigurable(
   source: () => ConfigurableDashboardProps,
-  layoutModel: Ref<DashboardGridLayoutItem[] | undefined>
+  layoutModel: Ref<DashboardGridLayoutItem[] | undefined>,
+  copy: () => ConfigurableCopy
 ): UseDashboardConfigurableReturn {
   const layout = computed<DashboardGridLayoutItem[]>({
     get: () => layoutModel.value ?? defaultLayout.map((card) => ({ ...card })),
@@ -644,7 +684,7 @@ export function useDashboardConfigurable(
   })
 
   const blocked = computed(() => !!source().loading || !!source().error)
-  const labels = computed(() => source().labels ?? (blocked.value ? [] : sampleLabels))
+  const periods = computed(() => source().periods ?? (blocked.value ? [] : sampleLabels))
   const chartSeries = computed(() => source().series ?? (blocked.value ? {} : sampleSeries))
   const sources = computed(() => source().sources ?? (blocked.value ? [] : sampleSources))
   const nothing = computed(
@@ -654,7 +694,10 @@ export function useDashboardConfigurable(
       Object.values(chartSeries.value).every((entry) => !entry?.length)
   )
 
-  const cardOf = (id: string) => cards[id as ConfigurableDashboardCardId]
+  const cardOf = (id: string): ConfigurableDashboardCard => {
+    const key = id as ConfigurableDashboardCardId
+    return { ...cards[key], title: copy()[`${key}Title`], hint: copy()[`${key}Hint`] }
+  }
   const seriesOf = (id: string) => chartSeries.value[id as ConfigurableDashboardChartId] ?? []
 
   const formatters = formattersFor(useLocale().formatNumber)
@@ -666,7 +709,7 @@ export function useDashboardConfigurable(
 
   const reset = () => {
     layout.value = defaultLayout.map((card) => ({ ...card }))
-    announcement.value = 'Layout reset to the default.'
+    announcement.value = copy().layoutReset
   }
 
   const moveCard = (id: string, step: -1 | 1) => {
@@ -676,12 +719,12 @@ export function useDashboardConfigurable(
     const next = [...layout.value]
     ;[next[from], next[to]] = [next[to]!, next[from]!]
     layout.value = next
-    announcement.value = `${cardOf(id).title} moved to position ${to + 1} of ${next.length}.`
+    announcement.value = copy().cardMoved(cardOf(id).title, to + 1, next.length)
   }
 
   return {
     layout,
-    labels,
+    periods,
     sources,
     nothing,
     customized,
@@ -700,14 +743,20 @@ export function useDashboardConfigurable(
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from '../configurable-copy'
 
   export interface LayoutControlsProps {
     /** The layout differs from the default, so Reset layout shows. */
     customized?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ConfigurableCopy>
   }
 
-  withDefaults(defineProps<LayoutControlsProps>(), {
-    customized: false
+  const props = withDefaults(defineProps<LayoutControlsProps>(), {
+    customized: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -715,6 +764,8 @@ export function useDashboardConfigurable(
   }>()
 
   const editing = defineModel<boolean>('editing', { default: false })
+
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -723,20 +774,19 @@ export function useDashboardConfigurable(
       v-if="editing"
       class="m-0 min-w-0 grow text-body-sm text-(--text-muted)"
     >
-      Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use the
-      arrow keys. On a narrow screen, use Move up and Move down.
+      {{ copy.editHelp }}
     </p>
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
       <Button
         v-if="customized"
-        label="Reset layout"
+        :label="copy.resetLayout"
         variant="ghost"
         size="medium"
         icon="az az-replay"
         @click="(event: MouseEvent) => emit('reset', event)"
       />
       <Button
-        :label="editing ? 'Done' : 'Edit layout'"
+        :label="editing ? copy.done : copy.editLayout"
         :variant="editing ? 'primary' : 'outline'"
         size="medium"
         :icon="editing ? 'az az-check' : 'az az-layout-grid'"
@@ -759,7 +809,9 @@ export function useDashboardConfigurable(
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { CONFIGURABLE_COPY, type ConfigurableCopy } from '../configurable-copy'
   import type { ConfigurableDashboardCard } from '../use-dashboard-configurable'
 
   export interface DashboardCardProps {
@@ -777,25 +829,28 @@ export function useDashboardConfigurable(
     loading?: boolean
     /** Why the period could not load; the card shows a quiet gray band. */
     error?: string
-    /** The interval labels of a time chart. */
-    labels?: string[]
+    /** The interval names of a time chart, oldest first. */
+    periods?: string[]
     /** The series the chart draws. */
     series?: ChartSeries[]
     /** The services a bar list ranks. */
     sources?: BarListItem[]
     /** Formats a value of the card. */
     formatValue: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ConfigurableCopy>
   }
 
-  withDefaults(defineProps<DashboardCardProps>(), {
+  const props = withDefaults(defineProps<DashboardCardProps>(), {
     first: false,
     last: false,
     editing: false,
     loading: false,
     error: '',
-    labels: () => [],
+    periods: () => [],
     series: () => [],
-    sources: () => []
+    sources: () => [],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -803,13 +858,15 @@ export function useDashboardConfigurable(
   }>()
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
 </script>
 
 <template>
   <ChartCard>
     <ChartCard.Header>
       <span class="contents @max-3xl/dashboard-grid:hidden">
-        <ChartCard.DragHandle :aria-label="'Move ' + card.title" />
+        <ChartCard.DragHandle :aria-label="copy.moveCard(card.title)" />
       </span>
       <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
         <ChartCard.Title>{{ card.title }}</ChartCard.Title>
@@ -829,7 +886,7 @@ export function useDashboardConfigurable(
             icon="az az-arrow-up"
             variant="ghost"
             size="medium"
-            :aria-label="'Move ' + card.title + ' up'"
+            :aria-label="copy.moveCardUp(card.title)"
             :disabled="first"
             @click="(event: MouseEvent) => emit('move', event, -1)"
           />
@@ -837,7 +894,7 @@ export function useDashboardConfigurable(
             icon="az az-arrow-down"
             variant="ghost"
             size="medium"
-            :aria-label="'Move ' + card.title + ' down'"
+            :aria-label="copy.moveCardDown(card.title)"
             :disabled="last"
             @click="(event: MouseEvent) => emit('move', event, 1)"
           />
@@ -855,8 +912,8 @@ export function useDashboardConfigurable(
         v-else-if="card.kind === 'donut'"
         :series="series"
         :format-value="formatValue"
-        empty-title="No requests yet"
-        empty-description="Metrics appear here once a service serves requests."
+        :empty-title="copy.cardEmptyTitle"
+        :empty-description="copy.cardEmptyDescription"
         :loading="loading"
         :aria-label="card.title"
       />
@@ -865,7 +922,7 @@ export function useDashboardConfigurable(
         :items="sources"
         sort="descending"
         :format-value="formatValue"
-        empty-title="No requests yet"
+        :empty-title="copy.cardEmptyTitle"
         :loading="loading"
         :aria-label="card.title"
       />
@@ -873,10 +930,10 @@ export function useDashboardConfigurable(
         v-else
         v-model:active-index="activeIndex"
         :series="series"
-        :labels="labels"
+        :labels="periods"
         :format-value="formatValue"
-        empty-title="No requests yet"
-        empty-description="Metrics appear here once a service serves requests."
+        :empty-title="copy.cardEmptyTitle"
+        :empty-description="copy.cardEmptyDescription"
         :loading="loading"
       >
         <Chart.Grid />
@@ -896,7 +953,7 @@ export function useDashboardConfigurable(
         />
       </Chart>
     </ChartCard.Content>
-    <ChartCard.ResizeHandle :aria-label="'Resize ' + card.title" />
+    <ChartCard.ResizeHandle :aria-label="copy.resizeCard(card.title)" />
   </ChartCard>
 </template>
 ```

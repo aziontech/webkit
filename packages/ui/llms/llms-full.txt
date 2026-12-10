@@ -2548,6 +2548,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-act
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `activity-history-copy.ts`; pass `labels` with any key (`{ title: 'Histórico de atividades' }`) to replace it.
 - **Title:** `Activity history`. **Filter:** `Filter activity`. **Period:** `Activity period`.
 - **Categories:** `Sign-in`, `Security`, `Users`, `Billing`, `Deploy`.
 - **Empty period:** `No activity in this period`, then `Nothing happened in the account in the selected period. Select a longer period to see older events.` and `Show the last <next preset>`; at 90 days, `Nothing happened in the account in the last 90 days, the longest period events are kept.` with no action.
@@ -2653,6 +2654,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-bil
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabBills: 'Faturas' }`) to replace it.
 - **Title:** `Billing`. **Tabs:** `Bills`, `Payment methods`.
 - **Plan card:** `Subscription plan`, `Current plan`, `Change plan`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
 - **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
@@ -2771,6 +2773,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `change-plan-drawer-copy.ts`; pass `labels` with any key (`{ changePlan: 'Alterar plano' }`) to replace it.
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
@@ -2875,6 +2878,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deployment-settings-copy.ts`; pass `labels` with any key (`{ title: 'Build e implantação' }`) to replace it.
 - **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
@@ -2985,6 +2989,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-hie
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `hierarchy-copy.ts`; pass `labels` with any key (`{ title: 'Gerenciar recursos' }`) to replace it. The `labels` field of a resource and the `labels` event are data, not copy.
 - **Title:** `Manage resources`. **Create:** `Create workspace`, `Create group` (the entity keeps its capital, as in `Create team`).
 - **Search:** `Search resources`; no match `No matching resources`, `No resource matches “…”.`, `Clear search`.
 - **Bulk:** `Move`, `Labels`, `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
@@ -3088,6 +3093,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-mfa
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `mfa-settings-copy.ts`; pass `labels` with any key (`{ requireTitle: 'Exigir MFA' }`) to replace it.
 - **Title:** `Multi-factor authentication`. **Setting:** `Require MFA`.
 - **Statuses:** `Enabled`, `Not set up`. **Actions:** `Reset MFA`, `Send setup reminder`.
 - **No match:** `No matching people`, `No person matches these filters.`, `Clear filters`.
@@ -3192,6 +3198,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-onb
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `onboarding-form-copy.ts`; pass `labels` with any key (`{ createOrganization: 'Criar organização' }`) to replace it.
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
@@ -3295,6 +3302,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-pay
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `payment-method-card-copy.ts`; pass `labels` with any key (`{ change: 'Alterar' }`) to replace it.
 - **Row:** `Ending in 8888`. **Actions:** `Change`, `Cancel`, `Update`.
 - **Labels:** 1 to 3 words, sentence case, no parentheses: `Cardholder name`, `Country or region`, `Card number`, `Expiration date`, `Security code`. The format goes in the description: `Month and year, as MM/YY.`, `3 or 4 digits on the back.`
 - **Field errors:** what is wrong and what to do: `This field is required.`, `Enter the month and year as MM/YY.`, `Enter the 3 or 4 digits on the back of the card.`
@@ -3394,6 +3402,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
 - **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
@@ -3506,6 +3515,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-tea
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
@@ -3627,6 +3637,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `user-profile-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - History titles are past tense and name the product: "Deployed 14 releases across 3 Applications".
 - Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, Agent.
 
@@ -3730,6 +3741,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `users-copy.ts`; pass `labels` with any key (`{ inviteUser: 'Convidar usuário' }`) to replace it.
 - **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
 - **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the dialog `Edit role` with `Save role`.
 - **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
@@ -3852,6 +3864,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-action-approv
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `action-approval-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Title:** a question naming the action, with the command or tool in code: ``Allow `azion deploy --env production`?``, "Delete the domain `old.example.com`?".
 - **Description:** what changes and what stays, e.g. "Deploys build `b-4821` of storefront to production. The current version stays available for rollback."
 - **Buttons:** Deny and the verb of the title (Deploy, Delete); "Approve" only for a generic tool call.
@@ -3996,6 +4009,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ai-chat-copy.ts`; pass `labels` with any key (`{ startTitle: 'Como posso ajudar?' }`) to replace it.
 - **Title of the page:** `AI assistant`, with the chosen model after it on desktop.
 - **Empty state:** "What can I help with?".
 - **Support prompts and follow-ups:** written as the reader would ask, under 72 characters, e.g. "How do I purge the cache of one URL?".
@@ -4188,6 +4202,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat-drawer.m
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
 - **Drawer title:** `AI assistant`, with the Preview tag while in preview.
 - **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
@@ -4345,7 +4360,7 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 
 ## Copy
 
-- **Translate or reword through `labels`:** the card's strings live in `lib/sign-in-copy.ts` (English, Portuguese (Brazil), Spanish, chosen by the Azion UI locale) and the token screen's in `lib/token-sign-in-copy.ts`; pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the catalog.
+- **Translate or reword through `labels`:** the card's strings live in `lib/sign-in-copy.ts` (English, Portuguese (Brazil), Spanish, chosen by the Azion UI locale) and the token screen's in `lib/token-sign-in-copy.ts`; the sign-up, authorize, device and multi-factor cards read the same `lib/sign-in-copy.ts` and take `labels` too; pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the catalog.
 - **Card heading:** names the step, sentence case, no punctuation: `Welcome back`, `Reset your password`, `Check your inbox`, `Sign up for a free account`. The lead under it is one full sentence: `Sign in to your account.`
 - **Primary action:** a verb for what happens: `Continue with email`, `Sign in`, `Send reset link`, `Reset password`, `Return to sign in`.
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
@@ -4518,6 +4533,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-drawer-copy.ts`; pass `labels` with any key (`{ projectsImpacted: 'Projetos afetados' }`) to replace it.
 - **Trigger, title, commit:** "Deploy" on all three; "Build and deployment" as the title only while a build runs first.
 - **Section hints:** one sentence on what the section decides, e.g. "The project whose domains serve the service."
 - **Version control:** "Change version", named "Change version of <resource>" for assistive technology; search placeholder and `aria-label` "Search versions"; footer "Load 10 more".
@@ -4648,6 +4664,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deploy-progress-dialog-copy.ts`; pass `labels` with any key (`{ retryFailed: 'Tentar de novo as que falharam' }`) to replace it.
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
@@ -4753,6 +4770,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-success-copy.ts`; pass `labels` with any key (`{ manageService: 'Gerenciar serviço' }`) to replace it.
 - **Heading:** the object and the past-tense result in sentence case, e.g. "Resource deployed", or "Resource created" when nothing serves it.
 - **Lead:** one sentence with a period, e.g. "You deployed a new resource." followed by "Source:" and the source tag. Never a dangling fragment after the period.
 - **Status tag:** one word, e.g. "Live"; resource tags "Created" or "Bound".
@@ -4861,6 +4879,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
 - **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
 - **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
 - **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."
@@ -5006,6 +5025,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, deployment settings, function instance, origins and rules drawers) takes the same `labels`.
 - **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
@@ -5131,6 +5151,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-hub.m
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `hub-copy.ts`; pass `labels` with any key (`{ title: 'Comece um novo projeto' }`) to replace it.
 - **Heading:** a verb phrase for the task, e.g. "Start a new project"; description one sentence with a period, e.g. "Start from a repository or use a framework template."
 - **Column titles:** short fragments, e.g. "Import from GitHub".
 - **Connect state:** title states the task, e.g. "Connect your repository"; description one sentence, e.g. "Select a Git provider to connect your repository and start the deployment process."
@@ -5277,6 +5298,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
 - **Title and breadcrumb:** the create label, verb first with the entity's capitalization, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
@@ -5394,6 +5416,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-relea
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/release-impact-copy.ts`; pass `labels` with any key (`{ deployRelease: 'Implantar release' }`) to replace it.
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
 - **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
 - **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
@@ -5510,6 +5533,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-resou
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-picker-copy.ts`; pass `labels` with any key (`{ newProject: 'Novo projeto' }`) to replace it.
 - **Card title:** the bound noun, singular, e.g. "Project".
 - **Lead:** one sentence on what the binding does, e.g. "What this service serves on each environment, so one service can serve different projects on Production and Preview."
 - **Toggle options:** `Existing <noun>` and `New <noun>`, e.g. "Existing project", "New project".
@@ -5629,6 +5653,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-ticke
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ saveAndAddAnother: 'Salvar e adicionar outro' }`) to replace it.
 - **Title:** `Create ticket`; description `Log a request on behalf of a customer. They get an email with the ticket number.`
 - **Bands:** `Requester`, `Request`, `Assignment`, each with a one-sentence Hint. **Rows:** a noun title and one sentence of guidance (`The customer who asked. Search by name or email address.`).
 - **Requester:** placeholder `Search contacts`, no match `No contact matches. Add a new contact instead.`, actions `Add new contact` and `Search contacts`.
@@ -5753,6 +5778,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-wizar
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/wizard-copy.ts`; pass `labels` with any key (`{ title: 'Criar lista de acesso' }`) to replace it. `ServiceWizard` (the CreateAndDeploy variant) takes the same `labels`.
 - **Title, breadcrumb and last submit:** the create label with the entity's capitalization, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
@@ -5878,7 +5904,7 @@ What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/da
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `labels`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `loading`, `error`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `loading`, `error`, `labels`, `v-model:period`.
 
 Event: `retry`, `update:period`.
 
@@ -5900,6 +5926,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `alerts-copy.ts`; pass `labels` with any key (`{ openBySeverity: 'Abertos por severidade' }`) to replace it.
 - **Title:** `Alerts`.
 - **Description:** one sentence on the page's job. `What is open, how severe it is, what kind it is and who is involved.`
 - **Tile labels:** sentence case, no parentheses. `Critical or high open`, `False positives`.
@@ -5999,7 +6026,7 @@ What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard
 
 ## Data
 
-The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile labels, hints and formats, the card titles and the period options stay in the SFC.
+The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
 Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
 
@@ -6039,6 +6066,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
 - **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
 - **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
 - **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
@@ -6153,7 +6181,7 @@ What each part takes: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `BreakdownDashboardProps` and the record types (`BreakdownDashboardKpis`, `BreakdownDashboardContributor`) are exported from `dashboard-breakdown.vue`, and `sample.ts` holds the sample year the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `labels`, `series`, `split`, `contributors`, `loading`, `error`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `split`, `contributors`, `loading`, `error`, `labels`, `v-model:period`.
 
 Event: `retry`, `export`, `update:period`.
 
@@ -6175,6 +6203,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `breakdown-copy.ts`; pass `labels` with any key (`{ topContributors: 'Maiores contribuintes' }`) to replace it.
 - **Title:** `Cost breakdown`.
 - **Description:** `How the organization’s spend splits across categories and the resources that drive it.`
 - **Tile labels:** the category name only. `Total spend`, `Compute`, `Database`, `Storage`.
@@ -6270,7 +6299,7 @@ What each part takes: [blocks/dashboard/dashboard-configurable.md](blocks/dashbo
 
 The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
 
-Prop: `labels`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `v-model:editing`.
+Prop: `periods`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `labels`, `v-model:editing`.
 
 Event: `retry`, `update:layout`, `update:editing`.
 
@@ -6295,6 +6324,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `configurable-copy.ts`; pass `labels` with any key (`{ editLayout: 'Editar layout' }`) to replace it.
 - **Title:** `Traffic overview`. **Description:** `Requests, regions, errors and response time for the period, in the layout you set.`
 - **Mode button:** `Edit layout`, then `Done`. Never `Save`; changes apply as they happen.
 - **Reset:** `Reset layout`.
@@ -6393,7 +6423,7 @@ What each part takes: [blocks/dashboard/dashboard-executive-summary.md](blocks/d
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`, and `sample.ts` holds the sample quarter the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `goals`, `labels`, `trends`, `notes`, `loading`, `error`, `v-model:quarter`.
+Prop: `kpis`, `goals`, `periods`, `trends`, `notes`, `loading`, `error`, `labels`, `v-model:quarter`.
 
 Event: `retry`, `export`, `update:quarter`.
 
@@ -6415,6 +6445,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `executive-summary-copy.ts`; pass `labels` with any key (`{ commentary: 'Comentários' }`) to replace it.
 - **Title:** `Executive summary`.
 - **Description:** `Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads.`
 - **Tile labels:** spelled-out metric, acronyms uppercase. `Net revenue retention`, `NPS`.
@@ -6509,7 +6540,7 @@ What each part takes: [blocks/dashboard/dashboard-health-score.md](blocks/dashbo
 
 The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
 
-Prop / model: `overall`, `applications`, `locations`, `hourly`, `incidents`, `loading`, `error`, `v-model:period`.
+Prop / model: `overall`, `applications`, `locations`, `hourly`, `incidents`, `loading`, `error`, `v-model:period`, `labels`.
 
 Event: `retry`.
 
@@ -6531,6 +6562,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `health-score-copy.ts`; pass `labels` with any key (`{ overallScore: 'Pontuação geral' }`) to replace it.
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
@@ -6687,7 +6719,7 @@ First access reads only the lists that have a source: with `projects` and `domai
 
 ## Copy
 
-- **Translate or reword through `labels`:** tile names and definitions, panel titles and the load error live in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The greeting and the comparison are props of their own (`greeting`, `comparison`).
+- **Translate or reword through `labels`:** every string lives in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The `greeting` and `comparison` props, when set, win over their keys.
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
@@ -6809,6 +6841,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `scan-results-copy.ts`; pass `labels` with any key (`{ title: 'Resultados da análise' }`) to replace it.
 - **Title:** `Scan results`.
 - **Tile labels:** short noun phrases. `Held for a verdict`, `In analysis`.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.
@@ -6931,6 +6964,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `security-copy.ts`; pass `labels` with any key (`{ requestsBlocked: 'Requisições bloqueadas' }`) to replace it.
 - **Title:** `Security`. **Description:** `Requests your rules blocked and inspected, and the settings that need a decision.`
 - **Attention title:** the problem as a statement. `Service without a rule set`.
 - **Attention description:** one sentence of evidence with a figure. `SQL injection against the API rose 64% in the last hour.`
@@ -7028,7 +7062,7 @@ What each part takes: [blocks/dashboard/dashboard-service-monitoring.md](blocks/
 
 The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop / model: `services`, `latency`, `errorRate`, `alerts`, `loading`, `error`, `v-model:window`.
+Prop / model: `services`, `latency`, `errorRate`, `alerts`, `loading`, `error`, `labels`, `v-model:window`.
 
 Event: `retry`.
 
@@ -7052,6 +7086,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `service-monitoring-copy.ts`; pass `labels` with any key (`{ latencyTitle: 'Latência' }`) to replace it.
 - **Service state:** one word. `Operational`, `Degraded`, `Down`.
 - **Delta label:** what is compared. `p95 latency vs previous 24 hours`.
 - **Alert title:** metric, comparison, threshold with unit. `p95 latency above 800 ms`.
@@ -7152,7 +7187,7 @@ What each part takes: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/
 
 The block takes its views and the selected view's data through props and emits every action; it fetches nothing. `DashboardSwitcherView`, `DashboardSwitcherFigure`, `DashboardSwitcherData`, `DashboardSwitcherFigureValue`, `DashboardSwitcherPeriod`, `DashboardSwitcherQuarter`, `DashboardSwitcherFormat`, `DashboardSwitcherMarkForm` and `DashboardSwitcherProps` are exported from `dashboard-switcher.vue`, and `sample.ts` holds the sample views and a generator of their figures that the block renders when `views` or `data` is left out (and never while `loading` or `error` is set).
 
-Prop / model: `views`, `data`, `loading`, `error`, `v-model:view`, `v-model:period`, `v-model:quarter`.
+Prop / model: `views`, `data`, `loading`, `error`, `labels`, `v-model:view`, `v-model:period`, `v-model:quarter`.
 
 Event: `refresh`, `retry`.
 
@@ -7172,6 +7207,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `switcher-copy.ts`; pass `labels` with any key (`{ refresh: 'Atualizar' }`) to replace it.
 - **Title:** `Dashboards`.
 - **Description:** one sentence on what the views cover. `Traffic, security and business views across every workload, plus a layout of your own.`
 - **Groups:** one word. `Platform`, `Security`, `Business`, `Yours`.
@@ -7280,6 +7316,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-custo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `customer-copy.ts`; pass `labels` with any key (`{ newTicket: 'Novo chamado' }`) to replace it.
 - **Heading:** the customer's full name, with the organization ("Acme Inc.") as the description; "Customer" while loading or failed.
 - **Actions:** "Edit", "New ticket"; the menu "More actions" with "Merge customer", "Export data", "Delete customer".
 - **Details:** "Details" over "Email", "Phone", "Local time" ("9:45 AM" then "America/New_York"), "Language" ("English (United States)"), "Organization", "Tags", "Customer since" ("March 12, 2024"); copy buttons "Copy email", "Copy phone number".
@@ -7399,6 +7436,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-deplo
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deployment-logs-copy.ts`; pass `labels` with any key (`{ title: 'Logs da implantação' }`) to replace it.
 - **Header:** "Deployment logs"; inside a card, "Logs" under a card titled "Deployment" or "Provisioning".
 - **Running status:** count and step, e.g. "3/8 steps", "Build"; the card indicator a progressive word, e.g. "Cloning", "Building".
 - **Outcome tags:** a past-tense word, or the failure and its step, e.g. "Completed", "Failed: Routing rules".
@@ -7524,6 +7562,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `dns-zone-copy.ts`; pass `labels` with any key (`{ addRecord: 'Novo registro' }`) to replace it.
 - **Tabs:** short nouns, e.g. "Main settings", "Records".
 - **Section titles:** a noun or a short instruction, e.g. "General", "Configure your nameserver".
 - **Row descriptions:** one sentence that ends with a period, e.g. "Give a unique and descriptive name to identify your zone."
@@ -7647,6 +7686,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `domains-card-copy.ts`; pass `labels` with any key (`{ addDomain: 'Adicionar domínio' }`) to replace it.
 - **Column headers:** short nouns without punctuation, e.g. "Domain", "Environment", "Policy", "Certificate".
 - **Add action:** `Add <Module>` with the entity's capitalization, e.g. "Add domain"; never "Create" inside a resource.
 - **Count:** a number and the noun, singular or plural, e.g. "1 domain", "3 domains".
@@ -7750,6 +7790,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-get-s
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `get-started-copy.ts`; pass `labels` with any key (`{ installTitle: 'Instale a CLI' }`) to replace it.
 - **Section title:** "Get started".
 - **Description:** one sentence that names the choice, then the docs link, e.g. "Two ways to build and deploy this resource. Select one and follow the steps, or read the CLI docs."
 - **Path options:** the tool names as their makers write them, e.g. "CLI", "GitHub Actions".
@@ -7853,6 +7894,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-invoc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `invocations-copy.ts`; pass `labels` with any key (`{ replay: 'Repetir' }`) to replace it.
 - **Heading:** "Invocation", with "One run of this function, end to end: the path the request took and what each step cost."
 - **Facts:** "Started", "Completed" ("Not yet" while running), "Duration", "Location".
 - **Durations:** milliseconds under a second ("412 ms"), seconds with two decimals above ("1.24 s"); log times relative ("+16 ms").
@@ -7955,6 +7997,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-produ
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `production-checklist-copy.ts`; pass `labels` with any key (`{ title: 'Levar para produção' }`) to replace it.
 - **Title:** "Ship to production".
 - **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for production".
 - **Gate titles:** verb first, sentence case, no period, e.g. "Add a custom domain", "Enable a security policy".
@@ -8117,6 +8160,7 @@ version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - **Breadcrumb:** module, then the resource name as created, e.g. "Resources" › "analytics-app".
 - **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments".
 - **Fact labels:** a short noun, sentence case, no colon, e.g. "Deployment", "Domains", "Status", "Created", "Source", "Framework".
@@ -8261,6 +8305,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ merge: 'Mesclar' }`) to replace it.
 - **Title:** the ticket's subject; `Ticket` while it loads. **Number:** `#4812`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **SLA:** `Next reply`.
 - **Viewers:** `Sam Lee is viewing`, `Sam Lee and 1 other are viewing`. **Actions:** `Merge`, `More ticket actions`, `Copy link`, `Print`, `Mark as spam`, `Delete ticket`.
@@ -8434,6 +8479,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `version-copy.ts`; pass `labels` with any key (`{ addVersion: 'Adicionar versão' }`) to replace it.
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
@@ -8562,6 +8608,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-delete-di
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `delete-dialog-copy.ts`; pass `labels` with any key (`{ title: 'Excluir recurso' }`) to replace it.
 - **Title:** Delete plus the resource kind, in sentence case, e.g. "Delete workload"; the visible trigger and the confirm button repeat it.
 - **Trigger:** verb and object, e.g. "Delete resource" on a visible button; "Delete" in a row menu.
 - **Alert:** one fact, e.g. "Once confirmed, this action can't be reversed."
@@ -8685,6 +8732,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-function.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/function-copy.ts`; pass `labels` with any key (`{ addField: 'Adicionar campo' }`) to replace it.
 - **Tabs and documents:** single nouns, e.g. the tabs "Code" and "Settings", the documents "Source" and "Arguments"; a document never repeats its tab's name.
 - **Field count:** a number and the noun, e.g. "1 field", "2 fields".
 - **Buttons:** verb first, three words or fewer, e.g. "Add field", "Remove form", "Discard", "Save".
@@ -8869,6 +8917,7 @@ here yet, never a form whose Save goes nowhere.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/resource-copy.ts`; pass `labels` with any key (`{ projectChanged: 'Configurações do projeto alteradas.' }`) to replace it.
 - **Heading:** "Settings", with one sentence ending in a period, e.g. "Core configuration for this project."
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
@@ -9017,6 +9066,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/rule-builder-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Drawer title and trigger:** `Add rule` for a new rule, `Edit rule` for an existing one.
 - **Section hints:** one sentence saying what the section decides, e.g. "The conditions that decide whether the rule runs."
 - **Logic labels:** single words, e.g. "and", "or", "Then".
@@ -9129,6 +9179,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-schema.md
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/schema-copy.ts`; pass `labels` with any key (`{ createTable: 'Criar tabela' }`) to replace it.
 - **Titles:** `Create table`, `Add column`, `Insert row`, `Change the type of <column>`, `Truncate <table>`.
 - **Buttons:** the title's verb and object: `Create table`, `Add column`, `Insert row`, `Change type`, `Truncate table`; Cancel beside each.
 - **Errors:** `This field is required.`, `Start with a letter or an underscore; use letters, numbers and underscores.`, `Another column is also named email.`, `Add at least one named column.`, `customers already has a column named email.`, `email cannot be NULL. Enter a value.`
@@ -9258,6 +9309,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-variables
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/variables-copy.ts`; pass `labels` with any key (`{ createVariable: 'Criar variável' }`) to replace it.
 - **Title and create action:** "Variables" and "Create variable"; the drawer title repeats "Create variable", or reads "Edit variable" from a row.
 - **Empty states:** "No variables yet" / "Create a variable to store a value your services read at runtime."; "No matching variables" / "No variable matches these filters."
 - **Delete dialog:** title and danger button "Delete variable"; the prompt reads "Type API_BASE_URL to confirm."
@@ -9757,6 +9809,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-a
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `api-key-copy.ts`; pass `labels` with any key (`{ saveKey: 'Salvar chave' }`) to replace it.
 - **Title:** `Integration keys`; description: `Connect external services and integrations with your own API keys.` (Override per integration or surface.)
 - **Card heading:** `Connection`. **Rows:** `Provider` — `The integration or service the key belongs to.`; `API key` — the storage note, by default `Encrypted and stored for your workspace; sent only with requests to the selected provider.`; `Status` — `Whether a key is saved for this provider and if it works.`
 - **Status:** `No key saved`, `Saved`, `Testing`, `Connected`, `Connection failed`; the masked tail as given, e.g. `••••3f9a`.
@@ -9876,6 +9929,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-c
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `canned-responses-copy.ts`; pass `labels` with any key (`{ newResponse: 'Nova resposta' }`) to replace it.
 - **Title:** `Canned responses`; description `Saved replies agents insert into a ticket, with the requester's details filled in.`
 - **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Retry`, `Clear filters`. Verb first, sentence case.
 - **Drawer:** titles `New response`, `Edit response`; one sentence under the title that says where the response is used: `Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.`
@@ -10002,6 +10056,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-f
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-copy.ts`; pass `labels` with any key (`{ fullName: 'Nome completo' }`) to replace it.
 - **Page title:** the page's name, e.g. "Profile"; description: one sentence with a period, e.g. "Define and manage personal account preferences."
 - **Breadcrumb** (the route meta `ConsoleLayout` reads): the parent, then the page title exactly, e.g. "Account settings" › "Profile".
 - **Choices:** sentence case and no parentheses, e.g. "Team default", "Standard protection".
@@ -10134,6 +10189,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `console-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
 - **Palette groups:** `Recents`, `Actions`; the layout's placeholder `Search pages and commands` and its empty line come from the locale catalog.
 - **Navigation and menu items:** nouns as the module pages are titled (`Personal tokens`, `Activity history`, `Build and deployment`, `Account settings`); Azion product names keep theirs (`Edge DNS`, `Real-Time Metrics`). No ampersand.
 - **Status:** a short state, not a sentence: `All systems operational`.
@@ -10242,6 +10298,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string of the shell lives in `docs-copy.ts`; pass `labels` with any key (`{ ctaTitle: 'Pronto para construir?' }`) to replace it.
 - **Article headings:** verb-led tasks in sentence case: `Create the function`, `Verify the response`.
 - **Navigation rows:** page titles exactly as the `h1` reads.
 - **Step titles:** imperative, ending with a period when the step is a sentence: `Open Azion Console.`
@@ -10335,6 +10392,7 @@ What each part takes: [blocks/shell/shell-site.md](blocks/shell/shell-site.md).
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `site-copy.ts`; pass `labels` with any key (`{ startForFree: 'Comece grátis' }`) to replace it.
 - **Hero title:** the outcome in sentence case, under ten words. **Eyebrow:** the product name: `Functions`.
 - **Hero actions:** match the bar's wording and capitalization (`Start for free`, `Talk to sales`).
 - **Figures:** a number and a short noun phrase.
@@ -10446,6 +10504,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-async-s
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `async-submit-copy.ts`; pass `labels` with any key (`{ redeploy: 'Reimplantar' }`) to replace it.
 - **Page heading:** names the action and the resource, sentence case: `Deploy web-app`. Lead: the static purpose only, `Builds acme/web-app and publishes it to production.`; the timing and that the user may leave are said once, in the empty state, and the running and outcome states carry their own lines.
 - **Status tag:** one or two words: `Idle`, `Deploying`, `Failed`, `Deployed`.
 - **Empty state:** title states the fact, description says what to do: `No deployment running` / `Start one above. It takes about half a minute.`
@@ -10562,6 +10621,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-edge-er
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `edge-error-page-copy.ts`; pass `labels` with any key (`{ tryAgain: 'Tentar de novo' }`) to replace it.
 - **Title:** what happened, from the visitor's side, no code: `The site's application could not be reached`, `This site's firewall blocked your request`, `Too many requests from your connection`.
 - **What happened?:** one or two sentences naming the hop: `Azion received your request, but the application that serves this site did not accept the connection.`
 - **What can I do?:** what the visitor can do now: `Try again in a few minutes. If it keeps happening, let the site owner know and quote the request ID below.`
@@ -10683,6 +10743,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-error-p
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `error-page-copy.ts`; pass `labels` with any key (`{ goHome: 'Ir para o início' }`) to replace it.
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
@@ -10798,6 +10859,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-first-u
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ githubTitle: 'Do GitHub' }`) to replace it.
 - **Headline:** names the first action and the noun: `Create your first resource`.
 - **Lead:** one sentence on the ways in: `Start from scratch, from a template or by importing your code.`
 - **Method title:** two or three words for how: `From GitHub`, `Via CLI`, `From scratch`.
@@ -10929,6 +10991,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-form-va
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-validation-copy.ts`; pass `labels` with any key (`{ title: 'Criar variável' }`) to replace it.
 - **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
 - **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
 - **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`
@@ -11049,6 +11112,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-page-sk
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `page-skeleton-copy.ts`; pass `labels` with any key (`{ loadingOverview: 'Carregando a visão geral.' }`) to replace it.
 - **Bands:** no visible text. The wire has nothing to read.
 - **Screen-reader status (session):** states what is happening, as a sentence: `Session expired. Signing you out.`
 - **Screen-reader status (page):** names what is loading: `Loading the overview.` on the Overview wire, `Loading Home.` on the Onboarding wire.
@@ -11156,6 +11220,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-project
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `project-intake-copy.ts`; pass `labels` with any key (`{ chooseFiles: 'Escolher arquivos' }`) to replace it.
 - **Drop heading:** what the drop does, one line: `Drop your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
 - **Drop lead:** what is accepted, full sentences: `A project folder, or the files inside one. We detect what it is built with.`
 - **Overlay heading:** one word for the phase: `Initializing`; `Upload paused` while a file has failed, with the danger `Alert` as the only summary of the failure. The `UploadProgress` header is the one place that counts the files; while paused it follows the heading: `Paused: 2 of 5 uploaded, 1 failed`.
@@ -11248,6 +11313,7 @@ What each prop and event does, and the go-live code: [blocks/top-bar/top-bar-aut
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `auth-copy.ts`; pass `labels` with any key (`{ documentation: 'Documentação' }`) to replace it.
 - **Documentation button:** one noun, sentence case, no icon-only variant: `Documentation`.
 - **Brand link label:** names the destination: `Azion home`.
 
@@ -11339,6 +11405,7 @@ What each prop and event does, and the go-live code: [blocks/top-bar/top-bar-cre
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `creation-copy.ts`; pass `labels` with any key (`{ backToResources: 'Voltar para recursos' }`) to replace it.
 - **Back label:** `Back to` plus the list name, matching the first crumb: `Back to resources`.
 - **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create resource`, `Create network list`.
 - **Avatar label:** `Account menu`.
@@ -11451,6 +11518,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `card-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Applications". Description: one sentence with a period.
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
@@ -11585,6 +11653,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ searchAriaLabel: 'Buscar eventos' }`) to replace it.
 - **Search:** placeholder names what is searched, e.g. "Search events, hosts, paths or addresses"; `aria-label` "Search events".
 - **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
 - **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
@@ -11758,6 +11827,7 @@ did not get.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/file-browser-copy.ts`; pass `labels` with any key (`{ addToFiles: 'Adicionar arquivos' }`) to replace it.
 - **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
 - **Search:** placeholder names the scope, e.g. "Search in folder".
 - **Add action:** "Add to files", with options "Upload file" and "Add folder".
@@ -11898,6 +11968,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `marketplace-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar integrações' }`) to replace it.
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
 - **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".
@@ -12070,6 +12141,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
@@ -12247,6 +12319,7 @@ Reduced states the page handles:
 - **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past."
 - **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
+- **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
 - **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
 - **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
@@ -12418,6 +12491,7 @@ Reduced states the page handles:
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key (`{ createResource: 'Criar recurso' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
@@ -12548,6 +12622,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-template-
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/template-browser-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar templates' }`) to replace it.
 - **Title:** "Templates". Description: one sentence with a period, e.g. "Start a project from a template and deploy it in a few steps."
 - **Filter:** placeholder and `aria-label` "Search templates".
 - **Sections:** the category in title case, plural: "Frameworks", "Starters", "Functions".
@@ -12656,6 +12731,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-ticket-in
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-inbox-copy.ts`; pass `labels` with any key (`{ createTicket: 'Criar ticket' }`) to replace it.
 - **Title:** `Tickets`. **Create:** `Create ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **Unassigned:** `Unassigned`.
 - **Bulk:** `3 selected`, `Select all 12 tickets`, `Clear selection`, `Assign (3)`, `Change status (3)`, `Merge (3)`, `Close (3)`; Merge's reason `Select two or more tickets to merge them.`; the confirmations `Merge 3 tickets` (with Ticket to keep) and `Close 3 tickets`.
@@ -12760,6 +12836,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `waf-tuning-copy.ts`; pass `labels` with any key (`{ allowSelected: 'Permitir selecionadas' }`) to replace it.
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
 - **No match:** "No matching rules", "No rule, IP address, country or path matches “cache”.", "Clear search".
 - **Settings labels:** "Time range", "Minimum hits".

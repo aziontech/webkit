@@ -31,6 +31,8 @@
  "fileSources": [
   "sample.ts",
   "lib/deployments.ts",
+  "lib/resource-table.ts",
+  "lib/table-copy.ts",
   "parts/collection-controls.vue",
   "parts/deployments-page.vue",
   "parts/deployments-table.vue"

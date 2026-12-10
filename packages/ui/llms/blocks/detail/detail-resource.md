@@ -170,6 +170,7 @@ version Settings tab (`detail/detail-version`), not to this summary.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - **Breadcrumb:** module, then the resource name as created, e.g. "Resources" › "analytics-app".
 - **Tabs:** one or two nouns, e.g. "Overview", "Versions", "Build", "Deployments".
 - **Fact labels:** a short noun, sentence case, no colon, e.g. "Deployment", "Domains", "Status", "Created", "Source", "Framework".
@@ -269,7 +270,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
-  import { resourceTabs, sampleResource } from './sample'
+  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
+  import { sampleResource } from './sample'
 
   /** A tab of the resource page. */
   export type ResourceDetailTab = 'overview' | 'versions' | 'build' | 'deployments'
@@ -307,6 +309,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
   /** A fact of the summary card the data source may not supply. */
   export type ResourceDetailFact = 'deployment' | 'domains' | 'status' | 'created' | 'framework'
 
+  /** The page copy; any key replaces the English default. */
+  export type ResourceDetailLabels = Partial<ResourceCopy>
+
   export interface ResourceDetailProps {
     /** The resource the page shows. Left out, the sample renders. */
     resource?: ResourceDetailResource
@@ -314,12 +319,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ResourceDetailLabels
   }
 
   const props = withDefaults(defineProps<ResourceDetailProps>(), {
     resource: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -333,19 +341,22 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
 
   const activeTab = defineModel<ResourceDetailTab>('tab', { default: 'overview' })
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const blocked = computed(() => props.error !== '' || (props.loading && !props.resource))
   const resource = computed<ResourceDetailResource>(() => props.resource ?? sampleResource)
   const heading = computed(
-    () => props.resource?.name ?? (blocked.value ? 'Resource' : resource.value.name)
+    () => props.resource?.name ?? (blocked.value ? copy.value.resource : resource.value.name)
   )
 
   const { formatRelativeTime } = useLocale()
-  const created = computed(
-    () => `${formatRelativeTime(resource.value.createdAt)} by ${resource.value.createdBy}`
+  const created = computed(() =>
+    copy.value.byline(formatRelativeTime(resource.value.createdAt), resource.value.createdBy)
   )
 
+  const resourceTabs = computed(() => resourceTabsOf(copy.value))
   const tabLabel = computed(
-    () => resourceTabs.find((tab) => tab.value === activeTab.value)?.label ?? ''
+    () => resourceTabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
   )
 </script>
 
@@ -368,6 +379,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
       >
         <ResourceLoadState
           :error="error"
+          :labels="labels"
           @retry="(event) => emit('retry', event)"
         />
       </div>
@@ -384,29 +396,31 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
                 <ResourceSummaryCard
                   :resource="resource"
                   :created="created"
+                  :labels="labels"
                   @action="(event, value) => emit('resource-action', event, value)"
                 >
                   <template #source>
                     <Button
                       variant="link"
-                      label="Connect Git repository"
+                      :label="copy.connectRepository"
                       @click="(event: MouseEvent) => emit('connect-repository', event)"
                     />
                   </template>
                   <p
                     class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
                   >
-                    To deploy to Production,
-                    <span class="hidden pointer-fine:inline"
-                      >drop your project anywhere on this page,
-                    </span>
-                    connect Git, or run
+                    {{ copy.deployHintLead }}
+                    <span class="hidden pointer-fine:inline">{{ copy.deployHintDrop }} </span>
+                    {{ copy.deployHintRun }}
                     <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-                    via the CLI.
+                    {{ copy.viaCli }}
                   </p>
                 </ResourceSummaryCard>
 
-                <ResourceGetStarted :name="resource.name" />
+                <ResourceGetStarted
+                  :name="resource.name"
+                  :labels="labels"
+                />
               </section>
             </div>
           </div>
@@ -420,6 +434,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
         <TabRouteEmpty
           :label="tabLabel"
           :href="`/resources/${resource.name}/${activeTab}`"
+          :labels="labels"
         />
       </div>
     </Transition>
@@ -1031,6 +1046,8 @@ import type {
 import { toast } from '@aziontech/ui/toast'
 import { computed, type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref } from 'vue'
 
+import { RESOURCE_COPY, type ResourceCopy } from './resource-copy'
+
 /** A slot of the topology that a resource can be bound to. */
 export interface TopologyTarget {
   /** The kind of resource the slot takes, such as Firewall. */
@@ -1074,6 +1091,8 @@ export interface UseTopologyStagingOptions {
   dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
+  /** The copy of the staged notes and toasts; left out, the English defaults. */
+  copy?: ResourceCopy
 }
 
 export interface UseTopologyStagingReturn {
@@ -1098,6 +1117,7 @@ export interface UseTopologyStagingReturn {
 }
 
 function topologySlotNode(
+  copy: ResourceCopy,
   key: string,
   target: TopologyTarget,
   pick: string | undefined,
@@ -1116,43 +1136,40 @@ function topologySlotNode(
   if (!value) {
     return {
       ...base,
-      status: removing ? 'Staged' : '',
+      status: removing ? copy.staged : '',
       severity: removing ? 'warning' : 'neutral',
       dashed: true,
-      message: removing ? `Deploy to remove this ${target.kind.toLowerCase()}.` : target.unbound
+      message: removing ? copy.deployToRemove(target.kind.toLowerCase()) : target.unbound
     }
   }
   return {
     ...base,
     title: value,
     boundValue: value,
-    status: pick === undefined ? 'Active' : 'Staged',
+    status: pick === undefined ? copy.active : copy.staged,
     severity: pick === undefined ? 'success' : 'warning',
     dashed: pick !== undefined,
     message:
-      pick === undefined
-        ? target.bound || ''
-        : `Deploy to apply this ${target.kind.toLowerCase()}.`,
+      pick === undefined ? target.bound || '' : copy.deployToApply(target.kind.toLowerCase()),
     fields: pick === undefined ? target.fields : undefined
   }
 }
 
 function announceLive(
+  copy: ResourceCopy,
   options: UseTopologyStagingOptions,
   changes: number,
   onEdit: () => void,
   onRedeploy: () => void
 ): void {
-  toast.success(`${options.name} is live.`, {
+  toast.success(copy.liveToast(options.name), {
     id: options.toastId,
-    description: changes
-      ? `${changes} topology ${changes === 1 ? 'change' : 'changes'} now serve Production.`
-      : 'Production serves the active version.',
+    description: changes ? copy.topologyChangesLive(changes) : copy.liveActiveVersion,
     duration: 0,
     closable: true,
     actions: [
-      { label: 'Edit', onClick: onEdit },
-      { label: 'Redeploy', onClick: onRedeploy }
+      { label: copy.edit, onClick: onEdit },
+      { label: copy.redeploy, onClick: onRedeploy }
     ]
   })
 }
@@ -1165,6 +1182,7 @@ function applyStaged(deployed: Record<string, string>, staged: Record<string, st
 }
 
 function stagingEdits(
+  copy: ResourceCopy,
   targets: Record<string, TopologyTarget>,
   deployed: Record<string, string>,
   staged: Record<string, string>,
@@ -1173,21 +1191,22 @@ function stagingEdits(
   const bind = (key: string, value: string) => {
     if (value === deployed[key]) delete staged[key]
     else staged[key] = value
-    stagedNote.value = `${value} staged on ${targets[key].kind.toLowerCase()}.`
+    stagedNote.value = copy.stagedOn(value, targets[key].kind.toLowerCase())
   }
   const unbind = (key: string) => {
     if (staged[key] !== undefined && staged[key] !== '') delete staged[key]
     else if (deployed[key]) staged[key] = ''
-    stagedNote.value = `${targets[key].kind} staged for removal.`
+    stagedNote.value = copy.stagedForRemoval(targets[key].kind)
   }
   const createTarget = (key: string) => {
-    stagedNote.value = `Opens the create flow for a new ${targets[key].kind.toLowerCase()}.`
+    stagedNote.value = copy.opensCreateFlow(targets[key].kind.toLowerCase())
   }
   return { bind, unbind, createTarget }
 }
 
 export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopologyStagingReturn {
   const { targets } = options
+  const copy = options.copy ?? RESOURCE_COPY
   const deployed = reactive<Record<string, string>>({ ...options.bound })
   const staged = reactive<Record<string, string>>({})
   const stagedCount = computed(() => Object.keys(staged).length)
@@ -1196,18 +1215,18 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const slotNode = (key: string): FlowDiagramNodeData =>
-    topologySlotNode(key, targets[key], staged[key], deployed[key])
+    topologySlotNode(copy, key, targets[key], staged[key], deployed[key])
 
   const stagedChanges = computed(() =>
     Object.entries(staged).map(([key, value]) => ({
       key,
       kind: targets[key].kind,
-      from: deployed[key] || 'Not bound',
-      to: value || 'Removed'
+      from: deployed[key] || copy.notBound,
+      to: value || copy.removed
     }))
   )
 
-  const { bind, unbind, createTarget } = stagingEdits(targets, deployed, staged, stagedNote)
+  const { bind, unbind, createTarget } = stagingEdits(copy, targets, deployed, staged, stagedNote)
 
   const editStaged = () => {
     toast.dismiss(options.toastId)
@@ -1217,16 +1236,16 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const deploy = () => {
     deploying.value = true
     const changes = stagedChanges.value.length
-    toast.loading(`Deploying ${options.name}…`, {
+    toast.loading(copy.deployingToast(options.name), {
       id: options.toastId,
-      description: 'It keeps running if you leave this page.'
+      description: copy.deployingToastDescription
     })
     clearTimeout(timer)
     timer = setTimeout(() => {
       applyStaged(deployed, staged)
       deploying.value = false
       stagedNote.value = ''
-      announceLive(options, changes, editStaged, deploy)
+      announceLive(copy, options, changes, editStaged, deploy)
     }, 1500)
   }
 
@@ -1305,6 +1324,9 @@ export const toResourceDetailResource = (
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One deployment row of the Deployments tab. */
   export interface ApplicationDeploymentRow {
@@ -1325,17 +1347,21 @@ export const toResourceDetailResource = (
     deployments: ApplicationDeploymentRow[]
     /** The status color, by status label. */
     severity: Record<string, StatusIndicatorSeverity>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationDeploymentsTabProps>()
+  const props = withDefaults(defineProps<ApplicationDeploymentsTabProps>(), { labels: () => ({}) })
 
-  const deploymentColumns: TableColumn[] = [
-    { accessorKey: 'id', header: 'Deployment', principal: true, hideable: false },
-    { accessorKey: 'version', header: 'Version' },
-    { accessorKey: 'environment', header: 'Environment' },
-    { accessorKey: 'status', header: 'Status', minWidth: 104 },
-    { accessorKey: 'createdAt', header: 'Created', minWidth: 96 }
-  ]
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const deploymentColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'id', header: copy.value.deployment, principal: true, hideable: false },
+    { accessorKey: 'version', header: copy.value.version },
+    { accessorKey: 'environment', header: copy.value.environment },
+    { accessorKey: 'status', header: copy.value.status, minWidth: 104 },
+    { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
+  ])
 </script>
 
 <template>
@@ -1343,7 +1369,7 @@ export const toResourceDetailResource = (
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
   >
     <Subheader
-      title="Deployments"
+      :title="copy.deployments"
       size="small"
     />
     <Card :padded="false">
@@ -1353,7 +1379,7 @@ export const toResourceDetailResource = (
           :columns="deploymentColumns"
           row-key="id"
           :bordered="false"
-          aria-label="Deployments"
+          :aria-label="copy.deployments"
         >
           <template #cell-createdAt="{ value }">
             <TableCellTime :value="value" />
@@ -1368,8 +1394,8 @@ export const toResourceDetailResource = (
             <EmptyState
               size="medium"
               icon="az az-cloud-upload"
-              title="No deployments yet"
-              description="Deploy this application and each run lands here."
+              :title="copy.noDeploymentsTitle"
+              :description="copy.noDeploymentsDescription"
             />
           </template>
           <template #pagination>
@@ -1395,6 +1421,9 @@ export const toResourceDetailResource = (
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One version row of the Versions tab. */
   export interface ApplicationVersionRow {
@@ -1415,16 +1444,20 @@ export const toResourceDetailResource = (
     versions: ApplicationVersionRow[]
     /** The name of the newest version, marked Latest. */
     latest: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ApplicationVersionsTabProps>()
+  const props = withDefaults(defineProps<ApplicationVersionsTabProps>(), { labels: () => ({}) })
 
-  const versionColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Version', principal: true, hideable: false },
-    { accessorKey: 'description', header: 'Description', grow: 2 },
-    { accessorKey: 'state', header: 'Status', minWidth: 104 },
-    { accessorKey: 'createdAt', header: 'Created', minWidth: 96 }
-  ]
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const versionColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.version, principal: true, hideable: false },
+    { accessorKey: 'description', header: copy.value.description, grow: 2 },
+    { accessorKey: 'state', header: copy.value.status, minWidth: 104 },
+    { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
+  ])
   const versionSeverity: Record<string, TagSeverity> = {
     Active: 'success',
     Ready: 'neutral',
@@ -1437,12 +1470,12 @@ export const toResourceDetailResource = (
     class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
   >
     <Subheader
-      title="Versions"
+      :title="copy.versions"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add version"
+          :label="copy.addVersion"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -1456,7 +1489,7 @@ export const toResourceDetailResource = (
           :columns="versionColumns"
           row-key="id"
           :bordered="false"
-          aria-label="Versions"
+          :aria-label="copy.versions"
         >
           <template #cell-createdAt="{ value }">
             <TableCellTime :value="value" />
@@ -1467,7 +1500,7 @@ export const toResourceDetailResource = (
               <span
                 v-if="value === latest"
                 class="shrink-0 text-body-sm text-(--text-muted)"
-                >Latest</span
+                >{{ copy.latest }}</span
               >
             </span>
           </template>
@@ -1482,8 +1515,8 @@ export const toResourceDetailResource = (
             <EmptyState
               size="medium"
               icon="az az-history"
-              title="No versions yet"
-              description="Every deploy creates a version of this application."
+              :title="copy.noVersionsTitle"
+              :description="copy.noVersionsDescription"
             />
           </template>
           <template #pagination>
@@ -1501,58 +1534,58 @@ export const toResourceDetailResource = (
 ```ts
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import CodeBlock from '@aziontech/ui/code-block'
+  import CodeBlock, { type CodeBlockTab } from '@aziontech/ui/code-block'
   import Link from '@aziontech/ui/link'
   import Subheader from '@aziontech/ui/subheader'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   export interface ResourceGetStartedProps {
     /** The resource slug the CLI links to. */
     name: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ResourceGetStartedProps>()
+  const props = withDefaults(defineProps<ResourceGetStartedProps>(), { labels: () => ({}) })
 
-  const PATHS = [
-    { label: 'CLI', value: 'cli' },
-    { label: 'GitHub Actions', value: 'actions' }
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const paths = computed(() => [
+    { label: copy.value.pathCli, value: 'cli' },
+    { label: copy.value.pathActions, value: 'actions' }
+  ])
+
+  const INSTALL_COMMANDS = [
+    { value: 'npm', code: 'npm install -g platform-cli' },
+    { value: 'yarn', code: 'yarn global add platform-cli' },
+    { value: 'pnpm', code: 'pnpm add -g platform-cli' },
+    { value: 'brew', code: 'brew install platform-cli' }
   ]
 
-  const cliSteps = computed(() => [
+  const WORKFLOW_FILE = '.github/workflows/deploy.yml'
+
+  type GetStartedStep = { title: string; description: string; tabs: CodeBlockTab[] }
+
+  const cliSteps = computed<GetStartedStep[]>(() => [
     {
-      title: 'Install the CLI',
-      description:
-        'Install it globally. It builds with your framework preset and ships the build in one step.',
-      tabs: [
-        {
-          label: 'npm',
-          value: 'npm',
-          language: 'bash',
-          code: 'npm install -g platform-cli'
-        },
-        {
-          label: 'yarn',
-          value: 'yarn',
-          language: 'bash',
-          code: 'yarn global add platform-cli'
-        },
-        { label: 'pnpm', value: 'pnpm', language: 'bash', code: 'pnpm add -g platform-cli' },
-        {
-          label: 'brew',
-          value: 'brew',
-          language: 'bash',
-          code: 'brew install platform-cli'
-        }
-      ]
+      title: copy.value.installTitle,
+      description: copy.value.installDescription,
+      tabs: INSTALL_COMMANDS.map((command) => ({
+        label: command.value,
+        value: command.value,
+        language: 'bash',
+        code: command.code
+      }))
     },
     {
-      title: 'Link your project',
-      description:
-        'Authenticate, then link the local project to this resource so every deploy lands on it.',
+      title: copy.value.linkTitle,
+      description: copy.value.linkDescription,
       tabs: [
         {
-          label: 'Link',
+          label: copy.value.linkTab,
           value: 'link',
           language: 'bash',
           code: `platform login
@@ -1562,12 +1595,11 @@ platform link \\
       ]
     },
     {
-      title: 'Deploy and visit your site',
-      description:
-        'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+      title: copy.value.deployStepTitle,
+      description: copy.value.deployDescription,
       tabs: [
         {
-          label: 'Deploy',
+          label: copy.value.deployTab,
           value: 'deploy',
           language: 'bash',
           code: `platform deploy --auto --local
@@ -1577,14 +1609,13 @@ platform sync`
     }
   ])
 
-  const ACTIONS_STEPS = [
+  const actionsSteps = computed<GetStartedStep[]>(() => [
     {
-      title: 'Store your personal token',
-      description:
-        'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+      title: copy.value.tokenTitle,
+      description: copy.value.tokenDescription,
       tabs: [
         {
-          label: 'Secret',
+          label: copy.value.tokenTab,
           value: 'secret',
           language: 'bash',
           code: `gh secret set \\
@@ -1593,14 +1624,13 @@ platform sync`
       ]
     },
     {
-      title: 'Add the deploy workflow',
-      description:
-        'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+      title: copy.value.workflowTitle,
+      description: copy.value.workflowDescription,
       tabs: [
         {
-          label: 'deploy.yml',
+          label: WORKFLOW_FILE.split('/').pop() ?? WORKFLOW_FILE,
           value: 'workflow',
-          fileName: '.github/workflows/deploy.yml',
+          fileName: WORKFLOW_FILE,
           language: 'yaml',
           code: `on:
   push:
@@ -1618,35 +1648,36 @@ jobs:
       ]
     },
     {
-      title: 'Push to deploy',
-      description:
-        'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
-      tabs: [{ label: 'Push', value: 'push', language: 'bash', code: 'git push origin main' }]
+      title: copy.value.pushTitle,
+      description: copy.value.pushDescription,
+      tabs: [
+        { label: copy.value.pushTab, value: 'push', language: 'bash', code: 'git push origin main' }
+      ]
     }
-  ]
+  ])
 
   const path = ref('cli')
-  const steps = computed(() => (path.value === 'actions' ? ACTIONS_STEPS : cliSteps.value))
+  const steps = computed(() => (path.value === 'actions' ? actionsSteps.value : cliSteps.value))
 </script>
 
 <template>
   <div class="@container flex min-w-0 flex-col gap-(--spacing-md)">
-    <Subheader title="Get started">
+    <Subheader :title="copy.getStartedTitle">
       <template #description>
-        Two ways to build and deploy this resource. Select one and follow the steps, or read the
+        {{ copy.getStartedDescription }}
         <Link
           href="https://example.com/docs/cli"
           target="_blank"
           inline
-          >CLI docs</Link
+          >{{ copy.cliDocs }}</Link
         >.
       </template>
       <template #actions>
         <ToggleGroup
           v-model="path"
-          :options="PATHS"
+          :options="paths"
           size="large"
-          aria-label="Deploy with"
+          :aria-label="copy.deployWith"
         />
       </template>
     </Subheader>
@@ -1686,7 +1717,7 @@ jobs:
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
-                    :copy-aria-label="`Copy the commands for ${step.title}`"
+                    :copy-aria-label="copy.copyStepCommands(step.title)"
                     class="w-full"
                   />
                 </div>
@@ -1707,17 +1738,27 @@ jobs:
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   export interface ResourceLoadStateProps {
     /** The message the failed state shows; empty while the page loads. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<ResourceLoadStateProps>(), { error: '' })
+  const props = withDefaults(defineProps<ResourceLoadStateProps>(), {
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const facts = ['58%', '44%', '66%', '50%', '40%', '62%']
 </script>
@@ -1731,7 +1772,7 @@ jobs:
         v-if="error"
         severity="danger"
         :label="error"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
       <div
@@ -1740,7 +1781,7 @@ jobs:
         aria-busy="true"
         data-testid="resource-detail-wire"
       >
-        <span class="sr-only">Loading the resource.</span>
+        <span class="sr-only">{{ copy.loadingResource }}</span>
         <div
           class="flex flex-col gap-(--layout-section-gap)"
           aria-hidden="true"
@@ -1814,6 +1855,7 @@ jobs:
   import { computed } from 'vue'
 
   import type { ResourceDetailFact, ResourceDetailResource } from '../detail-resource.vue'
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummaryModified from './summary-modified.vue'
@@ -1825,9 +1867,11 @@ jobs:
     resource: ResourceDetailResource
     /** When and by whom it was created, already formatted. */
     created: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ResourceSummaryCardProps>()
+  const props = withDefaults(defineProps<ResourceSummaryCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     action: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -1838,16 +1882,18 @@ jobs:
     default(): unknown
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const address = computed(() => `https://${props.resource.domain}`)
   const missing = (fact: ResourceDetailFact) => props.resource.unavailable?.includes(fact) ?? false
   const deployed = computed(() => !missing('deployment') && props.resource.deploymentId !== '')
   const addressed = computed(() => deployed.value && !missing('domains'))
   const createdKnown = computed(() => !missing('created'))
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
-    [{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]
-  ]
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
+    [{ value: 'settings', label: copy.value.settings, icon: 'az az-settings' }]
+  ])
 </script>
 
 <template>
@@ -1858,8 +1904,9 @@ jobs:
         :label="addressed ? resource.domain : ''"
         :href="addressed ? address : ''"
         :visit="addressed ? address : ''"
-        actions-label="Resource actions"
+        :actions-label="copy.resourceActions"
         :menu="menu"
+        :labels="labels"
         @select="(event, value) => emit('action', event, value)"
       >
         <template
@@ -1868,22 +1915,22 @@ jobs:
         >
           <span class="truncate text-body-sm text-(--text-muted)">{{
             missing('deployment') || missing('domains')
-              ? 'Address not available'
-              : 'Not deployed yet'
+              ? copy.addressUnavailable
+              : copy.notDeployedYet
           }}</span>
         </template>
       </SummarySubjectBand>
 
       <SummaryFacts>
         <SummaryFact
-          label="Deployment"
-          :empty="missing('deployment') ? 'Not available' : 'None'"
+          :label="copy.deployment"
+          :empty="missing('deployment') ? copy.notAvailable : copy.none"
           class="lg:col-span-2"
         >
           <template v-if="deployed">
             <div class="flex min-w-0">
               <Tooltip
-                :content="`Open ${resource.deploymentId} in Deployments`"
+                :content="copy.openInDeployments(resource.deploymentId)"
                 class="w-full"
               >
                 <Link
@@ -1903,8 +1950,8 @@ jobs:
         </SummaryFact>
 
         <SummaryFact
-          label="Domains"
-          :empty="missing('domains') ? 'Not available' : 'None'"
+          :label="copy.domains"
+          :empty="missing('domains') ? copy.notAvailable : copy.none"
           class="lg:col-span-2"
         >
           <div
@@ -1919,8 +1966,8 @@ jobs:
         </SummaryFact>
 
         <SummaryFact
-          label="Status"
-          :empty="missing('status') ? 'Not available' : 'Not deployed'"
+          :label="copy.status"
+          :empty="missing('status') ? copy.notAvailable : copy.notDeployed"
           value-class=""
           class="lg:col-span-2"
         >
@@ -1934,20 +1981,21 @@ jobs:
         <SummaryFact
           v-if="!createdKnown"
           key="modified"
-          label="Last modified"
-          empty="Not available"
+          :label="copy.lastModified"
+          :empty="copy.notAvailable"
           class="lg:col-span-2"
         >
           <SummaryModified
             v-if="resource.modifiedAt"
             :at="resource.modifiedAt"
             :by="resource.modifiedBy ?? ''"
+            :labels="labels"
           />
         </SummaryFact>
         <SummaryFact
           v-else
           key="created"
-          label="Created"
+          :label="copy.created"
           class="lg:col-span-2"
         >
           <span
@@ -1967,7 +2015,7 @@ jobs:
         </SummaryFact>
 
         <SummaryFact
-          label="Source"
+          :label="copy.source"
           value-class="gap-(--spacing-sm)"
           class="lg:col-span-2"
         >
@@ -1977,7 +2025,7 @@ jobs:
         <SummaryFact
           v-if="!missing('framework')"
           key="framework"
-          label="Framework"
+          :label="copy.framework"
           class="lg:col-span-2"
         >
           <i
@@ -1991,7 +2039,10 @@ jobs:
         </SummaryFact>
       </SummaryFacts>
 
-      <SummaryStateBand docs="https://example.com/docs/cli">
+      <SummaryStateBand
+        docs="https://example.com/docs/cli"
+        :labels="labels"
+      >
         <slot />
       </SummaryStateBand>
     </template>
@@ -2112,15 +2163,22 @@ jobs:
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   export interface SummaryStateBandProps {
     /** The documentation the band links to. */
     docs: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<SummaryStateBandProps>()
+  const props = withDefaults(defineProps<SummaryStateBandProps>(), { labels: () => ({}) })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const STATE_BAND_CLASS =
     '@container/band flex min-h-(--size-12) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) ' +
@@ -2134,8 +2192,8 @@ jobs:
     <div class="w-full shrink-0 @lg/band:ms-auto @lg/band:w-fit">
       <Button
         class="w-full"
-        label="Documentation"
-        aria-label="Documentation (opens in a new tab)"
+        :label="copy.documentation"
+        :aria-label="copy.documentationNewTab"
         variant="outline"
         size="medium"
         icon="az az-book"
@@ -2156,6 +2214,9 @@ jobs:
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One item of the actions menu. */
   export interface SummaryMenuItem {
@@ -2188,16 +2249,19 @@ jobs:
     showMenuIcons?: boolean
     /** Whether the band is a container query container. */
     container?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<SummarySubjectBandProps>(), {
+  const props = withDefaults(defineProps<SummarySubjectBandProps>(), {
     label: '',
     href: '',
     destination: '',
     visit: '',
     visitDisabledReason: '',
     showMenuIcons: true,
-    container: true
+    container: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -2209,6 +2273,8 @@ jobs:
     'subject-trailing'?(): unknown
     actions?(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -2237,8 +2303,8 @@ jobs:
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
       <Button
         v-if="visit"
-        label="Visit"
-        :aria-label="visitDisabledReason ? 'Visit' : 'Visit (opens in a new tab)'"
+        :label="copy.visit"
+        :aria-label="visitDisabledReason ? copy.visit : copy.visitNewTab"
         :href="visitDisabledReason ? '' : visit"
         :target="visitDisabledReason ? '_self' : '_blank'"
         :disabled="Boolean(visitDisabledReason)"
@@ -2296,15 +2362,22 @@ jobs:
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
     /** The route the tab opens on. */
     href: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<TabRouteEmptyProps>()
+  const props = withDefaults(defineProps<TabRouteEmptyProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -2314,11 +2387,11 @@ jobs:
         size="medium"
         icon="az az-external-link"
         :title="label"
-        :description="`${label} opens on its own page.`"
+        :description="copy.tabOpensOwnPage(label)"
       >
         <template #actions>
           <Button
-            :label="`Open ${label}`"
+            :label="copy.openTab(label)"
             variant="outline"
             size="small"
             :href="href"
@@ -2336,6 +2409,8 @@ jobs:
 <script setup lang="ts">
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
   /** One gate of the production checklist. */
   export interface ProductionStep {
@@ -2358,9 +2433,13 @@ jobs:
   export interface ProductionProgressTagProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ProductionProgressTagProps>()
+  const props = withDefaults(defineProps<ProductionProgressTagProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const doneCount = computed(() => props.steps.filter((step) => step.done).length)
   const complete = computed(() => props.steps.length > 0 && doneCount.value === props.steps.length)
@@ -2368,7 +2447,7 @@ jobs:
 
 <template>
   <Tag
-    :label="complete ? 'Ready for production' : `${doneCount} of ${steps.length}`"
+    :label="complete ? copy.productionReady : copy.productionProgress(doneCount, steps.length)"
     :severity="complete ? 'success' : 'neutral'"
     size="small"
     class="shrink-0"
@@ -2385,18 +2464,23 @@ jobs:
   import Item from '@aziontech/ui/item'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
 
   export interface ProductionChecklistCardProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ProductionChecklistCardProps>()
+  const props = withDefaults(defineProps<ProductionChecklistCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     expand: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const complete = computed(() => props.steps.length > 0 && props.steps.every((step) => step.done))
 </script>
@@ -2408,14 +2492,17 @@ jobs:
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
-        <h2 class="truncate text-label-md text-(--text-default)">Ship to production</h2>
+        <h2 class="truncate text-label-md text-(--text-default)">{{ copy.productionTitle }}</h2>
 
-        <ProductionProgressTag :steps="steps" />
+        <ProductionProgressTag
+          :steps="steps"
+          :labels="labels"
+        />
       </div>
 
       <IconButton
         icon="az az-app-window"
-        aria-label="Expand the production checklist"
+        :aria-label="copy.productionExpand"
         variant="outline"
         size="small"
         class="shrink-0"
@@ -2458,7 +2545,7 @@ jobs:
                 class="az az-check text-body-sm leading-none text-(--primary)"
                 aria-hidden="true"
               />
-              <span class="sr-only">{{ step.done ? 'Done' : 'Not started' }}</span>
+              <span class="sr-only">{{ step.done ? copy.stepDone : copy.stepNotStarted }}</span>
             </Item.Actions>
           </Item>
         </div>
@@ -2481,21 +2568,27 @@ jobs:
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
 
   export interface ProductionChecklistDrawerProps {
     /** The steps of the checklist. */
     steps: ProductionStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<ProductionChecklistDrawerProps>()
+  const props = withDefaults(defineProps<ProductionChecklistDrawerProps>(), { labels: () => ({}) })
 
   const open = defineModel<boolean>('open', { required: true })
 
   const emit = defineEmits<{
     step: [event: MouseEvent, id: string]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const STEP_MEDIA_CLASS =
     'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
@@ -2514,12 +2607,14 @@ jobs:
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
           <div class="flex min-w-0 items-center gap-(--spacing-sm)">
-            <DrawerTitle>Ship to production</DrawerTitle>
-            <ProductionProgressTag :steps="steps" />
+            <DrawerTitle>{{ copy.productionTitle }}</DrawerTitle>
+            <ProductionProgressTag
+              :steps="steps"
+              :labels="labels"
+            />
           </div>
           <p class="text-body-sm text-(--text-muted)">
-            The create put this service live on a generated hostname. These are the gates between
-            that and production.
+            {{ copy.productionDescription }}
           </p>
         </div>
       </PanelHeader>
@@ -2557,7 +2652,7 @@ jobs:
               <Tag
                 v-if="step.done"
                 icon="az az-check"
-                :label="step.doneNote || 'Done'"
+                :label="step.doneNote || copy.stepDone"
                 severity="neutral"
                 size="medium"
               />
@@ -2576,7 +2671,7 @@ jobs:
       <PanelFooter>
         <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="Done"
+            :label="copy.closeChecklist"
             variant="primary"
             size="medium"
             @click="open = false"
@@ -2596,6 +2691,7 @@ jobs:
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { productionSteps, serviceEdges, serviceTargets, serviceTopology } from '../sample'
   import type { UseTopologyStagingReturn } from '../use-topology-staging'
   import ProductionChecklistCard from './production-checklist-card.vue'
@@ -2606,11 +2702,15 @@ jobs:
   export interface ServiceOverviewTabProps {
     /** The staged topology of the service. */
     staging: UseTopologyStagingReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  const props = defineProps<ServiceOverviewTabProps>()
+  const props = withDefaults(defineProps<ServiceOverviewTabProps>(), { labels: () => ({}) })
 
   const environment = defineModel<string>('environment', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const detailOpen = ref(false)
   const expanded = ref<string[]>([])
@@ -2645,14 +2745,19 @@ jobs:
   <div>
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-        <ServiceSummaryCard v-model:environment="environment" />
+        <ServiceSummaryCard
+          v-model:environment="environment"
+          :labels="labels"
+        />
         <ProductionChecklistCard
           :steps="productionSteps"
+          :labels="labels"
           @expand="detailOpen = true"
         />
         <ProductionChecklistDrawer
           v-model:open="detailOpen"
           :steps="productionSteps"
+          :labels="labels"
           @step="showStep"
         />
         <TopologyPanel
@@ -2660,11 +2765,12 @@ jobs:
           v-model:open-keys="expanded"
           tag="div"
           class="flex scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
-          description="How a request reaches this service in Production. Bind, change or remove a policy, an error page or the origin here; the change is staged until you deploy."
+          :description="copy.serviceTopologyDescription"
           :nodes="topologyNodes"
           :edges="serviceEdges"
           :staged-count="staging.stagedCount.value"
           :staged-note="staging.stagedNote.value"
+          :labels="labels"
           @bind="staging.bind"
           @remove="staging.unbind"
           @create="staging.createTarget"
@@ -2672,13 +2778,13 @@ jobs:
           <template #node-actions="{ node }">
             <Tooltip
               v-if="node.id === 'domains'"
-              content="Add domain"
+              :content="copy.addDomain"
             >
               <IconButton
                 icon="az az-plus"
                 variant="outline"
                 size="small"
-                aria-label="Add domain"
+                :aria-label="copy.addDomain"
                 href="/domains/create"
               />
             </Tooltip>
@@ -2704,23 +2810,38 @@ jobs:
   import Popover from '@aziontech/ui/popover'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { serviceDomains as domains } from '../sample'
   import ServiceDeploymentSettings from './service-deployment-settings.vue'
   import SummaryFact from './summary-fact.vue'
   import SummaryFacts from './summary-facts.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
 
-  const environments = [{ name: 'Production' }, { name: 'Preview' }]
+  export interface ServiceSummaryCardProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
+
   const environment = defineModel<string>('environment', { required: true })
 
-  const menu = [
-    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const environments = [{ name: 'Production' }, { name: 'Preview' }]
+  const SERVICE_ID = '1020655'
+  const SERVICE_AUTHOR = 'Ethan Brooks'
+  const SERVICE_CREATED_AT = 'Sep 22'
+
+  const menu = computed(() => [
+    [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
     [
-      { value: 'manage-domains', label: 'Manage domains', icon: 'az az-globe' },
-      { value: 'settings', label: 'Settings', icon: 'az az-settings' }
+      { value: 'manage-domains', label: copy.value.manageDomains, icon: 'az az-globe' },
+      { value: 'settings', label: copy.value.settings, icon: 'az az-settings' }
     ]
-  ]
+  ])
 
   const MENU_TRIGGER_CLASS =
     'flex h-8 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
@@ -2732,11 +2853,12 @@ jobs:
     <template #default>
       <SummarySubjectBand
         icon="az az-globe"
-        label="service-01.example.com"
-        href="https://service-01.example.com"
-        visit="https://service-01.example.com"
-        actions-label="Service actions"
+        :label="domains[0]"
+        :href="`https://${domains[0]}`"
+        :visit="`https://${domains[0]}`"
+        :actions-label="copy.serviceActions"
         :menu="menu"
+        :labels="labels"
       >
         <template #subject-trailing>
           <Popover
@@ -2750,7 +2872,7 @@ jobs:
                 variant="outline"
                 size="small"
                 :label="`+${domains.length - 1}`"
-                :aria-label="`Show all ${domains.length} generated hostnames`"
+                :aria-label="copy.showAllHostnames(domains.length)"
               />
             </Popover.Trigger>
 
@@ -2759,7 +2881,7 @@ jobs:
                 class="flex flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pb-(--spacing-xs) pt-(--spacing-sm)"
               >
                 <p class="text-label-sm text-(--text-muted)">
-                  {{ domains.length }} generated hostnames
+                  {{ copy.generatedHostnames(domains.length) }}
                 </p>
               </div>
 
@@ -2785,16 +2907,14 @@ jobs:
               <span
                 class="sr-only"
                 role="status"
-                >{{ domains.length }} generated hostnames</span
+                >{{ copy.generatedHostnames(domains.length) }}</span
               >
             </Popover.Content>
           </Popover>
         </template>
         <template #actions>
           <div class="contents md:hidden">
-            <Tooltip
-              content="Select an environment to see its deployment and settings, or add another one"
-            >
+            <Tooltip :content="copy.environmentMenuHint">
               <DropdownMenu
                 side="bottom"
                 align="end"
@@ -2818,7 +2938,7 @@ jobs:
                   </span>
                 </DropdownMenu.Trigger>
 
-                <DropdownMenu.Group label="Environments">
+                <DropdownMenu.Group :label="copy.environmentsGroup">
                   <DropdownMenu.Item
                     v-for="option in environments"
                     :key="option.name"
@@ -2831,7 +2951,7 @@ jobs:
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="__add-environment__"
-                    label="Add environment"
+                    :label="copy.addEnvironment"
                   >
                     <template #leading>
                       <i
@@ -2851,46 +2971,50 @@ jobs:
         <SummaryFact>
           <template #label>
             <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">Custom domains</span>
-              <Tooltip content="Add a custom domain">
+              <span class="text-label-sm text-(--text-muted)">{{ copy.customDomains }}</span>
+              <Tooltip :content="copy.addCustomDomain">
                 <IconButton
                   icon="az az-circle-plus"
                   variant="ghost"
                   size="small"
-                  aria-label="Add a custom domain"
+                  :aria-label="copy.addCustomDomain"
                 />
               </Tooltip>
             </span>
           </template>
-          <span class="truncate text-body-sm text-(--text-muted)"> None </span>
+          <span class="truncate text-body-sm text-(--text-muted)"> {{ copy.none }} </span>
         </SummaryFact>
 
         <SummaryFact
-          label="Status"
+          :label="copy.status"
           value-class=""
         >
           <StatusIndicator
             severity="success"
-            label="Live"
+            :label="copy.live"
           />
         </SummaryFact>
 
-        <SummaryFact label="Service ID">
-          <span class="truncate text-body-sm tabular-nums text-(--text-default)"> 1020655 </span>
+        <SummaryFact :label="copy.serviceId">
+          <span class="truncate text-body-sm tabular-nums text-(--text-default)">
+            {{ SERVICE_ID }}
+          </span>
           <CopyButton
             variant="outline"
-            value="1020655"
-            aria-label="Copy service ID"
+            :value="SERVICE_ID"
+            :aria-label="copy.copyServiceId"
             class="shrink-0"
             size="small"
           />
         </SummaryFact>
 
-        <SummaryFact label="Created">
-          <span class="truncate text-body-sm text-(--text-default)"> Sep 22 by Ethan Brooks </span>
+        <SummaryFact :label="copy.created">
+          <span class="truncate text-body-sm text-(--text-default)">
+            {{ copy.byline(SERVICE_CREATED_AT, SERVICE_AUTHOR) }}
+          </span>
           <Avatar
-            alt="Ethan Brooks"
-            label="Ethan Brooks"
+            :alt="SERVICE_AUTHOR"
+            :label="SERVICE_AUTHOR"
             size="small"
             variant="square"
             class="shrink-0"
@@ -2898,7 +3022,7 @@ jobs:
         </SummaryFact>
       </SummaryFacts>
 
-      <ServiceDeploymentSettings />
+      <ServiceDeploymentSettings :labels="labels" />
     </template>
   </Card>
 </template>
@@ -2912,8 +3036,23 @@ jobs:
   import Alert from '@aziontech/ui/alert'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
-  const ENABLED = ['Canary', 'Skew protection']
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
+  export interface ServiceDeploymentSettingsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ServiceDeploymentSettingsProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const SETTINGS_NAME = 'acme-production'
+  const enabled = computed(() => [copy.value.canary, copy.value.skewProtection])
 
   const DEPLOYMENT_SETTINGS_SUMMARY_CLASS =
     'flex flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md) ' +
@@ -2934,22 +3073,22 @@ jobs:
         <div class="relative">
           <Accordion.Trigger :heading-level="3">
             <span class="flex min-h-12 items-center">
-              <span class="text-label-md text-(--text-default)">Deployment Settings</span>
+              <span class="text-label-md text-(--text-default)">{{ copy.deploymentSettings }}</span>
             </span>
           </Accordion.Trigger>
 
           <div :class="DEPLOYMENT_SETTINGS_SUMMARY_CLASS">
             <Tag
-              label="Shared · 3 services"
+              :label="copy.sharedServices(3)"
               severity="warning"
               size="medium"
               class="shrink-0"
             />
             <div class="pointer-events-auto">
               <TableCellLink
-                label="acme-production"
+                :label="SETTINGS_NAME"
                 href="/account/build-deployment"
-                destination="Build and deployment settings"
+                :destination="copy.buildDeploymentSettings"
               />
             </div>
           </div>
@@ -2960,7 +3099,7 @@ jobs:
             <Alert
               severity="warning"
               size="small"
-              label="Deploying with this setting also publishes to service-05, service-09."
+              :label="copy.sharedSettingWarning('service-05, service-09')"
             />
           </div>
 
@@ -2968,19 +3107,23 @@ jobs:
             class="grid grid-cols-1 gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md) sm:grid-cols-2 lg:grid-cols-4"
           >
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">Binding policy</span>
+              <span class="text-label-sm text-(--text-muted)">{{ copy.bindingPolicy }}</span>
               <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <span class="truncate text-body-sm text-(--text-default)"> Strict </span>
+                <span class="truncate text-body-sm text-(--text-default)">
+                  {{ copy.bindingPolicyStrict }}
+                </span>
               </span>
             </div>
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">Deployment policy</span>
+              <span class="text-label-sm text-(--text-muted)">{{ copy.deploymentPolicy }}</span>
               <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <span class="truncate text-body-sm text-(--text-default)"> Single </span>
+                <span class="truncate text-body-sm text-(--text-default)">
+                  {{ copy.deploymentPolicySingle }}
+                </span>
               </span>
             </div>
             <div
-              v-for="label in ENABLED"
+              v-for="label in enabled"
               :key="label"
               class="flex min-w-0 flex-col gap-(--spacing-2xs)"
             >
@@ -2997,7 +3140,9 @@ jobs:
                     d="M8 0a8 8 0 100 16A8 8 0 008 0z M11.53 5.47a.75.75 0 010 1.06l-4 4a.75.75 0 01-1.06 0l-2-2a.75.75 0 011.06-1.06L7 8.94l3.47-3.47a.75.75 0 011.06 0z"
                   />
                 </svg>
-                <span class="truncate text-body-sm text-(--text-default)"> Enabled </span>
+                <span class="truncate text-body-sm text-(--text-default)">
+                  {{ copy.enabled }}
+                </span>
               </span>
             </div>
           </div>
@@ -3022,6 +3167,8 @@ jobs:
   import Subheader from '@aziontech/ui/subheader'
   import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+
   export interface TopologyPanelProps {
     /** The element the panel renders as. */
     tag?: 'section' | 'div'
@@ -3035,10 +3182,13 @@ jobs:
     stagedCount: number
     /** The last thing that was staged. */
     stagedNote: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<TopologyPanelProps>(), {
-    tag: 'section'
+  const props = withDefaults(defineProps<TopologyPanelProps>(), {
+    tag: 'section',
+    labels: () => ({})
   })
 
   const openKeys = defineModel<string[]>('openKeys', { required: true })
@@ -3052,6 +3202,8 @@ jobs:
   defineSlots<{
     'node-actions'?(props: { node: FlowDiagramNodeData }): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const panelEl = ref<HTMLElement | null>(null)
 
@@ -3082,7 +3234,7 @@ jobs:
     ref="panelEl"
   >
     <Subheader
-      title="Deployment topology"
+      :title="copy.topologyTitle"
       :description="description"
       size="small"
     />
@@ -3092,7 +3244,7 @@ jobs:
         :nodes="nodes"
         :edges="edges"
         :orientation="orientation"
-        aria-label="Deployment topology"
+        :aria-label="copy.topologyTitle"
       >
         <template #actions="{ node }">
           <slot
@@ -3116,8 +3268,266 @@ jobs:
       role="status"
       class="m-0 text-body-sm text-(--text-muted)"
     >
-      {{ stagedCount ? `${stagedNote} ${stagedCount} staged. Deploy to apply.` : stagedNote }}
+      {{ stagedCount ? copy.topologyStaged(stagedNote, stagedCount) : stagedNote }}
     </p>
   </component>
 </template>
+```
+
+## `resource-copy.ts`
+
+```ts
+import type { ResourceDetailTab } from './detail-resource.vue'
+
+export const RESOURCE_COPY = {
+  resource: 'Resource',
+  tabOverview: 'Overview',
+  tabVersions: 'Versions',
+  tabBuild: 'Build',
+  tabDeployments: 'Deployments',
+  tabOpensOwnPage: (tab: string) => `${tab} opens on its own page.`,
+  openTab: (tab: string) => `Open ${tab}`,
+  retry: 'Retry',
+  loadingResource: 'Loading the resource.',
+
+  resourceActions: 'Resource actions',
+  serviceActions: 'Service actions',
+  applicationActions: 'Application actions',
+  copyUrl: 'Copy URL',
+  settings: 'Settings',
+  manageDomains: 'Manage domains',
+  visit: 'Visit',
+  visitNewTab: 'Visit (opens in a new tab)',
+  visitAfterFirstDeploy: 'Available once the first deploy finishes',
+  visitAfterActive: 'Available once the service is active',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+
+  addressUnavailable: 'Address not available',
+  notDeployedYet: 'Not deployed yet',
+  notAvailable: 'Not available',
+  none: 'None',
+  notDeployed: 'Not deployed',
+  deployment: 'Deployment',
+  domains: 'Domains',
+  status: 'Status',
+  lastModified: 'Last modified',
+  created: 'Created',
+  source: 'Source',
+  framework: 'Framework',
+  environment: 'Environment',
+  production: 'Production',
+  ready: 'Ready',
+  live: 'Live',
+  inactive: 'Inactive',
+  deployingStep: (step: string) => `Deploying · ${step}`,
+  byline: (when: string, who: string) => `${when} by ${who}`,
+  openInDeployments: (deployment: string) => `Open ${deployment} in Deployments`,
+  customDomains: 'Custom domains',
+  addCustomDomain: 'Add a custom domain',
+  serviceId: 'Service ID',
+  copyServiceId: 'Copy service ID',
+  showAllHostnames: (count: number) => `Show all ${count} generated hostnames`,
+  generatedHostnames: (count: number) =>
+    count === 1 ? '1 generated hostname' : `${count} generated hostnames`,
+  environmentMenuHint:
+    'Select an environment to see its deployment and settings, or add another one',
+
+  deployHintLead: 'To deploy to Production,',
+  deployHintDrop: 'drop your project anywhere on this page,',
+  deployHintRun: 'connect Git, or run',
+  viaCli: 'via the CLI.',
+  buildHintLead: 'Every push to',
+  buildHintMiddle: 'deploys this application to Production. To ship from your machine,',
+  buildHintDrop: 'drop your project anywhere on this page or',
+  buildHintRun: 'run',
+  openVersionHint:
+    'Settings, cache and rules live on a version. Open the active version to change them, then deploy it.',
+  openActiveVersion: 'Open active version',
+
+  deploymentSettings: 'Deployment Settings',
+  sharedServices: (count: number) => `Shared · ${count} services`,
+  buildDeploymentSettings: 'Build and deployment settings',
+  sharedSettingWarning: (services: string) =>
+    `Deploying with this setting also publishes to ${services}.`,
+  bindingPolicy: 'Binding policy',
+  bindingPolicyStrict: 'Strict',
+  deploymentPolicy: 'Deployment policy',
+  deploymentPolicySingle: 'Single',
+  canary: 'Canary',
+  skewProtection: 'Skew protection',
+  enabled: 'Enabled',
+
+  breadcrumbServices: 'Services',
+  switchEnvironment: 'Switch environment',
+  environmentNoMatch: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environmentsGroup: 'Environments',
+  addEnvironment: 'Add environment',
+
+  breadcrumbResources: 'Resources',
+  notFoundTitle: 'Resource not found',
+  notFoundDescription: (name: string) =>
+    `There is no resource named ${name}. It may have been deleted, or the link may be out of date.`,
+  viewResources: 'View resources',
+
+  getStartedTitle: 'Get started',
+  getStartedDescription:
+    'Two ways to build and deploy this resource. Select one and follow the steps, or read the',
+  cliDocs: 'CLI docs',
+  deployWith: 'Deploy with',
+  pathCli: 'CLI',
+  pathActions: 'GitHub Actions',
+  copyStepCommands: (step: string) => `Copy the commands for ${step}`,
+  installTitle: 'Install the CLI',
+  installDescription:
+    'Install it globally. It builds with your framework preset and ships the build in one step.',
+  linkTitle: 'Link your project',
+  linkDescription:
+    'Authenticate, then link the local project to this resource so every deploy lands on it.',
+  linkTab: 'Link',
+  deployTitle: (name: string) => `Deploy ${name}`,
+  deployStepTitle: 'Deploy and visit your site',
+  deployDescription:
+    'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+  deployTab: 'Deploy',
+  tokenTitle: 'Store your personal token',
+  tokenDescription:
+    'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+  tokenTab: 'Secret',
+  workflowTitle: 'Add the deploy workflow',
+  workflowDescription:
+    'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+  pushTitle: 'Push to deploy',
+  pushDescription:
+    'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
+  pushTab: 'Push',
+
+  versions: 'Versions',
+  version: 'Version',
+  description: 'Description',
+  deployments: 'Deployments',
+  addVersion: 'Add version',
+  latest: 'Latest',
+  noVersionsTitle: 'No versions yet',
+  noVersionsDescription: 'Every deploy creates a version of this application.',
+  noDeploymentsTitle: 'No deployments yet',
+  noDeploymentsDescription: 'Deploy this application and each run lands here.',
+  filter: 'Filter',
+  searchVersions: 'Search versions',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  columns: 'Columns',
+  versionActions: 'Version actions',
+  openConfiguration: 'Open configuration',
+
+  build: 'Build',
+  buildDescription: 'How code reaches this application, and what the CLI builds it with.',
+  resourceBuildDescription: 'How code reaches this resource, and what the CLI builds it with.',
+  resourceBuildNoRepository:
+    'This resource has no repository. Connect one here, or keep deploying from your terminal.',
+  buildSettings: 'Build settings',
+  gitRepository: 'Git repository',
+  applicationRepositoryHint:
+    'The repository this application builds from, and the branches a push deploys.',
+  gitRepositoryHint: 'The repository this resource builds from, and the branches a push deploys.',
+  gitRepositoryConnectHint: 'Connect a provider to build this resource from a repository.',
+  connectedRepository: 'Connected repository',
+  disconnect: 'Disconnect',
+  productionBranch: 'Production branch',
+  productionBranchDescription: 'Pushes to this branch build and deploy to Production.',
+  previewBranch: 'Preview branch',
+  previewBranchDescription:
+    'Pushes to this branch deploy a preview with its own URL. Production is untouched.',
+  connectRepository: 'Connect Git repository',
+  connectRepositoryDescription:
+    'Select a Git provider, then select the repository this resource builds from. Until then, new code reaches it from the CLI only.',
+  continueWithGithub: 'Continue with GitHub',
+  manageProviders: 'Manage connected providers',
+  buildConfiguration: 'Build configuration',
+  buildConfigurationHint: 'How the CLI builds this application.',
+  resourceBuildConfigurationHint: 'How the CLI builds this resource.',
+  frameworkPreset: 'Framework preset',
+  frameworkPresetDescription: 'The preset the CLI builds with.',
+  frameworkPresetLocked: "Detected from platform.config and can't be changed here.",
+  buildCommand: 'Build command',
+  buildCommandDescription: 'The command that builds the application.',
+  resourceBuildCommandDescription: 'The command that builds the resource.',
+  deployCommand: 'Deploy command',
+  deployCommandDescription: 'The command that deploys the build.',
+  deploymentTokenHint:
+    'The personal token the workflow authenticates with, kept as a repository secret.',
+  apiToken: 'API token',
+  apiTokenDescription: 'Stored as the PLATFORM_TOKEN GitHub secret.',
+  copyApiToken: 'Copy API token',
+  buildSettingsChanged: 'Build settings changed.',
+  buildSettingsChangedHint: 'Saving applies them to the next build.',
+  resourceBuildSettingsChangedHint:
+    'Saving applies them to the next push and build of this resource.',
+  buildConfigurationChanged: 'Build configuration changed.',
+  buildConfigurationChangedHint: 'Saving applies it to the next build of this resource.',
+  buildSettingsSaved: 'Build settings saved.',
+  discard: 'Discard',
+  save: 'Save',
+
+  deploy: 'Deploy',
+  cancel: 'Cancel',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  stagedChanges: (count: number) => (count === 1 ? '1 change' : `${count} changes`),
+  dropTitle: 'Drop your project to deploy it',
+  dropDescription: (name: string) =>
+    `We build a new version of ${name}, then you choose where it goes live.`,
+  droppedFiles: 'dropped files',
+  branchSource: (branch: string) => `the ${branch} branch`,
+  deployDrawerDescription: (name: string, source: string) =>
+    `We build a new version of ${name} from ${source}, then it goes live in Production. The deployment that is live keeps serving until the new one is ready.`,
+  deployingToast: (name: string) => `Deploying ${name}…`,
+  deployingToastDescription: 'It keeps running if you leave this page.',
+  liveToast: (name: string) => `${name} is live.`,
+  liveToastBuilt: (source: string) => `A new version built from ${source} serves Production.`,
+  liveActiveVersion: 'Production serves the active version.',
+  topologyChangesLive: (count: number) =>
+    count === 1
+      ? '1 topology change now serve Production.'
+      : `${count} topology changes now serve Production.`,
+
+  topologyTitle: 'Deployment topology',
+  serviceTopologyDescription:
+    'How a request reaches this service in Production. Bind, change or remove a policy, an error page or the origin here; the change is staged until you deploy.',
+  addDomain: 'Add domain',
+  topologyStaged: (note: string, count: number) => `${note} ${count} staged. Deploy to apply.`,
+  topologyChanges: 'Topology changes',
+  changeFromTo: (from: string, to: string) => `${from} to ${to}`,
+  staged: 'Staged',
+  active: 'Active',
+  notBound: 'Not bound',
+  removed: 'Removed',
+  deployToRemove: (kind: string) => `Deploy to remove this ${kind}.`,
+  deployToApply: (kind: string) => `Deploy to apply this ${kind}.`,
+  stagedOn: (value: string, kind: string) => `${value} staged on ${kind}.`,
+  stagedForRemoval: (kind: string) => `${kind} staged for removal.`,
+  opensCreateFlow: (kind: string) => `Opens the create flow for a new ${kind}.`,
+
+  productionTitle: 'Ship to production',
+  productionReady: 'Ready for production',
+  productionProgress: (done: number, total: number) => `${done} of ${total}`,
+  productionExpand: 'Expand the production checklist',
+  productionDescription:
+    'The create put this service live on a generated hostname. These are the gates between that and production.',
+  stepDone: 'Done',
+  stepNotStarted: 'Not started',
+  closeChecklist: 'Done'
+}
+
+export type ResourceCopy = typeof RESOURCE_COPY
+
+export const resourceTabsOf = (
+  copy: ResourceCopy
+): { value: ResourceDetailTab; label: string }[] => [
+  { value: 'overview', label: copy.tabOverview },
+  { value: 'versions', label: copy.tabVersions },
+  { value: 'build', label: copy.tabBuild },
+  { value: 'deployments', label: copy.tabDeployments }
+]
 ```

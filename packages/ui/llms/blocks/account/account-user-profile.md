@@ -107,6 +107,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `user-profile-copy.ts`; pass `labels` with any key (`{ tabOverview: 'Visão geral' }`) to replace it.
 - History titles are past tense and name the product: "Deployed 14 releases across 3 Applications".
 - Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, Agent.
 
@@ -177,6 +178,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     sampleSecurityPolicy,
     sampleYears
   } from './sample'
+  import { USER_PROFILE_COPY, type UserProfileCopy } from './user-profile-copy'
   import type {
     UserProfileData,
     UserProfileNotificationSettings,
@@ -189,6 +191,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
     UserProfileYearActivity
   } from './user-profile-model'
   import { profileFieldErrors } from './user-profile-model'
+
+  /** The profile page's own copy; any key replaces the English default. */
+  export type UserProfileLabels = Partial<UserProfileCopy>
 
   export interface UserProfileProps {
     /** Identity, contact and visibility data. Left out, the sample profile renders. */
@@ -205,6 +210,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     loading?: boolean
     /** Load failure; replaces the page with a danger Alert and Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: UserProfileLabels
   }
 
   const props = withDefaults(defineProps<UserProfileProps>(), {
@@ -214,7 +221,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     notifications: () => sampleNotifications,
     preferences: () => samplePreferences,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -232,6 +240,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -304,7 +314,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
 
   const rootEl = ref<HTMLElement | null>(null)
   const saveTried = ref(false)
-  const fieldErrors = computed(() => (saveTried.value ? profileFieldErrors(profileForm.value) : {}))
+  const fieldErrors = computed(() =>
+    saveTried.value ? profileFieldErrors(profileForm.value, copy.value) : {}
+  )
 
   const panelLabel = ref<string | undefined>(undefined)
   const lastFieldEl = ref<HTMLElement | null>(null)
@@ -342,7 +354,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
   }
 
   async function save() {
-    if (Object.keys(profileFieldErrors(profileForm.value)).length) {
+    if (Object.keys(profileFieldErrors(profileForm.value, copy.value)).length) {
       saveTried.value = true
       activeTab.value = 'profile'
       await nextTick()
@@ -365,9 +377,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
     <Alert
       v-if="error && !loading"
       severity="danger"
-      title="Your profile didn't load"
+      :title="copy.loadErrorTitle"
       :label="error"
-      action-label="Retry"
+      :action-label="copy.retry"
       @action="emit('retry', $event)"
     />
     <div
@@ -375,10 +387,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
       class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) @5xl/profile:grid-cols-[var(--container-3xs)_minmax(0,1fr)] @5xl/profile:gap-x-(--layout-section-gap)"
     >
       <aside
-        aria-label="Profile summary"
+        :aria-label="copy.summaryLabel"
         class="flex min-w-0 flex-col gap-(--spacing-lg) @5xl/profile:sticky @5xl/profile:top-(--spacing-lg) @5xl/profile:col-start-1 @5xl/profile:row-start-2 @5xl/profile:self-start"
       >
         <ProfileHeader
+          :labels="labels"
           :profile="profile"
           :loading="loading"
         />
@@ -387,6 +400,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
           class="hidden @5xl/profile:block"
         >
           <ProfileAbout
+            :labels="labels"
             :profile="profile"
             :policy="securityPolicy"
             :loading="loading"
@@ -399,23 +413,23 @@ Each variant is the same screen in another state: `get_block("account/account-us
         <PageTabs v-model="activeTab">
           <Tabs.Trigger
             value="overview"
-            label="Overview"
+            :label="copy.tabOverview"
           />
           <Tabs.Trigger
             value="profile"
-            label="Profile and bio"
+            :label="copy.tabProfile"
           />
           <Tabs.Trigger
             value="security"
-            label="Security and access"
+            :label="copy.tabSecurity"
           />
           <Tabs.Trigger
             value="notifications"
-            label="Notifications"
+            :label="copy.tabNotifications"
           />
           <Tabs.Trigger
             value="preferences"
-            label="Preferences"
+            :label="copy.tabPreferences"
           />
         </PageTabs>
       </div>
@@ -442,12 +456,14 @@ Each variant is the same screen in another state: `get_block("account/account-us
             <ProfileOverview
               v-else-if="activeTab === 'overview'"
               v-model:selected-year="selectedYear"
+              :labels="labels"
               :years="years"
               :loading="loading"
             />
             <ProfileBioTab
               v-else-if="activeTab === 'profile'"
               v-model:form="profileForm"
+              :labels="labels"
               :errors="fieldErrors"
               @upload-avatar="emit('upload-avatar', $event)"
               @remove-avatar="emit('remove-avatar', $event)"
@@ -455,6 +471,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
             <ProfileSecurityTab
               v-else-if="activeTab === 'security'"
               v-model:form="securityForm"
+              :labels="labels"
               :policy="securityPolicy"
               @manage-tokens="emit('manage-tokens', $event)"
               @change-password="(event, change) => emit('change-password', event, change)"
@@ -463,12 +480,14 @@ Each variant is the same screen in another state: `get_block("account/account-us
             <ProfileNotificationsTab
               v-else-if="activeTab === 'notifications'"
               v-model:form="notificationForm"
+              :labels="labels"
               :emails="profile.alternateEmails"
               @view-watched="emit('view-watched', $event)"
             />
             <ProfilePreferencesTab
               v-else
               v-model:form="preferencesForm"
+              :labels="labels"
             />
           </Transition>
         </div>
@@ -479,11 +498,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
           :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
           @save="save"
         >
-          You have unsaved changes.
+          {{ copy.unsavedChanges }}
           <template #actions>
             <Button
               type="button"
-              label="Discard"
+              :label="copy.discard"
               variant="outline"
               size="medium"
               @click="discard"
@@ -499,7 +518,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
               "
               @click="save"
             >
-              Save changes
+              {{ copy.saveChanges }}
               <span
                 v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
                 class="inline-flex pointer-coarse:hidden"
@@ -815,6 +834,8 @@ export const sampleYears: UserProfileYearActivity[] = sampleYearsSource.map(matc
 ## `user-profile-model.ts`
 
 ```ts
+import type { UserProfileCopy } from './user-profile-copy'
+
 /** Active tab of the user profile page. */
 export type UserProfileTab = 'overview' | 'profile' | 'security' | 'notifications' | 'preferences'
 
@@ -1010,13 +1031,15 @@ export type UserProfileFieldErrors = Partial<Record<UserProfileCheckedField, str
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function profileFieldErrors(profile: UserProfileData): UserProfileFieldErrors {
+export function profileFieldErrors(
+  profile: UserProfileData,
+  copy: UserProfileCopy
+): UserProfileFieldErrors {
   const errors: UserProfileFieldErrors = {}
-  if (!profile.firstName.trim()) errors.firstName = 'Enter your first name.'
-  if (!profile.lastName.trim()) errors.lastName = 'Enter your last name.'
-  if (!profile.handle.trim()) errors.handle = 'Enter a handle.'
-  if (!EMAIL_PATTERN.test(profile.email.trim()))
-    errors.email = 'Enter an email address like jane.doe@example.com.'
+  if (!profile.firstName.trim()) errors.firstName = copy.firstNameRequired
+  if (!profile.lastName.trim()) errors.lastName = copy.lastNameRequired
+  if (!profile.handle.trim()) errors.handle = copy.handleRequired
+  if (!EMAIL_PATTERN.test(profile.email.trim())) errors.email = copy.emailInvalid
   return errors
 }
 
@@ -1046,45 +1069,55 @@ export interface UserProfileOption<TValue extends string = string> {
   value: TValue
 }
 
-export const CATEGORY_OPTIONS: UserProfileOption<'all' | UserProfileContributionCategory>[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Deploys', value: 'deploy' },
-  { label: 'Functions', value: 'function' },
-  { label: 'Security', value: 'security' }
+export const categoryOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<'all' | UserProfileContributionCategory>[] => [
+  { label: copy.categoryAll, value: 'all' },
+  { label: copy.categoryDeploy, value: 'deploy' },
+  { label: copy.categoryFunction, value: 'function' },
+  { label: copy.categorySecurity, value: 'security' }
 ]
 
-export const TIMEZONE_OPTIONS: UserProfileOption[] = [
-  { label: 'Pacific Time (Los Angeles)', value: 'America/Los_Angeles' },
-  { label: 'Eastern Time (New York)', value: 'America/New_York' },
-  { label: 'Coordinated Universal Time (UTC)', value: 'UTC' },
-  { label: 'Central European Time (Berlin)', value: 'Europe/Berlin' }
+export const timezoneOptions = (copy: UserProfileCopy): UserProfileOption[] => [
+  { label: copy.timezoneLosAngeles, value: 'America/Los_Angeles' },
+  { label: copy.timezoneNewYork, value: 'America/New_York' },
+  { label: copy.timezoneUtc, value: 'UTC' },
+  { label: copy.timezoneBerlin, value: 'Europe/Berlin' }
 ]
 
-export const CADENCE_OPTIONS: UserProfileOption<UserProfileDigestCadence>[] = [
-  { label: 'Daily', value: 'daily' },
-  { label: 'Weekly', value: 'weekly' },
-  { label: 'Monthly', value: 'monthly' },
-  { label: 'Off', value: 'off' }
+export const cadenceOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDigestCadence>[] => [
+  { label: copy.cadenceDaily, value: 'daily' },
+  { label: copy.cadenceWeekly, value: 'weekly' },
+  { label: copy.cadenceMonthly, value: 'monthly' },
+  { label: copy.off, value: 'off' }
 ]
 
-export const DIGEST_CHANNEL_OPTIONS: UserProfileOption<UserProfileDigestChannel>[] = [
-  { label: 'Email', value: 'email' },
-  { label: 'Email and in-app', value: 'both' },
-  { label: 'In-app', value: 'in-app' }
+export const digestChannelOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDigestChannel>[] => [
+  { label: copy.channelEmail, value: 'email' },
+  { label: copy.channelBoth, value: 'both' },
+  { label: copy.channelInApp, value: 'in-app' }
 ]
 
-export const ALERT_CHANNEL_OPTIONS: UserProfileOption<UserProfileAlertChannel>[] = [
-  { label: 'Email and in-app', value: 'both' },
-  { label: 'Email only', value: 'email' },
-  { label: 'In-app only', value: 'in-app' },
-  { label: 'Off', value: 'off' }
+export const alertChannelOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileAlertChannel>[] => [
+  { label: copy.channelBoth, value: 'both' },
+  { label: copy.channelEmailOnly, value: 'email' },
+  { label: copy.channelInAppOnly, value: 'in-app' },
+  { label: copy.off, value: 'off' }
 ]
 
-export const DEPLOY_ALERT_OPTIONS: UserProfileOption<UserProfileDeployAlertChannel>[] = [
-  { label: 'Failed deploys only', value: 'failures' },
-  { label: 'Every deploy', value: 'all' },
-  { label: 'In-app only', value: 'in-app' },
-  { label: 'Off', value: 'off' }
+export const deployAlertOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDeployAlertChannel>[] => [
+  { label: copy.deployFailures, value: 'failures' },
+  { label: copy.deployAll, value: 'all' },
+  { label: copy.channelInAppOnly, value: 'in-app' },
+  { label: copy.off, value: 'off' }
 ]
 
 type DigestKey = 'security' | 'delivery' | 'activityAi'
@@ -1102,28 +1135,25 @@ export interface UserProfileDigest {
   channel: `${DigestKey}DigestChannel`
 }
 
-export const DIGESTS: UserProfileDigest[] = [
+export const digests = (copy: UserProfileCopy): UserProfileDigest[] => [
   {
     key: 'security',
-    title: 'Application Security Digest',
-    description:
-      'Threats the Web Application Firewall blocked, Network Shield mitigations, Bot Manager hits and certificate health.',
+    title: copy.securityDigest,
+    description: copy.securityDigestDescription,
     cadence: 'securityDigestCadence',
     channel: 'securityDigestChannel'
   },
   {
     key: 'delivery',
-    title: 'Platform and Delivery Digest',
-    description:
-      'Application deploys, Functions error rates, cache offload trends and build status.',
+    title: copy.deliveryDigest,
+    description: copy.deliveryDigestDescription,
     cadence: 'deliveryDigestCadence',
     channel: 'deliveryDigestChannel'
   },
   {
     key: 'activityAi',
-    title: 'Account Activity and AI Adoption Digest',
-    description:
-      'Team and permission changes, personal token audits and Agent usage across your accounts.',
+    title: copy.activityAiDigest,
+    description: copy.activityAiDigestDescription,
     cadence: 'activityAiDigestCadence',
     channel: 'activityAiDigestChannel'
   }
@@ -1154,6 +1184,198 @@ export function filterHistory(
 }
 ```
 
+## `user-profile-copy.ts`
+
+```ts
+export const USER_PROFILE_COPY = {
+  loadErrorTitle: "Your profile didn't load",
+  retry: 'Retry',
+  summaryLabel: 'Profile summary',
+  tabOverview: 'Overview',
+  tabProfile: 'Profile and bio',
+  tabSecurity: 'Security and access',
+  tabNotifications: 'Notifications',
+  tabPreferences: 'Preferences',
+  unsavedChanges: 'You have unsaved changes.',
+  discard: 'Discard',
+  saveChanges: 'Save changes',
+
+  onAzionSince: (year: string) => `On Azion since ${year}`,
+
+  aboutLabel: 'About',
+  location: 'Location',
+  timeZone: 'Time zone',
+  email: 'Email',
+  website: 'Website',
+  memberSince: 'On Azion since',
+  signInSecurityLabel: 'Sign-in security',
+  signIn: 'Sign-in',
+  signInSso: (provider: string) => `Single sign-on with ${provider}`,
+  signInPassword: 'Password',
+  mfa: 'Multi-factor authentication',
+  mfaOn: 'On',
+  mfaOff: 'Off',
+  reviewSecurity: 'Review security',
+
+  contributionYear: 'Contribution year',
+  metricsLabel: 'Platform contribution metrics',
+  contributions: 'Contributions',
+  contributionsDelta: 'vs. last year',
+  deployments: 'Deployments',
+  agentTasks: 'Agent tasks',
+  longestStreak: 'Longest streak',
+  currentStreak: 'Current streak',
+  days: 'days',
+  contributionsIn: (year: number) => `Platform contributions in ${year}`,
+  contributionsDescription:
+    'Deploys, Functions, firewall rules and Agent workflows, one square per day.',
+  contributionCategory: 'Contribution category',
+  categoryAll: 'All',
+  categoryDeploy: 'Deploys',
+  categoryFunction: 'Functions',
+  categorySecurity: 'Security',
+  historyTitle: 'Contribution history',
+  showAllDays: 'Show all days',
+  historyEmptyTitle: 'No contributions yet',
+  historyEmptyDescription: 'Deploys, Functions and firewall changes you make show up here.',
+  historyNothingOn: (day: string) => `Nothing in the history on ${day}`,
+  historyNoMatchTitle: 'Nothing matches these filters',
+  historyNoMatchDescription:
+    'The history keeps the larger changes of each month. Pick another day or category, or show everything again.',
+  resetFilters: 'Reset filters',
+
+  personalInformation: 'Personal information',
+  personalInformationHint:
+    'Who you are across the Azion console: in headers, activity and team lists.',
+  profilePicture: 'Profile picture',
+  profilePictureDescription: 'A small picture next to your name. Shown at 48 pixels or less.',
+  upload: 'Upload',
+  remove: 'Remove',
+  firstName: 'First name',
+  lastName: 'Last name',
+  handle: 'Handle',
+  handleDescription: 'Used for mentions and in your profile link.',
+  bio: 'Bio',
+  bioDescription: 'A line about what you build on Azion.',
+  timeZoneDescription: 'Times in deployments, activity and audit logs use it.',
+  timezoneLosAngeles: 'Pacific Time (Los Angeles)',
+  timezoneNewYork: 'Eastern Time (New York)',
+  timezoneUtc: 'Coordinated Universal Time (UTC)',
+  timezoneBerlin: 'Central European Time (Berlin)',
+  showLocalTime: 'Show my local time',
+  showLocalTimeDescription: 'Team members see the time difference from theirs.',
+  language: 'Language',
+  languageDescription: 'The language of the console and of the emails Azion sends you.',
+  contact: 'Contact and links',
+  contactHint: 'How Azion and your team reach you.',
+  emailDescription: 'For account recovery and notifications.',
+  phone: 'Phone number',
+  phoneDescription: 'With the country code.',
+  websiteOrGithub: 'Website or GitHub',
+  websiteOrGithubDescription: 'Shown on your profile.',
+  visibility: 'Contributions and visibility',
+  visibilityHint: 'What other members of your organization see.',
+  privateProfile: 'Private profile',
+  privateProfileDescription:
+    'Hide your contribution graph and history from organization directories.',
+  privateContributions: 'Count private contributions',
+  privateContributionsDescription:
+    'Add contributions to private accounts to the graph, without the resource names.',
+  firstNameRequired: 'Enter your first name.',
+  lastNameRequired: 'Enter your last name.',
+  handleRequired: 'Enter a handle.',
+  emailInvalid: 'Enter an email address like jane.doe@example.com.',
+
+  password: 'Password',
+  passwordHintSso: 'Your organization signs you in through its identity provider.',
+  passwordHint: 'Change the password you sign in to the Azion console with.',
+  managedBy: (provider: string) => `Managed by ${provider}`,
+  managedByDescription:
+    "Your password is set and reset in your organization's identity provider (SSO and SCIM), so it can't be changed here.",
+  currentPassword: 'Current password',
+  newPassword: 'New password',
+  newPasswordDescription: "Use one you don't use anywhere else.",
+  confirmPassword: 'Confirm new password',
+  changePassword: 'Change password',
+  currentPasswordRequired: 'Enter your current password.',
+  newPasswordInvalid: 'Meet every requirement above.',
+  passwordsDiffer: "The passwords don't match.",
+  access: 'Sign-in and access',
+  accessHint: 'Protect how you sign in and how tools reach your account.',
+  mfaEnforcedDescription: 'Your organization requires it, so it stays on.',
+  mfaDescription: 'Ask for a code from an authenticator app every time you sign in.',
+  mfaRequired: 'Required by your organization',
+  mfaOffTitle: 'Turn off multi-factor authentication?',
+  mfaOffDescription:
+    "You'll sign in with your password alone, and anyone who learns it can get into your account.",
+  mfaOffConfirm: 'Turn off',
+  personalTokens: 'Personal tokens',
+  tokensActive: (count: number) => `${count} active. Last used`,
+  tokensFrom: (client: string) => `from ${client}.`,
+  manageTokens: 'Manage tokens',
+
+  delivery: 'Delivery',
+  deliveryHint: 'Where Azion sends your notification emails.',
+  notificationEmail: 'Notification email',
+  notificationEmailDescription:
+    'Every email below goes here unless your organization routes it elsewhere.',
+  digests: 'Scheduled digests',
+  digestsHint: 'Summaries of what happened in your accounts, one per area of the platform.',
+  securityDigest: 'Application Security Digest',
+  securityDigestDescription:
+    'Threats the Web Application Firewall blocked, Network Shield mitigations, Bot Manager hits and certificate health.',
+  deliveryDigest: 'Platform and Delivery Digest',
+  deliveryDigestDescription:
+    'Application deploys, Functions error rates, cache offload trends and build status.',
+  activityAiDigest: 'Account Activity and AI Adoption Digest',
+  activityAiDigestDescription:
+    'Team and permission changes, personal token audits and Agent usage across your accounts.',
+  digestFrequency: (digest: string) => `${digest} frequency`,
+  digestChannel: (digest: string) => `${digest} channel`,
+  cadenceDaily: 'Daily',
+  cadenceWeekly: 'Weekly',
+  cadenceMonthly: 'Monthly',
+  off: 'Off',
+  channelEmail: 'Email',
+  channelBoth: 'Email and in-app',
+  channelInApp: 'In-app',
+  channelEmailOnly: 'Email only',
+  channelInAppOnly: 'In-app only',
+  deployFailures: 'Failed deploys only',
+  deployAll: 'Every deploy',
+  alerts: 'Watched resources and alerts',
+  alertsHint: 'What reaches you right away, and where.',
+  watchedResources: 'Watched resources',
+  watchedResourcesDescription: 'Applications, Functions and firewalls you watch.',
+  watchedResourcesLink: (count: number) => `See the ${count} you watch`,
+  watchedResourcesChannel: 'Watched resources channel',
+  mentions: 'Mentions',
+  mentionsDescription:
+    'When someone mentions you in an incident note, a review or a deploy approval.',
+  mentionsChannel: 'Mentions channel',
+  deployAlerts: 'Deployments and builds',
+  deployAlertsDescription: 'Application deploys and Functions builds.',
+  deployAlertsChannel: 'Deployments and builds alerts',
+  agentSessions: 'Agent sessions',
+  agentSessionsDescription: 'When a long agent task finishes or waits for your approval.',
+  agentSessionsChannel: 'Agent sessions channel',
+  tokenAlerts: 'Personal token alerts',
+  tokenAlertsDescription: 'An email as soon as a token is created or is about to expire.',
+  releaseNotes: 'Release notes and tips',
+  releaseNotesDescription: 'New features and tips inside the console.',
+
+  appearance: 'Appearance and keyboard',
+  appearanceHint: 'How the Azion console looks and responds for you.',
+  theme: 'Theme',
+  themeDescription: 'Follow your system, or keep the console light or dark.',
+  keyboardShortcuts: 'Keyboard shortcuts',
+  keyboardShortcutsDescription:
+    'Turn on console shortcuts and show their keys on buttons and menus. Off, the keys are hidden everywhere.'
+}
+
+export type UserProfileCopy = typeof USER_PROFILE_COPY
+```
+
 ## `parts/profile-header.vue`
 
 ```ts
@@ -1163,6 +1385,7 @@ export function filterHistory(
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import type { UserProfileData } from '../user-profile-model'
 
   export interface ProfileHeaderProps {
@@ -1170,9 +1393,13 @@ export function filterHistory(
     profile: UserProfileData
     /** The profile is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileHeaderProps>()
+  const props = withDefaults(defineProps<ProfileHeaderProps>(), { labels: () => ({}) })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const initials = computed(() =>
     `${props.profile.firstName.charAt(0)}${props.profile.lastName.charAt(0)}`.toUpperCase()
@@ -1183,7 +1410,7 @@ export function filterHistory(
       { text: props.profile.handle && `@${props.profile.handle}`, dir: 'ltr' },
       { text: props.profile.location, dir: 'auto' },
       {
-        text: props.profile.memberSince && `On Azion since ${props.profile.memberSince}`,
+        text: props.profile.memberSince && copy.value.onAzionSince(props.profile.memberSince),
         dir: 'auto'
       }
     ].filter((detail): detail is { text: string; dir: string } => Boolean(detail.text))
@@ -1262,8 +1489,9 @@ export function filterHistory(
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    TIMEZONE_OPTIONS,
+    timezoneOptions,
     type UserProfileData,
     type UserProfileSecurityPolicy,
     type UserProfileTab
@@ -1276,16 +1504,20 @@ export function filterHistory(
     policy: UserProfileSecurityPolicy
     /** The profile is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileAboutProps>()
+  const props = withDefaults(defineProps<ProfileAboutProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{ 'open-tab': [event: MouseEvent, tab: UserProfileTab] }>()
 
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
+
   const timezone = computed(
     () =>
-      TIMEZONE_OPTIONS.find((option) => option.value === props.profile.timezone)?.label ??
-      props.profile.timezone
+      timezoneOptions(copy.value).find((option) => option.value === props.profile.timezone)
+        ?.label ?? props.profile.timezone
   )
   const website = computed(() => props.profile.websiteUrl.replace(/^https?:\/\//, ''))
 </script>
@@ -1293,20 +1525,20 @@ export function filterHistory(
 <template>
   <div class="flex flex-col gap-(--spacing-lg)">
     <KeyValueList
-      aria-label="About"
+      :aria-label="copy.aboutLabel"
       :loading="loading"
     >
       <KeyValueList.Item
         v-if="profile.location"
-        label="Location"
+        :label="copy.location"
         >{{ profile.location }}</KeyValueList.Item
       >
-      <KeyValueList.Item label="Time zone">{{ timezone }}</KeyValueList.Item>
-      <KeyValueList.Item label="Email">{{ profile.email }}</KeyValueList.Item>
+      <KeyValueList.Item :label="copy.timeZone">{{ timezone }}</KeyValueList.Item>
+      <KeyValueList.Item :label="copy.email">{{ profile.email }}</KeyValueList.Item>
       <KeyValueList.Item
         key="key-value-list.item-2"
         v-if="profile.websiteUrl"
-        label="Website"
+        :label="copy.website"
       >
         <Link
           :href="profile.websiteUrl"
@@ -1318,28 +1550,28 @@ export function filterHistory(
       <KeyValueList.Item
         key="key-value-list.item-3"
         v-if="profile.memberSince"
-        label="On Azion since"
+        :label="copy.memberSince"
         >{{ profile.memberSince }}</KeyValueList.Item
       >
     </KeyValueList>
     <KeyValueList
-      aria-label="Sign-in security"
+      :aria-label="copy.signInSecurityLabel"
       :loading="loading"
     >
-      <KeyValueList.Item label="Sign-in">
-        {{ policy.ssoManaged ? `Single sign-on with ${policy.ssoProvider}` : 'Password' }}
+      <KeyValueList.Item :label="copy.signIn">
+        {{ policy.ssoManaged ? copy.signInSso(policy.ssoProvider) : copy.signInPassword }}
       </KeyValueList.Item>
-      <KeyValueList.Item label="Multi-factor authentication">
+      <KeyValueList.Item :label="copy.mfa">
         <StatusIndicator
           :severity="policy.mfaEnabled ? 'success' : 'warning'"
-          :label="policy.mfaEnabled ? 'On' : 'Off'"
+          :label="policy.mfaEnabled ? copy.mfaOn : copy.mfaOff"
         />
       </KeyValueList.Item>
     </KeyValueList>
     <div>
       <Button
         type="button"
-        label="Review security"
+        :label="copy.reviewSecurity"
         variant="outline"
         size="medium"
         @click="emit('open-tab', $event, 'security')"
@@ -1367,8 +1599,9 @@ export function filterHistory(
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref, watch } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    CATEGORY_OPTIONS,
+    categoryOptions,
     filterHistory,
     type UserProfileContributionCategory,
     type UserProfileYearActivity
@@ -1379,11 +1612,15 @@ export function filterHistory(
     years: UserProfileYearActivity[]
     /** The activity is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileOverviewProps>()
+  const props = withDefaults(defineProps<ProfileOverviewProps>(), { labels: () => ({}) })
 
   const selectedYear = defineModel<number>('selectedYear', { required: true })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const category = ref<'all' | UserProfileContributionCategory>('all')
   const selectedDate = ref<string | null>(null)
@@ -1430,10 +1667,10 @@ export function filterHistory(
   }
 
   const emptyTitle = computed(() => {
-    if (!filtered.value) return 'No contributions yet'
+    if (!filtered.value) return copy.value.historyEmptyTitle
     if (selectedDate.value && category.value === 'all')
-      return `Nothing in the history on ${formatDay(selectedDate.value)}`
-    return 'Nothing matches these filters'
+      return copy.value.historyNothingOn(formatDay(selectedDate.value))
+    return copy.value.historyNoMatchTitle
   })
 
   function resetFilters() {
@@ -1453,7 +1690,7 @@ export function filterHistory(
         v-model="yearValue"
         :options="yearOptions"
         size="small"
-        aria-label="Contribution year"
+        :aria-label="copy.contributionYear"
       />
       <Select
         :options="yearOptions"
@@ -1462,7 +1699,7 @@ export function filterHistory(
         variant="ghost"
         size="medium"
       >
-        <Select.Trigger aria-label="Contribution year" />
+        <Select.Trigger :aria-label="copy.contributionYear" />
         <Select.Content />
       </Select>
     </div>
@@ -1479,70 +1716,70 @@ export function filterHistory(
     <div
       class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
       role="group"
-      aria-label="Platform contribution metrics"
+      :aria-label="copy.metricsLabel"
       data-slot="metrics-compact"
     >
       <StatTile
-        label="Contributions"
+        :label="copy.contributions"
         :value="activeYear?.totalContributions ?? 0"
         :delta="activeYear?.contributionsDelta || null"
-        delta-label="vs. last year"
+        :delta-label="copy.contributionsDelta"
         :loading="loading"
       />
       <StatTile
-        label="Deployments"
+        :label="copy.deployments"
         :value="activeYear?.deployments ?? 0"
         :loading="loading"
       />
       <StatTile
-        label="Agent tasks"
+        :label="copy.agentTasks"
         :value="activeYear?.copilotTasks ?? 0"
         :loading="loading"
       />
       <StatTile
-        label="Longest streak"
+        :label="copy.longestStreak"
         :value="activeYear?.longestStreakDays ?? 0"
-        unit="days"
+        :unit="copy.days"
         :loading="loading"
       />
       <StatTile
         class="col-span-2"
-        label="Current streak"
+        :label="copy.currentStreak"
         :value="activeYear?.currentStreakDays ?? 0"
-        unit="days"
+        :unit="copy.days"
         :loading="loading"
       />
     </div>
     <div class="max-md:hidden">
-      <StatTileGroup aria-label="Platform contribution metrics">
+      <StatTileGroup :aria-label="copy.metricsLabel">
         <StatTile
-          label="Contributions"
+          :label="copy.contributions"
           :value="activeYear?.totalContributions ?? 0"
           :delta="activeYear?.contributionsDelta || null"
-          delta-label="vs. last year"
+          :delta-label="copy.contributionsDelta"
           :loading="loading"
         />
         <StatTile
-          label="Deployments"
+          :label="copy.deployments"
           :value="activeYear?.deployments ?? 0"
           :loading="loading"
         />
         <StatTile
-          label="Agent tasks"
+          :label="copy.agentTasks"
           :value="activeYear?.copilotTasks ?? 0"
           :loading="loading"
         />
         <StatTile
-          label="Longest streak"
+          :label="copy.longestStreak"
           :value="activeYear?.longestStreakDays ?? 0"
-          unit="days"
+          :unit="copy.days"
           :loading="loading"
         />
         <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
           <StatTile
-            label="Current streak"
+            :label="copy.currentStreak"
             :value="activeYear?.currentStreakDays ?? 0"
-            unit="days"
+            :unit="copy.days"
             :loading="loading"
           />
         </div>
@@ -1554,17 +1791,17 @@ export function filterHistory(
         <div class="flex flex-wrap items-start justify-between gap-(--spacing-sm)">
           <div class="flex flex-col gap-(--spacing-2xs)">
             <h2 class="text-heading-xs text-(--text-default)">
-              Platform contributions in {{ shownYear }}
+              {{ copy.contributionsIn(shownYear) }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              Deploys, Functions, firewall rules and Agent workflows, one square per day.
+              {{ copy.contributionsDescription }}
             </p>
           </div>
           <ToggleGroup
             v-model="category"
-            :options="CATEGORY_OPTIONS"
+            :options="categoryOptions(copy)"
             size="small"
-            aria-label="Contribution category"
+            :aria-label="copy.contributionCategory"
           />
         </div>
 
@@ -1577,7 +1814,7 @@ export function filterHistory(
             :items="graphItems"
             :year="shownYear"
             :loading="loading"
-            :aria-label="`Platform contributions in ${shownYear}`"
+            :aria-label="copy.contributionsIn(shownYear)"
           />
         </div>
       </div>
@@ -1586,7 +1823,7 @@ export function filterHistory(
     <Card>
       <div class="flex flex-col gap-(--spacing-md)">
         <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-          <h2 class="text-heading-xs text-(--text-default)">Contribution history</h2>
+          <h2 class="text-heading-xs text-(--text-default)">{{ copy.historyTitle }}</h2>
           <Tag
             v-if="selectedDate"
             :label="formatDay(selectedDate)"
@@ -1594,7 +1831,7 @@ export function filterHistory(
           <Button
             v-if="selectedDate"
             type="button"
-            label="Show all days"
+            :label="copy.showAllDays"
             variant="ghost"
             size="small"
             @click="showAllDays"
@@ -1605,11 +1842,7 @@ export function filterHistory(
           :heading-level="3"
           v-if="!loading && history.length === 0"
           :title="emptyTitle"
-          :description="
-            filtered
-              ? 'The history keeps the larger changes of each month. Pick another day or category, or show everything again.'
-              : 'Deploys, Functions and firewall changes you make show up here.'
-          "
+          :description="filtered ? copy.historyNoMatchDescription : copy.historyEmptyDescription"
           icon="az az-history"
           size="small"
         >
@@ -1619,7 +1852,7 @@ export function filterHistory(
           >
             <Button
               type="button"
-              label="Reset filters"
+              :label="copy.resetFilters"
               variant="outline"
               size="small"
               @click="resetFilters"
@@ -1631,7 +1864,7 @@ export function filterHistory(
           :loading="loading"
           :loading-count="5"
           time-format="utc"
-          aria-label="Contribution history"
+          :aria-label="copy.historyTitle"
           :heading-level="3"
         >
           <Timeline.Group
@@ -1674,8 +1907,9 @@ export function filterHistory(
   import Textarea from '@aziontech/ui/textarea'
   import { computed, useId } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    TIMEZONE_OPTIONS,
+    timezoneOptions,
     type UserProfileData,
     type UserProfileFieldErrors
   } from '../user-profile-model'
@@ -1684,9 +1918,11 @@ export function filterHistory(
   export interface ProfileBioTabProps {
     /** The error under each field that blocks a save. */
     errors: UserProfileFieldErrors
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  defineProps<ProfileBioTabProps>()
+  const props = withDefaults(defineProps<ProfileBioTabProps>(), { labels: () => ({}) })
 
   const form = defineModel<UserProfileData>('form', { required: true })
 
@@ -1702,6 +1938,8 @@ export function filterHistory(
     'remove-avatar': [event: MouseEvent]
   }>()
 
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
+
   const initials = computed(() =>
     `${form.value.firstName.charAt(0)}${form.value.lastName.charAt(0)}`.toUpperCase()
   )
@@ -1710,15 +1948,15 @@ export function filterHistory(
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Personal information"
-      hint="Who you are across the Azion console: in headers, activity and team lists."
+      :label="copy.personalInformation"
+      :hint="copy.personalInformationHint"
       anchor="personal-information"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Profile picture"
-            description="A small picture next to your name. Shown at 48 pixels or less."
+            :title="copy.profilePicture"
+            :description="copy.profilePictureDescription"
             variant="compact"
           >
             <div class="flex items-center gap-(--spacing-xs)">
@@ -1728,21 +1966,21 @@ export function filterHistory(
               />
               <Button
                 type="button"
-                label="Upload"
+                :label="copy.upload"
                 variant="outline"
                 size="small"
                 @click="emit('upload-avatar', $event)"
               />
               <Button
                 type="button"
-                label="Remove"
+                :label="copy.remove"
                 variant="ghost"
                 size="small"
                 @click="emit('remove-avatar', $event)"
               />
             </div>
           </SettingsRow>
-          <SettingsRow title="First name">
+          <SettingsRow :title="copy.firstName">
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
                 v-model="form.firstName"
@@ -1750,7 +1988,7 @@ export function filterHistory(
                 :aria-describedby="errors.firstName ? errorIds.firstName : undefined"
                 size="large"
                 class="w-full"
-                aria-label="First name"
+                :aria-label="copy.firstName"
                 autocomplete="off"
               />
               <FieldError
@@ -1760,7 +1998,7 @@ export function filterHistory(
               >
             </div>
           </SettingsRow>
-          <SettingsRow title="Last name">
+          <SettingsRow :title="copy.lastName">
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
                 v-model="form.lastName"
@@ -1768,7 +2006,7 @@ export function filterHistory(
                 :aria-describedby="errors.lastName ? errorIds.lastName : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Last name"
+                :aria-label="copy.lastName"
                 autocomplete="off"
               />
               <FieldError
@@ -1779,8 +2017,8 @@ export function filterHistory(
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Handle"
-            description="Used for mentions and in your profile link."
+            :title="copy.handle"
+            :description="copy.handleDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
@@ -1789,7 +2027,7 @@ export function filterHistory(
                 :aria-describedby="errors.handle ? errorIds.handle : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Handle"
+                :aria-label="copy.handle"
               />
               <FieldError
                 v-if="errors.handle"
@@ -1799,45 +2037,45 @@ export function filterHistory(
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Bio"
-            description="A line about what you build on Azion."
+            :title="copy.bio"
+            :description="copy.bioDescription"
             variant="stacked"
           >
             <Textarea
               v-model="form.bio"
               class="w-full"
-              aria-label="Bio"
+              :aria-label="copy.bio"
             />
           </SettingsRow>
           <SettingsRow
-            title="Time zone"
-            description="Times in deployments, activity and audit logs use it."
+            :title="copy.timeZone"
+            :description="copy.timeZoneDescription"
           >
             <ProfileSelect
               v-model="form.timezone"
-              :options="TIMEZONE_OPTIONS"
-              aria-label="Time zone"
+              :options="timezoneOptions(copy)"
+              :aria-label="copy.timeZone"
             />
           </SettingsRow>
           <SettingsRow
-            title="Show my local time"
-            description="Team members see the time difference from theirs."
+            :title="copy.showLocalTime"
+            :description="copy.showLocalTimeDescription"
             variant="compact"
           >
             <Switch
               v-model="form.displayLocalTime"
-              aria-label="Show my local time"
+              :aria-label="copy.showLocalTime"
             />
           </SettingsRow>
           <SettingsRow
-            title="Language"
-            description="The language of the console and of the emails Azion sends you."
+            :title="copy.language"
+            :description="copy.languageDescription"
           >
             <LanguageSelect
               v-model="form.language"
               size="large"
               class="w-full"
-              aria-label="Language"
+              :aria-label="copy.language"
             />
           </SettingsRow>
         </Item.List>
@@ -1845,15 +2083,15 @@ export function filterHistory(
     </SettingsGroup>
 
     <SettingsGroup
-      label="Contact and links"
-      hint="How Azion and your team reach you."
+      :label="copy.contact"
+      :hint="copy.contactHint"
       anchor="contact"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Email"
-            description="For account recovery and notifications."
+            :title="copy.email"
+            :description="copy.emailDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-2xs)">
               <Input
@@ -1863,7 +2101,7 @@ export function filterHistory(
                 :aria-describedby="errors.email ? errorIds.email : undefined"
                 size="large"
                 class="w-full"
-                aria-label="Email"
+                :aria-label="copy.email"
                 autocomplete="off"
               />
               <FieldError
@@ -1874,19 +2112,19 @@ export function filterHistory(
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Phone number"
-            description="With the country code."
+            :title="copy.phone"
+            :description="copy.phoneDescription"
           >
             <PhoneInput
               v-model="form.phoneDigits"
               v-model:country="form.phoneCountry"
               size="large"
-              aria-label="Phone number"
+              :aria-label="copy.phone"
             />
           </SettingsRow>
           <SettingsRow
-            title="Website or GitHub"
-            description="Shown on your profile."
+            :title="copy.websiteOrGithub"
+            :description="copy.websiteOrGithubDescription"
           >
             <Input
               v-model="form.websiteUrl"
@@ -1894,7 +2132,7 @@ export function filterHistory(
               autocomplete="off"
               size="large"
               class="w-full"
-              aria-label="Website or GitHub"
+              :aria-label="copy.websiteOrGithub"
             />
           </SettingsRow>
         </Item.List>
@@ -1902,30 +2140,30 @@ export function filterHistory(
     </SettingsGroup>
 
     <SettingsGroup
-      label="Contributions and visibility"
-      hint="What other members of your organization see."
+      :label="copy.visibility"
+      :hint="copy.visibilityHint"
       anchor="visibility"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Private profile"
-            description="Hide your contribution graph and history from organization directories."
+            :title="copy.privateProfile"
+            :description="copy.privateProfileDescription"
             variant="compact"
           >
             <Switch
               v-model="form.privateProfile"
-              aria-label="Private profile"
+              :aria-label="copy.privateProfile"
             />
           </SettingsRow>
           <SettingsRow
-            title="Count private contributions"
-            description="Add contributions to private accounts to the graph, without the resource names."
+            :title="copy.privateContributions"
+            :description="copy.privateContributionsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.includePrivateContributions"
-              aria-label="Count private contributions"
+              :aria-label="copy.privateContributions"
             />
           </SettingsRow>
         </Item.List>
@@ -1955,6 +2193,7 @@ export function filterHistory(
   import Timestamp from '@aziontech/ui/timestamp'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import type {
     UserProfilePasswordChange,
     UserProfileSecurityForm,
@@ -1964,9 +2203,13 @@ export function filterHistory(
   export interface ProfileSecurityTabProps {
     /** The security state and the organization's policy. */
     policy: UserProfileSecurityPolicy
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileSecurityTabProps>()
+  const props = withDefaults(defineProps<ProfileSecurityTabProps>(), { labels: () => ({}) })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const form = defineModel<UserProfileSecurityForm>('form', { required: true })
 
@@ -1984,17 +2227,17 @@ export function filterHistory(
   const confirmingMfaOff = ref(false)
 
   const currentError = computed(() =>
-    submitted.value && !form.value.currentPassword ? 'Enter your current password.' : ''
+    submitted.value && !form.value.currentPassword ? copy.value.currentPasswordRequired : ''
   )
   const newError = computed(() =>
     submitted.value &&
     !DEFAULT_PASSWORD_REQUIREMENTS.every((rule) => rule.test.test(form.value.newPassword))
-      ? 'Meet every requirement above.'
+      ? copy.value.newPasswordInvalid
       : ''
   )
   const confirmError = computed(() =>
     submitted.value && form.value.confirmPassword !== form.value.newPassword
-      ? "The passwords don't match."
+      ? copy.value.passwordsDiffer
       : ''
   )
 
@@ -2035,27 +2278,23 @@ export function filterHistory(
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Password"
-      :hint="
-        policy.ssoManaged
-          ? 'Your organization signs you in through its identity provider.'
-          : 'Change the password you sign in to the Azion console with.'
-      "
+      :label="copy.password"
+      :hint="policy.ssoManaged ? copy.passwordHintSso : copy.passwordHint"
       anchor="password"
     >
       <div class="flex flex-col gap-(--layout-group-gap)">
         <Alert
           v-if="policy.ssoManaged"
           severity="info"
-          :title="`Managed by ${policy.ssoProvider}`"
-          label="Your password is set and reset in your organization's identity provider (SSO and SCIM), so it can't be changed here."
+          :title="copy.managedBy(policy.ssoProvider)"
+          :label="copy.managedByDescription"
         />
         <Card
           v-if="!policy.ssoManaged"
           :padded="false"
         >
           <Item.List>
-            <SettingsRow title="Current password">
+            <SettingsRow :title="copy.currentPassword">
               <div class="flex w-full flex-col gap-(--spacing-2xs)">
                 <PasswordInput
                   v-model="form.currentPassword"
@@ -2063,7 +2302,7 @@ export function filterHistory(
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(currentError)"
                   :aria-describedby="currentError ? currentErrorId : undefined"
-                  aria-label="Current password"
+                  :aria-label="copy.currentPassword"
                 />
                 <FieldError
                   v-if="currentError"
@@ -2073,8 +2312,8 @@ export function filterHistory(
               </div>
             </SettingsRow>
             <SettingsRow
-              title="New password"
-              description="Use one you don't use anywhere else."
+              :title="copy.newPassword"
+              :description="copy.newPasswordDescription"
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <PasswordInput
@@ -2083,7 +2322,7 @@ export function filterHistory(
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(newError)"
                   :aria-describedby="newError ? newErrorId : undefined"
-                  aria-label="New password"
+                  :aria-label="copy.newPassword"
                 />
                 <PasswordRequirements
                   v-if="!policy.ssoManaged"
@@ -2096,7 +2335,7 @@ export function filterHistory(
                 >
               </div>
             </SettingsRow>
-            <SettingsRow title="Confirm new password">
+            <SettingsRow :title="copy.confirmPassword">
               <div class="flex w-full flex-col gap-(--spacing-2xs)">
                 <PasswordInput
                   v-model="form.confirmPassword"
@@ -2104,7 +2343,7 @@ export function filterHistory(
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(confirmError)"
                   :aria-describedby="confirmError ? confirmErrorId : undefined"
-                  aria-label="Confirm new password"
+                  :aria-label="copy.confirmPassword"
                 />
                 <FieldError
                   v-if="confirmError"
@@ -2121,7 +2360,7 @@ export function filterHistory(
         >
           <Button
             type="button"
-            label="Change password"
+            :label="copy.changePassword"
             variant="secondary"
             size="medium"
             @click="changePassword"
@@ -2131,27 +2370,23 @@ export function filterHistory(
     </SettingsGroup>
 
     <SettingsGroup
-      label="Sign-in and access"
-      hint="Protect how you sign in and how tools reach your account."
+      :label="copy.access"
+      :hint="copy.accessHint"
       anchor="access"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Multi-factor authentication"
-            :description="
-              policy.mfaEnforced
-                ? 'Your organization requires it, so it stays on.'
-                : 'Ask for a code from an authenticator app every time you sign in.'
-            "
+            :title="copy.mfa"
+            :description="policy.mfaEnforced ? copy.mfaEnforcedDescription : copy.mfaDescription"
             variant="compact"
           >
             <template #title>
               <span class="flex flex-wrap items-center gap-(--spacing-xs)">
-                <span>Multi-factor authentication</span>
+                <span>{{ copy.mfa }}</span>
                 <Tag
                   v-if="policy.mfaEnforced"
-                  label="Required by your organization"
+                  :label="copy.mfaRequired"
                   severity="warning"
                 />
               </span>
@@ -2159,28 +2394,28 @@ export function filterHistory(
             <Switch
               v-model="mfaEnabled"
               :disabled="policy.mfaEnforced"
-              aria-label="Multi-factor authentication"
+              :aria-label="copy.mfa"
             />
             <ConfirmDialog
               v-model:open="confirmingMfaOff"
-              title="Turn off multi-factor authentication?"
-              description="You'll sign in with your password alone, and anyone who learns it can get into your account."
-              confirm-label="Turn off"
+              :title="copy.mfaOffTitle"
+              :description="copy.mfaOffDescription"
+              :confirm-label="copy.mfaOffConfirm"
               @confirm="setMfa(false)"
             />
           </SettingsRow>
           <SettingsRow
-            title="Personal tokens"
+            :title="copy.personalTokens"
             variant="compact"
           >
             <template #description>
-              {{ policy.activeTokensCount }} active. Last used
+              {{ copy.tokensActive(policy.activeTokensCount) }}
               <Timestamp :value="policy.lastTokenUsedAt" />
-              from {{ policy.lastTokenClient }}.
+              {{ copy.tokensFrom(policy.lastTokenClient) }}
             </template>
             <Button
               type="button"
-              label="Manage tokens"
+              :label="copy.manageTokens"
               variant="outline"
               size="small"
               @click="emit('manage-tokens', $event)"
@@ -2205,12 +2440,13 @@ export function filterHistory(
   import Switch from '@aziontech/ui/switch'
   import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import {
-    ALERT_CHANNEL_OPTIONS,
-    CADENCE_OPTIONS,
-    DEPLOY_ALERT_OPTIONS,
-    DIGEST_CHANNEL_OPTIONS,
-    DIGESTS,
+    alertChannelOptions,
+    cadenceOptions,
+    deployAlertOptions,
+    digestChannelOptions,
+    digests,
     pickOption,
     type UserProfileNotificationSettings
   } from '../user-profile-model'
@@ -2219,9 +2455,13 @@ export function filterHistory(
   export interface ProfileNotificationsTabProps {
     /** Verified addresses the user can route notifications to. */
     emails: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileNotificationsTabProps>()
+  const props = withDefaults(defineProps<ProfileNotificationsTabProps>(), {
+    labels: () => ({})
+  })
 
   const form = defineModel<UserProfileNotificationSettings>('form', { required: true })
 
@@ -2229,26 +2469,33 @@ export function filterHistory(
     'view-watched': [event: MouseEvent]
   }>()
 
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
+  const cadenceChoices = computed(() => cadenceOptions(copy.value))
+  const digestChannelChoices = computed(() => digestChannelOptions(copy.value))
+  const alertChoices = computed(() => alertChannelOptions(copy.value))
+  const deployChoices = computed(() => deployAlertOptions(copy.value))
+  const digestRows = computed(() => digests(copy.value))
+
   const emailOptions = computed(() => props.emails.map((email) => ({ label: email, value: email })))
 </script>
 
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Delivery"
-      hint="Where Azion sends your notification emails."
+      :label="copy.delivery"
+      :hint="copy.deliveryHint"
       anchor="delivery"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Notification email"
-            description="Every email below goes here unless your organization routes it elsewhere."
+            :title="copy.notificationEmail"
+            :description="copy.notificationEmailDescription"
           >
             <ProfileSelect
               v-model="form.defaultEmail"
               :options="emailOptions"
-              aria-label="Notification email"
+              :aria-label="copy.notificationEmail"
             />
           </SettingsRow>
         </Item.List>
@@ -2256,14 +2503,14 @@ export function filterHistory(
     </SettingsGroup>
 
     <SettingsGroup
-      label="Scheduled digests"
-      hint="Summaries of what happened in your accounts, one per area of the platform."
+      :label="copy.digests"
+      :hint="copy.digestsHint"
       anchor="digests"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            v-for="digest in DIGESTS"
+            v-for="digest in digestRows"
             :key="digest.key"
             :title="digest.title"
             :description="digest.description"
@@ -2272,18 +2519,18 @@ export function filterHistory(
               <ProfileSelect
                 :model-value="form[digest.cadence]"
                 @update:model-value="
-                  form[digest.cadence] = pickOption(CADENCE_OPTIONS, $event, 'off')
+                  form[digest.cadence] = pickOption(cadenceChoices, $event, 'off')
                 "
-                :options="CADENCE_OPTIONS"
-                :aria-label="`${digest.title} frequency`"
+                :options="cadenceChoices"
+                :aria-label="copy.digestFrequency(digest.title)"
               />
               <ProfileSelect
                 :model-value="form[digest.channel]"
                 @update:model-value="
-                  form[digest.channel] = pickOption(DIGEST_CHANNEL_OPTIONS, $event, 'email')
+                  form[digest.channel] = pickOption(digestChannelChoices, $event, 'email')
                 "
-                :options="DIGEST_CHANNEL_OPTIONS"
-                :aria-label="`${digest.title} channel`"
+                :options="digestChannelChoices"
+                :aria-label="copy.digestChannel(digest.title)"
               />
             </div>
           </SettingsRow>
@@ -2292,88 +2539,86 @@ export function filterHistory(
     </SettingsGroup>
 
     <SettingsGroup
-      label="Watched resources and alerts"
-      hint="What reaches you right away, and where."
+      :label="copy.alerts"
+      :hint="copy.alertsHint"
       anchor="alerts"
     >
       <Card :padded="false">
         <Item.List>
-          <SettingsRow title="Watched resources">
+          <SettingsRow :title="copy.watchedResources">
             <template #description>
-              Applications, Functions and firewalls you watch.
+              {{ copy.watchedResourcesDescription }}
               <Link
                 href="#watched-resources"
                 inline
                 @click.prevent="emit('view-watched', $event)"
-                >See the {{ form.watchedResourcesCount }} you watch</Link
+                >{{ copy.watchedResourcesLink(form.watchedResourcesCount) }}</Link
               >
             </template>
             <ProfileSelect
               :model-value="form.watchedResourcesChannel"
               @update:model-value="
-                form.watchedResourcesChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
+                form.watchedResourcesChannel = pickOption(alertChoices, $event, 'off')
               "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Watched resources channel"
+              :options="alertChoices"
+              :aria-label="copy.watchedResourcesChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Mentions"
-            description="When someone mentions you in an incident note, a review or a deploy approval."
+            :title="copy.mentions"
+            :description="copy.mentionsDescription"
           >
             <ProfileSelect
               :model-value="form.mentionsChannel"
-              @update:model-value="
-                form.mentionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
-              "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Mentions channel"
+              @update:model-value="form.mentionsChannel = pickOption(alertChoices, $event, 'off')"
+              :options="alertChoices"
+              :aria-label="copy.mentionsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Deployments and builds"
-            description="Application deploys and Functions builds."
+            :title="copy.deployAlerts"
+            :description="copy.deployAlertsDescription"
           >
             <ProfileSelect
               :model-value="form.deployAlertsChannel"
               @update:model-value="
-                form.deployAlertsChannel = pickOption(DEPLOY_ALERT_OPTIONS, $event, 'off')
+                form.deployAlertsChannel = pickOption(deployChoices, $event, 'off')
               "
-              :options="DEPLOY_ALERT_OPTIONS"
-              aria-label="Deployments and builds alerts"
+              :options="deployChoices"
+              :aria-label="copy.deployAlertsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Agent sessions"
-            description="When a long agent task finishes or waits for your approval."
+            :title="copy.agentSessions"
+            :description="copy.agentSessionsDescription"
           >
             <ProfileSelect
               :model-value="form.copilotSessionsChannel"
               @update:model-value="
-                form.copilotSessionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
+                form.copilotSessionsChannel = pickOption(alertChoices, $event, 'off')
               "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Agent sessions channel"
+              :options="alertChoices"
+              :aria-label="copy.agentSessionsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Personal token alerts"
-            description="An email as soon as a token is created or is about to expire."
+            :title="copy.tokenAlerts"
+            :description="copy.tokenAlertsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.tokenAlerts"
-              aria-label="Personal token alerts"
+              :aria-label="copy.tokenAlerts"
             />
           </SettingsRow>
           <SettingsRow
-            title="Release notes and tips"
-            description="New features and tips inside the console."
+            :title="copy.releaseNotes"
+            :description="copy.releaseNotesDescription"
             variant="compact"
           >
             <Switch
               v-model="form.releaseNotes"
-              aria-label="Release notes and tips"
+              :aria-label="copy.releaseNotes"
             />
           </SettingsRow>
         </Item.List>
@@ -2393,38 +2638,49 @@ export function filterHistory(
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from '../user-profile-copy'
   import type { UserProfilePreferences } from '../user-profile-model'
 
+  export interface ProfilePreferencesTabProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
+  }
+
+  const props = withDefaults(defineProps<ProfilePreferencesTabProps>(), { labels: () => ({}) })
+
   const form = defineModel<UserProfilePreferences>('form', { required: true })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Appearance and keyboard"
-    hint="How the Azion console looks and responds for you."
+    :label="copy.appearance"
+    :hint="copy.appearanceHint"
     anchor="appearance"
   >
     <Card :padded="false">
       <Item.List>
         <SettingsRow
-          title="Theme"
-          description="Follow your system, or keep the console light or dark."
+          :title="copy.theme"
+          :description="copy.themeDescription"
           variant="compact"
         >
           <ThemeSwitcher
             v-model="form.theme"
-            aria-label="Theme"
+            :aria-label="copy.theme"
           />
         </SettingsRow>
         <SettingsRow
-          title="Keyboard shortcuts"
-          description="Turn on console shortcuts and show their keys on buttons and menus. Off, the keys are hidden everywhere."
+          :title="copy.keyboardShortcuts"
+          :description="copy.keyboardShortcutsDescription"
           variant="compact"
         >
           <Switch
             v-model="form.keyboardShortcuts"
-            aria-label="Keyboard shortcuts"
+            :aria-label="copy.keyboardShortcuts"
           />
         </SettingsRow>
       </Item.List>

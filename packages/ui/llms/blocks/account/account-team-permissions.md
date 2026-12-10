@@ -134,6 +134,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
@@ -213,6 +214,8 @@ Each variant is the same screen in another state: `get_block("account/account-te
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { allPermissions, permissionLabel } from './lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from './lib/team-permissions-copy'
   import { sampleTeams } from './sample'
 
   /** Whether a team grants its permissions. */
@@ -234,6 +237,9 @@ Each variant is the same screen in another state: `get_block("account/account-te
     status: TeamPermissionsStatus
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type TeamPermissionsLabels = Partial<TeamPermissionsCopy>
+
   export interface TeamPermissionsProps {
     /** The teams to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     teams?: TeamPermissionsTeam[]
@@ -241,12 +247,15 @@ Each variant is the same screen in another state: `get_block("account/account-te
     loading?: boolean
     /** Why the teams could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TeamPermissionsLabels
   }
 
   const props = withDefaults(defineProps<TeamPermissionsProps>(), {
     teams: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -261,26 +270,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
   type TeamRow = TeamPermissionsTeam & { permissionNames: string[] }
 
-  const permissionLabels: Record<string, string> = {
-    'applications.view': 'View applications',
-    'applications.edit': 'Edit applications',
-    'domains.view': 'View domains',
-    'domains.edit': 'Edit domains',
-    'firewall.view': 'View firewall',
-    'firewall.edit': 'Edit firewall',
-    'certificates.view': 'View certificates',
-    'certificates.edit': 'Edit certificates',
-    'storage.view': 'View storage',
-    'storage.edit': 'Edit storage',
-    'metrics.view': 'View metrics',
-    'logs.view': 'View logs',
-    'billing.view': 'View billing',
-    'billing.edit': 'Edit billing',
-    'users.view': 'View users',
-    'users.edit': 'Edit users',
-    'tokens.edit': 'Manage personal tokens'
-  }
-  const allPermissions = Object.keys(permissionLabels)
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
   const source = computed<TeamPermissionsTeam[]>(
     () => props.teams ?? (props.loading || props.error ? [] : sampleTeams)
@@ -297,24 +287,30 @@ Each variant is the same screen in another state: `get_block("account/account-te
   const rows = computed<TeamRow[]>(() =>
     items.value.map((team) => ({
       ...team,
-      permissionNames: team.permissions.map((id) => permissionLabels[id] ?? id)
+      permissionNames: team.permissions.map((id) => permissionLabel(copy.value, id))
     }))
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'permissionNames', header: 'Permissions', grow: 2 },
-    { accessorKey: 'members', header: 'Members', sortable: true, minWidth: 100 },
-    { accessorKey: 'status', header: 'Status', minWidth: 110, narrow: false },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'permissionNames', header: copy.value.columnPermissions, grow: 2 },
+    { accessorKey: 'members', header: copy.value.columnMembers, sortable: true, minWidth: 100 },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 110, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
+    { key: 'name', label: copy.value.columnName },
+    { key: 'description', label: copy.value.columnDescription },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.columnStatus,
       options: [...new Set(rows.value.map((row) => row.status))].sort().map((value) => ({ value }))
     }
   ])
@@ -341,6 +337,8 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
   const statusSeverity = (value: TeamPermissionsStatus): TagSeverity =>
     value === 'Active' ? 'success' : 'neutral'
+  const statusLabel = (value: TeamPermissionsStatus) =>
+    value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
   const loadFailed = computed(() => props.error !== '')
   const refreshing = computed(() => props.loading && items.value.length > 0)
@@ -376,13 +374,13 @@ Each variant is the same screen in another state: `get_block("account/account-te
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Teams and permissions"
-        description="A team is a named set of permissions. A person's role decides what they can do on the account; their teams decide which resources they reach."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -390,7 +388,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
             target="_blank"
           />
           <Button
-            label="Create team"
+            :label="copy.createTeam"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -407,13 +405,13 @@ Each variant is the same screen in another state: `get_block("account/account-te
           <div class="flex min-w-0 grow basis-(--container-2xs)">
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Filter teams"
-              aria-label="Filter teams"
+              :placeholder="copy.filterPlaceholder"
+              :aria-label="copy.filterLabel"
             />
           </div>
           <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -421,12 +419,12 @@ Each variant is the same screen in another state: `get_block("account/account-te
                 variant="outline"
                 size="medium"
                 :loading="refreshing"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
             <Tooltip
-              content="Download CSV"
+              :content="copy.downloadCsv"
               class="shrink-0"
             >
               <IconButton
@@ -434,13 +432,13 @@ Each variant is the same screen in another state: `get_block("account/account-te
                 variant="outline"
                 size="medium"
                 :disabled="!matchingItems.length"
-                aria-label="Download CSV"
+                :aria-label="copy.downloadCsv"
                 @click="exportCsv"
               />
             </Tooltip>
             <CollectionPreferences
               v-bind="preferencesProps"
-              title="Table preferences"
+              :title="copy.tablePreferences"
             />
           </div>
         </header>
@@ -452,7 +450,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
           {{ error }}
           <template #actions>
             <Button
-              label="Retry"
+              :label="copy.retry"
               variant="secondary"
               size="small"
               @click="emit('retry', $event)"
@@ -469,12 +467,12 @@ Each variant is the same screen in another state: `get_block("account/account-te
             <EmptyState
               size="medium"
               icon="az az-users"
-              title="No teams yet"
-              description="Create a team for each role in your organization, then add people to it."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <Button
-                  label="Create team"
+                  :label="copy.createTeam"
                   icon="az az-plus"
                   variant="secondary"
                   size="small"
@@ -497,7 +495,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
               :loading="loading"
               sortable
               :bordered="false"
-              aria-label="Teams"
+              :aria-label="copy.tableLabel"
               @row-click="onRowOpen"
               @row-remove="(event, row) => onAction(event, 'delete', row)"
             >
@@ -512,7 +510,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
                     <TableCellLink
                       :label="row.name"
                       :href="`/account/teams/${row.id}`"
-                      destination="Team settings"
+                      :destination="copy.teamSettings"
                     />
                     <span class="truncate text-body-xs text-(--text-muted)">{{
                       row.description
@@ -523,7 +521,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
                       class="mt-(--spacing-2xs) sm:hidden"
                     >
                       <TableCellStatus
-                        :label="row.status"
+                        :label="statusLabel(row.status)"
                         :severity="statusSeverity(row.status)"
                       />
                     </div>
@@ -538,7 +536,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
                 <span
                   v-else
                   class="text-body-sm text-(--text-default)"
-                  >All permissions</span
+                  >{{ copy.allPermissions }}</span
                 >
               </template>
               <template #cell-members="{ value }">
@@ -546,12 +544,12 @@ Each variant is the same screen in another state: `get_block("account/account-te
               </template>
               <template #cell-status="{ value }">
                 <TableCellStatus
-                  :label="value"
+                  :label="statusLabel(value)"
                   :severity="statusSeverity(value)"
                 />
               </template>
               <template #header-actions>
-                <span class="sr-only">Actions</span>
+                <span class="sr-only">{{ copy.columnActions }}</span>
               </template>
               <template #cell-actions="{ row }">
                 <TableCellActions
@@ -561,17 +559,17 @@ Each variant is the same screen in another state: `get_block("account/account-te
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="edit"
-                      label="Edit"
+                      :label="copy.edit"
                     />
                     <DropdownMenu.Item
                       value="duplicate"
-                      label="Duplicate"
+                      :label="copy.duplicate"
                     />
                   </DropdownMenu.Group>
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="delete"
-                      label="Delete"
+                      :label="copy.delete"
                       severity="danger"
                     />
                   </DropdownMenu.Group>
@@ -581,12 +579,12 @@ Each variant is the same screen in another state: `get_block("account/account-te
                 <EmptyState
                   size="small"
                   icon="az az-search"
-                  title="No matching teams"
-                  description="No team matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -608,13 +606,13 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete team"
+      :title="copy.deleteTitle"
       :description="
         pending?.members
-          ? `The ${pending.members} members of “${pending.name}” lose the permissions it grants, unless another team grants them.`
-          : `“${pending?.name ?? ''}” has no members. Deleting it removes it from this list.`
+          ? copy.deleteMembersDescription(pending.members, pending.name)
+          : copy.deleteEmptyDescription(pending?.name ?? '')
       "
-      confirm-label="Delete team"
+      :confirm-label="copy.deleteConfirm"
       size="small"
       @confirm="remove"
     />
@@ -750,6 +748,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
@@ -769,8 +768,10 @@ export const sampleEditedTeam: EditTeamRecord = {
       saving?: boolean
       /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
       error?: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
     }>(),
-    { saving: false, error: '' }
+    { saving: false, error: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -778,6 +779,7 @@ export const sampleEditedTeam: EditTeamRecord = {
     submit: [values: CreateTeamValues]
   }>()
 
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const form = reactive({ name: '', description: '', active: true })
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
@@ -792,7 +794,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
   const submit = () => {
     if (submitting.value) return
-    if (!validateTeam(form.name, selected.value, errors)) return
+    if (!validateTeam(form.name, selected.value, errors, copy.value)) return
     emit('submit', { ...form, name: form.name.trim(), permissions: [...selected.value] })
   }
   watch(submitting, (now, before) => {
@@ -806,8 +808,8 @@ export const sampleEditedTeam: EditTeamRecord = {
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create team',
-    group: 'Page',
+    label: copy.value.createTitle,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => !submitting.value,
     handler: () => formEl.value?.requestSubmit()
@@ -819,7 +821,10 @@ export const sampleEditedTeam: EditTeamRecord = {
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <TeamFormHeader page="Create team" />
+    <TeamFormHeader
+      :page="copy.createTitle"
+      :labels="labels"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
@@ -836,8 +841,8 @@ export const sampleEditedTeam: EditTeamRecord = {
             class="layout-column-form-single layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create team"
-              description="A team is a named set of permissions. People added to it get exactly what it grants."
+              :title="copy.createTitle"
+              :description="copy.formDescription"
               size="small"
               title-id="create-team-title"
             />
@@ -846,11 +851,11 @@ export const sampleEditedTeam: EditTeamRecord = {
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Create team</legend>
+              <legend class="sr-only">{{ copy.createTitle }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The name is the only required field."
+                :label="copy.general"
+                :hint="copy.generalHint"
               >
                 <Card>
                   <template #default>
@@ -859,21 +864,19 @@ export const sampleEditedTeam: EditTeamRecord = {
                         required
                         :invalid="!!errors.name"
                       >
-                        <Field.Label for="team-name">Name</Field.Label>
+                        <Field.Label for="team-name">{{ copy.name }}</Field.Label>
                         <Input
                           ref="nameEl"
                           id="team-name"
                           v-model="form.name"
-                          placeholder="Developers"
+                          :placeholder="copy.namePlaceholder"
                           autocomplete="off"
                           @update:model-value="errors.name = ''"
                         />
-                        <Field.Description>{{
-                          errors.name || 'Usually the role or the area the team is responsible for.'
-                        }}</Field.Description>
+                        <Field.Description>{{ errors.name || copy.nameHint }}</Field.Description>
                       </Field>
                       <Field>
-                        <Field.Label for="team-description">Description</Field.Label>
+                        <Field.Label for="team-description">{{ copy.teamDescription }}</Field.Label>
                         <Textarea
                           id="team-description"
                           v-model="form.description"
@@ -888,9 +891,13 @@ export const sampleEditedTeam: EditTeamRecord = {
               <TeamPermissionsField
                 v-model="selected"
                 v-model:error="errors.permissions"
+                :labels="labels"
               />
 
-              <TeamStatusGroup v-model="form.active" />
+              <TeamStatusGroup
+                v-model="form.active"
+                :labels="labels"
+              />
             </fieldset>
           </div>
 
@@ -898,7 +905,7 @@ export const sampleEditedTeam: EditTeamRecord = {
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 href="/account/teams"
@@ -910,7 +917,7 @@ export const sampleEditedTeam: EditTeamRecord = {
                 :loading="submitting"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Create
+                {{ copy.create }}
                 <Kbd
                   meta
                   key-name="enter"
@@ -950,6 +957,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { focusById, validateTeam } from '../lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
   import { sampleAccountUsers, sampleEditedTeam } from '../sample'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
@@ -982,8 +990,10 @@ export const sampleEditedTeam: EditTeamRecord = {
       saving?: boolean
       /** The delete is in flight: Delete team spins; the dialog closes when it ends. */
       deleting?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
     }>(),
-    { team: undefined, users: undefined, saving: false, deleting: false }
+    { team: undefined, users: undefined, saving: false, deleting: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -993,6 +1003,7 @@ export const sampleEditedTeam: EditTeamRecord = {
     delete: []
   }>()
 
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const accountUsers = computed(() => props.users ?? sampleAccountUsers)
   const userByEmail = (email: string) => accountUsers.value.find((user) => user.email === email)
@@ -1039,9 +1050,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   const addMember = () => {
     const user = userByEmail(candidate.value)
     if (!user) {
-      errors.member = candidate.value.trim()
-        ? 'Choose a user of this account from the list.'
-        : 'Choose a user to add.'
+      errors.member = candidate.value.trim() ? copy.value.memberNotFound : copy.value.memberRequired
       focusById('team-add-member')
       return
     }
@@ -1067,7 +1076,7 @@ export const sampleEditedTeam: EditTeamRecord = {
 
   const submit = () => {
     if (submitting.value) return
-    if (!validateTeam(form.name, selected.value, errors)) return
+    if (!validateTeam(form.name, selected.value, errors, copy.value)) return
     emit('submit', { ...JSON.parse(snapshot()), name: form.name.trim() })
   }
   watch(saved, (next) => {
@@ -1093,7 +1102,10 @@ export const sampleEditedTeam: EditTeamRecord = {
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <TeamFormHeader page="Edit team" />
+    <TeamFormHeader
+      :page="copy.editTitle"
+      :labels="labels"
+    />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
@@ -1109,8 +1121,8 @@ export const sampleEditedTeam: EditTeamRecord = {
             class="layout-column-form layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Edit team"
-              description="A team is a named set of permissions. People added to it get exactly what it grants."
+              :title="copy.editTitle"
+              :description="copy.formDescription"
               size="small"
               title-id="edit-team-title"
             />
@@ -1119,11 +1131,11 @@ export const sampleEditedTeam: EditTeamRecord = {
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Edit team</legend>
+              <legend class="sr-only">{{ copy.editTitle }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The name is the only required field."
+                :label="copy.general"
+                :hint="copy.generalHint"
               >
                 <Card>
                   <template #default>
@@ -1132,22 +1144,19 @@ export const sampleEditedTeam: EditTeamRecord = {
                         required
                         :invalid="!!errors.name"
                       >
-                        <Field.Label for="team-name">Name</Field.Label>
+                        <Field.Label for="team-name">{{ copy.name }}</Field.Label>
                         <Input
                           id="team-name"
                           v-model="form.name"
-                          placeholder="Developers"
+                          :placeholder="copy.namePlaceholder"
                           autocomplete="off"
                           @update:model-value="errors.name = ''"
                         />
-                        <Field.Description
-                          >Usually the role or the area the team is responsible
-                          for.</Field.Description
-                        >
+                        <Field.Description>{{ copy.nameHint }}</Field.Description>
                         <Field.Error v-if="errors.name">{{ errors.name }}</Field.Error>
                       </Field>
                       <Field>
-                        <Field.Label for="team-description">Description</Field.Label>
+                        <Field.Label for="team-description">{{ copy.teamDescription }}</Field.Label>
                         <Textarea
                           id="team-description"
                           v-model="form.description"
@@ -1160,14 +1169,14 @@ export const sampleEditedTeam: EditTeamRecord = {
               </SettingsGroup>
 
               <SettingsGroup
-                label="Members"
-                :hint="`People in this team get its permissions. ${members.length} ${members.length === 1 ? 'member' : 'members'}.`"
+                :label="copy.members"
+                :hint="copy.membersHint(members.length)"
               >
                 <Card>
                   <template #default>
                     <div class="flex flex-col gap-(--spacing-md)">
                       <Field :invalid="!!errors.member">
-                        <Field.Label for="team-add-member">Add member</Field.Label>
+                        <Field.Label for="team-add-member">{{ copy.addMember }}</Field.Label>
                         <div class="flex flex-wrap items-start gap-(--spacing-xs)">
                           <div class="min-w-0 grow basis-(--container-3xs)">
                             <Combobox
@@ -1176,30 +1185,27 @@ export const sampleEditedTeam: EditTeamRecord = {
                               :options="candidateOptions"
                               :allow-custom="false"
                               :invalid="!!errors.member"
-                              placeholder="Search users of this account"
-                              empty-title="Everyone in this account is already a member."
+                              :placeholder="copy.memberPlaceholder"
+                              :empty-title="copy.memberEmpty"
                               @update:model-value="errors.member = ''"
                             />
                           </div>
                           <Button
                             type="button"
-                            label="Add"
+                            :label="copy.add"
                             variant="outline"
                             size="medium"
                             icon="az az-plus"
                             @click="addMember"
                           />
                         </div>
-                        <Field.Description
-                          >Only users of this account can join. Invite new people from
-                          Users.</Field.Description
-                        >
+                        <Field.Description>{{ copy.memberHint }}</Field.Description>
                         <Field.Error v-if="errors.member">{{ errors.member }}</Field.Error>
                       </Field>
 
                       <ul
                         v-if="members.length"
-                        aria-label="Members"
+                        :aria-label="copy.members"
                         class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
                       >
                         <li
@@ -1227,7 +1233,7 @@ export const sampleEditedTeam: EditTeamRecord = {
                             icon="az az-x"
                             variant="ghost"
                             size="small"
-                            :aria-label="`Remove ${userByEmail(email)?.name ?? email}`"
+                            :aria-label="copy.removeMember(userByEmail(email)?.name ?? email)"
                             @click="removeMember(email)"
                           />
                         </li>
@@ -1236,7 +1242,7 @@ export const sampleEditedTeam: EditTeamRecord = {
                         v-else
                         class="m-0 rounded-(--shape-control) border border-dashed border-(--border-muted) px-(--spacing-md) py-(--spacing-lg) text-center text-body-sm text-(--text-muted)"
                       >
-                        No members. The team grants nothing until someone joins it.
+                        {{ copy.noMembers }}
                       </p>
                     </div>
                   </template>
@@ -1246,23 +1252,27 @@ export const sampleEditedTeam: EditTeamRecord = {
               <TeamPermissionsField
                 v-model="selected"
                 v-model:error="errors.permissions"
+                :labels="labels"
               />
 
-              <TeamStatusGroup v-model="form.active" />
+              <TeamStatusGroup
+                v-model="form.active"
+                :labels="labels"
+              />
 
               <SettingsGroup
-                label="Delete team"
-                hint="Members lose the permissions this team grants. Their user accounts stay."
+                :label="copy.deleteTitle"
+                :hint="copy.deleteHint"
               >
                 <Card>
                   <template #default>
                     <div class="flex flex-wrap items-center justify-between gap-(--spacing-md)">
                       <p class="m-0 text-body-sm text-(--text-default)">
-                        Deleting cannot be undone.
+                        {{ copy.deleteWarning }}
                       </p>
                       <Button
                         type="button"
-                        label="Delete team"
+                        :label="copy.deleteConfirm"
                         variant="danger"
                         size="medium"
                         icon="az az-trash"
@@ -1281,13 +1291,13 @@ export const sampleEditedTeam: EditTeamRecord = {
           shortcut="meta+s"
           @save="onSaveShortcut"
         >
-          <template v-if="dirty">You have unsaved changes.</template>
+          <template v-if="dirty">{{ copy.unsavedChanges }}</template>
           <template #actions>
             <Button
               key="discard"
               v-if="dirty"
               type="button"
-              label="Discard"
+              :label="copy.discard"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -1297,7 +1307,7 @@ export const sampleEditedTeam: EditTeamRecord = {
               key="back"
               v-else
               type="button"
-              label="Back to teams"
+              :label="copy.backToList"
               variant="outline"
               size="medium"
               href="/account/teams"
@@ -1310,7 +1320,7 @@ export const sampleEditedTeam: EditTeamRecord = {
               :loading="submitting"
               :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
-              Save changes
+              {{ copy.saveChanges }}
               <Kbd
                 meta
                 size="small"
@@ -1325,9 +1335,9 @@ export const sampleEditedTeam: EditTeamRecord = {
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete team"
-      :description="`Delete ${saved.name}? Its ${saved.members.length} members lose the permissions it grants. Their user accounts stay.`"
-      confirm-label="Delete team"
+      :title="copy.deleteTitle"
+      :description="copy.deleteEditDescription(saved.name, saved.members.length)"
+      :confirm-label="copy.deleteConfirm"
       :loading="deleting"
       size="small"
       @confirm="deleteTeam"
@@ -1347,32 +1357,38 @@ export const sampleEditedTeam: EditTeamRecord = {
   import IconButton from '@aziontech/ui/icon-button'
   import { computed } from 'vue'
 
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
+
   export interface TeamFormHeaderProps {
     /** The page after the Teams and permissions crumb. */
     page: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TeamPermissionsCopy>
   }
 
-  const props = defineProps<TeamFormHeaderProps>()
+  const props = withDefaults(defineProps<TeamFormHeaderProps>(), { labels: () => ({}) })
+
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
   const breadcrumb = computed(() => [
-    { label: 'Teams and permissions', href: '/account/teams' },
+    { label: copy.value.title, href: '/account/teams' },
     { label: props.page }
   ])
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to Teams and permissions"
+        :aria-label="copy.backToTeams"
         variant="outline"
         size="small"
         href="/account/teams"
       />
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.homeLabel"
       >
         <Brand
           variant="default"
@@ -1385,7 +1401,7 @@ export const sampleEditedTeam: EditTeamRecord = {
       <span
         aria-hidden="true"
         class="min-w-0 truncate text-label-md text-(--text-default) sm:hidden"
-        >Teams and permissions</span
+        >{{ copy.title }}</span
       >
     </AppHeader.Start>
     <AppHeader.Center />
@@ -1452,6 +1468,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   import { computed, ref } from 'vue'
 
   import { focusById } from '../lib/team-form'
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
 
   type PermissionAction = 'view' | 'edit'
 
@@ -1466,41 +1483,54 @@ export const sampleEditedTeam: EditTeamRecord = {
     resources: PermissionResource[]
   }
 
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
   const selected = defineModel<string[]>({ required: true })
   const error = defineModel<string>('error', { default: '' })
 
-  const groups: PermissionGroup[] = [
-    {
-      label: 'Applications',
-      resources: [
-        { key: 'applications', label: 'Applications' },
-        { key: 'domains', label: 'Domains' }
-      ]
-    },
-    {
-      label: 'Security',
-      resources: [
-        { key: 'firewall', label: 'Firewall' },
-        { key: 'certificates', label: 'Certificates' }
-      ]
-    },
-    { label: 'Storage', resources: [{ key: 'storage', label: 'Storage' }] },
-    {
-      label: 'Observability',
-      resources: [
-        { key: 'metrics', label: 'Metrics', only: 'view' },
-        { key: 'logs', label: 'Logs', only: 'view' }
-      ]
-    },
-    { label: 'Billing', resources: [{ key: 'billing', label: 'Billing' }] },
-    {
-      label: 'Account',
-      resources: [
-        { key: 'users', label: 'Users' },
-        { key: 'tokens', label: 'Personal tokens', only: 'edit' }
-      ]
-    }
-  ]
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
+
+  const groups = computed<PermissionGroup[]>(() => {
+    const c = copy.value
+    return [
+      {
+        label: c.groupApplications,
+        resources: [
+          { key: 'applications', label: c.resourceApplications },
+          { key: 'domains', label: c.resourceDomains }
+        ]
+      },
+      {
+        label: c.groupSecurity,
+        resources: [
+          { key: 'firewall', label: c.resourceFirewall },
+          { key: 'certificates', label: c.resourceCertificates }
+        ]
+      },
+      { label: c.groupStorage, resources: [{ key: 'storage', label: c.resourceStorage }] },
+      {
+        label: c.groupObservability,
+        resources: [
+          { key: 'metrics', label: c.resourceMetrics, only: 'view' },
+          { key: 'logs', label: c.resourceLogs, only: 'view' }
+        ]
+      },
+      { label: c.groupBilling, resources: [{ key: 'billing', label: c.resourceBilling }] },
+      {
+        label: c.groupAccount,
+        resources: [
+          { key: 'users', label: c.resourceUsers },
+          { key: 'tokens', label: c.resourceTokens, only: 'edit' }
+        ]
+      }
+    ]
+  })
 
   const ACTIONS: PermissionAction[] = ['view', 'edit']
   const permissionsOf = (resource: PermissionResource): string[] =>
@@ -1508,7 +1538,7 @@ export const sampleEditedTeam: EditTeamRecord = {
       (action) => `${resource.key}.${action}`
     )
   const groupIds = (group: PermissionGroup): string[] => group.resources.flatMap(permissionsOf)
-  const allIds = groups.flatMap(groupIds)
+  const allIds = computed(() => groups.value.flatMap(groupIds))
 
   const has = (resource: PermissionResource, action: PermissionAction) =>
     permissionsOf(resource).includes(`${resource.key}.${action}`)
@@ -1521,7 +1551,7 @@ export const sampleEditedTeam: EditTeamRecord = {
     const [key, action] = id.split('.')
     if (checked && action === 'edit') next.add(`${key}.view`)
     if (!checked && action === 'view') next.delete(`${key}.edit`)
-    selected.value = allIds.filter((item) => next.has(item))
+    selected.value = allIds.value.filter((item) => next.has(item))
     error.value = ''
   }
 
@@ -1533,7 +1563,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   const toggleGroup = (group: PermissionGroup, checked: boolean) => {
     const ids = new Set(groupIds(group))
     selected.value = checked
-      ? allIds.filter((id) => ids.has(id) || isChecked(id))
+      ? allIds.value.filter((id) => ids.has(id) || isChecked(id))
       : selected.value.filter((id) => !ids.has(id))
     error.value = ''
   }
@@ -1541,8 +1571,8 @@ export const sampleEditedTeam: EditTeamRecord = {
   const query = ref('')
   const visibleGroups = computed<PermissionGroup[]>(() => {
     const needle = query.value.trim().toLowerCase()
-    if (!needle) return groups
-    return groups
+    if (!needle) return groups.value
+    return groups.value
       .map((group) => ({
         ...group,
         resources: group.label.toLowerCase().includes(needle)
@@ -1553,7 +1583,7 @@ export const sampleEditedTeam: EditTeamRecord = {
   })
 
   const selectAll = () => {
-    selected.value = [...allIds]
+    selected.value = [...allIds.value]
     error.value = ''
   }
   const clearQuery = () => {
@@ -1567,8 +1597,8 @@ export const sampleEditedTeam: EditTeamRecord = {
 
 <template>
   <SettingsGroup
-    label="Permissions"
-    :hint="`What this team can see and change. ${selected.length} of ${allIds.length} selected.`"
+    :label="copy.permissions"
+    :hint="copy.permissionsHint(selected.length, allIds.length)"
   >
     <Card>
       <template #default>
@@ -1578,8 +1608,8 @@ export const sampleEditedTeam: EditTeamRecord = {
               <Input
                 id="team-permissions-filter"
                 v-model="query"
-                placeholder="Filter permissions"
-                aria-label="Filter permissions"
+                :placeholder="copy.filterPermissions"
+                :aria-label="copy.filterPermissions"
                 class="w-full"
               >
                 <template #leading>
@@ -1592,14 +1622,14 @@ export const sampleEditedTeam: EditTeamRecord = {
             </div>
             <Button
               type="button"
-              label="Select all"
+              :label="copy.selectAll"
               variant="outline"
               size="medium"
               @click="selectAll"
             />
             <Button
               type="button"
-              label="Clear"
+              :label="copy.clear"
               variant="ghost"
               size="medium"
               @click="clearAll"
@@ -1617,13 +1647,13 @@ export const sampleEditedTeam: EditTeamRecord = {
             v-if="!visibleGroups.length"
             size="small"
             icon="az az-search"
-            title="No matching permissions"
-            :description="`No permission matches “${query}”.`"
+            :title="copy.noMatchingPermissions"
+            :description="copy.noPermissionMatches(query)"
           >
             <template #actions>
               <Button
                 type="button"
-                label="Clear filter"
+                :label="copy.clearFilter"
                 variant="outline"
                 size="small"
                 @click="clearQuery"
@@ -1633,13 +1663,13 @@ export const sampleEditedTeam: EditTeamRecord = {
           <Table
             v-else
             bordered
-            aria-label="Permissions granted by this team"
+            :aria-label="copy.permissionsTableLabel"
           >
             <Table.Header>
               <Table.Row>
-                <Table.HeadCell principal>Resource</Table.HeadCell>
-                <Table.HeadCell align="center">View</Table.HeadCell>
-                <Table.HeadCell align="center">Edit</Table.HeadCell>
+                <Table.HeadCell principal>{{ copy.resource }}</Table.HeadCell>
+                <Table.HeadCell align="center">{{ copy.view }}</Table.HeadCell>
+                <Table.HeadCell align="center">{{ copy.editAction }}</Table.HeadCell>
               </Table.Row>
             </Table.Header>
             <Table.Body
@@ -1679,7 +1709,11 @@ export const sampleEditedTeam: EditTeamRecord = {
                   <Checkbox
                     v-if="has(resource, action)"
                     :model-value="isChecked(`${resource.key}.${action}`)"
-                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.label.toLowerCase()}`"
+                    :aria-label="
+                      action === 'view'
+                        ? copy.viewResource(resource.label)
+                        : copy.editResource(resource.label)
+                    "
                     @update:model-value="
                       (checked) => setChecked(`${resource.key}.${action}`, checked)
                     "
@@ -1687,14 +1721,14 @@ export const sampleEditedTeam: EditTeamRecord = {
                   <span
                     v-else
                     class="text-body-sm text-(--text-muted)"
-                    >–<span class="sr-only">Not available</span></span
+                    >–<span class="sr-only">{{ copy.notAvailable }}</span></span
                   >
                 </Table.Cell>
               </Table.Row>
             </Table.Body>
           </Table>
           <p class="text-body-xs text-(--text-muted)">
-            Edit includes View: checking Edit checks View, and clearing View clears Edit.
+            {{ copy.editIncludesView }}
           </p>
         </div>
       </template>
@@ -1711,20 +1745,33 @@ export const sampleEditedTeam: EditTeamRecord = {
   import Field from '@aziontech/ui/field'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
+
+  import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TeamPermissionsCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const active = defineModel<boolean>({ required: true })
+
+  const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Status"
-    hint="Inactive teams keep their permissions but grant nothing to their members."
+    :label="copy.statusGroup"
+    :hint="copy.statusHint"
   >
     <Card>
       <template #default>
         <Field orientation="horizontal">
           <Field.Label>
-            <span class="text-label-md">Active</span>
+            <span class="text-label-md">{{ copy.active }}</span>
           </Field.Label>
           <Switch v-model="active" />
         </Field>
@@ -1770,6 +1817,8 @@ export function useTeamLeaveGuard<T>(
 ```ts
 import { nextTick } from 'vue'
 
+import type { TeamPermissionsCopy } from './team-permissions-copy'
+
 export interface TeamFormErrors {
   /** Message under the Name field; empty when valid. */
   name: string
@@ -1779,9 +1828,14 @@ export interface TeamFormErrors {
 
 export const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
 
-export function validateTeam(name: string, permissions: string[], errors: TeamFormErrors): boolean {
-  errors.name = name.trim() ? '' : 'This field is required.'
-  errors.permissions = permissions.length ? '' : 'Select at least one permission.'
+export function validateTeam(
+  name: string,
+  permissions: string[],
+  errors: TeamFormErrors,
+  copy: TeamPermissionsCopy
+): boolean {
+  errors.name = name.trim() ? '' : copy.nameRequired
+  errors.permissions = permissions.length ? '' : copy.permissionsRequired
   if (errors.name) {
     focusById('team-name')
     return false
@@ -1792,4 +1846,174 @@ export function validateTeam(name: string, permissions: string[], errors: TeamFo
   }
   return true
 }
+
+const PERMISSION_KEYS: Record<string, keyof TeamPermissionsCopy> = {
+  'applications.view': 'permissionApplicationsView',
+  'applications.edit': 'permissionApplicationsEdit',
+  'domains.view': 'permissionDomainsView',
+  'domains.edit': 'permissionDomainsEdit',
+  'firewall.view': 'permissionFirewallView',
+  'firewall.edit': 'permissionFirewallEdit',
+  'certificates.view': 'permissionCertificatesView',
+  'certificates.edit': 'permissionCertificatesEdit',
+  'storage.view': 'permissionStorageView',
+  'storage.edit': 'permissionStorageEdit',
+  'metrics.view': 'permissionMetricsView',
+  'logs.view': 'permissionLogsView',
+  'billing.view': 'permissionBillingView',
+  'billing.edit': 'permissionBillingEdit',
+  'users.view': 'permissionUsersView',
+  'users.edit': 'permissionUsersEdit',
+  'tokens.edit': 'permissionTokensEdit'
+}
+
+export const allPermissions = Object.keys(PERMISSION_KEYS)
+
+export const permissionLabel = (copy: TeamPermissionsCopy, id: string): string => {
+  const key = PERMISSION_KEYS[id]
+  return key ? (copy[key] as string) : id
+}
+```
+
+## `lib/team-permissions-copy.ts`
+
+```ts
+export const TEAM_PERMISSIONS_COPY = {
+  title: 'Teams and permissions',
+  description:
+    "A team is a named set of permissions. A person's role decides what they can do on the account; their teams decide which resources they reach.",
+  documentation: 'Documentation',
+  documentationLabel: 'Documentation (opens in a new tab)',
+  createTeam: 'Create team',
+  filterPlaceholder: 'Filter teams',
+  filterLabel: 'Filter teams',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  retry: 'Retry',
+  emptyTitle: 'No teams yet',
+  emptyDescription: 'Create a team for each role in your organization, then add people to it.',
+  tableLabel: 'Teams',
+  columnName: 'Name',
+  columnDescription: 'Description',
+  columnPermissions: 'Permissions',
+  columnMembers: 'Members',
+  columnStatus: 'Status',
+  columnActions: 'Actions',
+  teamSettings: 'Team settings',
+  allPermissions: 'All permissions',
+  statusActive: 'Active',
+  statusInactive: 'Inactive',
+  edit: 'Edit',
+  duplicate: 'Duplicate',
+  delete: 'Delete',
+  noMatchTitle: 'No matching teams',
+  noMatchDescription: 'No team matches these filters.',
+  clearFilters: 'Clear filters',
+  deleteTitle: 'Delete team',
+  deleteMembersDescription: (members: number, name: string) =>
+    `The ${members} members of “${name}” lose the permissions it grants, unless another team grants them.`,
+  deleteEmptyDescription: (name: string) =>
+    `“${name}” has no members. Deleting it removes it from this list.`,
+  deleteConfirm: 'Delete team',
+
+  permissionApplicationsView: 'View applications',
+  permissionApplicationsEdit: 'Edit applications',
+  permissionDomainsView: 'View domains',
+  permissionDomainsEdit: 'Edit domains',
+  permissionFirewallView: 'View firewall',
+  permissionFirewallEdit: 'Edit firewall',
+  permissionCertificatesView: 'View certificates',
+  permissionCertificatesEdit: 'Edit certificates',
+  permissionStorageView: 'View storage',
+  permissionStorageEdit: 'Edit storage',
+  permissionMetricsView: 'View metrics',
+  permissionLogsView: 'View logs',
+  permissionBillingView: 'View billing',
+  permissionBillingEdit: 'Edit billing',
+  permissionUsersView: 'View users',
+  permissionUsersEdit: 'Edit users',
+  permissionTokensEdit: 'Manage personal tokens',
+
+  headerLabel: 'Console',
+  homeLabel: 'Azion home',
+  backToTeams: 'Back to Teams and permissions',
+
+  createTitle: 'Create team',
+  formDescription:
+    'A team is a named set of permissions. People added to it get exactly what it grants.',
+  create: 'Create',
+  cancel: 'Cancel',
+  general: 'General',
+  generalHint: 'The name is the only required field.',
+  name: 'Name',
+  namePlaceholder: 'Developers',
+  nameHint: 'Usually the role or the area the team is responsible for.',
+  teamDescription: 'Description',
+  nameRequired: 'This field is required.',
+  permissionsRequired: 'Select at least one permission.',
+  shortcutGroup: 'Page',
+
+  editTitle: 'Edit team',
+  members: 'Members',
+  membersHint: (count: number) =>
+    `People in this team get its permissions. ${count} ${count === 1 ? 'member' : 'members'}.`,
+  addMember: 'Add member',
+  memberPlaceholder: 'Search users of this account',
+  memberEmpty: 'Everyone in this account is already a member.',
+  add: 'Add',
+  memberHint: 'Only users of this account can join. Invite new people from Users.',
+  memberNotFound: 'Choose a user of this account from the list.',
+  memberRequired: 'Choose a user to add.',
+  removeMember: (name: string) => `Remove ${name}`,
+  noMembers: 'No members. The team grants nothing until someone joins it.',
+  deleteHint: 'Members lose the permissions this team grants. Their user accounts stay.',
+  deleteWarning: 'Deleting cannot be undone.',
+  deleteEditDescription: (name: string, members: number) =>
+    `Delete ${name}? Its ${members} members lose the permissions it grants. Their user accounts stay.`,
+  unsavedChanges: 'You have unsaved changes.',
+  discard: 'Discard',
+  backToList: 'Back to teams',
+  saveChanges: 'Save changes',
+
+  statusGroup: 'Status',
+  statusHint: 'Inactive teams keep their permissions but grant nothing to their members.',
+  active: 'Active',
+
+  permissions: 'Permissions',
+  permissionsHint: (selected: number, total: number) =>
+    `What this team can see and change. ${selected} of ${total} selected.`,
+  filterPermissions: 'Filter permissions',
+  selectAll: 'Select all',
+  clear: 'Clear',
+  noMatchingPermissions: 'No matching permissions',
+  noPermissionMatches: (query: string) => `No permission matches “${query}”.`,
+  clearFilter: 'Clear filter',
+  permissionsTableLabel: 'Permissions granted by this team',
+  resource: 'Resource',
+  view: 'View',
+  editAction: 'Edit',
+  viewResource: (resource: string) => `View ${resource.toLowerCase()}`,
+  editResource: (resource: string) => `Edit ${resource.toLowerCase()}`,
+  notAvailable: 'Not available',
+  editIncludesView: 'Edit includes View: checking Edit checks View, and clearing View clears Edit.',
+  groupApplications: 'Applications',
+  groupSecurity: 'Security',
+  groupStorage: 'Storage',
+  groupObservability: 'Observability',
+  groupBilling: 'Billing',
+  groupAccount: 'Account',
+  resourceApplications: 'Applications',
+  resourceDomains: 'Domains',
+  resourceFirewall: 'Firewall',
+  resourceCertificates: 'Certificates',
+  resourceStorage: 'Storage',
+  resourceMetrics: 'Metrics',
+  resourceLogs: 'Logs',
+  resourceBilling: 'Billing',
+  resourceUsers: 'Users',
+  resourceTokens: 'Personal tokens'
+}
+
+export type TeamPermissionsCopy = typeof TEAM_PERMISSIONS_COPY
 ```

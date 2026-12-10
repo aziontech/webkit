@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `domains-card-copy.ts`; pass `labels` with any key (`{ addDomain: 'Adicionar domínio' }`) to replace it.
 - **Column headers:** short nouns without punctuation, e.g. "Domain", "Environment", "Policy", "Certificate".
 - **Add action:** `Add <Module>` with the entity's capitalization, e.g. "Add domain"; never "Create" inside a resource.
 - **Count:** a number and the noun, singular or plural, e.g. "1 domain", "3 domains".
@@ -170,6 +171,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
+  import { DOMAINS_CARD_COPY, type DomainsCardCopy } from './domains-card-copy'
   import { sampleDomains } from './sample'
 
   /** A domain the resource answers on. */
@@ -188,6 +190,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
     generated: boolean
   }
 
+  export type DomainsCardLabels = Partial<DomainsCardCopy>
+
   export interface DomainsCardProps {
     /** The domains. Pass an empty array for a resource with none. Left out, the sample renders. */
     domains?: DomainsCardDomain[]
@@ -195,12 +199,15 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
     loading?: boolean
     /** Why the domains failed to load, shown in a danger alert with Retry in place of the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DomainsCardLabels
   }
 
   const props = withDefaults(defineProps<DomainsCardProps>(), {
     domains: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -212,21 +219,21 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
     ]
   }>()
 
+  const copy = computed<DomainsCardCopy>(() => ({ ...DOMAINS_CARD_COPY, ...props.labels }))
+
   const domains = computed<DomainsCardDomain[]>(
     () => props.domains ?? (props.loading || props.error ? [] : sampleDomains)
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'domain', header: 'Domain', principal: true, grow: 2 },
-    { accessorKey: 'environment', header: 'Environment' },
-    { accessorKey: 'policy', header: 'Policy' },
-    { accessorKey: 'certificate', header: 'Certificate' },
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'domain', header: copy.value.columnDomain, principal: true, grow: 2 },
+    { accessorKey: 'environment', header: copy.value.columnEnvironment },
+    { accessorKey: 'policy', header: copy.value.columnPolicy },
+    { accessorKey: 'certificate', header: copy.value.columnCertificate },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
-  const countLabel = computed(
-    () => `${domains.value.length} ${domains.value.length === 1 ? 'domain' : 'domains'}`
-  )
+  const countLabel = computed(() => copy.value.domainsCount(domains.value.length))
 </script>
 
 <template>
@@ -237,7 +244,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
           v-if="error"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <DataTable
@@ -280,7 +287,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="edit"
-                  label="Edit"
+                  :label="copy.edit"
                 >
                   <template #leading
                     ><i
@@ -292,7 +299,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   value="delete"
-                  label="Delete"
+                  :label="copy.delete"
                   severity="danger"
                 >
                   <template #leading
@@ -308,8 +315,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
             <EmptyState
               size="medium"
               icon="az az-globe"
-              title="No domains yet"
-              description="Add a domain so this resource answers on your own hostname."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             />
           </template>
         </DataTable>
@@ -324,7 +331,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
           >
           <Button
             type="button"
-            label="Add domain"
+            :label="copy.addDomain"
             variant="outline"
             size="medium"
             icon="az az-plus"
@@ -368,4 +375,26 @@ export const sampleDomains: DomainsCardDomain[] = [
     generated: false
   }
 ]
+```
+
+## `domains-card-copy.ts`
+
+```ts
+export const DOMAINS_CARD_COPY = {
+  columnDomain: 'Domain',
+  columnEnvironment: 'Environment',
+  columnPolicy: 'Policy',
+  columnCertificate: 'Certificate',
+  domainsCount: (count: number) => (count === 1 ? '1 domain' : `${count} domains`),
+  addDomain: 'Add domain',
+
+  edit: 'Edit',
+  delete: 'Delete',
+
+  emptyTitle: 'No domains yet',
+  emptyDescription: 'Add a domain so this resource answers on your own hostname.',
+  retry: 'Retry'
+}
+
+export type DomainsCardCopy = typeof DOMAINS_CARD_COPY
 ```

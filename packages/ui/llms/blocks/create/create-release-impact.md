@@ -144,6 +144,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/release-impact-copy.ts`; pass `labels` with any key (`{ deployRelease: 'Implantar release' }`) to replace it.
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
 - **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
 - **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
@@ -208,7 +209,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-  import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
+  import { cloneResource, resolvedVersion } from './lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from './lib/release-impact-copy'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
@@ -225,6 +227,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     ReleaseImpactSettings,
     ReleaseImpactVersion
   } from './types'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type ReleaseImpactLabels = Partial<ReleaseImpactCopy>
 
   export interface ReleaseImpactProps {
     /** The resources the release deploys; switches and version picks edit a local copy. Left out, the sample renders. */
@@ -247,6 +252,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ReleaseImpactLabels
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -262,7 +269,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     deployed: false,
     deployError: '',
     failedResource: '',
-    failedReason: ''
+    failedReason: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -275,6 +283,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
   const RUN_TOAST = 'release-impact-run'
   const runToast = (description: string) => ({ id: RUN_TOAST, description })
 
@@ -329,17 +338,17 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     )
   )
 
-  const impactSummary = computed(
-    () =>
-      `This release reaches ${plural(projects.value.length, 'project', 'projects')} ` +
-      `in ${plural(environments.value.length, 'environment', 'environments')} ` +
-      `through ${plural(impactTree.value.length, 'Deployment Setting', 'Deployment Settings')}.`
+  const impactSummary = computed(() =>
+    copy.value.impactSummary(
+      copy.value.projectsCount(projects.value.length),
+      copy.value.environmentsCount(environments.value.length),
+      copy.value.settingsCount(impactTree.value.length)
+    )
   )
 
   const blocker = computed(() => {
-    if (missing.value.length)
-      return `${missing.value[0].name} has no Ready version, so the release cannot be deployed.`
-    if (impactState.value === 'loading') return 'Computing impact…'
+    if (missing.value.length) return copy.value.missingVersion(missing.value[0].name)
+    if (impactState.value === 'loading') return copy.value.computingImpact
     return ''
   })
 
@@ -352,15 +361,16 @@ Each variant is the same screen in another state: `get_block("create/create-rele
       .join(', ')
   )
 
-  const confirmBody = computed(
-    () =>
-      `${releaseLine.value} go into traffic on ${plural(projects.value.length, 'project', 'projects')} in ${environments.value.join(' and ')}. Resources left out keep the version they serve now.`
+  const confirmBody = computed(() =>
+    copy.value.confirmBody(
+      releaseLine.value,
+      copy.value.projectsCount(projects.value.length),
+      environments.value.join(copy.value.listJoin)
+    )
   )
 
   const unavailableMessage = computed(() =>
-    impactState.value === 'partial'
-      ? 'The projects list was truncated, so these numbers may be incomplete. You can still deploy.'
-      : props.error
+    impactState.value === 'partial' ? copy.value.truncated : props.error
   )
 
   const edit = async (event: MouseEvent) => {
@@ -386,8 +396,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Deploy release',
-    group: 'Page',
+    label: () => copy.value.deployRelease,
+    group: () => copy.value.shortcutGroup,
     when: () => canDeploy.value && !confirmOpen.value,
     handler: () => {
       confirmOpen.value = true
@@ -406,8 +416,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     (running) => {
       if (!running) return
       toast.loading(
-        'Deploying release…',
-        runToast(`${releaseLine.value}. It keeps running if you leave.`)
+        copy.value.runToastTitle,
+        runToast(copy.value.runToastDescription(releaseLine.value))
       )
     },
     { immediate: true }
@@ -433,8 +443,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
       >
         <PageHeader
-          title="Review and deploy"
-          description="Check the resources this release deploys and everything it reaches, then deploy it."
+          :title="copy.title"
+          :description="copy.description"
           size="large"
         />
 
@@ -442,10 +452,11 @@ Each variant is the same screen in another state: `get_block("create/create-rele
           key="alert-1"
           v-if="outcome === 'failed'"
           severity="danger"
-          :label="`The release wasn't deployed. ${deployError} Nothing changed in traffic.`"
+          :label="copy.deployFailed(deployError)"
         >
           <template #actions>
             <OutcomeActions
+              :labels="labels"
               @edit="edit"
               @redeploy="deploy"
             />
@@ -455,10 +466,11 @@ Each variant is the same screen in another state: `get_block("create/create-rele
           key="alert-2"
           v-else-if="outcome === 'succeeded'"
           severity="success"
-          :label="`Release deployed. ${releaseLine} serve ${plural(projects.length, 'project', 'projects')} now.`"
+          :label="copy.deploySucceeded(releaseLine, copy.projectsCount(projects.length))"
         >
           <template #actions>
             <OutcomeActions
+              :labels="labels"
               @edit="edit"
               @redeploy="deploy"
             />
@@ -479,7 +491,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
               tabindex="-1"
               class="text-title-sm text-(--text-default) focus-visible:outline-none"
             >
-              Resources
+              {{ copy.resources }}
             </h2>
 
             <ReleaseResourceCard
@@ -488,6 +500,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
               v-model:card="cards[index]"
               :deploying="deploying"
               :failure="refused && card.name === failedResource ? failedReason : ''"
+              :labels="labels"
             />
           </section>
 
@@ -500,6 +513,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
               :projects="projects"
               :environments="environments"
               :unavailable-message="unavailableMessage"
+              :labels="labels"
               @retry="(event: MouseEvent) => emit('retry', event)"
             />
           </div>
@@ -525,7 +539,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
             v-else
             class="text-body-sm text-(--text-muted) max-md:hidden"
           >
-            Deploying puts every included resource into traffic at the version shown.
+            {{ copy.deployHint }}
           </p>
         </template>
         <template #actions>
@@ -535,7 +549,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
             <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
               <Button
                 class="w-full"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 href="/services/web-app"
@@ -544,9 +558,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
             </div>
             <ConfirmDialog
               v-model:open="confirmOpen"
-              title="Deploy this release?"
+              :title="copy.confirmTitle"
               :description="confirmBody"
-              confirm-label="Deploy release"
+              :confirm-label="copy.deployRelease"
               variant="primary"
               size="small"
               :disabled="!canDeploy"
@@ -565,7 +579,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
                       shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
                     "
                   >
-                    {{ deploying ? 'Deploying…' : 'Deploy release' }}
+                    {{ deploying ? copy.deploying : copy.deployRelease }}
                     <span
                       v-if="!deploying && shortcutsEnabled"
                       class="max-lg:hidden"
@@ -800,9 +814,10 @@ import type {
   ReleaseImpactResourceType,
   ReleaseImpactVersion
 } from '../types'
+import type { ReleaseImpactCopy } from './release-impact-copy'
 
 export interface ResourceTypeMeta {
-  label: string
+  labelKey: keyof ReleaseImpactCopy
   icon: string
 }
 
@@ -814,12 +829,12 @@ export interface VersionedResource {
 export const LATEST = 'latest'
 
 export const resourceTypes: Record<ReleaseImpactResourceType, ResourceTypeMeta> = {
-  service: { label: 'Service', icon: 'az az-server' },
-  policy: { label: 'Policy', icon: 'az az-shield' },
-  storage: { label: 'Storage', icon: 'az az-inbox' },
-  errorPage: { label: 'Error page', icon: 'az az-file' },
-  module: { label: 'Modules', icon: 'az az-code' },
-  integration: { label: 'Integrations', icon: 'az az-link' }
+  service: { labelKey: 'typeService', icon: 'az az-server' },
+  policy: { labelKey: 'typePolicy', icon: 'az az-shield' },
+  storage: { labelKey: 'typeStorage', icon: 'az az-inbox' },
+  errorPage: { labelKey: 'typeErrorPage', icon: 'az az-file' },
+  module: { labelKey: 'typeModule', icon: 'az az-code' },
+  integration: { labelKey: 'typeIntegration', icon: 'az az-link' }
 }
 
 export const cloneResource = (card: ReleaseImpactResource): ReleaseImpactResource => ({
@@ -834,11 +849,8 @@ export const cloneResource = (card: ReleaseImpactResource): ReleaseImpactResourc
   }))
 })
 
-export const plural = (count: number, one: string, other: string) =>
-  `${count} ${count === 1 ? one : other}`
-
-export const versionLabel = (card: VersionedResource, id: unknown) => {
-  if (id === LATEST) return 'Track latest Ready'
+export const versionLabel = (card: VersionedResource, id: unknown, latest: string) => {
+  if (id === LATEST) return latest
   return card.versions.find((version) => version.id === id)?.id ?? String(id)
 }
 
@@ -849,6 +861,114 @@ export const resolvedVersion = (card: ReleaseImpactResource) =>
 
 export const dependencyCount = (card: ReleaseImpactResource) =>
   card.groups.reduce((total, group) => total + group.rows.length, 0)
+```
+
+## `lib/release-impact-copy.ts`
+
+```ts
+export const RELEASE_IMPACT_COPY = {
+  title: 'Review and deploy',
+  description:
+    'Check the resources this release deploys and everything it reaches, then deploy it.',
+  deployFailed: (error: string) =>
+    `The release wasn't deployed. ${error} Nothing changed in traffic.`,
+  deploySucceeded: (release: string, projects: string) =>
+    `Release deployed. ${release} serve ${projects} now.`,
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  resources: 'Resources',
+  deployHint: 'Deploying puts every included resource into traffic at the version shown.',
+  cancel: 'Cancel',
+  confirmTitle: 'Deploy this release?',
+  confirmBody: (release: string, projects: string, environments: string) =>
+    `${release} go into traffic on ${projects} in ${environments}. Resources left out keep the version they serve now.`,
+  deployRelease: 'Deploy release',
+  deploying: 'Deploying…',
+  shortcutGroup: 'Page',
+  runToastTitle: 'Deploying release…',
+  runToastDescription: (release: string) => `${release}. It keeps running if you leave.`,
+  impactSummary: (projects: string, environments: string, settings: string) =>
+    `This release reaches ${projects} in ${environments} through ${settings}.`,
+  missingVersion: (name: string) =>
+    `${name} has no Ready version, so the release cannot be deployed.`,
+  truncated:
+    'The projects list was truncated, so these numbers may be incomplete. You can still deploy.',
+  listJoin: ' and ',
+  projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
+  environmentsCount: (count: number) => `${count} ${count === 1 ? 'environment' : 'environments'}`,
+  settingsCount: (count: number) =>
+    `${count} ${count === 1 ? 'Deployment Setting' : 'Deployment Settings'}`,
+  domainsCount: (count: number) => `${count} ${count === 1 ? 'domain' : 'domains'}`,
+
+  impact: 'Impact',
+  impactView: 'Impact view',
+  viewTree: 'Tree',
+  viewFlow: 'Flow',
+  computingImpact: 'Computing impact…',
+  computingImpactStatus: 'Computing impact',
+  settingsSelected: (settings: string) => `${settings} selected`,
+  retry: 'Retry',
+  settingsReached: 'Deployment Settings this release reaches',
+  noProjectsDeploy: 'No projects deploy with these settings yet.',
+  noProjectsYet: 'No projects yet',
+  environmentsOf: (name: string) => `Environments of ${name}`,
+
+  typeService: 'Service',
+  typePolicy: 'Policy',
+  typeStorage: 'Storage',
+  typeErrorPage: 'Error page',
+  typeModule: 'Modules',
+  typeIntegration: 'Integrations',
+  readOnly: 'Read-only',
+  required: 'Required',
+  leaveOut: (name: string) => `Leave ${name} out of this release`,
+  include: (name: string) => `Include ${name} in this release`,
+  keptFromActive: 'Kept from the active release.',
+  releaseOf: (name: string) => `${name} release`,
+  resourceOf: (name: string) => `${name} resource`,
+  resource: 'Resource',
+  version: 'Version',
+  selectVersion: 'Select a version',
+  trackLatest: 'Track latest Ready',
+  resolvesAtDeploy: 'resolves at deploy',
+  pinVersion: 'Pin a ready version',
+  current: 'Current',
+  noReadyVersion: (name: string) => `${name} has no Ready version, so it cannot be deployed.`,
+  resolvesTo: (version: string) => `Resolves to ${version} when the release deploys.`,
+  buildVersion: 'Build a version',
+  dependencies: 'Dependencies',
+  sharedDependency:
+    'A shared dependency deploys at one version. Changing it here changes it under every resource in this release that references it.',
+  alsoReferencedBy: (names: string) => `Also referenced by ${names}.`,
+  shared: 'Shared',
+  versionOf: (name: string) => `Version of ${name}`,
+
+  chooseTitle: 'Select deployment settings',
+  chooseDescription:
+    'A Deployment Setting binds a service, and optionally a firewall and an error page. Selecting one deploys into every environment and workload that uses it.',
+  settingsHeading: 'Deployment Settings',
+  searchSettingsPlaceholder: (total: number) => `Search ${total} Deployment Settings`,
+  searchSettings: 'Search deployment settings',
+  selectedCount: (count: number) => `${count} selected`,
+  selectAll: 'Select all',
+  clear: 'Clear',
+  noSettingsMatch: 'No Deployment Settings match',
+  noMatchDescription: (query: string) => `Nothing is named like “${query}”.`,
+  clearSearch: 'Clear search',
+  managed: 'Managed',
+  environmentOne: 'environment',
+  environmentOther: 'environments',
+  loadingWorkloads: 'Loading the workloads it affects',
+  workloadsAffected: (count: number) =>
+    `${count} ${count === 1 ? 'workload' : 'workloads'} affected`,
+  noWorkloads: 'No workloads deploy with it yet',
+  inactive: 'Inactive',
+  continueHint: 'Next, review the resources and everything this release reaches.',
+  selectHint: 'Select at least one Deployment Setting to continue.',
+  continue: 'Continue'
+}
+
+export type ReleaseImpactCopy = typeof RELEASE_IMPACT_COPY
 ```
 
 ## `parts/release-impact-panel.vue`
@@ -862,8 +982,9 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
-  import { plural } from '../lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import type { ReleaseImpactProject, ReleaseImpactSettings } from '../types'
 
   export interface ReleaseImpactPanelProps {
@@ -879,9 +1000,11 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
     environments: string[]
     /** Why the impact is incomplete or unavailable. */
     unavailableMessage: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
   }
 
-  defineProps<ReleaseImpactPanelProps>()
+  const props = withDefaults(defineProps<ReleaseImpactPanelProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
@@ -890,10 +1013,12 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
   /** Tree or Flow. */
   const view = defineModel<string>('view', { required: true })
 
-  const impactViews = [
-    { label: 'Tree', value: 'tree' },
-    { label: 'Flow', value: 'flow' }
-  ]
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
+
+  const impactViews = computed(() => [
+    { label: copy.value.viewTree, value: 'tree' },
+    { label: copy.value.viewFlow, value: 'flow' }
+  ])
 
   const ENVIRONMENT_BRANCH_CLASS =
     'relative flex min-w-0 flex-col before:absolute before:top-0 before:-start-(--tree-rail) before:h-4 before:w-(--tree-rail) before:rounded-es-(--shape-control) before:border-b ' +
@@ -919,13 +1044,13 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
             class="az az-bullseye shrink-0 text-(--text-muted)"
             aria-hidden="true"
           />
-          <span class="truncate text-label-md text-(--text-default)">Impact</span>
+          <span class="truncate text-label-md text-(--text-default)">{{ copy.impact }}</span>
         </h2>
         <ToggleGroup
           v-if="state === 'ready' || state === 'partial'"
           v-model="view"
           :options="impactViews"
-          aria-label="Impact view"
+          :aria-label="copy.impactView"
           size="small"
           class="shrink-0"
         />
@@ -944,7 +1069,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
             <span class="flex size-4 shrink-0 text-(--text-muted)">
               <Spinner class="w-full" />
             </span>
-            <span class="text-body-sm text-(--text-muted)">Computing impact…</span>
+            <span class="text-body-sm text-(--text-muted)">{{ copy.computingImpact }}</span>
           </span>
           <Skeleton height="var(--size-4)" />
           <Skeleton
@@ -967,11 +1092,10 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
             :label="unavailableMessage"
           />
           <span class="text-body-xs text-(--text-muted)">
-            {{ plural(tree.length, 'Deployment Setting', 'Deployment Settings') }}
-            selected
+            {{ copy.settingsSelected(copy.settingsCount(tree.length)) }}
           </span>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="outline"
             size="small"
             icon="az az-refresh"
@@ -989,7 +1113,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
 
           <ul
             v-if="view === 'tree'"
-            aria-label="Deployment Settings this release reaches"
+            :aria-label="copy.settingsReached"
             class="m-0 flex min-w-0 list-none flex-col p-0 [--tree-indent:calc(var(--spacing-sm)*2)] [--tree-rail:var(--spacing-sm)]"
           >
             <li
@@ -1008,14 +1132,14 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                   </span>
                 </span>
                 <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                  {{ plural(settings.domainsCount, 'domain', 'domains') }}
+                  {{ copy.domainsCount(settings.domainsCount) }}
                 </span>
               </span>
               <p
                 v-if="!settings.environments.length"
                 class="ps-(--tree-indent) text-body-xs text-(--text-muted)"
               >
-                No projects deploy with these settings yet.
+                {{ copy.noProjectsDeploy }}
               </p>
               <ul
                 v-else
@@ -1039,7 +1163,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       </span>
                     </span>
                     <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                      {{ plural(environment.projects.length, 'project', 'projects') }}
+                      {{ copy.projectsCount(environment.projects.length) }}
                     </span>
                   </span>
                   <ul class="m-0 flex min-w-0 list-none flex-col p-0 ps-(--tree-indent)">
@@ -1061,7 +1185,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                           </span>
                         </span>
                         <span class="shrink-0 text-body-xs tabular-nums text-(--text-muted)">
-                          {{ plural(project.domainsCount, 'domain', 'domains') }}
+                          {{ copy.domainsCount(project.domainsCount) }}
                         </span>
                       </span>
                     </li>
@@ -1073,7 +1197,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
 
           <ul
             v-else
-            aria-label="Deployment Settings this release reaches"
+            :aria-label="copy.settingsReached"
             class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-md) p-0"
           >
             <li
@@ -1092,7 +1216,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                   </span>
                 </span>
                 <span class="text-body-xs tabular-nums text-(--text-muted)">
-                  {{ plural(settings.domainsCount, 'domain', 'domains') }}
+                  {{ copy.domainsCount(settings.domainsCount) }}
                 </span>
               </span>
               <i
@@ -1103,11 +1227,11 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                 v-if="!settings.environments.length"
                 class="flex rounded-(--shape-card) border border-dashed border-(--border-muted) px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
               >
-                No projects yet
+                {{ copy.noProjectsYet }}
               </span>
               <ul
                 v-else
-                :aria-label="`Environments of ${settings.name}`"
+                :aria-label="copy.environmentsOf(settings.name)"
                 class="m-0 flex min-w-0 flex-1 list-none flex-col gap-(--spacing-xs) p-0"
               >
                 <li
@@ -1124,7 +1248,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       {{ environment.name }}
                     </span>
                     <Tag
-                      :label="plural(environment.projects.length, 'project', 'projects')"
+                      :label="copy.projectsCount(environment.projects.length)"
                       severity="neutral"
                       size="small"
                     />
@@ -1151,7 +1275,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
           class="sr-only"
           role="status"
         >
-          {{ state === 'loading' ? 'Computing impact' : '' }}
+          {{ state === 'loading' ? copy.computingImpactStatus : '' }}
         </span>
       </div>
     </template>
@@ -1181,6 +1305,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import {
     dependencyCount,
@@ -1189,6 +1314,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
     resourceTypes,
     versionLabel
   } from '../lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import type { ReleaseImpactResource } from '../types'
 
   export interface ReleaseResourceCardProps {
@@ -1196,21 +1322,32 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
     deploying?: boolean
     /** Why the last run refused this resource, shown under its Version field; empty for none. */
     failure?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
   }
 
-  withDefaults(defineProps<ReleaseResourceCardProps>(), { deploying: false, failure: '' })
+  const props = withDefaults(defineProps<ReleaseResourceCardProps>(), {
+    deploying: false,
+    failure: '',
+    labels: () => ({})
+  })
 
   /** The resource, its inclusion and the version it deploys at. */
   const card = defineModel<ReleaseImpactResource>('card', { required: true })
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
+
+  const typeLabel = (type: ReleaseImpactResource['type']) =>
+    String(copy.value[resourceTypes[type].labelKey])
 </script>
 
 <template>
   <Card
     :padded="false"
-    :aria-label="`${resourceTypes[card.type].label} ${card.name}`"
+    :aria-label="`${typeLabel(card.type)} ${card.name}`"
     :data-included="card.enabled || null"
     :data-failed="failure ? '' : null"
   >
@@ -1223,14 +1360,14 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
             aria-hidden="true"
           />
           <span class="truncate text-label-md text-(--text-default)">
-            {{ resourceTypes[card.type].label }}
+            {{ typeLabel(card.type) }}
           </span>
         </span>
         <span class="flex shrink-0 items-center gap-(--spacing-xs)">
           <Tag
             key="tag-1"
             v-if="card.readonly"
-            label="Read-only"
+            :label="copy.readOnly"
             severity="neutral"
             icon="az az-lock"
             size="small"
@@ -1238,22 +1375,18 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
           <Tag
             key="tag-2"
             v-else-if="card.required"
-            label="Required"
+            :label="copy.required"
             severity="warning"
             size="small"
           />
           <Tooltip
             v-if="card.canToggle"
-            :content="
-              card.enabled
-                ? `Leave ${card.name} out of this release`
-                : `Include ${card.name} in this release`
-            "
+            :content="card.enabled ? copy.leaveOut(card.name) : copy.include(card.name)"
           >
             <Switch
               v-model="card.enabled"
               :disabled="deploying"
-              :aria-label="`Include ${card.name} in this release`"
+              :aria-label="copy.include(card.name)"
             />
           </Tooltip>
         </span>
@@ -1275,20 +1408,20 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
           v-if="card.readonly"
           class="text-body-sm text-(--text-muted)"
         >
-          Kept from the active release.
+          {{ copy.keptFromActive }}
         </p>
 
         <KeyValueList
           v-if="card.readonly"
           :columns="2"
-          :aria-label="`${card.name} release`"
+          :aria-label="copy.releaseOf(card.name)"
           data-testid="release-resource-card__kept"
         >
-          <KeyValueList.Item label="Resource">
+          <KeyValueList.Item :label="copy.resource">
             <bdi>{{ card.name }}</bdi>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Version">
-            <bdi>{{ versionLabel(card, card.versionId) }}</bdi>
+          <KeyValueList.Item :label="copy.version">
+            <bdi>{{ versionLabel(card, card.versionId, copy.trackLatest) }}</bdi>
           </KeyValueList.Item>
         </KeyValueList>
 
@@ -1297,23 +1430,23 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
           class="grid min-w-0 gap-(--spacing-sm) sm:grid-cols-2"
         >
           <KeyValueList
-            :aria-label="`${card.name} resource`"
+            :aria-label="copy.resourceOf(card.name)"
             data-testid="release-resource-card__resource"
           >
-            <KeyValueList.Item label="Resource">
+            <KeyValueList.Item :label="copy.resource">
               <bdi>{{ card.name }}</bdi>
             </KeyValueList.Item>
           </KeyValueList>
 
           <Field :invalid="!card.versions.length || !!failure">
-            <Field.Label>Version</Field.Label>
+            <Field.Label>{{ copy.version }}</Field.Label>
             <Select
               v-model="card.versionId"
               size="medium"
-              placeholder="Select a version"
+              :placeholder="copy.selectVersion"
               :disabled="deploying || !card.versions.length"
               :invalid="!card.versions.length || !!failure"
-              :display-value="(value) => versionLabel(card, value)"
+              :display-value="(value) => versionLabel(card, value, copy.trackLatest)"
             >
               <Select.Trigger class="w-full" />
               <Select.Content>
@@ -1321,14 +1454,14 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                   :value="LATEST"
                   icon="az az-sync"
                 >
-                  Track latest Ready
+                  {{ copy.trackLatest }}
                   <template #tag>
                     <span class="shrink-0 text-body-xs text-(--text-muted)">
-                      resolves at deploy
+                      {{ copy.resolvesAtDeploy }}
                     </span>
                   </template>
                 </Select.Item>
-                <Select.Group label="Pin a ready version">
+                <Select.Group :label="copy.pinVersion">
                   <Select.Item
                     v-for="version in card.versions"
                     :key="version.id"
@@ -1339,7 +1472,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       <span class="flex shrink-0 items-center gap-(--spacing-xs)">
                         <Tag
                           v-if="version.current"
-                          label="Current"
+                          :label="copy.current"
                           severity="success"
                           size="small"
                         />
@@ -1356,7 +1489,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
               key="field.error-1"
               v-if="!card.versions.length"
             >
-              {{ card.name }} has no Ready version, so it cannot be deployed.
+              {{ copy.noReadyVersion(card.name) }}
             </Field.Error>
             <Field.Error
               key="field.error-2"
@@ -1364,7 +1497,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
               >{{ failure }}</Field.Error
             >
             <Field.Description v-else-if="card.versionId === LATEST">
-              Resolves to {{ resolvedVersion(card) }} when the release deploys.
+              {{ copy.resolvesTo(resolvedVersion(card)) }}
             </Field.Description>
           </Field>
         </div>
@@ -1372,7 +1505,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
         <Button
           v-if="!card.versions.length"
           class="self-start"
-          label="Build a version"
+          :label="copy.buildVersion"
           variant="ghost"
           size="small"
           icon="az az-external-link"
@@ -1386,7 +1519,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
           <div
             class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
           >
-            <h3 class="truncate text-label-md text-(--text-default)">Dependencies</h3>
+            <h3 class="truncate text-label-md text-(--text-default)">{{ copy.dependencies }}</h3>
             <Badge
               :label="String(dependencyCount(card))"
               variant="secondary"
@@ -1411,7 +1544,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                     aria-hidden="true"
                   />
                   <span class="truncate text-label-md text-(--text-default)">
-                    {{ resourceTypes[group.type].label }}
+                    {{ typeLabel(group.type) }}
                   </span>
                   <Badge
                     :label="String(group.rows.length)"
@@ -1426,7 +1559,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                     v-if="group.rows.some((row) => row.sharedWith?.length)"
                     severity="info"
                     size="small"
-                    label="A shared dependency deploys at one version. Changing it here changes it under every resource in this release that references it."
+                    :label="copy.sharedDependency"
                   />
                   <div
                     v-for="row in group.rows"
@@ -1439,14 +1572,14 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       </span>
                       <Tooltip
                         v-if="row.sharedWith?.length"
-                        :content="`Also referenced by ${row.sharedWith.join(' and ')}.`"
+                        :content="copy.alsoReferencedBy(row.sharedWith.join(copy.listJoin))"
                       >
                         <span
                           tabindex="0"
                           class="inline-flex shrink-0 rounded-(--shape-control) focus-ring"
                         >
                           <Tag
-                            label="Shared"
+                            :label="copy.shared"
                             severity="info"
                             icon="az az-link"
                             size="small"
@@ -1458,20 +1591,20 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                       v-model="row.versionId"
                       size="medium"
                       :disabled="deploying"
-                      :display-value="(value) => versionLabel(row, value)"
+                      :display-value="(value) => versionLabel(row, value, copy.trackLatest)"
                     >
                       <Select.Trigger
                         class="w-full"
-                        :aria-label="`Version of ${row.name}`"
+                        :aria-label="copy.versionOf(row.name)"
                       />
                       <Select.Content>
                         <Select.Item
                           :value="LATEST"
                           icon="az az-sync"
                         >
-                          Track latest Ready
+                          {{ copy.trackLatest }}
                         </Select.Item>
-                        <Select.Group label="Pin a ready version">
+                        <Select.Group :label="copy.pinVersion">
                           <Select.Item
                             v-for="version in row.versions"
                             :key="version.id"
@@ -1482,7 +1615,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                               <span class="flex shrink-0 items-center gap-(--spacing-xs)">
                                 <Tag
                                   v-if="version.current"
-                                  label="Current"
+                                  :label="copy.current"
                                   severity="success"
                                   size="small"
                                 />
@@ -1606,23 +1739,35 @@ export interface ReleaseImpactSettings {
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
+
+  export interface OutcomeActionsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ReleaseImpactCopy>
+  }
+
+  const props = withDefaults(defineProps<OutcomeActionsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent]
     redeploy: [event: MouseEvent]
   }>()
+
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="flex shrink-0 items-center gap-(--spacing-xs)">
     <Button
-      label="Edit"
+      :label="copy.edit"
       variant="outline"
       size="small"
       @click="(event: MouseEvent) => emit('edit', event)"
     />
     <Button
-      label="Redeploy"
+      :label="copy.redeploy"
       variant="outline"
       size="small"
       icon="az az-refresh"

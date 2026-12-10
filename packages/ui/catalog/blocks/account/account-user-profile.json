@@ -46,6 +46,7 @@
  "fileSources": [
   "sample.ts",
   "user-profile-model.ts",
+  "user-profile-copy.ts",
   "parts/profile-header.vue",
   "parts/profile-about.vue",
   "parts/profile-overview.vue",

@@ -30,6 +30,7 @@
  "guidelinesFile": "blocks/account/account-personal-tokens/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "personal-tokens-copy.ts",
   "parts/create-token-drawer.vue",
   "parts/token-secret-dialog.vue",
   "parts/tokens-table.vue"

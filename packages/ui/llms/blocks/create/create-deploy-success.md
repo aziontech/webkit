@@ -110,6 +110,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-success-copy.ts`; pass `labels` with any key (`{ manageService: 'Gerenciar serviço' }`) to replace it.
 - **Heading:** the object and the past-tense result in sentence case, e.g. "Resource deployed", or "Resource created" when nothing serves it.
 - **Lead:** one sentence with a period, e.g. "You deployed a new resource." followed by "Source:" and the source tag. Never a dangling fragment after the period.
 - **Status tag:** one word, e.g. "Live"; resource tags "Created" or "Bound".
@@ -157,6 +158,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from './lib/deploy-success-copy'
   import ConnectPaths from './parts/connect-paths.vue'
   import DeploymentCard from './parts/deployment-card.vue'
   import { sampleDeployment, sampleNextSteps, sampleResources } from './sample'
@@ -174,6 +176,9 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     DeploySuccessSource
   } from './types'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeploySuccessLabels = Partial<DeploySuccessCopy>
+
   export interface DeploySuccessProps {
     /** The outcome heading. */
     title?: string
@@ -187,15 +192,18 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     nextSteps?: DeploySuccessNextStep[]
     /** Resource name the Get started commands link; empty leaves the Get started section out. */
     getStarted?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploySuccessLabels
   }
 
   const props = withDefaults(defineProps<DeploySuccessProps>(), {
-    title: 'Resource deployed',
-    description: 'You deployed a new resource.',
+    title: '',
+    description: '',
     deployment: undefined,
     resources: undefined,
     nextSteps: undefined,
-    getStarted: ''
+    getStarted: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -205,17 +213,24 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     manage: [event: MouseEvent]
   }>()
 
-  const recommendedBadge: IntegrationCardBadge[] = [{ label: 'Recommended', variant: 'primary' }]
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
+
+  const recommendedBadge = computed<IntegrationCardBadge[]>(() => [
+    { label: copy.value.recommended, variant: 'primary' }
+  ])
 
   const currentDeployment = computed(() =>
     props.deployment === undefined ? sampleDeployment : props.deployment
   )
   const source = computed(() => currentDeployment.value?.source)
-  const lead = computed(() => (source.value ? `${props.description} Source:` : props.description))
+  const description = computed(() => props.description || copy.value.description)
+  const lead = computed(() =>
+    source.value ? copy.value.sourceLead(description.value) : description.value
+  )
   const currentResources = computed(() => props.resources ?? sampleResources)
   const currentNextSteps = computed(() => props.nextSteps ?? sampleNextSteps)
   const manageLabel = computed(() =>
-    currentDeployment.value ? 'Manage service' : 'Manage resource'
+    currentDeployment.value ? copy.value.manageService : copy.value.manageResource
   )
 </script>
 
@@ -229,7 +244,9 @@ Each variant is the same screen in another state: `get_block("create/create-depl
           <header
             class="animate-content-enter motion-reduce:animate-none flex w-full flex-col gap-(--spacing-2xs)"
           >
-            <h1 class="text-balance text-title-md text-(--text-default)">{{ title }}</h1>
+            <h1 class="text-balance text-title-md text-(--text-default)">
+              {{ title || copy.title }}
+            </h1>
             <p
               class="flex flex-wrap items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
             >
@@ -249,10 +266,11 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             <DeploymentCard
               v-if="currentDeployment"
               :deployment="currentDeployment"
+              :labels="labels"
             />
 
             <section class="flex flex-col gap-(--spacing-sm)">
-              <h2 class="text-label-md text-(--text-default)">Resources</h2>
+              <h2 class="text-label-md text-(--text-default)">{{ copy.resources }}</h2>
               <Card :padded="false">
                 <template #default>
                   <Item.List>
@@ -280,7 +298,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
                       </Item.Content>
                       <Item.Actions>
                         <Tag
-                          :label="resource.state === 'bound' ? 'Bound' : 'Created'"
+                          :label="resource.state === 'bound' ? copy.stateBound : copy.stateCreated"
                           :severity="resource.state === 'bound' ? 'info' : 'success'"
                           size="small"
                         />
@@ -292,7 +310,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             </section>
 
             <section class="flex flex-col gap-(--spacing-sm)">
-              <h2 class="text-label-md text-(--text-default)">Next steps</h2>
+              <h2 class="text-label-md text-(--text-default)">{{ copy.nextSteps }}</h2>
               <div
                 class="grid grid-cols-1 gap-(--spacing-sm)"
                 data-testid="create-deploy-success__next-steps"
@@ -313,6 +331,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             <ConnectPaths
               v-if="getStarted"
               :get-started="getStarted"
+              :labels="labels"
             />
 
             <div class="flex self-end max-sm:self-stretch">
@@ -445,45 +464,39 @@ export const sampleCliNextSteps: DeploySuccessNextStep[] = [
 ## `lib/connect-paths.ts`
 
 ```ts
-export const PATHS = [
-  { label: 'CLI', value: 'cli' },
-  { label: 'GitHub Actions', value: 'actions' }
+import type { DeploySuccessCopy } from './deploy-success-copy'
+
+const WORKFLOW_FILE = 'deploy.yml'
+
+const packageTab = (manager: string, code: string) => ({
+  label: manager,
+  value: manager,
+  language: 'bash',
+  code
+})
+
+export const connectPaths = (copy: DeploySuccessCopy) => [
+  { label: copy.pathCli, value: 'cli' },
+  { label: copy.pathActions, value: 'actions' }
 ]
 
-export const cliSteps = (name: string) => [
+export const cliSteps = (copy: DeploySuccessCopy, name: string) => [
   {
-    title: 'Install the CLI',
-    description:
-      'Install it globally. It builds with your framework preset and ships the build in one step.',
+    title: copy.installTitle,
+    description: copy.installDescription,
     tabs: [
-      {
-        label: 'npm',
-        value: 'npm',
-        language: 'bash',
-        code: 'npm install -g platform-cli'
-      },
-      {
-        label: 'yarn',
-        value: 'yarn',
-        language: 'bash',
-        code: 'yarn global add platform-cli'
-      },
-      { label: 'pnpm', value: 'pnpm', language: 'bash', code: 'pnpm add -g platform-cli' },
-      {
-        label: 'brew',
-        value: 'brew',
-        language: 'bash',
-        code: 'brew install platform-cli'
-      }
+      packageTab('npm', 'npm install -g platform-cli'),
+      packageTab('yarn', 'yarn global add platform-cli'),
+      packageTab('pnpm', 'pnpm add -g platform-cli'),
+      packageTab('brew', 'brew install platform-cli')
     ]
   },
   {
-    title: 'Link your project',
-    description:
-      'Authenticate, then link the local project to this resource so every deploy lands on it.',
+    title: copy.linkTitle,
+    description: copy.linkDescription,
     tabs: [
       {
-        label: 'Link',
+        label: copy.linkTab,
         value: 'link',
         language: 'bash',
         code: `platform login
@@ -493,12 +506,11 @@ platform link \\
     ]
   },
   {
-    title: 'Deploy and visit your site',
-    description:
-      'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+    title: copy.deployTitle,
+    description: copy.deployDescription,
     tabs: [
       {
-        label: 'Deploy',
+        label: copy.deployTab,
         value: 'deploy',
         language: 'bash',
         code: `platform deploy --auto --local
@@ -508,14 +520,13 @@ platform sync`
   }
 ]
 
-export const ACTIONS_STEPS = [
+export const actionsSteps = (copy: DeploySuccessCopy) => [
   {
-    title: 'Store your personal token',
-    description:
-      'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+    title: copy.tokenTitle,
+    description: copy.tokenDescription,
     tabs: [
       {
-        label: 'Secret',
+        label: copy.tokenTab,
         value: 'secret',
         language: 'bash',
         code: `gh secret set \\
@@ -524,14 +535,13 @@ export const ACTIONS_STEPS = [
     ]
   },
   {
-    title: 'Add the deploy workflow',
-    description:
-      'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+    title: copy.workflowTitle,
+    description: copy.workflowDescription,
     tabs: [
       {
-        label: 'deploy.yml',
+        label: WORKFLOW_FILE,
         value: 'workflow',
-        fileName: '.github/workflows/deploy.yml',
+        fileName: `.github/workflows/${WORKFLOW_FILE}`,
         language: 'yaml',
         code: `on:
   push:
@@ -549,12 +559,70 @@ jobs:
     ]
   },
   {
-    title: 'Push to deploy',
-    description:
-      'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
-    tabs: [{ label: 'Push', value: 'push', language: 'bash', code: 'git push origin main' }]
+    title: copy.pushTitle,
+    description: copy.pushDescription,
+    tabs: [{ label: copy.pushTab, value: 'push', language: 'bash', code: 'git push origin main' }]
   }
 ]
+```
+
+## `lib/deploy-success-copy.ts`
+
+```ts
+export const DEPLOY_SUCCESS_COPY = {
+  title: 'Resource deployed',
+  description: 'You deployed a new resource.',
+  sourceLead: (description: string) => `${description} Source:`,
+  recommended: 'Recommended',
+  manageService: 'Manage service',
+  manageResource: 'Manage resource',
+  resources: 'Resources',
+  stateBound: 'Bound',
+  stateCreated: 'Created',
+  nextSteps: 'Next steps',
+
+  live: 'Live',
+  visitSite: 'Visit site',
+  visitSiteLabel: 'Visit site (opens in a new tab)',
+  openInNewTab: (name: string) => `Open ${name} in a new tab`,
+  addCustomDomain: 'Add custom domain',
+
+  getStarted: 'Get started',
+  getStartedIntro:
+    'Two ways to build and deploy this resource. Select one and follow the steps, or read the',
+  cliDocs: 'CLI docs',
+  getStartedEnd: '.',
+  deployWith: 'Deploy with',
+  copyCommands: (step: string) => `Copy the commands for ${step}`,
+  pathCli: 'CLI',
+  pathActions: 'GitHub Actions',
+
+  installTitle: 'Install the CLI',
+  installDescription:
+    'Install it globally. It builds with your framework preset and ships the build in one step.',
+  linkTitle: 'Link your project',
+  linkDescription:
+    'Authenticate, then link the local project to this resource so every deploy lands on it.',
+  linkTab: 'Link',
+  deployTitle: 'Deploy and visit your site',
+  deployDescription:
+    'Build and ship. The CLI prints the domain when it finishes, and sync reconciles platform.json with what the console shows.',
+  deployTab: 'Deploy',
+
+  tokenTitle: 'Store your personal token',
+  tokenDescription:
+    'Create a personal token in Account settings and keep it as the repository secret the workflow authenticates with.',
+  tokenTab: 'Secret',
+  workflowTitle: 'Add the deploy workflow',
+  workflowDescription:
+    'One job that installs the CLI and deploys the build. Every push to the production branch runs it.',
+  pushTitle: 'Push to deploy',
+  pushDescription:
+    'Every push to the production branch builds and ships. The deployment lands on the Overview tab as it runs.',
+  pushTab: 'Push'
+}
+
+export type DeploySuccessCopy = typeof DEPLOY_SUCCESS_COPY
 ```
 
 ## `parts/connect-paths.vue`
@@ -567,18 +635,23 @@ jobs:
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref } from 'vue'
 
-  import { ACTIONS_STEPS, cliSteps, PATHS } from '../lib/connect-paths'
+  import { actionsSteps, cliSteps, connectPaths } from '../lib/connect-paths'
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from '../lib/deploy-success-copy'
 
   export interface ConnectPathsProps {
     /** The project name the CLI steps use. */
     getStarted: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploySuccessCopy>
   }
 
-  const props = defineProps<ConnectPathsProps>()
+  const props = withDefaults(defineProps<ConnectPathsProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
 
   const path = ref('cli')
   const steps = computed(() =>
-    path.value === 'actions' ? ACTIONS_STEPS : cliSteps(props.getStarted)
+    path.value === 'actions' ? actionsSteps(copy.value) : cliSteps(copy.value, props.getStarted)
   )
 </script>
 
@@ -586,22 +659,22 @@ jobs:
   <div class="@container flex min-w-0 flex-col gap-(--spacing-md)">
     <div class="flex flex-wrap items-start justify-between gap-(--spacing-md)">
       <div class="flex min-w-0 grow basis-64 flex-col gap-(--spacing-2xs)">
-        <h2 class="text-label-md text-(--text-default)">Get started</h2>
+        <h2 class="text-label-md text-(--text-default)">{{ copy.getStarted }}</h2>
         <p class="text-pretty text-body-sm text-(--text-muted)">
-          Two ways to build and deploy this resource. Select one and follow the steps, or read the
+          {{ copy.getStartedIntro }}
           <Link
             href="https://example.com/docs/cli"
             target="_blank"
             inline
-            >CLI docs</Link
-          >.
+            >{{ copy.cliDocs }}</Link
+          >{{ copy.getStartedEnd }}
         </p>
       </div>
       <ToggleGroup
         v-model="path"
-        :options="PATHS"
+        :options="connectPaths(copy)"
         size="large"
-        aria-label="Deploy with"
+        :aria-label="copy.deployWith"
       />
     </div>
 
@@ -640,7 +713,7 @@ jobs:
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
-                    :copy-aria-label="`Copy the commands for ${step.title}`"
+                    :copy-aria-label="copy.copyCommands(step.title)"
                     class="w-full"
                   />
                 </div>
@@ -665,14 +738,19 @@ jobs:
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { DEPLOY_SUCCESS_COPY, type DeploySuccessCopy } from '../lib/deploy-success-copy'
   import type { DeploySuccessDeployment } from '../types'
 
   export interface DeploymentCardProps {
     /** The deployment that went live. */
     deployment: DeploySuccessDeployment
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploySuccessCopy>
   }
 
-  const props = defineProps<DeploymentCardProps>()
+  const props = withDefaults(defineProps<DeploymentCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeploySuccessCopy>(() => ({ ...DEPLOY_SUCCESS_COPY, ...props.labels }))
 
   const source = computed(() => props.deployment.source)
 </script>
@@ -688,7 +766,7 @@ jobs:
                 {{ deployment.name }}
               </h2>
               <Tag
-                label="Live"
+                :label="copy.live"
                 severity="success"
                 size="small"
               />
@@ -697,8 +775,8 @@ jobs:
           </div>
 
           <Button
-            label="Visit site"
-            aria-label="Visit site (opens in a new tab)"
+            :label="copy.visitSite"
+            :aria-label="copy.visitSiteLabel"
             variant="outline"
             size="medium"
             icon="az az-external-link"
@@ -717,7 +795,7 @@ jobs:
               />
               <div class="min-w-0">
                 <Tooltip
-                  :content="`Open ${deployment.domain} in a new tab`"
+                  :content="copy.openInNewTab(deployment.domain)"
                   class="w-full"
                 >
                   <span class="text-body-sm">
@@ -732,7 +810,7 @@ jobs:
               </div>
             </span>
             <Button
-              label="Add custom domain"
+              :label="copy.addCustomDomain"
               variant="link"
               size="small"
               icon="az az-circle-plus"
@@ -751,7 +829,7 @@ jobs:
               />
               <div class="min-w-0">
                 <Tooltip
-                  :content="`Open ${source.repository} in a new tab`"
+                  :content="copy.openInNewTab(source.repository)"
                   class="w-full"
                 >
                   <span class="text-body-sm">

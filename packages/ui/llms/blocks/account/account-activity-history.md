@@ -114,6 +114,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `activity-history-copy.ts`; pass `labels` with any key (`{ title: 'Histórico de atividades' }`) to replace it.
 - **Title:** `Activity history`. **Filter:** `Filter activity`. **Period:** `Activity period`.
 - **Categories:** `Sign-in`, `Security`, `Users`, `Billing`, `Deploy`.
 - **Empty period:** `No activity in this period`, then `Nothing happened in the account in the selected period. Select a longer period to see older events.` and `Show the last <next preset>`; at 90 days, `Nothing happened in the account in the last 90 days, the longest period events are kept.` with no action.
@@ -165,6 +166,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from './activity-history-copy'
   import ActivityControls from './parts/activity-controls.vue'
   import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
   import ActivityTable from './parts/activity-table.vue'
@@ -190,6 +192,9 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     at: Date
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type ActivityHistoryLabels = Partial<ActivityHistoryCopy>
+
   export interface ActivityHistoryProps {
     /** The events to list; the period, the filter, the sort and the pages run in the browser. Left out, the sample renders. */
     events?: ActivityHistoryEvent[]
@@ -201,6 +206,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ActivityHistoryLabels
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
@@ -208,7 +215,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     now: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -219,6 +227,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
   const range = defineModel<DateRangeValue>('range', {
     default: () => ({ type: 'relative', amount: 30, unit: 'day', key: 'last-30-days' })
   })
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 
   const entries = computed<ActivityHistoryEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
@@ -231,33 +241,40 @@ Each variant is the same screen in another state: `get_block("account/account-ac
   const { relativeOptions, inRange, widenLabel, widenRange } = useAccountActivityHistory({
     range,
     entries,
-    referenceTime
+    referenceTime,
+    copy
   })
 
   const optionsOf = (key: 'category' | 'user') =>
     [...new Set(entries.value.map((entry) => entry[key]))].sort().map((value) => ({ value }))
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'event', label: 'Event' },
-    { key: 'category', label: 'Category', options: optionsOf('category') },
-    { key: 'user', label: 'User', options: optionsOf('user') },
-    { key: 'ip', label: 'IP address' }
+    { key: 'event', label: copy.value.event },
+    { key: 'category', label: copy.value.category, options: optionsOf('category') },
+    { key: 'user', label: copy.value.user, options: optionsOf('user') },
+    { key: 'ip', label: copy.value.ip }
   ])
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'event',
-      header: 'Event',
+      header: copy.value.event,
       principal: true,
       hideable: false,
       grow: 2,
       minWidth: 240
     },
-    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200, narrow: false },
-    { accessorKey: 'ip', header: 'IP address', minWidth: 150, narrow: false },
-    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150, narrow: false }
-  ]
+    {
+      accessorKey: 'category',
+      header: copy.value.category,
+      sortable: true,
+      minWidth: 120,
+      narrow: false
+    },
+    { accessorKey: 'user', header: copy.value.user, sortable: true, minWidth: 200, narrow: false },
+    { accessorKey: 'ip', header: copy.value.ip, minWidth: 150, narrow: false },
+    { accessorKey: 'at', header: copy.value.date, sortable: true, minWidth: 150, narrow: false }
+  ])
 
   const {
     paginationProps,
@@ -292,13 +309,13 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Activity history"
-          description="Who did what in this account, from where and when. Events are kept for 90 days."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Documentation"
-              aria-label="Documentation (opens in a new tab)"
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
               variant="outline"
               size="medium"
@@ -316,6 +333,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             :relative-options="relativeOptions"
             :loading="loading"
             :export-disabled="!matchingItems.length"
+            :labels="labels"
             @refresh="emit('refresh', $event)"
             @export="exportCsv"
           />
@@ -327,7 +345,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -339,6 +357,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             key="card-1"
             v-else-if="!loading && status === 'empty'"
             :widen-label="widenLabel"
+            :labels="labels"
             @widen="widenRange"
           />
 
@@ -349,6 +368,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             :table-props="tableProps"
             :pagination-props="paginationProps"
             :loading="loading"
+            :labels="labels"
             @clear="clearFilters"
           />
         </section>
@@ -454,6 +474,47 @@ export const sampleEvents: ActivityHistoryEvent[] = [
 ]
 ```
 
+## `activity-history-copy.ts`
+
+```ts
+export const ACTIVITY_HISTORY_COPY = {
+  title: 'Activity history',
+  description: 'Who did what in this account, from where and when. Events are kept for 90 days.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  retry: 'Retry',
+
+  event: 'Event',
+  category: 'Category',
+  user: 'User',
+  ip: 'IP address',
+  date: 'Date',
+
+  filterPlaceholder: 'Filter activity',
+  filterAriaLabel: 'Filter activity',
+  periodAriaLabel: 'Activity period',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+
+  emptyPeriodTitle: 'No activity in this period',
+  emptyPeriodDescription:
+    'Nothing happened in the account in the selected period. Select a longer period to see older events.',
+  emptyRetentionDescription:
+    'Nothing happened in the account in the last 90 days, the longest period events are kept.',
+  widenRange: (amount: number, unit: string) =>
+    amount === 1 ? `Show the last ${unit}` : `Show the last ${amount} ${unit}s`,
+
+  tableAriaLabel: 'Activity history',
+  copyIp: 'Copy IP address',
+  noMatchTitle: 'No matching events',
+  noMatchDescription: 'No event in this period matches these filters.',
+  clearFilters: 'Clear filters'
+}
+
+export type ActivityHistoryCopy = typeof ACTIVITY_HISTORY_COPY
+```
+
 ## `use-account-activity-history.ts`
 
 ```ts
@@ -461,6 +522,7 @@ import type { DateRangeUnit, DateRangeValue, RelativeOption } from '@aziontech/u
 import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import type { ActivityHistoryEvent } from './account-activity-history.vue'
+import type { ActivityHistoryCopy } from './activity-history-copy'
 
 export interface UseAccountActivityHistoryOptions {
   /** The selected period; widening writes the next longer preset to it. */
@@ -469,6 +531,8 @@ export interface UseAccountActivityHistoryOptions {
   entries: MaybeRefOrGetter<ActivityHistoryEvent[]>
   /** The moment relative periods count back from, in milliseconds. */
   referenceTime: MaybeRefOrGetter<number>
+  /** The block's copy; the widen label reads from it. */
+  copy: MaybeRefOrGetter<ActivityHistoryCopy>
 }
 
 export interface UseAccountActivityHistoryReturn {
@@ -543,9 +607,7 @@ export function useAccountActivityHistory(
   const widenLabel = computed(() => {
     const next = widerRange.value
     if (!next) return ''
-    return next.amount === 1
-      ? `Show the last ${next.unit}`
-      : `Show the last ${next.amount} ${next.unit}s`
+    return toValue(options.copy).widenRange(next.amount, next.unit)
   })
 
   const widenRange = () => {
@@ -572,6 +634,9 @@ export function useAccountActivityHistory(
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
+
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityControlsProps {
     /** The filter bindings from the collection. */
@@ -584,9 +649,13 @@ export function useAccountActivityHistory(
     loading: boolean
     /** No event matches; Download CSV is disabled. */
     exportDisabled: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityControlsProps>()
+  const props = withDefaults(defineProps<ActivityControlsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -594,6 +663,8 @@ export function useAccountActivityHistory(
   }>()
 
   const range = defineModel<DateRangeValue>('range', { required: true })
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -602,20 +673,20 @@ export function useAccountActivityHistory(
       <PropertyFilter
         v-bind="propertyFilterProps"
         :show-clear="loading || propertyFilterProps.totalCount > 0"
-        placeholder="Filter activity"
-        aria-label="Filter activity"
+        :placeholder="copy.filterPlaceholder"
+        :aria-label="copy.filterAriaLabel"
       />
     </div>
     <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
       <DateRangePicker
         v-model="range"
         :relative-options="relativeOptions"
-        aria-label="Activity period"
+        :aria-label="copy.periodAriaLabel"
         :show-time-zone="false"
         :show-refresh="false"
       />
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -623,12 +694,12 @@ export function useAccountActivityHistory(
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           @click="emit('refresh', $event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -636,13 +707,13 @@ export function useAccountActivityHistory(
           variant="outline"
           size="medium"
           :disabled="exportDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="emit('export', $event)"
         />
       </Tooltip>
       <CollectionPreferences
         v-bind="preferencesProps"
-        title="Table preferences"
+        :title="copy.tablePreferences"
       />
     </div>
   </header>
@@ -656,17 +727,26 @@ export function useAccountActivityHistory(
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityEmptyPeriodProps {
     /** The label of the button that widens the period; empty at the retention limit. */
     widenLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityEmptyPeriodProps>()
+  const props = withDefaults(defineProps<ActivityEmptyPeriodProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     widen: [event: MouseEvent]
   }>()
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -675,12 +755,8 @@ export function useAccountActivityHistory(
       <EmptyState
         size="medium"
         icon="az az-history"
-        title="No activity in this period"
-        :description="
-          widenLabel
-            ? 'Nothing happened in the account in the selected period. Select a longer period to see older events.'
-            : 'Nothing happened in the account in the last 90 days, the longest period events are kept.'
-        "
+        :title="copy.emptyPeriodTitle"
+        :description="widenLabel ? copy.emptyPeriodDescription : copy.emptyRetentionDescription"
       >
         <template
           v-if="widenLabel"
@@ -717,12 +793,13 @@ export function useAccountActivityHistory(
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type {
     ActivityHistoryCategory,
     ActivityHistoryEvent
   } from '../account-activity-history.vue'
+  import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from '../activity-history-copy'
 
   export interface ActivityTableProps {
     /** The table bindings from the collection. */
@@ -731,13 +808,19 @@ export function useAccountActivityHistory(
     paginationProps: CollectionPaginationProps
     /** A request is in flight; the table shows its loading rows. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ActivityHistoryCopy>
   }
 
-  defineProps<ActivityTableProps>()
+  const props = withDefaults(defineProps<ActivityTableProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     clear: [event: MouseEvent]
   }>()
+
+  const copy = computed<ActivityHistoryCopy>(() => ({ ...ACTIVITY_HISTORY_COPY, ...props.labels }))
 
   const categoryIcons: Record<ActivityHistoryCategory, string> = {
     'Sign-in': 'az az-log-in',
@@ -764,7 +847,7 @@ export function useAccountActivityHistory(
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Activity history"
+        :aria-label="copy.tableAriaLabel"
       >
         <template #cell-category="{ value }">
           <TableCellCategory
@@ -818,7 +901,7 @@ export function useAccountActivityHistory(
             <CopyButton
               variant="outline"
               :value="value"
-              aria-label="Copy IP address"
+              :aria-label="copy.copyIp"
               size="small"
             />
           </div>
@@ -830,12 +913,12 @@ export function useAccountActivityHistory(
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching events"
-            description="No event in this period matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear', $event)"

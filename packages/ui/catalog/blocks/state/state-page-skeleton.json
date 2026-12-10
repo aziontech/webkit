@@ -36,6 +36,7 @@
  "fileSources": [
   "parts/session-fields.vue",
   "parts/session-header.vue",
-  "parts/session-wire.vue"
+  "parts/session-wire.vue",
+  "page-skeleton-copy.ts"
  ]
 }

@@ -39,6 +39,7 @@
  "sfcFile": "blocks/create/create-deploy-template/create-deploy-template.vue",
  "guidelinesFile": "blocks/create/create-deploy-template/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "deploy-template-copy.ts"
  ]
 }

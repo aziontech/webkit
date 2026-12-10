@@ -196,6 +196,7 @@ Reduced states the page handles:
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key (`{ createResource: 'Criar recurso' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
@@ -260,7 +261,6 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
-    type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -273,9 +273,11 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
+  import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { resourceColumnsOf, resourcePropertiesOf } from './lib/resource-table'
+  import { TABLE_COPY, type TableCopy } from './lib/table-copy'
   import CollectionControls from './parts/collection-controls.vue'
   import { sampleResources } from './sample'
 
@@ -300,6 +302,9 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     modifiedAt: Date
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TableViewLabels = Partial<TableCopy>
+
   export interface TableViewProps {
     /** The resources to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     resources?: TableViewResource[]
@@ -313,6 +318,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     deleting?: boolean
     /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
     deleteError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TableViewLabels
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -321,7 +328,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     error: '',
     defaultText: '',
     deleting: false,
-    deleteError: ''
+    deleteError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -334,6 +342,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     ]
     delete: [event: Event, resource: TableViewResource]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const source = computed<TableViewResource[]>(
     () => props.resources ?? (props.loading || props.error ? [] : sampleResources)
@@ -350,31 +360,13 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   const firstLoad = computed(() => props.loading && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
 
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'owner',
-      label: 'Author',
-      options: [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
-    },
-    { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
-    { key: 'domain', label: 'Domain' }
-  ])
-
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
-    { accessorKey: 'id', header: 'ID', minWidth: 80, narrow: false },
-    { accessorKey: 'domain', header: 'Domains', grow: 2, narrow: false },
-    {
-      accessorKey: 'modifiedAt',
-      header: 'Last modified',
-      sortable: true,
-      minWidth: 80,
-      narrow: false
-    },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const properties = computed(() =>
+    resourcePropertiesOf(
+      copy.value,
+      items.value.map((item) => item.owner)
+    )
+  )
+  const columns = computed(() => resourceColumnsOf(copy.value))
 
   const {
     paginationProps,
@@ -448,13 +440,13 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Resources"
-        description="View and manage your resources."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -463,7 +455,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create resource"
+            :label="copy.createResource"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -476,7 +468,8 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter resources"
+            :label="copy.filterResources"
+            :labels="labels"
             :loading="loading"
             :disabled="blocked"
             :download-disabled="blocked || !matchingItems.length"
@@ -488,7 +481,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
               v-if="error"
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
             <Card
@@ -500,12 +493,12 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                 <EmptyState
                   size="medium"
                   icon="az az-box"
-                  title="No resources yet"
-                  description="Create a resource to start serving traffic on your domains."
+                  :title="copy.emptyTitle"
+                  :description="copy.emptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Create resource"
+                      :label="copy.createResource"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"
@@ -534,13 +527,13 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                     <TableCellLink
                       :label="row.name"
                       :to="`/resources/${row.id}`"
-                      destination="Resources"
+                      :destination="copy.resourceDestination"
                     />
                   </template>
                   <template #cell-id="{ value }">
                     <TableCellId
                       :value="value"
-                      resource="resource"
+                      :resource="copy.resourceNoun"
                     />
                   </template>
                   <template #cell-domain="{ row }">
@@ -550,7 +543,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                       :more="
                         row.domains.slice(1).map((label) => ({ label, href: `https://${label}` }))
                       "
-                      :noun="{ one: 'domain', other: 'domains' }"
+                      :noun="copy.domainNoun"
                       copyable
                       wrap-lines
                     />
@@ -575,7 +568,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                       <DropdownMenuGroup>
                         <DropdownMenuItem
                           value="deploy"
-                          label="Deploy"
+                          :label="copy.deploy"
                         >
                           <template #leading
                             ><i
@@ -585,7 +578,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           value="view"
-                          label="View details"
+                          :label="copy.viewDetails"
                         >
                           <template #leading
                             ><i
@@ -595,7 +588,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           value="duplicate"
-                          label="Clone"
+                          :label="copy.clone"
                         >
                           <template #leading
                             ><i
@@ -607,7 +600,7 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                       <DropdownMenuGroup>
                         <DropdownMenuItem
                           value="delete"
-                          label="Delete"
+                          :label="copy.delete"
                           severity="danger"
                         >
                           <template #leading
@@ -623,12 +616,12 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
                     <EmptyState
                       size="medium"
                       icon="az az-filter-off"
-                      title="No matching resources"
-                      description="No resource matches these filters."
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
                     >
                       <template #actions>
                         <Button
-                          label="Clear filters"
+                          :label="copy.clearFilters"
                           variant="outline"
                           size="small"
                           @click="clearFilters"
@@ -651,9 +644,9 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
     </div>
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete resource"
+      :title="copy.deleteTitle"
       size="medium"
-      confirm-label="Delete resource"
+      :confirm-label="copy.deleteConfirm"
       :loading="deleting"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
@@ -669,10 +662,10 @@ Each variant is the same screen in another state: `get_block("view/view-table", 
           v-else
           key="delete-warning"
           severity="warning"
-          label="Once confirmed, this action can't be reversed."
+          :label="copy.deleteWarning"
         />
         <p class="m-0 text-body-sm text-(--text-muted)">
-          The selected resource will be deleted, along with its domains and settings.
+          {{ copy.deleteConsequence }}
         </p>
       </div>
     </ConfirmDialog>
@@ -823,6 +816,8 @@ import type { TableColumn } from '@aziontech/ui/data-table'
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
+import type { TableCopy } from './table-copy'
+
 /** Where a deployment run stands. */
 export type DeploymentStatus = 'Ready' | 'Building' | 'Failed' | 'Queued' | 'Canceled'
 
@@ -863,37 +858,162 @@ export const DEPLOYMENT_STATUS: Record<
 
 const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
 
-export const deploymentProperties: FilteringProperty[] = [
-  { key: 'version', label: 'Version' },
+export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => [
+  { key: 'version', label: copy.propertyVersion },
   {
     key: 'status',
-    label: 'Status',
+    label: copy.propertyStatus,
     options: (Object.keys(DEPLOYMENT_STATUS) as DeploymentStatus[]).map((value) => ({ value }))
   },
-  { key: 'project', label: 'Project' },
+  { key: 'project', label: copy.propertyProject },
   {
     key: 'environment',
-    label: 'Environment',
+    label: copy.propertyEnvironment,
     options: [{ value: 'Production' }, { value: 'Staging' }, { value: 'Preview' }]
   },
-  { key: 'author', label: 'Author', options: authors.map((value) => ({ value })) }
+  { key: 'author', label: copy.propertyAuthor, options: authors.map((value) => ({ value })) }
 ]
 
-export const deploymentColumns: TableColumn[] = [
+export const deploymentColumnsOf = (copy: TableCopy): TableColumn[] => [
   {
     accessorKey: 'version',
-    header: 'Version',
+    header: copy.columnVersion,
     sortable: true,
     principal: true,
     hideable: false
   },
-  { accessorKey: 'id', header: 'ID', minWidth: 80 },
-  { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 128 },
-  { accessorKey: 'project', header: 'Project', sortable: true, grow: 2 },
-  { accessorKey: 'environment', header: 'Environment', sortable: true, minWidth: 104 },
-  { accessorKey: 'deployedAt', header: 'Deployed', sortable: true, minWidth: 120 },
+  { accessorKey: 'id', header: copy.columnId, minWidth: 80 },
+  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 128 },
+  { accessorKey: 'project', header: copy.columnProject, sortable: true, grow: 2 },
+  {
+    accessorKey: 'environment',
+    header: copy.columnEnvironment,
+    sortable: true,
+    minWidth: 104
+  },
+  { accessorKey: 'deployedAt', header: copy.columnDeployed, sortable: true, minWidth: 120 },
   { id: 'actions', type: 'action', hideable: false }
 ]
+```
+
+## `lib/resource-table.ts`
+
+```ts
+import type { TableColumn } from '@aziontech/ui/data-table'
+import type { FilteringProperty } from '@aziontech/ui/use-collection'
+
+import type { TableCopy } from './table-copy'
+
+export const resourcePropertiesOf = (copy: TableCopy, owners: string[]): FilteringProperty[] => [
+  { key: 'name', label: copy.propertyName },
+  {
+    key: 'owner',
+    label: copy.propertyAuthor,
+    options: [...new Set(owners)].map((value) => ({ value }))
+  },
+  {
+    key: 'status',
+    label: copy.propertyStatus,
+    options: [{ value: 'Live' }, { value: 'Inactive' }]
+  },
+  { key: 'domain', label: copy.propertyDomain }
+]
+
+export const resourceColumnsOf = (copy: TableCopy): TableColumn[] => [
+  {
+    accessorKey: 'name',
+    header: copy.columnName,
+    sortable: true,
+    principal: true,
+    hideable: false
+  },
+  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 104 },
+  { accessorKey: 'id', header: copy.columnId, minWidth: 80, narrow: false },
+  { accessorKey: 'domain', header: copy.columnDomains, grow: 2, narrow: false },
+  {
+    accessorKey: 'modifiedAt',
+    header: copy.columnModified,
+    sortable: true,
+    minWidth: 80,
+    narrow: false
+  },
+  { id: 'actions', type: 'action', hideable: false }
+]
+```
+
+## `lib/table-copy.ts`
+
+```ts
+export const TABLE_COPY = {
+  title: 'Resources',
+  description: 'View and manage your resources.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  createResource: 'Create resource',
+  filterResources: 'Filter resources',
+  retry: 'Retry',
+
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  preferencesTitle: 'Table preferences',
+
+  propertyName: 'Name',
+  propertyAuthor: 'Author',
+  propertyStatus: 'Status',
+  propertyDomain: 'Domain',
+  columnName: 'Name',
+  columnStatus: 'Status',
+  columnId: 'ID',
+  columnDomains: 'Domains',
+  columnModified: 'Last modified',
+  resourceDestination: 'Resources',
+  resourceNoun: 'resource',
+  domainNoun: { one: 'domain', other: 'domains' },
+
+  deploy: 'Deploy',
+  viewDetails: 'View details',
+  clone: 'Clone',
+  delete: 'Delete',
+
+  emptyTitle: 'No resources yet',
+  emptyDescription: 'Create a resource to start serving traffic on your domains.',
+  noMatchTitle: 'No matching resources',
+  noMatchDescription: 'No resource matches these filters.',
+  clearFilters: 'Clear filters',
+
+  deleteTitle: 'Delete resource',
+  deleteConfirm: 'Delete resource',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteConsequence: 'The selected resource will be deleted, along with its domains and settings.',
+
+  deploymentsTitle: 'Deployments',
+  deploymentsDescription: 'Every deployment of your projects, newest first.',
+  filterDeployments: 'Filter deployments',
+  deploymentsEmptyTitle: 'No deployments yet',
+  deploymentsEmptyDescription:
+    'Deploy a project and every run shows up here, with its version, status and environment.',
+  deploymentsNoMatchTitle: 'No matching deployments',
+  deploymentsNoMatchDescription: 'No deployment matches these filters.',
+  propertyVersion: 'Version',
+  propertyProject: 'Project',
+  propertyEnvironment: 'Environment',
+  columnVersion: 'Version',
+  columnProject: 'Project',
+  columnEnvironment: 'Environment',
+  columnDeployed: 'Deployed',
+  current: 'Current',
+  deploymentNoun: 'deployment',
+  projectDestination: 'Projects',
+  redeploy: 'Redeploy',
+  promoteToProduction: 'Promote to production',
+  promote: 'Promote',
+  promoteDescription: (version: string, project: string) =>
+    `${version} becomes the current production deployment of ${project}, in place of the one serving traffic now.`,
+  redeployQueued: (version: string) => `${version} queued for redeploy.`,
+  promoted: (version: string) => `${version} promoted to production.`
+}
+
+export type TableCopy = typeof TABLE_COPY
 ```
 
 ## `parts/collection-controls.vue`
@@ -908,8 +1028,11 @@ export const deploymentColumns: TableColumn[] = [
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
-  withDefaults(
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
+
+  const props = withDefaults(
     defineProps<{
       propertyFilterProps: CollectionPropertyFilterProps
       preferencesProps: CollectionPreferencesProps
@@ -917,14 +1040,18 @@ export const deploymentColumns: TableColumn[] = [
       loading?: boolean
       disabled?: boolean
       downloadDisabled?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TableCopy>
     }>(),
-    { loading: false, disabled: false, downloadDisabled: false }
+    { loading: false, disabled: false, downloadDisabled: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -940,7 +1067,7 @@ export const deploymentColumns: TableColumn[] = [
     </div>
     <div class="flex shrink-0 items-center gap-(--spacing-xs)">
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -948,12 +1075,12 @@ export const deploymentColumns: TableColumn[] = [
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -961,13 +1088,13 @@ export const deploymentColumns: TableColumn[] = [
           variant="outline"
           size="medium"
           :disabled="downloadDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           @click="(event: MouseEvent) => emit('download', event)"
         />
       </Tooltip>
       <CollectionPreferences
         v-bind="preferencesProps"
-        title="Table preferences"
+        :title="copy.preferencesTitle"
         :disabled="disabled"
       />
     </div>
@@ -987,12 +1114,24 @@ export const deploymentColumns: TableColumn[] = [
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { type Deployment, deploymentColumns, deploymentProperties } from '../lib/deployments'
+  import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
   import { deploymentsReferenceTime, sampleDeployments } from '../sample'
   import CollectionControls from './collection-controls.vue'
   import DeploymentsTable from './deployments-table.vue'
+
+  export interface DeploymentsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TableCopy>
+  }
+
+  const props = withDefaults(defineProps<DeploymentsPageProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const items = ref<Deployment[]>(sampleDeployments)
 
@@ -1007,9 +1146,9 @@ export const deploymentColumns: TableColumn[] = [
     loading: fetching
   } = useCollection({
     items,
-    columns: deploymentColumns,
+    columns: () => deploymentColumnsOf(copy.value),
     filtering: { fields: ['version', 'id', 'project', 'environment', 'author', 'status'] },
-    propertyFiltering: { properties: deploymentProperties },
+    propertyFiltering: { properties: () => deploymentPropertiesOf(copy.value) },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
@@ -1051,7 +1190,7 @@ export const deploymentColumns: TableColumn[] = [
       },
       ...items.value
     ]
-    toast.success(`${row.version} queued for redeploy.`, { description: row.project })
+    toast.success(copy.value.redeployQueued(row.version), { description: row.project })
   }
 
   const pendingPromotion = ref<Deployment | null>(null)
@@ -1067,7 +1206,7 @@ export const deploymentColumns: TableColumn[] = [
       return row
     })
     promoteOpen.value = false
-    toast.success(`${promoted.version} promoted to production.`, {
+    toast.success(copy.value.promoted(promoted.version), {
       description: promoted.project
     })
   }
@@ -1086,13 +1225,13 @@ export const deploymentColumns: TableColumn[] = [
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Deployments"
-        description="Every deployment of your projects, newest first."
+        :title="copy.deploymentsTitle"
+        :description="copy.deploymentsDescription"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -1106,7 +1245,8 @@ export const deploymentColumns: TableColumn[] = [
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter deployments"
+            :label="copy.filterDeployments"
+            :labels="labels"
             :loading="loading"
             :download-disabled="!matchingItems.length"
             @refresh="refresh"
@@ -1122,13 +1262,13 @@ export const deploymentColumns: TableColumn[] = [
                 <EmptyState
                   size="medium"
                   icon="az az-cloud-upload"
-                  title="No deployments yet"
-                  description="Deploy a project and every run shows up here, with its version, status and environment."
+                  :title="copy.deploymentsEmptyTitle"
+                  :description="copy.deploymentsEmptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Documentation"
-                      aria-label="Documentation (opens in a new tab)"
+                      :label="copy.documentation"
+                      :aria-label="copy.documentationAriaLabel"
                       icon="az az-book"
                       variant="outline"
                       size="small"
@@ -1150,6 +1290,7 @@ export const deploymentColumns: TableColumn[] = [
                   :table-props="tableProps"
                   :pagination-props="paginationProps"
                   :loading="loading || fetching"
+                  :labels="labels"
                   @open="(_event, row) => openDeployment(row)"
                   @action="(_event, { value, row }) => onRowAction(value, row)"
                   @clear-filters="clearFilters"
@@ -1162,15 +1303,16 @@ export const deploymentColumns: TableColumn[] = [
     </div>
     <ConfirmDialog
       v-model:open="promoteOpen"
-      title="Promote to production"
+      :title="copy.promoteToProduction"
       variant="primary"
       size="medium"
-      confirm-label="Promote"
+      :confirm-label="copy.promote"
       @confirm="confirmPromote"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingPromotion?.version }} becomes the current production deployment of
-        {{ pendingPromotion?.project }}, in place of the one serving traffic now.
+        {{
+          copy.promoteDescription(pendingPromotion?.version ?? '', pendingPromotion?.project ?? '')
+        }}
       </p>
     </ConfirmDialog>
   </div>
@@ -1202,21 +1344,29 @@ export const deploymentColumns: TableColumn[] = [
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { type Deployment, DEPLOYMENT_STATUS } from '../lib/deployments'
+  import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
 
-  defineProps<{
-    tableProps: CollectionTableProps<Deployment, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<Deployment, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<TableCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: Deployment]
     action: [event: Event, payload: { value: DropdownMenuItemValue; row: Deployment }]
     'clear-filters': [event: MouseEvent]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const tableEl = ref<TableExposed<Deployment> | null>(null)
 
@@ -1244,7 +1394,7 @@ export const deploymentColumns: TableColumn[] = [
         </span>
         <Tag
           v-if="row.current"
-          label="Current"
+          :label="copy.current"
           severity="info"
           size="small"
           icon="az az-circle-arrow-up"
@@ -1255,7 +1405,7 @@ export const deploymentColumns: TableColumn[] = [
     <template #cell-id="{ value }">
       <TableCellId
         :value="value"
-        resource="deployment"
+        :resource="copy.deploymentNoun"
       />
     </template>
     <template #cell-status="{ row }">
@@ -1277,7 +1427,7 @@ export const deploymentColumns: TableColumn[] = [
       <TableCellLink
         :label="row.project"
         :to="`/projects/${row.projectId}`"
-        destination="Projects"
+        :destination="copy.projectDestination"
         icon="az az-box"
       />
     </template>
@@ -1298,7 +1448,7 @@ export const deploymentColumns: TableColumn[] = [
         <DropdownMenuGroup>
           <DropdownMenuItem
             value="view"
-            label="View details"
+            :label="copy.viewDetails"
           >
             <template #leading
               ><i
@@ -1308,7 +1458,7 @@ export const deploymentColumns: TableColumn[] = [
           </DropdownMenuItem>
           <DropdownMenuItem
             value="redeploy"
-            label="Redeploy"
+            :label="copy.redeploy"
           >
             <template #leading
               ><i
@@ -1318,7 +1468,7 @@ export const deploymentColumns: TableColumn[] = [
           </DropdownMenuItem>
           <DropdownMenuItem
             value="promote"
-            label="Promote to production"
+            :label="copy.promoteToProduction"
             :disabled="row.environment === 'Production' || row.status !== 'Ready'"
           >
             <template #leading
@@ -1334,12 +1484,12 @@ export const deploymentColumns: TableColumn[] = [
       <EmptyState
         size="medium"
         icon="az az-filter-off"
-        title="No matching deployments"
-        description="No deployment matches these filters."
+        :title="copy.deploymentsNoMatchTitle"
+        :description="copy.deploymentsNoMatchDescription"
       >
         <template #actions>
           <Button
-            label="Clear filters"
+            :label="copy.clearFilters"
             variant="outline"
             size="small"
             @click="(event: MouseEvent) => emit('clear-filters', event)"

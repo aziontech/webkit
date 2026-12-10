@@ -21,6 +21,7 @@
  "fileSources": [
   "sample.ts",
   "deployment-policies.ts",
+  "deployment-settings-copy.ts",
   "parts/deployment-defaults-group.vue",
   "parts/deployment-save-bar.vue",
   "parts/deployment-services-group.vue",

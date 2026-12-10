@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `users-copy.ts`; pass `labels` with any key (`{ inviteUser: 'Convidar usuário' }`) to replace it.
 - **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
 - **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the dialog `Edit role` with `Save role`.
 - **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
@@ -200,12 +201,20 @@ Each variant is the same screen in another state: `get_block("account/account-us
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
-  import { displayName, teamsLabelOf } from './account-users-format'
+  import {
+    displayName,
+    fromRowControl,
+    invitedUserOf,
+    teamsLabelOf,
+    usersColumnsOf,
+    usersPropertiesOf
+  } from './account-users-format'
   import InviteUserDrawer from './parts/invite-user-drawer.vue'
   import UserProfileDialog from './parts/user-profile-dialog.vue'
   import UserRoleDialog from './parts/user-role-dialog.vue'
   import UsersTable from './parts/users-table.vue'
   import { sampleTeams, sampleUsers } from './sample'
+  import { USERS_COPY, type UsersCopy } from './users-copy'
 
   /** Whether a person can sign in yet. */
   export type UsersStatus = 'Active' | 'Invited' | 'Inactive'
@@ -250,6 +259,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
     teams: string[]
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type UsersLabels = Partial<UsersCopy>
+
   export interface UsersProps {
     /** The people of the account. Left out, the sample renders. */
     users?: UsersUser[]
@@ -265,6 +277,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     defaultEditRoleId?: string
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: UsersLabels
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -274,7 +288,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     error: '',
     defaultInviteOpen: false,
     defaultEditRoleId: '',
-    defaultQuery: undefined
+    defaultQuery: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -286,6 +301,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     'resend-invitation': [event: Event, user: UsersUser]
     remove: [event: Event, user: UsersUser]
   }>()
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const source = computed<UsersUser[]>(
     () => props.users ?? (props.loading || props.error ? [] : sampleUsers)
@@ -300,27 +317,14 @@ Each variant is the same screen in another state: `get_block("account/account-us
   )
   const teamOptions = computed<UsersTeam[]>(() => props.teams ?? sampleTeams)
 
-  const teamsLabel = (values: string[]): string => teamsLabelOf(teamOptions.value, values)
+  const teamsLabel = (values: string[]): string =>
+    teamsLabelOf(copy.value, teamOptions.value, values)
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'email', header: 'Email', grow: 2, minWidth: 220 },
-    { accessorKey: 'role', header: 'Role', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'teams', header: 'Teams', grow: 2, minWidth: 220 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110, narrow: false },
-    { accessorKey: 'lastActive', header: 'Last active', minWidth: 160 },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const columns = computed<TableColumn[]>(() => usersColumnsOf(copy.value))
 
-  const optionsOf = (key: 'role' | 'status') =>
-    [...new Set(source.value.map((user) => user[key]))].sort().map((value) => ({ value }))
-
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'role', label: 'Role', options: optionsOf('role') },
-    { key: 'status', label: 'Status', options: optionsOf('status') }
-  ])
+  const properties = computed<FilteringProperty[]>(() =>
+    usersPropertiesOf(copy.value, source.value)
+  )
 
   const {
     paginationProps,
@@ -362,14 +366,14 @@ Each variant is the same screen in another state: `get_block("account/account-us
     const next = selected.map(String)
     const before = [...user.teams]
     changeTeams(user.id, next)
-    toast.success(`Teams updated for ${displayName(user)}.`, {
+    toast.success(copy.value.teamsUpdated(displayName(user)), {
       description: next.length
-        ? `${teamsLabel(next)}. Access changes on their next request.`
-        : 'They keep their seat but lose every permission until a team is added.',
+        ? copy.value.teamsUpdatedDescription(teamsLabel(next))
+        : copy.value.teamsRemovedDescription,
       id: `teams-${user.id}`,
       actions: [
         {
-          label: 'Undo',
+          label: copy.value.undo,
           onClick: () => changeTeams(user.id, before)
         }
       ]
@@ -399,9 +403,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    toast.success(`${displayName(user)} is now ${after}.`, {
-      description: 'The new role applies on their next request.',
-      actions: [{ label: 'Undo', onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }]
+    toast.success(copy.value.roleChanged(displayName(user), after), {
+      description: copy.value.roleChangedDescription,
+      actions: [
+        { label: copy.value.undo, onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }
+      ]
     })
   }
 
@@ -422,8 +428,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     }
     if (value === 'resend') {
       emit('resend-invitation', event, user)
-      toast.success(`Invitation sent again to ${user.email}.`, {
-        description: 'The earlier link stops working.'
+      toast.success(copy.value.invitationResent(user.email), {
+        description: copy.value.invitationResentDescription
       })
       return
     }
@@ -432,10 +438,6 @@ Each variant is the same screen in another state: `get_block("account/account-us
       removeOpen.value = true
     }
   }
-  const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
-  const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
-    event instanceof MouseEvent &&
-    (event.target instanceof Element ? event.target.closest(ROW_CONTROLS) !== null : true)
   const onRowOpen = (event: MouseEvent | KeyboardEvent, user: UsersUser) => {
     if (fromRowControl(event)) return
     if (event instanceof MouseEvent && window.getSelection()?.toString()) return
@@ -452,8 +454,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     emit('remove', event, user)
     toast.success(
       user.status === 'Invited'
-        ? `Invitation to ${user.email} cancelled.`
-        : `${displayName(user)} removed from the account.`
+        ? copy.value.invitationCancelled(user.email)
+        : copy.value.userRemoved(displayName(user))
     )
   }
 
@@ -462,23 +464,11 @@ Each variant is the same screen in another state: `get_block("account/account-us
     inviteOpen.value = true
   }
   const sendInvite = (event: Event, { email, role, teams }: UsersInvitation) => {
-    items.value = [
-      ...items.value,
-      {
-        id: `u-${items.value.length + 1}-${email}`,
-        name: '',
-        email,
-        owner: false,
-        role,
-        teams,
-        status: 'Invited',
-        lastActive: null
-      }
-    ]
+    items.value = [...items.value, invitedUserOf(items.value.length, { email, role, teams })]
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
-    toast.success(`Invitation sent to ${email}.`, {
-      description: `They join as ${role} in ${teamsLabel(teams)} when they accept. The link expires in 7 days.`
+    toast.success(copy.value.invitationSent(email), {
+      description: copy.value.invitationSentDescription(role, teamsLabel(teams))
     })
   }
 </script>
@@ -487,13 +477,13 @@ Each variant is the same screen in another state: `get_block("account/account-us
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Users"
-        description="The people who can sign in to this account. Their role decides what they can do on the account; their teams decide which resources they reach."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -501,7 +491,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
             target="_blank"
           />
           <Button
-            label="Invite user"
+            :label="copy.inviteUser"
             icon="az az-user-plus"
             variant="primary"
             size="medium"
@@ -518,13 +508,13 @@ Each variant is the same screen in another state: `get_block("account/account-us
           <div class="flex min-w-0 grow basis-(--container-2xs)">
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Filter users"
-              aria-label="Filter users"
+              :placeholder="copy.filterPlaceholder"
+              :aria-label="copy.filterAriaLabel"
             />
           </div>
           <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -532,12 +522,12 @@ Each variant is the same screen in another state: `get_block("account/account-us
                 variant="outline"
                 size="medium"
                 :loading="loading"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
             <Tooltip
-              content="Download CSV"
+              :content="copy.downloadCsv"
               class="shrink-0"
             >
               <IconButton
@@ -545,13 +535,13 @@ Each variant is the same screen in another state: `get_block("account/account-us
                 variant="outline"
                 size="medium"
                 :disabled="!matchingItems.length"
-                aria-label="Download CSV"
+                :aria-label="copy.downloadCsv"
                 @click="exportCsv"
               />
             </Tooltip>
             <CollectionPreferences
               v-bind="preferencesProps"
-              title="Table preferences"
+              :title="copy.tablePreferences"
             />
           </div>
         </header>
@@ -563,7 +553,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
           {{ error }}
           <template #actions>
             <Button
-              label="Retry"
+              :label="copy.retry"
               variant="secondary"
               size="small"
               @click="emit('retry', $event)"
@@ -578,6 +568,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
           :pagination-props="paginationProps"
           :loading="loading"
           :team-options="teamOptions"
+          :labels="labels"
           @row-click="onRowOpen"
           @row-remove="onRowRemove"
           @action="onAction"
@@ -589,12 +580,12 @@ Each variant is the same screen in another state: `get_block("account/account-us
           v-if="alone && !error"
           size="small"
           icon="az az-users"
-          title="You are the only user"
-          description="Invite the people you work with and choose the teams that give them access."
+          :title="copy.aloneTitle"
+          :description="copy.aloneDescription"
         >
           <template #actions>
             <Button
-              label="Invite user"
+              :label="copy.inviteUser"
               icon="az az-user-plus"
               variant="secondary"
               size="small"
@@ -609,6 +600,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
       v-model:open="inviteOpen"
       :team-options="teamOptions"
       :emails="items.map((user) => user.email)"
+      :labels="labels"
       @send="sendInvite"
     />
 
@@ -616,6 +608,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
       v-model:open="profileOpen"
       :pending="pending"
       :team-options="teamOptions"
+      :labels="labels"
       @edit-role="openRole"
     />
 
@@ -623,18 +616,19 @@ Each variant is the same screen in another state: `get_block("account/account-us
       v-model:open="roleOpen"
       v-model:role="nextRole"
       :pending="pending"
+      :labels="labels"
       @save="saveRole"
     />
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      :title="pending?.status === 'Invited' ? 'Cancel invitation' : 'Remove user'"
+      :title="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       :description="
         pending?.status === 'Invited'
-          ? `The link sent to ${pending?.email ?? ''} stops working. You can invite them again later.`
-          : `${pending ? displayName(pending) : ''} can no longer sign in to this account. Their teams and the resources they created stay.`
+          ? copy.cancelInvitationDescription(pending?.email ?? '')
+          : copy.removeUserDescription(pending ? displayName(pending) : '')
       "
-      :confirm-label="pending?.status === 'Invited' ? 'Cancel invitation' : 'Remove user'"
+      :confirm-label="pending?.status === 'Invited' ? copy.cancelInvitation : copy.removeUser"
       size="small"
       @confirm="remove"
     />
@@ -725,15 +719,31 @@ export const sampleUsers: UsersUser[] = [
 ## `account-users-format.ts`
 
 ```ts
+import { type TableColumn } from '@aziontech/ui/table'
 import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
+import { type FilteringProperty } from '@aziontech/ui/use-collection'
 
-import type { UsersRole, UsersStatus, UsersTeam, UsersUser } from './account-users.vue'
+import type {
+  UsersInvitation,
+  UsersRole,
+  UsersStatus,
+  UsersTeam,
+  UsersUser
+} from './account-users.vue'
+import type { UsersCopy } from './users-copy'
 
-export const USERS_ROLES: { value: Exclude<UsersRole, 'Owner'>; hint: string }[] = [
-  { value: 'Admin', hint: 'Manages people, teams, billing and every account setting.' },
-  { value: 'Developer', hint: 'Works on the resources their teams reach; no account settings.' },
-  { value: 'Viewer', hint: 'Reads the resources their teams reach; changes nothing.' }
+export const USERS_ROLES: { value: Exclude<UsersRole, 'Owner'> }[] = [
+  { value: 'Admin' },
+  { value: 'Developer' },
+  { value: 'Viewer' }
 ]
+
+export const roleHintOf = (copy: UsersCopy, value: UsersRole): string =>
+  value === 'Owner'
+    ? ''
+    : { Admin: copy.roleHintAdmin, Developer: copy.roleHintDeveloper, Viewer: copy.roleHintViewer }[
+        value
+      ]
 
 export const roleSeverity = (value: UsersRole): TagSeverity | undefined =>
   value === 'Owner'
@@ -748,10 +758,154 @@ export const displayName = (user: UsersUser): string => user.name || user.email
 export const statusSeverity = (value: UsersStatus): TagSeverity =>
   (({ Active: 'success', Invited: 'warning', Inactive: 'neutral' }) as const)[value] ?? 'neutral'
 
-export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
+export const teamsLabelOf = (copy: UsersCopy, teams: UsersTeam[], values: string[]): string =>
   values.length
     ? values.map((value) => teams.find((team) => team.value === value)?.label ?? value).join(', ')
-    : 'No team (no access)'
+    : copy.noTeamAccess
+
+export const usersColumnsOf = (copy: UsersCopy): TableColumn[] => [
+  {
+    accessorKey: 'name',
+    header: copy.name,
+    sortable: true,
+    principal: true,
+    hideable: false
+  },
+  { accessorKey: 'email', header: copy.email, grow: 2, minWidth: 220 },
+  { accessorKey: 'role', header: copy.role, sortable: true, minWidth: 120, narrow: false },
+  { accessorKey: 'teams', header: copy.teams, grow: 2, minWidth: 220 },
+  {
+    accessorKey: 'status',
+    header: copy.status,
+    sortable: true,
+    minWidth: 110,
+    narrow: false
+  },
+  { accessorKey: 'lastActive', header: copy.lastActive, minWidth: 160 },
+  { id: 'actions', type: 'action', hideable: false }
+]
+
+const optionsOf = (users: UsersUser[], key: 'role' | 'status') =>
+  [...new Set(users.map((user) => user[key]))].sort().map((value) => ({ value }))
+
+export const usersPropertiesOf = (copy: UsersCopy, users: UsersUser[]): FilteringProperty[] => [
+  { key: 'name', label: copy.name },
+  { key: 'email', label: copy.email },
+  { key: 'role', label: copy.role, options: optionsOf(users, 'role') },
+  { key: 'status', label: copy.status, options: optionsOf(users, 'status') }
+]
+
+const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'
+
+export const fromRowControl = (event: MouseEvent | KeyboardEvent): boolean =>
+  event instanceof MouseEvent &&
+  (event.target instanceof Element ? event.target.closest(ROW_CONTROLS) !== null : true)
+
+export const invitedUserOf = (
+  count: number,
+  { email, role, teams }: UsersInvitation
+): UsersUser => ({
+  id: `u-${count + 1}-${email}`,
+  name: '',
+  email,
+  owner: false,
+  role,
+  teams,
+  status: 'Invited',
+  lastActive: null
+})
+```
+
+## `users-copy.ts`
+
+```ts
+export const USERS_COPY = {
+  title: 'Users',
+  description:
+    'The people who can sign in to this account. Their role decides what they can do on the account; their teams decide which resources they reach.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  inviteUser: 'Invite user',
+  filterPlaceholder: 'Filter users',
+  filterAriaLabel: 'Filter users',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  retry: 'Retry',
+  aloneTitle: 'You are the only user',
+  aloneDescription: 'Invite the people you work with and choose the teams that give them access.',
+
+  name: 'Name',
+  email: 'Email',
+  role: 'Role',
+  teams: 'Teams',
+  status: 'Status',
+  lastActive: 'Last active',
+
+  roleHintAdmin: 'Manages people, teams, billing and every account setting.',
+  roleHintDeveloper: 'Works on the resources their teams reach; no account settings.',
+  roleHintViewer: 'Reads the resources their teams reach; changes nothing.',
+  noTeamAccess: 'No team (no access)',
+
+  undo: 'Undo',
+  teamsUpdated: (name: string) => `Teams updated for ${name}.`,
+  teamsUpdatedDescription: (teams: string) => `${teams}. Access changes on their next request.`,
+  teamsRemovedDescription: 'They keep their seat but lose every permission until a team is added.',
+  roleChanged: (name: string, role: string) => `${name} is now ${role}.`,
+  roleChangedDescription: 'The new role applies on their next request.',
+  invitationResent: (email: string) => `Invitation sent again to ${email}.`,
+  invitationResentDescription: 'The earlier link stops working.',
+  invitationCancelled: (email: string) => `Invitation to ${email} cancelled.`,
+  userRemoved: (name: string) => `${name} removed from the account.`,
+  invitationSent: (email: string) => `Invitation sent to ${email}.`,
+  invitationSentDescription: (role: string, teams: string) =>
+    `They join as ${role} in ${teams} when they accept. The link expires in 7 days.`,
+
+  cancelInvitation: 'Cancel invitation',
+  cancelInvitationDescription: (email: string) =>
+    `The link sent to ${email} stops working. You can invite them again later.`,
+  removeUser: 'Remove user',
+  removeUserDescription: (name: string) =>
+    `${name} can no longer sign in to this account. Their teams and the resources they created stay.`,
+
+  inviteDescription:
+    'They get an email with a link to join this account. Their role decides what they can do on the account; their teams decide which resources they reach.',
+  emailPlaceholder: 'name@example.com',
+  chooseTeams: 'Choose teams',
+  teamsHint: 'Permissions add up across teams. Change them later from the list.',
+  cancel: 'Cancel',
+  sendInvitation: 'Send invitation',
+  drawerShortcutGroup: 'Drawer',
+  emailRequired: 'Enter the email address to invite.',
+  emailInvalid: 'Enter an email address like name@example.com.',
+  emailTaken: 'This person is already in the account.',
+  teamsRequired: 'Choose at least one team, or they get no access.',
+
+  profileDescription: 'What this person can do comes from their role and their teams.',
+  profileAriaLabel: 'Profile',
+  notSignedIn: 'Not signed in yet',
+  close: 'Close',
+  editRole: 'Edit role',
+
+  editRoleDescription: (name: string) =>
+    `Choose what ${name} can do on the account. Their teams still decide which resources they reach.`,
+  saveRole: 'Save role',
+  dialogShortcutGroup: 'Dialog',
+
+  tableAriaLabel: 'Users',
+  ownerTeamsTooltip: 'The account owner is always an administrator.',
+  noTeam: 'No team',
+  teamsOf: (name: string) => `Teams of ${name}`,
+  actions: 'Actions',
+  viewProfile: 'View profile',
+  resendInvitation: 'Resend invitation',
+  removeFromAccount: 'Remove from account',
+  noMatchTitle: 'No matching users',
+  noMatchDescription: 'No user matches these filters.',
+  clearFilters: 'Clear filters'
+}
+
+export type UsersCopy = typeof USERS_COPY
 ```
 
 ## `parts/invite-user-drawer.vue`
@@ -779,13 +933,24 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
-  import { teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { roleHintOf, teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  const props = defineProps<{ teamOptions: UsersTeam[]; emails: string[] }>()
+  const props = withDefaults(
+    defineProps<{
+      teamOptions: UsersTeam[]
+      emails: string[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
@@ -794,9 +959,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     role: 'Developer',
     teams: ['developers']
   })
-  const roleHint = computed(
-    () => USERS_ROLES.find((role) => role.value === invite.role)?.hint ?? ''
-  )
+  const roleHint = computed(() => roleHintOf(copy.value, invite.role))
   const submitted = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -804,10 +967,10 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     if (!submitted.value) return {}
     const email = invite.email.trim().toLowerCase()
     const out: { email?: string; teams?: string } = {}
-    if (!email) out.email = 'Enter the email address to invite.'
-    else if (!EMAIL.test(email)) out.email = 'Enter an email address like name@example.com.'
-    else if (props.emails.includes(email)) out.email = 'This person is already in the account.'
-    if (!invite.teams.length) out.teams = 'Choose at least one team, or they get no access.'
+    if (!email) out.email = copy.value.emailRequired
+    else if (!EMAIL.test(email)) out.email = copy.value.emailInvalid
+    else if (props.emails.includes(email)) out.email = copy.value.emailTaken
+    if (!invite.teams.length) out.teams = copy.value.teamsRequired
     return out
   })
 
@@ -834,8 +997,8 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Send invitation',
-    group: 'Drawer',
+    label: () => copy.value.sendInvitation,
+    group: () => copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -852,37 +1015,36 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Invite user"
+        :aria-label="copy.inviteUser"
         novalidate
         @submit.prevent="sendInvite"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Invite user</DrawerTitle>
+          <DrawerTitle>{{ copy.inviteUser }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-            <legend class="sr-only">Invite user</legend>
+            <legend class="sr-only">{{ copy.inviteUser }}</legend>
             <DrawerDescription>
-              They get an email with a link to join this account. Their role decides what they can
-              do on the account; their teams decide which resources they reach.
+              {{ copy.inviteDescription }}
             </DrawerDescription>
             <Field
               required
               :invalid="Boolean(errors.email)"
             >
-              <Field.Label for="invite-email">Email</Field.Label>
+              <Field.Label for="invite-email">{{ copy.email }}</Field.Label>
               <Input
                 id="invite-email"
                 v-model="invite.email"
                 type="email"
                 size="large"
                 autocomplete="off"
-                placeholder="name@example.com"
+                :placeholder="copy.emailPlaceholder"
               />
               <Field.Error v-if="errors.email">{{ errors.email }}</Field.Error>
             </Field>
             <Field required>
-              <Field.Label for="invite-role">Role</Field.Label>
+              <Field.Label for="invite-role">{{ copy.role }}</Field.Label>
               <Select
                 v-model="invite.role"
                 size="large"
@@ -905,25 +1067,22 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               required
               :invalid="Boolean(errors.teams)"
             >
-              <Field.Label for="invite-teams">Teams</Field.Label>
+              <Field.Label for="invite-teams">{{ copy.teams }}</Field.Label>
               <MultiSelect
                 :options="teamOptions"
                 v-model="invite.teams"
                 size="large"
                 class="w-full"
-                placeholder="Choose teams"
-                :display-value="() => teamsLabelOf(teamOptions, invite.teams)"
+                :placeholder="copy.chooseTeams"
+                :display-value="() => teamsLabelOf(copy, teamOptions, invite.teams)"
               >
                 <MultiSelect.Trigger
                   id="invite-teams"
-                  aria-label="Teams"
+                  :aria-label="copy.teams"
                 />
                 <MultiSelect.Content />
               </MultiSelect>
-              <Field.Description v-if="!errors.teams"
-                >Permissions add up across teams. Change them later from the
-                list.</Field.Description
-              >
+              <Field.Description v-if="!errors.teams">{{ copy.teamsHint }}</Field.Description>
               <Field.Error v-else>{{ errors.teams }}</Field.Error>
             </Field>
           </fieldset>
@@ -932,7 +1091,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               @click="open = false"
             />
@@ -942,7 +1101,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               icon="az az-send"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Send invitation
+              {{ copy.sendInvitation }}
               <Kbd
                 meta
                 key-name="enter"
@@ -974,15 +1133,27 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import PanelHeader from '@aziontech/ui/panel-header'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { UsersTeam, UsersUser } from '../account-users.vue'
   import { displayName, roleSeverity, roleVariant, teamsLabelOf } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{ pending: UsersUser | null; teamOptions: UsersTeam[] }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: UsersUser | null
+      teamOptions: UsersTeam[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ 'edit-role': [user: UsersUser] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1004,17 +1175,17 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <DialogDescription>
-            What this person can do comes from their role and their teams.
+            {{ copy.profileDescription }}
           </DialogDescription>
           <KeyValueList
             v-if="pending"
             :columns="2"
-            aria-label="Profile"
+            :aria-label="copy.profileAriaLabel"
           >
-            <KeyValueList.Item label="Email">
+            <KeyValueList.Item :label="copy.email">
               <span dir="ltr">{{ pending.email }}</span>
             </KeyValueList.Item>
-            <KeyValueList.Item label="Role">
+            <KeyValueList.Item :label="copy.role">
               <Tag
                 :label="pending.role"
                 :variant="roleVariant(pending.role)"
@@ -1022,16 +1193,16 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
                 size="small"
               />
             </KeyValueList.Item>
-            <KeyValueList.Item label="Teams">{{
-              teamsLabelOf(teamOptions, pending.teams)
+            <KeyValueList.Item :label="copy.teams">{{
+              teamsLabelOf(copy, teamOptions, pending.teams)
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Status">{{ pending.status }}</KeyValueList.Item>
-            <KeyValueList.Item label="Last active">
+            <KeyValueList.Item :label="copy.status">{{ pending.status }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.lastActive">
               <TableCellTime
                 v-if="pending.lastActive"
                 :value="pending.lastActive"
               />
-              <span v-else>Not signed in yet</span>
+              <span v-else>{{ copy.notSignedIn }}</span>
             </KeyValueList.Item>
           </KeyValueList>
         </div>
@@ -1039,14 +1210,14 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Close"
+            :label="copy.close"
             variant="outline"
             size="medium"
             @click="open = false"
           />
           <Button
             v-if="pending && !pending.owner"
-            label="Edit role"
+            :label="copy.editRole"
             variant="primary"
             size="medium"
             @click="emit('edit-role', pending)"
@@ -1081,26 +1252,34 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import { computed, ref } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
-  import { displayName, USERS_ROLES } from '../account-users-format'
+  import { displayName, roleHintOf, USERS_ROLES } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{ pending: UsersUser | null }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: UsersUser | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ save: [event: Event] }>()
 
   const open = defineModel<boolean>('open', { required: true })
   const nextRole = defineModel<UsersRole>('role', { required: true })
 
-  const roleHint = computed(
-    () => USERS_ROLES.find((role) => role.value === nextRole.value)?.hint ?? ''
-  )
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
+
+  const roleHint = computed(() => roleHintOf(copy.value, nextRole.value))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save role',
-    group: 'Dialog',
+    label: () => copy.value.saveRole,
+    group: () => copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -1116,21 +1295,20 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Edit role"
+        :aria-label="copy.editRole"
         novalidate
         @submit.prevent="emit('save', $event)"
       >
         <PanelHeader class="w-full">
-          <DialogTitle>Edit role</DialogTitle>
+          <DialogTitle>{{ copy.editRole }}</DialogTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
             <DialogDescription>
-              Choose what {{ pending ? displayName(pending) : '' }} can do on the account. Their
-              teams still decide which resources they reach.
+              {{ copy.editRoleDescription(pending ? displayName(pending) : '') }}
             </DialogDescription>
             <Field>
-              <Field.Label for="user-role">Role</Field.Label>
+              <Field.Label for="user-role">{{ copy.role }}</Field.Label>
               <Select
                 v-model="nextRole"
                 size="large"
@@ -1155,7 +1333,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               @click="open = false"
@@ -1166,7 +1344,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               size="medium"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save role
+              {{ copy.saveRole }}
               <Kbd
                 meta
                 key-name="enter"
@@ -1204,7 +1382,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { reactive, ref } from 'vue'
+  import { computed, reactive, ref } from 'vue'
 
   import type { UsersTeam, UsersUser } from '../account-users.vue'
   import {
@@ -1214,13 +1392,19 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     statusSeverity,
     teamsLabelOf
   } from '../account-users-format'
+  import { USERS_COPY, type UsersCopy } from '../users-copy'
 
-  defineProps<{
-    tableProps: CollectionTableProps<UsersUser, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    teamOptions: UsersTeam[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<UsersUser, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      teamOptions: UsersTeam[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<UsersCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'row-click': [event: MouseEvent | KeyboardEvent, user: UsersUser]
@@ -1229,6 +1413,8 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
     teams: [user: UsersUser, selected: unknown[]]
     clear: []
   }>()
+
+  const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
 
   const usersTableEl = ref<TableExposed<UsersUser> | null>(null)
 
@@ -1255,7 +1441,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Users"
+        :aria-label="copy.tableAriaLabel"
         @row-click="(event, row) => emit('row-click', event, row)"
         @row-remove="(event, row) => emit('row-remove', event, row)"
       >
@@ -1306,7 +1492,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
         </template>
         <template #cell-teams="{ row }">
           <Tooltip
-            :content="row.owner ? 'The account owner is always an administrator.' : ''"
+            :content="row.owner ? copy.ownerTeamsTooltip : ''"
             :disabled="!row.owner"
             class="w-full"
           >
@@ -1315,13 +1501,13 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               :model-value="teamsOf(row)"
               size="small"
               class="w-full"
-              placeholder="No team"
+              :placeholder="copy.noTeam"
               :disabled="row.owner || row.status === 'Inactive'"
-              :display-value="() => teamsLabelOf(teamOptions, teamsOf(row))"
+              :display-value="() => teamsLabelOf(copy, teamOptions, teamsOf(row))"
               @update:model-value="(next) => (drafts[row.id] = next.map(String))"
               @update:open="(now) => now || commitTeams(row)"
             >
-              <MultiSelect.Trigger :aria-label="`Teams of ${displayName(row)}`" />
+              <MultiSelect.Trigger :aria-label="copy.teamsOf(displayName(row))" />
               <MultiSelect.Content />
             </MultiSelect>
           </Tooltip>
@@ -1340,11 +1526,11 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Not signed in yet</span
+            >{{ copy.notSignedIn }}</span
           >
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -1354,12 +1540,12 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             <DropdownMenu.Group key="profile">
               <DropdownMenu.Item
                 value="view"
-                label="View profile"
+                :label="copy.viewProfile"
               />
               <DropdownMenu.Item
                 v-if="!row.owner"
                 value="role"
-                label="Edit role"
+                :label="copy.editRole"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
@@ -1368,7 +1554,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             >
               <DropdownMenu.Item
                 value="resend"
-                label="Resend invitation"
+                :label="copy.resendInvitation"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group
@@ -1377,7 +1563,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             >
               <DropdownMenu.Item
                 value="remove"
-                :label="row.status === 'Invited' ? 'Cancel invitation' : 'Remove from account'"
+                :label="row.status === 'Invited' ? copy.cancelInvitation : copy.removeFromAccount"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -1387,12 +1573,12 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching users"
-            description="No user matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"

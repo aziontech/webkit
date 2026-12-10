@@ -214,6 +214,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/query-editor-copy.ts`; pass `labels` with any key (`{ tabEditor: 'Consultas' }`) to replace it.
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
 - **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
@@ -293,6 +294,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, onMounted, ref, watch } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
   import NoTablesState from './parts/no-tables-state.vue'
@@ -322,6 +324,9 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     QueryEditorTableView
   } from './types'
 
+  /** The page's copy; any key replaces the English default. */
+  export type QueryEditorLabels = Partial<QueryEditorCopy>
+
   export interface QueryEditorProps {
     /** The database tables with their rows. Left out, the sample renders; pass an empty list for a database with none. */
     tables?: QueryEditorTable[]
@@ -345,6 +350,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     defaultSearch?: string
     /** The row filter the Data view opens with. */
     defaultRowFilter?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: QueryEditorLabels
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -358,7 +365,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
     defaultSearch: '',
-    defaultRowFilter: ''
+    defaultRowFilter: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -380,10 +388,12 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   const selectedTableId = defineModel<string | null>('table', { default: null })
   const editorSql = defineModel<string>('sql', { default: sampleSql })
 
-  const tabs = [
-    { value: 'tables', label: 'Tables' },
-    { value: 'editor', label: 'Editor' }
-  ]
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const tabs = computed(() => [
+    { value: 'tables', label: copy.value.tabTables },
+    { value: 'editor', label: copy.value.tabEditor }
+  ])
 
   const tableSource = computed<QueryEditorTable[]>(
     () => props.tables ?? (props.loading || props.error ? [] : sampleTables)
@@ -428,10 +438,10 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   })
 
   const tableView = ref<QueryEditorTableView>(props.defaultTableView)
-  const tableViewOptions = [
-    { label: 'Data', value: 'data' },
-    { label: 'Definition', value: 'definition' }
-  ]
+  const tableViewOptions = computed(() => [
+    { label: copy.value.viewData, value: 'data' },
+    { label: copy.value.viewDefinition, value: 'definition' }
+  ])
 
   const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
   watch(selectedTableId, () => {
@@ -451,7 +461,6 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   const rowsPendingDelete = ref<string[]>([])
   const rowsDeleteOpen = ref(false)
   const rowsDeleteCount = computed(() => rowsPendingDelete.value.length)
-  const rowsDeleteNoun = computed(() => (rowsDeleteCount.value === 1 ? 'row' : 'rows'))
   const askDeleteRows = (keys: string[]) => {
     if (!keys.length) return
     rowsPendingDelete.value = keys
@@ -497,11 +506,10 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   }
 
   const resultStatus = computed(() => {
-    if (running.value) return 'Running the query.'
+    if (running.value) return copy.value.runningQuery
     if (!results.value) return ''
     if (results.value.type !== 'rows') return results.value.text
-    const count = results.value.rows.length
-    return `${count} ${count === 1 ? 'row' : 'rows'} returned.`
+    return copy.value.rowsReturned(results.value.rows.length)
   })
 
   const runQuery = (event: Event) => {
@@ -511,8 +519,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
   }
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Run query',
-    group: 'Page',
+    label: copy.value.runQuery,
+    group: copy.value.shortcutPageGroup,
     when: () => !running.value,
     handler: (event) => runQuery(event)
   })
@@ -559,6 +567,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
           :selected="selectedTable"
           :loading="loading"
           :default-search="defaultSearch"
+          :labels="labels"
           @select="selectTable"
           @table-action="onTableAction"
           @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
@@ -568,6 +577,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
         <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
           <NoTablesState
             v-if="!selectedTable"
+            :labels="labels"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
           />
 
@@ -584,7 +594,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
                   class="flex shrink-0 md:hidden"
                 >
                   <Button
-                    label="Tables"
+                    :label="copy.showTables"
                     icon="az az-table"
                     variant="outline"
                     size="small"
@@ -603,7 +613,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
                 <ToggleGroup
                   v-model="tableView"
                   :options="tableViewOptions"
-                  aria-label="Table view"
+                  :aria-label="copy.tableViewAriaLabel"
                 />
               </div>
             </div>
@@ -615,6 +625,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
               :loading="loading"
               :error="error"
               :default-filter="defaultRowFilter"
+              :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
               @retry="(event: MouseEvent) => emit('retry', event)"
               @insert-row="
@@ -630,6 +641,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
             <TableDefinition
               v-else
               :table="selectedTable"
+              :labels="labels"
               @add-column="
                 (event: MouseEvent, table: QueryEditorTable) => emit('add-column', event, table)
               "
@@ -647,6 +659,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
           v-model:width="leftWidth"
           v-model:open="leftOpen"
           :history="historyList"
+          :labels="labels"
           @load="loadFromHistory"
           @history-action="onHistoryAction"
         />
@@ -655,6 +668,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
           <EditorToolbar
             :running="running"
             :history-open="leftOpen"
+            :labels="labels"
             @run="runQuery"
             @templates="templatesOpen = true"
             @show-history="leftOpen = true"
@@ -668,13 +682,14 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
             :bordered="false"
             :readonly="running"
             :markers="editorMarkers"
-            aria-label="SQL editor"
+            :aria-label="copy.sqlEditorAriaLabel"
           />
 
           <QueryResults
             :results="results"
             :running="running"
             :result-status="resultStatus"
+            :labels="labels"
             @run="runQuery"
             @download="downloadResults"
           />
@@ -684,23 +699,24 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
 
     <TemplatesDrawer
       v-model:open="templatesOpen"
+      :labels="labels"
       @choose="applyTemplate"
     />
 
     <ConfirmDialog
       v-model:open="rowsDeleteOpen"
-      :title="rowsDeleteCount === 1 ? 'Delete row' : `Delete ${rowsDeleteCount} rows`"
-      :description="`${rowsDeleteCount === 1 ? 'The row is' : `${rowsDeleteCount} rows are`} deleted from ${selectedTable?.name ?? 'the table'}. This can't be undone.`"
-      :confirm-label="`Delete ${rowsDeleteNoun}`"
+      :title="copy.deleteRowsTitle(rowsDeleteCount)"
+      :description="copy.deleteRowsDescription(rowsDeleteCount, selectedTable?.name)"
+      :confirm-label="copy.deleteRowsConfirm(rowsDeleteCount)"
       size="small"
       @confirm="confirmRowsDelete"
     />
 
     <ConfirmDialog
       v-model:open="tableDeleteOpen"
-      title="Delete table"
-      :description="`${tablePendingDelete?.name ?? 'The table'} and its ${tablePendingDelete?.rows.length ?? 0} rows are deleted. This can't be undone.`"
-      confirm-label="Delete table"
+      :title="copy.deleteTable"
+      :description="copy.deleteTableDescription(tablePendingDelete)"
+      :confirm-label="copy.deleteTable"
       :confirmation-phrase="tablePendingDelete?.name ?? ''"
       size="medium"
       @confirm="confirmTableDelete"
@@ -1026,6 +1042,192 @@ export const SIDEBAR_FRAME_CLASS =
   'max-md:bg-(--bg-surface) max-md:shadow-(--shadow-sm) md:contents'
 ```
 
+## `lib/query-editor-copy.ts`
+
+```ts
+const rows = (count: number) => (count === 1 ? 'row' : 'rows')
+
+export const QUERY_EDITOR_COPY = {
+  tabTables: 'Tables',
+  tabEditor: 'Editor',
+  showTables: 'Tables',
+  tableViewAriaLabel: 'Table view',
+  viewData: 'Data',
+  viewDefinition: 'Definition',
+  sqlEditorAriaLabel: 'SQL editor',
+  runningQuery: 'Running the query.',
+  rowsReturned: (count: number) => `${count} ${rows(count)} returned.`,
+  shortcutPageGroup: 'Page',
+  shortcutDrawerGroup: 'Drawer',
+
+  deleteRowsTitle: (count: number) => (count === 1 ? 'Delete row' : `Delete ${count} rows`),
+  deleteRowsDescription: (count: number, table = 'the table') =>
+    `${count === 1 ? 'The row is' : `${count} rows are`} deleted from ${table}. This can't be undone.`,
+  deleteRowsConfirm: (count: number) => `Delete ${rows(count)}`,
+  deleteTable: 'Delete table',
+  deleteTableDescription: (table?: { name: string; rows: unknown[] } | null) =>
+    `${table?.name ?? 'The table'} and its ${table?.rows.length ?? 0} rows are deleted. This can't be undone.`,
+
+  history: 'History',
+  runQuery: 'Run query',
+  prettify: 'Prettify',
+  templates: 'Templates',
+
+  historyAriaLabel: 'Query history',
+  historyCollapseAriaLabel: 'Hide the query history',
+  historyExpandAriaLabel: 'Show the query history',
+  historyResizeAriaLabel: 'Resize the query history panel',
+  historyTitle: 'Query history',
+  searchQueriesPlaceholder: 'Search queries',
+  searchQueriesAriaLabel: 'Search queries',
+  noQueries: 'No queries yet',
+  actionsFor: (name: string) => `Actions for ${name}`,
+  deleteQuery: 'Delete query',
+
+  noTablesTitle: 'No tables yet',
+  noTablesDescription: 'Create your first table to store your data.',
+  createTable: 'Create table',
+
+  results: 'Results',
+  searchResultsPlaceholder: 'Search',
+  searchResultsAriaLabel: 'Search results',
+  resultViewTable: 'Table',
+  resultViewJson: 'JSON',
+  resultViewAriaLabel: 'Result view',
+  refreshResults: 'Refresh results',
+  downloadResults: 'Download results',
+  toggleColumns: 'Toggle columns',
+  copyResultsJson: 'Copy the results as JSON',
+  readyTitle: 'Ready to execute',
+  readyDescription: 'Execute a query to see the results here.',
+
+  columnsHeading: 'Columns',
+  addColumn: 'Add column',
+  schemaColumn: 'Column',
+  schemaType: 'Type',
+  schemaConstraints: 'Constraints',
+
+  templatesTitle: 'SQL quick templates',
+  templatesDescription: 'Pick a snippet to load it into the editor.',
+  searchTemplatesPlaceholder: 'Search templates',
+  searchTemplatesAriaLabel: 'Search templates',
+  noTemplatesMatch: (query: string) => `No templates match “${query}”`,
+  noTemplatesDescription: 'Try another name or statement.',
+  clearSearch: 'Clear search',
+
+  focusSearch: 'Focus search',
+  filterBy: (names: string) => `Filter by ${names}`,
+  filterRowsPlaceholder: 'Filter rows',
+  filterRowsAriaLabel: 'Filter rows',
+  sort: 'Sort',
+  refresh: 'Refresh',
+  insert: 'Insert',
+  selectedCount: (count: number) => `${count} selected`,
+  clearSelection: 'Clear selection',
+  deleteSelectedRows: (count: number) => `Delete ${count} ${rows(count)}`,
+  retry: 'Retry',
+  rowsOf: (table: string) => `Rows of ${table}`,
+  primaryKey: 'Primary key',
+  deleteRow: (id: string) => `Delete row ${id}`,
+  emptyTableTitle: 'This table is empty',
+  emptyTableDescription: 'Insert a row, import a CSV file or drop one here.',
+  insertRow: 'Insert row',
+  importCsv: 'Import data from CSV',
+  noRowsMatch: (filter: string) => `No rows match “${filter}”`,
+  noRowsMatchDescription: 'Change the filter to see the rows.',
+  clearFilter: 'Clear filter',
+
+  tablesAriaLabel: 'Tables',
+  tablesCollapseAriaLabel: 'Hide the tables panel',
+  tablesExpandAriaLabel: 'Show the tables panel',
+  tablesResizeAriaLabel: 'Resize the tables panel',
+  tablesTitle: 'Tables',
+  refreshTables: 'Refresh tables',
+  searchTablesPlaceholder: 'Search tables',
+  searchTablesAriaLabel: 'Search tables',
+  loadingTables: 'Loading tables',
+  noTablesCreated: 'No tables created yet',
+  noTablesMatch: (search: string) => `No tables match “${search}”`,
+
+  consoleAriaLabel: 'Console',
+  backToDatabases: 'Back to databases',
+  homeAriaLabel: 'Azion home',
+  accountAriaLabel: 'Account settings',
+  databases: 'Databases',
+  createDatabase: 'Create database',
+  createDatabaseDescription:
+    'A SQL database that applications, functions and APIs can query at the edge.',
+  general: 'General',
+  generalHint: 'The only field this endpoint requires.',
+  name: 'Name',
+  nameDescription:
+    'Identifies the database wherever it is queried from. It cannot be changed later. Between 6 and 50 characters: letters, numbers and hyphens.',
+  namePlaceholder: 'my-new-database',
+  nameRequired: 'This field is required.',
+  nameInvalid: 'Use 6 to 50 characters: letters, numbers and hyphens only.',
+  advanced: 'Advanced',
+  active: 'Active',
+  activeDescription: 'An inactive database keeps its data and refuses connections.',
+  unsavedChanges: 'Unsaved changes',
+  cancel: 'Cancel',
+
+  chooseCsv: 'Choose a .csv file.',
+  chooseCsvToImport: 'Choose a CSV file to import.',
+  skip: 'Skip',
+  mappingDuplicate: (targets: string) =>
+    `Two CSV columns go to ${targets}. Map each table column once.`,
+  mappingMissing: (columns: string, count: number) =>
+    `Map a CSV column to ${columns}: ${count === 1 ? 'it cannot' : 'they cannot'} be empty.`,
+  mappingNone: 'Map at least one CSV column to the table.',
+  insertRows: 'Insert rows',
+  insertRowsCount: (count: number) => (count ? `Insert ${count} ${rows(count)}` : 'Insert rows'),
+  importIntoAriaLabel: (table = 'the table') => `Import data into ${table}`,
+  importIntoTitle: (table: string) => `Import data into ${table}`,
+  importDescription:
+    'Read a CSV file, choose the table column each CSV column fills, check the rows, then insert them. Rows with errors are skipped.',
+  file: 'File',
+  fileHint: 'One .csv file whose first line names its columns.',
+  fileDropDescription: 'One .csv file, comma-separated, up to 10 MB.',
+  browseFiles: 'Browse files',
+  mapColumns: 'Map columns',
+  mapColumnsHint: (table: string) =>
+    `Choose the column of ${table} each CSV column fills, or Skip it. Columns left out take NULL or their default.`,
+  columnMappingAriaLabel: 'Column mapping',
+  example: (value: string) => `e.g. ${value}`,
+  emptyValue: 'empty',
+  tableColumnFor: (header: string) => `Table column for ${header}`,
+  columnsOf: (table: string) => `Columns of ${table}`,
+  requiredSuffix: ', required',
+
+  checkRows: 'Check rows',
+  checkRowsHint:
+    "Each value is checked against its column's type, and required columns against empty values.",
+  readyToInsert: (valid: number, total: number) =>
+    `${valid} of ${total} ${total === 1 ? 'row is' : 'rows are'} ready to insert.`,
+  rowsSkipped: (count: number) =>
+    `${count} ${count === 1 ? 'row has' : 'rows have'} errors and will be skipped.`,
+  everyRowFails:
+    'Every row has an error, so there is nothing to insert. Fix the file or the mapping.',
+  rowsWithErrorsAriaLabel: 'Rows with errors',
+  lineLabel: (line: number) => `Line ${line}:`,
+  andMore: (count: number) => `And ${count} more.`,
+  firstRows: (count: number) => `The first ${count} rows as they will be inserted.`,
+  importPreviewAriaLabel: 'Import preview',
+
+  csvHeaderMissing: 'The first line must name every column.',
+  csvNoRows: 'The file has a header but no rows.',
+  valueEmpty: (column: string) => `${column} is empty and cannot be.`,
+  valueWrongType: (column: string, value: string, expected: string, type: string) =>
+    `${column} “${value}” is not ${expected} (${type}).`,
+  expectWholeNumber: 'a whole number',
+  expectNumber: 'a number',
+  expectBoolean: 'true or false',
+  expectDate: 'a date as YYYY-MM-DD'
+}
+
+export type QueryEditorCopy = typeof QUERY_EDITOR_COPY
+```
+
 ## `parts/editor-toolbar.vue`
 
 ```ts
@@ -1033,15 +1235,24 @@ export const SIDEBAR_FRAME_CLASS =
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
 
   export interface EditorToolbarProps {
     /** A query is in flight: Run query spins and the other actions lock. */
     running?: boolean
     /** The history panel is open; while it is closed a History button shows on small screens. */
     historyOpen?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  withDefaults(defineProps<EditorToolbarProps>(), { running: false, historyOpen: true })
+  const props = withDefaults(defineProps<EditorToolbarProps>(), {
+    running: false,
+    historyOpen: true,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     run: [event: MouseEvent]
@@ -1049,6 +1260,7 @@ export const SIDEBAR_FRAME_CLASS =
     'show-history': []
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1060,7 +1272,7 @@ export const SIDEBAR_FRAME_CLASS =
       class="flex shrink-0 md:hidden"
     >
       <Button
-        label="History"
+        :label="copy.history"
         icon="az az-history"
         variant="outline"
         size="medium"
@@ -1076,7 +1288,7 @@ export const SIDEBAR_FRAME_CLASS =
       :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
       @click="(event: MouseEvent) => emit('run', event)"
     >
-      Run query
+      {{ copy.runQuery }}
       <span
         v-if="shortcutsEnabled"
         class="max-lg:hidden pointer-coarse:hidden"
@@ -1091,14 +1303,14 @@ export const SIDEBAR_FRAME_CLASS =
     </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
       <Button
-        label="Prettify"
+        :label="copy.prettify"
         variant="outline"
         size="medium"
         icon="az az-align-left"
         :disabled="running"
       />
       <Button
-        label="Templates"
+        :label="copy.templates"
         variant="outline"
         size="medium"
         icon="az az-bolt"
@@ -1122,15 +1334,20 @@ export const SIDEBAR_FRAME_CLASS =
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { SIDEBAR_FRAME_CLASS } from '../lib/sidebar-frame'
   import type { QueryEditorHistoryEntry } from '../types'
 
   export interface HistorySidebarProps {
     /** Past queries, newest first. */
     history: QueryEditorHistoryEntry[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  const props = defineProps<HistorySidebarProps>()
+  const props = withDefaults(defineProps<HistorySidebarProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     load: [item: QueryEditorHistoryEntry]
@@ -1142,6 +1359,8 @@ export const SIDEBAR_FRAME_CLASS =
 
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const historySearch = ref('')
   const filteredHistory = computed(() => {
@@ -1159,20 +1378,20 @@ export const SIDEBAR_FRAME_CLASS =
       v-model:open="open"
       resizable
       collapsible
-      aria-label="Query history"
-      collapse-aria-label="Hide the query history"
-      expand-aria-label="Show the query history"
-      resize-aria-label="Resize the query history panel"
+      :aria-label="copy.historyAriaLabel"
+      :collapse-aria-label="copy.historyCollapseAriaLabel"
+      :expand-aria-label="copy.historyExpandAriaLabel"
+      :resize-aria-label="copy.historyResizeAriaLabel"
     >
       <template #header>
         <div class="flex flex-col gap-(--spacing-sm) px-(--spacing-xs)">
-          <span class="text-heading-2xs text-(--text-default)">Query history</span>
+          <span class="text-heading-2xs text-(--text-default)">{{ copy.historyTitle }}</span>
           <Input
             v-model="historySearch"
             size="medium"
             class="w-full"
-            placeholder="Search queries"
-            aria-label="Search queries"
+            :placeholder="copy.searchQueriesPlaceholder"
+            :aria-label="copy.searchQueriesAriaLabel"
           >
             <template #leading>
               <i
@@ -1188,7 +1407,7 @@ export const SIDEBAR_FRAME_CLASS =
           v-if="!filteredHistory.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
-          No queries yet
+          {{ copy.noQueries }}
         </p>
         <div
           v-else
@@ -1216,19 +1435,19 @@ export const SIDEBAR_FRAME_CLASS =
               @select="(event, value) => emit('history-action', event, value, item)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip :content="`Actions for ${oneLine(item.sql)}`">
+                <Tooltip :content="copy.actionsFor(oneLine(item.sql))">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="ghost"
                     size="small"
-                    :aria-label="`Actions for ${oneLine(item.sql)}`"
+                    :aria-label="copy.actionsFor(oneLine(item.sql))"
                   />
                 </Tooltip>
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="run"
-                  label="Run query"
+                  :label="copy.runQuery"
                 >
                   <template #leading
                     ><i
@@ -1238,7 +1457,7 @@ export const SIDEBAR_FRAME_CLASS =
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete query"
+                  :label="copy.deleteQuery"
                   severity="danger"
                 >
                   <template #leading
@@ -1273,6 +1492,7 @@ export const SIDEBAR_FRAME_CLASS =
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorResult, QueryEditorResultRow } from '../types'
 
   export interface QueryResultsProps {
@@ -1282,14 +1502,21 @@ export const SIDEBAR_FRAME_CLASS =
     running?: boolean
     /** The status line read by screen readers. */
     resultStatus: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  const props = withDefaults(defineProps<QueryResultsProps>(), { running: false })
+  const props = withDefaults(defineProps<QueryResultsProps>(), {
+    running: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     run: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const resultColumns = computed<TableColumn[]>(() => {
     if (props.results?.type !== 'rows') return []
@@ -1300,10 +1527,10 @@ export const SIDEBAR_FRAME_CLASS =
     }))
   })
   const resultView = ref('table')
-  const resultViewOptions = [
-    { label: 'Table', value: 'table' },
-    { label: 'JSON', value: 'json' }
-  ]
+  const resultViewOptions = computed(() => [
+    { label: copy.value.resultViewTable, value: 'table' },
+    { label: copy.value.resultViewJson, value: 'json' }
+  ])
   const resultSearch = ref('')
   const resultRows = computed<QueryEditorResultRow[]>(() =>
     props.results?.type === 'rows' ? props.results.rows : []
@@ -1331,7 +1558,7 @@ export const SIDEBAR_FRAME_CLASS =
     <div
       class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
     >
-      <span class="shrink-0 text-heading-2xs text-(--text-default)"> Results </span>
+      <span class="shrink-0 text-heading-2xs text-(--text-default)">{{ copy.results }}</span>
       <div
         class="flex min-w-36 grow basis-(--container-2xs) md:ms-(--spacing-sm) md:max-w-(--container-sm)"
       >
@@ -1339,8 +1566,8 @@ export const SIDEBAR_FRAME_CLASS =
           v-model="resultSearch"
           size="medium"
           class="w-full"
-          placeholder="Search"
-          aria-label="Search results"
+          :placeholder="copy.searchResultsPlaceholder"
+          :aria-label="copy.searchResultsAriaLabel"
           :disabled="!resultRows.length"
         >
           <template #leading>
@@ -1355,34 +1582,34 @@ export const SIDEBAR_FRAME_CLASS =
         <ToggleGroup
           v-model="resultView"
           :options="resultViewOptions"
-          aria-label="Result view"
+          :aria-label="copy.resultViewAriaLabel"
         />
-        <Tooltip content="Refresh results">
+        <Tooltip :content="copy.refreshResults">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh results"
+            :aria-label="copy.refreshResults"
             :loading="running"
             @click="(event: MouseEvent) => emit('run', event)"
           />
         </Tooltip>
-        <Tooltip content="Download results">
+        <Tooltip :content="copy.downloadResults">
           <IconButton
             icon="az az-download"
             variant="outline"
             size="medium"
-            aria-label="Download results"
+            :aria-label="copy.downloadResults"
             :disabled="!resultRows.length"
             @click="(event: MouseEvent) => emit('download', event)"
           />
         </Tooltip>
-        <Tooltip content="Toggle columns">
+        <Tooltip :content="copy.toggleColumns">
           <IconButton
             icon="az az-table"
             variant="outline"
             size="medium"
-            aria-label="Toggle columns"
+            :aria-label="copy.toggleColumns"
             :disabled="!resultRows.length"
           />
         </Tooltip>
@@ -1425,7 +1652,7 @@ export const SIDEBAR_FRAME_CLASS =
         v-else-if="resultRows.length && resultView === 'json'"
         :code="resultJson"
         language="json"
-        copy-aria-label="Copy the results as JSON"
+        :copy-aria-label="copy.copyResultsJson"
         :bordered="false"
       />
       <div
@@ -1442,8 +1669,8 @@ export const SIDEBAR_FRAME_CLASS =
         class="flex min-h-(--container-3xs) items-center justify-center p-(--spacing-lg)"
       >
         <EmptyState
-          title="Ready to execute"
-          description="Execute a query to see the results here."
+          :title="copy.readyTitle"
+          :description="copy.readyDescription"
         />
       </div>
     </div>
@@ -1466,6 +1693,7 @@ export const SIDEBAR_FRAME_CLASS =
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorRow, QueryEditorTable } from '../types'
 
   export interface TableDataViewProps {
@@ -1477,12 +1705,15 @@ export const SIDEBAR_FRAME_CLASS =
     error?: string
     /** The row filter the view opens with. */
     defaultFilter?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TableDataViewProps>(), {
     loading: false,
     error: '',
-    defaultFilter: ''
+    defaultFilter: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1497,18 +1728,22 @@ export const SIDEBAR_FRAME_CLASS =
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref(props.defaultFilter)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: copy.value.focusSearch,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     handler: () => searchEl.value?.focus()
   })
   const filterPlaceholder = computed(() => {
     const names = (props.table?.columns ?? []).map((column) => column.name)
-    return names.length ? `Filter by ${names.slice(0, 3).join(', ')}` : 'Filter rows'
+    return names.length
+      ? copy.value.filterBy(names.slice(0, 3).join(', '))
+      : copy.value.filterRowsPlaceholder
   })
   const tableRows = computed(() => props.table?.rows ?? [])
   const filteredRows = computed(() => {
@@ -1551,7 +1786,7 @@ export const SIDEBAR_FRAME_CLASS =
           :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
           class="w-full"
           :placeholder="filterPlaceholder"
-          aria-label="Filter rows"
+          :aria-label="copy.filterRowsAriaLabel"
         >
           <template #leading>
             <i
@@ -1563,22 +1798,22 @@ export const SIDEBAR_FRAME_CLASS =
       </div>
       <div class="ms-auto flex items-center gap-(--spacing-xs)">
         <Button
-          label="Sort"
+          :label="copy.sort"
           variant="outline"
           size="medium"
           icon="az az-sort"
         />
-        <Tooltip content="Refresh">
+        <Tooltip :content="copy.refresh">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </Tooltip>
         <Button
-          label="Insert"
+          :label="copy.insert"
           variant="primary"
           size="medium"
           icon="az az-plus"
@@ -1591,16 +1826,18 @@ export const SIDEBAR_FRAME_CLASS =
       v-if="selectedKeys.length && !error"
       class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
     >
-      <span class="text-label-sm text-(--text-default)">{{ selectedKeys.length }} selected</span>
+      <span class="text-label-sm text-(--text-default)">{{
+        copy.selectedCount(selectedKeys.length)
+      }}</span>
       <Button
-        label="Clear selection"
+        :label="copy.clearSelection"
         variant="ghost"
         size="small"
         @click="selectedKeys = []"
       />
       <div class="ms-auto flex items-center gap-(--spacing-xs)">
         <Button
-          :label="`Delete ${selectedKeys.length} ${selectedKeys.length === 1 ? 'row' : 'rows'}`"
+          :label="copy.deleteSelectedRows(selectedKeys.length)"
           variant="outline"
           size="small"
           icon="az az-trash"
@@ -1615,7 +1852,7 @@ export const SIDEBAR_FRAME_CLASS =
       <Alert
         severity="danger"
         :label="error"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
     </div>
@@ -1633,7 +1870,7 @@ export const SIDEBAR_FRAME_CLASS =
         density="compact"
         :loading="loading"
         :bordered="false"
-        :aria-label="`Rows of ${table.name}`"
+        :aria-label="copy.rowsOf(table.name)"
       >
         <template
           v-for="column in table.columns"
@@ -1647,7 +1884,7 @@ export const SIDEBAR_FRAME_CLASS =
               v-if="column.primaryKey"
               class="az az-key shrink-0 text-(--primary)"
               role="img"
-              aria-label="Primary key"
+              :aria-label="copy.primaryKey"
             />
           </span>
         </template>
@@ -1663,12 +1900,12 @@ export const SIDEBAR_FRAME_CLASS =
           >
         </template>
         <template #cell-__actions="{ row }">
-          <Tooltip :content="`Delete row ${row['id'] ?? row.__k}`">
+          <Tooltip :content="copy.deleteRow(String(row['id'] ?? row.__k))">
             <IconButton
               icon="az az-trash"
               variant="ghost"
               size="small"
-              :aria-label="`Delete row ${row['id'] ?? row.__k}`"
+              :aria-label="copy.deleteRow(String(row['id'] ?? row.__k))"
               @click="(event: MouseEvent) => emit('delete-row', event, row)"
             />
           </Tooltip>
@@ -1681,20 +1918,20 @@ export const SIDEBAR_FRAME_CLASS =
             @dragover.prevent
             @drop.prevent="(event: DragEvent) => emit('import-csv', event, table)"
             icon="az az-table"
-            title="This table is empty"
-            description="Insert a row, import a CSV file or drop one here."
+            :title="copy.emptyTableTitle"
+            :description="copy.emptyTableDescription"
           >
             <template #actions>
               <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                 <Button
-                  label="Insert row"
+                  :label="copy.insertRow"
                   variant="secondary"
                   size="medium"
                   icon="az az-plus"
                   @click="(event: MouseEvent) => emit('insert-row', event, table)"
                 />
                 <Button
-                  label="Import data from CSV"
+                  :label="copy.importCsv"
                   variant="outline"
                   size="medium"
                   icon="az az-upload"
@@ -1708,12 +1945,12 @@ export const SIDEBAR_FRAME_CLASS =
             v-else
             size="small"
             icon="az az-search"
-            :title="`No rows match “${rowFilter}”`"
-            description="Change the filter to see the rows."
+            :title="copy.noRowsMatch(rowFilter)"
+            :description="copy.noRowsMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filter"
+                :label="copy.clearFilter"
                 variant="outline"
                 size="small"
                 @click="rowFilter = ''"
@@ -1743,24 +1980,31 @@ export const SIDEBAR_FRAME_CLASS =
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorTable } from '../types'
 
   export interface TableDefinitionProps {
     /** The table whose columns the view lists. */
     table: QueryEditorTable
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
-  const props = defineProps<TableDefinitionProps>()
+  const props = withDefaults(defineProps<TableDefinitionProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'add-column': [event: MouseEvent, table: QueryEditorTable]
   }>()
 
-  const schemaColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Column', principal: true, hideable: false },
-    { accessorKey: 'type', header: 'Type', minWidth: 104 },
-    { accessorKey: 'constraints', header: 'Constraints', grow: 2 }
-  ]
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const schemaColumns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.schemaColumn, principal: true, hideable: false },
+    { accessorKey: 'type', header: copy.value.schemaType, minWidth: 104 },
+    { accessorKey: 'constraints', header: copy.value.schemaConstraints, grow: 2 }
+  ])
   const schemaRows = computed(() => {
     return props.table.columns.map((column) => ({
       name: column.name,
@@ -1776,9 +2020,9 @@ export const SIDEBAR_FRAME_CLASS =
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-(--layout-group-gap) overflow-auto p-(--spacing-md)">
     <div class="flex items-center justify-between gap-(--spacing-sm)">
-      <p class="text-heading-2xs text-(--text-default)">Columns</p>
+      <p class="text-heading-2xs text-(--text-default)">{{ copy.columnsHeading }}</p>
       <Button
-        label="Add column"
+        :label="copy.addColumn"
         variant="outline"
         size="medium"
         icon="az az-plus"
@@ -1824,6 +2068,7 @@ export const SIDEBAR_FRAME_CLASS =
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { SIDEBAR_FRAME_CLASS } from '../lib/sidebar-frame'
   import type { QueryEditorTable } from '../types'
 
@@ -1836,11 +2081,14 @@ export const SIDEBAR_FRAME_CLASS =
     loading?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1855,6 +2103,8 @@ export const SIDEBAR_FRAME_CLASS =
 
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const tableSearch = ref(props.defaultSearch)
   const filteredTables = computed(() => {
@@ -1871,31 +2121,31 @@ export const SIDEBAR_FRAME_CLASS =
       v-model:open="open"
       resizable
       collapsible
-      aria-label="Tables"
-      collapse-aria-label="Hide the tables panel"
-      expand-aria-label="Show the tables panel"
-      resize-aria-label="Resize the tables panel"
+      :aria-label="copy.tablesAriaLabel"
+      :collapse-aria-label="copy.tablesCollapseAriaLabel"
+      :expand-aria-label="copy.tablesExpandAriaLabel"
+      :resize-aria-label="copy.tablesResizeAriaLabel"
     >
       <template #header>
         <div class="flex flex-col gap-(--spacing-sm) px-(--spacing-xs)">
           <div class="flex items-center justify-between gap-(--spacing-xs)">
-            <span class="text-heading-2xs text-(--text-default)">Tables</span>
+            <span class="text-heading-2xs text-(--text-default)">{{ copy.tablesTitle }}</span>
             <div class="flex items-center gap-(--spacing-2xs)">
-              <Tooltip content="Refresh tables">
+              <Tooltip :content="copy.refreshTables">
                 <IconButton
                   icon="az az-refresh"
                   variant="outline"
                   size="small"
-                  aria-label="Refresh tables"
+                  :aria-label="copy.refreshTables"
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
-              <Tooltip content="Create table">
+              <Tooltip :content="copy.createTable">
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
                   size="small"
-                  aria-label="Create table"
+                  :aria-label="copy.createTable"
                   @click="(event: MouseEvent) => emit('create-table', event)"
                 />
               </Tooltip>
@@ -1905,8 +2155,8 @@ export const SIDEBAR_FRAME_CLASS =
             v-model="tableSearch"
             size="medium"
             class="w-full"
-            placeholder="Search tables"
-            aria-label="Search tables"
+            :placeholder="copy.searchTablesPlaceholder"
+            :aria-label="copy.searchTablesAriaLabel"
           >
             <template #leading>
               <i
@@ -1923,7 +2173,7 @@ export const SIDEBAR_FRAME_CLASS =
           class="flex flex-col gap-(--spacing-xs) px-(--spacing-xs) py-(--spacing-sm)"
           role="status"
           aria-busy="true"
-          aria-label="Loading tables"
+          :aria-label="copy.loadingTables"
         >
           <Skeleton
             v-for="line in 4"
@@ -1935,17 +2185,17 @@ export const SIDEBAR_FRAME_CLASS =
           v-else-if="!tables.length"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
-          No tables created yet
+          {{ copy.noTablesCreated }}
         </p>
         <EmptyState
           v-else-if="!filteredTables.length"
           size="small"
           icon="az az-search"
-          :title="`No tables match “${tableSearch}”`"
+          :title="copy.noTablesMatch(tableSearch)"
         >
           <template #actions>
             <Button
-              label="Clear search"
+              :label="copy.clearSearch"
               variant="outline"
               size="small"
               @click="tableSearch = ''"
@@ -1982,19 +2232,19 @@ export const SIDEBAR_FRAME_CLASS =
               @select="(event, value) => emit('table-action', event, value, table)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip :content="`Actions for ${table.name}`">
+                <Tooltip :content="copy.actionsFor(table.name)">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="ghost"
                     size="small"
-                    :aria-label="`Actions for ${table.name}`"
+                    :aria-label="copy.actionsFor(table.name)"
                   />
                 </Tooltip>
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete table"
+                  :label="copy.deleteTable"
                   severity="danger"
                 >
                   <template #leading
@@ -2028,7 +2278,17 @@ export const SIDEBAR_FRAME_CLASS =
   import PanelHeader from '@aziontech/ui/panel-header'
   import { computed, ref, watch } from 'vue'
 
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import { type QueryEditorTemplate, sampleTemplates } from '../sample'
+
+  export interface TemplatesDrawerProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
+  }
+
+  const props = withDefaults(defineProps<TemplatesDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A template was picked; carries its SQL. */
@@ -2037,6 +2297,8 @@ export const SIDEBAR_FRAME_CLASS =
 
   /** Whether the drawer is open. */
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
   const templateQuery = ref('')
   const filteredTemplates = computed(() => {
@@ -2070,8 +2332,8 @@ export const SIDEBAR_FRAME_CLASS =
           tabindex="-1"
           data-autofocus
         >
-          <DrawerTitle>SQL quick templates</DrawerTitle>
-          <p class="text-body-sm text-(--text-muted)">Pick a snippet to load it into the editor.</p>
+          <DrawerTitle>{{ copy.templatesTitle }}</DrawerTitle>
+          <p class="text-body-sm text-(--text-muted)">{{ copy.templatesDescription }}</p>
         </div>
       </PanelHeader>
 
@@ -2081,8 +2343,8 @@ export const SIDEBAR_FRAME_CLASS =
             v-model="templateQuery"
             size="large"
             class="w-full"
-            placeholder="Search templates"
-            aria-label="Search templates"
+            :placeholder="copy.searchTemplatesPlaceholder"
+            :aria-label="copy.searchTemplatesAriaLabel"
           >
             <template #leading>
               <i
@@ -2121,12 +2383,12 @@ export const SIDEBAR_FRAME_CLASS =
             v-else
             size="small"
             icon="az az-search"
-            :title="`No templates match “${templateQuery}”`"
-            description="Try another name or statement."
+            :title="copy.noTemplatesMatch(templateQuery)"
+            :description="copy.noTemplatesDescription"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="templateQuery = ''"
@@ -2210,12 +2472,26 @@ export interface QueryEditorHistoryEntry {
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
 
   defineOptions({ name: 'NoTablesState' })
+
+  export interface NoTablesStateProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<QueryEditorCopy>
+  }
+
+  const props = withDefaults(defineProps<NoTablesStateProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'create-table': [event: MouseEvent]
   }>()
+
+  const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -2224,14 +2500,14 @@ export interface QueryEditorHistoryEntry {
       bordered
       size="medium"
       icon="az az-table"
-      title="No tables yet"
-      description="Create your first table to store your data."
+      :title="copy.noTablesTitle"
+      :description="copy.noTablesDescription"
       class="w-full max-w-(--container-2xl)"
     >
       <template #actions>
         <div class="w-full md:w-fit">
           <Button
-            label="Create table"
+            :label="copy.createTable"
             icon="az az-plus"
             variant="secondary"
             size="medium"

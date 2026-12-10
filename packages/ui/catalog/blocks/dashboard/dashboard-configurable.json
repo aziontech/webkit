@@ -25,6 +25,7 @@
  "guidelinesFile": "blocks/dashboard/dashboard-configurable/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "configurable-copy.ts",
   "use-dashboard-configurable.ts",
   "parts/layout-controls.vue",
   "parts/dashboard-card.vue"

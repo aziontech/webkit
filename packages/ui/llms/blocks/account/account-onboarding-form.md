@@ -154,6 +154,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `onboarding-form-copy.ts`; pass `labels` with any key (`{ createOrganization: 'Criar organização' }`) to replace it.
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
@@ -212,7 +213,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
   import Wizard from '@aziontech/ui/wizard'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  import { accents, blankAddress, blankCard } from './onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form-copy'
+  import { accentColorsOf, blankAddress, blankCard } from './onboarding-form-data'
   import OrganizationPreview from './parts/organization-preview.vue'
   import OrganizationStep from './parts/organization-step.vue'
   import ProfileStep from './parts/profile-step.vue'
@@ -310,6 +312,9 @@ Each variant is the same screen in another state: `get_block("account/account-on
     >
   >
 
+  /** The form's own copy; any key replaces the English default. */
+  export type OnboardingFormLabels = Partial<OnboardingFormCopy>
+
   export interface OnboardingFormProps {
     /** The signed-in account. Left out, the sample renders. */
     account?: OnboardingFormAccount
@@ -323,6 +328,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
     error?: string
     /** Focus the open step's first field when the screen mounts; turn off when the form is embedded in a longer page. */
     autofocus?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: OnboardingFormLabels
   }
 
   const props = withDefaults(defineProps<OnboardingFormProps>(), {
@@ -331,7 +338,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
     defaultValues: () => ({}),
     loading: false,
     error: '',
-    autofocus: true
+    autofocus: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -340,6 +348,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
   }>()
 
   const step = defineModel<number>('step', { default: 0 })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const account = computed(() => props.account ?? sampleAccount)
   const plans = computed(() => props.plans ?? samplePlans)
@@ -350,11 +360,9 @@ Each variant is the same screen in another state: `get_block("account/account-on
   const accent = ref(props.defaultValues.accent ?? 'orange')
   const organizationSubmitted = ref(false)
 
-  const previewName = computed(() => organizationName.value.trim() || 'Your organization')
+  const previewName = computed(() => organizationName.value.trim() || copy.value.previewName)
   const ownerName = computed(() => fullName.value.trim())
-  const accentColors = computed(
-    () => (accents.find((item) => item.value === accent.value) ?? accents[0]).colors
-  )
+  const accentColors = computed(() => accentColorsOf(accent.value))
 
   const plan = ref<string | undefined>(props.defaultValues.plan)
   const pendingPlanId = ref('')
@@ -483,12 +491,12 @@ Each variant is the same screen in another state: `get_block("account/account-on
 <template>
   <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
     <AppHeader
-      aria-label="Console"
+      :aria-label="copy.headerLabel"
       class="shrink-0"
     >
       <AppHeader.Brand
         href="/"
-        aria-label="Azion home"
+        :aria-label="copy.homeLabel"
       >
         <Brand
           variant="default"
@@ -498,7 +506,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
       <AppHeader.Center />
       <AppHeader.End>
         <Button
-          label="Documentation"
+          :label="copy.documentation"
           variant="outline"
           size="medium"
           icon="az az-book"
@@ -523,19 +531,19 @@ Each variant is the same screen in another state: `get_block("account/account-on
                 ref="wizardEl"
                 class="p-(--spacing-md) [--wizard-footer-background:var(--bg-surface)]"
               >
-                <h1 class="sr-only">Set up your organization</h1>
+                <h1 class="sr-only">{{ copy.heading }}</h1>
                 <Wizard
                   v-model="step"
-                  aria-label="Set up your organization"
-                  submit-label="Create organization"
+                  :aria-label="copy.heading"
+                  :submit-label="copy.createOrganization"
                   :loading="creating"
                   @next="onNext"
                   @submit="createOrganization"
                   @cancel="startOver"
                 >
                   <Wizard.Step
-                    title="Create your organization"
-                    description="Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards."
+                    :title="copy.organizationStepTitle"
+                    :description="copy.organizationStepDescription"
                   >
                     <OrganizationStep
                       v-model:full-name="fullName"
@@ -543,14 +551,15 @@ Each variant is the same screen in another state: `get_block("account/account-on
                       v-model:accent="accent"
                       :submitted="organizationSubmitted"
                       :preview-name="previewName"
+                      :labels="labels"
                     />
                   </Wizard.Step>
                   <Wizard.Step
-                    title="Select your plan"
-                    description="What you are building decides the plan. You can change it later from Billing. Nothing here is locked in."
+                    :title="copy.planStepTitle"
+                    :description="copy.planStepDescription"
                   >
                     <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-                      <legend class="sr-only">Select your plan</legend>
+                      <legend class="sr-only">{{ copy.planStepTitle }}</legend>
 
                       <div>
                         <div class="flex flex-col gap-(--spacing-xs)">
@@ -559,7 +568,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                             variant="card"
                             orientation="horizontal"
                             :options="plans"
-                            aria-label="Plan"
+                            :aria-label="copy.planLabel"
                             @update:model-value="selectPlan"
                           >
                             <template #tag="{ option }">
@@ -580,9 +589,9 @@ Each variant is the same screen in another state: `get_block("account/account-on
                             </template>
                           </RadioGroup>
 
-                          <FieldError v-if="planSubmitted && !plan"
-                            >Select a plan to continue.</FieldError
-                          >
+                          <FieldError v-if="planSubmitted && !plan">{{
+                            copy.planRequired
+                          }}</FieldError>
 
                           <UpgradeDrawer
                             v-model:period="period"
@@ -591,6 +600,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                             v-model:address="address"
                             :open="upgradeOpen"
                             :upgrade="upgrade"
+                            :labels="labels"
                             @update:open="onOpenChange"
                             @confirm="confirmUpgrade"
                           />
@@ -599,8 +609,8 @@ Each variant is the same screen in another state: `get_block("account/account-on
                     </fieldset>
                   </Wizard.Step>
                   <Wizard.Step
-                    title="Tell us about your work"
-                    description="Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do."
+                    :title="copy.profileStepTitle"
+                    :description="copy.profileStepDescription"
                   >
                     <Alert
                       v-if="outcome === 'failed'"
@@ -611,7 +621,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                     >
                       <template #actions>
                         <Button
-                          label="Retry"
+                          :label="copy.retry"
                           variant="secondary"
                           size="small"
                           @click="createOrganization"
@@ -623,7 +633,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                       key="created"
                       severity="success"
                       size="small"
-                      label="Organization created."
+                      :label="copy.created"
                     />
 
                     <ProfileStep
@@ -632,6 +642,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                       v-model:session="session"
                       :submitted="profileSubmitted"
                       :creating="creating"
+                      :labels="labels"
                     />
                   </Wizard.Step>
                 </Wizard>
@@ -645,6 +656,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
           :owner-name="ownerName"
           :email="email"
           :accent-colors="accentColors"
+          :labels="labels"
         />
       </div>
     </main>
@@ -785,6 +797,119 @@ export const cityOptions: SelectOptionItem[] = [
 ]
 ```
 
+## `onboarding-form-copy.ts`
+
+```ts
+export const ONBOARDING_FORM_COPY = {
+  headerLabel: 'Console',
+  homeLabel: 'Azion home',
+  documentation: 'Documentation',
+
+  heading: 'Set up your organization',
+  createOrganization: 'Create organization',
+  organizationStepTitle: 'Create your organization',
+  organizationStepDescription:
+    'Everything you deploy lives inside an organization. Yours is created once, here, and you can invite people into it afterwards.',
+  planStepTitle: 'Select your plan',
+  planStepDescription:
+    'What you are building decides the plan. You can change it later from Billing. Nothing here is locked in.',
+  planLabel: 'Plan',
+  planRequired: 'Select a plan to continue.',
+  profileStepTitle: 'Tell us about your work',
+  profileStepDescription:
+    'Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do.',
+  retry: 'Retry',
+  created: 'Organization created.',
+
+  fullName: 'Your full name',
+  fullNamePlaceholder: 'Jane Doe',
+  fullNameHint: 'How the app will greet you.',
+  organizationName: 'Organization name',
+  organizationNamePlaceholder: 'Acme Inc.',
+  organizationNameHint: 'Usually your company. Everyone you invite will see it.',
+  required: 'This field is required.',
+  organizationMark: 'Organization mark',
+  organizationMarkHint: "Generated from the organization's name. Select its color.",
+  accentOrange: 'Orange',
+  accentYellow: 'Yellow',
+  accentRed: 'Red',
+  accentGreen: 'Green',
+  accentBlue: 'Blue',
+  accentViolet: 'Violet',
+  accentGray: 'Gray',
+  accentAriaLabel: (color: string) => `${color} mark`,
+  previewName: 'Your organization',
+
+  usageQuestion: 'How are you planning to use the platform?',
+  usagePersonal: 'Personal',
+  usageWork: 'Work',
+  usageStudy: 'Study',
+  roleQuestion: 'What best describes your role?',
+  roleSoftwareDeveloper: 'Software developer',
+  roleDevopsEngineer: 'DevOps engineer',
+  roleInfrastructureAnalyst: 'Infrastructure analyst',
+  roleNetworkEngineer: 'Network engineer',
+  roleSecuritySpecialist: 'Security specialist',
+  roleDataEngineer: 'Data engineer',
+  roleAiMlEngineer: 'AI/ML engineer',
+  roleIotEngineer: 'IoT engineer',
+  roleTeamLead: 'Team lead',
+  roleOther: 'Other',
+  selectOne: 'Select one to continue.',
+  sessionTitle: 'Schedule an onboarding session with an expert',
+  sessionDescription:
+    "A 30-minute call to create your first project. We'll email you to schedule it.",
+
+  previewWorkspace: 'My Workspace',
+  previewGreeting: 'Hello',
+  previewGreetingName: (name: string) => `Hello, ${name}`,
+  previewWorkspaceStatus: 'My Workspace · no projects yet',
+
+  upgrade: 'Upgrade',
+  upgradeTo: (plan: string) => `Upgrade to ${plan}`,
+  shortcutGroup: 'Drawer',
+  included: "What's included",
+  learnPricing: 'Learn more about pricing',
+  comparePlans: 'Compare plans',
+  cancel: 'Cancel',
+
+  summary: 'Summary',
+  billingPeriod: 'Billing period',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+  total: 'Total',
+
+  paymentMethod: 'Payment method',
+  endingIn: (last4: string) => `Ending in ${last4}`,
+  change: 'Change',
+  holder: 'Cardholder name',
+  holderPlaceholder: 'Jane A. Doe',
+  cardCountry: 'Country or region',
+  selectOption: 'Select an option',
+  cardNumber: 'Card number',
+  expiry: 'Expiration date',
+  expiryPlaceholder: 'MM / YY',
+  expiryHint: 'Month and year, as MM/YY.',
+  code: 'Security code',
+  codeHint: '3 or 4 digits on the back.',
+  pciNotice: 'Sensitive data is handled by a PCI-compliant payment partner.',
+  update: 'Update',
+
+  addressTitle: 'Address information',
+  useAccountInformation: 'Use the same information as my account',
+  useAccountInformationHint: 'Uncheck to bill this organization at a different address.',
+  country: 'Country',
+  postalCode: 'Postal code',
+  state: 'State or region',
+  city: 'City',
+  addressLine1: 'Address',
+  addressLine2: 'Address line 2',
+  addressLine2Hint: 'Optional. Apartment, suite or floor.'
+}
+
+export type OnboardingFormCopy = typeof ONBOARDING_FORM_COPY
+```
+
 ## `onboarding-form-data.ts`
 
 ```ts
@@ -792,6 +917,7 @@ import type {
   OnboardingFormAddress,
   OnboardingFormBillingPeriod
 } from './account-onboarding-form.vue'
+import type { OnboardingFormCopy } from './onboarding-form-copy'
 
 /** One organization mark the first step offers. */
 export interface Accent {
@@ -801,50 +927,52 @@ export interface Accent {
   colors: string[]
 }
 
-export const accents: Accent[] = [
+const ACCENTS: { value: string; key: keyof OnboardingFormCopy; colors: string[] }[] = [
   {
     value: 'orange',
-    label: 'Orange',
-    ariaLabel: 'Orange mark',
+    key: 'accentOrange',
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
     value: 'yellow',
-    label: 'Yellow',
-    ariaLabel: 'Yellow mark',
+    key: 'accentYellow',
     colors: ['var(--warning)', 'var(--warning)', 'var(--warning-mark)']
   },
   {
     value: 'red',
-    label: 'Red',
-    ariaLabel: 'Red mark',
+    key: 'accentRed',
     colors: ['var(--danger)', 'var(--danger)', 'var(--danger-mark)']
   },
   {
     value: 'green',
-    label: 'Green',
-    ariaLabel: 'Green mark',
+    key: 'accentGreen',
     colors: ['var(--success)', 'var(--success)', 'var(--success-mark)']
   },
   {
     value: 'blue',
-    label: 'Blue',
-    ariaLabel: 'Blue mark',
+    key: 'accentBlue',
     colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
   },
   {
     value: 'violet',
-    label: 'Violet',
-    ariaLabel: 'Violet mark',
+    key: 'accentViolet',
     colors: ['var(--chart-series-3)', 'var(--chart-series-3)', 'var(--chart-series-8)']
   },
   {
     value: 'gray',
-    label: 'Gray',
-    ariaLabel: 'Gray mark',
+    key: 'accentGray',
     colors: ['var(--bg-selected)', 'var(--text-muted)', 'var(--text-disabled)']
   }
 ]
+
+export const accentColorsOf = (value: string) =>
+  (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0]).colors
+
+export const accentsOf = (copy: OnboardingFormCopy): Accent[] =>
+  ACCENTS.map(({ value, key, colors }) => {
+    const label = copy[key] as string
+    return { value, label, ariaLabel: copy.accentAriaLabel(label), colors }
+  })
 
 export const accountInitials = (name: string) => {
   const words = String(name ?? '')
@@ -855,20 +983,16 @@ export const accountInitials = (name: string) => {
   return (words[0] ?? '').slice(0, 2).toUpperCase()
 }
 
-export const pricingLinks = [
-  {
-    label: 'Learn more about pricing',
-    href: 'https://example.com/pricing'
-  },
-  {
-    label: 'Compare plans',
-    href: 'https://example.com/pricing#comparison'
-  }
+export const pricingLinksOf = (copy: OnboardingFormCopy) => [
+  { label: copy.learnPricing, href: 'https://example.com/pricing' },
+  { label: copy.comparePlans, href: 'https://example.com/pricing#comparison' }
 ]
 
-export const periods: { value: OnboardingFormBillingPeriod; label: string }[] = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'yearly', label: 'Yearly' }
+export const periodsOf = (
+  copy: OnboardingFormCopy
+): { value: OnboardingFormBillingPeriod; label: string }[] => [
+  { value: 'monthly', label: copy.monthly },
+  { value: 'yearly', label: copy.yearly }
 ]
 
 export const blankAddress: OnboardingFormAddress = {
@@ -887,22 +1011,23 @@ export const blankCard = {
   code: ''
 }
 
-export const usageOptions = [
-  { value: 'personal', label: 'Personal' },
-  { value: 'work', label: 'Work' },
-  { value: 'study', label: 'Study' }
+export const usageOptionsOf = (copy: OnboardingFormCopy) => [
+  { value: 'personal', label: copy.usagePersonal },
+  { value: 'work', label: copy.usageWork },
+  { value: 'study', label: copy.usageStudy }
 ]
-export const roleOptions = [
-  { value: 'software_developer', label: 'Software developer' },
-  { value: 'devops_engineer', label: 'DevOps engineer' },
-  { value: 'infrastructure_analyst', label: 'Infrastructure analyst' },
-  { value: 'network_engineer', label: 'Network engineer' },
-  { value: 'security_specialist', label: 'Security specialist' },
-  { value: 'data_engineer', label: 'Data engineer' },
-  { value: 'ai_ml_engineer', label: 'AI/ML engineer' },
-  { value: 'iot_engineer', label: 'IoT engineer' },
-  { value: 'team_lead', label: 'Team lead' },
-  { value: 'other', label: 'Other' }
+
+export const roleOptionsOf = (copy: OnboardingFormCopy) => [
+  { value: 'software_developer', label: copy.roleSoftwareDeveloper },
+  { value: 'devops_engineer', label: copy.roleDevopsEngineer },
+  { value: 'infrastructure_analyst', label: copy.roleInfrastructureAnalyst },
+  { value: 'network_engineer', label: copy.roleNetworkEngineer },
+  { value: 'security_specialist', label: copy.roleSecuritySpecialist },
+  { value: 'data_engineer', label: copy.roleDataEngineer },
+  { value: 'ai_ml_engineer', label: copy.roleAiMlEngineer },
+  { value: 'iot_engineer', label: copy.roleIotEngineer },
+  { value: 'team_lead', label: copy.roleTeamLead },
+  { value: 'other', label: copy.roleOther }
 ]
 ```
 
@@ -911,10 +1036,24 @@ export const roleOptions = [
 ```ts
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
+  import { computed } from 'vue'
 
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
   import { accountInitials } from '../onboarding-form-data'
 
-  defineProps<{ previewName: string; ownerName: string; email: string; accentColors: string[] }>()
+  const props = withDefaults(
+    defineProps<{
+      previewName: string
+      ownerName: string
+      email: string
+      accentColors: string[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const PREVIEW_FIGURE_CLASS =
     'pointer-events-none absolute inset-y-0 start-0 m-0 flex w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) ' +
@@ -955,12 +1094,14 @@ export const roleOptions = [
 
           <span class="flex min-w-0 items-center gap-(--spacing-xs)">
             <Avatar
-              label="MW"
+              :label="accountInitials(copy.previewWorkspace)"
               size="small"
               variant="square"
               class="shrink-0"
             />
-            <span class="min-w-0 truncate text-label-md text-(--text-default)"> My Workspace </span>
+            <span class="min-w-0 truncate text-label-md text-(--text-default)">
+              {{ copy.previewWorkspace }}
+            </span>
           </span>
 
           <span class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)">
@@ -1055,10 +1196,10 @@ export const roleOptions = [
             <div class="flex min-h-(--container-2xl) flex-col gap-(--spacing-lg) p-(--spacing-lg)">
               <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
                 <p class="truncate text-title-md text-(--text-default)">
-                  {{ ownerName ? 'Hello, ' + ownerName : 'Hello' }}
+                  {{ ownerName ? copy.previewGreetingName(ownerName) : copy.previewGreeting }}
                 </p>
                 <p class="truncate text-body-sm text-(--text-muted)">
-                  My Workspace · no projects yet
+                  {{ copy.previewWorkspaceStatus }}
                 </p>
               </div>
 
@@ -1124,19 +1265,32 @@ export const roleOptions = [
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import RadioGroup from '@aziontech/ui/radio-group-root'
+  import { computed } from 'vue'
 
-  import { accents } from '../onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
+  import { accentsOf } from '../onboarding-form-data'
 
-  defineProps<{ submitted: boolean; previewName: string }>()
+  const props = withDefaults(
+    defineProps<{
+      submitted: boolean
+      previewName: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const fullName = defineModel<string>('fullName', { required: true })
   const organizationName = defineModel<string>('organizationName', { required: true })
   const accent = defineModel<string>('accent', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const accents = computed(() => accentsOf(copy.value))
 </script>
 
 <template>
   <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-    <legend class="sr-only">Create your organization</legend>
+    <legend class="sr-only">{{ copy.organizationStepTitle }}</legend>
 
     <div>
       <div class="flex flex-col gap-(--spacing-lg)">
@@ -1144,18 +1298,16 @@ export const roleOptions = [
           required
           :invalid="submitted && !fullName.trim()"
         >
-          <Field.Label>Your full name</Field.Label>
+          <Field.Label>{{ copy.fullName }}</Field.Label>
           <Input
             v-model="fullName"
             name="fullName"
             size="large"
-            placeholder="Jane Doe"
+            :placeholder="copy.fullNamePlaceholder"
             autocomplete="name"
           />
           <Field.Description>{{
-            submitted && !fullName.trim()
-              ? 'This field is required.'
-              : 'How the app will greet you.'
+            submitted && !fullName.trim() ? copy.required : copy.fullNameHint
           }}</Field.Description>
         </Field>
 
@@ -1163,22 +1315,20 @@ export const roleOptions = [
           required
           :invalid="submitted && !organizationName.trim()"
         >
-          <Field.Label>Organization name</Field.Label>
+          <Field.Label>{{ copy.organizationName }}</Field.Label>
           <Input
             v-model="organizationName"
             name="organizationName"
             size="large"
-            placeholder="Acme Inc."
+            :placeholder="copy.organizationNamePlaceholder"
           />
           <Field.Description>{{
-            submitted && !organizationName.trim()
-              ? 'This field is required.'
-              : 'Usually your company. Everyone you invite will see it.'
+            submitted && !organizationName.trim() ? copy.required : copy.organizationNameHint
           }}</Field.Description>
         </Field>
 
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">Organization mark</Field.Legend>
+          <Field.Legend type="label">{{ copy.organizationMark }}</Field.Legend>
           <div
             class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3 sm:[&>[role=radiogroup]]:grid-cols-4"
           >
@@ -1187,7 +1337,7 @@ export const roleOptions = [
               variant="card"
               orientation="horizontal"
               :options="accents"
-              aria-label="Organization mark"
+              :aria-label="copy.organizationMark"
               class="w-full"
             >
               <template #option="{ option }">
@@ -1205,9 +1355,7 @@ export const roleOptions = [
               </template>
             </RadioGroup>
           </div>
-          <FieldDescription
-            >Generated from the organization's name. Select its color.</FieldDescription
-          >
+          <FieldDescription>{{ copy.organizationMarkHint }}</FieldDescription>
         </fieldset>
       </div>
     </div>
@@ -1223,14 +1371,28 @@ export const roleOptions = [
   import FieldError from '@aziontech/ui/field-error'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
-  import { roleOptions, usageOptions } from '../onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
+  import { roleOptionsOf, usageOptionsOf } from '../onboarding-form-data'
 
-  defineProps<{ submitted: boolean; creating: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      submitted: boolean
+      creating: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const usage = defineModel<string | undefined>('usage', { required: true })
   const role = defineModel<string | undefined>('role', { required: true })
   const session = defineModel<boolean>('session', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const usageOptions = computed(() => usageOptionsOf(copy.value))
+  const roleOptions = computed(() => roleOptionsOf(copy.value))
 </script>
 
 <template>
@@ -1238,26 +1400,26 @@ export const roleOptions = [
     class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
     :disabled="creating"
   >
-    <legend class="sr-only">Tell us about your work</legend>
+    <legend class="sr-only">{{ copy.profileStepTitle }}</legend>
 
     <div>
       <div class="flex flex-col gap-(--spacing-lg)">
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">How are you planning to use the platform?</Field.Legend>
+          <Field.Legend type="label">{{ copy.usageQuestion }}</Field.Legend>
           <div class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3">
             <RadioGroup
               v-model="usage"
               variant="card"
               orientation="horizontal"
               :options="usageOptions"
-              aria-label="How are you planning to use the platform?"
+              :aria-label="copy.usageQuestion"
             />
           </div>
-          <FieldError v-if="submitted && !usage">Select one to continue.</FieldError>
+          <FieldError v-if="submitted && !usage">{{ copy.selectOne }}</FieldError>
         </fieldset>
 
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">What best describes your role?</Field.Legend>
+          <Field.Legend type="label">{{ copy.roleQuestion }}</Field.Legend>
           <div
             class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-2 sm:[&>[role=radiogroup]]:grid-cols-3"
           >
@@ -1266,21 +1428,18 @@ export const roleOptions = [
               variant="card"
               orientation="horizontal"
               :options="roleOptions"
-              aria-label="What best describes your role?"
+              :aria-label="copy.roleQuestion"
             />
           </div>
-          <FieldError v-if="submitted && !role">Select one to continue.</FieldError>
+          <FieldError v-if="submitted && !role">{{ copy.selectOne }}</FieldError>
         </fieldset>
 
         <Field.Label>
           <Field orientation="horizontal">
             <Switch v-model="session" />
             <Field.Content>
-              <Field.Title>Schedule an onboarding session with an expert</Field.Title>
-              <Field.Description
-                >A 30-minute call to create your first project. We'll email you to schedule
-                it.</Field.Description
-              >
+              <Field.Title>{{ copy.sessionTitle }}</Field.Title>
+              <Field.Description>{{ copy.sessionDescription }}</Field.Description>
             </Field.Content>
           </Field>
         </Field.Label>
@@ -1299,9 +1458,19 @@ export const roleOptions = [
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import type { OnboardingFormAddress } from '../account-onboarding-form.vue'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
   import { cityOptions, countryOptions, stateOptions } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const address = defineModel<OnboardingFormAddress & { useAccountInformation: boolean }>(
     'address',
@@ -1309,18 +1478,20 @@ export const roleOptions = [
       required: true
     }
   )
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 </script>
 
 <template>
   <Card
-    title="Address information"
+    :title="copy.addressTitle"
     :padded="false"
   >
     <template #default>
       <fieldset
         class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 px-(--spacing-lg) py-(--spacing-lg)"
       >
-        <legend class="sr-only">Address information</legend>
+        <legend class="sr-only">{{ copy.addressTitle }}</legend>
 
         <Field orientation="horizontal">
           <Checkbox
@@ -1328,20 +1499,18 @@ export const roleOptions = [
             name="useAccountInformation"
           />
           <Field.Content>
-            <Field.Label>Use the same information as my account</Field.Label>
-            <Field.Description
-              >Uncheck to bill this organization at a different address.</Field.Description
-            >
+            <Field.Label>{{ copy.useAccountInformation }}</Field.Label>
+            <Field.Description>{{ copy.useAccountInformationHint }}</Field.Description>
           </Field.Content>
         </Field>
 
         <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
           <Field>
-            <Field.Label>Country</Field.Label>
+            <Field.Label>{{ copy.country }}</Field.Label>
             <Select
               :options="countryOptions"
               v-model="address.country"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -1349,7 +1518,7 @@ export const roleOptions = [
             </Select>
           </Field>
           <Field>
-            <Field.Label>Postal code</Field.Label>
+            <Field.Label>{{ copy.postalCode }}</Field.Label>
             <Input
               v-model="address.postalCode"
               name="postalCode"
@@ -1358,11 +1527,11 @@ export const roleOptions = [
             />
           </Field>
           <Field>
-            <Field.Label>State or region</Field.Label>
+            <Field.Label>{{ copy.state }}</Field.Label>
             <Select
               :options="stateOptions"
               v-model="address.state"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -1370,11 +1539,11 @@ export const roleOptions = [
             </Select>
           </Field>
           <Field>
-            <Field.Label>City</Field.Label>
+            <Field.Label>{{ copy.city }}</Field.Label>
             <Select
               :options="cityOptions"
               v-model="address.city"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -1384,7 +1553,7 @@ export const roleOptions = [
         </div>
 
         <Field>
-          <Field.Label>Address</Field.Label>
+          <Field.Label>{{ copy.addressLine1 }}</Field.Label>
           <Input
             v-model="address.line1"
             name="addressLine1"
@@ -1393,14 +1562,14 @@ export const roleOptions = [
           />
         </Field>
         <Field>
-          <Field.Label>Address line 2</Field.Label>
+          <Field.Label>{{ copy.addressLine2 }}</Field.Label>
           <Input
             v-model="address.line2"
             name="addressLine2"
             size="large"
             autocomplete="address-line2"
           />
-          <Field.Description>Optional. Apartment, suite or floor.</Field.Description>
+          <Field.Description>{{ copy.addressLine2Hint }}</Field.Description>
         </Field>
       </fieldset>
     </template>
@@ -1415,26 +1584,38 @@ export const roleOptions = [
   import Card from '@aziontech/ui/card'
   import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     OnboardingFormBillingPeriod,
     OnboardingFormCharge
   } from '../account-onboarding-form.vue'
-  import { periods } from '../onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
+  import { periodsOf } from '../onboarding-form-data'
 
-  defineProps<{ charge: OnboardingFormCharge | null }>()
+  const props = withDefaults(
+    defineProps<{
+      charge: OnboardingFormCharge | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const period = defineModel<OnboardingFormBillingPeriod>('period', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const periods = computed(() => periodsOf(copy.value))
 </script>
 
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Summary</p>
+      <p class="text-label-lg text-(--text-default)">{{ copy.summary }}</p>
       <ToggleGroup
         v-model="period"
         :options="periods"
-        aria-label="Billing period"
+        :aria-label="copy.billingPeriod"
       />
     </template>
 
@@ -1466,7 +1647,7 @@ export const roleOptions = [
         <div
           class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
         >
-          <span class="text-title-sm text-(--text-default)">Total</span>
+          <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">
             <span class="text-heading-xs text-(--text-default)">{{ charge.total.value }}</span>
             <span class="text-body-sm text-(--text-muted)">{{ charge.total.suffix }}</span>
@@ -1505,12 +1686,21 @@ export const roleOptions = [
     OnboardingFormBillingPeriod,
     OnboardingFormPlan
   } from '../account-onboarding-form.vue'
-  import { pricingLinks } from '../onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
+  import { pricingLinksOf } from '../onboarding-form-data'
   import UpgradeAddressCard from './upgrade-address-card.vue'
   import UpgradeChargeCard from './upgrade-charge-card.vue'
   import UpgradePaymentCard, { type OnboardingFormCard } from './upgrade-payment-card.vue'
 
-  const props = defineProps<{ open: boolean; upgrade: OnboardingFormPlan | undefined }>()
+  const props = withDefaults(
+    defineProps<{
+      open: boolean
+      upgrade: OnboardingFormPlan | undefined
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ 'update:open': [open: boolean]; confirm: [] }>()
 
@@ -1524,6 +1714,8 @@ export const roleOptions = [
     }
   )
 
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const pricingLinks = computed(() => pricingLinksOf(copy.value))
   const upgradeFeatures = computed(() => props.upgrade?.features ?? [])
   const charge = computed(() => props.upgrade?.charge?.[period.value] ?? null)
 
@@ -1532,8 +1724,8 @@ export const roleOptions = [
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upgrade',
-    group: 'Drawer',
+    label: copy.value.upgrade,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => props.open,
     handler: () => formEl.value?.requestSubmit()
@@ -1551,12 +1743,12 @@ export const roleOptions = [
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="upgrade ? 'Upgrade to ' + upgrade.name : 'Upgrade'"
+        :aria-label="upgrade ? copy.upgradeTo(upgrade.name) : copy.upgrade"
         novalidate
         @submit.prevent="emit('confirm')"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to {{ upgrade?.name }}</DrawerTitle>
+          <DrawerTitle>{{ copy.upgradeTo(upgrade?.name ?? '') }}</DrawerTitle>
         </PanelHeader>
 
         <PanelBody>
@@ -1571,7 +1763,7 @@ export const roleOptions = [
                 <h3
                   class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) lg:py-(--spacing-sm)"
                 >
-                  What's included
+                  {{ copy.included }}
                 </h3>
 
                 <div class="px-(--spacing-xs)">
@@ -1601,14 +1793,19 @@ export const roleOptions = [
               <UpgradeChargeCard
                 v-model:period="period"
                 :charge="charge"
+                :labels="labels"
               />
 
               <UpgradePaymentCard
                 v-model:card="card"
                 v-model:editing="editing"
+                :labels="labels"
               />
 
-              <UpgradeAddressCard v-model:address="address" />
+              <UpgradeAddressCard
+                v-model:address="address"
+                :labels="labels"
+              />
             </div>
           </div>
         </PanelBody>
@@ -1621,7 +1818,7 @@ export const roleOptions = [
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="emit('update:open', false)"
@@ -1635,7 +1832,7 @@ export const roleOptions = [
                 type="submit"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Upgrade
+                {{ copy.upgrade }}
                 <Kbd
                   meta
                   key-name="enter"
@@ -1663,7 +1860,9 @@ export const roleOptions = [
   import Input from '@aziontech/ui/input'
   import PaymentBrand from '@aziontech/ui/payment-brand'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
   import { blankCard } from '../onboarding-form-data'
   import { countryOptions } from '../sample'
 
@@ -1683,8 +1882,18 @@ export const roleOptions = [
     code: string
   }
 
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
   const card = defineModel<OnboardingFormCard>('card', { required: true })
   const editing = defineModel<boolean>('editing', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const startEditing = () => {
     Object.assign(card.value, blankCard)
@@ -1703,7 +1912,7 @@ export const roleOptions = [
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.paymentMethod"
     :padded="false"
   >
     <template #default>
@@ -1714,10 +1923,10 @@ export const roleOptions = [
         >
           <PaymentBrand brand="visa" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            Ending in {{ card.last4 }}
+            {{ copy.endingIn(card.last4) }}
           </p>
           <Button
-            label="Change"
+            :label="copy.change"
             variant="outline"
             size="small"
             @click="startEditing"
@@ -1726,25 +1935,25 @@ export const roleOptions = [
 
         <template v-else>
           <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-            <legend class="sr-only">Payment method</legend>
+            <legend class="sr-only">{{ copy.paymentMethod }}</legend>
 
             <Field>
-              <Field.Label>Cardholder name</Field.Label>
+              <Field.Label>{{ copy.holder }}</Field.Label>
               <Input
                 v-model="card.holder"
                 name="cardholderName"
                 size="large"
-                placeholder="Jane A. Doe"
+                :placeholder="copy.holderPlaceholder"
                 autocomplete="cc-name"
               />
             </Field>
 
             <Field>
-              <Field.Label>Country or region</Field.Label>
+              <Field.Label>{{ copy.cardCountry }}</Field.Label>
               <Select
                 :options="countryOptions"
                 v-model="card.country"
-                placeholder="Select an option"
+                :placeholder="copy.selectOption"
                 size="large"
               >
                 <Select.Trigger />
@@ -1753,7 +1962,7 @@ export const roleOptions = [
             </Field>
 
             <Field>
-              <Field.Label>Card number</Field.Label>
+              <Field.Label>{{ copy.cardNumber }}</Field.Label>
               <Input
                 v-model="card.number"
                 name="cardNumber"
@@ -1766,19 +1975,19 @@ export const roleOptions = [
 
             <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
               <Field>
-                <Field.Label>Expiration date</Field.Label>
+                <Field.Label>{{ copy.expiry }}</Field.Label>
                 <Input
                   v-model="card.expiry"
                   name="cardExpiry"
                   size="large"
-                  placeholder="MM / YY"
+                  :placeholder="copy.expiryPlaceholder"
                   autocomplete="cc-exp"
                   inputmode="numeric"
                 />
-                <Field.Description>Month and year, as MM/YY.</Field.Description>
+                <Field.Description>{{ copy.expiryHint }}</Field.Description>
               </Field>
               <Field>
-                <Field.Label>Security code</Field.Label>
+                <Field.Label>{{ copy.code }}</Field.Label>
                 <Input
                   v-model="card.code"
                   name="cardSecurityCode"
@@ -1787,14 +1996,14 @@ export const roleOptions = [
                   autocomplete="cc-csc"
                   inputmode="numeric"
                 />
-                <Field.Description>3 or 4 digits on the back.</Field.Description>
+                <Field.Description>{{ copy.codeHint }}</Field.Description>
               </Field>
             </div>
 
             <Alert
               severity="info"
               size="small"
-              label="Sensitive data is handled by a PCI-compliant payment partner."
+              :label="copy.pciNotice"
             />
           </fieldset>
 
@@ -1802,7 +2011,7 @@ export const roleOptions = [
             <div class="w-full sm:w-fit">
               <Button
                 class="w-full"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="editing = false"
@@ -1811,7 +2020,7 @@ export const roleOptions = [
             <div class="w-full sm:w-fit">
               <Button
                 class="w-full"
-                label="Update"
+                :label="copy.update"
                 variant="primary"
                 size="medium"
                 @click="updateCard"

@@ -161,6 +161,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `dns-zone-copy.ts`; pass `labels` with any key (`{ addRecord: 'Novo registro' }`) to replace it.
 - **Tabs:** short nouns, e.g. "Main settings", "Records".
 - **Section titles:** a noun or a short instruction, e.g. "General", "Configure your nameserver".
 - **Row descriptions:** one sentence that ends with a period, e.g. "Give a unique and descriptive name to identify your zone."
@@ -226,7 +227,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, reactive, ref, useId, watch } from 'vue'
 
-  import { DNS_ZONE_POLICY_TYPES } from './dns-zone-policy'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from './dns-zone-copy'
+  import { dnsZonePolicyTypes } from './dns-zone-policy'
   import DnsZoneRecordsTab from './parts/dns-zone-records-tab.vue'
   import DnsZoneSettingsTab from './parts/dns-zone-settings-tab.vue'
   import { sampleRecords, sampleZone } from './sample'
@@ -286,6 +288,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
     description: string
   }
 
+  export type DnsZoneDetailLabels = Partial<DnsZoneCopy>
+
   export interface DnsZoneDetailProps {
     /** The zone; the settings form opens on it and Discard returns to it. Left out, the sample renders. */
     zone?: DnsZoneDetailZone
@@ -299,6 +303,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
     saving?: boolean
     /** Shows Import zone file in the Records heading. */
     importable?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DnsZoneDetailLabels
   }
 
   const props = withDefaults(defineProps<DnsZoneDetailProps>(), {
@@ -307,7 +313,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
     loading: false,
     error: '',
     saving: false,
-    importable: false
+    importable: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -325,15 +332,17 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
   const activeTab = defineModel<DnsZoneDetailTab>('tab', { default: 'main-settings' })
 
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+
   const zone = computed<DnsZoneDetailZone>(() => props.zone ?? sampleZone)
   const records = computed<DnsZoneDetailRecord[]>(
     () => props.records ?? (props.loading || props.error ? [] : sampleRecords)
   )
 
-  const tabs: { value: DnsZoneDetailTab; label: string }[] = [
-    { value: 'main-settings', label: 'Main settings' },
-    { value: 'records', label: 'Records' }
-  ]
+  const tabs = computed<{ value: DnsZoneDetailTab; label: string }[]>(() => [
+    { value: 'main-settings', label: copy.value.tabMainSettings },
+    { value: 'records', label: copy.value.tabRecords }
+  ])
 
   const settingsOf = (source: DnsZoneDetailZone): DnsZoneDetailSettings => ({
     name: source.name,
@@ -360,8 +369,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
   )
 
   const validate = () => {
-    errors.name = settings.name.trim() ? '' : 'This field is required.'
-    errors.domain = settings.domain.trim() ? '' : 'This field is required.'
+    errors.name = settings.name.trim() ? '' : copy.value.required
+    errors.domain = settings.domain.trim() ? '' : copy.value.required
     return !errors.name && !errors.domain
   }
 
@@ -381,28 +390,37 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
     emit('discard', event)
   }
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'id', header: 'ID', sortable: true, minWidth: 80 },
-    { accessorKey: 'type', header: 'Type', sortable: true, minWidth: 104 },
-    { accessorKey: 'value', header: 'Value', grow: 2 },
-    { accessorKey: 'ttl', header: 'TTL (seconds)', sortable: true, minWidth: 80 },
-    { accessorKey: 'policy', header: 'Policy', minWidth: 80 },
-    { accessorKey: 'weight', header: 'Weight', minWidth: 80 },
-    { accessorKey: 'description', header: 'Description', grow: 2 },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const columns = computed<TableColumn[]>(() => {
+    const c = copy.value
+    return [
+      {
+        accessorKey: 'name',
+        header: c.columnName,
+        sortable: true,
+        principal: true,
+        hideable: false
+      },
+      { accessorKey: 'id', header: c.columnId, sortable: true, minWidth: 80 },
+      { accessorKey: 'type', header: c.columnType, sortable: true, minWidth: 104 },
+      { accessorKey: 'value', header: c.columnValue, grow: 2 },
+      { accessorKey: 'ttl', header: c.columnTtl, sortable: true, minWidth: 80 },
+      { accessorKey: 'policy', header: c.columnPolicy, minWidth: 80 },
+      { accessorKey: 'weight', header: c.columnWeight, minWidth: 80 },
+      { accessorKey: 'description', header: c.columnDescription, grow: 2 },
+      { id: 'actions', type: 'action', hideable: false }
+    ]
+  })
 
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.columnName },
     {
       key: 'type',
-      label: 'Type',
+      label: copy.value.columnType,
       options: ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'].map((value) => ({ value }))
     },
-    { key: 'policy', label: 'Policy', options: DNS_ZONE_POLICY_TYPES },
-    { key: 'value', label: 'Value' }
-  ]
+    { key: 'policy', label: copy.value.columnPolicy, options: dnsZonePolicyTypes(copy.value) },
+    { key: 'value', label: copy.value.columnValue }
+  ])
 
   const collection = useCollection({
     items: records,
@@ -446,6 +464,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
         :name-message-id="nameMessageId"
         :domain-message-id="domainMessageId"
         :nameserver-message-id="nameserverMessageId"
+        :labels="labels"
         @save="save"
         @shortcut="onSaveShortcut"
         @discard="discard"
@@ -459,6 +478,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
         :error="error"
         :importable="importable"
         :blocked="blocked"
+        :labels="labels"
         @create="(event: MouseEvent) => emit('create', event)"
         @import="(event: MouseEvent) => emit('import', event)"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
@@ -521,13 +541,15 @@ legacy  IN HINFO "PC" "Linux"`
 ## `dns-zone-policy.ts`
 
 ```ts
-export const DNS_ZONE_POLICY_TYPES = [
-  { value: 'simple', label: 'Simple' },
-  { value: 'weighted', label: 'Weighted' }
+import type { DnsZoneCopy } from './dns-zone-copy'
+
+export const dnsZonePolicyTypes = (copy: DnsZoneCopy) => [
+  { value: 'simple', label: copy.policySimple },
+  { value: 'weighted', label: copy.policyWeighted }
 ]
 
-export const dnsZonePolicyLabel = (value: string) =>
-  DNS_ZONE_POLICY_TYPES.find((policy) => policy.value === value)?.label ?? ''
+export const dnsZonePolicyLabel = (copy: DnsZoneCopy, value: string) =>
+  dnsZonePolicyTypes(copy).find((policy) => policy.value === value)?.label ?? ''
 ```
 
 ## `parts/dns-zone-records-tab.vue`
@@ -553,10 +575,11 @@ export const dnsZonePolicyLabel = (value: string) =>
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { UseCollectionReturn } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { DnsZoneDetailRecord, DnsZoneDetailZone } from '../detail-dns-zone.vue'
-  import { dnsZonePolicyLabel as policyLabel } from '../dns-zone-policy'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
+  import { dnsZonePolicyLabel } from '../dns-zone-policy'
 
   export interface DnsZoneRecordsTabProps {
     /** The zone the records belong to. */
@@ -571,9 +594,11 @@ export const dnsZonePolicyLabel = (value: string) =>
     importable: boolean
     /** The controls are locked while nothing can be filtered. */
     blocked: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DnsZoneCopy>
   }
 
-  const props = defineProps<DnsZoneRecordsTabProps>()
+  const props = withDefaults(defineProps<DnsZoneRecordsTabProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     create: [event: MouseEvent]
@@ -597,6 +622,9 @@ export const dnsZonePolicyLabel = (value: string) =>
     loading: fetching
   } = props.collection
 
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+  const policyLabel = (value: string) => dnsZonePolicyLabel(copy.value, value)
+
   const onRowAction = (event: Event, value: DropdownMenuItemValue, record: DnsZoneDetailRecord) =>
     emit('row-action', event, { value, record })
 
@@ -607,14 +635,14 @@ export const dnsZonePolicyLabel = (value: string) =>
   <section class="min-h-0 flex-1">
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <PageHeader
-        title="Records"
-        description="The authoritative records this zone answers with."
+        :title="copy.recordsTitle"
+        :description="copy.recordsDescription"
         size="small"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -623,14 +651,14 @@ export const dnsZonePolicyLabel = (value: string) =>
           />
           <Button
             v-if="importable"
-            label="Import zone file"
+            :label="copy.importZoneFile"
             icon="az az-file-import"
             variant="outline"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
           />
           <Button
-            label="Add record"
+            :label="copy.addRecord"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -644,14 +672,14 @@ export const dnsZonePolicyLabel = (value: string) =>
             <div class="flex min-w-0 grow">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Filter records"
-                aria-label="Filter records"
+                :placeholder="copy.filterRecords"
+                :aria-label="copy.filterRecords"
                 :disabled="blocked"
               />
             </div>
             <div class="flex shrink-0 items-center gap-(--spacing-xs)">
               <Tooltip
-                content="Refresh"
+                :content="copy.refresh"
                 class="shrink-0"
               >
                 <IconButton
@@ -659,12 +687,12 @@ export const dnsZonePolicyLabel = (value: string) =>
                   variant="outline"
                   size="medium"
                   :loading="loading"
-                  aria-label="Refresh"
+                  :aria-label="copy.refresh"
                   @click="(event: MouseEvent) => emit('refresh', event)"
                 />
               </Tooltip>
               <Tooltip
-                content="Download CSV"
+                :content="copy.downloadCsv"
                 class="shrink-0"
               >
                 <IconButton
@@ -672,13 +700,13 @@ export const dnsZonePolicyLabel = (value: string) =>
                   variant="outline"
                   size="medium"
                   :disabled="blocked || !matchingItems.length"
-                  aria-label="Download CSV"
+                  :aria-label="copy.downloadCsv"
                   @click="tableEl?.exportCsv({ filename: 'records.csv' })"
                 />
               </Tooltip>
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Table preferences"
+                :title="copy.tablePreferences"
                 :disabled="blocked"
               />
             </div>
@@ -687,7 +715,7 @@ export const dnsZonePolicyLabel = (value: string) =>
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <Card
@@ -738,7 +766,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                     <DropdownMenuGroup>
                       <DropdownMenuItem
                         value="edit"
-                        label="Edit"
+                        :label="copy.edit"
                       >
                         <template #leading
                           ><i
@@ -750,7 +778,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                     <DropdownMenuGroup>
                       <DropdownMenuItem
                         value="delete"
-                        label="Delete"
+                        :label="copy.delete"
                         severity="danger"
                       >
                         <template #leading
@@ -768,12 +796,12 @@ export const dnsZonePolicyLabel = (value: string) =>
                     v-if="status === 'no-match'"
                     size="medium"
                     icon="az az-filter-off"
-                    title="No matching records"
-                    description="No record matches these filters."
+                    :title="copy.noMatchTitle"
+                    :description="copy.noMatchDescription"
                   >
                     <template #actions>
                       <Button
-                        label="Clear filters"
+                        :label="copy.clearFilters"
                         variant="outline"
                         size="small"
                         @click="clearFilters"
@@ -785,20 +813,20 @@ export const dnsZonePolicyLabel = (value: string) =>
                     v-else
                     size="medium"
                     icon="az az-list"
-                    title="No records yet"
-                    :description="`Add a record, or import a zone file, so this zone starts answering for ${zone.domain}.`"
+                    :title="copy.emptyTitle"
+                    :description="copy.emptyDescription(zone.domain)"
                   >
                     <template #actions>
                       <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                         <Button
-                          label="Add record"
+                          :label="copy.addRecord"
                           icon="az az-plus"
                           variant="secondary"
                           size="small"
                           @click="(event: MouseEvent) => emit('create', event)"
                         />
                         <Button
-                          label="Import zone file"
+                          :label="copy.importZoneFile"
                           icon="az az-upload"
                           variant="outline"
                           size="small"
@@ -845,6 +873,7 @@ export const dnsZonePolicyLabel = (value: string) =>
   import { computed } from 'vue'
 
   import type { DnsZoneDetailSettings, DnsZoneDetailZone } from '../detail-dns-zone.vue'
+  import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
 
   export interface DnsZoneSettingsTabProps {
     /** The zone whose nameservers and DNSSEC key the form shows. */
@@ -859,9 +888,11 @@ export const dnsZonePolicyLabel = (value: string) =>
     domainMessageId: string
     /** Id of the nameserver description. */
     nameserverMessageId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DnsZoneCopy>
   }
 
-  const props = defineProps<DnsZoneSettingsTabProps>()
+  const props = withDefaults(defineProps<DnsZoneSettingsTabProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: Event]
@@ -872,43 +903,26 @@ export const dnsZonePolicyLabel = (value: string) =>
   const settings = defineModel<DnsZoneDetailSettings>('settings', { required: true })
   const errors = defineModel<{ name: string; domain: string }>('errors', { required: true })
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const dnssecKeys = computed(() => [
-    {
-      label: 'Key tag',
-      value: props.zone.dnssecKey.keyTag,
-      description:
-        'Unique identifier for the DNSSEC key used to sign your zone. Use this value with your domain provider.'
-    },
-    {
-      label: 'Algorithm',
-      value: props.zone.dnssecKey.algorithm,
-      description: 'Specifies the algorithm used to generate the DNSSEC key.'
-    },
-    {
-      label: 'Digest type',
-      value: props.zone.dnssecKey.digestType,
-      description: 'Indicates the hash function used for the DNSSEC digest.'
-    },
-    {
-      label: 'Digest',
-      value: props.zone.dnssecKey.digest,
-      description:
-        'Cryptographic hash of the public key for DNSSEC validation. Provide this to your provider.'
-    }
-  ])
+  const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
 
-  const DNSSEC_DESCRIPTION =
-    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing ' +
-    'attacks. Configure the key tag and digest values in your domain provider to ' +
-    'complete the setup.'
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const dnssecKeys = computed(() => {
+    const c = copy.value
+    const key = props.zone.dnssecKey
+    return [
+      { label: c.keyTag, value: key.keyTag, description: c.keyTagDescription },
+      { label: c.algorithm, value: key.algorithm, description: c.algorithmDescription },
+      { label: c.digestType, value: key.digestType, description: c.digestTypeDescription },
+      { label: c.digest, value: key.digest, description: c.digestDescription }
+    ]
+  })
 </script>
 
 <template>
   <section class="flex min-h-0 flex-1 flex-col">
     <form
       class="flex min-h-full min-w-0 flex-col"
-      aria-label="Zone settings"
+      :aria-label="copy.formLabel"
       novalidate
       @submit.prevent="(event: Event) => emit('save', event)"
     >
@@ -918,25 +932,25 @@ export const dnsZonePolicyLabel = (value: string) =>
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="saving"
           >
-            <legend class="sr-only">Zone settings</legend>
+            <legend class="sr-only">{{ copy.formLabel }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How this zone is identified across the platform."
+              :label="copy.generalLabel"
+              :hint="copy.generalHint"
               anchor="general"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Name"
+                      :title="copy.nameTitle"
                       required
-                      description="Give a unique and descriptive name to identify your zone."
+                      :description="copy.nameDescription"
                     >
                       <Input
                         v-model="settings.name"
                         size="large"
                         class="w-full"
-                        aria-label="Name"
+                        :aria-label="copy.nameTitle"
                         autocomplete="off"
                         required
                         :invalid="!!errors.name"
@@ -952,15 +966,15 @@ export const dnsZonePolicyLabel = (value: string) =>
                     </SettingsRow>
 
                     <SettingsRow
-                      title="Domain name"
+                      :title="copy.domainTitle"
                       required
-                      description="Provide the domain name you want to host. Example: example.com."
+                      :description="copy.domainDescription"
                     >
                       <Input
                         v-model="settings.domain"
                         size="large"
                         class="w-full"
-                        aria-label="Domain name"
+                        :aria-label="copy.domainTitle"
                         autocomplete="off"
                         required
                         :invalid="!!errors.domain"
@@ -980,16 +994,16 @@ export const dnsZonePolicyLabel = (value: string) =>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Configure your nameserver"
-              hint="Make this zone the authoritative DNS for the domain."
+              :label="copy.nameserverLabel"
+              :hint="copy.nameserverHint"
               anchor="configure-your-nameserver"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Nameservers"
-                      description="Make this zone the authoritative DNS for the domain by copying the nameserver values."
+                      :title="copy.nameserversTitle"
+                      :description="copy.nameserversDescription"
                       stackable
                     >
                       <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -1002,21 +1016,21 @@ export const dnsZonePolicyLabel = (value: string) =>
                             :model-value="ns"
                             size="large"
                             class="min-w-0 flex-1"
-                            :aria-label="'Nameserver ' + (index + 1)"
+                            :aria-label="copy.nameserverAt(index + 1)"
                             monospace
                             readonly
                           />
                           <CopyButton
                             variant="ghost"
                             :value="ns"
-                            :aria-label="'Copy nameserver ' + (index + 1)"
+                            :aria-label="copy.copyNameserver(index + 1)"
                             size="small"
                           />
                         </InputGroupRoot>
                       </div>
-                      <FieldDescription :id="nameserverMessageId"
-                        >Add the nameservers in your domain provider.</FieldDescription
-                      >
+                      <FieldDescription :id="nameserverMessageId">{{
+                        copy.nameserversHint
+                      }}</FieldDescription>
                     </SettingsRow>
                   </ItemList>
                 </template>
@@ -1024,21 +1038,21 @@ export const dnsZonePolicyLabel = (value: string) =>
             </SettingsGroup>
 
             <SettingsGroup
-              label="DNSSEC"
-              hint="Signs the zone so resolvers can detect spoofed answers."
+              :label="copy.dnssecLabel"
+              :hint="copy.dnssecHint"
               anchor="dnssec"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Enable DNSSEC"
-                      :description="DNSSEC_DESCRIPTION"
+                      :title="copy.dnssecTitle"
+                      :description="copy.dnssecDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="settings.dnssec"
-                        aria-label="Enable DNSSEC"
+                        :aria-label="copy.dnssecTitle"
                         :disabled="saving"
                       />
                     </SettingsRow>
@@ -1066,7 +1080,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                           <CopyButton
                             variant="ghost"
                             :value="key.value"
-                            :aria-label="'Copy ' + key.label"
+                            :aria-label="copy.copyKey(key.label)"
                             size="small"
                           />
                         </InputGroupRoot>
@@ -1078,21 +1092,21 @@ export const dnsZonePolicyLabel = (value: string) =>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Status"
-              hint="A zone can be held inactive while its records are being built."
+              :label="copy.statusLabel"
+              :hint="copy.statusHint"
               anchor="status"
             >
               <Card :padded="false">
                 <template #default>
                   <ItemList>
                     <SettingsRow
-                      title="Active"
-                      description="When active, the zone answers authoritative DNS queries for the domain."
+                      :title="copy.activeTitle"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="settings.active"
-                        aria-label="Active"
+                        :aria-label="copy.activeTitle"
                         :disabled="saving"
                       />
                     </SettingsRow>
@@ -1115,12 +1129,12 @@ export const dnsZonePolicyLabel = (value: string) =>
           shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >
-          You have unsaved changes.
+          {{ copy.unsavedChanges }}
 
           <template #actions>
             <Button
               type="button"
-              label="Discard"
+              :label="copy.discard"
               variant="outline"
               size="medium"
               :disabled="saving"
@@ -1133,7 +1147,7 @@ export const dnsZonePolicyLabel = (value: string) =>
               :loading="saving"
               :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 size="small"
@@ -1147,4 +1161,130 @@ export const dnsZonePolicyLabel = (value: string) =>
     </form>
   </section>
 </template>
+```
+
+## `dns-zone-copy.ts`
+
+```ts
+export const DNS_ZONE_COPY = {
+  tabMainSettings: 'Main settings',
+  tabRecords: 'Records',
+  required: 'This field is required.',
+
+  formLabel: 'Zone settings',
+  generalLabel: 'General',
+  generalHint: 'How this zone is identified across the platform.',
+  nameTitle: 'Name',
+  nameDescription: 'Give a unique and descriptive name to identify your zone.',
+  domainTitle: 'Domain name',
+  domainDescription: 'Provide the domain name you want to host. Example: example.com.',
+  nameserverLabel: 'Configure your nameserver',
+  nameserverHint: 'Make this zone the authoritative DNS for the domain.',
+  nameserversTitle: 'Nameservers',
+  nameserversDescription:
+    'Make this zone the authoritative DNS for the domain by copying the nameserver values.',
+  nameserverAt: (position: number) => `Nameserver ${position}`,
+  copyNameserver: (position: number) => `Copy nameserver ${position}`,
+  nameserversHint: 'Add the nameservers in your domain provider.',
+  dnssecLabel: 'DNSSEC',
+  dnssecHint: 'Signs the zone so resolvers can detect spoofed answers.',
+  dnssecTitle: 'Enable DNSSEC',
+  dnssecDescription:
+    'Enable DNSSEC to secure your DNS zone against cache poisoning and spoofing attacks. Configure the key tag and digest values in your domain provider to complete the setup.',
+  keyTag: 'Key tag',
+  keyTagDescription:
+    'Unique identifier for the DNSSEC key used to sign your zone. Use this value with your domain provider.',
+  algorithm: 'Algorithm',
+  algorithmDescription: 'Specifies the algorithm used to generate the DNSSEC key.',
+  digestType: 'Digest type',
+  digestTypeDescription: 'Indicates the hash function used for the DNSSEC digest.',
+  digest: 'Digest',
+  digestDescription:
+    'Cryptographic hash of the public key for DNSSEC validation. Provide this to your provider.',
+  copyKey: (label: string) => `Copy ${label}`,
+  statusLabel: 'Status',
+  statusHint: 'A zone can be held inactive while its records are being built.',
+  activeTitle: 'Active',
+  activeDescription: 'When active, the zone answers authoritative DNS queries for the domain.',
+  unsavedChanges: 'You have unsaved changes.',
+  discard: 'Discard',
+  save: 'Save',
+
+  recordsTitle: 'Records',
+  recordsDescription: 'The authoritative records this zone answers with.',
+  documentation: 'Documentation',
+  documentationLabel: 'Documentation (opens in a new tab)',
+  importZoneFile: 'Import zone file',
+  addRecord: 'Add record',
+  filterRecords: 'Filter records',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  retry: 'Retry',
+  edit: 'Edit',
+  delete: 'Delete',
+  noMatchTitle: 'No matching records',
+  noMatchDescription: 'No record matches these filters.',
+  clearFilters: 'Clear filters',
+  emptyTitle: 'No records yet',
+  emptyDescription: (domain: string) =>
+    `Add a record, or import a zone file, so this zone starts answering for ${domain}.`,
+  columnName: 'Name',
+  columnId: 'ID',
+  columnType: 'Type',
+  columnValue: 'Value',
+  columnTtl: 'TTL (seconds)',
+  columnPolicy: 'Policy',
+  columnWeight: 'Weight',
+  columnDescription: 'Description',
+  policySimple: 'Simple',
+  policyWeighted: 'Weighted',
+
+  importTitle: 'Import zone file',
+  importDescription:
+    'Records in BIND format are added to example.com. Nothing changes until you import, and lines that cannot be read are left out.',
+  zoneFileHeading: 'Zone file',
+  dropTitle: 'Drop a zone file',
+  dropDescription: 'One .zone or .txt file in BIND format.',
+  browseFiles: 'Browse files',
+  pasteLabel: 'Or paste it',
+  pastePlaceholder: 'www IN CNAME example.com.',
+  pastedSource: 'the pasted zone file',
+  noRecordsIn: (file: string) =>
+    `No records found in ${file}. Expected a zone file in BIND format, like www IN CNAME example.com.`,
+  dropRejected: 'Drop one text file, such as example.com.zone or zone.txt.',
+  previewHeading: 'Preview',
+  previewSummary: (ready: number, skipped: number, errors: number) =>
+    `${ready} ready, ${skipped} skipped, ${errors} ${errors === 1 ? 'error' : 'errors'}`,
+  linesBlocked: (count: number, firstLine: number) =>
+    count === 1 ? `Line ${firstLine} cannot be imported.` : `${count} lines cannot be imported.`,
+  linesBlockedHint: 'The ready records still import; fix the rest in the file and import it again.',
+  previewLabel: 'Zone file preview',
+  columnLine: 'Line',
+  columnStatus: 'Status',
+  lineReady: 'Ready',
+  lineSkipped: 'Skipped',
+  lineError: 'Error',
+  cancel: 'Cancel',
+  importRecords: (count: number) => (count === 1 ? 'Import 1 record' : `Import ${count} records`),
+  importShortcut: 'Import records',
+  shortcutGroup: 'Drawer',
+  importedToast: (count: number, source: string) =>
+    count === 1 ? `Imported 1 record from ${source}.` : `Imported ${count} records from ${source}.`,
+  leftOutToast: (count: number) =>
+    `${count} ${count === 1 ? 'line was' : 'lines were'} left out. Fix them in the file and import it again.`,
+  answeringToast: 'The zone answers with them now.',
+
+  reasonNoValue: 'The record has no value.',
+  reasonNotIpv4: (value: string) => `${value} is not an IPv4 address.`,
+  reasonNotIpv6: (value: string) => `${value} is not an IPv6 address.`,
+  reasonMx: 'MX needs a priority and a host.',
+  reasonTtl: (token: string) => `$TTL ${token} is not a time.`,
+  reasonSoa: 'The zone keeps its own SOA.',
+  reasonUnsupported: (type: string) => `${type} records are not supported.`,
+  reasonNoType: 'No record type on this line.',
+  reasonOwnNameservers: 'The zone answers with its own nameservers.'
+}
+
+export type DnsZoneCopy = typeof DNS_ZONE_COPY
 ```

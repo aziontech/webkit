@@ -14,6 +14,7 @@
  "sfcFile": "blocks/state/state-project-intake/state-project-intake.vue",
  "guidelinesFile": "blocks/state/state-project-intake/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "project-intake-copy.ts"
  ]
 }

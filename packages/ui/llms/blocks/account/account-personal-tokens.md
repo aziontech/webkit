@@ -145,6 +145,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `personal-tokens-copy.ts`; pass `labels` with any key (`{ createToken: 'Criar token pessoal' }`) to replace it.
 - **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
@@ -213,6 +214,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   import CreateTokenDrawer from './parts/create-token-drawer.vue'
   import TokenSecretDialog from './parts/token-secret-dialog.vue'
   import TokensTable, { type PersonalTokensRow } from './parts/tokens-table.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from './personal-tokens-copy'
   import { sampleNow, sampleTokens } from './sample'
 
   /** One personal token of the signed-in person. */
@@ -255,6 +257,9 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     secret: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type PersonalTokensLabels = Partial<PersonalTokensCopy>
+
   export interface PersonalTokensProps {
     /** The tokens to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     tokens?: PersonalTokensToken[]
@@ -268,6 +273,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     now?: Date
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PersonalTokensLabels
   }
 
   const props = withDefaults(defineProps<PersonalTokensProps>(), {
@@ -276,7 +283,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     error: '',
     creating: false,
     now: undefined,
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -293,6 +301,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     label: string
     severity: TagSeverity
   }
+
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const DAY = 86_400_000
   const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
@@ -324,12 +334,11 @@ Each variant is the same screen in another state: `get_block("account/account-pe
   )
 
   const statusOf = (token: PersonalTokensToken): TokenStatus => {
-    if (token.revoked) return { label: 'Revoked', severity: 'neutral' }
+    if (token.revoked) return { label: copy.value.statusRevoked, severity: 'neutral' }
     const left = Math.ceil((token.expiresAt.getTime() - referenceTime.value) / DAY)
-    if (left <= 0) return { label: 'Expired', severity: 'danger' }
-    if (left <= 7)
-      return { label: `Expires in ${left} ${left === 1 ? 'day' : 'days'}`, severity: 'warning' }
-    return { label: 'Active', severity: 'success' }
+    if (left <= 0) return { label: copy.value.statusExpired, severity: 'danger' }
+    if (left <= 7) return { label: copy.value.statusExpiresIn(left), severity: 'warning' }
+    return { label: copy.value.statusActive, severity: 'success' }
   }
 
   const rows = computed<PersonalTokensRow[]>(() =>
@@ -340,22 +349,34 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     }))
   )
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'description', header: 'Description', grow: 2, minWidth: 200 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 160, narrow: false },
-    { accessorKey: 'expires', header: 'Expires', minWidth: 130 },
-    { accessorKey: 'lastUsedAt', header: 'Last used', minWidth: 140 },
-    { accessorKey: 'createdAt', header: 'Created', sortable: true, minWidth: 160 },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.name,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'description', header: copy.value.descriptionColumn, grow: 2, minWidth: 200 },
+    {
+      accessorKey: 'status',
+      header: copy.value.status,
+      sortable: true,
+      minWidth: 160,
+      narrow: false
+    },
+    { accessorKey: 'expires', header: copy.value.expires, minWidth: 130 },
+    { accessorKey: 'lastUsedAt', header: copy.value.lastUsed, minWidth: 140 },
+    { accessorKey: 'createdAt', header: copy.value.created, sortable: true, minWidth: 160 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
+    { key: 'name', label: copy.value.name },
+    { key: 'description', label: copy.value.descriptionColumn },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.status,
       options: [...new Set(rows.value.map((row) => row.status))].sort().map((value) => ({ value }))
     }
   ])
@@ -434,13 +455,13 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Personal tokens"
-          description="Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Documentation"
-              aria-label="Documentation (opens in a new tab)"
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
               icon="az az-book"
               variant="outline"
               size="medium"
@@ -448,7 +469,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               target="_blank"
             />
             <Button
-              label="Create personal token"
+              :label="copy.createToken"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -465,13 +486,13 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             <div class="flex min-w-0 grow basis-(--container-2xs)">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Filter tokens"
-                aria-label="Filter tokens"
+                :placeholder="copy.filterPlaceholder"
+                :aria-label="copy.filterAriaLabel"
               />
             </div>
             <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
               <Tooltip
-                content="Refresh"
+                :content="copy.refresh"
                 class="shrink-0"
               >
                 <IconButton
@@ -479,12 +500,12 @@ Each variant is the same screen in another state: `get_block("account/account-pe
                   variant="outline"
                   size="medium"
                   :loading="refreshing"
-                  aria-label="Refresh"
+                  :aria-label="copy.refresh"
                   @click="emit('refresh', $event)"
                 />
               </Tooltip>
               <Tooltip
-                content="Download CSV"
+                :content="copy.downloadCsv"
                 class="shrink-0"
               >
                 <IconButton
@@ -492,13 +513,13 @@ Each variant is the same screen in another state: `get_block("account/account-pe
                   variant="outline"
                   size="medium"
                   :disabled="!matchingItems.length"
-                  aria-label="Download CSV"
+                  :aria-label="copy.downloadCsv"
                   @click="exportCsv"
                 />
               </Tooltip>
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Table preferences"
+                :title="copy.tablePreferences"
               />
             </div>
           </header>
@@ -510,7 +531,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -527,12 +548,12 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               <EmptyState
                 size="medium"
                 icon="az az-key"
-                title="No personal tokens yet"
-                description="Create a token to call the API from a script, a CI job or the CLI."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="Create personal token"
+                    :label="copy.createToken"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"
@@ -551,6 +572,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
             :pagination-props="paginationProps"
             :loading="loading"
             :status-of="statusOf"
+            :labels="labels"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -563,25 +585,29 @@ Each variant is the same screen in another state: `get_block("account/account-pe
         :names="items.map((token) => token.name)"
         :format-date="formatDate"
         :days-from="daysFrom"
+        :labels="labels"
         @create="(event, values) => emit('create', event, values)"
       />
 
-      <TokenSecretDialog v-model:secret="secretModel" />
+      <TokenSecretDialog
+        v-model:secret="secretModel"
+        :labels="labels"
+      />
 
       <ConfirmDialog
         v-model:open="revokeOpen"
-        title="Revoke token"
-        :description="`Scripts and tools that use “${pending?.name ?? ''}” stop working right away. You cannot undo this.`"
-        confirm-label="Revoke token"
+        :title="copy.revokeTitle"
+        :description="copy.revokeDescription(pending?.name ?? '')"
+        :confirm-label="copy.revokeConfirm"
         size="small"
         @confirm="revoke"
       />
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        title="Delete token"
-        :description="`“${pending?.name ?? ''}” no longer works; deleting removes it from this list.`"
-        confirm-label="Delete token"
+        :title="copy.deleteTitle"
+        :description="copy.deleteDescription(pending?.name ?? '')"
+        :confirm-label="copy.deleteConfirm"
         size="small"
         @confirm="remove"
       />
@@ -645,6 +671,97 @@ export const sampleTokens: PersonalTokensToken[] = [
 ]
 ```
 
+## `personal-tokens-copy.ts`
+
+```ts
+export const PERSONAL_TOKENS_COPY = {
+  title: 'Personal tokens',
+  description:
+    'Tokens let scripts and tools call the API as you. Each one is shown only once, right after you create it.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  createToken: 'Create personal token',
+  filterPlaceholder: 'Filter tokens',
+  filterAriaLabel: 'Filter tokens',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  retry: 'Retry',
+  emptyTitle: 'No personal tokens yet',
+  emptyDescription: 'Create a token to call the API from a script, a CI job or the CLI.',
+
+  name: 'Name',
+  descriptionColumn: 'Description',
+  status: 'Status',
+  expires: 'Expires',
+  lastUsed: 'Last used',
+  created: 'Created',
+  statusRevoked: 'Revoked',
+  statusExpired: 'Expired',
+  statusExpiresIn: (days: number) => `Expires in ${days} ${days === 1 ? 'day' : 'days'}`,
+  statusActive: 'Active',
+
+  revokeTitle: 'Revoke token',
+  revokeDescription: (name: string) =>
+    `Scripts and tools that use “${name}” stop working right away. You cannot undo this.`,
+  revokeConfirm: 'Revoke token',
+  deleteTitle: 'Delete token',
+  deleteDescription: (name: string) =>
+    `“${name}” no longer works; deleting removes it from this list.`,
+  deleteConfirm: 'Delete token',
+
+  tableAriaLabel: 'Personal tokens',
+  noDescription: 'No description',
+  neverUsed: 'Never used',
+  actions: 'Actions',
+  revoke: 'Revoke',
+  delete: 'Delete',
+  noMatchTitle: 'No matching tokens',
+  noMatchDescription: 'No token matches these filters.',
+  clearFilters: 'Clear filters',
+
+  drawerDescription:
+    'The token acts as you, with your permissions, until it expires or you revoke it.',
+  shortcutGroup: 'Drawer',
+  general: 'General',
+  generalHint: 'How you will recognise the token in this list.',
+  nameField: 'Name',
+  namePlaceholder: 'deploy-pipeline',
+  nameHint: 'Name it after where it is used, such as the job or the tool.',
+  descriptionField: 'Description',
+  expiration: 'Expiration',
+  expirationHint: 'Shorter is safer. A token cannot be extended.',
+  expiresIn: 'Expires in',
+  expiresAt: 'Expires at',
+  expiry7Days: '7 days',
+  expiry30Days: '30 days',
+  expiry60Days: '60 days',
+  expiry90Days: '90 days',
+  expiry1Year: '1 year',
+  expiryCustom: 'Custom date and time',
+  expiryCustomHint: 'Pick the date and time the token stops working.',
+  expiryHint: (date: string) => `The token stops working on ${date}. Create a new one before then.`,
+  cancel: 'Cancel',
+  required: 'This field is required.',
+  nameTaken: 'A token with this name already exists. Use another name.',
+  expiresAtRequired: 'Pick the date and time the token expires.',
+  expiresAtPast: 'Pick a date and time in the future.',
+
+  secretTitle: 'Copy your new token',
+  secretReady: (name: string) => `“${name}” is ready. This is the only time the token is shown.`,
+  secretWarning:
+    'Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.',
+  secretField: 'Token',
+  copyToken: 'Copy token',
+  tokenCopied: 'Token copied',
+  copiedToClipboard: 'Copied to the clipboard.',
+  done: 'Done',
+  iCopiedToken: 'I copied the token'
+}
+
+export type PersonalTokensCopy = typeof PERSONAL_TOKENS_COPY
+```
+
 ## `parts/create-token-drawer.vue`
 
 ```ts
@@ -672,32 +789,40 @@ export const sampleTokens: PersonalTokensToken[] = [
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { PersonalTokensCreateValues } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
 
-  const props = defineProps<{
-    submitting: boolean
-    names: string[]
-    formatDate: (date: Date) => string
-    daysFrom: (days: number) => Date
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      submitting: boolean
+      names: string[]
+      formatDate: (date: Date) => string
+      daysFrom: (days: number) => Date
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ create: [event: Event, values: PersonalTokensCreateValues] }>()
 
   const open = defineModel<boolean>('open', { required: true })
 
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const DAY = 86_400_000
   const CUSTOM_EXPIRY = 'custom'
-  const expiryOptions = [
-    { value: '7', label: '7 days' },
-    { value: '30', label: '30 days' },
-    { value: '60', label: '60 days' },
-    { value: '90', label: '90 days' },
-    { value: '365', label: '1 year' },
-    { value: CUSTOM_EXPIRY, label: 'Custom date and time' }
-  ]
+  const expiryOptions = computed(() => [
+    { value: '7', label: copy.value.expiry7Days },
+    { value: '30', label: copy.value.expiry30Days },
+    { value: '60', label: copy.value.expiry60Days },
+    { value: '90', label: copy.value.expiry90Days },
+    { value: '365', label: copy.value.expiry1Year },
+    { value: CUSTOM_EXPIRY, label: copy.value.expiryCustom }
+  ])
   const expiryLabel = (value: string) =>
-    expiryOptions.find((option) => option.value === value)?.label ?? ''
+    expiryOptions.value.find((option) => option.value === value)?.label ?? ''
 
   const form = reactive<{
     name: string
@@ -715,8 +840,8 @@ export const sampleTokens: PersonalTokensToken[] = [
   )
   const expiryHint = computed(() =>
     customExpiry.value
-      ? 'Pick the date and time the token stops working.'
-      : `The token stops working on ${props.formatDate(props.daysFrom(Number(form.expiresIn)))}. Create a new one before then.`
+      ? copy.value.expiryCustomHint
+      : copy.value.expiryHint(props.formatDate(props.daysFrom(Number(form.expiresIn))))
   )
 
   watch(open, (now) => {
@@ -731,14 +856,14 @@ export const sampleTokens: PersonalTokensToken[] = [
   const submit = (event: Event) => {
     if (props.submitting) return
     const name = form.name.trim()
-    if (!name) errors.name = 'This field is required.'
+    if (!name) errors.name = copy.value.required
     else if (props.names.some((other) => other.toLowerCase() === name.toLowerCase())) {
-      errors.name = 'A token with this name already exists. Use another name.'
+      errors.name = copy.value.nameTaken
     } else errors.name = ''
     const now = props.daysFrom(0).getTime()
     const expiresAt = expiryMoment.value
-    if (!expiresAt) errors.expiresAt = 'Pick the date and time the token expires.'
-    else if (expiresAt.getTime() <= now) errors.expiresAt = 'Pick a date and time in the future.'
+    if (!expiresAt) errors.expiresAt = copy.value.expiresAtRequired
+    else if (expiresAt.getTime() <= now) errors.expiresAt = copy.value.expiresAtPast
     else errors.expiresAt = ''
     if (errors.name) {
       focusById('token-name')
@@ -758,8 +883,8 @@ export const sampleTokens: PersonalTokensToken[] = [
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create personal token',
-    group: 'Drawer',
+    label: () => copy.value.createToken,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.submitting,
     handler: () => formEl.value?.requestSubmit()
@@ -776,15 +901,15 @@ export const sampleTokens: PersonalTokensToken[] = [
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create personal token"
+        :aria-label="copy.createToken"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Create personal token</DrawerTitle>
+            <DrawerTitle>{{ copy.createToken }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              The token acts as you, with your permissions, until it expires or you revoke it.
+              {{ copy.drawerDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -794,30 +919,28 @@ export const sampleTokens: PersonalTokensToken[] = [
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create personal token</legend>
+            <legend class="sr-only">{{ copy.createToken }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How you will recognise the token in this list."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
                 <Field
                   required
                   :invalid="!!errors.name"
                 >
-                  <Field.Label for="token-name">Name</Field.Label>
+                  <Field.Label for="token-name">{{ copy.nameField }}</Field.Label>
                   <Input
                     id="token-name"
                     v-model="form.name"
-                    placeholder="deploy-pipeline"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     @update:model-value="errors.name = ''"
                   />
-                  <Field.Description>{{
-                    errors.name || 'Name it after where it is used, such as the job or the tool.'
-                  }}</Field.Description>
+                  <Field.Description>{{ errors.name || copy.nameHint }}</Field.Description>
                 </Field>
                 <Field>
-                  <Field.Label for="token-description">Description</Field.Label>
+                  <Field.Label for="token-description">{{ copy.descriptionField }}</Field.Label>
                   <Textarea
                     id="token-description"
                     v-model="form.description"
@@ -827,11 +950,11 @@ export const sampleTokens: PersonalTokensToken[] = [
               </div>
             </SettingsGroup>
             <SettingsGroup
-              label="Expiration"
-              hint="Shorter is safer. A token cannot be extended."
+              :label="copy.expiration"
+              :hint="copy.expirationHint"
             >
               <Field>
-                <Field.Label for="token-expiry">Expires in</Field.Label>
+                <Field.Label for="token-expiry">{{ copy.expiresIn }}</Field.Label>
                 <Select
                   :options="expiryOptions"
                   v-model="form.expiresIn"
@@ -852,7 +975,7 @@ export const sampleTokens: PersonalTokensToken[] = [
                 required
                 :invalid="!!errors.expiresAt"
               >
-                <Field.Label>Expires at</Field.Label>
+                <Field.Label>{{ copy.expiresAt }}</Field.Label>
                 <DatePickerRoot
                   ref="expiresAtEl"
                   v-model="form.expiresAt"
@@ -870,7 +993,7 @@ export const sampleTokens: PersonalTokensToken[] = [
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               type="button"
@@ -884,7 +1007,7 @@ export const sampleTokens: PersonalTokensToken[] = [
               :loading="submitting"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Create personal token
+              {{ copy.createToken }}
               <Kbd
                 meta
                 key-name="enter"
@@ -919,8 +1042,19 @@ export const sampleTokens: PersonalTokensToken[] = [
   import { computed, ref } from 'vue'
 
   import type { PersonalTokensSecret } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const secretModel = defineModel<PersonalTokensSecret | null>('secret', { required: true })
+
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
 
   const revealOpen = computed(() => secretModel.value !== null)
   const revealed = computed(() => secretModel.value ?? { name: '', secret: '' })
@@ -945,20 +1079,20 @@ export const sampleTokens: PersonalTokensToken[] = [
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>Copy your new token</DialogTitle>
+        <DialogTitle>{{ copy.secretTitle }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <DialogDescription>
-            “{{ revealed.name }}” is ready. This is the only time the token is shown.
+            {{ copy.secretReady(revealed.name) }}
           </DialogDescription>
           <Alert
             severity="warning"
             size="small"
-            label="Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost."
+            :label="copy.secretWarning"
           />
           <Field>
-            <Field.Label for="token-secret">Token</Field.Label>
+            <Field.Label for="token-secret">{{ copy.secretField }}</Field.Label>
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <div class="min-w-0 grow">
                 <PasswordInput
@@ -973,8 +1107,8 @@ export const sampleTokens: PersonalTokensToken[] = [
                 :value="revealed.secret"
                 variant="outline"
                 size="large"
-                aria-label="Copy token"
-                copied-label="Token copied"
+                :aria-label="copy.copyToken"
+                :copied-label="copy.tokenCopied"
                 @copy="onCopied"
               />
             </div>
@@ -983,7 +1117,7 @@ export const sampleTokens: PersonalTokensToken[] = [
               class="text-body-xs text-(--text-muted)"
               aria-hidden="true"
             >
-              Copied to the clipboard.
+              {{ copy.copiedToClipboard }}
             </p>
           </Field>
         </div>
@@ -991,7 +1125,7 @@ export const sampleTokens: PersonalTokensToken[] = [
       <PanelFooter>
         <div class="flex w-full justify-end">
           <Button
-            :label="copied ? 'Done' : 'I copied the token'"
+            :label="copied ? copy.done : copy.iCopiedToken"
             variant="primary"
             size="medium"
             @click="closeReveal"
@@ -1022,27 +1156,37 @@ export const sampleTokens: PersonalTokensToken[] = [
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { PersonalTokensToken } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
 
   /** One row of the tokens table. */
   export type PersonalTokensRow = PersonalTokensToken & { status: string; expires: string }
 
-  defineProps<{
-    tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     action: [value: DropdownMenuItemValue, row: PersonalTokensRow]
     clear: []
   }>()
 
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
+
+  const ended = (row: PersonalTokensRow) => row.revoked || props.statusOf(row).severity === 'danger'
+
   const removalOf = (row: PersonalTokensRow): DropdownMenuItemValue =>
-    !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
+    ended(row) ? 'delete' : 'revoke'
 
   const tokensTableEl = ref<TableExposed<PersonalTokensRow> | null>(null)
 
@@ -1060,7 +1204,7 @@ export const sampleTokens: PersonalTokensToken[] = [
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Personal tokens"
+        :aria-label="copy.tableAriaLabel"
         @row-remove="(_event, row) => emit('action', removalOf(row), row)"
       >
         <template #cell-name="{ row, value }">
@@ -1087,7 +1231,7 @@ export const sampleTokens: PersonalTokensToken[] = [
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >No description</span
+            >{{ copy.noDescription }}</span
           >
         </template>
         <template #cell-status="{ row }">
@@ -1099,7 +1243,7 @@ export const sampleTokens: PersonalTokensToken[] = [
         <template #cell-expires="{ row, value }">
           <span
             class="text-body-sm text-(--text-default) data-[ended]:text-(--text-muted)"
-            :data-ended="row.revoked || row.status === 'Expired' || null"
+            :data-ended="ended(row) || null"
             >{{ value }}</span
           >
         </template>
@@ -1111,7 +1255,7 @@ export const sampleTokens: PersonalTokensToken[] = [
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Never used</span
+            >{{ copy.neverUsed }}</span
           >
         </template>
         <template #cell-createdAt="{ row }">
@@ -1121,7 +1265,7 @@ export const sampleTokens: PersonalTokensToken[] = [
           />
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -1130,11 +1274,11 @@ export const sampleTokens: PersonalTokensToken[] = [
           >
             <DropdownMenu.Group
               key="dropdown-menu.group-1"
-              v-if="!row.revoked && row.status !== 'Expired'"
+              v-if="!ended(row)"
             >
               <DropdownMenu.Item
                 value="revoke"
-                label="Revoke"
+                :label="copy.revoke"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -1144,7 +1288,7 @@ export const sampleTokens: PersonalTokensToken[] = [
             >
               <DropdownMenu.Item
                 value="delete"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -1154,12 +1298,12 @@ export const sampleTokens: PersonalTokensToken[] = [
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching tokens"
-            description="No token matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"

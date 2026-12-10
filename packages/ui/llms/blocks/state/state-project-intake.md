@@ -102,6 +102,7 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `project-intake-copy.ts`; pass `labels` with any key (`{ chooseFiles: 'Escolher arquivos' }`) to replace it.
 - **Drop heading:** what the drop does, one line: `Drop your project to deploy it`. On a project page: `We build a new version of web-app, then you choose where it goes live.`
 - **Drop lead:** what is accepted, full sentences: `A project folder, or the files inside one. We detect what it is built with.`
 - **Overlay heading:** one word for the phase: `Initializing`; `Upload paused` while a file has failed, with the danger `Alert` as the only summary of the failure. The `UploadProgress` header is the one place that counts the files; while paused it follows the heading: `Paused: 2 of 5 uploaded, 1 failed`.
@@ -149,6 +150,11 @@ Each variant is the same screen in another state: `get_block("state/state-projec
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { PROJECT_INTAKE_COPY, type ProjectIntakeCopy } from './project-intake-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type ProjectIntakeLabels = Partial<ProjectIntakeCopy>
+
   /** One file of the upload, with its state and progress. */
   export type ProjectIntakeUpload = UploadProgressItem
 
@@ -159,12 +165,15 @@ Each variant is the same screen in another state: `get_block("state/state-projec
     title?: string
     /** What the drop target accepts. */
     description?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ProjectIntakeLabels
   }
 
   const props = withDefaults(defineProps<ProjectIntakeProps>(), {
     uploads: undefined,
-    title: 'Drop or choose your project to deploy it',
-    description: 'A project folder, or the files inside one. We detect what it is built with.'
+    title: '',
+    description: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -174,6 +183,8 @@ Each variant is the same screen in another state: `get_block("state/state-projec
   }>()
 
   const MAX_ROWS = 50
+
+  const copy = computed<ProjectIntakeCopy>(() => ({ ...PROJECT_INTAKE_COPY, ...props.labels }))
 
   const folderPicker = useFilePicker({ directory: true, multiple: true })
   const filePicker = useFilePicker({ multiple: true })
@@ -199,14 +210,10 @@ Each variant is the same screen in another state: `get_block("state/state-projec
 
   const pausedTitle = computed(() => {
     const uploaded = files.value.filter((file) => file.status === 'success').length
-    return `Paused: ${uploaded} of ${files.value.length} uploaded, ${failedCount.value} failed`
+    return copy.value.pausedTitle(uploaded, files.value.length, failedCount.value)
   })
 
-  const failedLabel = computed(() =>
-    failedCount.value === 1
-      ? '1 file could not be uploaded. Retry it, or remove it from the folder and drop the project again.'
-      : `${failedCount.value} files could not be uploaded. Retry them, or remove them from the folder and drop the project again.`
-  )
+  const failedLabel = computed(() => copy.value.failedFiles(failedCount.value))
 
   const choose = async (event: MouseEvent, picker: typeof folderPicker) => {
     const chosen = await picker.open()
@@ -253,13 +260,13 @@ Each variant is the same screen in another state: `get_block("state/state-projec
       >
         <header class="flex flex-col items-center gap-(--spacing-2xs) text-center">
           <h1 class="text-title-md text-(--text-default)">
-            {{ failedCount ? 'Upload paused' : 'Initializing' }}
+            {{ failedCount ? copy.uploadPaused : copy.initializing }}
           </h1>
           <p
             v-if="!failedCount"
             class="text-body-sm text-(--text-muted)"
           >
-            Setting up your deployment.
+            {{ copy.settingUp }}
           </p>
         </header>
 
@@ -269,7 +276,7 @@ Each variant is the same screen in another state: `get_block("state/state-projec
           size="small"
           class="w-full max-w-(--container-md)"
           :label="failedLabel"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => retry(event)"
         />
 
@@ -283,7 +290,7 @@ Each variant is the same screen in another state: `get_block("state/state-projec
         />
 
         <p class="text-body-xs text-(--text-muted)">
-          {{ files.length }} files, {{ formatFileSize(totalSize) }}
+          {{ copy.filesSummary(files.length, formatFileSize(totalSize)) }}
         </p>
       </div>
     </div>
@@ -293,15 +300,15 @@ Each variant is the same screen in another state: `get_block("state/state-projec
     >
       <FileDropzone
         directories
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
         class="flex-1"
         @drop="onDrop"
       >
         <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
           <span class="contents pointer-coarse:hidden">
             <Button
-              label="Choose a folder"
+              :label="copy.chooseFolder"
               variant="outline"
               size="medium"
               icon="az az-folder-open"
@@ -309,7 +316,7 @@ Each variant is the same screen in another state: `get_block("state/state-projec
             />
           </span>
           <Button
-            label="Choose files"
+            :label="copy.chooseFiles"
             variant="outline"
             size="medium"
             icon="az az-file"
@@ -321,7 +328,7 @@ Each variant is the same screen in another state: `get_block("state/state-projec
         class="sr-only"
         role="status"
       >
-        {{ received ? `${received} files received.` : '' }}
+        {{ received ? copy.filesReceived(received) : '' }}
       </p>
     </div>
   </Transition>
@@ -355,4 +362,30 @@ export const sampleFailedUploads: ProjectIntakeUpload[] = [
   { id: 'src/routes/api.ts', name: 'src/routes/api.ts', size: 2150, status: 'pending' },
   { id: 'public/index.html', name: 'public/index.html', size: 860, status: 'pending' }
 ]
+```
+
+## `project-intake-copy.ts`
+
+```ts
+export const PROJECT_INTAKE_COPY = {
+  title: 'Drop or choose your project to deploy it',
+  description: 'A project folder, or the files inside one. We detect what it is built with.',
+  chooseFolder: 'Choose a folder',
+  chooseFiles: 'Choose files',
+  filesReceived: (count: number) => `${count} files received.`,
+
+  initializing: 'Initializing',
+  settingUp: 'Setting up your deployment.',
+  uploadPaused: 'Upload paused',
+  pausedTitle: (uploaded: number, total: number, failed: number) =>
+    `Paused: ${uploaded} of ${total} uploaded, ${failed} failed`,
+  failedFiles: (count: number) =>
+    count === 1
+      ? '1 file could not be uploaded. Retry it, or remove it from the folder and drop the project again.'
+      : `${count} files could not be uploaded. Retry them, or remove them from the folder and drop the project again.`,
+  retry: 'Retry',
+  filesSummary: (count: number, size: string) => `${count} files, ${size}`
+}
+
+export type ProjectIntakeCopy = typeof PROJECT_INTAKE_COPY
 ```

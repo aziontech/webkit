@@ -119,6 +119,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `console-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
 - **Palette groups:** `Recents`, `Actions`; the layout's placeholder `Search pages and commands` and its empty line come from the locale catalog.
 - **Navigation and menu items:** nouns as the module pages are titled (`Personal tokens`, `Activity history`, `Build and deployment`, `Account settings`); Azion product names keep theirs (`Edge DNS`, `Real-Time Metrics`). No ampersand.
 - **Status:** a short state, not a sentence: `All systems operational`.
@@ -178,7 +179,9 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import { computed } from 'vue'
 
+  import { CONSOLE_COPY, type ConsoleCopy } from './console-copy'
   import { sampleAccount, sampleNavigation, sampleRecents } from './sample'
 
   /** A page the search palette lists under Recents. */
@@ -193,6 +196,8 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
     type: string
   }
 
+  export type ShellConsoleLabels = Partial<ConsoleCopy>
+
   export interface ShellConsoleProps {
     /** Accessible name of the tools region the tools slot fills. */
     toolsLabel?: string
@@ -202,13 +207,16 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
     account?: ConsoleLayoutAccount
     /** The pages the search palette lists under Recents. Left out, the sample renders. */
     recents?: ShellConsoleRecent[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ShellConsoleLabels
   }
 
-  withDefaults(defineProps<ShellConsoleProps>(), {
+  const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
     navigation: () => sampleNavigation,
     account: () => sampleAccount,
-    recents: () => sampleRecents
+    recents: () => sampleRecents,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
@@ -231,6 +239,8 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
   }>()
 
   const { mode: theme } = useColorMode()
+
+  const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
   const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'action:theme') theme.value = theme.value === 'dark' ? 'light' : 'dark'
@@ -276,38 +286,38 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
     <template #actions="{ compact }">
       <template v-if="compact">
         <Tooltip
-          content="Create"
+          :content="copy.create"
           side="bottom"
         >
           <IconButton
             icon="az az-circle-plus"
             variant="primary"
             size="medium"
-            aria-label="Create"
+            :aria-label="copy.create"
           />
         </Tooltip>
         <Tooltip
-          content="Agent"
+          :content="copy.agent"
           side="bottom"
         >
           <IconButton
             icon="az az-ask-azion"
             variant="outline"
             size="medium"
-            aria-label="Agent"
+            :aria-label="copy.agent"
             href="/assistant"
           />
         </Tooltip>
       </template>
       <template v-else>
         <Button
-          label="Create"
+          :label="copy.create"
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
         />
         <HighlightButton
-          label="Agent"
+          :label="copy.agent"
           size="medium"
           icon="az az-ask-azion"
           href="/assistant"
@@ -322,7 +332,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
     <template #search="{ query }">
       <Command.Group
         v-if="!query"
-        label="Recents"
+        :label="copy.recents"
       >
         <Command.Item
           v-for="row in recents"
@@ -341,7 +351,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
           </template>
         </Command.Item>
       </Command.Group>
-      <Command.Group label="Actions">
+      <Command.Group :label="copy.actions">
         <Command.Item value="action:create">
           <template #leading>
             <i
@@ -349,7 +359,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
               aria-hidden="true"
             />
           </template>
-          Create application
+          {{ copy.createApplication }}
         </Command.Item>
         <Command.Item value="action:theme">
           <template #leading>
@@ -358,7 +368,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
               aria-hidden="true"
             />
           </template>
-          Switch theme
+          {{ copy.switchTheme }}
         </Command.Item>
       </Command.Group>
     </template>
@@ -373,7 +383,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </template>
         <DropdownMenu.Item
           value="settings"
-          label="Account settings"
+          :label="copy.accountSettings"
         >
           <template #trailing>
             <i
@@ -384,7 +394,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </DropdownMenu.Item>
         <DropdownMenu.Item
           value="personal-tokens"
-          label="Personal tokens"
+          :label="copy.personalTokens"
         >
           <template #trailing>
             <i
@@ -394,10 +404,10 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
           </template>
         </DropdownMenu.Item>
       </DropdownMenu.Group>
-      <DropdownMenu.Group label="Theme">
+      <DropdownMenu.Group :label="copy.theme">
         <DropdownMenu.Item
           value="theme:system"
-          label="System"
+          :label="copy.themeSystem"
           type="radio"
           :selected="theme === 'system'"
         >
@@ -410,7 +420,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </DropdownMenu.Item>
         <DropdownMenu.Item
           value="theme:dark"
-          label="Dark"
+          :label="copy.themeDark"
           type="radio"
           :selected="theme === 'dark'"
         >
@@ -423,7 +433,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </DropdownMenu.Item>
         <DropdownMenu.Item
           value="theme:light"
-          label="Light"
+          :label="copy.themeLight"
           type="radio"
           :selected="theme === 'light'"
         >
@@ -438,7 +448,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
       <DropdownMenu.Group>
         <DropdownMenu.Item
           value="docs"
-          label="Docs"
+          :label="copy.docs"
         >
           <template #trailing>
             <i
@@ -449,7 +459,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         </DropdownMenu.Item>
         <DropdownMenu.Item
           value="logout"
-          label="Log out"
+          :label="copy.logOut"
         >
           <template #trailing>
             <i
@@ -462,7 +472,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
       <DropdownMenu.Group>
         <DropdownMenu.Item
           value="upgrade"
-          label="Upgrade to Pro"
+          :label="copy.upgradeToPro"
         >
           <template #trailing>
             <i
@@ -474,7 +484,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         <div class="flex justify-center px-(--spacing-xs) py-(--spacing-2xs)">
           <StatusIndicator
             severity="success"
-            label="All systems operational"
+            :label="copy.systemsOperational"
           />
         </div>
       </DropdownMenu.Group>
@@ -498,13 +508,13 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
       <div class="layout-boundary">
         <div class="layout-column flex flex-col gap-(--layout-group-gap)">
           <PageHeader
-            title="Applications"
-            description="Build, deploy, and manage your applications."
+            :title="copy.pageTitle"
+            :description="copy.pageDescription"
           >
             <template #actions>
               <Button
-                label="Documentation"
-                aria-label="Documentation (opens in a new tab)"
+                :label="copy.documentation"
+                :aria-label="copy.documentationNewTab"
                 icon="az az-book"
                 variant="outline"
                 size="medium"
@@ -512,7 +522,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
                 target="_blank"
               />
               <Button
-                label="Create application"
+                :label="copy.createApplication"
                 icon="az az-plus"
                 variant="outline"
                 size="medium"
@@ -525,7 +535,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
               <div
                 class="flex min-h-(--container-3xs) items-center justify-center text-body-sm text-(--text-muted)"
               >
-                The page body: view/view-table
+                {{ copy.pageBodyPlaceholder }}
               </div>
             </template>
           </Card>
@@ -815,4 +825,85 @@ export const sampleNotifications: ShellConsoleNotification[] = [
     read: true
   }
 ]
+```
+
+## `console-copy.ts`
+
+```ts
+export const CONSOLE_COPY = {
+  create: 'Create',
+  agent: 'Agent',
+
+  recents: 'Recents',
+  actions: 'Actions',
+  createApplication: 'Create application',
+  switchTheme: 'Switch theme',
+
+  accountSettings: 'Account settings',
+  personalTokens: 'Personal tokens',
+  theme: 'Theme',
+  themeSystem: 'System',
+  themeDark: 'Dark',
+  themeLight: 'Light',
+  docs: 'Docs',
+  logOut: 'Log out',
+  upgradeToPro: 'Upgrade to Pro',
+  systemsOperational: 'All systems operational',
+
+  pageTitle: 'Applications',
+  pageDescription: 'Build, deploy, and manage your applications.',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+  pageBodyPlaceholder: 'The page body: view/view-table',
+
+  switchAccount: 'Switch account',
+  switchAccountShortcut: (shortcut: string) => `Switch account (${shortcut})`,
+  accountTrigger: (name: string) => `Account: ${name}. Switch account`,
+  switchAccountDescription:
+    'Pick the account to work in. Search matches a name, an ID or a client ID.',
+  searchAccounts: 'Search accounts',
+  retry: 'Retry',
+  currentAccountLine: (id: string, clientId: string) =>
+    `Current · ID ${id} · Client ID ${clientId}`,
+  alreadyOnAccount: (name: string) => `You are already on ${name}.`,
+  switchedToAccount: (name: string) => `Switched to ${name}.`,
+  accountIds: (id: string, clientId: string) => `ID ${id} · Client ID ${clientId}`,
+
+  accounts: 'Accounts',
+  columnName: 'Name',
+  columnType: 'Type',
+  columnId: 'ID',
+  columnClientId: 'Client ID',
+  expandAccount: (name: string) => `Expand ${name}`,
+  collapseAccount: (name: string) => `Collapse ${name}`,
+  currentTag: 'Current',
+  noAccountsTitle: 'No accounts match your search',
+  noAccountsDescription: (query: string) => `Nothing in this tree matches “${query}”.`,
+  clearSearch: 'Clear search',
+
+  switchEnvironment: 'Switch environment',
+  noEnvironments: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environments: 'Environments',
+  addEnvironment: 'Add environment',
+  policySingle: 'Single',
+  policyVersioned: 'Versioned',
+
+  notificationList: 'Notification list',
+  notifications: 'Notifications',
+  unreadCount: (count: number) => `${count} unread`,
+  markAllRead: 'Mark all as read',
+  clearAll: 'Clear all',
+  unreadPrefix: 'Unread: ',
+  newTag: 'New',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  showOlder: (count: number) => `Show ${count} older`,
+  notificationsCleared: 'Notifications cleared.',
+  undo: 'Undo',
+  caughtUpTitle: 'You are all caught up',
+  caughtUpDescription: 'Deploys, invitations and alerts for this account show up here.'
+}
+
+export type ConsoleCopy = typeof CONSOLE_COPY
 ```

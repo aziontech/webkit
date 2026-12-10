@@ -168,6 +168,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `scan-results-copy.ts`; pass `labels` with any key (`{ title: 'Resultados da análise' }`) to replace it.
 - **Title:** `Scan results`.
 - **Tile labels:** short noun phrases. `Held for a verdict`, `In analysis`.
 - **Verdicts:** one word. `Clean`, `Suspicious`, `Flagged`, `Pending`.
@@ -227,6 +228,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import SubmissionsTable from './parts/submissions-table.vue'
   import { sampleSources, sampleSubmissions, sampleSummary, sampleVerdictSplit } from './sample'
   import { scanFigures } from './scan-results-config'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from './scan-results-copy'
+
   /** The verdict an item received; pending while its analysis runs. */
   export type ScanResultsVerdict = 'clean' | 'suspicious' | 'flagged' | 'pending'
   /** Where an item came from. */
@@ -276,6 +279,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     alertsTotal: number
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ScanResultsDashboardLabels = Partial<ScanResultsCopy>
+
   export interface ScanResultsDashboardProps {
     /** The summary figures. Left out, the sample renders. */
     summary?: ScanResultsSummary
@@ -291,6 +297,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     error?: string
     /** The Submissions search the dashboard opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ScanResultsDashboardLabels
   }
 
   const props = withDefaults(defineProps<ScanResultsDashboardProps>(), {
@@ -300,13 +308,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     submissions: undefined,
     loading: false,
     error: '',
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
+  const figures = computed(() => scanFigures(copy.value))
 
   const blocked = computed(() => props.loading || props.error !== '')
   const summary = computed<ScanResultsSummary | null>(
@@ -330,15 +342,15 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Scan results"
-        description="Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </template>
@@ -346,18 +358,18 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the scan results. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-scan-results__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <section aria-label="Summary">
+      <section :aria-label="copy.summary">
         <ul
           class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
         >
           <li
-            v-for="figure in scanFigures"
+            v-for="figure in figures"
             :key="figure.key"
             class="flex min-w-0 flex-col"
           >
@@ -382,8 +394,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <ChartCard :span="4">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Verdicts</ChartCard.Title>
-              <Hint content="Every item analyzed in the period, by the verdict it received." />
+              <ChartCard.Title>{{ copy.verdicts }}</ChartCard.Title>
+              <Hint :content="copy.verdictsHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -398,11 +410,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :series="verdictSplit"
               :format-value="formatCompact"
               size="small"
-              total-label="Items"
-              empty-title="No verdict yet"
-              empty-description="Verdicts appear once the first item finishes its analysis."
+              :total-label="copy.verdictsTotal"
+              :empty-title="copy.verdictsEmptyTitle"
+              :empty-description="copy.verdictsEmptyDescription"
               :loading="loading"
-              aria-label="Verdicts"
+              :aria-label="copy.verdicts"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -410,10 +422,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <ChartCard :span="4">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Sources</ChartCard.Title>
-              <Hint
-                content="Where the items came from: scanned inline, sent through the API, uploaded by hand or picked up by a scheduled scan."
-              />
+              <ChartCard.Title>{{ copy.sources }}</ChartCard.Title>
+              <Hint :content="copy.sourcesHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -427,9 +437,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               v-else
               :items="sourceItems"
               :format-value="formatCompact"
-              empty-title="No items yet"
+              :empty-title="copy.sourcesEmptyTitle"
               :loading="loading"
-              aria-label="Sources"
+              :aria-label="copy.sources"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -439,15 +449,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :loading="loading"
           :error="error"
           :format-count="formatCount"
+          :labels="labels"
         />
 
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Submissions</ChartCard.Title>
-              <Hint
-                content="Every item sent for analysis, newest first, with its verdict and where it came from."
-              />
+              <ChartCard.Title>{{ copy.submissions }}</ChartCard.Title>
+              <Hint :content="copy.submissionsHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -462,14 +471,15 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :submissions="submissions"
               :loading="loading"
               :default-search="defaultSearch"
+              :labels="labels"
             />
             <EmptyState
               :heading-level="3"
               v-else
               size="small"
               icon="az az-file"
-              title="No items yet"
-              description="Items sent for analysis inline or through the API appear here."
+              :title="copy.submissionsEmptyTitle"
+              :description="copy.submissionsEmptyDescription"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -752,8 +762,10 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   import Card from '@aziontech/ui/card'
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { ScanResultsSummary } from '../dashboard-scan-results.vue'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from '../scan-results-copy'
 
   export interface HeldFlaggedCardProps {
     /** The summary figures; null holds the skeleton. */
@@ -764,14 +776,18 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     error: string
     /** Writes a count. */
     formatCount: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ScanResultsCopy>
   }
 
-  defineProps<HeldFlaggedCardProps>()
+  const props = withDefaults(defineProps<HeldFlaggedCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="lg:col-span-4">
-    <Card title="Held and flagged">
+    <Card :title="copy.heldFlagged">
       <template #default>
         <div
           v-if="error"
@@ -797,22 +813,25 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
         >
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{ formatCount(summary.held) }} deliveries held for a verdict now,
-              {{ formatCount(summary.heldLast24h) }} in the last 24 hours.
+              {{ copy.heldSentence(formatCount(summary.held), formatCount(summary.heldLast24h)) }}
             </p>
             <Link
-              label="Held deliveries"
+              :label="copy.heldLink"
               href="#held"
               size="small"
             />
           </div>
           <div class="flex flex-col items-start gap-(--spacing-2xs)">
             <p class="text-pretty text-body-sm text-(--text-default)">
-              {{ formatCount(summary.alertsOpen) }} open alerts of
-              {{ formatCount(summary.alertsTotal) }} for items delivered before they were flagged.
+              {{
+                copy.alertsSentence(
+                  formatCount(summary.alertsOpen),
+                  formatCount(summary.alertsTotal)
+                )
+              }}
             </p>
             <Link
-              label="Early delivery alerts"
+              :label="copy.alertsLink"
               href="#alerts"
               size="small"
             />
@@ -843,12 +862,13 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     formatScanScore,
     formatScanSize,
     scanColumns,
-    scanSourceLabels,
+    scanSourceLabel,
     scanSourceOptions,
     scanStatusOptions,
-    scanVerdictOptions,
-    scanVerdicts
+    scanVerdict,
+    scanVerdictOptions
   } from '../scan-results-config'
+  import { SCAN_RESULTS_COPY, type ScanResultsCopy } from '../scan-results-copy'
   import FilterSelect from './filter-select.vue'
 
   export interface SubmissionsTableProps {
@@ -858,9 +878,17 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     loading: boolean
     /** The search the table opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ScanResultsCopy>
   }
 
-  const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
+  const props = withDefaults(defineProps<SubmissionsTableProps>(), {
+    defaultSearch: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
+  const columns = computed(() => scanColumns(copy.value))
 
   const { formatNumber } = useLocale()
 
@@ -890,7 +918,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
       matchesText(
         row,
         search.value,
-        scanColumns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -903,8 +931,8 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
         <Input
           v-model="search"
           size="medium"
-          placeholder="Search by name or submitter"
-          aria-label="Search by name or submitter"
+          :placeholder="copy.search"
+          :aria-label="copy.search"
         >
           <template #leading>
             <i
@@ -916,23 +944,23 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
       </div>
       <FilterSelect
         v-model="status"
-        label="Status"
-        :options="scanStatusOptions"
+        :label="copy.statusFilter"
+        :options="scanStatusOptions(copy)"
       />
       <FilterSelect
         v-model="verdict"
-        label="Verdict"
-        :options="scanVerdictOptions"
+        :label="copy.verdictFilter"
+        :options="scanVerdictOptions(copy)"
       />
       <FilterSelect
         v-model="source"
-        label="Source"
-        :options="scanSourceOptions"
+        :label="copy.sourceFilter"
+        :options="scanSourceOptions(copy)"
       />
     </div>
     <DataTable
       :data="matchingRows"
-      :columns="scanColumns"
+      :columns="columns"
       row-key="id"
       sortable
       density="compact"
@@ -945,12 +973,12 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
           :heading-level="3"
           size="small"
           icon="az az-search"
-          title="No matching items"
-          description="Change the search or the filters."
+          :title="copy.noMatchTitle"
+          :description="copy.noMatchDescription"
         >
           <template #actions>
             <Button
-              label="Clear filters"
+              :label="copy.clearFilters"
               variant="outline"
               size="small"
               @click="clearFilters"
@@ -969,8 +997,8 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
       </template>
       <template #cell-verdict="{ row }">
         <TableCellStatus
-          :label="scanVerdicts[row.verdict].label"
-          :severity="scanVerdicts[row.verdict].severity"
+          :label="scanVerdict(copy, row.verdict).label"
+          :severity="scanVerdict(copy, row.verdict).severity"
         />
       </template>
       <template #cell-score="{ row }">
@@ -980,7 +1008,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
         <span class="tabular-nums">{{ formatScanSize(row.size, formatNumber) }}</span>
       </template>
       <template #cell-source="{ row }">
-        {{ scanSourceLabels[row.source] }}
+        {{ scanSourceLabel(copy, row.source) }}
       </template>
       <template #cell-lastSeen="{ row }">
         <time
@@ -1012,6 +1040,7 @@ import type {
   ScanResultsSummary,
   ScanResultsVerdict
 } from './dashboard-scan-results.vue'
+import type { ScanResultsCopy } from './scan-results-copy'
 
 /** One option of a Submissions filter. */
 export interface ScanFilterOption {
@@ -1021,138 +1050,71 @@ export interface ScanFilterOption {
   label: string
 }
 
-export const scanFigures: {
-  key: keyof ScanResultsSummary
-  label: string
-  description: string
-}[] = [
-  {
-    key: 'submitted',
-    label: 'Submitted',
-    description: 'Items sent for analysis in the selected period.'
-  },
-  {
-    key: 'analyzing',
-    label: 'In analysis',
-    description: 'Items waiting for a verdict right now.'
-  },
-  {
-    key: 'last24h',
-    label: 'Last 24 hours',
-    description: 'Items submitted in the last 24 hours.'
-  },
-  {
-    key: 'flagged',
-    label: 'Flagged',
-    description: 'Items whose verdict marks them as harmful.'
-  },
-  {
-    key: 'held',
-    label: 'Held for a verdict',
-    description: 'Deliveries paused until their analysis finishes.'
-  },
-  {
-    key: 'alertsOpen',
-    label: 'Open alerts',
-    description: 'Items delivered before they were flagged that nobody has reviewed yet.'
-  }
-]
+export const scanFigures = (
+  copy: ScanResultsCopy
+): { key: keyof ScanResultsSummary; label: string; description: string }[] =>
+  (['submitted', 'analyzing', 'last24h', 'flagged', 'held', 'alertsOpen'] as const).map((key) => ({
+    key,
+    label: copy[key],
+    description: copy[`${key}Hint`]
+  }))
 
-export const scanVerdicts: Record<
-  ScanResultsVerdict,
-  { label: string; severity: TagSeverity; color: ChartColor }
-> = {
-  clean: {
-    label: 'Clean',
-    severity: 'success',
-    color: 'success'
-  },
-  suspicious: {
-    label: 'Suspicious',
-    severity: 'warning',
-    color: 'warning'
-  },
-  flagged: {
-    label: 'Flagged',
-    severity: 'danger',
-    color: 'danger'
-  },
-  pending: {
-    label: 'Pending',
-    severity: 'neutral',
-    color: 'other'
-  }
+const verdictTones: Record<ScanResultsVerdict, { severity: TagSeverity; color: ChartColor }> = {
+  clean: { severity: 'success', color: 'success' },
+  suspicious: { severity: 'warning', color: 'warning' },
+  flagged: { severity: 'danger', color: 'danger' },
+  pending: { severity: 'neutral', color: 'other' }
 }
 
-export const scanSourceLabels: Record<ScanResultsSource, string> = {
-  inline: 'Inline scan',
-  api: 'API submission',
-  upload: 'Manual upload',
-  scheduled: 'Scheduled scan'
-}
+const verdictKeys = {
+  clean: 'verdictClean',
+  suspicious: 'verdictSuspicious',
+  flagged: 'verdictFlagged',
+  pending: 'verdictPending'
+} as const satisfies Record<ScanResultsVerdict, keyof ScanResultsCopy>
 
-export const scanStatusOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any status'
-  },
-  {
-    value: 'analyzing',
-    label: 'In analysis'
-  },
-  {
-    value: 'completed',
-    label: 'Completed'
-  }
+export const scanVerdict = (copy: ScanResultsCopy, verdict: ScanResultsVerdict) => ({
+  label: copy[verdictKeys[verdict]],
+  ...verdictTones[verdict]
+})
+
+const sourceKeys = {
+  inline: 'sourceInline',
+  api: 'sourceApi',
+  upload: 'sourceUpload',
+  scheduled: 'sourceScheduled'
+} as const satisfies Record<ScanResultsSource, keyof ScanResultsCopy>
+
+export const scanSourceLabel = (copy: ScanResultsCopy, source: ScanResultsSource): string =>
+  copy[sourceKeys[source]]
+
+export const scanStatusOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anyStatus },
+  { value: 'analyzing', label: copy.analyzing },
+  { value: 'completed', label: copy.completed }
 ]
 
-export const scanVerdictOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any verdict'
-  },
-  {
-    value: 'clean',
-    label: 'Clean'
-  },
-  {
-    value: 'suspicious',
-    label: 'Suspicious'
-  },
-  {
-    value: 'flagged',
-    label: 'Flagged'
-  }
+export const scanVerdictOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anyVerdict },
+  ...(['clean', 'suspicious', 'flagged'] as const).map((value) => ({
+    value,
+    label: copy[verdictKeys[value]]
+  }))
 ]
 
-export const scanSourceOptions: ScanFilterOption[] = [
-  {
-    value: 'all',
-    label: 'Any source'
-  },
-  {
-    value: 'inline',
-    label: 'Inline scan'
-  },
-  {
-    value: 'api',
-    label: 'API submission'
-  },
-  {
-    value: 'upload',
-    label: 'Manual upload'
-  },
-  {
-    value: 'scheduled',
-    label: 'Scheduled scan'
-  }
+export const scanSourceOptions = (copy: ScanResultsCopy): ScanFilterOption[] => [
+  { value: 'all', label: copy.anySource },
+  ...(Object.keys(sourceKeys) as ScanResultsSource[]).map((value) => ({
+    value,
+    label: scanSourceLabel(copy, value)
+  }))
 ]
 
-export const scanColumns: TableColumn[] = [
+const scanColumnShapes: (Omit<TableColumn, 'header'> & { headerKey: keyof ScanResultsCopy })[] = [
   {
     accessorKey: 'name',
     id: 'name',
-    header: 'Name',
+    headerKey: 'columnName',
     align: 'start',
     sortable: true,
     principal: true,
@@ -1161,7 +1123,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'verdict',
     id: 'verdict',
-    header: 'Verdict',
+    headerKey: 'columnVerdict',
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -1169,7 +1131,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'category',
     id: 'category',
-    header: 'Category',
+    headerKey: 'columnCategory',
     align: 'start',
     sortable: true,
     minWidth: 112
@@ -1177,7 +1139,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'score',
     id: 'score',
-    header: 'Score',
+    headerKey: 'columnScore',
     align: 'end',
     sortable: true,
     minWidth: 80
@@ -1185,7 +1147,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'type',
     id: 'type',
-    header: 'Type',
+    headerKey: 'columnType',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -1194,7 +1156,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'size',
     id: 'size',
-    header: 'Size',
+    headerKey: 'columnSize',
     align: 'end',
     sortable: true,
     minWidth: 88,
@@ -1203,7 +1165,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'source',
     id: 'source',
-    header: 'Source',
+    headerKey: 'columnSource',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -1212,7 +1174,7 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'submitter',
     id: 'submitter',
-    header: 'First submitter',
+    headerKey: 'columnSubmitter',
     align: 'start',
     sortable: true,
     minWidth: 128,
@@ -1221,12 +1183,15 @@ export const scanColumns: TableColumn[] = [
   {
     accessorKey: 'lastSeen',
     id: 'lastSeen',
-    header: 'Last seen',
+    headerKey: 'columnLastSeen',
     align: 'start',
     sortable: true,
     minWidth: 136
   }
 ]
+
+export const scanColumns = (copy: ScanResultsCopy): TableColumn[] =>
+  scanColumnShapes.map(({ headerKey, ...column }) => ({ ...column, header: copy[headerKey] }))
 
 const sizeUnits = ['B', 'KB', 'MB', 'GB']
 
@@ -1245,4 +1210,90 @@ export const formatScanSize = (
 
 export const formatScanScore = (value: number | null): string =>
   value === null ? '—' : String(value)
+```
+
+## `scan-results-copy.ts`
+
+```ts
+export const SCAN_RESULTS_COPY = {
+  title: 'Scan results',
+  description:
+    'Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged.',
+  refresh: 'Refresh',
+  loadError: (error: string) => `Couldn't load the scan results. ${error}`,
+  retry: 'Retry',
+  summary: 'Summary',
+
+  submitted: 'Submitted',
+  submittedHint: 'Items sent for analysis in the selected period.',
+  analyzing: 'In analysis',
+  analyzingHint: 'Items waiting for a verdict right now.',
+  last24h: 'Last 24 hours',
+  last24hHint: 'Items submitted in the last 24 hours.',
+  flagged: 'Flagged',
+  flaggedHint: 'Items whose verdict marks them as harmful.',
+  held: 'Held for a verdict',
+  heldHint: 'Deliveries paused until their analysis finishes.',
+  alertsOpen: 'Open alerts',
+  alertsOpenHint: 'Items delivered before they were flagged that nobody has reviewed yet.',
+
+  verdicts: 'Verdicts',
+  verdictsHint: 'Every item analyzed in the period, by the verdict it received.',
+  verdictsTotal: 'Items',
+  verdictsEmptyTitle: 'No verdict yet',
+  verdictsEmptyDescription: 'Verdicts appear once the first item finishes its analysis.',
+
+  sources: 'Sources',
+  sourcesHint:
+    'Where the items came from: scanned inline, sent through the API, uploaded by hand or picked up by a scheduled scan.',
+  sourcesEmptyTitle: 'No items yet',
+
+  heldFlagged: 'Held and flagged',
+  heldSentence: (held: string, last24h: string) =>
+    `${held} deliveries held for a verdict now, ${last24h} in the last 24 hours.`,
+  heldLink: 'Held deliveries',
+  alertsSentence: (open: string, total: string) =>
+    `${open} open alerts of ${total} for items delivered before they were flagged.`,
+  alertsLink: 'Early delivery alerts',
+
+  submissions: 'Submissions',
+  submissionsHint:
+    'Every item sent for analysis, newest first, with its verdict and where it came from.',
+  submissionsEmptyTitle: 'No items yet',
+  submissionsEmptyDescription: 'Items sent for analysis inline or through the API appear here.',
+  search: 'Search by name or submitter',
+  statusFilter: 'Status',
+  verdictFilter: 'Verdict',
+  sourceFilter: 'Source',
+  noMatchTitle: 'No matching items',
+  noMatchDescription: 'Change the search or the filters.',
+  clearFilters: 'Clear filters',
+
+  anyStatus: 'Any status',
+  completed: 'Completed',
+  anyVerdict: 'Any verdict',
+  anySource: 'Any source',
+
+  verdictClean: 'Clean',
+  verdictSuspicious: 'Suspicious',
+  verdictFlagged: 'Flagged',
+  verdictPending: 'Pending',
+
+  sourceInline: 'Inline scan',
+  sourceApi: 'API submission',
+  sourceUpload: 'Manual upload',
+  sourceScheduled: 'Scheduled scan',
+
+  columnName: 'Name',
+  columnVerdict: 'Verdict',
+  columnCategory: 'Category',
+  columnScore: 'Score',
+  columnType: 'Type',
+  columnSize: 'Size',
+  columnSource: 'Source',
+  columnSubmitter: 'First submitter',
+  columnLastSeen: 'Last seen'
+}
+
+export type ScanResultsCopy = typeof SCAN_RESULTS_COPY
 ```

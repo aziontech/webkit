@@ -124,6 +124,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `waf-tuning-copy.ts`; pass `labels` with any key (`{ allowSelected: 'Permitir selecionadas' }`) to replace it.
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
 - **No match:** "No matching rules", "No rule, IP address, country or path matches “cache”.", "Clear search".
 - **Settings labels:** "Time range", "Minimum hits".
@@ -196,6 +197,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
 
   import AllowDialog from './parts/allow-dialog.vue'
   import { sampleMatches } from './sample'
+  import { WAF_TUNING_COPY, type WafTuningCopy } from './waf-tuning-copy'
 
   /** A time range the matches are counted over. */
   export type WafTuningRange = '1h' | '24h' | '7d'
@@ -224,6 +226,9 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     reason: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type WafTuningLabels = Partial<WafTuningCopy>
+
   export interface WafTuningProps {
     /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
     matches?: WafTuningMatch[]
@@ -243,6 +248,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
     allowError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: WafTuningLabels
   }
 
   const props = withDefaults(defineProps<WafTuningProps>(), {
@@ -254,7 +261,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     defaultReason: '',
     defaultSearch: '',
     allowing: false,
-    allowError: ''
+    allowError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -265,29 +273,31 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
 
   const range = defineModel<WafTuningRange>('range', { default: '24h' })
 
+  const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RANGES: { value: WafTuningRange; label: string }[] = [
-    { value: '1h', label: 'Last hour' },
-    { value: '24h', label: 'Last 24 hours' },
-    { value: '7d', label: 'Last 7 days' }
-  ]
+  const ranges = computed<{ value: WafTuningRange; label: string }[]>(() => [
+    { value: '1h', label: copy.value.rangeLastHour },
+    { value: '24h', label: copy.value.rangeLast24Hours },
+    { value: '7d', label: copy.value.rangeLast7Days }
+  ])
   const WIDEST_RANGE: WafTuningRange = '7d'
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'ruleId',
-      header: 'Rule ID',
+      header: copy.value.columnRuleId,
       sortable: true,
       principal: true,
       hideable: false,
       minWidth: 64
     },
-    { accessorKey: 'hits', header: 'Hits', sortable: true, minWidth: 80 },
-    { accessorKey: 'threat', header: 'Threat', grow: 2 },
-    { accessorKey: 'ips', header: 'Top IP addresses', minWidth: 120 },
-    { accessorKey: 'countries', header: 'Top countries', minWidth: 120 },
-    { accessorKey: 'paths', header: 'Top paths', minWidth: 120 }
-  ]
+    { accessorKey: 'hits', header: copy.value.columnHits, sortable: true, minWidth: 80 },
+    { accessorKey: 'threat', header: copy.value.columnThreat, grow: 2 },
+    { accessorKey: 'ips', header: copy.value.columnIps, minWidth: 120 },
+    { accessorKey: 'countries', header: copy.value.columnCountries, minWidth: 120 },
+    { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 120 }
+  ])
 
   const source = computed<WafTuningMatch[]>(
     () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
@@ -301,7 +311,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: copy.value.searchShortcut,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     when: () => !props.loading,
     handler: () => searchEl.value?.focus()
@@ -309,7 +319,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
   const sorting = ref([{ id: 'hits', desc: true }])
 
-  const rangeLabel = (value: string) => RANGES.find((item) => item.value === value)?.label ?? ''
+  const rangeLabel = (value: string) =>
+    ranges.value.find((item) => item.value === value)?.label ?? ''
   const minimumHits = computed(() => threshold.value)
 
   const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
@@ -345,8 +356,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
       allowOpen.value = false
       selectedKeys.value = []
       setTimeout(() => resultsEl.value?.focus(), 0)
-      toast.success(`${created} allowed ${created === 1 ? 'rule' : 'rules'} created.`, {
-        description: 'Requests that match them are no longer blocked by this rule set.'
+      toast.success(copy.value.allowedToast(created), {
+        description: copy.value.allowedToastDescription
       })
     }
   )
@@ -355,7 +366,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
       matchesText(
         row,
         search.value,
-        columns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -365,13 +376,13 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Tuning"
-        description="Requests this rule set matched, grouped by rule. Review them, then allow the ones that are legitimate."
+        :title="copy.title"
+        :description="copy.description"
         size="small"
       >
         <template #actions>
           <Button
-            label="Export to CSV"
+            :label="copy.exportCsv"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -379,7 +390,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
             @click="exportCsv"
           />
           <Button
-            :label="selected.length ? `Allow ${selected.length} selected` : 'Allow selected'"
+            :label="selected.length ? copy.allowSelectedCount(selected.length) : copy.allowSelected"
             icon="az az-check"
             variant="outline"
             size="medium"
@@ -393,14 +404,14 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
         ref="resultsEl"
         tabindex="-1"
         class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
-        aria-label="Matched requests"
+        :aria-label="copy.resultsAriaLabel"
       >
         <div class="flex min-w-0 flex-wrap items-end gap-(--spacing-sm)">
           <div class="w-full sm:w-48">
             <Field>
-              <Field.Label>Time range</Field.Label>
+              <Field.Label>{{ copy.timeRange }}</Field.Label>
               <Select
-                :options="RANGES"
+                :options="ranges"
                 v-model="range"
                 size="medium"
                 :display-value="rangeLabel"
@@ -413,7 +424,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
           </div>
           <div class="w-full sm:w-40">
             <Field>
-              <Field.Label>Minimum hits</Field.Label>
+              <Field.Label>{{ copy.minimumHits }}</Field.Label>
               <NumberInput
                 v-model="threshold"
                 size="medium"
@@ -427,9 +438,9 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
               ref="searchEl"
               v-model="search"
               size="medium"
-              placeholder="Search by rule, IP, country or path"
+              :placeholder="copy.searchPlaceholder"
               :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              aria-label="Search matched requests"
+              :aria-label="copy.searchAriaLabel"
               class="w-full"
               :disabled="loading || noMatches"
             >
@@ -441,12 +452,12 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
               </template>
             </Input>
           </div>
-          <Tooltip content="Refresh">
+          <Tooltip :content="copy.refresh">
             <IconButton
               icon="az az-refresh"
               variant="outline"
               size="medium"
-              aria-label="Refresh matched requests"
+              :aria-label="copy.refreshAriaLabel"
               :disabled="loading"
               @click="(event: MouseEvent) => emit('refresh', event)"
             />
@@ -457,7 +468,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
           v-if="loadFailed"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Card
@@ -468,15 +479,15 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
             <EmptyState
               v-if="noMatches"
               icon="az az-shield"
-              :title="`No matches in the ${rangeLabel(range).toLowerCase()}`"
-              :description="`This rule set matched no request in the ${rangeLabel(range).toLowerCase()}. Widen the time range, or come back as traffic arrives.`"
+              :title="copy.noMatchesTitle(rangeLabel(range).toLowerCase())"
+              :description="copy.noMatchesDescription(rangeLabel(range).toLowerCase())"
             >
               <template
                 v-if="range !== WIDEST_RANGE"
                 #actions
               >
                 <Button
-                  :label="`Show the ${rangeLabel(WIDEST_RANGE).toLowerCase()}`"
+                  :label="copy.showRange(rangeLabel(WIDEST_RANGE).toLowerCase())"
                   variant="outline"
                   size="small"
                   @click="range = WIDEST_RANGE"
@@ -506,19 +517,19 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
               <template #cell-ips="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'IP address', other: 'IP addresses' }"
+                  :noun="copy.ipNoun"
                 />
               </template>
               <template #cell-countries="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'country', other: 'countries' }"
+                  :noun="copy.countryNoun"
                 />
               </template>
               <template #cell-paths="{ value }">
                 <TableCellTags
                   :items="value"
-                  :noun="{ one: 'path', other: 'paths' }"
+                  :noun="copy.pathNoun"
                 />
               </template>
               <template #empty>
@@ -527,12 +538,12 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
                   v-if="search.trim()"
                   size="small"
                   icon="az az-search"
-                  title="No matching rules"
-                  :description="`No rule, IP address, country or path matches “${search.trim()}”.`"
+                  :title="copy.noMatchingRulesTitle"
+                  :description="copy.noMatchingRulesDescription(search.trim())"
                 >
                   <template #actions>
                     <Button
-                      label="Clear search"
+                      :label="copy.clearSearch"
                       variant="outline"
                       size="small"
                       @click="search = ''"
@@ -543,8 +554,13 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
                   key="empty-state-2"
                   v-else
                   size="small"
-                  title="No rule reaches the minimum"
-                  :description="`No rule matched ${formatHits(minimumHits)} times or more in the ${rangeLabel(range).toLowerCase()}. Lower the minimum hits or widen the time range.`"
+                  :title="copy.belowMinimumTitle"
+                  :description="
+                    copy.belowMinimumDescription(
+                      formatHits(minimumHits),
+                      rangeLabel(range).toLowerCase()
+                    )
+                  "
                 />
               </template>
             </DataTable>
@@ -560,6 +576,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
       :allowing="allowing"
       :allow-error="allowError"
       :default-reason="defaultReason"
+      :labels="labels"
       @allow="allow"
     />
   </div>
@@ -615,6 +632,72 @@ export const sampleMatches: WafTuningMatch[] = [
 ]
 ```
 
+## `waf-tuning-copy.ts`
+
+```ts
+export const WAF_TUNING_COPY = {
+  title: 'Tuning',
+  description:
+    'Requests this rule set matched, grouped by rule. Review them, then allow the ones that are legitimate.',
+  exportCsv: 'Export to CSV',
+  allowSelected: 'Allow selected',
+  allowSelectedCount: (count: number) => `Allow ${count} selected`,
+
+  resultsAriaLabel: 'Matched requests',
+  timeRange: 'Time range',
+  rangeLastHour: 'Last hour',
+  rangeLast24Hours: 'Last 24 hours',
+  rangeLast7Days: 'Last 7 days',
+  minimumHits: 'Minimum hits',
+  searchPlaceholder: 'Search by rule, IP, country or path',
+  searchAriaLabel: 'Search matched requests',
+  searchShortcut: 'Focus search',
+  refresh: 'Refresh',
+  refreshAriaLabel: 'Refresh matched requests',
+  retry: 'Retry',
+
+  columnRuleId: 'Rule ID',
+  columnHits: 'Hits',
+  columnThreat: 'Threat',
+  columnIps: 'Top IP addresses',
+  columnCountries: 'Top countries',
+  columnPaths: 'Top paths',
+  ipNoun: { one: 'IP address', other: 'IP addresses' },
+  countryNoun: { one: 'country', other: 'countries' },
+  pathNoun: { one: 'path', other: 'paths' },
+
+  noMatchesTitle: (range: string) => `No matches in the ${range}`,
+  noMatchesDescription: (range: string) =>
+    `This rule set matched no request in the ${range}. Widen the time range, or come back as traffic arrives.`,
+  showRange: (range: string) => `Show the ${range}`,
+  noMatchingRulesTitle: 'No matching rules',
+  noMatchingRulesDescription: (search: string) =>
+    `No rule, IP address, country or path matches “${search}”.`,
+  clearSearch: 'Clear search',
+  belowMinimumTitle: 'No rule reaches the minimum',
+  belowMinimumDescription: (hits: string, range: string) =>
+    `No rule matched ${hits} times or more in the ${range}. Lower the minimum hits or widen the time range.`,
+
+  allowedToast: (count: number) => `${count} allowed ${count === 1 ? 'rule' : 'rules'} created.`,
+  allowedToastDescription: 'Requests that match them are no longer blocked by this rule set.',
+
+  allowDialogTitle: (count: number) => `Allow ${count} ${count === 1 ? 'rule' : 'rules'}`,
+  allowDialogDescription: (paths: number) =>
+    `Requests these rules matched on their paths will no longer be blocked. One allowed rule is created for each rule and path: ${paths} in all.`,
+  ruleOnPaths: (threat: string, paths: number) =>
+    `${threat} on ${paths} ${paths === 1 ? 'path' : 'paths'}`,
+  reason: 'Reason',
+  reasonDescription: 'Kept with the allowed rules, so the next person knows why.',
+  reasonRequired: 'Enter why these requests are legitimate.',
+  cancel: 'Cancel',
+  allowRules: 'Allow rules',
+  tryAgain: 'Try again',
+  dialogShortcutGroup: 'Dialog'
+}
+
+export type WafTuningCopy = typeof WAF_TUNING_COPY
+```
+
 ## `parts/allow-dialog.vue`
 
 ```ts
@@ -639,20 +722,28 @@ export const sampleMatches: WafTuningMatch[] = [
   import { computed, nextTick, ref, watch } from 'vue'
 
   import type { WafTuningMatch } from '../view-waf-tuning.vue'
+  import { WAF_TUNING_COPY, type WafTuningCopy } from '../waf-tuning-copy'
 
-  const props = defineProps<{
-    selected: WafTuningMatch[]
-    pathCount: number
-    allowing: boolean
-    allowError: string
-    defaultReason: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      selected: WafTuningMatch[]
+      pathCount: number
+      allowing: boolean
+      allowError: string
+      defaultReason: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<WafTuningCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     allow: [event: Event, reason: string]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
 
   const allowFailed = ref(props.allowError !== '')
   const reason = ref(props.defaultReason)
@@ -661,7 +752,9 @@ export const sampleMatches: WafTuningMatch[] = [
   const reasonFieldEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const allowLabel = computed(() => (allowFailed.value ? 'Try again' : 'Allow rules'))
+  const allowLabel = computed(() =>
+    allowFailed.value ? copy.value.tryAgain : copy.value.allowRules
+  )
 
   const allow = (event: Event) => {
     submitted.value = true
@@ -676,8 +769,8 @@ export const sampleMatches: WafTuningMatch[] = [
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Allow rules',
-    group: 'Dialog',
+    label: copy.value.allowRules,
+    group: copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value && !props.allowing,
     handler: () => formEl.value?.requestSubmit()
@@ -722,7 +815,7 @@ export const sampleMatches: WafTuningMatch[] = [
       >
         <PanelHeader class="w-full">
           <DialogTitle id="waf-allow-title">
-            Allow {{ selected.length }} {{ selected.length === 1 ? 'rule' : 'rules' }}
+            {{ copy.allowDialogTitle(selected.length) }}
           </DialogTitle>
         </PanelHeader>
         <PanelBody>
@@ -732,11 +825,7 @@ export const sampleMatches: WafTuningMatch[] = [
               severity="danger"
               :label="allowError"
             />
-            <DialogDescription>
-              Requests these rules matched on their paths will no longer be blocked. One allowed
-              rule is created for each rule and path:
-              {{ pathCount }} in all.
-            </DialogDescription>
+            <DialogDescription>{{ copy.allowDialogDescription(pathCount) }}</DialogDescription>
             <ul class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0">
               <li
                 v-for="row in selected"
@@ -744,10 +833,9 @@ export const sampleMatches: WafTuningMatch[] = [
                 class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
               >
                 <span class="shrink-0 text-(--text-default)">{{ row.ruleId }}</span>
-                <span class="min-w-0 truncate"
-                  >{{ row.threat }} on {{ row.paths.length }}
-                  {{ row.paths.length === 1 ? 'path' : 'paths' }}</span
-                >
+                <span class="min-w-0 truncate">{{
+                  copy.ruleOnPaths(row.threat, row.paths.length)
+                }}</span>
               </li>
             </ul>
             <div ref="reasonFieldEl">
@@ -756,17 +844,13 @@ export const sampleMatches: WafTuningMatch[] = [
                 :invalid="reasonMissing"
                 :disabled="allowing"
               >
-                <Field.Label>Reason</Field.Label>
+                <Field.Label>{{ copy.reason }}</Field.Label>
                 <Textarea
                   v-model="reason"
                   :rows="4"
                 />
-                <Field.Description
-                  >Kept with the allowed rules, so the next person knows why.</Field.Description
-                >
-                <Field.Error v-if="reasonMissing"
-                  >Enter why these requests are legitimate.</Field.Error
-                >
+                <Field.Description>{{ copy.reasonDescription }}</Field.Description>
+                <Field.Error v-if="reasonMissing">{{ copy.reasonRequired }}</Field.Error>
               </Field>
             </div>
           </div>
@@ -777,7 +861,7 @@ export const sampleMatches: WafTuningMatch[] = [
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 :disabled="allowing"
                 @click="open = false"

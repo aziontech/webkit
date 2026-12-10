@@ -228,7 +228,7 @@ First access reads only the lists that have a source: with `projects` and `domai
 
 ## Copy
 
-- **Translate or reword through `labels`:** tile names and definitions, panel titles and the load error live in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The greeting and the comparison are props of their own (`greeting`, `comparison`).
+- **Translate or reword through `labels`:** every string lives in `home-copy.ts`; pass `labels` with any key (`{ dataTransferred: 'Dados transferidos' }`) to replace it. The `greeting` and `comparison` props, when set, win over their keys.
 - **Greeting:** time of day and first name. `Good morning, Alex`.
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
@@ -336,7 +336,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     registered: boolean
   }
 
-  /** Home's own copy (tile names and definitions, panel titles, the load error); any key replaces the English default. */
+  /** Home's copy (greeting, tiles, panels, first access, the load error); any key replaces the English default. */
   export type HomeDashboardLabels = Partial<HomeCopy>
 
   export interface HomeDashboardProps {
@@ -370,9 +370,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const props = withDefaults(defineProps<HomeDashboardProps>(), {
     userName: undefined,
-    greeting: 'Good morning',
+    greeting: '',
     metrics: undefined,
-    comparison: 'vs previous 24 hours',
+    comparison: '',
     projects: undefined,
     resources: undefined,
     domains: undefined,
@@ -413,6 +413,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     value ?? (blank.value ? empty : sample)
 
   const name = computed(() => props.userName ?? sampleUserName)
+  const greetingText = computed(() => props.greeting || copy.value.greeting)
+  const comparisonText = computed(() => props.comparison || copy.value.comparison)
   const metricValues = computed(() => fallback(props.metrics, sampleMetrics, {}))
   const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
@@ -455,7 +457,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   >
     <header class="flex items-center">
       <h1 class="text-title-md text-(--text-muted)">
-        {{ greeting }},
+        {{ greetingText }},
         <span class="text-(--text-default)">{{ name }}</span>
       </h1>
     </header>
@@ -482,22 +484,25 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       />
       <HomeUsageBand
         :tiles="tiles"
-        :comparison="comparison"
+        :comparison="comparisonText"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
       <HomePanels
         :panels="panels"
         :loading="loading"
         :error="error"
+        :labels="labels"
       />
     </div>
   </div>
 
   <HomeFirstAccess
     v-else
-    :greeting="greeting"
+    :greeting="greetingText"
     :name="name"
+    :labels="labels"
     v-model:agent-setup="agentSetup"
     :domain-availability="domainAvailability"
     :agent-connection="agentConnection"
@@ -759,6 +764,9 @@ export const sampleSummaryTemplates: SummaryTemplate[] = [
 import type { HomeDashboardMetricId } from './dashboard-home.vue'
 
 export const HOME_COPY = {
+  greeting: 'Good morning',
+  comparison: 'vs previous 24 hours',
+
   dataTransferred: 'Data transferred',
   dataTransferredHint: 'Total bytes delivered across all your resources.',
   requestsPerSecond: 'Requests per second',
@@ -767,12 +775,72 @@ export const HOME_COPY = {
   bandwidthSavingHint: 'Bytes served from cache instead of your origin.',
   dataOffload: 'Data offload',
   dataOffloadHint: 'Share of traffic served from cache instead of your origin.',
+  usage: 'Usage',
+
   projects: 'Projects',
   resources: 'Resources',
   domains: 'Domains',
   recents: 'Recents',
+  viewAll: 'View all',
+  viewAllAriaLabel: (panel: string) => `View all ${panel.toLowerCase()}`,
+  panelEmptyTitle: (panel: string) => `No ${panel.toLowerCase()} yet`,
+  panelEmptyDescription: (panel: string) => `${panel} you create show up here.`,
+  recentsEmptyTitle: 'Nothing opened yet',
+  recentsEmptyDescription: 'Resources you open show up here.',
   loadError: "Couldn't load your usage and resources.",
-  retry: 'Retry'
+  retry: 'Retry',
+
+  firstAccessTitle: "Let's build something new.",
+  searchLabel: 'Search resources, pages and commands',
+  shipTitle: 'Ship something new',
+  shipDescription:
+    'Deploy a static site or a full-stack app, with compute, AI, storage and media on the same build.',
+  createProject: 'Create project',
+  domainTitle: 'Add a domain',
+  domainDescription:
+    'Register a new one or bring your own. DNS, automatic HTTPS and DDoS protection come with it.',
+  domainPlaceholder: 'Type in your domain',
+  domainAriaLabel: 'Domain to add',
+  domainChecking: (name: string) => `Checking ${name}...`,
+  domainTaken: (name: string) => `${name} is already registered. Try another name.`,
+  domainAvailable: (name: string) =>
+    `${name} is available. We register it and issue the certificate.`,
+  register: 'Register',
+
+  summaryMetrics: 'Metrics',
+  summaryMetricsHint: 'Traffic across every resource in the last hour, refreshed each minute.',
+  summaryResources: 'Resources',
+  summaryResourcesHint: 'The DNS zones you changed most recently.',
+  zoneName: 'Zone name',
+  zoneDomain: 'Domain',
+  zoneStatus: 'Status',
+  zoneLastModified: 'Last modified',
+  viewDetails: 'View details',
+  edit: 'Edit',
+  delete: 'Delete',
+  zoneOpening: (name: string) => `Opening ${name}.`,
+  zoneEditing: (name: string) => `Editing ${name}.`,
+  zoneDeleting: (name: string) => `Deleting ${name}.`,
+  zoneIdDescription: (id: string) => `Zone ID ${id}`,
+  viewAllZones: 'View all DNS zones',
+  recentActivity: 'Recent activity',
+  activityDate: 'Date',
+  activityOperation: 'Operation',
+  activityType: 'Type',
+  activityResource: 'Resource',
+  activityEmail: 'Author email',
+  viewAllActivity: 'View all activity',
+  monthlyUsage: 'Monthly usage',
+  viewAllUsage: 'View all usage',
+  marketplaceTrends: 'Marketplace trends',
+  templateAriaLabel: (name: string, position: number, total: number) =>
+    `${name}, template ${position} of ${total}`,
+  templateVendor: 'By',
+  templateVersion: 'Version',
+  previousTemplate: 'Previous template',
+  nextTemplate: 'Next template',
+  templatePosition: (position: number, total: number, name: string) =>
+    `Template ${position} of ${total}: ${name}`
 }
 
 export type HomeCopy = typeof HOME_COPY
@@ -827,21 +895,27 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import { sampleRegisteredDomains } from '../sample'
 
   export interface HomeDomainCheckProps {
     /** Answer to the last check-domain event; shown once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
   const props = withDefaults(defineProps<HomeDomainCheckProps>(), {
-    domainAvailability: undefined
+    domainAvailability: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'check-domain': [name: string]
     'register-domain': [event: MouseEvent, name: string]
   }>()
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const DOMAIN_SHAPE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/i
   const CHECK_DEBOUNCE_MS = 900
@@ -903,9 +977,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
       >
         <Input
           v-model="domain"
-          placeholder="Type in your domain"
+          :placeholder="copy.domainPlaceholder"
           size="medium"
-          aria-label="Domain to add"
+          :aria-label="copy.domainAriaLabel"
           @input="measureField"
         />
       </form>
@@ -929,7 +1003,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
             <span class="flex size-4 shrink-0 text-(--text-muted)">
               <Spinner class="w-full" />
             </span>
-            Checking {{ check.name }}...
+            {{ copy.domainChecking(check.name) }}
           </div>
 
           <div
@@ -939,15 +1013,15 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
           >
             <p class="text-body-sm text-(--text-default)">
               <template v-if="verdict.registered">
-                {{ check.name }} is already registered. Try another name.
+                {{ copy.domainTaken(check.name) }}
               </template>
               <template v-else>
-                {{ check.name }} is available. We register it and issue the certificate.
+                {{ copy.domainAvailable(check.name) }}
               </template>
             </p>
             <Button
               v-if="!verdict.registered"
-              label="Register"
+              :label="copy.register"
               variant="secondary"
               size="medium"
               class="w-full"
@@ -974,8 +1048,10 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import Illustration from '@aziontech/ui/illustration'
   import SearchTrigger from '@aziontech/ui/search-trigger'
   import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
+  import { computed } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import HomeDomainCheck from './home-domain-check.vue'
 
   export interface HomeFirstAccessProps {
@@ -987,11 +1063,14 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     domainAvailability?: HomeDashboardDomainAvailability
     /** What the app knows about the coding agent's first call. */
     agentConnection?: AgentSetupCardConnection
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  withDefaults(defineProps<HomeFirstAccessProps>(), {
+  const props = withDefaults(defineProps<HomeFirstAccessProps>(), {
     domainAvailability: undefined,
-    agentConnection: undefined
+    agentConnection: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1006,6 +1085,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
   const layout = useConsoleLayout({ optional: true })
 
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
+
   const openSearch = () => layout?.openSearch()
 </script>
 
@@ -1016,14 +1097,14 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
         <div class="flex flex-col items-center gap-(--spacing-xs)">
           <p class="text-center text-body-md text-(--text-muted)">{{ greeting }}, {{ name }}</p>
           <h1 class="text-balance text-center text-title-md text-(--text-default)">
-            Let's build something new.
+            {{ copy.firstAccessTitle }}
           </h1>
         </div>
 
         <div class="flex w-full max-w-(--container-2xl) flex-col items-stretch">
           <SearchTrigger
             class="w-full"
-            label="Search resources, pages and commands"
+            :label="copy.searchLabel"
             @open="openSearch"
           />
         </div>
@@ -1043,15 +1124,14 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Ship something new</h3>
+                  <h3 class="text-label-md text-(--text-default)">{{ copy.shipTitle }}</h3>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Deploy a static site or a full-stack app, with compute, AI, storage and media on
-                    the same build.
+                    {{ copy.shipDescription }}
                   </p>
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <Button
-                    label="Create project"
+                    :label="copy.createProject"
                     variant="outline"
                     size="medium"
                     @click="(event) => emit('create-project', event)"
@@ -1074,15 +1154,15 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">Add a domain</h3>
+                  <h3 class="text-label-md text-(--text-default)">{{ copy.domainTitle }}</h3>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
-                    Register a new one or bring your own. DNS, automatic HTTPS and DDoS protection
-                    come with it.
+                    {{ copy.domainDescription }}
                   </p>
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <HomeDomainCheck
                     :domain-availability="domainAvailability"
+                    :labels="labels"
                     @check-domain="(value) => emit('check-domain', value)"
                     @register-domain="(event, value) => emit('register-domain', event, value)"
                   />
@@ -1115,6 +1195,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import { computed } from 'vue'
 
   import type { HomeDashboardResource } from '../dashboard-home.vue'
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
 
   /** One resource panel of the grid. */
   export interface HomePanel {
@@ -1139,9 +1220,15 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     loading: boolean
     /** Why the rows could not load; empty shows the rows. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  const props = defineProps<HomePanelsProps>()
+  const props = withDefaults(defineProps<HomePanelsProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
   const columns = computed(() =>
     props.panels.reduce((total, panel) => total + (panel.recent ? 2 : 1), 0)
@@ -1158,7 +1245,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   <section
     :class="CARD_GRID_CLASS"
     :data-columns="columns"
-    aria-label="Resources"
+    :aria-label="copy.resources"
   >
     <div
       v-for="panel in panels"
@@ -1171,8 +1258,8 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
         <Link
           v-if="panel.path"
           :href="panel.path"
-          label="View all"
-          :aria-label="`View all ${panel.label.toLowerCase()}`"
+          :label="copy.viewAll"
+          :aria-label="copy.viewAllAriaLabel(panel.label)"
           size="small"
           icon="az az-chevron-right"
         />
@@ -1257,11 +1344,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
           <EmptyState
             v-else
             size="small"
-            :title="panel.recent ? 'Nothing opened yet' : `No ${panel.label.toLowerCase()} yet`"
+            :title="panel.recent ? copy.recentsEmptyTitle : copy.panelEmptyTitle(panel.label)"
             :description="
-              panel.recent
-                ? 'Resources you open show up here.'
-                : `${panel.label} you create show up here.`
+              panel.recent ? copy.recentsEmptyDescription : copy.panelEmptyDescription(panel.label)
             "
           />
         </Transition>
@@ -1278,7 +1363,9 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
   import Hint from '@aziontech/ui/hint'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
+  import { computed } from 'vue'
 
+  import { HOME_COPY, type HomeCopy } from '../home-copy'
   import type { HomeMetricDefinition } from '../home-metrics'
 
   /** One usage tile, its definition and its measured figure. */
@@ -1298,15 +1385,21 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
     loading: boolean
     /** Why the figures could not load; empty shows the tiles. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HomeCopy>
   }
 
-  defineProps<HomeUsageBandProps>()
+  const props = withDefaults(defineProps<HomeUsageBandProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 </script>
 
 <template>
   <aside
     class="flex w-full shrink-0 flex-col"
-    aria-label="Usage"
+    :aria-label="copy.usage"
   >
     <div class="min-w-0">
       <div

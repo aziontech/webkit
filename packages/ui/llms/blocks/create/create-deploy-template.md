@@ -117,6 +117,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
 - **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
 - **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
 - **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."
@@ -197,7 +198,10 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { computed } from 'vue'
 
+  import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './deploy-template-copy'
   import { sampleAccount, sampleTemplate } from './sample'
+
+  export type DeployTemplateLabels = Partial<DeployTemplateCopy>
 
   /** The template the page deploys. */
   export interface DeployTemplateTemplate {
@@ -230,14 +234,17 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     crumb?: string
     /** The service the project deploys to, named in the Connect a Git provider step. */
     service?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployTemplateLabels
   }
 
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
     providersHref: 'https://example.com/settings/integrations',
-    crumb: 'Start from a template',
-    service: ''
+    crumb: '',
+    service: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -262,35 +269,34 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
   useEscapeToCancel((event) => emit('back', event))
 
+  const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
   const currentTemplate = computed(() => props.template ?? sampleTemplate)
   const currentAccount = computed(() => props.account ?? sampleAccount)
 
   const breadcrumb = computed(() => [
-    { label: props.crumb },
+    { label: props.crumb || copy.value.crumb },
     { label: currentTemplate.value.name, active: true }
   ])
 
   const connectDescription = computed(() =>
-    props.service
-      ? `${currentTemplate.value.name} is cloned into a repository in your account, then deployed to ${props.service} on every push.`
-      : `${currentTemplate.value.name} is cloned into a repository in your account, then deployed from it on every push.`
+    copy.value.connectDescription(currentTemplate.value.name, props.service)
   )
 </script>
 
 <template>
   <div class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.headerLabel">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Creation Center"
+          :aria-label="copy.back"
           variant="outline"
           size="small"
           @click="(event: MouseEvent) => emit('back', event)"
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -305,7 +311,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       <AppHeader.End>
         <AppHeaderAccount
           :name="currentAccount"
-          aria-label="Account settings"
+          :aria-label="copy.account"
           @click="(event: MouseEvent) => emit('account', event)"
         />
       </AppHeader.End>
@@ -348,7 +354,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
                 >
                   <slot name="details">
                     <span class="truncate text-body-2xs text-(--text-muted)">{{
-                      currentTemplate.source ?? `Cloning from ${currentTemplate.provider}`
+                      currentTemplate.source ?? copy.cloningFrom(currentTemplate.provider ?? '')
                     }}</span>
                     <div class="flex items-center gap-(--spacing-md)">
                       <span
@@ -386,7 +392,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             <EmptyState
               bordered
               size="medium"
-              title="Connect a Git provider"
+              :title="copy.connectTitle"
               :description="connectDescription"
               class="w-full"
             >
@@ -412,20 +418,20 @@ Each variant is the same screen in another state: `get_block("create/create-depl
               </template>
               <template #actions>
                 <Button
-                  label="Continue with GitHub"
+                  :label="copy.connectGithub"
                   icon="az az-github"
                   variant="secondary"
                   size="large"
                   @click="(event: MouseEvent) => emit('connect', event)"
                 />
                 <Button
-                  label="Continue without Git"
+                  :label="copy.skipGit"
                   variant="ghost"
                   size="large"
                   @click="(event: MouseEvent) => emit('skip-git', event)"
                 />
                 <Link
-                  label="Manage connected providers"
+                  :label="copy.manageProviders"
                   :href="providersHref"
                   size="large"
                 />
@@ -433,7 +439,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             </EmptyState>
 
             <Button
-              label="Browse templates"
+              :label="copy.browseTemplates"
               variant="outline"
               size="medium"
               @click="(event: MouseEvent) => emit('browse', event)"
@@ -579,4 +585,154 @@ export const sampleVariables: DeployFormVariable[] = [
     secret: true
   }
 ]
+
+/** One service the project can deploy to. */
+export interface DeployTemplateService {
+  /** The key the pick is kept under. */
+  value: string
+  /** The service name. */
+  label: string
+  /** The domain it serves. */
+  description: string
+}
+
+export const sampleServices: DeployTemplateService[] = [
+  { value: 'service-01', label: 'service-01', description: 'service-01.example.com' },
+  { value: 'service-02', label: 'service-02', description: 'service-02.example.com' },
+  { value: 'service-03', label: 'service-03', description: 'service-03.example.com' },
+  { value: 'service-04', label: 'service-04', description: 'service-04.example.com' },
+  { value: 'service-05', label: 'service-05', description: 'service-05.example.com' },
+  { value: 'service-06', label: 'service-06', description: 'service-06.example.com' },
+  { value: 'service-07', label: 'service-07', description: 'service-07.example.com' },
+  { value: 'web-prod', label: 'web-prod', description: 'www.example.com' },
+  { value: 'web-eu-prod', label: 'web-eu-prod', description: 'eu.example.com' },
+  { value: 'stage-preview', label: 'stage-preview', description: '*-preview.example.com' },
+  { value: 'campaign-landing', label: 'campaign-landing', description: 'campaign.example.com' },
+  { value: 'docs-prod', label: 'docs-prod', description: 'docs.example.com' }
+]
+
+export const sampleIntegrationSettings: DeployFormSetting[] = [
+  {
+    name: 'originAddress',
+    label: 'Origin address',
+    placeholder: 'origin.example.com',
+    description: 'The host requests are forwarded to. A hostname or an IP address.',
+    required: true,
+    defaultValue: ''
+  },
+  {
+    name: 'hostHeader',
+    label: 'Host header',
+    placeholder: 'www.example.com',
+    description:
+      'Sent to the origin on every request. Leave it empty to pass the request host through.',
+    required: false,
+    defaultValue: ''
+  }
+]
+```
+
+## `deploy-template-copy.ts`
+
+```ts
+export const DEPLOY_TEMPLATE_COPY = {
+  headerLabel: 'Console',
+  back: 'Back to Creation Center',
+  home: 'Azion home',
+  account: 'Account settings',
+  crumb: 'Start from a template',
+  cloningFrom: (provider: string) => `Cloning from ${provider}`,
+  connectTitle: 'Connect a Git provider',
+  connectDescription: (template: string, service: string) =>
+    service
+      ? `${template} is cloned into a repository in your account, then deployed to ${service} on every push.`
+      : `${template} is cloned into a repository in your account, then deployed from it on every push.`,
+  connectGithub: 'Continue with GitHub',
+  skipGit: 'Continue without Git',
+  manageProviders: 'Manage connected providers',
+  browseTemplates: 'Browse templates',
+
+  headingTitle: 'Deploy your project',
+  headingOnce:
+    'These files deploy once. Connect a Git provider later to ship every push automatically.',
+  headingPush: 'This repository deploys on every push, automatically.',
+
+  presetLabel: 'Build preset',
+  presetPlaceholder: 'Select a preset',
+  presetNone:
+    'Nothing here names a framework. Pick one to build the project, or leave it empty to serve the files as they are.',
+  presetDetected: 'Detected from your project. Change it if it is wrong.',
+  presetPicked: 'The project is built with this preset.',
+
+  scopeLabel: 'Scope',
+  scopePlaceholder: 'Select a scope',
+  repoNameLabel: 'Repository name',
+  repoNamePlaceholder: 'my-repository',
+  repoNameRequired: 'Repository name is required.',
+  fieldRequired: (label: string) => `${label} is required.`,
+  publicLabel: 'Public repository',
+  publicOn: 'Anyone can see the code. Turn it off to keep the repository private.',
+  publicOff: 'Only people you give access can see the code.',
+  settingsLoading: 'Loading the template settings.',
+  templateSettings: 'Template settings',
+  buildSettings: 'Build and output settings',
+  environmentVariables: 'Environment variables',
+  variablesNote: (template: string) => `These values are passed to the build of ${template}.`,
+  deploy: 'Deploy',
+  shortcutGroup: 'Page',
+
+  variableKey: 'Key',
+  variableValue: 'Value',
+  showValue: 'Show value',
+  hideValue: 'Hide value',
+  secretLabel: 'Secret',
+  secretKept: 'The template keeps this value secret.',
+  secretPlain: 'The template stores this value as plain text.',
+
+  whereTitle: 'Where it runs',
+  whereDescription: 'Select the service that serves the project. Each deploy goes live on it.',
+  searchServices: 'Search services',
+  servicesLabel: 'Services',
+  newService: 'New service',
+  newServicePlaceholder: 'my-service',
+  backLabel: 'Back',
+  continueLabel: 'Continue',
+  moreServices: (count: number) => `${count} more. Type to narrow the list.`,
+  noServiceMatch: (query: string) => `No service matches “${query}”.`,
+  createService: 'Create service',
+  skipService: 'Continue without a service',
+
+  addsTo: 'Adds to',
+  installTitle: 'Configure origin proxy',
+  installDescription:
+    'An integration template adds records and a rule to a service you already run. Nothing is cloned and nothing builds.',
+  thisFieldRequired: 'This field is required.',
+  whatGetsAdded: 'What gets added',
+  landsOn: (service: string) =>
+    `These land on ${service}. The rule opens in its rules for you to save.`,
+  records: 'Records',
+  originRecord: 'Origin',
+  originNotSet: 'not set yet',
+  ruleName: 'Proxy every path',
+  ruleDescription: (origin: string) => `Fetches every request through the ${origin} origin.`,
+  requestPhase: 'Request phase',
+  behaviorsLabel: 'Behaviors',
+  behaviorSetOrigin: 'Set origin',
+  behaviorRequestHeader: 'Add request header',
+  behaviorDeliver: 'Deliver',
+  addTo: (service: string) => `Add to ${service}`,
+
+  uploadCrumb: 'Upload a project',
+  projectName: 'Project name',
+  projectNamePlaceholder: 'my-project',
+  projectFiles: 'Project files',
+  fileCount: (count: string, total: number) => `${count} ${total === 1 ? 'file' : 'files'}`,
+  filesIn: (folder: string) => `Files in ${folder}`,
+  moreFiles: (count: string) => `and ${count} more`,
+  rootLabel: 'Root (/)',
+  rootPlaceholder: 'Select a file',
+  rootDescription: "No index.html was found, so pick the file served at your site's root."
+}
+
+export type DeployTemplateCopy = typeof DEPLOY_TEMPLATE_COPY
 ```

@@ -182,6 +182,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `change-plan-drawer-copy.ts`; pass `labels` with any key (`{ changePlan: 'Alterar plano' }`) to replace it.
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
@@ -225,19 +226,25 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { blankAddress, blankCard, cardErrorsOf, cardFieldIds } from './change-plan-card'
+  import {
+    addressOptionsOf,
+    billingPeriodsOf,
+    blankAddress,
+    blankCard,
+    cardErrorsOf,
+    cardFieldIds
+  } from './change-plan-card'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './change-plan-drawer-copy'
   import ChangePlanCompare from './parts/change-plan-compare.vue'
   import UpgradeAddressCard from './parts/upgrade-address-card.vue'
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
+  import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
@@ -359,6 +366,9 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     address: ChangePlanDrawerAddress
   }
 
+  /** The drawers' own copy; any key replaces the English default. */
+  export type ChangePlanDrawerLabels = Partial<ChangePlanDrawerCopy>
+
   export interface ChangePlanDrawerProps {
     /** The tiers to compare. Left out, the sample renders. */
     plans?: ChangePlanDrawerPlan[]
@@ -378,6 +388,8 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ChangePlanDrawerLabels
   }
 
   const props = withDefaults(defineProps<ChangePlanDrawerProps>(), {
@@ -389,7 +401,8 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     terms: false,
     loading: false,
     declined: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -400,8 +413,12 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const upgradeFormEl = ref<HTMLFormElement | null>(null)
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 
   const planCards = computed(() => props.plans ?? samplePlans)
   const includedFeatures = computed(() => props.upgradeFeatures ?? sampleUpgradeFeatures)
@@ -422,31 +439,8 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   const upgradePeriod = ref<ChangePlanDrawerPeriod>('yearly')
   const termsAccepted = ref(false)
   const termsError = ref('')
-  const billingPeriods: { value: ChangePlanDrawerPeriod; label: string }[] = [
-    { value: 'monthly', label: 'Monthly' },
-    { value: 'yearly', label: 'Yearly' }
-  ]
-  const countryOptions: SelectOptionItem[] = [
-    { value: 'Brazil', label: 'Brazil' },
-    { value: 'Canada', label: 'Canada' },
-    { value: 'Germany', label: 'Germany' },
-    { value: 'Japan', label: 'Japan' },
-    { value: 'United Kingdom', label: 'United Kingdom' },
-    { value: 'United States', label: 'United States' }
-  ]
-
-  const stateOptions: SelectOptionItem[] = [
-    { value: 'California', label: 'California' },
-    { value: 'New York', label: 'New York' },
-    { value: 'Texas', label: 'Texas' },
-    { value: 'Washington', label: 'Washington' }
-  ]
-
-  const cityOptions: SelectOptionItem[] = [
-    { value: 'Los Angeles', label: 'Los Angeles' },
-    { value: 'San Diego', label: 'San Diego' },
-    { value: 'San Francisco', label: 'San Francisco' }
-  ]
+  const billingPeriods = computed(() => billingPeriodsOf(copy.value))
+  const addressOptions = computed(() => addressOptionsOf(copy.value))
 
   const editingCard = ref(false)
   const cardOnFile = ref(sampleCardLast4)
@@ -469,7 +463,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   }
 
   const validateCard = () => {
-    Object.assign(cardErrors, cardErrorsOf(cardForm))
+    Object.assign(cardErrors, cardErrorsOf(cardForm, copy.value))
     const first = (Object.keys(cardFieldIds) as (keyof typeof cardFieldIds)[]).find(
       (field) => cardErrors[field]
     )
@@ -492,7 +486,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 
   const declineCard = () => {
     cardDeclined.value = true
-    cardErrors.number = 'The issuer declined this card.'
+    cardErrors.number = copy.value.cardDeclined
     focusById(cardFieldIds.number)
   }
 
@@ -528,7 +522,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     cardDeclined.value = false
     if (editingCard.value && !validateCard()) return
     if (props.terms && !termsAccepted.value) {
-      termsError.value = 'Accept the Terms of Service and the Privacy Policy to upgrade.'
+      termsError.value = copy.value.termsRequired
       nextTick(() => document.getElementById('checkout-terms')?.focus())
       return
     }
@@ -563,10 +557,13 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error('The upgrade failed. The account is still on Free.', {
+      toast.error(copy.value.upgradeFailed, {
         id: UPGRADE_TOAST,
         description: message,
-        action: { label: 'Retry', onClick: (event: MouseEvent) => submitUpgrade(event) }
+        action: {
+          label: copy.value.retry,
+          onClick: (event: MouseEvent) => submitUpgrade(event)
+        }
       })
     }
   )
@@ -581,14 +578,14 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       }
       upgradeOpen.value = false
       changePlanOpen.value = false
-      toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
+      toast.success(copy.value.upgraded, { id: UPGRADE_TOAST })
     }
   )
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upgrade',
-    group: 'Drawer',
+    label: copy.value.upgrade,
+    group: copy.value.shortcutGroup,
     element: upgradeFormEl,
     when: () => upgradeOpen.value && !submitting.value,
     handler: () => upgradeFormEl.value?.requestSubmit()
@@ -597,7 +594,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 
 <template>
   <Button
-    label="Change plan"
+    :label="copy.changePlan"
     variant="outline"
     size="medium"
     @click="changePlanOpen = true"
@@ -608,6 +605,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
     v-model:period="changePlanPeriod"
     :plans="planCards"
     :periods="billingPeriods"
+    :labels="labels"
     @choose="choosePlan"
   />
 
@@ -620,12 +618,12 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       <form
         ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Upgrade to Pro"
+        :aria-label="copy.upgradeTitle"
         novalidate
         @submit.prevent="submitUpgrade"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to Pro</DrawerTitle>
+          <DrawerTitle>{{ copy.upgradeTitle }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div
@@ -642,9 +640,11 @@ Each variant is the same screen in another state: `get_block("account/account-ch
                   :charge-cards="chargeCards"
                   :billing-periods="billingPeriods"
                   :terms="terms"
+                  :labels="labels"
                 />
                 <UpgradePaymentCard
-                  :country-options="countryOptions"
+                  :country-options="addressOptions.countries"
+                  :labels="labels"
                   :form="cardForm"
                   :errors="cardErrors"
                   :editing="editingCard"
@@ -656,9 +656,10 @@ Each variant is the same screen in another state: `get_block("account/account-ch
                   @update="updateCard"
                 />
                 <UpgradeAddressCard
-                  :country-options="countryOptions"
-                  :state-options="stateOptions"
-                  :city-options="cityOptions"
+                  :country-options="addressOptions.countries"
+                  :state-options="addressOptions.states"
+                  :city-options="addressOptions.cities"
+                  :labels="labels"
                   :address="address"
                   :submitting="submitting"
                 />
@@ -667,47 +668,21 @@ Each variant is the same screen in another state: `get_block("account/account-ch
                   v-model:accepted="termsAccepted"
                   v-model:error="termsError"
                   :submitting="submitting"
+                  :labels="labels"
                 />
               </div>
-              <UpgradeIncluded :included-features="includedFeatures" />
+              <UpgradeIncluded
+                :included-features="includedFeatures"
+                :labels="labels"
+              />
             </div>
           </div>
         </PanelBody>
-        <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
-          >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                label="Cancel"
-                variant="outline"
-                size="medium"
-                :disabled="submitting"
-                @click="upgradeOpen = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                :loading="submitting"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-              >
-                Upgrade
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
-        </PanelFooter>
+        <UpgradeFooter
+          :submitting="submitting"
+          :labels="labels"
+          @cancel="upgradeOpen = false"
+        />
       </form>
     </DrawerContent>
   </Drawer>
@@ -880,6 +855,7 @@ import type {
   ChangePlanDrawerAddress,
   ChangePlanDrawerCard
 } from './account-change-plan-drawer.vue'
+import type { ChangePlanDrawerCopy } from './change-plan-drawer-copy'
 
 /** A field of the card form. */
 export type CardField = 'holder' | 'number' | 'expiry' | 'code'
@@ -908,35 +884,145 @@ export const blankAddress = (): ChangePlanDrawerAddress => ({
   line2: ''
 })
 
-const required = 'This field is required.'
-
-const numberError = (number: string): string => {
+const numberError = (number: string, copy: ChangePlanDrawerCopy): string => {
   const digits = number.replace(/\D/g, '')
-  if (!digits) return required
-  return digits.length >= 12 && digits.length <= 19
-    ? ''
-    : 'Enter the 12 to 19 digits on the front of the card.'
+  if (!digits) return copy.required
+  return digits.length >= 12 && digits.length <= 19 ? '' : copy.numberInvalid
 }
 
-const expiryError = (expiry: string): string => {
-  if (!expiry.trim()) return required
-  return /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(expiry.trim())
-    ? ''
-    : 'Enter the month and year as MM/YY.'
+const expiryError = (expiry: string, copy: ChangePlanDrawerCopy): string => {
+  if (!expiry.trim()) return copy.required
+  return /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(expiry.trim()) ? '' : copy.expiryInvalid
 }
 
-const codeError = (value: string): string => {
+const codeError = (value: string, copy: ChangePlanDrawerCopy): string => {
   const code = value.trim()
-  if (!code) return required
-  return /^\d{3,4}$/.test(code) ? '' : 'Enter the 3 or 4 digits on the back of the card.'
+  if (!code) return copy.required
+  return /^\d{3,4}$/.test(code) ? '' : copy.codeInvalid
 }
 
-export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, string> => ({
-  holder: card.holder.trim() ? '' : required,
-  number: numberError(card.number),
-  expiry: expiryError(card.expiry),
-  code: codeError(card.code)
+export const cardErrorsOf = (
+  card: ChangePlanDrawerCard,
+  copy: ChangePlanDrawerCopy
+): Record<CardField, string> => ({
+  holder: card.holder.trim() ? '' : copy.required,
+  number: numberError(card.number, copy),
+  expiry: expiryError(card.expiry, copy),
+  code: codeError(card.code, copy)
 })
+
+export const billingPeriodsOf = (copy: ChangePlanDrawerCopy) => [
+  { value: 'monthly' as const, label: copy.monthly },
+  { value: 'yearly' as const, label: copy.yearly }
+]
+
+export const addressOptionsOf = (copy: ChangePlanDrawerCopy) => ({
+  countries: [
+    { value: 'Brazil', label: copy.countryBrazil },
+    { value: 'Canada', label: copy.countryCanada },
+    { value: 'Germany', label: copy.countryGermany },
+    { value: 'Japan', label: copy.countryJapan },
+    { value: 'United Kingdom', label: copy.countryUnitedKingdom },
+    { value: 'United States', label: copy.countryUnitedStates }
+  ],
+  states: [
+    { value: 'California', label: copy.stateCalifornia },
+    { value: 'New York', label: copy.stateNewYork },
+    { value: 'Texas', label: copy.stateTexas },
+    { value: 'Washington', label: copy.stateWashington }
+  ],
+  cities: [
+    { value: 'Los Angeles', label: copy.cityLosAngeles },
+    { value: 'San Diego', label: copy.citySanDiego },
+    { value: 'San Francisco', label: copy.citySanFrancisco }
+  ]
+})
+```
+
+## `change-plan-drawer-copy.ts`
+
+```ts
+export const CHANGE_PLAN_DRAWER_COPY = {
+  changePlan: 'Change plan',
+  compareDescription: 'Compare what each tier includes before moving the account onto it.',
+  billingPeriod: 'Billing period',
+  monthly: 'Monthly',
+  yearly: 'Yearly',
+  currentPlan: 'Current plan',
+
+  upgradeTitle: 'Upgrade to Pro',
+  upgrade: 'Upgrade',
+  cancel: 'Cancel',
+  shortcutGroup: 'Drawer',
+  termsRequired: 'Accept the Terms of Service and the Privacy Policy to upgrade.',
+  upgradeFailed: 'The upgrade failed. The account is still on Free.',
+  retry: 'Retry',
+  upgraded: 'The account was upgraded to Pro.',
+
+  summary: 'Summary',
+  dueToday: 'Due today',
+  renewalNote: (yearly: boolean) =>
+    `Taxes are calculated from the address below and shown on the invoice. The plan renews ${yearly ? 'every year' : 'every month'} on the day you upgrade; cancel any time from Billing.`,
+  total: 'Total',
+
+  paymentMethod: 'Payment method',
+  endingIn: (last4: string) => `Ending in ${last4}`,
+  change: 'Change',
+  declinedAlert:
+    'The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.',
+  holder: 'Cardholder name',
+  holderPlaceholder: 'Jane A. Doe',
+  cardCountry: 'Country or region',
+  selectPlaceholder: 'Select an option',
+  number: 'Card number',
+  expiry: 'Expiration date',
+  expiryPlaceholder: 'MM / YY',
+  expiryHint: 'Month and year, as MM/YY.',
+  code: 'Security code',
+  codeHint: '3 or 4 digits on the back.',
+  pciNotice: 'Sensitive data is handled by a PCI-compliant payment partner.',
+  update: 'Update',
+  required: 'This field is required.',
+  numberInvalid: 'Enter the 12 to 19 digits on the front of the card.',
+  expiryInvalid: 'Enter the month and year as MM/YY.',
+  codeInvalid: 'Enter the 3 or 4 digits on the back of the card.',
+  cardDeclined: 'The issuer declined this card.',
+
+  addressTitle: 'Address information',
+  useAccountInformation: 'Use the same information as my account',
+  useAccountInformationHint: 'Uncheck to bill this organization at a different address.',
+  country: 'Country',
+  postalCode: 'Postal code',
+  state: 'State or region',
+  city: 'City',
+  line1: 'Address',
+  line2: 'Address line 2',
+  line2Hint: 'Optional. Apartment, suite or floor.',
+  countryBrazil: 'Brazil',
+  countryCanada: 'Canada',
+  countryGermany: 'Germany',
+  countryJapan: 'Japan',
+  countryUnitedKingdom: 'United Kingdom',
+  countryUnitedStates: 'United States',
+  stateCalifornia: 'California',
+  stateNewYork: 'New York',
+  stateTexas: 'Texas',
+  stateWashington: 'Washington',
+  cityLosAngeles: 'Los Angeles',
+  citySanDiego: 'San Diego',
+  citySanFrancisco: 'San Francisco',
+
+  termsAccept: 'I accept the',
+  termsOfService: 'Terms of Service',
+  termsAnd: 'and the',
+  privacyPolicy: 'Privacy Policy',
+
+  included: "What's included",
+  learnPricing: 'Learn more about pricing',
+  comparePlans: 'Compare plans'
+}
+
+export type ChangePlanDrawerCopy = typeof CHANGE_PLAN_DRAWER_COPY
 ```
 
 ## `parts/change-plan-compare.vue`
@@ -960,15 +1046,20 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     ChangePlanDrawerPeriod,
     ChangePlanDrawerPlan
   } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface ChangePlanCompareProps {
     /** The tiers to compare. */
     plans: ChangePlanDrawerPlan[]
     /** The billing periods of the switch. */
     periods: { value: ChangePlanDrawerPeriod; label: string }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  const props = defineProps<ChangePlanCompareProps>()
+  const props = withDefaults(defineProps<ChangePlanCompareProps>(), {
+    labels: () => ({})
+  })
 
   const changePlanOpen = defineModel<boolean>('open', { required: true })
   const changePlanPeriod = defineModel<ChangePlanDrawerPeriod>('period', { required: true })
@@ -976,6 +1067,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   const emit = defineEmits<{
     choose: [event: MouseEvent, plan: ChangePlanDrawerPlan]
   }>()
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 
   const billingPeriods = computed(() => props.periods)
   const pricedPlans = computed(() =>
@@ -989,19 +1085,19 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     side="end"
     size="large"
   >
-    <DrawerContent aria-label="Change plan">
+    <DrawerContent :aria-label="copy.changePlan">
       <PanelHeader class="w-full">
-        <DrawerTitle>Change plan</DrawerTitle>
+        <DrawerTitle>{{ copy.changePlan }}</DrawerTitle>
       </PanelHeader>
       <PanelBody>
         <div class="@container flex w-full flex-col items-center gap-(--spacing-md)">
           <DrawerDescription class="w-full">
-            Compare what each tier includes before moving the account onto it.
+            {{ copy.compareDescription }}
           </DrawerDescription>
           <ToggleGroup
             v-model="changePlanPeriod"
             :options="billingPeriods"
-            aria-label="Billing period"
+            :aria-label="copy.billingPeriod"
           />
           <div
             data-slot="plan-grid"
@@ -1023,7 +1119,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
                     </h3>
                     <Tag
                       v-if="plan.current"
-                      label="Current plan"
+                      :label="copy.currentPlan"
                       severity="neutral"
                       size="small"
                     />
@@ -1092,8 +1188,10 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Select, { type SelectOptionItem } from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import type { ChangePlanDrawerAddress } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeAddressCardProps {
     /** The country choices. */
@@ -1104,19 +1202,28 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     cityOptions: SelectOptionItem[]
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeAddressCardProps>()
+  const props = withDefaults(defineProps<UpgradeAddressCardProps>(), {
+    labels: () => ({})
+  })
 
   const address = defineModel<ChangePlanDrawerAddress & { useAccountInformation: boolean }>(
     'address',
     { required: true }
   )
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <Card
-    title="Address information"
+    :title="copy.addressTitle"
     :padded="false"
   >
     <template #default>
@@ -1124,26 +1231,24 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
         class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 px-(--spacing-lg) py-(--spacing-lg)"
         :disabled="submitting"
       >
-        <legend class="sr-only">Address information</legend>
+        <legend class="sr-only">{{ copy.addressTitle }}</legend>
         <Field orientation="horizontal">
           <Checkbox
             v-model="address.useAccountInformation"
             name="useAccountInformation"
           />
           <Field.Content>
-            <Field.Label>Use the same information as my account</Field.Label>
-            <Field.Description
-              >Uncheck to bill this organization at a different address.</Field.Description
-            >
+            <Field.Label>{{ copy.useAccountInformation }}</Field.Label>
+            <Field.Description>{{ copy.useAccountInformationHint }}</Field.Description>
           </Field.Content>
         </Field>
         <div class="grid grid-cols-1 gap-(--spacing-lg) @md:grid-cols-2">
           <Field>
-            <Field.Label>Country</Field.Label>
+            <Field.Label>{{ copy.country }}</Field.Label>
             <Select
               :options="countryOptions"
               v-model="address.country"
-              placeholder="Select an option"
+              :placeholder="copy.selectPlaceholder"
               size="large"
             >
               <Select.Trigger />
@@ -1151,7 +1256,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             </Select>
           </Field>
           <Field>
-            <Field.Label>Postal code</Field.Label>
+            <Field.Label>{{ copy.postalCode }}</Field.Label>
             <Input
               v-model="address.postalCode"
               name="postalCode"
@@ -1160,11 +1265,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             />
           </Field>
           <Field>
-            <Field.Label>State or region</Field.Label>
+            <Field.Label>{{ copy.state }}</Field.Label>
             <Select
               :options="stateOptions"
               v-model="address.state"
-              placeholder="Select an option"
+              :placeholder="copy.selectPlaceholder"
               size="large"
             >
               <Select.Trigger />
@@ -1172,11 +1277,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             </Select>
           </Field>
           <Field>
-            <Field.Label>City</Field.Label>
+            <Field.Label>{{ copy.city }}</Field.Label>
             <Select
               :options="cityOptions"
               v-model="address.city"
-              placeholder="Select an option"
+              :placeholder="copy.selectPlaceholder"
               size="large"
             >
               <Select.Trigger />
@@ -1185,7 +1290,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
           </Field>
         </div>
         <Field>
-          <Field.Label>Address</Field.Label>
+          <Field.Label>{{ copy.line1 }}</Field.Label>
           <Input
             v-model="address.line1"
             name="addressLine1"
@@ -1194,14 +1299,14 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
           />
         </Field>
         <Field>
-          <Field.Label>Address line 2</Field.Label>
+          <Field.Label>{{ copy.line2 }}</Field.Label>
           <Input
             v-model="address.line2"
             name="addressLine2"
             size="large"
             autocomplete="address-line2"
           />
-          <Field.Description>Optional. Apartment, suite or floor.</Field.Description>
+          <Field.Description>{{ copy.line2Hint }}</Field.Description>
         </Field>
       </fieldset>
     </template>
@@ -1216,11 +1321,13 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import Card from '@aziontech/ui/card'
   import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     ChangePlanDrawerCharges,
     ChangePlanDrawerPeriod
   } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeChargeCardProps {
     /** The charge card per billing period. */
@@ -1229,21 +1336,30 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     billingPeriods: { value: ChangePlanDrawerPeriod; label: string }[]
     /** Checkout step: the card adds Due today. */
     terms: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeChargeCardProps>()
+  const props = withDefaults(defineProps<UpgradeChargeCardProps>(), {
+    labels: () => ({})
+  })
 
   const upgradePeriod = defineModel<ChangePlanDrawerPeriod>('period', { required: true })
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Summary</p>
+      <p class="text-label-lg text-(--text-default)">{{ copy.summary }}</p>
       <ToggleGroup
         v-model="upgradePeriod"
         :options="billingPeriods"
-        aria-label="Billing period"
+        :aria-label="copy.billingPeriod"
       />
     </template>
     <template #default>
@@ -1251,15 +1367,13 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
         <template v-if="terms">
           <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-lg) py-(--spacing-md)">
             <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
-              <span class="text-label-md text-(--text-default)">Due today</span>
+              <span class="text-label-md text-(--text-default)">{{ copy.dueToday }}</span>
               <span class="text-label-md text-(--text-default)">{{
                 chargeCards[upgradePeriod].dueToday
               }}</span>
             </div>
             <p class="text-body-xs text-(--text-muted)">
-              Taxes are calculated from the address below and shown on the invoice. The plan renews
-              {{ upgradePeriod === 'yearly' ? 'every year' : 'every month' }}
-              on the day you upgrade; cancel any time from Billing.
+              {{ copy.renewalNote(upgradePeriod === 'yearly') }}
             </p>
           </div>
           <Separator />
@@ -1285,7 +1399,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
         <div
           class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
         >
-          <span class="text-title-sm text-(--text-default)">Total</span>
+          <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">
             <span class="text-heading-xs text-(--text-default)">{{
               chargeCards[upgradePeriod].total.value
@@ -1301,6 +1415,78 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
 </template>
 ```
 
+## `parts/upgrade-footer.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Kbd from '@aziontech/ui/kbd'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
+
+  export interface UpgradeFooterProps {
+    /** The upgrade request is in flight. */
+    submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
+  }
+
+  const props = withDefaults(defineProps<UpgradeFooterProps>(), {
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    cancel: [event: MouseEvent]
+  }>()
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
+</script>
+
+<template>
+  <PanelFooter>
+    <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end">
+      <div class="w-full md:w-fit">
+        <Button
+          class="w-full"
+          type="button"
+          :label="copy.cancel"
+          variant="outline"
+          size="medium"
+          :disabled="submitting"
+          @click="(event: MouseEvent) => emit('cancel', event)"
+        />
+      </div>
+      <div class="w-full md:w-fit">
+        <Button
+          class="w-full"
+          variant="primary"
+          size="medium"
+          :loading="submitting"
+          type="submit"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
+        >
+          {{ copy.upgrade }}
+          <Kbd
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
+          />
+        </Button>
+      </div>
+    </div>
+  </PanelFooter>
+</template>
+```
+
 ## `parts/upgrade-included.vue`
 
 ```ts
@@ -1308,20 +1494,31 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import Link from '@aziontech/ui/link'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
   import Separator from '@aziontech/ui/separator'
+  import { computed } from 'vue'
 
   import type { ChangePlanDrawerFeature } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeIncludedProps {
     /** What the upgrade includes. */
     includedFeatures: ChangePlanDrawerFeature[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeIncludedProps>()
+  const props = withDefaults(defineProps<UpgradeIncludedProps>(), {
+    labels: () => ({})
+  })
 
-  const pricingLinks = [
-    { label: 'Learn more about pricing', href: 'https://example.com/pricing' },
-    { label: 'Compare plans', href: 'https://example.com/pricing#comparison' }
-  ]
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
+
+  const pricingLinks = computed(() => [
+    { label: copy.value.learnPricing, href: 'https://example.com/pricing' },
+    { label: copy.value.comparePlans, href: 'https://example.com/pricing#comparison' }
+  ])
 </script>
 
 <template>
@@ -1330,7 +1527,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
       <h3
         class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) @3xl:py-(--spacing-sm)"
       >
-        What's included
+        {{ copy.included }}
       </h3>
       <div class="px-(--spacing-xs)">
         <PlanFeatureList :items="includedFeatures" />
@@ -1340,7 +1537,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
       <Separator />
       <div
         v-for="link in pricingLinks"
-        :key="link.label"
+        :key="link.href"
         class="ms-(--spacing-xs) w-fit"
       >
         <Link
@@ -1367,9 +1564,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import Input from '@aziontech/ui/input'
   import PaymentBrand from '@aziontech/ui/payment-brand'
   import Select, { type SelectOptionItem } from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import type { ChangePlanDrawerCard } from '../account-change-plan-drawer.vue'
   import { type CardField, cardFieldIds } from '../change-plan-card'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradePaymentCardProps {
     /** The country choices. */
@@ -1382,9 +1581,13 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     declined: boolean
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradePaymentCardProps>()
+  const props = withDefaults(defineProps<UpgradePaymentCardProps>(), {
+    labels: () => ({})
+  })
 
   const cardForm = defineModel<ChangePlanDrawerCard>('form', { required: true })
   const cardErrors = defineModel<Record<CardField, string>>('errors', { required: true })
@@ -1395,6 +1598,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     update: []
   }>()
 
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
+
   const fieldState = (field: CardField) => ({
     required: true,
     invalid: !!cardErrors.value[field]
@@ -1403,7 +1611,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.paymentMethod"
     :padded="false"
   >
     <template #default>
@@ -1414,11 +1622,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
         >
           <PaymentBrand brand="visa" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            Ending in {{ cardOnFile }}
+            {{ copy.endingIn(cardOnFile) }}
           </p>
           <Button
             id="card-change"
-            label="Change"
+            :label="copy.change"
             variant="outline"
             size="small"
             :disabled="submitting"
@@ -1430,21 +1638,21 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             v-if="declined"
             severity="danger"
             size="small"
-            label="The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again."
+            :label="copy.declinedAlert"
           />
           <fieldset
             class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Payment method</legend>
+            <legend class="sr-only">{{ copy.paymentMethod }}</legend>
             <Field v-bind="fieldState('holder')">
-              <Field.Label :for="cardFieldIds.holder">Cardholder name</Field.Label>
+              <Field.Label :for="cardFieldIds.holder">{{ copy.holder }}</Field.Label>
               <Input
                 :id="cardFieldIds.holder"
                 v-model="cardForm.holder"
                 name="cardholderName"
                 size="large"
-                placeholder="Jane A. Doe"
+                :placeholder="copy.holderPlaceholder"
                 autocomplete="cc-name"
                 @update:model-value="cardErrors.holder = ''"
               />
@@ -1453,11 +1661,11 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
               }}</Field.Description>
             </Field>
             <Field>
-              <Field.Label for="card-country">Country or region</Field.Label>
+              <Field.Label for="card-country">{{ copy.cardCountry }}</Field.Label>
               <Select
                 :options="countryOptions"
                 v-model="cardForm.country"
-                placeholder="Select an option"
+                :placeholder="copy.selectPlaceholder"
                 size="large"
               >
                 <Select.Trigger id="card-country" />
@@ -1465,7 +1673,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
               </Select>
             </Field>
             <Field v-bind="fieldState('number')">
-              <Field.Label :for="cardFieldIds.number">Card number</Field.Label>
+              <Field.Label :for="cardFieldIds.number">{{ copy.number }}</Field.Label>
               <Input
                 :id="cardFieldIds.number"
                 v-model="cardForm.number"
@@ -1482,23 +1690,21 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
             </Field>
             <div class="grid grid-cols-1 gap-(--spacing-lg) @md:grid-cols-2">
               <Field v-bind="fieldState('expiry')">
-                <Field.Label :for="cardFieldIds.expiry">Expiration date</Field.Label>
+                <Field.Label :for="cardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
                 <Input
                   :id="cardFieldIds.expiry"
                   v-model="cardForm.expiry"
                   name="cardExpiry"
                   size="large"
-                  placeholder="MM / YY"
+                  :placeholder="copy.expiryPlaceholder"
                   autocomplete="cc-exp"
                   inputmode="numeric"
                   @update:model-value="cardErrors.expiry = ''"
                 />
-                <Field.Description>{{
-                  cardErrors.expiry || 'Month and year, as MM/YY.'
-                }}</Field.Description>
+                <Field.Description>{{ cardErrors.expiry || copy.expiryHint }}</Field.Description>
               </Field>
               <Field v-bind="fieldState('code')">
-                <Field.Label :for="cardFieldIds.code">Security code</Field.Label>
+                <Field.Label :for="cardFieldIds.code">{{ copy.code }}</Field.Label>
                 <Input
                   :id="cardFieldIds.code"
                   v-model="cardForm.code"
@@ -1509,15 +1715,13 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
                   inputmode="numeric"
                   @update:model-value="cardErrors.code = ''"
                 />
-                <Field.Description>{{
-                  cardErrors.code || '3 or 4 digits on the back.'
-                }}</Field.Description>
+                <Field.Description>{{ cardErrors.code || copy.codeHint }}</Field.Description>
               </Field>
             </div>
             <Alert
               severity="info"
               size="small"
-              label="Sensitive data is handled by a PCI-compliant payment partner."
+              :label="copy.pciNotice"
             />
           </fieldset>
           <div class="flex flex-col gap-(--spacing-sm) @md:flex-row @md:justify-end">
@@ -1525,7 +1729,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 :disabled="submitting"
@@ -1536,7 +1740,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
               <Button
                 class="w-full"
                 type="button"
-                label="Update"
+                :label="copy.update"
                 variant="primary"
                 size="medium"
                 :disabled="submitting"
@@ -1558,16 +1762,28 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import Checkbox from '@aziontech/ui/checkbox'
   import Field from '@aziontech/ui/field'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
+
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeTermsFieldProps {
     /** The upgrade request is in flight. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeTermsFieldProps>()
+  const props = withDefaults(defineProps<UpgradeTermsFieldProps>(), {
+    labels: () => ({})
+  })
 
   const termsAccepted = defineModel<boolean>('accepted', { required: true })
   const termsError = defineModel<string>('error', { required: true })
+
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -1584,19 +1800,19 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
     />
     <Field.Content>
       <Field.Label for="checkout-terms">
-        I accept the
+        {{ copy.termsAccept }}
         <Link
           href="https://example.com/terms"
           target="_blank"
           inline
-          >Terms of Service</Link
+          >{{ copy.termsOfService }}</Link
         >
-        and the
+        {{ copy.termsAnd }}
         <Link
           href="https://example.com/privacy"
           target="_blank"
           inline
-          >Privacy Policy</Link
+          >{{ copy.privacyPolicy }}</Link
         >
       </Field.Label>
       <Field.Description v-if="termsError">{{ termsError }}</Field.Description>

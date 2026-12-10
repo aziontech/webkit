@@ -268,7 +268,7 @@ To go live, render the block from the route that owns the session and pass what 
 
 ## Copy
 
-- **Translate or reword through `labels`:** the card's strings live in `lib/sign-in-copy.ts` (English, Portuguese (Brazil), Spanish, chosen by the Azion UI locale) and the token screen's in `lib/token-sign-in-copy.ts`; pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the catalog.
+- **Translate or reword through `labels`:** the card's strings live in `lib/sign-in-copy.ts` (English, Portuguese (Brazil), Spanish, chosen by the Azion UI locale) and the token screen's in `lib/token-sign-in-copy.ts`; the sign-up, authorize, device and multi-factor cards read the same `lib/sign-in-copy.ts` and take `labels` too; pass `labels` with any key (`{ title: 'Welcome to Acme' }`) to replace that string, and leave the rest to the catalog.
 - **Card heading:** names the step, sentence case, no punctuation: `Welcome back`, `Reset your password`, `Check your inbox`, `Sign up for a free account`. The lead under it is one full sentence: `Sign in to your account.`
 - **Primary action:** a verb for what happens: `Continue with email`, `Sign in`, `Send reset link`, `Reset password`, `Return to sign in`.
 - **Field labels:** one to two words, no colon, no parentheses: `Email`, `Work email`, `Password`, `New password`, `Confirm password`.
@@ -689,6 +689,7 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
                 v-model="email"
                 name="email"
                 :label="copy.email"
+                :placeholder="copy.emailPlaceholder"
                 autocomplete="username"
                 :error="errors.email"
                 @update:model-value="errors.email = ''"
@@ -1121,7 +1122,106 @@ export const SIGN_IN_COPY = {
     agreeStart: 'By continuing, I agree to the',
     terms: 'terms of service',
     and: 'and',
-    privacy: 'privacy policy'
+    privacy: 'privacy policy',
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancel',
+    continue: 'Continue',
+    confirm: 'Confirm',
+    signedInAs: 'Signed in as',
+    switchAccount: 'Switch account',
+    willBeAbleTo: (client: string) => `${client} will be able to`,
+    codeUnreachable: 'We could not check the code. Your entry is kept; try again in a moment.',
+    authenticationCode: 'Authentication code',
+    appCodeEmpty: 'Enter the 6-digit code from the app.',
+    appCodeShort: 'Enter all 6 digits of the code.',
+    appCodeRejected:
+      'That code is not valid. Enter the current code; the app changes it every 30 seconds.',
+
+    deviceTitle: (client: string) => `Connect ${client}`,
+    deviceEnterDescription: 'Enter the code your terminal shows to connect it to your account.',
+    deviceCheckDescription: 'Check that this code matches the one in your terminal, then confirm.',
+    deviceConnected: 'Device connected. Go back to your terminal; you can close this tab.',
+    deviceCancelled: 'Request cancelled. The device was not connected.',
+    deviceCodeForm: 'Enter the device code',
+    deviceCode: 'Device code',
+    deviceCodeEmpty: 'Enter the code your terminal shows.',
+    deviceCodeShort: 'Enter all 8 characters of the code.',
+    deviceCodeRejected:
+      'That code is not valid or has expired. Check your terminal, or start the sign-in again there.',
+    deviceCodeExpires: (expires: string) =>
+      `Codes expire ${expires} after the terminal shows them.`,
+    requestDetails: 'Request details',
+    application: 'Application',
+    device: 'Device',
+    ipAddress: 'IP address',
+    requested: 'Requested',
+    codeMismatch: 'Code does not match?',
+    enterTheCode: 'Enter the code',
+
+    verifyTitle: "Verify it's you",
+    verifyRecoveryDescription: 'Enter a recovery code to sign in without your authenticator app.',
+    verifyAppDescription: 'Open your authenticator app and enter the code it shows.',
+    recoveryCode: 'Recovery code',
+    recoveryCodeDescription:
+      'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
+    recoveryCodeEmpty: 'Enter one of your recovery codes.',
+    recoveryCodeShort: 'Enter all 8 characters of the recovery code.',
+    recoveryCodeRejected: 'That recovery code is not valid or was already used. Try another one.',
+    appCodeDescription: (account: string) =>
+      `The 6-digit code your authenticator app shows for ${account}.`,
+    verify: 'Verify',
+    useAuthenticatorApp: 'Use your authenticator app',
+    useRecoveryCode: 'Use a recovery code',
+    anotherAccount: 'Sign in with another account',
+
+    mfaSetupTitle: 'Set up multi-factor authentication',
+    mfaSetupDescription:
+      'Add a second step to sign in: a code from an authenticator app on your phone.',
+    mfaEnabled: 'Multi-factor authentication is on. Save your recovery codes before you continue.',
+    mfaUnreachable:
+      'We could not check the code, and multi-factor authentication is still off. Try again in a moment.',
+    mfaStepInstall: 'Install an authenticator app, such as Google Authenticator, on your phone.',
+    mfaStepAdd: 'In the app, add an account and choose to scan a QR code.',
+    mfaStepScan:
+      'Scan this code, or open it in the app on this phone, then enter the 6-digit code the app shows.',
+    qrCodeLabel: (account: string) => `QR code to add ${account} to an authenticator app`,
+    openInApp: 'Open in authenticator app',
+    cantScan: "Can't scan the code?",
+    enterSetupKey: 'Enter this setup key in the app instead.',
+    copySetupKey: 'Copy setup key',
+    setupKeyCopied: 'Setup key copied',
+    verifyAppForm: 'Verify the authenticator app',
+    setupCodeDescription: 'The 6-digit code from the app, after you scan.',
+    verifyCode: 'Verify code',
+    saveRecoveryCodes: 'Save your recovery codes',
+    recoveryCodesDescription:
+      'If you lose your phone, sign in with one of these codes. Each code works once. Keep them somewhere safe, such as a password manager; they are not shown again.',
+    recoveryCodes: 'Recovery codes',
+    download: 'Download',
+    copyRecoveryCodes: 'Copy recovery codes',
+    recoveryCodesCopied: 'Recovery codes copied',
+    codesSaved: 'I saved these codes',
+    continueToConsole: 'Continue to Console',
+    confirmCodesSaved: 'Confirm that you saved the recovery codes to continue.',
+
+    authorizeTitle: (client: string) => `Authorize ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client} by ${publisher} (${site}) wants to access your account.`,
+    accessGranted: (client: string) => `Access granted. Returning to ${client}.`,
+    accessDenied: (client: string) =>
+      `Access denied. Returning to ${client} with no access to your account.`,
+    redirectStart: 'Allowing sends you back to',
+    revokeStart: 'You can revoke access at any time in',
+    authorizedApps: 'Authorized apps',
+    deny: 'Deny',
+    allow: 'Allow',
+
+    signUpTitle: 'Sign up for a free account',
+    signUpSent: (address: string) =>
+      `Check your inbox at ${address} to finish. If this address already has an account, the email explains how to sign in instead.`,
+    accountCredentials: 'Account credentials',
+    workEmail: 'Work email',
+    createPasswordPlaceholder: 'Create a password'
   },
   'pt-BR': {
     console: 'Console',
@@ -1182,7 +1282,109 @@ export const SIGN_IN_COPY = {
     agreeStart: 'Ao continuar, concordo com os',
     terms: 'termos de serviço',
     and: 'e a',
-    privacy: 'política de privacidade'
+    privacy: 'política de privacidade',
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancelar',
+    continue: 'Continuar',
+    confirm: 'Confirmar',
+    signedInAs: 'Conectado como',
+    switchAccount: 'Trocar de conta',
+    willBeAbleTo: (client: string) => `${client} poderá`,
+    codeUnreachable:
+      'Não conseguimos verificar o código. O que você digitou foi mantido; tente de novo em instantes.',
+    authenticationCode: 'Código de autenticação',
+    appCodeEmpty: 'Digite o código de 6 dígitos do app.',
+    appCodeShort: 'Digite os 6 dígitos do código.',
+    appCodeRejected:
+      'Esse código não é válido. Digite o código atual; o app o troca a cada 30 segundos.',
+
+    deviceTitle: (client: string) => `Conectar ${client}`,
+    deviceEnterDescription: 'Digite o código que o terminal mostra para conectá-lo à sua conta.',
+    deviceCheckDescription: 'Confira se este código é igual ao do seu terminal e confirme.',
+    deviceConnected: 'Dispositivo conectado. Volte ao terminal; você já pode fechar esta aba.',
+    deviceCancelled: 'Solicitação cancelada. O dispositivo não foi conectado.',
+    deviceCodeForm: 'Digite o código do dispositivo',
+    deviceCode: 'Código do dispositivo',
+    deviceCodeEmpty: 'Digite o código que o terminal mostra.',
+    deviceCodeShort: 'Digite os 8 caracteres do código.',
+    deviceCodeRejected:
+      'Esse código não é válido ou expirou. Confira o terminal ou comece o login de novo por lá.',
+    deviceCodeExpires: (expires: string) =>
+      `Os códigos expiram ${expires} depois que o terminal os mostra.`,
+    requestDetails: 'Detalhes da solicitação',
+    application: 'Aplicação',
+    device: 'Dispositivo',
+    ipAddress: 'Endereço IP',
+    requested: 'Solicitado',
+    codeMismatch: 'O código não confere?',
+    enterTheCode: 'Digitar o código',
+
+    verifyTitle: 'Confirme que é você',
+    verifyRecoveryDescription:
+      'Digite um código de recuperação para entrar sem o app autenticador.',
+    verifyAppDescription: 'Abra o app autenticador e digite o código que ele mostra.',
+    recoveryCode: 'Código de recuperação',
+    recoveryCodeDescription:
+      'Um dos códigos de 8 caracteres que você salvou ao configurar a autenticação multifator. Cada um funciona uma vez.',
+    recoveryCodeEmpty: 'Digite um dos seus códigos de recuperação.',
+    recoveryCodeShort: 'Digite os 8 caracteres do código de recuperação.',
+    recoveryCodeRejected: 'Esse código de recuperação não é válido ou já foi usado. Tente outro.',
+    appCodeDescription: (account: string) =>
+      `O código de 6 dígitos que o app autenticador mostra para ${account}.`,
+    verify: 'Verificar',
+    useAuthenticatorApp: 'Usar o app autenticador',
+    useRecoveryCode: 'Usar um código de recuperação',
+    anotherAccount: 'Entrar com outra conta',
+
+    mfaSetupTitle: 'Configure a autenticação multifator',
+    mfaSetupDescription:
+      'Adicione uma segunda etapa ao login: um código de um app autenticador no seu celular.',
+    mfaEnabled:
+      'A autenticação multifator está ativa. Salve seus códigos de recuperação antes de continuar.',
+    mfaUnreachable:
+      'Não conseguimos verificar o código, e a autenticação multifator continua desativada. Tente de novo em instantes.',
+    mfaStepInstall: 'Instale um app autenticador, como o Google Authenticator, no seu celular.',
+    mfaStepAdd: 'No app, adicione uma conta e escolha ler um QR code.',
+    mfaStepScan:
+      'Leia este código, ou abra-o no app neste celular, e digite o código de 6 dígitos que o app mostra.',
+    qrCodeLabel: (account: string) => `QR code para adicionar ${account} a um app autenticador`,
+    openInApp: 'Abrir no app autenticador',
+    cantScan: 'Não consegue ler o código?',
+    enterSetupKey: 'Digite esta chave de configuração no app.',
+    copySetupKey: 'Copiar chave de configuração',
+    setupKeyCopied: 'Chave de configuração copiada',
+    verifyAppForm: 'Verificar o app autenticador',
+    setupCodeDescription: 'O código de 6 dígitos do app, depois de ler o QR code.',
+    verifyCode: 'Verificar código',
+    saveRecoveryCodes: 'Salve seus códigos de recuperação',
+    recoveryCodesDescription:
+      'Se perder o celular, entre com um destes códigos. Cada código funciona uma vez. Guarde-os em um lugar seguro, como um gerenciador de senhas; eles não serão mostrados de novo.',
+    recoveryCodes: 'Códigos de recuperação',
+    download: 'Baixar',
+    copyRecoveryCodes: 'Copiar códigos de recuperação',
+    recoveryCodesCopied: 'Códigos de recuperação copiados',
+    codesSaved: 'Salvei estes códigos',
+    continueToConsole: 'Continuar para o Console',
+    confirmCodesSaved: 'Confirme que salvou os códigos de recuperação para continuar.',
+
+    authorizeTitle: (client: string) => `Autorizar ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client}, de ${publisher} (${site}), quer acessar sua conta.`,
+    accessGranted: (client: string) => `Acesso concedido. Voltando para ${client}.`,
+    accessDenied: (client: string) =>
+      `Acesso negado. Voltando para ${client} sem acesso à sua conta.`,
+    redirectStart: 'Ao permitir, você volta para',
+    revokeStart: 'Você pode revogar o acesso a qualquer momento em',
+    authorizedApps: 'Apps autorizados',
+    deny: 'Negar',
+    allow: 'Permitir',
+
+    signUpTitle: 'Crie uma conta gratuita',
+    signUpSent: (address: string) =>
+      `Confira sua caixa de entrada em ${address} para concluir. Se este endereço já tiver uma conta, o e-mail explica como entrar.`,
+    accountCredentials: 'Credenciais da conta',
+    workEmail: 'E-mail de trabalho',
+    createPasswordPlaceholder: 'Crie uma senha'
   },
   es: {
     console: 'Consola',
@@ -1243,7 +1445,111 @@ export const SIGN_IN_COPY = {
     agreeStart: 'Al continuar, acepto los',
     terms: 'términos del servicio',
     and: 'y la',
-    privacy: 'política de privacidad'
+    privacy: 'política de privacidad',
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancelar',
+    continue: 'Continuar',
+    confirm: 'Confirmar',
+    signedInAs: 'Sesión iniciada como',
+    switchAccount: 'Cambiar de cuenta',
+    willBeAbleTo: (client: string) => `${client} podrá`,
+    codeUnreachable:
+      'No pudimos comprobar el código. Lo que escribiste se conserva; vuelve a intentarlo en un momento.',
+    authenticationCode: 'Código de autenticación',
+    appCodeEmpty: 'Ingresa el código de 6 dígitos de la app.',
+    appCodeShort: 'Ingresa los 6 dígitos del código.',
+    appCodeRejected:
+      'Ese código no es válido. Ingresa el código actual; la app lo cambia cada 30 segundos.',
+
+    deviceTitle: (client: string) => `Conectar ${client}`,
+    deviceEnterDescription:
+      'Ingresa el código que muestra tu terminal para conectarla a tu cuenta.',
+    deviceCheckDescription: 'Comprueba que este código coincide con el de tu terminal y confirma.',
+    deviceConnected: 'Dispositivo conectado. Vuelve a tu terminal; ya puedes cerrar esta pestaña.',
+    deviceCancelled: 'Solicitud cancelada. El dispositivo no se conectó.',
+    deviceCodeForm: 'Ingresa el código del dispositivo',
+    deviceCode: 'Código del dispositivo',
+    deviceCodeEmpty: 'Ingresa el código que muestra tu terminal.',
+    deviceCodeShort: 'Ingresa los 8 caracteres del código.',
+    deviceCodeRejected:
+      'Ese código no es válido o caducó. Revisa tu terminal o vuelve a iniciar sesión desde allí.',
+    deviceCodeExpires: (expires: string) =>
+      `Los códigos caducan ${expires} después de que la terminal los muestra.`,
+    requestDetails: 'Detalles de la solicitud',
+    application: 'Aplicación',
+    device: 'Dispositivo',
+    ipAddress: 'Dirección IP',
+    requested: 'Solicitado',
+    codeMismatch: '¿El código no coincide?',
+    enterTheCode: 'Ingresar el código',
+
+    verifyTitle: 'Confirma que eres tú',
+    verifyRecoveryDescription:
+      'Ingresa un código de recuperación para iniciar sesión sin tu app de autenticación.',
+    verifyAppDescription: 'Abre tu app de autenticación e ingresa el código que muestra.',
+    recoveryCode: 'Código de recuperación',
+    recoveryCodeDescription:
+      'Uno de los códigos de 8 caracteres que guardaste al configurar la autenticación multifactor. Cada uno funciona una vez.',
+    recoveryCodeEmpty: 'Ingresa uno de tus códigos de recuperación.',
+    recoveryCodeShort: 'Ingresa los 8 caracteres del código de recuperación.',
+    recoveryCodeRejected: 'Ese código de recuperación no es válido o ya se usó. Prueba con otro.',
+    appCodeDescription: (account: string) =>
+      `El código de 6 dígitos que tu app de autenticación muestra para ${account}.`,
+    verify: 'Verificar',
+    useAuthenticatorApp: 'Usar tu app de autenticación',
+    useRecoveryCode: 'Usar un código de recuperación',
+    anotherAccount: 'Iniciar sesión con otra cuenta',
+
+    mfaSetupTitle: 'Configura la autenticación multifactor',
+    mfaSetupDescription:
+      'Agrega un segundo paso al inicio de sesión: un código de una app de autenticación en tu teléfono.',
+    mfaEnabled:
+      'La autenticación multifactor está activada. Guarda tus códigos de recuperación antes de continuar.',
+    mfaUnreachable:
+      'No pudimos comprobar el código y la autenticación multifactor sigue desactivada. Vuelve a intentarlo en un momento.',
+    mfaStepInstall: 'Instala una app de autenticación, como Google Authenticator, en tu teléfono.',
+    mfaStepAdd: 'En la app, agrega una cuenta y elige escanear un código QR.',
+    mfaStepScan:
+      'Escanea este código, o ábrelo en la app en este teléfono, e ingresa el código de 6 dígitos que muestra la app.',
+    qrCodeLabel: (account: string) =>
+      `Código QR para agregar ${account} a una app de autenticación`,
+    openInApp: 'Abrir en la app de autenticación',
+    cantScan: '¿No puedes escanear el código?',
+    enterSetupKey: 'Ingresa esta clave de configuración en la app.',
+    copySetupKey: 'Copiar clave de configuración',
+    setupKeyCopied: 'Clave de configuración copiada',
+    verifyAppForm: 'Verificar la app de autenticación',
+    setupCodeDescription: 'El código de 6 dígitos de la app, después de escanear.',
+    verifyCode: 'Verificar código',
+    saveRecoveryCodes: 'Guarda tus códigos de recuperación',
+    recoveryCodesDescription:
+      'Si pierdes tu teléfono, inicia sesión con uno de estos códigos. Cada código funciona una vez. Guárdalos en un lugar seguro, como un gestor de contraseñas; no se vuelven a mostrar.',
+    recoveryCodes: 'Códigos de recuperación',
+    download: 'Descargar',
+    copyRecoveryCodes: 'Copiar códigos de recuperación',
+    recoveryCodesCopied: 'Códigos de recuperación copiados',
+    codesSaved: 'Guardé estos códigos',
+    continueToConsole: 'Continuar a la Consola',
+    confirmCodesSaved: 'Confirma que guardaste los códigos de recuperación para continuar.',
+
+    authorizeTitle: (client: string) => `Autorizar ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client}, de ${publisher} (${site}), quiere acceder a tu cuenta.`,
+    accessGranted: (client: string) => `Acceso concedido. Volviendo a ${client}.`,
+    accessDenied: (client: string) =>
+      `Acceso denegado. Volviendo a ${client} sin acceso a tu cuenta.`,
+    redirectStart: 'Al permitir, vuelves a',
+    revokeStart: 'Puedes revocar el acceso en cualquier momento en',
+    authorizedApps: 'Apps autorizadas',
+    deny: 'Denegar',
+    allow: 'Permitir',
+
+    signUpTitle: 'Crea una cuenta gratuita',
+    signUpSent: (address: string) =>
+      `Revisa tu bandeja de entrada en ${address} para terminar. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.`,
+    accountCredentials: 'Credenciales de la cuenta',
+    workEmail: 'Correo de trabajo',
+    createPasswordPlaceholder: 'Crea una contraseña'
   }
 }
 
@@ -1618,6 +1924,8 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
     label: string
     /** The autocomplete hint. */
     autocomplete: string
+    /** The input placeholder. */
+    placeholder: string
     /** The validation message; empty shows none. */
     error?: string
   }
@@ -1641,7 +1949,7 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
       size="large"
       :autocomplete="autocomplete"
       class="w-full"
-      placeholder="m@example.com"
+      :placeholder="placeholder"
       required
       :invalid="!!error"
       :aria-describedby="error ? `${id}-error` : undefined"
@@ -1759,9 +2067,13 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
     'provider-click': [event: MouseEvent, provider: SignInProvider]
   }>()
 
-  const providers: { id: SignInProvider; icon: string; label: keyof SignInCopy }[] = [
-    { id: 'google', icon: 'az-color az-google', label: 'continueWithGoogle' },
-    { id: 'github', icon: 'az az-github', label: 'continueWithGithub' }
+  const providers: {
+    id: SignInProvider
+    icon: string
+    copyKey: 'continueWithGoogle' | 'continueWithGithub'
+  }[] = [
+    { id: 'google', icon: 'az-color az-google', copyKey: 'continueWithGoogle' },
+    { id: 'github', icon: 'az az-github', copyKey: 'continueWithGithub' }
   ]
 </script>
 
@@ -1787,7 +2099,7 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
       >
         <Button
           type="button"
-          :label="copy[provider.label]"
+          :label="copy[provider.copyKey]"
           variant="outline"
           size="large"
           :icon="provider.icon"
@@ -2117,6 +2429,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       v-model="email"
       name="reset-email"
       :label="copy.email"
+      :placeholder="copy.emailPlaceholder"
       autocomplete="email"
       :error="error"
       @update:model-value="error = ''"
@@ -2302,7 +2615,11 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import Button from '@aziontech/ui/button'
   import Item from '@aziontech/ui/item'
 
+  import type { SignInCopy } from '../lib/sign-in-copy'
+
   export interface SignedInAsProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
     /** The account that is signed in. */
     account: { name: string; initials: string; email: string }
     /** Switch account is not available, while an answer is in flight or after it. */
@@ -2314,7 +2631,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
 <template>
   <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
-    <h2 class="text-label-md text-(--text-muted)">Signed in as</h2>
+    <h2 class="text-label-md text-(--text-muted)">{{ copy.signedInAs }}</h2>
     <Item
       variant="outline"
       size="small"
@@ -2345,7 +2662,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       <div class="@max-sm/signed-in-as:basis-full">
         <Item.Actions>
           <Button
-            label="Switch account"
+            :label="copy.switchAccount"
             variant="outline"
             size="small"
             href="/login?prompt=select_account"
@@ -2364,6 +2681,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 <script setup lang="ts">
   import Item from '@aziontech/ui/item'
 
+  import type { SignInCopy } from '../lib/sign-in-copy'
+
   /** One permission the app asks for. */
   export interface AuthScope {
     /** The scope id. */
@@ -2377,6 +2696,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   }
 
   export interface ScopeListProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
     /** The id of the list heading. */
     headingId: string
     /** The name of the app that asks. */
@@ -2394,7 +2715,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       :id="headingId"
       class="text-label-md text-(--text-muted)"
     >
-      {{ client }} will be able to
+      {{ copy.willBeAbleTo(client) }}
     </h2>
     <Item.List :aria-labelledby="headingId">
       <Item
@@ -2428,10 +2749,11 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
   import Separator from '@aziontech/ui/separator'
-  import { nextTick, onScopeDispose, reactive, ref } from 'vue'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed, nextTick, onScopeDispose, reactive, ref } from 'vue'
 
   import type { SignInProvider } from '../auth-sign-in.vue'
-  import { SIGN_IN_COPY } from '../lib/sign-in-copy'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { emailError, newPasswordError } from '../lib/sign-in-rules'
   import EmailField from './email-field.vue'
   import PasswordField from './password-field.vue'
@@ -2444,6 +2766,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     defaultEmail?: string
     /** The address is already registered: the card answers exactly as for a new one, so nobody can test which addresses have an account. */
     error?: SignUpFailure | ''
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
   }
 
   interface SignUpNotice {
@@ -2453,21 +2777,26 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
   const props = withDefaults(defineProps<SignUpCardProps>(), {
     defaultEmail: '',
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'provider-click': [event: MouseEvent, provider: SignInProvider]
   }>()
 
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
+
   const email = ref(props.defaultEmail)
   const password = ref('')
   const errors = reactive({ email: '', password: '' })
   const sentNotice = (address: string): SignUpNotice => ({
     severity: 'success',
-    label:
-      `Check your inbox at ${address} to finish. ` +
-      'If this address already has an account, the email explains how to sign in instead.'
+    label: copy.value.signUpSent(address)
   })
 
   const cardNotice = ref<SignUpNotice | null>(
@@ -2490,8 +2819,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
   const signUp = () => {
     if (verifying.value) return
-    errors.email = emailError(email.value, SIGN_IN_COPY.en)
-    errors.password = newPasswordError(password.value, SIGN_IN_COPY.en)
+    errors.email = emailError(email.value, copy.value)
+    errors.password = newPasswordError(password.value, copy.value)
     cardNotice.value = null
     if (errors.email || errors.password) {
       const id = errors.email ? 'signup-email' : 'signup-password'
@@ -2503,10 +2832,10 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     requestTimer = setTimeout(answer, 600)
   }
 
-  const providers: { id: SignInProvider; label: string; icon: string }[] = [
-    { id: 'google', label: 'Continue with Google', icon: 'az-color az-google' },
-    { id: 'github', label: 'Continue with GitHub', icon: 'az az-github' }
-  ]
+  const providers = computed<{ id: SignInProvider; name: string; icon: string }[]>(() => [
+    { id: 'google', name: copy.value.continueWithGoogle, icon: 'az-color az-google' },
+    { id: 'github', name: copy.value.continueWithGithub, icon: 'az az-github' }
+  ])
 </script>
 
 <template>
@@ -2517,13 +2846,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     <template #default>
       <form
         class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
-        aria-label="Sign up for a free account"
+        :aria-label="copy.signUpTitle"
         :aria-busy="verifying || undefined"
         novalidate
         @submit.prevent="signUp"
       >
         <PageHeader
-          title="Sign up for a free account"
+          :title="copy.signUpTitle"
           size="large"
         />
 
@@ -2541,7 +2870,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             v-for="provider in providers"
             :key="provider.id"
             type="button"
-            :label="provider.label"
+            :label="provider.name"
             variant="outline"
             size="large"
             :icon="provider.icon"
@@ -2551,19 +2880,20 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           />
         </div>
 
-        <Separator label="or" />
+        <Separator :label="copy.or" />
 
         <fieldset
           class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
           :disabled="verifying"
         >
-          <legend class="sr-only">Account credentials</legend>
+          <legend class="sr-only">{{ copy.accountCredentials }}</legend>
 
           <EmailField
             id="signup-email"
             v-model="email"
             name="email"
-            label="Work email"
+            :label="copy.workEmail"
+            :placeholder="copy.emailPlaceholder"
             autocomplete="email"
             :error="errors.email"
             @update:model-value="onEmailInput"
@@ -2573,9 +2903,9 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             id="signup-password"
             v-model="password"
             name="password"
-            label="Password"
+            :label="copy.password"
             autocomplete="new-password"
-            placeholder="Create a password"
+            :placeholder="copy.createPasswordPlaceholder"
             :error="errors.password"
             show-requirements
             @update:model-value="errors.password = ''"
@@ -2583,7 +2913,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         </fieldset>
 
         <Button
-          label="Sign up"
+          :label="copy.signUp"
           variant="primary"
           size="large"
           class="w-full"
@@ -2606,11 +2936,26 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { mfaAccount as account } from '../sample'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaCodeCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const recovery = ref(false)
   const code = ref('')
@@ -2619,22 +2964,20 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   const codeField = computed(() =>
     recovery.value
       ? {
-          label: 'Recovery code',
+          name: copy.value.recoveryCode,
           length: 8,
-          description:
-            'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
-          empty: 'Enter one of your recovery codes.',
-          short: 'Enter all 8 characters of the recovery code.',
-          rejected: 'That recovery code is not valid or was already used. Try another one.'
+          hint: copy.value.recoveryCodeDescription,
+          empty: copy.value.recoveryCodeEmpty,
+          short: copy.value.recoveryCodeShort,
+          rejected: copy.value.recoveryCodeRejected
         }
       : {
-          label: 'Authentication code',
+          name: copy.value.authenticationCode,
           length: 6,
-          description: `The 6-digit code your authenticator app shows for ${account}.`,
-          empty: 'Enter the 6-digit code from the app.',
-          short: 'Enter all 6 digits of the code.',
-          rejected:
-            'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
+          hint: copy.value.appCodeDescription(account),
+          empty: copy.value.appCodeEmpty,
+          short: copy.value.appCodeShort,
+          rejected: copy.value.appCodeRejected
         }
   )
 
@@ -2664,12 +3007,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        title="Verify it's you"
-        :description="
-          recovery
-            ? 'Enter a recovery code to sign in without your authenticator app.'
-            : 'Open your authenticator app and enter the code it shows.'
-        "
+        :title="copy.verifyTitle"
+        :description="recovery ? copy.verifyRecoveryDescription : copy.verifyAppDescription"
       />
 
       <Alert
@@ -2677,7 +3016,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         v-if="signedIn"
         severity="success"
         size="small"
-        label="Signed in."
+        :label="copy.signedIn"
       />
       <Alert
         key="alert-2"
@@ -2685,10 +3024,10 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         severity="warning"
         size="small"
       >
-        We could not check the code. Your entry is kept; try again in a moment.
+        {{ copy.codeUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="verifying"
@@ -2703,7 +3042,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         @submit.prevent="verify"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
+          <Field.Label for="mfa-code">{{ codeField.name }}</Field.Label>
           <OtpInput
             id="mfa-code"
             :key="recovery ? 'recovery' : 'app'"
@@ -2716,13 +3055,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             @update:model-value="codeCheck.clearError"
             @complete="verify"
           />
-          <Field.Description>{{ codeField.description }}</Field.Description>
+          <Field.Description>{{ codeField.hint }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
         </Field>
 
         <Button
           type="submit"
-          label="Verify"
+          :label="copy.verify"
           variant="primary"
           size="large"
           class="w-full"
@@ -2734,7 +3073,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       <div class="flex flex-col items-start gap-(--spacing-xs)">
         <Button
           type="button"
-          :label="recovery ? 'Use your authenticator app' : 'Use a recovery code'"
+          :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
           variant="link"
           @click="switchMethod"
         />
@@ -2742,7 +3081,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           <Link
             inline
             href="/login"
-            >Sign in with another account</Link
+            >{{ copy.anotherAccount }}</Link
           >
         </span>
       </div>
@@ -2763,19 +3102,32 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import QrCode from '@aziontech/ui/qr-code'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { mfaAccount as account, mfaSetupKey as setupKey, recoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
+
+  export interface MfaSetupCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<MfaSetupCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const otpauthUri = `otpauth://totp/Azion:${encodeURIComponent(account)}?secret=${setupKey.replaceAll(' ', '')}&issuer=Azion`
 
   const recoveryText = recoveryCodes.join('\n')
   const codesSaved = ref(false)
-  const continueHint = computed(() =>
-    codesSaved.value ? '' : 'Confirm that you saved the recovery codes to continue.'
-  )
+  const continueHint = computed(() => (codesSaved.value ? '' : copy.value.confirmCodesSaved))
 
   const downloadCodes = () => {
     const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
@@ -2798,12 +3150,11 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   const codeCheck = useCodeCheck({
     code,
     length: 6,
-    messages: {
-      empty: 'Enter the 6-digit code from the app.',
-      short: 'Enter all 6 digits of the code.',
-      rejected:
-        'That code is not valid. Enter the current code; the app changes it every 30 seconds.'
-    },
+    messages: () => ({
+      empty: copy.value.appCodeEmpty,
+      short: copy.value.appCodeShort,
+      rejected: copy.value.appCodeRejected
+    }),
     focus: focusCode,
     onAccepted: () => {
       enabled.value = true
@@ -2821,8 +3172,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        title="Set up multi-factor authentication"
-        description="Add a second step to sign in: a code from an authenticator app on your phone."
+        :title="copy.mfaSetupTitle"
+        :description="copy.mfaSetupDescription"
       />
 
       <Alert
@@ -2830,7 +3181,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         v-if="enabled"
         severity="success"
         size="small"
-        label="Multi-factor authentication is on. Save your recovery codes before you continue."
+        :label="copy.mfaEnabled"
       />
       <Alert
         key="alert-2"
@@ -2838,11 +3189,10 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         severity="warning"
         size="small"
       >
-        We could not check the code, and multi-factor authentication is still off. Try again in a
-        moment.
+        {{ copy.mfaUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="verifying"
@@ -2855,29 +3205,26 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         <ol
           class="flex list-decimal flex-col gap-(--spacing-xs) ps-(--spacing-lg) text-body-sm text-(--text-default)"
         >
-          <li>Install an authenticator app, such as Google Authenticator, on your phone.</li>
-          <li>In the app, add an account and choose to scan a QR code.</li>
-          <li>
-            Scan this code, or open it in the app on this phone, then enter the 6-digit code the app
-            shows.
-          </li>
+          <li>{{ copy.mfaStepInstall }}</li>
+          <li>{{ copy.mfaStepAdd }}</li>
+          <li>{{ copy.mfaStepScan }}</li>
         </ol>
 
         <div class="flex flex-col items-center gap-(--spacing-sm)">
           <QrCode
             :value="otpauthUri"
-            :aria-label="`QR code to add ${account} to an authenticator app`"
+            :aria-label="copy.qrCodeLabel(account)"
           />
           <a
             :href="otpauthUri"
             class="text-link inline-flex min-h-10 items-center text-body-sm"
-            >Open in authenticator app</a
+            >{{ copy.openInApp }}</a
           >
         </div>
 
         <div class="flex flex-col gap-(--spacing-2xs)">
-          <p class="text-label-sm text-(--text-default)">Can't scan the code?</p>
-          <p class="text-body-sm text-(--text-muted)">Enter this setup key in the app instead.</p>
+          <p class="text-label-sm text-(--text-default)">{{ copy.cantScan }}</p>
+          <p class="text-body-sm text-(--text-muted)">{{ copy.enterSetupKey }}</p>
           <div :class="SETUP_KEY_CLASS">
             <code
               class="text-label-code-sm text-(--text-default)"
@@ -2886,8 +3233,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             >
             <CopyButton
               :value="setupKey.replaceAll(' ', '')"
-              aria-label="Copy setup key"
-              copied-label="Setup key copied"
+              :aria-label="copy.copySetupKey"
+              :copied-label="copy.setupKeyCopied"
               size="small"
             />
           </div>
@@ -2895,12 +3242,12 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
         <form
           class="flex flex-col gap-(--spacing-lg)"
-          aria-label="Verify the authenticator app"
+          :aria-label="copy.verifyAppForm"
           novalidate
           @submit.prevent="verify"
         >
           <Field :invalid="!!codeError">
-            <Field.Label for="mfa-setup-code">Authentication code</Field.Label>
+            <Field.Label for="mfa-setup-code">{{ copy.authenticationCode }}</Field.Label>
             <OtpInput
               id="mfa-setup-code"
               v-model="code"
@@ -2909,14 +3256,12 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
               @update:model-value="codeCheck.clearError"
               @complete="verify"
             />
-            <Field.Description>{{
-              codeError || 'The 6-digit code from the app, after you scan.'
-            }}</Field.Description>
+            <Field.Description>{{ codeError || copy.setupCodeDescription }}</Field.Description>
           </Field>
 
           <Button
             type="submit"
-            label="Verify code"
+            :label="copy.verifyCode"
             variant="primary"
             size="large"
             class="w-full"
@@ -2935,16 +3280,15 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
               id="mfa-setup-recovery-title"
               class="text-label-md text-(--text-default)"
             >
-              Save your recovery codes
+              {{ copy.saveRecoveryCodes }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              If you lose your phone, sign in with one of these codes. Each code works once. Keep
-              them somewhere safe, such as a password manager; they are not shown again.
+              {{ copy.recoveryCodesDescription }}
             </p>
           </div>
           <ul
             class="grid grid-cols-2 gap-x-(--spacing-md) gap-y-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-sm)"
-            aria-label="Recovery codes"
+            :aria-label="copy.recoveryCodes"
           >
             <li
               v-for="recoveryCode in recoveryCodes"
@@ -2957,7 +3301,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           </ul>
           <div class="flex flex-wrap items-center gap-(--spacing-xs)">
             <Button
-              label="Download"
+              :label="copy.download"
               variant="outline"
               size="medium"
               icon="az az-download"
@@ -2965,8 +3309,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             />
             <CopyButton
               :value="recoveryText"
-              aria-label="Copy recovery codes"
-              copied-label="Recovery codes copied"
+              :aria-label="copy.copyRecoveryCodes"
+              :copied-label="copy.recoveryCodesCopied"
               variant="outline"
               size="medium"
             />
@@ -2980,13 +3324,13 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             name="codesSaved"
           />
           <Field.Content>
-            <Field.Label for="mfa-setup-codes-saved">I saved these codes</Field.Label>
+            <Field.Label for="mfa-setup-codes-saved">{{ copy.codesSaved }}</Field.Label>
           </Field.Content>
         </Field>
 
         <div class="flex flex-col gap-(--spacing-2xs)">
           <Button
-            label="Continue to Console"
+            :label="copy.continueToConsole"
             variant="primary"
             size="large"
             class="w-full"
@@ -3016,12 +3360,27 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import Button from '@aziontech/ui/button'
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onScopeDispose, ref } from 'vue'
 
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { oauthClient as client, oauthScopes as scopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList from './scope-list.vue'
   import SignedInAs from './signed-in-as.vue'
+
+  export interface OauthConsentCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<OauthConsentCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const pending = ref<'' | 'allow' | 'deny'>('')
   const outcome = ref<'' | 'allowed' | 'denied'>('')
@@ -3058,8 +3417,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           size="large"
           class="w-full"
           title-id="oauth-consent-title"
-          :title="`Authorize ${client.name}`"
-          :description="`${client.name} by ${client.publisher} (${client.site}) wants to access your account.`"
+          :title="copy.authorizeTitle(client.name)"
+          :description="copy.authorizeDescription(client.name, client.publisher, client.site)"
         />
       </div>
 
@@ -3068,43 +3427,45 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         v-if="outcome === 'allowed'"
         severity="success"
         size="small"
-        :label="`Access granted. Returning to ${client.name}.`"
+        :label="copy.accessGranted(client.name)"
       />
       <Alert
         key="alert-2"
         v-else-if="outcome === 'denied'"
         severity="info"
         size="small"
-        :label="`Access denied. Returning to ${client.name} with no access to your account.`"
+        :label="copy.accessDenied(client.name)"
       />
 
       <SignedInAs
         :account="signedInAccount"
+        :copy="copy"
         :disabled="!!pending || settled"
       />
 
       <ScopeList
         heading-id="oauth-consent-scopes"
         :client="client.name"
+        :copy="copy"
         :scopes="scopes"
       />
 
       <p class="text-body-sm text-(--text-muted)">
-        Allowing sends you back to
+        {{ copy.redirectStart }}
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
         }}</span
-        >. You can revoke access at any time in
+        >. {{ copy.revokeStart }}
         <Link
           inline
           href="/account/authorized-apps"
-          >Authorized apps</Link
+          >{{ copy.authorizedApps }}</Link
         >.
       </p>
 
       <div class="grid grid-cols-2 gap-(--spacing-sm)">
         <Button
-          label="Deny"
+          :label="copy.deny"
           variant="secondary"
           size="large"
           class="w-full"
@@ -3113,7 +3474,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           @click="respond('deny')"
         />
         <Button
-          label="Allow"
+          :label="copy.allow"
           variant="primary"
           size="large"
           class="w-full"
@@ -3137,9 +3498,11 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   import KeyValueList from '@aziontech/ui/key-value-list'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onScopeDispose, ref } from 'vue'
 
   import { useCodeCheck } from '../composables/use-code-check'
+  import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { deviceRequest as request, deviceScopes as scopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
   import ScopeList from './scope-list.vue'
@@ -3147,6 +3510,19 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
   const CODE_BOX_CLASS =
     'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)'
+
+  export interface DeviceAuthorizationCardProps {
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
+  }
+
+  const props = withDefaults(defineProps<DeviceAuthorizationCardProps>(), { labels: () => ({}) })
+
+  const { locale } = useLocale()
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const entering = ref(false)
   const code = ref('')
@@ -3165,12 +3541,11 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   const codeCheck = useCodeCheck({
     code,
     length: 8,
-    messages: {
-      empty: 'Enter the code your terminal shows.',
-      short: 'Enter all 8 characters of the code.',
-      rejected:
-        'That code is not valid or has expired. Check your terminal, or start the sign-in again there.'
-    },
+    messages: () => ({
+      empty: copy.value.deviceCodeEmpty,
+      short: copy.value.deviceCodeShort,
+      rejected: copy.value.deviceCodeRejected
+    }),
     focus: focusCode,
     blocked: () => !!pending.value,
     onAccepted: (accepted) => {
@@ -3205,12 +3580,8 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       <PageHeader
         size="large"
         title-id="device-authorization-title"
-        :title="`Connect ${request.client}`"
-        :description="
-          entering
-            ? 'Enter the code your terminal shows to connect it to your account.'
-            : 'Check that this code matches the one in your terminal, then confirm.'
-        "
+        :title="copy.deviceTitle(request.client)"
+        :description="entering ? copy.deviceEnterDescription : copy.deviceCheckDescription"
       />
 
       <Alert
@@ -3218,14 +3589,14 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         v-if="outcome === 'connected'"
         severity="success"
         size="small"
-        label="Device connected. Go back to your terminal; you can close this tab."
+        :label="copy.deviceConnected"
       />
       <Alert
         key="alert-2"
         v-else-if="outcome === 'cancelled'"
         severity="info"
         size="small"
-        label="Request cancelled. The device was not connected."
+        :label="copy.deviceCancelled"
       />
       <Alert
         key="alert-3"
@@ -3233,10 +3604,10 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
         severity="warning"
         size="small"
       >
-        We could not check the code. Your entry is kept; try again in a moment.
+        {{ copy.codeUnreachable }}
         <template #actions>
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="secondary"
             size="small"
             :loading="checking"
@@ -3248,12 +3619,12 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       <form
         v-if="entering"
         class="flex flex-col gap-(--spacing-lg)"
-        aria-label="Enter the device code"
+        :aria-label="copy.deviceCodeForm"
         novalidate
         @submit.prevent="check"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="device-code">Device code</Field.Label>
+          <Field.Label for="device-code">{{ copy.deviceCode }}</Field.Label>
           <OtpInput
             id="device-code"
             v-model="code"
@@ -3266,12 +3637,12 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             @complete="check"
           />
           <Field.Description>{{
-            codeError || `Codes expire ${request.expires} after the terminal shows them.`
+            codeError || copy.deviceCodeExpires(request.expires)
           }}</Field.Description>
         </Field>
         <Button
           type="submit"
-          label="Continue"
+          :label="copy.continue"
           variant="primary"
           size="large"
           class="w-full"
@@ -3281,34 +3652,36 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 
       <template v-else>
         <div :class="CODE_BOX_CLASS">
-          <span class="text-label-sm text-(--text-muted)">Device code</span>
+          <span class="text-label-sm text-(--text-muted)">{{ copy.deviceCode }}</span>
           <span class="text-heading-code-md text-(--text-default)">{{ grouped }}</span>
         </div>
 
         <KeyValueList
           variant="split"
-          aria-label="Request details"
+          :aria-label="copy.requestDetails"
         >
-          <KeyValueList.Item label="Application">{{ request.client }}</KeyValueList.Item>
-          <KeyValueList.Item label="Device">{{ request.device }}</KeyValueList.Item>
-          <KeyValueList.Item label="IP address">{{ request.address }}</KeyValueList.Item>
-          <KeyValueList.Item label="Requested">{{ request.requested }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.application">{{ request.client }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.device">{{ request.device }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.ipAddress">{{ request.address }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.requested">{{ request.requested }}</KeyValueList.Item>
         </KeyValueList>
 
         <SignedInAs
           :account="signedInAccount"
+          :copy="copy"
           :disabled="!!pending || settled"
         />
 
         <ScopeList
           heading-id="device-authorization-scopes"
           :client="request.client"
+          :copy="copy"
           :scopes="scopes"
         />
 
         <div class="grid grid-cols-2 gap-(--spacing-sm)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="secondary"
             size="large"
             class="w-full"
@@ -3317,7 +3690,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
             @click="respond('cancel')"
           />
           <Button
-            label="Confirm"
+            :label="copy.confirm"
             variant="primary"
             size="large"
             class="w-full"
@@ -3331,10 +3704,10 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           v-if="!settled"
           class="flex flex-wrap items-center gap-x-(--spacing-2xs) text-body-sm text-(--text-muted)"
         >
-          Code does not match?
+          {{ copy.codeMismatch }}
           <Button
             variant="link"
-            label="Enter the code"
+            :label="copy.enterTheCode"
             @click="enterCode"
           />
         </p>

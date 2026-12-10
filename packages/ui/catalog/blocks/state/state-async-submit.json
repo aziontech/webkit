@@ -21,6 +21,7 @@
  "fileSources": [
   "sample.ts",
   "parts/deployment-logs-card.vue",
-  "use-state-async-submit.ts"
+  "use-state-async-submit.ts",
+  "async-submit-copy.ts"
  ]
 }

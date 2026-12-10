@@ -128,16 +128,17 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
 
-| Prop / model     | Type                     | What it does                                                                                                                    |
-| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `overall`        | `HealthScoreOverall`     | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                     |
-| `applications`   | `BarListItem[]`          | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
-| `locations`      | `BarListItem[]`          | Score per location, the same shape.                                                                                             |
-| `hourly`         | `HealthScoreHourlyRow[]` | One tracker row per application with one block per hour.                                                                        |
-| `incidents`      | `HealthScoreIncident[]`  | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
-| `loading`        | `boolean`                | The period is loading: every region shows its Skeleton.                                                                         |
-| `error`          | `string`                 | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:period` | `HealthScorePeriod`      | The period every region reads and the empty states name; refetch when it changes. Defaults to `Last 24 hours`.                  |
+| Prop / model     | Type                         | What it does                                                                                                                    |
+| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `overall`        | `HealthScoreOverall`         | The score, its band, the top cause and the score line with its labels. `score: null` shows a dash, no band.                     |
+| `applications`   | `BarListItem[]`              | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
+| `locations`      | `BarListItem[]`              | Score per location, the same shape.                                                                                             |
+| `hourly`         | `HealthScoreHourlyRow[]`     | One tracker row per application with one block per hour.                                                                        |
+| `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
+| `loading`        | `boolean`                    | The period is loading: every region shows its Skeleton.                                                                         |
+| `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `v-model:period` | `HealthScorePeriod`          | The period every region reads and the empty states name; refetch when it changes. Defaults to `Last 24 hours`.                  |
+| `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                            |
 
 | Event   | Payload   | When                             |
 | ------- | --------- | -------------------------------- |
@@ -187,6 +188,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `health-score-copy.ts`; pass `labels` with any key (`{ overallScore: 'Pontuação geral' }`) to replace it.
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
@@ -242,6 +244,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from './health-score-copy'
   import HourlyScoreCard from './parts/hourly-score-card.vue'
   import OpenIncidentsCard from './parts/open-incidents-card.vue'
   import {
@@ -313,6 +316,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     band: HealthScoreBand
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type HealthScoreDashboardLabels = Partial<HealthScoreCopy>
+
   export interface HealthScoreDashboardProps {
     /** The overall score and its line. Left out, the sample renders. */
     overall?: HealthScoreOverall
@@ -328,6 +334,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: HealthScoreDashboardLabels
   }
 
   const props = withDefaults(defineProps<HealthScoreDashboardProps>(), {
@@ -337,7 +345,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     hourly: undefined,
     incidents: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -358,23 +367,25 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const activeIndex = ref<number | null>(null)
 
-  const periods: { label: HealthScorePeriod; phrase: string }[] = [
-    {
-      label: 'Last hour',
-      phrase: 'the last hour'
-    },
-    {
-      label: 'Last 24 hours',
-      phrase: 'the last 24 hours'
-    },
-    {
-      label: 'Last 7 days',
-      phrase: 'the last 7 days'
-    }
-  ]
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
+
+  const periodKeys: { value: HealthScorePeriod; key: 'lastHour' | 'last24Hours' | 'last7Days' }[] =
+    [
+      { value: 'Last hour', key: 'lastHour' },
+      { value: 'Last 24 hours', key: 'last24Hours' },
+      { value: 'Last 7 days', key: 'last7Days' }
+    ]
+
+  const periods = computed(() =>
+    periodKeys.map(({ value, key }) => ({
+      value,
+      label: copy.value[key],
+      phrase: copy.value[`${key}Phrase`]
+    }))
+  )
 
   const phrase = computed(
-    () => periods.find((option) => option.label === period.value)?.phrase ?? ''
+    () => periods.value.find((option) => option.value === period.value)?.phrase ?? ''
   )
 
   const { formatNumber } = useLocale()
@@ -387,8 +398,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Experience score"
-        description="How people experience each application: the overall score, the score per application and location, each hour of the period and the incidents still open."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
@@ -397,12 +408,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               v-model="period"
               size="medium"
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content>
                 <Select.Item
                   v-for="option in periods"
-                  :key="option.label"
-                  :value="option.label"
+                  :key="option.value"
+                  :value="option.value"
                 >
                   {{ option.label }}
                 </Select.Item>
@@ -414,8 +425,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the experience score. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-health-score__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -426,10 +437,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Overall score</ChartCard.Title>
-              <Hint
-                content="Average of every sample in the period, out of 100. Good is 80 or more, fair 50 to 79, poor under 50."
-              />
+              <ChartCard.Title>{{ copy.overallScore }}</ChartCard.Title>
+              <Hint :content="copy.overallScoreHint" />
             </span>
             <ChartCard.Action>
               <Tag
@@ -469,7 +478,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                       class="text-heading-lg text-(--text-muted)"
                       >–</span
                     >
-                    <span class="sr-only">No score</span>
+                    <span class="sr-only">{{ copy.noScore }}</span>
                   </template>
                   <template v-else>
                     <span class="text-heading-lg text-(--text-default)">{{
@@ -482,7 +491,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                   v-if="overall.cause && !loading"
                   class="text-pretty text-body-sm text-(--text-muted)"
                 >
-                  Top cause: {{ overall.cause }}
+                  {{ copy.topCause(overall.cause) }}
                 </p>
               </div>
               <Chart
@@ -493,8 +502,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                 :max="100"
                 :format-value="formatScore"
                 :height="200"
-                :empty-title="'No samples in ' + phrase"
-                empty-description="Scores appear once devices report their first samples. Select a longer period."
+                :empty-title="copy.noSamples(phrase)"
+                :empty-description="copy.noSamplesDescription"
                 :loading="loading"
               >
                 <Chart.Grid />
@@ -514,8 +523,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <ChartCard :span="6">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Score per application</ChartCard.Title>
-              <Hint content="Lowest first, with the cause of most poor samples." />
+              <ChartCard.Title>{{ copy.scorePerApplication }}</ChartCard.Title>
+              <Hint :content="copy.lowestFirstHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -530,9 +539,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :items="applications"
               sort="ascending"
               :format-value="formatScore"
-              :empty-title="'No application samples in ' + phrase"
+              :empty-title="copy.noApplicationSamples(phrase)"
               :loading="loading"
-              aria-label="Score per application"
+              :aria-label="copy.scorePerApplication"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -540,8 +549,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <ChartCard :span="6">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>Score per location</ChartCard.Title>
-              <Hint content="Lowest first, with the cause of most poor samples." />
+              <ChartCard.Title>{{ copy.scorePerLocation }}</ChartCard.Title>
+              <Hint :content="copy.lowestFirstHint" />
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
@@ -557,9 +566,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               sort="ascending"
               :color="2"
               :format-value="formatScore"
-              :empty-title="'No location samples in ' + phrase"
+              :empty-title="copy.noLocationSamples(phrase)"
               :loading="loading"
-              aria-label="Score per location"
+              :aria-label="copy.scorePerLocation"
             />
           </ChartCard.Content>
         </ChartCard>
@@ -569,6 +578,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :loading="loading"
           :error="error"
           :phrase="phrase"
+          :labels="labels"
         />
       </div>
 
@@ -577,6 +587,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         :loading="loading"
         :error="error"
         :phrase="phrase"
+        :labels="labels"
       />
     </div>
   </div>
@@ -1619,6 +1630,66 @@ export const sampleFractions = (seed: string, count: number): number[] => {
 }
 ```
 
+## `health-score-copy.ts`
+
+```ts
+export const HEALTH_SCORE_COPY = {
+  title: 'Experience score',
+  description:
+    'How people experience each application: the overall score, the score per application and location, each hour of the period and the incidents still open.',
+  period: 'Period',
+  lastHour: 'Last hour',
+  last24Hours: 'Last 24 hours',
+  last7Days: 'Last 7 days',
+  last30Days: 'Last 30 days',
+  lastHourPhrase: 'the last hour',
+  last24HoursPhrase: 'the last 24 hours',
+  last7DaysPhrase: 'the last 7 days',
+  loadError: (error: string) => `Couldn't load the experience score. ${error}`,
+  retry: 'Retry',
+
+  overallScore: 'Overall score',
+  overallScoreHint:
+    'Average of every sample in the period, out of 100. Good is 80 or more, fair 50 to 79, poor under 50.',
+  noScore: 'No score',
+  topCause: (cause: string) => `Top cause: ${cause}`,
+  noSamples: (phrase: string) => `No samples in ${phrase}`,
+  noSamplesDescription:
+    'Scores appear once devices report their first samples. Select a longer period.',
+
+  scorePerApplication: 'Score per application',
+  scorePerLocation: 'Score per location',
+  lowestFirstHint: 'Lowest first, with the cause of most poor samples.',
+  noApplicationSamples: (phrase: string) => `No application samples in ${phrase}`,
+  noLocationSamples: (phrase: string) => `No location samples in ${phrase}`,
+
+  hourlyScore: 'Hourly score',
+  hourlyScoreHint: 'One block per hour for each application, colored by its band.',
+  scorePerHour: (name: string) => `${name}, score per hour`,
+  hourlyEmptyDescription:
+    'Each application gets a row once its first sample arrives. Select a longer period.',
+
+  openIncidents: 'Open incidents',
+  incidentImpact: (devices: number, share: number) => `${devices} devices, ${share}% of samples`,
+  opened: 'Opened',
+  noOpenIncidents: (phrase: string) => `No open incidents in ${phrase}`,
+  noOpenIncidentsDescription:
+    'An incident opens when an application or a location stays poor for several samples in a row.',
+
+  realUserTitle: 'Real-user monitoring',
+  realUserDescription: 'Real-user timings collected in the browser, for the selected period.',
+  realUserTimings: (window: string) => `Real-user timings, ${window}`,
+  ratingGood: 'Good',
+  ratingNeedsImprovement: 'Needs improvement',
+  ratingPoor: 'Poor',
+  perHour: (label: string) => `${label} per hour`,
+  hourlyMedian: (label: string) => `${label}, hourly median`,
+  latestWindow: 'Last hour'
+}
+
+export type HealthScoreCopy = typeof HEALTH_SCORE_COPY
+```
+
 ## `parts/hourly-score-card.vue`
 
 ```ts
@@ -1632,6 +1703,7 @@ export const sampleFractions = (seed: string, count: number): number[] => {
   import { computed } from 'vue'
 
   import type { HealthScoreHourlyRow } from '../dashboard-health-score.vue'
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
 
   export interface HourlyScoreCardProps {
     /** One tracker row per application. */
@@ -1642,9 +1714,15 @@ export const sampleFractions = (seed: string, count: number): number[] => {
     error: string
     /** The period in words, for the empty state. */
     phrase: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HealthScoreCopy>
   }
 
-  const props = defineProps<HourlyScoreCardProps>()
+  const props = withDefaults(defineProps<HourlyScoreCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
 
   const hourOf = (label: string | undefined) => (label ?? '').split(' · ')[0] ?? ''
   const firstHour = computed(() => hourOf(props.hourly[0]?.blocks[0]?.label))
@@ -1655,8 +1733,8 @@ export const sampleFractions = (seed: string, count: number): number[] => {
   <ChartCard :span="12">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>Hourly score</ChartCard.Title>
-        <Hint content="One block per hour for each application, colored by its band." />
+        <ChartCard.Title>{{ copy.hourlyScore }}</ChartCard.Title>
+        <Hint :content="copy.hourlyScoreHint" />
       </span>
     </ChartCard.Header>
     <ChartCard.Content>
@@ -1702,7 +1780,7 @@ export const sampleFractions = (seed: string, count: number): number[] => {
           <span class="truncate text-label-md text-(--text-default)">{{ application.name }}</span>
           <Tracker
             :items="application.blocks"
-            :aria-label="application.name + ', score per hour'"
+            :aria-label="copy.scorePerHour(application.name)"
           />
           <span class="flex md:justify-end">
             <Tag
@@ -1729,8 +1807,8 @@ export const sampleFractions = (seed: string, count: number): number[] => {
         v-else
         size="small"
         icon="az az-chart-bar"
-        :title="'No samples in ' + phrase"
-        description="Each application gets a row once its first sample arrives. Select a longer period."
+        :title="copy.noSamples(phrase)"
+        :description="copy.hourlyEmptyDescription"
       />
     </ChartCard.Content>
   </ChartCard>
@@ -1746,8 +1824,10 @@ export const sampleFractions = (seed: string, count: number): number[] => {
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { HealthScoreIncident } from '../dashboard-health-score.vue'
+  import { HEALTH_SCORE_COPY, type HealthScoreCopy } from '../health-score-copy'
 
   export interface OpenIncidentsCardProps {
     /** The incidents still open. */
@@ -1758,14 +1838,20 @@ export const sampleFractions = (seed: string, count: number): number[] => {
     error: string
     /** The period in words, for the empty state. */
     phrase: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HealthScoreCopy>
   }
 
-  defineProps<OpenIncidentsCardProps>()
+  const props = withDefaults(defineProps<OpenIncidentsCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<HealthScoreCopy>(() => ({ ...HEALTH_SCORE_COPY, ...props.labels }))
 </script>
 
 <template>
   <Card
-    title="Open incidents"
+    :title="copy.openIncidents"
     :padded="error !== ''"
   >
     <template #default>
@@ -1826,8 +1912,8 @@ export const sampleFractions = (seed: string, count: number): number[] => {
           <Item.Content>
             <Item.Title>{{ incident.name }} · {{ incident.cause }}</Item.Title>
             <Item.Description>
-              {{ incident.scope }} · {{ incident.devices }} devices, {{ incident.share }}% of
-              samples · Opened
+              {{ incident.scope }} · {{ copy.incidentImpact(incident.devices, incident.share) }} ·
+              {{ copy.opened }}
               <time :datetime="incident.opened">{{ incident.openedLabel }}</time>
             </Item.Description>
           </Item.Content>
@@ -1848,8 +1934,8 @@ export const sampleFractions = (seed: string, count: number): number[] => {
           :heading-level="3"
           size="small"
           icon="az az-circle-check"
-          :title="'No open incidents in ' + phrase"
-          description="An incident opens when an application or a location stays poor for several samples in a row."
+          :title="copy.noOpenIncidents(phrase)"
+          :description="copy.noOpenIncidentsDescription"
         />
       </div>
     </template>

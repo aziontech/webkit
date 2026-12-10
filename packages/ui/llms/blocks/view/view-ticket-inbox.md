@@ -121,6 +121,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-inbox-copy.ts`; pass `labels` with any key (`{ createTicket: 'Criar ticket' }`) to replace it.
 - **Title:** `Tickets`. **Create:** `Create ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **Unassigned:** `Unassigned`.
 - **Bulk:** `3 selected`, `Select all 12 tickets`, `Clear selection`, `Assign (3)`, `Change status (3)`, `Merge (3)`, `Close (3)`; Merge's reason `Select two or more tickets to merge them.`; the confirmations `Merge 3 tickets` (with Ticket to keep) and `Close 3 tickets`.
@@ -187,7 +188,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
 
   import {
     optionsOf,
-    priorityOptions,
+    priorityOptionsOf,
     slaPaused,
     statusSeverity,
     TICKET_STATUSES,
@@ -195,6 +196,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     ticketDefaultSort,
     ticketHiddenColumns
   } from './lib/ticket-fields'
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from './lib/ticket-inbox-copy'
   import InboxControls from './parts/inbox-controls.vue'
   import TicketAssigneeCell from './parts/ticket-assignee-cell.vue'
   import TicketBulkActions from './parts/ticket-bulk-actions.vue'
@@ -272,6 +274,9 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     tickets: TicketInboxTicket[]
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TicketInboxLabels = Partial<TicketInboxCopy>
+
   export interface TicketInboxProps {
     /** The tickets of the active view; filtered, sorted and paged in the browser. Left out, the sample renders. */
     tickets?: TicketInboxTicket[]
@@ -289,6 +294,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     defaultQuery?: PropertyFilterQuery
     /** Ticket numbers selected on mount. */
     defaultSelectedKeys?: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TicketInboxLabels
   }
 
   const props = withDefaults(defineProps<TicketInboxProps>(), {
@@ -299,7 +306,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     loading: false,
     error: '',
     defaultQuery: undefined,
-    defaultSelectedKeys: () => []
+    defaultSelectedKeys: () => [],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -311,6 +319,8 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
   }>()
 
   const viewKey = defineModel<string>('viewKey', { default: 'my-open' })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
   const fallback = <T,>(sample: T[]): T[] => (props.loading || props.error ? [] : sample)
   const items = computed<TicketInboxTicket[]>(
@@ -332,24 +342,74 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
   const blocked = computed(() => firstLoad.value || props.error !== '')
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'status', label: 'Status', options: TICKET_STATUSES.map((value) => ({ value })) },
-    { key: 'priority', label: 'Priority', options: priorityOptions },
-    { key: 'assignee', label: 'Assignee', options: optionsOf(agentList.value.map((a) => a.name)) },
-    { key: 'group', label: 'Group', options: optionsOf(items.value.map((t) => t.group)) },
-    { key: 'channel', label: 'Channel', options: optionsOf(items.value.map((t) => t.channel)) },
-    { key: 'tags', label: 'Tag', options: optionsOf(items.value.flatMap((t) => t.tags)) }
+    {
+      key: 'status',
+      label: copy.value.propertyStatus,
+      options: TICKET_STATUSES.map((value) => ({ value }))
+    },
+    { key: 'priority', label: copy.value.propertyPriority, options: priorityOptionsOf(copy.value) },
+    {
+      key: 'assignee',
+      label: copy.value.propertyAssignee,
+      options: optionsOf(agentList.value.map((a) => a.name))
+    },
+    {
+      key: 'group',
+      label: copy.value.propertyGroup,
+      options: optionsOf(items.value.map((t) => t.group))
+    },
+    {
+      key: 'channel',
+      label: copy.value.propertyChannel,
+      options: optionsOf(items.value.map((t) => t.channel))
+    },
+    {
+      key: 'tags',
+      label: copy.value.propertyTag,
+      options: optionsOf(items.value.flatMap((t) => t.tags))
+    }
   ])
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'subject', header: 'Subject', principal: true, hideable: false, grow: 3 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112, narrow: false },
-    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168, narrow: false },
-    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152, narrow: false },
-    { accessorKey: 'updatedAt', header: 'Updated', sortable: true, minWidth: 120 },
-    { accessorKey: 'group', header: 'Group', minWidth: 120 },
-    { accessorKey: 'channel', header: 'Channel', minWidth: 112 }
-  ]
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'subject',
+      header: copy.value.columnSubject,
+      principal: true,
+      hideable: false,
+      grow: 3
+    },
+    {
+      accessorKey: 'status',
+      header: copy.value.columnStatus,
+      sortable: true,
+      minWidth: 112,
+      narrow: false
+    },
+    {
+      accessorKey: 'priority',
+      header: copy.value.columnPriority,
+      sortable: true,
+      minWidth: 120,
+      narrow: false
+    },
+    {
+      accessorKey: 'assignee',
+      header: copy.value.columnAssignee,
+      sortable: true,
+      minWidth: 168,
+      narrow: false
+    },
+    {
+      accessorKey: 'slaDueAt',
+      header: copy.value.columnNextSla,
+      sortable: true,
+      minWidth: 152,
+      narrow: false
+    },
+    { accessorKey: 'updatedAt', header: copy.value.columnUpdated, sortable: true, minWidth: 120 },
+    { accessorKey: 'group', header: copy.value.columnGroup, minWidth: 120 },
+    { accessorKey: 'channel', header: copy.value.columnChannel, minWidth: 112 }
+  ])
 
   const {
     paginationProps,
@@ -405,12 +465,12 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full flex-col">
         <PageHeader
-          title="Tickets"
-          description="Answer customer requests from the views your team shares."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Create ticket"
+              :label="copy.createTicket"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -428,6 +488,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
               :preferences-props="preferencesProps"
               :loading="loading"
               :disabled="blocked"
+              :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
             />
             <TicketBulkActions
@@ -438,6 +499,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
               :agents="agentList"
               :statuses="TICKET_STATUSES"
               :tickets="selectedItems"
+              :labels="labels"
               @select-all="selectAllMatching"
               @clear="clearSelection"
               @action="onBulk"
@@ -448,7 +510,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
@@ -461,15 +523,15 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
               <EmptyState
                 size="medium"
                 icon="az az-inbox"
-                title="You're all caught up"
-                :description="`No tickets in ${activeView?.label ?? 'this view'}.`"
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription(activeView?.label ?? copy.emptyThisView)"
               >
                 <template
                   v-if="offerAllOpen"
                   #actions
                 >
                   <Button
-                    label="Show all open tickets"
+                    :label="copy.showAllOpen"
                     variant="secondary"
                     size="small"
                     @click="viewKey = 'all-open'"
@@ -490,11 +552,14 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
                 :loading="loading"
                 sortable
                 :bordered="false"
-                :aria-label="activeView?.label ?? 'Tickets'"
+                :aria-label="activeView?.label ?? copy.tableAriaLabel"
                 @row-click="onRowClick"
               >
                 <template #cell-subject="{ row }">
-                  <TicketSubjectCell :ticket="row" />
+                  <TicketSubjectCell
+                    :ticket="row"
+                    :labels="labels"
+                  />
                 </template>
                 <template #cell-status="{ row }">
                   <TableCellStatus
@@ -509,7 +574,10 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
                   />
                 </template>
                 <template #cell-assignee="{ row }">
-                  <TicketAssigneeCell :ticket="row" />
+                  <TicketAssigneeCell
+                    :ticket="row"
+                    :labels="labels"
+                  />
                 </template>
                 <template #cell-slaDueAt="{ row }">
                   <Countdown
@@ -525,12 +593,12 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
                   <EmptyState
                     size="medium"
                     icon="az az-filter-off"
-                    title="No matching tickets"
-                    description="No ticket in this view matches these filters."
+                    :title="copy.noMatchTitle"
+                    :description="copy.noMatchDescription"
                   >
                     <template #actions>
                       <Button
-                        label="Clear filters"
+                        :label="copy.clearFilters"
                         variant="outline"
                         size="small"
                         @click="clearFilters"
@@ -810,6 +878,7 @@ import type { PriorityTagPriority } from '@aziontech/ui/priority-tag'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type { TicketInboxStatus, TicketInboxTicket } from '../view-ticket-inbox.vue'
+import type { TicketInboxCopy } from './ticket-inbox-copy'
 
 export const TICKET_STATUSES: TicketInboxStatus[] = ['New', 'Open', 'Pending', 'On hold', 'Solved']
 
@@ -829,12 +898,12 @@ const PRIORITY_RANK: Record<PriorityTagPriority, number> = {
   none: 4
 }
 
-export const priorityOptions = [
-  { value: 'urgent', label: 'Urgent' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-  { value: 'none', label: 'No priority' }
+export const priorityOptionsOf = (copy: TicketInboxCopy) => [
+  { value: 'urgent', label: copy.priorityUrgent },
+  { value: 'high', label: copy.priorityHigh },
+  { value: 'medium', label: copy.priorityMedium },
+  { value: 'low', label: copy.priorityLow },
+  { value: 'none', label: copy.priorityNone }
 ]
 
 export const optionsOf = (values: string[]) =>
@@ -860,6 +929,77 @@ export const ticketHiddenColumns = [
 ]
 ```
 
+## `lib/ticket-inbox-copy.ts`
+
+```ts
+export const TICKET_INBOX_COPY = {
+  title: 'Tickets',
+  description: 'Answer customer requests from the views your team shares.',
+  createTicket: 'Create ticket',
+
+  view: 'View',
+  viewOption: (label: string, count: number) => `${label} (${count})`,
+  viewOptionUrgent: (label: string, count: number) => `${label} (${count}, needs action)`,
+  filterPlaceholder: 'Filter tickets',
+  filterAriaLabel: 'Filter tickets',
+  refresh: 'Refresh',
+  preferencesTitle: 'Table preferences',
+
+  propertyStatus: 'Status',
+  propertyPriority: 'Priority',
+  propertyAssignee: 'Assignee',
+  propertyGroup: 'Group',
+  propertyChannel: 'Channel',
+  propertyTag: 'Tag',
+  priorityUrgent: 'Urgent',
+  priorityHigh: 'High',
+  priorityMedium: 'Medium',
+  priorityLow: 'Low',
+  priorityNone: 'No priority',
+
+  columnSubject: 'Subject',
+  columnStatus: 'Status',
+  columnPriority: 'Priority',
+  columnAssignee: 'Assignee',
+  columnNextSla: 'Next SLA',
+  columnUpdated: 'Updated',
+  columnGroup: 'Group',
+  columnChannel: 'Channel',
+  tableAriaLabel: 'Tickets',
+  unread: 'Unread:',
+  ticketDestination: 'Tickets',
+  unassigned: 'Unassigned',
+
+  retry: 'Retry',
+  emptyTitle: "You're all caught up",
+  emptyDescription: (view: string) => `No tickets in ${view}.`,
+  emptyThisView: 'this view',
+  showAllOpen: 'Show all open tickets',
+  noMatchTitle: 'No matching tickets',
+  noMatchDescription: 'No ticket in this view matches these filters.',
+  clearFilters: 'Clear filters',
+
+  bulkAriaLabel: 'Bulk actions',
+  selectedCount: (count: number) => `${count} selected`,
+  selectAll: (count: number) => `Select all ${count} tickets`,
+  clearSelection: 'Clear selection',
+  assign: (count: number) => `Assign (${count})`,
+  changeStatus: (count: number) => `Change status (${count})`,
+  merge: (count: number) => `Merge (${count})`,
+  mergeTitle: (count: number) => `Merge ${count} tickets`,
+  mergeDescription: 'The other tickets close and their messages move into the ticket you keep.',
+  mergeConfirm: (count: number) => `Merge ${count} tickets`,
+  mergeDisabledReason: 'Select two or more tickets to merge them.',
+  ticketToKeep: 'Ticket to keep',
+  close: (count: number) => `Close (${count})`,
+  closeTitle: (count: number) => `Close ${count} tickets`,
+  closeDescription: 'They leave the open views. A reply from the requester opens a ticket again.',
+  closeConfirm: (count: number) => `Close ${count} tickets`
+}
+
+export type TicketInboxCopy = typeof TICKET_INBOX_COPY
+```
+
 ## `parts/inbox-controls.vue`
 
 ```ts
@@ -873,7 +1013,9 @@ export const ticketHiddenColumns = [
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxView } from '../view-ticket-inbox.vue'
 
   export interface InboxControlsProps {
@@ -887,11 +1029,14 @@ export const ticketHiddenColumns = [
     loading?: boolean
     /** The list cannot be filtered yet (first load or failure). */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
   const props = withDefaults(defineProps<InboxControlsProps>(), {
     loading: false,
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -900,10 +1045,12 @@ export const ticketHiddenColumns = [
 
   const viewKey = defineModel<string>('viewKey', { required: true })
 
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
+
   const labelOf = (view: TicketInboxView) =>
     view.urgent && view.count > 0
-      ? `${view.label} (${view.count}, needs action)`
-      : `${view.label} (${view.count})`
+      ? copy.value.viewOptionUrgent(view.label, view.count)
+      : copy.value.viewOption(view.label, view.count)
 
   const displayView = (key: string) => {
     const view = props.views.find((entry) => entry.key === key)
@@ -917,12 +1064,12 @@ export const ticketHiddenColumns = [
       <Select
         v-model="viewKey"
         size="medium"
-        placeholder="View"
+        :placeholder="copy.view"
         :disabled="!views.length"
         :display-value="displayView"
       >
         <Select.Trigger
-          aria-label="View"
+          :aria-label="copy.view"
           class="w-full"
         />
         <Select.Content>
@@ -941,14 +1088,14 @@ export const ticketHiddenColumns = [
         <PropertyFilter
           v-bind="propertyFilterProps"
           :show-clear="loading || propertyFilterProps.totalCount > 0"
-          placeholder="Filter tickets"
-          aria-label="Filter tickets"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
           :disabled="disabled"
         />
       </div>
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -956,13 +1103,13 @@ export const ticketHiddenColumns = [
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.preferencesTitle"
           :disabled="disabled"
         />
       </div>
@@ -983,8 +1130,9 @@ export const ticketHiddenColumns = [
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import RadioGroup from '@aziontech/ui/radio-group'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type {
     TicketInboxAgent,
     TicketInboxBulkAction,
@@ -1005,15 +1153,21 @@ export const ticketHiddenColumns = [
     statuses: TicketInboxStatus[]
     /** The selected tickets, which Merge lists to pick the one to keep. */
     tickets: TicketInboxTicket[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  const props = defineProps<TicketBulkActionsProps>()
+  const props = withDefaults(defineProps<TicketBulkActionsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'select-all': [event: MouseEvent]
     clear: [event: MouseEvent]
     action: [event: Event, action: TicketInboxBulkAction, value: string]
   }>()
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
   const pick =
     (action: TicketInboxBulkAction) =>
@@ -1043,22 +1197,22 @@ export const ticketHiddenColumns = [
   <div
     class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
     role="group"
-    aria-label="Bulk actions"
+    :aria-label="copy.bulkAriaLabel"
   >
     <span
       class="text-label-sm text-(--text-default)"
       role="status"
-      >{{ selectedCount }} selected</span
+      >{{ copy.selectedCount(selectedCount) }}</span
     >
     <Button
       v-if="canSelectAll"
-      :label="`Select all ${totalCount} tickets`"
+      :label="copy.selectAll(totalCount)"
       variant="ghost"
       size="small"
       @click="(event: MouseEvent) => emit('select-all', event)"
     />
     <Button
-      label="Clear selection"
+      :label="copy.clearSelection"
       variant="ghost"
       size="small"
       @click="(event: MouseEvent) => emit('clear', event)"
@@ -1071,7 +1225,7 @@ export const ticketHiddenColumns = [
       >
         <DropdownMenuTrigger>
           <Button
-            :label="`Assign (${selectedCount})`"
+            :label="copy.assign(selectedCount)"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="outline"
@@ -1102,7 +1256,7 @@ export const ticketHiddenColumns = [
       >
         <DropdownMenuTrigger>
           <Button
-            :label="`Change status (${selectedCount})`"
+            :label="copy.changeStatus(selectedCount)"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="outline"
@@ -1118,9 +1272,9 @@ export const ticketHiddenColumns = [
       </DropdownMenuRoot>
       <ConfirmDialog
         v-model:open="mergeOpen"
-        :title="`Merge ${selectedCount} tickets`"
-        description="The other tickets close and their messages move into the ticket you keep."
-        :confirm-label="`Merge ${selectedCount} tickets`"
+        :title="copy.mergeTitle(selectedCount)"
+        :description="copy.mergeDescription"
+        :confirm-label="copy.mergeConfirm(selectedCount)"
         variant="primary"
         size="medium"
         :disabled="!kept"
@@ -1128,18 +1282,18 @@ export const ticketHiddenColumns = [
       >
         <template #trigger>
           <Button
-            :label="`Merge (${selectedCount})`"
+            :label="copy.merge(selectedCount)"
             icon="az az-git-merge"
             variant="outline"
             size="small"
             :disabled="selectedCount < 2"
-            disabled-reason="Select two or more tickets to merge them."
+            :disabled-reason="copy.mergeDisabledReason"
           />
         </template>
         <RadioGroup
           v-model="kept"
           name="ticket-to-keep"
-          aria-label="Ticket to keep"
+          :aria-label="copy.ticketToKeep"
         >
           <RadioGroup.Item
             v-for="ticket in tickets"
@@ -1152,16 +1306,16 @@ export const ticketHiddenColumns = [
       </ConfirmDialog>
       <ConfirmDialog
         v-model:open="closeOpen"
-        :title="`Close ${selectedCount} tickets`"
-        description="They leave the open views. A reply from the requester opens a ticket again."
-        :confirm-label="`Close ${selectedCount} tickets`"
+        :title="copy.closeTitle(selectedCount)"
+        :description="copy.closeDescription"
+        :confirm-label="copy.closeConfirm(selectedCount)"
         variant="primary"
         size="small"
         @confirm="confirmClose"
       >
         <template #trigger>
           <Button
-            :label="`Close (${selectedCount})`"
+            :label="copy.close(selectedCount)"
             icon="az az-circle-check"
             variant="outline"
             size="small"
@@ -1182,16 +1336,24 @@ export const ticketHiddenColumns = [
   import PriorityTag from '@aziontech/ui/priority-tag'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import { computed } from 'vue'
 
   import { slaPaused, statusSeverity } from '../lib/ticket-fields'
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxTicket } from '../view-ticket-inbox.vue'
 
   export interface TicketSubjectCellProps {
     /** The ticket the row shows. */
     ticket: TicketInboxTicket
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  defineProps<TicketSubjectCellProps>()
+  const props = withDefaults(defineProps<TicketSubjectCellProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1206,12 +1368,12 @@ export const ticketHiddenColumns = [
         <span
           v-if="ticket.unread"
           class="sr-only"
-          >Unread:</span
+          >{{ copy.unread }}</span
         >
         <TableCellLink
           :label="ticket.subject"
           :to="`/tickets/${ticket.id}`"
-          destination="Tickets"
+          :destination="copy.ticketDestination"
           wrap-lines
         />
       </div>
@@ -1261,15 +1423,23 @@ export const ticketHiddenColumns = [
 ```ts
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
+  import { computed } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxTicket } from '../view-ticket-inbox.vue'
 
   export interface TicketAssigneeCellProps {
     /** The ticket the row shows. */
     ticket: TicketInboxTicket
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  defineProps<TicketAssigneeCellProps>()
+  const props = withDefaults(defineProps<TicketAssigneeCellProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1293,7 +1463,7 @@ export const ticketHiddenColumns = [
   <span
     v-else
     class="text-(--text-muted)"
-    >Unassigned</span
+    >{{ copy.unassigned }}</span
   >
 </template>
 ```

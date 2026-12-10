@@ -130,6 +130,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ githubTitle: 'Do GitHub' }`) to replace it.
 - **Headline:** names the first action and the noun: `Create your first resource`.
 - **Lead:** one sentence on the ways in: `Start from scratch, from a template or by importing your code.`
 - **Method title:** two or three words for how: `From GitHub`, `Via CLI`, `From scratch`.
@@ -174,10 +175,15 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
 
+  import { FIRST_USE_COPY, type FirstUseCopy } from './first-use-copy'
   import FirstUseLoading from './parts/first-use-loading.vue'
   import FirstUseMethods from './parts/first-use-methods.vue'
   import FirstUsePromos from './parts/first-use-promos.vue'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type FirstUseLabels = Partial<FirstUseCopy>
 
   export interface FirstUseProps {
     /** The account is still loading; skeletons draw the block's footprint. */
@@ -192,21 +198,26 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     command?: string
     /** Where Set up your coding agent goes: Home, whose AgentSetupCard holds the setup. */
     agentSetupHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FirstUseLabels
   }
 
-  withDefaults(defineProps<FirstUseProps>(), {
+  const props = withDefaults(defineProps<FirstUseProps>(), {
     loading: false,
-    title: 'Create your first resource',
-    description: 'Start from scratch, from a template or by importing your code.',
+    title: '',
+    description: '',
     docsHref: 'https://example.com/docs/resources',
     command: 'azion deploy',
-    agentSetupHref: '/'
+    agentSetupHref: '/',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     import: [event: MouseEvent]
     create: [event: MouseEvent]
   }>()
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -214,7 +225,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     mode="out-in"
     enter-active-class="animate-content-enter motion-reduce:animate-none"
   >
-    <FirstUseLoading v-if="loading" />
+    <FirstUseLoading
+      v-if="loading"
+      :labels="labels"
+    />
     <div
       v-else
       class="flex flex-col items-start gap-(--spacing-lg)"
@@ -226,12 +240,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
         <template #default>
           <EmptyState
             icon="az az-box"
-            :title="title"
-            :description="description"
+            :title="title || copy.title"
+            :description="description || copy.description"
           >
             <template #actions>
               <Link
-                label="Documentation"
+                :label="copy.documentation"
                 :href="docsHref"
                 target="_blank"
               />
@@ -240,13 +254,17 @@ Each variant is the same screen in another state: `get_block("state/state-first-
 
           <FirstUseMethods
             :command="command"
+            :labels="labels"
             @import="(event: MouseEvent) => emit('import', event)"
             @create="(event: MouseEvent) => emit('create', event)"
           />
         </template>
       </Card>
 
-      <FirstUsePromos :agent-setup-href="agentSetupHref" />
+      <FirstUsePromos
+        :agent-setup-href="agentSetupHref"
+        :labels="labels"
+      />
     </div>
   </Transition>
 </template>
@@ -259,16 +277,30 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
+
+  export interface FirstUseLoadingProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
+  }
+
+  const props = withDefaults(defineProps<FirstUseLoadingProps>(), {
+    labels: () => ({})
+  })
 
   const methods = ['github', 'cli', 'scratch']
   const promos = ['catalog', 'agent']
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex flex-col items-start gap-(--spacing-lg)"
     role="status"
-    aria-label="Loading resources"
+    :aria-label="copy.loading"
     aria-busy="true"
   >
     <Card
@@ -365,18 +397,27 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Input from '@aziontech/ui/input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
   import Item from '@aziontech/ui/item'
+  import { computed } from 'vue'
+
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
 
   export interface FirstUseMethodsProps {
     /** The command the Via CLI row shows and copies. */
     command: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
   }
 
-  defineProps<FirstUseMethodsProps>()
+  const props = withDefaults(defineProps<FirstUseMethodsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     import: [event: MouseEvent]
     create: [event: MouseEvent]
   }>()
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -390,12 +431,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>From GitHub</Item.Title>
-          <Item.Description>Import a repository and deploy it on every push.</Item.Description>
+          <Item.Title>{{ copy.githubTitle }}</Item.Title>
+          <Item.Description>{{ copy.githubDescription }}</Item.Description>
         </Item.Content>
         <Item.Actions>
           <Button
-            label="Import"
+            :label="copy.import"
             variant="primary"
             size="medium"
             @click="(event: MouseEvent) => emit('import', event)"
@@ -410,8 +451,8 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>Via CLI</Item.Title>
-          <Item.Description>Run azion deploy and ship the branch you are on.</Item.Description>
+          <Item.Title>{{ copy.cliTitle }}</Item.Title>
+          <Item.Description>{{ copy.cliDescription }}</Item.Description>
         </Item.Content>
         <div class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end">
           <Item.Actions class="w-full">
@@ -419,15 +460,15 @@ Each variant is the same screen in another state: `get_block("state/state-first-
               <Input
                 :model-value="command"
                 class="min-w-0 flex-1"
-                aria-label="Via CLI command"
+                :aria-label="copy.cliCommand"
                 readonly
                 monospace
                 :spellcheck="false"
               />
               <CopyButton
                 :value="command"
-                aria-label="Copy the Via CLI command"
-                copied-label="Command copied"
+                :aria-label="copy.copyCliCommand"
+                :copied-label="copy.commandCopied"
                 size="small"
               />
             </InputGroupRoot>
@@ -442,12 +483,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
           />
         </Item.Media>
         <Item.Content>
-          <Item.Title>From scratch</Item.Title>
-          <Item.Description>Point a domain at a service you already run.</Item.Description>
+          <Item.Title>{{ copy.scratchTitle }}</Item.Title>
+          <Item.Description>{{ copy.scratchDescription }}</Item.Description>
         </Item.Content>
         <Item.Actions>
           <Button
-            label="Create"
+            :label="copy.create"
             variant="outline"
             size="medium"
             @click="(event: MouseEvent) => emit('create', event)"
@@ -470,13 +511,22 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item-root'
   import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
+  import { computed } from 'vue'
+
+  import { FIRST_USE_COPY, type FirstUseCopy } from '../first-use-copy'
 
   export interface FirstUsePromosProps {
     /** Where Set up your coding agent goes. */
     agentSetupHref: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FirstUseCopy>
   }
 
-  defineProps<FirstUsePromosProps>()
+  const props = withDefaults(defineProps<FirstUsePromosProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<FirstUseCopy>(() => ({ ...FIRST_USE_COPY, ...props.labels }))
 
   const agentMarks = [
     { name: 'Claude', src: claudeMark, mono: false },
@@ -546,12 +596,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
             </span>
 
             <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)"
-                >Start from a Catalog template</span
-              >
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Deploy a framework starter and the resource that serves it, in one step.</span
-              >
+              <span class="text-heading-2xs text-(--text-default)">{{ copy.catalogTitle }}</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)">{{
+                copy.catalogDescription
+              }}</span>
             </span>
 
             <i
@@ -559,7 +607,7 @@ Each variant is the same screen in another state: `get_block("state/state-first-
               :class="CORNER_ICON_CLASS"
               aria-hidden="true"
             />
-            <span class="sr-only">(opens in a new tab)</span>
+            <span class="sr-only">{{ copy.opensInNewTab }}</span>
           </span>
         </Item>
       </template>
@@ -595,10 +643,10 @@ Each variant is the same screen in another state: `get_block("state/state-first-
             </span>
 
             <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-heading-2xs text-(--text-default)">Set up your coding agent</span>
-              <span class="text-pretty text-body-sm text-(--text-muted)"
-                >Give your editor a prompt that teaches it to build and deploy here.</span
-              >
+              <span class="text-heading-2xs text-(--text-default)">{{ copy.agentTitle }}</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)">{{
+                copy.agentDescription
+              }}</span>
             </span>
 
             <i
@@ -612,4 +660,35 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     </Card>
   </div>
 </template>
+```
+
+## `first-use-copy.ts`
+
+```ts
+export const FIRST_USE_COPY = {
+  title: 'Create your first resource',
+  description: 'Start from scratch, from a template or by importing your code.',
+  documentation: 'Documentation',
+  loading: 'Loading resources',
+
+  githubTitle: 'From GitHub',
+  githubDescription: 'Import a repository and deploy it on every push.',
+  import: 'Import',
+  cliTitle: 'Via CLI',
+  cliDescription: 'Run azion deploy and ship the branch you are on.',
+  cliCommand: 'Via CLI command',
+  copyCliCommand: 'Copy the Via CLI command',
+  commandCopied: 'Command copied',
+  scratchTitle: 'From scratch',
+  scratchDescription: 'Point a domain at a service you already run.',
+  create: 'Create',
+
+  catalogTitle: 'Start from a Catalog template',
+  catalogDescription: 'Deploy a framework starter and the resource that serves it, in one step.',
+  opensInNewTab: '(opens in a new tab)',
+  agentTitle: 'Set up your coding agent',
+  agentDescription: 'Give your editor a prompt that teaches it to build and deploy here.'
+}
+
+export type FirstUseCopy = typeof FIRST_USE_COPY
 ```

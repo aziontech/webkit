@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `card-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Applications". Description: one sentence with a period.
 - **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
@@ -197,8 +198,9 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
   import PageHeader from '@aziontech/ui/page-header'
   import Pagination from '@aziontech/ui/pagination-root'
   import PropertyFilter from '@aziontech/ui/property-filter'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CARD_COPY, type CardCopy } from './card-copy'
   import ApplicationFields from './parts/application-fields.vue'
   import DeleteApplicationsDialog from './parts/delete-applications-dialog.vue'
   import { useViewCard } from './use-view-card'
@@ -224,6 +226,9 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
     owner: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type CardViewLabels = Partial<CardCopy>
+
   export interface CardViewProps {
     /** The applications to list; filtered and paged in the browser. Left out, the sample renders. */
     applications?: CardViewApplication[]
@@ -233,13 +238,16 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CardViewLabels
   }
 
   const props = withDefaults(defineProps<CardViewProps>(), {
     applications: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -248,7 +256,12 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
     delete: [event: Event, applications: CardViewApplication[]]
   }>()
 
-  const { collection, blocked, shownFields, removeSelected } = useViewCard(() => props)
+  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
+
+  const { collection, blocked, shownFields, removeSelected } = useViewCard(
+    () => props,
+    () => copy.value
+  )
   const {
     cardListProps,
     paginationProps,
@@ -273,13 +286,13 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Applications"
-        description="View and manage your applications."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -288,7 +301,7 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create application"
+            :label="copy.createApplication"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -303,8 +316,8 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
               <PropertyFilter
                 v-bind="propertyFilterProps"
                 :show-clear="loading || propertyFilterProps.totalCount > 0"
-                placeholder="Filter applications"
-                aria-label="Filter applications"
+                :placeholder="copy.filterPlaceholder"
+                :aria-label="copy.filterAriaLabel"
                 :disabled="blocked"
               />
             </div>
@@ -312,12 +325,13 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
               <DeleteApplicationsDialog
                 v-model:open="deleteOpen"
                 :selected-items="selectedItems"
+                :labels="labels"
                 :disabled="blocked"
                 @confirm="confirmDelete"
               />
               <CollectionPreferences
                 v-bind="preferencesProps"
-                title="Card preferences"
+                :title="copy.preferencesTitle"
                 :sections="['page-size', 'columns']"
                 :disabled="blocked"
               />
@@ -328,7 +342,7 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <Card
@@ -339,12 +353,12 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
               <EmptyState
                 size="medium"
                 icon="az az-layout-grid"
-                title="No applications yet"
-                description="Create an application to start serving traffic."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="Create application"
+                    :label="copy.createApplication"
                     icon="az az-plus"
                     variant="primary"
                     size="medium"
@@ -359,7 +373,7 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
             <CardList
               v-bind="cardListProps"
               :loading="loading"
-              aria-label="Applications"
+              :aria-label="copy.listAriaLabel"
             >
               <template #header="{ item }">
                 <Link
@@ -378,12 +392,12 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  title="No matching applications"
-                  description="No application matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -445,6 +459,51 @@ export const sampleApplications: CardViewApplication[] = [
 ]
 ```
 
+## `card-copy.ts`
+
+```ts
+export const CARD_COPY = {
+  title: 'Applications',
+  description: 'View and manage your applications.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  createApplication: 'Create application',
+
+  filterPlaceholder: 'Filter applications',
+  filterAriaLabel: 'Filter applications',
+  preferencesTitle: 'Card preferences',
+  listAriaLabel: 'Applications',
+  retry: 'Retry',
+
+  fieldName: 'Name',
+  fieldStatus: 'Status',
+  fieldDomain: 'Domain',
+  fieldRegion: 'Region',
+  fieldRequests: 'Requests in 24h',
+  fieldOwner: 'Owner',
+
+  emptyTitle: 'No applications yet',
+  emptyDescription: 'Create an application to start serving traffic.',
+  noMatchTitle: 'No matching applications',
+  noMatchDescription: 'No application matches these filters.',
+  clearFilters: 'Clear filters',
+
+  delete: 'Delete',
+  deleteCount: (count: number) => `Delete (${count})`,
+  deleteTitle: (count: number) =>
+    count === 1 ? 'Delete application' : `Delete ${count} applications`,
+  deleteConfirm: (count: number) => (count === 1 ? 'Delete application' : 'Delete applications'),
+  deletePhrase: 'delete',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteConsequence: (count: number) =>
+    count === 1
+      ? 'The selected application will be deleted, along with its domains and settings:'
+      : 'The selected applications will be deleted, along with their domains and settings:'
+}
+
+export type CardCopy = typeof CARD_COPY
+```
+
 ## `use-view-card.ts`
 
 ```ts
@@ -455,6 +514,7 @@ import {
 } from '@aziontech/ui/use-collection'
 import { computed, type ComputedRef, ref, watch } from 'vue'
 
+import type { CardCopy } from './card-copy'
 import { sampleApplications } from './sample'
 import type { CardViewApplication, CardViewProps } from './view-card.vue'
 
@@ -466,31 +526,33 @@ export interface CardViewField {
   header: string
 }
 
-const FIELD_HEADERS: Record<CardViewField['id'], string> = {
-  status: 'Status',
-  domain: 'Domain',
-  region: 'Region',
-  requests: 'Requests in 24h',
-  owner: 'Owner'
-}
-const fields = (Object.keys(FIELD_HEADERS) as CardViewField['id'][]).map((id): CardViewField => ({
-  id,
-  header: FIELD_HEADERS[id]
-}))
+const FIELD_KEYS = {
+  status: 'fieldStatus',
+  domain: 'fieldDomain',
+  region: 'fieldRegion',
+  requests: 'fieldRequests',
+  owner: 'fieldOwner'
+} as const satisfies Record<CardViewField['id'], keyof CardCopy>
 
-const properties: FilteringProperty[] = [
-  { key: 'name', label: 'Name' },
+const fieldsOf = (copy: CardCopy) =>
+  (Object.keys(FIELD_KEYS) as CardViewField['id'][]).map((id): CardViewField => ({
+    id,
+    header: copy[FIELD_KEYS[id]]
+  }))
+
+const propertiesOf = (copy: CardCopy): FilteringProperty[] => [
+  { key: 'name', label: copy.fieldName },
   {
     key: 'status',
-    label: 'Status',
+    label: copy.fieldStatus,
     options: [{ value: 'Active' }, { value: 'Degraded' }, { value: 'Inactive' }]
   },
   {
     key: 'region',
-    label: 'Region',
+    label: copy.fieldRegion,
     options: [{ value: 'sa-east' }, { value: 'us-east' }, { value: 'eu-west' }]
   },
-  { key: 'requests', label: 'Requests in 24h', type: 'number' }
+  { key: 'requests', label: copy.fieldRequests, type: 'number' }
 ]
 
 export interface UseViewCardReturn {
@@ -504,7 +566,9 @@ export interface UseViewCardReturn {
   removeSelected: () => CardViewApplication[]
 }
 
-export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
+export function useViewCard(source: () => CardViewProps, copy: () => CardCopy): UseViewCardReturn {
+  const fields = computed(() => fieldsOf(copy()))
+  const properties = computed(() => propertiesOf(copy()))
   const applications = computed<CardViewApplication[]>(
     () => source().applications ?? (source().loading || source().error ? [] : sampleApplications)
   )
@@ -545,7 +609,7 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
   const shownFields = computed(() =>
     collection.preferences.value.columns
       .filter((column) => column.visible)
-      .map((column) => fields.find((field) => field.id === column.id))
+      .map((column) => fields.value.find((field) => field.id === column.id))
       .filter((field): field is CardViewField => field !== undefined)
   )
 
@@ -570,6 +634,7 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
 
+  import { CARD_COPY, type CardCopy } from '../card-copy'
   import type { CardViewApplication } from '../view-card.vue'
 
   export interface DeleteApplicationsDialogProps {
@@ -577,10 +642,13 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
     selectedItems: CardViewApplication[]
     /** Disables the Delete trigger. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CardCopy>
   }
 
   const props = withDefaults(defineProps<DeleteApplicationsDialogProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -589,32 +657,26 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<CardCopy>(() => ({ ...CARD_COPY, ...props.labels }))
+
   const selectedCount = computed(() => props.selectedItems.length)
-  const deleteNoun = computed(() =>
-    selectedCount.value === 1 ? 'application' : `${selectedCount.value} applications`
-  )
-  const deleteConsequence = computed(() =>
-    selectedCount.value === 1
-      ? 'The selected application will be deleted, along with its domains and settings:'
-      : 'The selected applications will be deleted, along with their domains and settings:'
-  )
   const deletePhrase = computed(() =>
-    selectedCount.value === 1 ? (props.selectedItems[0]?.name ?? '') : 'delete'
+    selectedCount.value === 1 ? (props.selectedItems[0]?.name ?? '') : copy.value.deletePhrase
   )
 </script>
 
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="`Delete ${deleteNoun}`"
+    :title="copy.deleteTitle(selectedCount)"
     size="medium"
-    :confirm-label="selectedCount === 1 ? 'Delete application' : 'Delete applications'"
+    :confirm-label="copy.deleteConfirm(selectedCount)"
     :confirmation-phrase="deletePhrase"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
   >
     <template #trigger>
       <Button
-        :label="selectedCount ? `Delete (${selectedCount})` : 'Delete'"
+        :label="selectedCount ? copy.deleteCount(selectedCount) : copy.delete"
         icon="az az-trash"
         variant="outline"
         size="medium"
@@ -624,10 +686,10 @@ export function useViewCard(source: () => CardViewProps): UseViewCardReturn {
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ deleteConsequence }}
+        {{ copy.deleteConsequence(selectedCount) }}
         <bdi class="text-(--text-default)">{{
           selectedItems.map((item) => item.name).join(', ')
         }}</bdi

@@ -173,6 +173,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `marketplace-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar integrações' }`) to replace it.
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
 - **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".
@@ -243,6 +244,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from './marketplace-copy'
   import FeaturedIntegrations from './parts/featured-integrations.vue'
   import IntegrationDrawer from './parts/integration-drawer.vue'
   import IntegrationTilesLoading from './parts/integration-tiles-loading.vue'
@@ -286,6 +288,9 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     application: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type MarketplaceLabels = Partial<MarketplaceCopy>
+
   export interface MarketplaceProps {
     /** The catalog; filtered in the browser. Left out, the sample renders. */
     integrations?: MarketplaceIntegration[]
@@ -305,6 +310,8 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     defaultIntegration?: string
     /** Application the install field starts with. */
     defaultApplication?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: MarketplaceLabels
   }
 
   const props = withDefaults(defineProps<MarketplaceProps>(), {
@@ -316,7 +323,8 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     installedApplication: '',
     defaultText: '',
     defaultIntegration: '',
-    defaultApplication: ''
+    defaultApplication: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -324,10 +332,12 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     install: [event: Event, payload: MarketplaceInstall]
   }>()
 
-  const CONTEXTS: Record<MarketplaceContext, string> = {
-    application: 'Application',
-    firewall: 'Firewall'
-  }
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
+  const contexts = computed<Record<MarketplaceContext, string>>(() => ({
+    application: copy.value.contextApplication,
+    firewall: copy.value.contextFirewall
+  }))
 
   const source = computed<MarketplaceIntegration[]>(
     () => props.integrations ?? (props.loading ? [] : sampleIntegrations)
@@ -351,28 +361,28 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     [...new Set(catalog.value.map((item) => item[key]))].sort()
 
   const properties = computed(() => [
-    { key: 'name', label: 'Name' },
+    { key: 'name', label: copy.value.propertyName },
     {
       key: 'vendor',
-      label: 'Publisher',
+      label: copy.value.propertyPublisher,
       options: unique('vendor').map((value) => ({ value }))
     },
     {
       key: 'category',
-      label: 'Category',
+      label: copy.value.propertyCategory,
       options: unique('category').map((value) => ({ value }))
     },
     {
       key: 'context',
-      label: 'Context',
-      options: Object.entries(CONTEXTS).map(([value, label]) => ({ value, label }))
+      label: copy.value.propertyContext,
+      options: Object.entries(contexts.value).map(([value, label]) => ({ value, label }))
     },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.propertyStatus,
       options: [
-        { value: 'installed', label: 'Installed' },
-        { value: 'available', label: 'Available' }
+        { value: 'installed', label: copy.value.statusInstalled },
+        { value: 'available', label: copy.value.statusAvailable }
       ]
     }
   ])
@@ -407,7 +417,8 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
     installing: () => props.installing,
     error: () => props.error,
     installedApplication: () => props.installedApplication,
-    onInstall: (event, payload) => emit('install', event, payload)
+    onInstall: (event, payload) => emit('install', event, payload),
+    copy
   })
 
   const onSelect = (event: MouseEvent, item: MarketplaceIntegration) => {
@@ -420,13 +431,13 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Marketplace"
-        description="Find integrations that run on your applications."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -445,12 +456,12 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
             v-if="loading"
             class="flex min-w-0 flex-col gap-(--layout-group-gap) pt-(--layout-group-gap)"
             aria-busy="true"
-            aria-label="Loading integrations"
+            :aria-label="copy.loadingAriaLabel"
           >
             <PropertyFilter
               v-bind="propertyFilterProps"
-              placeholder="Search integrations"
-              aria-label="Search integrations"
+              :placeholder="copy.searchPlaceholder"
+              :aria-label="copy.searchAriaLabel"
               disabled
             />
             <IntegrationTilesLoading />
@@ -462,7 +473,8 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
             <FeaturedIntegrations
               v-if="!filtersActive"
               :items="featured"
-              :context-labels="CONTEXTS"
+              :context-labels="contexts"
+              :labels="labels"
               @select="onSelect"
             />
 
@@ -474,12 +486,12 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
                 id="marketplace-all"
                 class="text-title-sm text-(--text-default)"
               >
-                {{ filtersActive ? 'All integrations' : 'More integrations' }}
+                {{ filtersActive ? copy.allIntegrations : copy.moreIntegrations }}
               </h2>
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Search integrations"
-                aria-label="Search integrations"
+                :placeholder="copy.searchPlaceholder"
+                :aria-label="copy.searchAriaLabel"
               />
 
               <EmptyState
@@ -487,12 +499,12 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
                 v-if="status === 'no-match'"
                 size="medium"
                 icon="az az-filter-off"
-                title="No matching integrations"
-                description="No integration matches this search. Remove a filter to widen the results."
+                :title="copy.noMatchTitle"
+                :description="copy.noMatchDescription"
               >
                 <template #actions>
                   <Button
-                    label="Clear filters"
+                    :label="copy.clearFilters"
                     variant="outline"
                     size="small"
                     @click="clearFilters"
@@ -521,8 +533,13 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
                   >
                     <template #actions>
                       <Button
-                        :label="item.status === 'installed' ? 'Configure' : 'Install'"
-                        :aria-label="`${item.status === 'installed' ? 'Configure' : 'Install'} ${item.name}`"
+                        :label="item.status === 'installed' ? copy.configure : copy.install"
+                        :aria-label="
+                          copy.tileActionAriaLabel(
+                            item.status === 'installed' ? copy.configure : copy.install,
+                            item.name
+                          )
+                        "
                         variant="outline"
                         size="small"
                         @click="(event: MouseEvent) => onSelect(event, item)"
@@ -542,7 +559,8 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
       v-model:open="detailOpen"
       v-model:application="application"
       :integration="selected"
-      :context-label="CONTEXTS[selected.context]"
+      :context-label="contexts[selected.context]"
+      :labels="labels"
       :available="available"
       :installing="installing"
       :invalid="applicationInvalid"
@@ -746,6 +764,144 @@ export const sampleWaitingRoomSettings = {
 }
 ```
 
+## `marketplace-copy.ts`
+
+```ts
+export const MARKETPLACE_COPY = {
+  title: 'Marketplace',
+  description: 'Find integrations that run on your applications.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+
+  loadingAriaLabel: 'Loading integrations',
+  searchPlaceholder: 'Search integrations',
+  searchAriaLabel: 'Search integrations',
+  featured: 'Featured',
+  allIntegrations: 'All integrations',
+  moreIntegrations: 'More integrations',
+  noMatchTitle: 'No matching integrations',
+  noMatchDescription: 'No integration matches this search. Remove a filter to widen the results.',
+  clearFilters: 'Clear filters',
+  configure: 'Configure',
+  install: 'Install',
+  tileActionAriaLabel: (action: string, name: string) => `${action} ${name}`,
+
+  propertyName: 'Name',
+  propertyPublisher: 'Publisher',
+  propertyCategory: 'Category',
+  propertyContext: 'Context',
+  propertyStatus: 'Status',
+  contextApplication: 'Application',
+  contextFirewall: 'Firewall',
+  statusInstalled: 'Installed',
+  statusAvailable: 'Available',
+
+  installingToast: (name: string, application: string) => `Installing ${name} on ${application}…`,
+  installingToastDescription: 'It keeps running while you work elsewhere.',
+  installedToast: (name: string, application: string) => `${name} is installed on ${application}.`,
+  installedToastDescription: 'It runs from the next request to the application.',
+  openApplication: 'Open application',
+  failedToast: (name: string, application: string) => `${name} wasn't installed on ${application}.`,
+  edit: 'Edit',
+  reinstall: 'Reinstall',
+
+  installFormAriaLabel: (name: string) => `Install ${name}`,
+  byVendor: 'by',
+  installedAlert: (name: string, application: string) =>
+    `${name} is installed on ${application}. It runs from the next request.`,
+  failedAlert: (name: string, application: string, reason: string) =>
+    `${name} wasn't installed on ${application}. ${reason}`,
+  chooseAnotherApplication: 'Choose another application',
+  detailsAriaLabel: 'Integration details',
+  detailPublisher: 'Publisher',
+  detailCategory: 'Category',
+  detailContext: 'Context',
+  detailVersion: 'Version',
+  detailLatestVersion: 'Latest version',
+  detailUpdated: 'Updated',
+  detailInstalledOn: 'Installed on',
+  overview: 'Overview',
+  overviewBody:
+    'Installing adds a function instance to the application you choose and one rule that runs it. Its settings can be changed at any time from Configure.',
+  permissions: 'Permissions',
+  permissionReadRules: 'Read the application’s rules',
+  permissionAddInstance: 'Add a function instance to the application',
+  permissionAddRule: 'Add one rule that runs the function',
+  installOnAnother: 'Install on another application',
+  application: 'Application',
+  selectApplication: 'Select an application',
+  applicationRequired: (name: string) => `Select the application to install ${name} on.`,
+  applicationDescription: 'The integration runs on every request to this application.',
+  installedEverywhere: (name: string) => `${name} is installed on every application.`,
+  drawerShortcutGroup: 'Drawer',
+
+  breadcrumb: 'Breadcrumb',
+  backToWaitingRoom: 'Back to Waiting Room',
+  configureTitle: 'Configure Waiting Room',
+  configureDescription:
+    'Settings of Waiting Room 1.4.0 on storefront. They apply from the next request.',
+  settingsAriaLabel: 'Waiting Room settings',
+  settingsInvalid: 'Some settings need a fix before they can be saved.',
+  queue: 'Queue',
+  queueHint: 'When the queue starts and what visitors see while they wait.',
+  queueVisitors: 'Queue visitors',
+  queueVisitorsDescription: 'Off lets every visitor in and keeps the settings below.',
+  capacity: 'Capacity',
+  capacityDescription: 'Requests per second let through. Above it, new visitors wait in line.',
+  capacityRequired: 'Enter the requests per second to let in.',
+  capacityWhole: 'Enter a whole number of 1 or more.',
+  queueTitle: 'Queue page title',
+  queueTitleRequired: 'Enter the title visitors see while they wait.',
+  sessions: 'Sessions',
+  sessionsHint: 'How long a visitor who got in keeps their place.',
+  sessionLength: 'Session length',
+  sessionLengthDescription: 'Shorter sessions free places sooner when visitors leave.',
+  session5: '5 minutes',
+  session15: '15 minutes',
+  session30: '30 minutes',
+  session60: '1 hour',
+  unsavedChanges: 'Waiting Room settings changed, not saved yet.',
+  discard: 'Discard',
+  save: 'Save',
+
+  backToMarketplace: 'Back to Marketplace',
+  tabOverview: 'Overview',
+  tabUsage: 'Usage',
+  tabChangelog: 'Changelog',
+  tabApplications: 'Applications',
+  solutionOverview:
+    'When the requests per second pass the capacity you set, new visitors see a queue page with their place and the estimated wait. Visitors already inside are never queued.',
+  whatItNeeds: 'What it needs',
+  needsCookie: "Read the visitor's session cookie.",
+  needsQueuePage: 'Answer requests with the queue page.',
+  setCapacity: 'Set the capacity',
+  setCapacityBefore: 'Open Configure on the application and set',
+  setCapacityAfter:
+    'to the requests per second your origin serves comfortably. Start at 80 percent of your measured peak.',
+  fasterTitle: 'Let people in faster',
+  fasterBefore: 'Lower',
+  fasterAfter: 'so visitors who left free their place sooner.',
+  testIt: 'Test it',
+  testItBody:
+    'Set the capacity to 1 on a preview environment and open the application in two browsers; the second one sees the queue page.',
+  versionHistory: 'Version history',
+  latest: 'Latest',
+  runningApplications: 'Applications running this integration',
+  columnApplication: 'Application',
+  columnVersion: 'Version',
+  columnStatus: 'Status',
+  update: 'Update',
+  updateAvailable: 'Update available',
+  upToDate: 'Up to date',
+  updateTo: (version: string) => `Update to ${version}`,
+  installAside: 'Install',
+  installOrUpdate: 'Install or update',
+  outdatedDescription: 'Applications on an older version show Update available.'
+}
+
+export type MarketplaceCopy = typeof MARKETPLACE_COPY
+```
+
 ## `parts/configure-page.vue`
 
 ```ts
@@ -766,6 +922,7 @@ export const sampleWaitingRoomSettings = {
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import { sampleWaitingRoomSettings } from '../sample'
 
   /** The Waiting Room settings the form edits, and the values Save sends. */
@@ -784,8 +941,10 @@ export const sampleWaitingRoomSettings = {
       settings?: WaitingRoomSettings
       /** The save is in flight: Discard locks and Save spins. */
       loading?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<MarketplaceCopy>
     }>(),
-    { settings: undefined, loading: false }
+    { settings: undefined, loading: false, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -798,13 +957,15 @@ export const sampleWaitingRoomSettings = {
     title?: string
   }
 
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const SESSION_OPTIONS = [
-    { value: '5', label: '5 minutes' },
-    { value: '15', label: '15 minutes' },
-    { value: '30', label: '30 minutes' },
-    { value: '60', label: '1 hour' }
-  ]
+  const sessionOptions = computed(() => [
+    { value: '5', label: copy.value.session5 },
+    { value: '15', label: copy.value.session15 },
+    { value: '30', label: copy.value.session30 },
+    { value: '60', label: copy.value.session60 }
+  ])
 
   const saved = computed(() => props.settings ?? sampleWaitingRoomSettings)
   const form = reactive({ ...saved.value })
@@ -817,10 +978,9 @@ export const sampleWaitingRoomSettings = {
     if (!submitted.value) return {}
     const out: FormErrors = {}
     const capacity = Number(form.capacity)
-    if (!form.capacity.trim()) out.capacity = 'Enter the requests per second to let in.'
-    else if (!Number.isInteger(capacity) || capacity < 1)
-      out.capacity = 'Enter a whole number of 1 or more.'
-    if (!form.title.trim()) out.title = 'Enter the title visitors see while they wait.'
+    if (!form.capacity.trim()) out.capacity = copy.value.capacityRequired
+    else if (!Number.isInteger(capacity) || capacity < 1) out.capacity = copy.value.capacityWhole
+    if (!form.title.trim()) out.title = copy.value.queueTitleRequired
     return out
   })
 
@@ -854,47 +1014,47 @@ export const sampleWaitingRoomSettings = {
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <nav
-        aria-label="Breadcrumb"
+        :aria-label="copy.breadcrumb"
         class="pt-(--layout-group-gap)"
       >
         <Link
           href="/marketplace/waiting-room"
-          label="Back to Waiting Room"
+          :label="copy.backToWaitingRoom"
           size="medium"
         />
       </nav>
       <PageHeader
-        title="Configure Waiting Room"
-        description="Settings of Waiting Room 1.4.0 on storefront. They apply from the next request."
+        :title="copy.configureTitle"
+        :description="copy.configureDescription"
       />
 
       <form
         ref="formEl"
         class="layout-section-start flex min-w-0 flex-col pb-(--layout-boundary-end)"
         novalidate
-        aria-label="Waiting Room settings"
+        :aria-label="copy.settingsAriaLabel"
         @submit.prevent="save"
       >
         <Alert
           v-if="Object.keys(errors).length"
           severity="danger"
-          label="Some settings need a fix before they can be saved."
+          :label="copy.settingsInvalid"
         />
 
         <SettingsGroup
-          label="Queue"
-          hint="When the queue starts and what visitors see while they wait."
+          :label="copy.queue"
+          :hint="copy.queueHint"
         >
           <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
             <Item.List>
               <SettingsRow
-                title="Queue visitors"
-                description="Off lets every visitor in and keeps the settings below."
+                :title="copy.queueVisitors"
+                :description="copy.queueVisitorsDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.enabled"
-                  aria-label="Queue visitors"
+                  :aria-label="copy.queueVisitors"
                   :disabled="saving"
                 />
               </SettingsRow>
@@ -904,7 +1064,7 @@ export const sampleWaitingRoomSettings = {
               :invalid="Boolean(errors.capacity)"
               :disabled="saving || !form.enabled"
             >
-              <Field.Label>Capacity</Field.Label>
+              <Field.Label>{{ copy.capacity }}</Field.Label>
               <Input
                 v-model="form.capacity"
                 size="large"
@@ -912,17 +1072,14 @@ export const sampleWaitingRoomSettings = {
                 autocomplete="off"
               />
               <Field.Error v-if="errors.capacity">{{ errors.capacity }}</Field.Error>
-              <Field.Description v-else
-                >Requests per second let through. Above it, new visitors wait in
-                line.</Field.Description
-              >
+              <Field.Description v-else>{{ copy.capacityDescription }}</Field.Description>
             </Field>
             <Field
               required
               :invalid="Boolean(errors.title)"
               :disabled="saving || !form.enabled"
             >
-              <Field.Label>Queue page title</Field.Label>
+              <Field.Label>{{ copy.queueTitle }}</Field.Label>
               <Input
                 v-model="form.title"
                 size="large"
@@ -934,11 +1091,11 @@ export const sampleWaitingRoomSettings = {
         </SettingsGroup>
 
         <SettingsGroup
-          label="Sessions"
-          hint="How long a visitor who got in keeps their place."
+          :label="copy.sessions"
+          :hint="copy.sessionsHint"
         >
           <Field :disabled="saving || !form.enabled">
-            <Field.Label>Session length</Field.Label>
+            <Field.Label>{{ copy.sessionLength }}</Field.Label>
             <Select
               v-model="form.session"
               size="large"
@@ -946,16 +1103,14 @@ export const sampleWaitingRoomSettings = {
               <Select.Trigger class="w-full" />
               <Select.Content>
                 <Select.Item
-                  v-for="option in SESSION_OPTIONS"
+                  v-for="option in sessionOptions"
                   :key="option.value"
                   :value="option.value"
                   >{{ option.label }}</Select.Item
                 >
               </Select.Content>
             </Select>
-            <Field.Description
-              >Shorter sessions free places sooner when visitors leave.</Field.Description
-            >
+            <Field.Description>{{ copy.sessionLengthDescription }}</Field.Description>
           </Field>
         </SettingsGroup>
       </form>
@@ -965,11 +1120,11 @@ export const sampleWaitingRoomSettings = {
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
-        Waiting Room settings changed, not saved yet.
+        {{ copy.unsavedChanges }}
         <template #actions>
           <Button
             type="button"
-            label="Discard"
+            :label="copy.discard"
             variant="outline"
             size="medium"
             :disabled="saving"
@@ -983,7 +1138,7 @@ export const sampleWaitingRoomSettings = {
             @click="save"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
-            Save
+            {{ copy.save }}
             <span
               v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"
@@ -1027,6 +1182,7 @@ export const sampleWaitingRoomSettings = {
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import type { MarketplaceIntegration } from '../view-marketplace.vue'
 
   export interface IntegrationDrawerRun {
@@ -1051,11 +1207,14 @@ export const sampleWaitingRoomSettings = {
     invalid?: boolean
     /** The last install run. */
     run: IntegrationDrawerRun
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MarketplaceCopy>
   }
 
   const props = withDefaults(defineProps<IntegrationDrawerProps>(), {
     installing: false,
-    invalid: false
+    invalid: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1065,14 +1224,16 @@ export const sampleWaitingRoomSettings = {
   const open = defineModel<boolean>('open', { default: false })
   const application = defineModel<string>('application', { default: '' })
 
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
+
   const installEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const submitLabel = computed(() =>
     props.run.state === 'failed' && application.value === props.run.application
-      ? 'Reinstall'
-      : 'Install'
+      ? copy.value.reinstall
+      : copy.value.install
   )
 
   const chooseApplication = () =>
@@ -1081,7 +1242,7 @@ export const sampleWaitingRoomSettings = {
   useShortcuts({
     keys: 'meta+enter',
     label: () => submitLabel.value,
-    group: 'Drawer',
+    group: copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value && props.available.length > 0 && !props.installing,
     handler: () => formEl.value?.requestSubmit()
@@ -1098,7 +1259,7 @@ export const sampleWaitingRoomSettings = {
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="`Install ${integration.name}`"
+        :aria-label="copy.installFormAriaLabel(integration.name)"
         novalidate
         @submit.prevent="(event: Event) => emit('submit', event)"
       >
@@ -1120,7 +1281,7 @@ export const sampleWaitingRoomSettings = {
             >
               <DrawerTitle>{{ integration.name }}</DrawerTitle>
               <span class="text-body-xs text-(--text-muted)"
-                >by <bdi>{{ integration.vendor }}</bdi></span
+                >{{ copy.byVendor }} <bdi>{{ integration.vendor }}</bdi></span
               >
             </div>
           </div>
@@ -1132,14 +1293,14 @@ export const sampleWaitingRoomSettings = {
               key="alert-1"
               v-if="run.state === 'succeeded'"
               severity="success"
-              :label="`${integration.name} is installed on ${run.application}. It runs from the next request.`"
+              :label="copy.installedAlert(integration.name, run.application)"
             />
             <Alert
               key="alert-2"
               v-else-if="run.state === 'failed'"
               severity="danger"
-              :label="`${integration.name} wasn't installed on ${run.application}. ${run.reason}`"
-              :action-label="available.length ? 'Choose another application' : ''"
+              :label="copy.failedAlert(integration.name, run.application, run.reason)"
+              :action-label="available.length ? copy.chooseAnotherApplication : ''"
               @action="chooseApplication"
             />
 
@@ -1147,18 +1308,24 @@ export const sampleWaitingRoomSettings = {
 
             <KeyValueList
               :columns="2"
-              aria-label="Integration details"
+              :aria-label="copy.detailsAriaLabel"
             >
-              <KeyValueList.Item label="Publisher"
+              <KeyValueList.Item :label="copy.detailPublisher"
                 ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
               >
-              <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
-              <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
-              <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
-              <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailCategory">{{
+                integration.category
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailContext">{{ contextLabel }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailVersion">{{
+                integration.version
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.detailUpdated">{{
+                integration.updated
+              }}</KeyValueList.Item>
               <KeyValueList.Item
                 v-if="integration.installedOn.length"
-                label="Installed on"
+                :label="copy.detailInstalledOn"
                 >{{ integration.installedOn.join(', ') }}</KeyValueList.Item
               >
             </KeyValueList>
@@ -1171,12 +1338,9 @@ export const sampleWaitingRoomSettings = {
                 id="integration-overview"
                 class="text-heading-2xs text-(--text-default)"
               >
-                Overview
+                {{ copy.overview }}
               </h3>
-              <p class="m-0 text-body-sm text-(--text-default)">
-                Installing adds a function instance to the application you choose and one rule that
-                runs it. Its settings can be changed at any time from Configure.
-              </p>
+              <p class="m-0 text-body-sm text-(--text-default)">{{ copy.overviewBody }}</p>
             </section>
 
             <section
@@ -1187,14 +1351,14 @@ export const sampleWaitingRoomSettings = {
                 id="integration-permissions"
                 class="text-heading-2xs text-(--text-default)"
               >
-                Permissions
+                {{ copy.permissions }}
               </h3>
               <ul class="m-0 flex list-none flex-col gap-(--spacing-sm) p-0">
                 <li
                   v-for="permission in [
-                    'Read the application’s rules',
-                    'Add a function instance to the application',
-                    'Add one rule that runs the function'
+                    copy.permissionReadRules,
+                    copy.permissionAddInstance,
+                    copy.permissionAddRule
                   ]"
                   :key="permission"
                   class="flex items-center gap-(--spacing-sm) text-body-sm text-(--text-muted)"
@@ -1217,7 +1381,7 @@ export const sampleWaitingRoomSettings = {
                 id="integration-install"
                 class="text-heading-2xs text-(--text-default)"
               >
-                {{ integration.installedOn.length ? 'Install on another application' : 'Install' }}
+                {{ integration.installedOn.length ? copy.installOnAnother : copy.install }}
               </h3>
               <Field
                 v-if="available.length"
@@ -1225,11 +1389,11 @@ export const sampleWaitingRoomSettings = {
                 :disabled="installing"
                 required
               >
-                <Field.Label>Application</Field.Label>
+                <Field.Label>{{ copy.application }}</Field.Label>
                 <Select
                   v-model="application"
                   size="medium"
-                  placeholder="Select an application"
+                  :placeholder="copy.selectApplication"
                 >
                   <Select.Trigger class="w-full" />
                   <Select.Content>
@@ -1242,17 +1406,17 @@ export const sampleWaitingRoomSettings = {
                   </Select.Content>
                 </Select>
                 <Field.Error v-if="invalid">
-                  Select the application to install {{ integration.name }} on.
+                  {{ copy.applicationRequired(integration.name) }}
                 </Field.Error>
                 <Field.Description v-else>
-                  The integration runs on every request to this application.
+                  {{ copy.applicationDescription }}
                 </Field.Description>
               </Field>
               <p
                 v-else
                 class="m-0 text-body-sm text-(--text-muted)"
               >
-                {{ integration.name }} is installed on every application.
+                {{ copy.installedEverywhere(integration.name) }}
               </p>
             </section>
           </div>
@@ -1262,7 +1426,7 @@ export const sampleWaitingRoomSettings = {
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               v-if="integration.installedOn.length"
-              label="Configure"
+              :label="copy.configure"
               icon="az az-settings"
               variant="outline"
               size="medium"
@@ -1363,6 +1527,7 @@ export const sampleWaitingRoomSettings = {
   import Tag from '@aziontech/ui/tag'
   import { computed, reactive, ref, watch } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import {
     sampleSolution,
     sampleSolutionApplications,
@@ -1382,14 +1547,18 @@ export const sampleWaitingRoomSettings = {
       installs?: SolutionInstall[]
       /** The application an install or update is running on; empty when none runs. */
       running?: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<MarketplaceCopy>
     }>(),
-    { installs: undefined, running: '' }
+    { installs: undefined, running: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     /** Install, or Update on an outdated row: run it, set `running`, then pass the new `installs`. */
     install: [application: string, updating: boolean]
   }>()
+
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
   const integration = sampleSolution
   const changelog = sampleSolutionChangelog
@@ -1430,12 +1599,17 @@ export const sampleWaitingRoomSettings = {
     runOn(form.application)
   }
 
-  const columns = [
-    { accessorKey: 'application', header: 'Application', principal: true, hideable: false },
-    { accessorKey: 'version', header: 'Version', minWidth: 100 },
-    { id: 'state', header: 'Status', minWidth: 150 },
+  const columns = computed(() => [
+    {
+      accessorKey: 'application',
+      header: copy.value.columnApplication,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'version', header: copy.value.columnVersion, minWidth: 100 },
+    { id: 'state', header: copy.value.columnStatus, minWidth: 150 },
     { id: 'update', header: '', minWidth: 120, hideable: false }
-  ]
+  ])
 
   const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
   const TEXT_CLASS = 'm-0 text-body-sm text-(--text-default)'
@@ -1446,12 +1620,12 @@ export const sampleWaitingRoomSettings = {
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <nav
-        aria-label="Breadcrumb"
+        :aria-label="copy.breadcrumb"
         class="pt-(--layout-group-gap)"
       >
         <Link
           href="/marketplace"
-          label="Back to Marketplace"
+          :label="copy.backToMarketplace"
           size="medium"
         />
       </nav>
@@ -1461,8 +1635,8 @@ export const sampleWaitingRoomSettings = {
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -1479,34 +1653,30 @@ export const sampleWaitingRoomSettings = {
           <Tabs.List>
             <Tabs.Trigger
               value="overview"
-              label="Overview"
+              :label="copy.tabOverview"
             />
             <Tabs.Trigger
               value="usage"
-              label="Usage"
+              :label="copy.tabUsage"
             />
             <Tabs.Trigger
               value="changelog"
-              label="Changelog"
+              :label="copy.tabChangelog"
             />
             <Tabs.Trigger
               value="applications"
-              label="Applications"
+              :label="copy.tabApplications"
             />
           </Tabs.List>
           <div class="relative isolate w-full">
             <Tabs.Content value="overview">
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
-                <p :class="TEXT_CLASS">
-                  When the requests per second pass the capacity you set, new visitors see a queue
-                  page with their place and the estimated wait. Visitors already inside are never
-                  queued.
-                </p>
+                <p :class="TEXT_CLASS">{{ copy.solutionOverview }}</p>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">What it needs</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.whatItNeeds }}</h2>
                   <ul class="m-0 flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-lg)">
-                    <li :class="TEXT_CLASS">Read the visitor's session cookie.</li>
-                    <li :class="TEXT_CLASS">Answer requests with the queue page.</li>
+                    <li :class="TEXT_CLASS">{{ copy.needsCookie }}</li>
+                    <li :class="TEXT_CLASS">{{ copy.needsQueuePage }}</li>
                   </ul>
                 </section>
               </div>
@@ -1514,33 +1684,31 @@ export const sampleWaitingRoomSettings = {
             <Tabs.Content value="usage">
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Set the capacity</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.setCapacity }}</h2>
                   <p :class="TEXT_CLASS">
-                    Open Configure on the application and set
-                    <code :class="CODE_CLASS">capacity</code> to the requests per second your origin
-                    serves comfortably. Start at 80 percent of your measured peak.
+                    {{ copy.setCapacityBefore }}
+                    <code :class="CODE_CLASS">capacity</code>
+                    {{ copy.setCapacityAfter }}
                   </p>
                 </section>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Let people in faster</h2>
+                  <h2 :class="HEADING_CLASS">{{ copy.fasterTitle }}</h2>
                   <p :class="TEXT_CLASS">
-                    Lower <code :class="CODE_CLASS">session_minutes</code> so visitors who left free
-                    their place sooner.
+                    {{ copy.fasterBefore }}
+                    <code :class="CODE_CLASS">session_minutes</code>
+                    {{ copy.fasterAfter }}
                   </p>
                 </section>
                 <section class="flex flex-col gap-(--spacing-xs)">
-                  <h2 :class="HEADING_CLASS">Test it</h2>
-                  <p :class="TEXT_CLASS">
-                    Set the capacity to 1 on a preview environment and open the application in two
-                    browsers; the second one sees the queue page.
-                  </p>
+                  <h2 :class="HEADING_CLASS">{{ copy.testIt }}</h2>
+                  <p :class="TEXT_CLASS">{{ copy.testItBody }}</p>
                 </section>
               </div>
             </Tabs.Content>
             <Tabs.Content value="changelog">
               <ol
                 class="m-0 flex list-none flex-col gap-(--layout-group-gap) p-0"
-                aria-label="Version history"
+                :aria-label="copy.versionHistory"
               >
                 <li
                   v-for="(entry, index) in changelog"
@@ -1553,7 +1721,7 @@ export const sampleWaitingRoomSettings = {
                     </h2>
                     <Tag
                       v-if="index === 0"
-                      label="Latest"
+                      :label="copy.latest"
                       severity="info"
                       size="small"
                     />
@@ -1580,21 +1748,21 @@ export const sampleWaitingRoomSettings = {
                       :columns="columns"
                       row-key="application"
                       :bordered="false"
-                      aria-label="Applications running this integration"
+                      :aria-label="copy.runningApplications"
                     >
                       <template #cell-state="{ row }">
                         <TableCellStatus
-                          :label="outdated(row.application) ? 'Update available' : 'Up to date'"
+                          :label="outdated(row.application) ? copy.updateAvailable : copy.upToDate"
                           :severity="outdated(row.application) ? 'warning' : 'success'"
                         />
                       </template>
                       <template #header-update>
-                        <span class="sr-only">Update</span>
+                        <span class="sr-only">{{ copy.update }}</span>
                       </template>
                       <template #cell-update="{ row }">
                         <Button
                           v-if="outdated(row.application)"
-                          :label="`Update to ${integration.version}`"
+                          :label="copy.updateTo(integration.version)"
                           variant="outline"
                           size="small"
                           :loading="running === row.application"
@@ -1612,25 +1780,25 @@ export const sampleWaitingRoomSettings = {
 
         <aside
           class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-          aria-label="Install"
+          :aria-label="copy.installAside"
         >
           <Card>
             <template #default>
               <form
                 class="flex flex-col gap-(--spacing-md)"
                 novalidate
-                aria-label="Install or update"
+                :aria-label="copy.installOrUpdate"
                 @submit.prevent="submit"
               >
                 <Field
                   required
                   :invalid="applicationInvalid"
                 >
-                  <Field.Label>Application</Field.Label>
+                  <Field.Label>{{ copy.application }}</Field.Label>
                   <Select
                     v-model="form.application"
                     size="medium"
-                    placeholder="Select an application"
+                    :placeholder="copy.selectApplication"
                   >
                     <Select.Trigger class="w-full" />
                     <Select.Content>
@@ -1646,7 +1814,7 @@ export const sampleWaitingRoomSettings = {
                           #tag
                         >
                           <Tag
-                            :label="option.outdated ? 'Update available' : 'Installed'"
+                            :label="option.outdated ? copy.updateAvailable : copy.statusInstalled"
                             :severity="option.outdated ? 'warning' : 'success'"
                             size="small"
                           />
@@ -1655,29 +1823,39 @@ export const sampleWaitingRoomSettings = {
                     </Select.Content>
                   </Select>
                   <Field.Error v-if="applicationInvalid">
-                    Select the application to install {{ integration.name }} on.
+                    {{ copy.applicationRequired(integration.name) }}
                   </Field.Error>
                   <Field.Description v-else>
-                    Applications on an older version show Update available.
+                    {{ copy.outdatedDescription }}
                   </Field.Description>
                 </Field>
                 <Button
                   type="submit"
-                  :label="form.application && outdated(form.application) ? 'Update' : 'Install'"
+                  :label="
+                    form.application && outdated(form.application) ? copy.update : copy.install
+                  "
                   variant="primary"
                   :loading="Boolean(running)"
                 />
               </form>
             </template>
           </Card>
-          <KeyValueList aria-label="Integration details">
-            <KeyValueList.Item label="Publisher"
+          <KeyValueList :aria-label="copy.detailsAriaLabel">
+            <KeyValueList.Item :label="copy.detailPublisher"
               ><bdi>{{ integration.vendor }}</bdi></KeyValueList.Item
             >
-            <KeyValueList.Item label="Category">{{ integration.category }}</KeyValueList.Item>
-            <KeyValueList.Item label="Context">{{ integration.context }}</KeyValueList.Item>
-            <KeyValueList.Item label="Latest version">{{ integration.version }}</KeyValueList.Item>
-            <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailCategory">{{
+              integration.category
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailContext">{{
+              integration.context
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailLatestVersion">{{
+              integration.version
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailUpdated">{{
+              integration.updated
+            }}</KeyValueList.Item>
           </KeyValueList>
         </aside>
       </div>
@@ -1692,7 +1870,9 @@ export const sampleWaitingRoomSettings = {
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import IntegrationCard from '@aziontech/ui/integration-card'
+  import { computed } from 'vue'
 
+  import { MARKETPLACE_COPY, type MarketplaceCopy } from '../marketplace-copy'
   import type { MarketplaceContext, MarketplaceIntegration } from '../view-marketplace.vue'
 
   export interface FeaturedIntegrationsProps {
@@ -1700,13 +1880,19 @@ export const sampleWaitingRoomSettings = {
     items: MarketplaceIntegration[]
     /** Display text of each context, shown as the tile badge. */
     contextLabels: Record<MarketplaceContext, string>
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MarketplaceCopy>
   }
 
-  defineProps<FeaturedIntegrationsProps>()
+  const props = withDefaults(defineProps<FeaturedIntegrationsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent, integration: MarketplaceIntegration]
   }>()
+
+  const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
   const FEATURED_LIST_CLASS =
     '-m-(--spacing-2xs) flex list-none snap-x snap-mandatory scroll-px-(--spacing-2xs) gap-(--spacing-md) ' +
@@ -1722,7 +1908,7 @@ export const sampleWaitingRoomSettings = {
       id="marketplace-featured"
       class="text-title-sm text-(--text-default)"
     >
-      Featured
+      {{ copy.featured }}
     </h2>
     <ul
       data-testid="marketplace-featured-list"
@@ -1746,8 +1932,13 @@ export const sampleWaitingRoomSettings = {
         >
           <template #actions>
             <Button
-              :label="item.installedOn.length ? 'Configure' : 'Install'"
-              :aria-label="`${item.installedOn.length ? 'Configure' : 'Install'} ${item.name}`"
+              :label="item.installedOn.length ? copy.configure : copy.install"
+              :aria-label="
+                copy.tileActionAriaLabel(
+                  item.installedOn.length ? copy.configure : copy.install,
+                  item.name
+                )
+              "
               variant="outline"
               size="small"
               @click="(event: MouseEvent) => emit('select', event, item)"
@@ -1779,6 +1970,7 @@ import {
   watch
 } from 'vue'
 
+import type { MarketplaceCopy } from './marketplace-copy'
 import type { IntegrationDrawerRun } from './parts/integration-drawer.vue'
 import type { MarketplaceInstall, MarketplaceIntegration } from './view-marketplace.vue'
 
@@ -1801,6 +1993,8 @@ export interface UseViewMarketplaceOptions {
   installedApplication: MaybeRefOrGetter<string>
   /** Sends a valid install request. */
   onInstall: (event: Event, payload: MarketplaceInstall) => void
+  /** The block copy, for the install toasts. */
+  copy: MaybeRefOrGetter<MarketplaceCopy>
 }
 
 export interface UseViewMarketplaceReturn {
@@ -1821,6 +2015,7 @@ export interface UseViewMarketplaceReturn {
 const INSTALL_TOAST = 'marketplace-install'
 
 const announceRun = (
+  copy: MarketplaceCopy,
   item: MarketplaceIntegration,
   run: IntegrationDrawerRun,
   configure: () => void,
@@ -1828,29 +2023,29 @@ const announceRun = (
 ) => {
   const { application, reason } = run
   if (run.state === 'running')
-    toast.loading(`Installing ${item.name} on ${application}…`, {
-      description: 'It keeps running while you work elsewhere.',
+    toast.loading(copy.installingToast(item.name, application), {
+      description: copy.installingToastDescription,
       id: INSTALL_TOAST
     })
   else if (run.state === 'succeeded')
-    toast.success(`${item.name} is installed on ${application}.`, {
-      description: 'It runs from the next request to the application.',
+    toast.success(copy.installedToast(item.name, application), {
+      description: copy.installedToastDescription,
       id: INSTALL_TOAST,
       closable: true,
       actions: [
-        { label: 'Configure', onClick: configure },
-        { label: 'Open application', onClick: () => toast.dismiss(INSTALL_TOAST) }
+        { label: copy.configure, onClick: configure },
+        { label: copy.openApplication, onClick: () => toast.dismiss(INSTALL_TOAST) }
       ]
     })
   else
-    toast.error(`${item.name} wasn't installed on ${application}.`, {
+    toast.error(copy.failedToast(item.name, application), {
       description: reason,
       id: INSTALL_TOAST,
       duration: 0,
       closable: true,
       actions: [
-        { label: 'Edit', onClick: configure },
-        { label: 'Reinstall', onClick: (event: MouseEvent) => reinstall(event) }
+        { label: copy.edit, onClick: configure },
+        { label: copy.reinstall, onClick: (event: MouseEvent) => reinstall(event) }
       ]
     })
 }
@@ -1869,10 +2064,11 @@ interface InstallRunnerState {
   run: IntegrationDrawerRun
   configure: () => void
   install: (event: Event) => void
+  copy: MaybeRefOrGetter<MarketplaceCopy>
 }
 
 const installRunner = (state: InstallRunnerState): InstallResults & { announce: () => void } => {
-  const { selected, picked, showErrors, detailOpen, run, configure, install } = state
+  const { selected, picked, showErrors, detailOpen, run, configure, install, copy } = state
   let announced = false
   const announce = () => {
     const item = selected.value
@@ -1882,7 +2078,7 @@ const installRunner = (state: InstallRunnerState): InstallResults & { announce: 
     }
     if (announced && run.state !== 'running') return
     announced = run.state !== 'running'
-    announceRun(item, run, configure, install)
+    announceRun(toValue(copy), item, run, configure, install)
   }
 
   const showRunning = () => {
@@ -1986,7 +2182,16 @@ export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewM
     options.onInstall(event, { integration, application: picked.value })
   }
 
-  const show = installRunner({ selected, picked, showErrors, detailOpen, run, configure, install })
+  const show = installRunner({
+    selected,
+    picked,
+    showErrors,
+    detailOpen,
+    run,
+    configure,
+    install,
+    copy: options.copy
+  })
   watch(detailOpen, show.announce)
   followInstall(options, show)
 

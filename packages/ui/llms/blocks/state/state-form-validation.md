@@ -152,6 +152,7 @@ Then delete `sample.ts` and its imports in the variants.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-validation-copy.ts`; pass `labels` with any key (`{ title: 'Criar variável' }`) to replace it.
 - **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
 - **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
 - **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`
@@ -233,6 +234,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { FORM_VALIDATION_COPY, type FormValidationCopy } from './form-validation-copy'
+
   /** A field of the Create variable form. */
   export type FormValidationField = 'key' | 'value' | 'environment' | 'description'
 
@@ -256,6 +259,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
     environment: string
   }
 
+  export type FormValidationLabels = Partial<FormValidationCopy>
+
   export interface FormValidationProps {
     /** The form's data is still arriving: Skeleton rows stand in for the fields and Create is disabled. */
     loading?: boolean
@@ -271,6 +276,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
     defaultValues?: Partial<FormValidationValues>
     /** Opens with the validation messages shown, as after a press on Create. */
     defaultSubmitted?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FormValidationLabels
   }
 
   const props = withDefaults(defineProps<FormValidationProps>(), {
@@ -280,7 +287,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
     takenKey: '',
     saved: undefined,
     defaultValues: () => ({}),
-    defaultSubmitted: false
+    defaultSubmitted: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -290,16 +298,15 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   const KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/
   const DESCRIPTION_LIMIT = 200
   const RESULT_TOAST = 'create-variable-result'
-  const environments = [
-    { value: 'Production', label: 'Production' },
-    { value: 'Preview', label: 'Preview' }
-  ]
-  const fieldIds: Record<FormValidationField, string> = {
-    key: 'variable-key',
-    value: 'variable-value',
-    environment: 'variable-environment',
-    description: 'variable-description'
-  }
+  const copy = computed<FormValidationCopy>(() => ({ ...FORM_VALIDATION_COPY, ...props.labels }))
+  const environments = computed(() => [
+    { value: 'Production', label: copy.value.production },
+    { value: 'Preview', label: copy.value.preview }
+  ])
+  const fields: FormValidationField[] = ['key', 'value', 'environment', 'description']
+  const fieldIds = Object.fromEntries(
+    fields.map((field) => [field, `variable-${field}`])
+  ) as Record<FormValidationField, string>
   const empty = (): FormValidationValues => ({
     key: '',
     value: '',
@@ -312,17 +319,17 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
 
   const errors = computed<Record<FormValidationField, string>>(() => ({
     key: !form.key
-      ? 'This field is required.'
+      ? copy.value.required
       : !KEY_PATTERN.test(form.key)
-        ? 'Use uppercase letters, digits and underscores, starting with a letter.'
+        ? copy.value.keyPattern
         : form.key === props.takenKey
-          ? `A variable named ${form.key} already exists.`
+          ? copy.value.keyTaken(form.key)
           : '',
-    value: form.value ? '' : 'This field is required.',
-    environment: form.environment ? '' : 'Select an environment.',
+    value: form.value ? '' : copy.value.required,
+    environment: form.environment ? '' : copy.value.environmentRequired,
     description:
       form.description.length > DESCRIPTION_LIMIT
-        ? `Keep the description under ${DESCRIPTION_LIMIT} characters.`
+        ? copy.value.descriptionTooLong(DESCRIPTION_LIMIT)
         : ''
   }))
 
@@ -340,9 +347,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   const submit = (event: Event) => {
     if (busy.value) return
     submitted.value = true
-    const firstError = (Object.keys(fieldIds) as FormValidationField[]).find(
-      (field) => errors.value[field]
-    )
+    const firstError = fields.find((field) => errors.value[field])
     if (firstError) {
       focusField(firstError)
       return
@@ -352,18 +357,18 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   }
 
   const reportFailure = () =>
-    toast.error("The variable wasn't created.", {
+    toast.error(copy.value.failedTitle, {
       id: RESULT_TOAST,
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => submit(event) }
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => submit(event) }
     })
 
   const reportSaved = (variable: FormValidationSaved) => {
     Object.assign(form, empty())
     submitted.value = false
-    toast.success(`${variable.key} was created.`, {
+    toast.success(copy.value.savedTitle(variable.key), {
       id: RESULT_TOAST,
-      description: `It is available in ${variable.environment}.`
+      description: copy.value.savedDescription(variable.environment)
     })
   }
 
@@ -398,8 +403,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Create variable',
-    group: 'Page',
+    label: copy.value.shortcutLabel,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => !busy.value,
     handler: () => formEl.value?.requestSubmit()
@@ -417,8 +422,8 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
       @submit.prevent="submit"
     >
       <PageHeader
-        title="Create variable"
-        description="Add a key-value pair your services read at runtime."
+        :title="copy.title"
+        :description="copy.description"
         size="small"
         title-id="create-variable-title"
       />
@@ -432,7 +437,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
             v-if="loading"
             class="flex flex-col gap-(--spacing-md)"
             role="status"
-            aria-label="Loading the form"
+            :aria-label="copy.loadingForm"
           >
             <div
               v-for="row in 4"
@@ -454,23 +459,20 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
             <Alert
               v-if="conflict"
               severity="danger"
-              :label="`A variable named ${form.key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`"
+              :label="copy.conflict(form.key)"
             />
             <Field
               required
               :invalid="Boolean(message('key'))"
               :disabled="busy"
             >
-              <Field.Label :for="fieldIds.key">Key</Field.Label>
+              <Field.Label :for="fieldIds.key">{{ copy.keyLabel }}</Field.Label>
               <Input
                 :id="fieldIds.key"
                 v-model="form.key"
                 name="key"
               />
-              <Field.Description
-                >Uppercase letters, digits and underscores, for example
-                API_TOKEN.</Field.Description
-              >
+              <Field.Description>{{ copy.keyDescription }}</Field.Description>
               <Field.Error v-if="message('key')">{{ message('key') }}</Field.Error>
             </Field>
             <Field
@@ -478,13 +480,13 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
               :invalid="Boolean(message('value'))"
               :disabled="busy"
             >
-              <Field.Label :for="fieldIds.value">Value</Field.Label>
+              <Field.Label :for="fieldIds.value">{{ copy.valueLabel }}</Field.Label>
               <Input
                 :id="fieldIds.value"
                 v-model="form.value"
                 name="value"
               />
-              <Field.Description>The value your services read at runtime.</Field.Description>
+              <Field.Description>{{ copy.valueDescription }}</Field.Description>
               <Field.Error v-if="message('value')">{{ message('value') }}</Field.Error>
             </Field>
             <Field
@@ -492,29 +494,29 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
               :invalid="Boolean(message('environment'))"
               :disabled="busy"
             >
-              <Field.Label :for="fieldIds.environment">Environment</Field.Label>
+              <Field.Label :for="fieldIds.environment">{{ copy.environmentLabel }}</Field.Label>
               <Select
                 :options="environments"
                 v-model="form.environment"
-                placeholder="Select an environment"
+                :placeholder="copy.environmentPlaceholder"
               >
                 <Select.Trigger :id="fieldIds.environment" />
                 <Select.Content />
               </Select>
-              <Field.Description>Where this variable is available.</Field.Description>
+              <Field.Description>{{ copy.environmentDescription }}</Field.Description>
               <Field.Error v-if="message('environment')">{{ message('environment') }}</Field.Error>
             </Field>
             <Field
               :invalid="Boolean(message('description'))"
               :disabled="busy"
             >
-              <Field.Label :for="fieldIds.description">Description</Field.Label>
+              <Field.Label :for="fieldIds.description">{{ copy.descriptionLabel }}</Field.Label>
               <Textarea
                 :id="fieldIds.description"
                 v-model="form.description"
                 name="description"
               />
-              <Field.Description>Optional. Up to 200 characters.</Field.Description>
+              <Field.Description>{{ copy.descriptionHint(DESCRIPTION_LIMIT) }}</Field.Description>
               <Field.Error v-if="message('description')">{{ message('description') }}</Field.Error>
             </Field>
           </div>
@@ -525,7 +527,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
         <div class="w-full md:w-fit">
           <Button
             class="w-full"
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             :disabled="busy"
@@ -544,7 +546,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
               shortcutsEnabled && !loading ? toAriaKeyshortcuts('meta+enter') : undefined
             "
           >
-            Create
+            {{ copy.create }}
             <Kbd
               v-if="!loading"
               meta
@@ -558,4 +560,112 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
     </form>
   </div>
 </template>
+```
+
+## `form-validation-copy.ts`
+
+```ts
+export const FORM_VALIDATION_COPY = {
+  title: 'Create variable',
+  description: 'Add a key-value pair your services read at runtime.',
+  loadingForm: 'Loading the form',
+  shortcutLabel: 'Create variable',
+  shortcutGroup: 'Page',
+  cancel: 'Cancel',
+  create: 'Create',
+
+  keyLabel: 'Key',
+  keyDescription: 'Uppercase letters, digits and underscores, for example API_TOKEN.',
+  valueLabel: 'Value',
+  valueDescription: 'The value your services read at runtime.',
+  environmentLabel: 'Environment',
+  environmentPlaceholder: 'Select an environment',
+  environmentDescription: 'Where this variable is available.',
+  production: 'Production',
+  preview: 'Preview',
+  descriptionLabel: 'Description',
+  descriptionHint: (limit: number) => `Optional. Up to ${limit} characters.`,
+
+  required: 'This field is required.',
+  keyPattern: 'Use uppercase letters, digits and underscores, starting with a letter.',
+  keyTaken: (key: string) => `A variable named ${key} already exists.`,
+  environmentRequired: 'Select an environment.',
+  descriptionTooLong: (limit: number) => `Keep the description under ${limit} characters.`,
+  conflict: (key: string) =>
+    `A variable named ${key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`,
+
+  failedTitle: "The variable wasn't created.",
+  retry: 'Retry',
+  savedTitle: (key: string) => `${key} was created.`,
+  savedDescription: (environment: string) => `It is available in ${environment}.`,
+
+  createService: 'Create service',
+  general: 'General',
+  name: 'Name',
+  nameDescription: 'Give a unique and descriptive name to identify the service.',
+  nameRequired: 'Name is required.',
+  features: 'Features',
+  compression: 'Compression',
+  compressionDescription: 'Compress responses with gzip or Brotli before they are sent.',
+  rateLimiting: 'Rate limiting',
+  rateLimitingDescription: 'Limit how many requests a single client can send per minute.',
+  imageOptimization: 'Image optimization',
+  imageOptimizationDescription:
+    'Resize, crop, and convert images on the fly through URL parameters.',
+  secondaryCache: 'Secondary cache',
+  secondaryCacheDescription: 'Add a second caching layer to reduce requests to the origin.',
+  cachePolicies: 'Cache expiration policies',
+  browserMaxTtl: 'Browser maximum TTL',
+  browserMaxTtlDescription: 'How long browsers may keep a cached response, in seconds.',
+  browserMaxTtlLabel: 'Browser maximum TTL in seconds',
+  cacheMaxTtl: 'Cache maximum TTL',
+  cacheMaxTtlDescription:
+    'How long the cache may keep a response, in seconds. A secondary cache requires a TTL of at least 3 seconds.',
+  cacheMaxTtlLabel: 'Cache maximum TTL in seconds',
+  debugRules: 'Debug rules',
+  active: 'Active',
+  activeDescription:
+    'Rules that were successfully executed will be listed in the request logs and in the trace of each event.',
+  save: 'Save',
+
+  deliverySettings: 'Delivery settings',
+  protocolUsage: 'Protocol usage',
+  httpSupport: 'HTTP support',
+  httpSupportDescription: 'Use only the HTTP protocol. Select from the available HTTP ports.',
+  httpsSupport: 'HTTP and HTTPS support',
+  httpsSupportDescription:
+    'Use both HTTP and HTTPS protocols. Select from the available HTTP and HTTPS ports.',
+  http3Support: 'HTTP/3 support',
+  http3SupportDescription:
+    'Use both HTTP and HTTPS protocols and enable HTTP/3 support. Only available for HTTP port 80 and HTTPS port 443.',
+  httpPorts: 'HTTP ports',
+  httpPortsDescription: 'The ports the service listens on for HTTP traffic.',
+  httpPortsPlaceholder: 'Select ports',
+  defaultPort: (port: string) => `${port} (default)`,
+  httpPortsRequired: 'Select at least one HTTP port.',
+
+  origin: 'Origin',
+  originDescription:
+    'The origin that serves this service’s content. Origins are shared across the account, so anyone on it can change one.',
+  originPlaceholder: 'Select an origin',
+  loadingOrigins: 'Loading origins',
+  reloadOrigins: 'Reload origins',
+  originGone: 'This origin no longer exists.',
+  originMissing: 'Select an origin to continue.',
+  originRequired: 'Select an origin.',
+  hostHeader: 'Host header',
+  hostHeaderDescription: 'Identify a virtualhost sent in the Host header to the origin.',
+  hostHeaderRequired: 'Host header is required.',
+
+  headerLabel: 'Console',
+  backToServices: 'Back to services',
+  services: 'Services',
+  home: 'Azion home',
+  accountMenu: 'Account menu',
+  accountSettings: 'Account settings',
+  docs: 'Docs',
+  logOut: 'Log out'
+}
+
+export type FormValidationCopy = typeof FORM_VALIDATION_COPY
 ```

@@ -160,6 +160,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
 - **Title and breadcrumb:** the create label, verb first with the entity's capitalization, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
@@ -241,9 +242,10 @@ Each variant is the same screen in another state: `get_block("create/create-page
   } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { type CreatePageDomainErrors, validateDomainForm } from './domain-validation'
+  import { PAGE_COPY, type PageCopy } from './lib/page-copy'
 
   /** The values of the Create domain form. */
   export interface CreatePageValues {
@@ -259,6 +261,9 @@ Each variant is the same screen in another state: `get_block("create/create-page
     tags: { key: string; value: string }[]
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type CreatePageLabels = Partial<PageCopy>
+
   export interface CreatePageProps {
     /** The values the form starts from; each field falls back to empty, DNSSEC off and Active on. */
     defaultValues?: Partial<CreatePageValues>
@@ -266,12 +271,15 @@ Each variant is the same screen in another state: `get_block("create/create-page
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Retry under the page title. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreatePageLabels
   }
 
   const props = withDefaults(defineProps<CreatePageProps>(), {
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -280,7 +288,11 @@ Each variant is the same screen in another state: `get_block("create/create-page
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }]
+  const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
+  const breadcrumb = computed(() => [
+    { label: copy.value.domains, href: '/domains' },
+    { label: copy.value.createDomain }
+  ])
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
     name: '',
@@ -301,7 +313,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
   const advancedOpen = ref(false)
 
   const validate = () => {
-    const fieldsValid = validateDomainForm(form, errors)
+    const fieldsValid = validateDomainForm(form, errors, copy.value)
     const tagsValid = tagEditorEl.value?.validate() ?? true
     return fieldsValid && tagsValid
   }
@@ -333,8 +345,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
   useShortcuts(
     ['meta+enter', 'meta+s'].map((keys) => ({
       keys,
-      label: 'Create domain',
-      group: 'Page',
+      label: () => copy.value.createDomain,
+      group: () => copy.value.shortcutGroup,
       element: formEl,
       when: () => !props.loading,
       handler: () => formEl.value?.requestSubmit()
@@ -366,25 +378,22 @@ Each variant is the same screen in another state: `get_block("create/create-page
     await nextTick()
     formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
   })
-
-  const DNSSEC_DESCRIPTION =
-    "Signs this domain's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider."
 </script>
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.console">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to domains"
+          :aria-label="copy.backToDomains"
           variant="outline"
           size="small"
           @click="onCancel"
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -398,8 +407,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
       <AppHeader.Center />
       <AppHeader.End>
         <AppHeaderAccount
-          name="name@example.com"
-          aria-label="Account settings"
+          :name="copy.account"
+          :aria-label="copy.accountSettings"
         />
       </AppHeader.End>
     </AppHeader>
@@ -417,8 +426,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create domain"
-              description="A domain holds the DNS records that answer authoritatively for a hostname."
+              :title="copy.createDomain"
+              :description="copy.domainDescription"
               size="small"
               title-id="create-domain-title"
             />
@@ -428,20 +437,20 @@ Each variant is the same screen in another state: `get_block("create/create-page
               :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
-              title="Could not create the domain."
+              :title="copy.domainError"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="submit"
             />
             <fieldset
               :disabled="loading"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create domain</legend>
+              <legend class="sr-only">{{ copy.createDomain }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="The two fields this endpoint requires: what the domain is called here, and the hostname it answers for."
+                :label="copy.general"
+                :hint="copy.domainGeneralHint"
               >
                 <Card :padded="false">
                   <template #default>
@@ -449,16 +458,16 @@ Each variant is the same screen in another state: `get_block("create/create-page
                       <SettingsRow
                         required
                         stackable
-                        title="Name"
-                        description="Identifies the domain in this list. It is not the hostname."
+                        :title="copy.nameTitle"
+                        :description="copy.domainNameDescription"
                       >
                         <Input
                           ref="nameEl"
                           v-model="form.name"
                           size="large"
                           class="w-full"
-                          aria-label="Name"
-                          placeholder="My domain"
+                          :aria-label="copy.nameTitle"
+                          :placeholder="copy.domainNamePlaceholder"
                           autocomplete="off"
                           required
                           :invalid="!!errors.name"
@@ -474,15 +483,15 @@ Each variant is the same screen in another state: `get_block("create/create-page
                       <SettingsRow
                         required
                         stackable
-                        title="Domain name"
-                        description="The root hostname this domain answers for, without a subdomain."
+                        :title="copy.domainName"
+                        :description="copy.domainHostDescription"
                       >
                         <Input
                           v-model="form.domain"
                           size="large"
                           class="w-full"
-                          aria-label="Domain name"
-                          placeholder="example.com"
+                          :aria-label="copy.domainName"
+                          :placeholder="copy.domainPlaceholder"
                           autocomplete="off"
                           required
                           :invalid="!!errors.domain"
@@ -503,8 +512,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
               </SettingsGroup>
 
               <SettingsGroup
-                label="Tags"
-                hint="Labels for ownership, cost and search. The same keys across resources keep them easy to find."
+                :label="copy.tags"
+                :hint="copy.tagsHint"
               >
                 <Card>
                   <template #default>
@@ -513,14 +522,14 @@ Each variant is the same screen in another state: `get_block("create/create-page
                       v-model:tags="form.tags"
                       :key-suggestions="tagKeySuggestions"
                       :disabled="loading"
-                      aria-label="Domain tags"
+                      :aria-label="copy.domainTags"
                     />
                   </template>
                 </Card>
               </SettingsGroup>
 
               <SettingsGroup
-                label="Advanced"
+                :label="copy.advanced"
                 v-model:open="advancedOpen"
                 icon="az az-settings"
                 collapsible
@@ -529,23 +538,23 @@ Each variant is the same screen in another state: `get_block("create/create-page
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="DNSSEC"
-                        :description="DNSSEC_DESCRIPTION"
+                        :title="copy.dnssec"
+                        :description="copy.domainDnssecDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.dnssec"
-                          aria-label="Enable DNSSEC"
+                          :aria-label="copy.enableDnssec"
                         />
                       </SettingsRow>
                       <SettingsRow
-                        title="Active"
-                        description="When active, the domain answers authoritative DNS queries for its hostname."
+                        :title="copy.active"
+                        :description="copy.domainActiveDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.active"
                         />
                       </SettingsRow>
                     </Item.List>
@@ -558,7 +567,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
             <template #actions>
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="onCancel"
@@ -574,7 +583,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
                     : undefined
                 "
               >
-                Save
+                {{ copy.save }}
                 <Kbd
                   meta
                   key-name="enter"
@@ -614,6 +623,8 @@ Each variant is the same screen in another state: `get_block("create/create-page
 ## `domain-validation.ts`
 
 ```ts
+import type { PageCopy } from './lib/page-copy'
+
 /** Why a field shows its message: an empty required field, a value the endpoint rejects, or guidance. */
 export type CreatePageErrorKind = 'helper' | 'invalid' | 'required'
 
@@ -634,15 +645,16 @@ const DOMAIN_PATTERN = /^(?=.{4,253}$)((?!-)[a-zA-Z0-9-]{0,62}[a-zA-Z0-9]\.)+[a-
 
 export function validateDomainForm(
   form: { name: string; domain: string },
-  errors: CreatePageDomainErrors
+  errors: CreatePageDomainErrors,
+  copy: PageCopy
 ): boolean {
   const name = form.name.trim()
   if (!name) {
     errors.nameKind = 'required'
-    errors.name = 'This field is required.'
+    errors.name = copy.required
   } else if (name.length > NAME_MAX) {
     errors.nameKind = 'invalid'
-    errors.name = 'Use at most ' + NAME_MAX + ' characters.'
+    errors.name = copy.nameTooLong(NAME_MAX)
   } else {
     errors.name = ''
   }
@@ -650,14 +662,249 @@ export function validateDomainForm(
   const domain = form.domain.trim()
   if (!domain) {
     errors.domainKind = 'required'
-    errors.domain = 'This field is required.'
+    errors.domain = copy.required
   } else if (!DOMAIN_PATTERN.test(domain)) {
     errors.domainKind = 'invalid'
-    errors.domain = 'Enter a valid domain name. Example: example.com.'
+    errors.domain = copy.invalidDomain
   } else {
     errors.domain = ''
   }
 
   return !errors.name && !errors.domain
 }
+```
+
+## `lib/page-copy.ts`
+
+```ts
+export const PAGE_COPY = {
+  console: 'Console',
+  home: 'Azion home',
+  accountSettings: 'Account settings',
+  account: 'name@example.com',
+  shortcutGroup: 'Page',
+  cancel: 'Cancel',
+  save: 'Save',
+  retry: 'Retry',
+  undo: 'Undo',
+  required: 'This field is required.',
+  requestFailed: 'The service did not answer. Check your connection and try again.',
+  tryAgain: 'Try again.',
+  general: 'General',
+  advanced: 'Advanced',
+  nameTitle: 'Name',
+  active: 'Active',
+  dnssec: 'DNSSEC',
+  enableDnssec: 'Enable DNSSEC',
+  domainName: 'Domain name',
+  domainPlaceholder: 'example.com',
+  nameTooLong: (max: number) => `Use at most ${max} characters.`,
+  invalidDomain: 'Enter a valid domain name. Example: example.com.',
+  created: (name: string) => `${name} created.`,
+
+  domains: 'Domains',
+  createDomain: 'Create domain',
+  backToDomains: 'Back to domains',
+  domainDescription: 'A domain holds the DNS records that answer authoritatively for a hostname.',
+  domainError: 'Could not create the domain.',
+  domainGeneralHint:
+    'The two fields this endpoint requires: what the domain is called here, and the hostname it answers for.',
+  domainNameDescription: 'Identifies the domain in this list. It is not the hostname.',
+  domainNamePlaceholder: 'My domain',
+  domainHostDescription: 'The root hostname this domain answers for, without a subdomain.',
+  tags: 'Tags',
+  tagsHint:
+    'Labels for ownership, cost and search. The same keys across resources keep them easy to find.',
+  domainTags: 'Domain tags',
+  domainDnssecDescription:
+    "Signs this domain's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider.",
+  domainActiveDescription:
+    'When active, the domain answers authoritative DNS queries for its hostname.',
+
+  services: 'Services',
+  createService: 'Create service',
+  backToServices: 'Back to services',
+  serviceDescription: 'A service answers requests on its domains and forwards them to its origins.',
+  serviceError: 'Could not create the service.',
+  serviceNameDescription: 'Give a unique and descriptive name to identify the service.',
+  serviceNamePlaceholder: 'My Service',
+  deliverySettings: 'Delivery settings',
+  protocolUsage: 'Protocol usage',
+  httpPorts: 'HTTP ports',
+  selectPorts: 'Select ports',
+  httpPortsMissing: 'Select at least one HTTP port.',
+  httpsPorts: 'HTTPS ports',
+  httpsPortsDescription: 'Applies when the service serves HTTPS traffic.',
+  origins: 'Origins',
+  originType: 'Origin type',
+  originTypeDescription: "The origin type is pre-defined and can't be customized.",
+  singleOrigin: 'Single Origin',
+  protocolPolicy: 'Protocol policy',
+  protocolPolicyDescription: 'Select the protocol used between the cache servers and the origin.',
+  address: 'Address',
+  addressDescription: 'Define an origin for the content in FQDN format or an IPv4/IPv6 address.',
+  hostHeader: 'Host header',
+  hostHeaderDescription: 'Identify a virtualhost sent in the Host header to the origin.',
+  debugRules: 'Debug rules',
+  debugRulesDescription:
+    'Rules that were successfully executed will be listed in the request logs and in the trace of each event.',
+  protocolHttp: 'HTTP support',
+  protocolHttpDescription: 'Use only the HTTP protocol. Select from the available HTTP ports.',
+  protocolHttps: 'HTTP and HTTPS support',
+  protocolHttpsDescription:
+    'Use both HTTP and HTTPS protocols. Select from the available HTTP and HTTPS ports.',
+  protocolHttp3: 'HTTP/3 support',
+  protocolHttp3Description:
+    'Use both HTTP and HTTPS protocols and enable HTTP/3 support. Only available for HTTP port 80 and HTTPS port 443.',
+  defaultPort: (port: string) => `${port}, default`,
+  policyPreserve: 'Preserve HTTP/HTTPS',
+  policyHttp: 'Enforce HTTP',
+  policyHttps: 'Enforce HTTPS',
+  cacheOverride: 'Override cache settings',
+  cacheHonor: 'Honor cache policies',
+  browserCacheHonorDescription:
+    'Honor cache policies from the origin or define a new maximum cache TTL for browsers.',
+  cacheHonorDescription:
+    "Honor cache policies from the origin or define a new maximum TTL for the cache. If a TTL isn't received from the origin, cache will be maintained at a default TTL.",
+  cacheExpiration: 'Cache expiration policies',
+  browserCacheSettings: 'Browser cache settings',
+  maximumTtl: 'Maximum TTL',
+  inSeconds: 'In seconds.',
+  browserMaxTtl: 'Browser maximum TTL in seconds',
+  cacheSettings: 'Cache Settings',
+  cacheMaxTtl: 'Cache maximum TTL in seconds',
+  maximumTtlDescription:
+    'In seconds. Enable dynamic acceleration in the Main settings tab to use values lower than 60 seconds. A secondary cache requires a cache TTL equal to or greater than 3 seconds.',
+
+  cache: 'Cache',
+  createPurge: 'Create purge',
+  backToCache: 'Back to Cache',
+  purgeDescription:
+    'Evict cached objects from every location. Each one is fetched from your origin again on its next request.',
+  purge: 'Purge',
+  purgeError: 'Could not start the purge.',
+  target: 'Target',
+  targetHint: 'How this purge identifies the objects it evicts from the cache.',
+  purgeType: 'Purge type',
+  purgeTypeDescription: 'How the arguments below identify the objects.',
+  cacheKey: 'Cache key',
+  cacheKeyNoun: 'cache key',
+  cacheKeyDescription: 'The exact keys objects were cached under, including any @@ variations.',
+  cacheKeyPlaceholder: 'www.example.com/images/image.jpg@@cookie_name=value',
+  cacheKeyHelper: 'One cache key per line, without the protocol.',
+  url: 'URL',
+  urlNoun: 'URL',
+  urlDescription: 'Every cached variation of each address.',
+  urlPlaceholder: 'www.example.com/index.html\nwww.example.com/styles/main.css',
+  urlHelper: 'One URL per line, without the protocol.',
+  wildcard: 'Wildcard',
+  wildcardNoun: 'wildcard expression',
+  wildcardDescription: 'Everything that matches a pattern, where an asterisk matches any path.',
+  wildcardPlaceholder: 'www.example.com/images/*',
+  wildcardHelper: 'One expression per line. An asterisk matches any sequence of characters.',
+  argumentsTitle: 'Arguments',
+  argumentsHint: (noun: string) => `The ${noun}s to purge, one per line.`,
+  listTitle: 'List',
+  listHeading: (label: string) => `${label} List`,
+  listAriaLabel: (label: string) => `${label} list`,
+  purgeWarning:
+    'A purge cannot be undone. A broad one briefly raises the traffic that reaches your origin, while the cache fills again.',
+  lineAt: (line: number) => `Line ${line}`,
+  theArgument: 'The argument',
+  lineProtocol: (at: string) => `${at} starts with a protocol. Remove it.`,
+  lineNoAsterisk: (at: string) => `${at} has no asterisk. Select URL to purge an exact address.`,
+  lineAsterisk: (at: string) => `${at} contains an asterisk. Select Wildcard to purge a pattern.`,
+  purgeStarted: (count: number) =>
+    count === 1 ? 'Purge started for 1 entry.' : `Purge started for ${count} entries.`,
+
+  organizations: 'Organizations',
+  createOrganization: 'Create organization',
+  backToConsole: 'Back to console',
+  organizationDescription:
+    'An organization is the outermost space you work in: it owns the workspaces and every resource deployed in them.',
+  organizationError: 'Could not create the organization.',
+  organizationGeneralHint:
+    'The mark identifies the organization in the header and the switcher, next to its name.',
+  organizationNameDescription: "Usually your company's name. Everyone you invite sees it.",
+  organizationNamePlaceholder: 'Acme Studio',
+  organizationNameTaken: 'You already belong to an organization with this name.',
+  mark: 'Mark',
+  markDescription: 'How the organization is identified in the header and the switcher.',
+  organizationMark: 'Organization mark',
+  inTheHeader: 'In the header',
+  newOrganization: 'New organization',
+  markOrange: 'Orange',
+  markYellow: 'Yellow',
+  markRed: 'Red',
+  markGreen: 'Green',
+  markBlue: 'Blue',
+  markGray: 'Gray',
+  markLabel: (color: string) => `${color} mark`,
+  owner: 'Owner',
+  ownerHint: 'You create it, so you own it. Only an owner can delete an organization.',
+  firstWorkspace: 'First workspace',
+  workspaceHint:
+    'A workspace groups the resources of one context, such as a team, an environment or a kind of application.',
+  workspaceDescription:
+    "Where the organization's first workloads and resources live. You can add more workspaces once the organization exists.",
+  workspaceName: 'Workspace name',
+  defaultWorkspace: 'Default workspace',
+  organizationAdvancedHint:
+    'Stored with the organization and used to shape what we recommend inside it.',
+  companySize: 'Company size',
+  size1to10: '1 to 10 people',
+  size11to50: '11 to 50 people',
+  size51to200: '51 to 200 people',
+  size201to1000: '201 to 1,000 people',
+  sizeOver1000: 'More than 1,000 people',
+  industry: 'Industry',
+  industryEcommerce: 'Ecommerce and retail',
+  industryFinancial: 'Financial services',
+  industryMedia: 'Media and streaming',
+  industrySaas: 'Software and technology',
+  industryGaming: 'Gaming',
+  industryOther: 'Other',
+  selectOption: 'Select an option',
+  organizationCreated: (workspace: string) =>
+    `You are now in it, as its owner. ${workspace} is ready for your first deploy.`,
+
+  edgeDns: 'Edge DNS',
+  createZone: 'Create zone',
+  backToEdgeDns: 'Back to Edge DNS',
+  zoneDescription: 'A zone holds the DNS records that answer authoritatively for a domain.',
+  zoneError: 'Could not create the zone.',
+  zoneGeneralHint:
+    'The two fields a zone requires: what the zone is called here, and the domain it answers for.',
+  zoneNameDescription: 'Identifies the zone in this list. It is not the domain.',
+  zoneNamePlaceholder: 'My zone',
+  zoneDomainDescription: 'The root domain, without a subdomain. Paste a zone file to import it.',
+  records: 'Records',
+  recordsHint: (source: string) =>
+    `Read from ${source} and created with the zone, except the SOA and the nameservers, which the provider keeps.`,
+  importedRecords: 'Imported records',
+  recordTtl: (ttl: number) => `· TTL ${ttl}`,
+  removeRecord: (type: string, name: string) => `Remove ${type} record ${name}`,
+  moreRecords: (count: number) => `and ${count} more`,
+  recordsToCreate: (count: number) =>
+    count === 1 ? '1 record to create' : `${count} records to create`,
+  discardImport: 'Discard import',
+  importLabel: 'Import',
+  pasteHint: 'or paste zone file contents in Domain name',
+  zoneDnssecDescription:
+    "Signs this zone's answers so a resolver can detect cache poisoning and spoofing. Completing the setup also means adding the Key Tag and Digest at your domain provider.",
+  zoneActiveDescription: 'When active, the zone answers authoritative DNS queries for the domain.',
+  importedFromSource: (count: number, source: string) =>
+    count === 1 ? `Imported 1 record from ${source}.` : `Imported ${count} records from ${source}.`,
+  zoneOrigin: (origin: string) => `Zone origin ${origin}.`,
+  noRecordsFound: (file: string) => `No records found in “${file}”.`,
+  noRecordsDescription: 'Expected a zone file in the BIND form, like www IN CNAME example.com.',
+  quotedFile: (name: string) => `“${name}”`,
+  pastedZoneFile: 'the pasted zone file',
+  recordRemoved: (type: string, name: string) => `${type} record ${name} removed.`,
+  recordsDiscarded: (count: number) =>
+    count === 1 ? '1 imported record discarded.' : `${count} imported records discarded.`,
+  zoneCreated: (domain: string) => `${domain} zone created.`
+}
+
+export type PageCopy = typeof PAGE_COPY
 ```

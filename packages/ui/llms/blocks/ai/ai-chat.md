@@ -314,6 +314,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ai-chat-copy.ts`; pass `labels` with any key (`{ startTitle: 'Como posso ajudar?' }`) to replace it.
 - **Title of the page:** `AI assistant`, with the chosen model after it on desktop.
 - **Empty state:** "What can I help with?".
 - **Support prompts and follow-ups:** written as the reader would ask, under 72 characters, e.g. "How do I purge the cache of one URL?".
@@ -385,16 +386,12 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
 ```vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import type { ChatMessageFeedbackValue, ChatMessageStatus } from '@aziontech/ui/chat-message'
+  import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
-  import type {
-    PromptInputFile,
-    PromptInputMenuOption,
-    PromptInputStatus
-  } from '@aziontech/ui/prompt-input'
+  import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
@@ -414,14 +411,15 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
-    hasAnswer,
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, useSlots } from 'vue'
 
   import { useComposerFocus } from './composables/use-composer-focus'
-  import { failureText, turnTime } from './lib/ai-chat-failure'
+  import { useTurnStatus } from './composables/use-turn-status'
+  import { AI_CHAT_COPY, type AiChatCopy } from './lib/ai-chat-copy'
+  import { turnTime } from './lib/ai-chat-failure'
   import AiChatComposer from './parts/ai-chat-composer.vue'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './parts/ai-chat-header.vue'
@@ -431,6 +429,9 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   import AiChatStart from './parts/ai-chat-start.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import { sampleModels, sampleSuggestions, sampleTools } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiChatLabels = Partial<AiChatCopy>
 
   export interface AiChatProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -481,6 +482,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     toolOptions?: PromptInputMenuOption[]
     /** Shows the conversation history panel and its header toggles; false leaves them out, for an app that keeps the history elsewhere. */
     history?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiChatLabels
   }
 
   const props = withDefaults(defineProps<AiChatProps>(), {
@@ -507,7 +510,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     resolveAppUrl: undefined,
     models: undefined,
     toolOptions: undefined,
-    history: true
+    history: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -561,6 +565,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   }>()
 
   const slots = useSlots()
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
   const { formatDate } = useLocale()
   const versions = useAiChatVersions(() => props.messages)
 
@@ -597,45 +602,27 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     attachable: props.attachable,
     voice: props.voice,
     models: modelOptions.value,
-    tools: props.toolOptions ?? sampleTools
+    tools: props.toolOptions ?? sampleTools,
+    labels: props.labels
   }))
   const statusBindings = computed(() => ({
     connection: props.connection,
     resuming: props.resuming,
     sessionGenerating: props.sessionGenerating,
-    loading: props.loading
+    loading: props.loading,
+    labels: props.labels
   }))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
-  const last = computed(() => turns.value[turns.value.length - 1])
-  const failure = computed(() => failureText(props.error))
-  const waiting = computed(
-    () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
-  )
-
-  function statusOf(turn: AiChatMessage): ChatMessageStatus {
-    if (turn.role === 'user' || turn !== last.value) return 'success'
-    if (failure.value) return 'error'
-    if (props.loading) return hasAnswer(turn) ? 'streaming' : 'pending'
-    return 'success'
-  }
-
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+    turns,
+    loading: () => props.loading,
+    error: () => props.error,
+    copy,
+    stoppedIds
+  })
   const queueable = computed(() => props.queue !== undefined)
   const queued = computed(() => (props.queue ?? []).map(queueItemOf))
   const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-
-  const state = computed<PromptInputStatus>(() => {
-    if (!props.loading) return 'ready'
-    return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
-  })
-
-  const stopped = (turn: AiChatMessage) =>
-    Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-
-  const lastAnswer = computed(() =>
-    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
-      ? last.value
-      : null
-  )
 
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
@@ -697,13 +684,18 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
       v-model="activeKey"
       v-model:drawer-open="historyDrawer"
       :panel-open="historyPanel"
+      :labels="labels"
       @create="newChat"
     />
-    <AiChatSplit :split="Boolean(slots.canvas)">
+    <AiChatSplit
+      :split="Boolean(slots.canvas)"
+      :labels="labels"
+    >
       <AiChatHeader
         :empty="!turns.length"
         :history-open="history ? historyPanel : null"
         :conversation-key="activeKey"
+        :labels="labels"
         @new-chat="newChat"
         @open-history="historyDrawer = true"
         @toggle-history="historyPanel = !historyPanel"
@@ -712,6 +704,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
       <AiChatStart
         v-if="welcome"
         :starters="starters"
+        :labels="labels"
         @select="(event, item) => send(event, item.label)"
       >
         <AiChatConnectionStatus v-bind="statusBindings" />
@@ -729,7 +722,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
       </AiChatStart>
       <Conversation
         v-else
-        aria-label="Conversation with the AI assistant"
+        :aria-label="copy.conversation"
         :more-messages="moreMessages"
         :loading-more="loadingMore"
         @load-more="emit('load-more', $event)"
@@ -738,7 +731,10 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           aria-hidden="true"
           class="h-(--spacing-lg) shrink-0"
         />
-        <AiChatSkeleton v-if="!turns.length" />
+        <AiChatSkeleton
+          v-if="!turns.length"
+          :labels="labels"
+        />
         <AiChatTurn
           v-for="turn in turns"
           :key="turn.id"
@@ -755,6 +751,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
+          :labels="labels"
           @retry="emit('retry', $event, turn)"
           @rate="(value, reason) => emit('feedback', value, turn, reason)"
           @share="(event) => emit('share', event, turn)"
@@ -791,7 +788,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
         <SuggestionGroup
           v-if="lastAnswer && followUps?.length"
           :items="followUps"
-          aria-label="Follow-up questions"
+          :aria-label="copy.followUps"
           @select="(event, item) => send(event, item.label)"
         />
         <template #composer>
@@ -801,8 +798,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
             v-if="interruptErrors.length"
             severity="danger"
             size="small"
-            title="Your answer was not sent"
-            :action-label="retryable ? 'Retry' : ''"
+            :title="copy.answerNotSent"
+            :action-label="retryable ? copy.retry : ''"
             @action="emit('retry-interrupts', $event)"
           >
             {{ interruptErrorText(interruptErrors) }}
@@ -1629,10 +1626,12 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
 ```ts
 import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 
-export const failureText = (error: unknown): string => {
+import type { AiChatCopy } from './ai-chat-copy'
+
+export const failureText = (error: unknown, copy: AiChatCopy): string => {
   if (!error) return ''
   if (typeof error === 'string') return error
-  return 'The connection was interrupted before the response finished.'
+  return copy.connectionInterrupted
 }
 
 export const turnTime = (
@@ -1640,6 +1639,19 @@ export const turnTime = (
   formatDate: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => string
 ): string =>
   turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
+```
+
+## `lib/ai-chat-thread-actions.ts`
+
+```ts
+export interface AiChatThreadActionEmits {
+  /** Snoozes the thread, or wakes it when it is snoozed. */
+  snooze: [event: MouseEvent | KeyboardEvent, id: string]
+  /** Settles the thread, or reopens it when it is settled. */
+  settle: [event: MouseEvent | KeyboardEvent, id: string]
+  /** Discards the thread's unsent draft. */
+  discard: [event: MouseEvent | KeyboardEvent, id: string]
+}
 ```
 
 ## `composables/use-composer-focus.ts`
@@ -1694,6 +1706,82 @@ export function useComposerFocus(
 }
 ```
 
+## `composables/use-turn-status.ts`
+
+```ts
+import type { ChatMessageStatus } from '@aziontech/ui/chat-message'
+import type { PromptInputStatus } from '@aziontech/ui/prompt-input'
+import { type AiChatMessage, hasAnswer } from '@aziontech/ui/utils/ai-chat'
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
+
+import type { AiChatCopy } from '../lib/ai-chat-copy'
+import { failureText } from '../lib/ai-chat-failure'
+
+export interface UseTurnStatusOptions {
+  /** The user and assistant turns, oldest first. */
+  turns: MaybeRefOrGetter<AiChatMessage[]>
+  /** The assistant is responding. */
+  loading: MaybeRefOrGetter<boolean>
+  /** Why the last response failed. */
+  error: MaybeRefOrGetter<unknown>
+  /** The copy the failure sentence comes from. */
+  copy: MaybeRefOrGetter<AiChatCopy>
+  /** Ids of the turns the reader stopped. */
+  stoppedIds: MaybeRefOrGetter<ReadonlySet<string>>
+}
+
+export interface UseTurnStatusReturn {
+  /** The newest turn. */
+  last: ComputedRef<AiChatMessage>
+  /** Why the last response failed, or empty. */
+  failure: ComputedRef<string>
+  /** The last turn is the reader's and no answer has started. */
+  waiting: ComputedRef<boolean>
+  /** The composer state. */
+  state: ComputedRef<PromptInputStatus>
+  /** The newest answer when it finished, or null. */
+  lastAnswer: ComputedRef<AiChatMessage | null>
+  /** The status a turn renders with. */
+  statusOf: (turn: AiChatMessage) => ChatMessageStatus
+  /** Whether the reader stopped a turn. */
+  stopped: (turn: AiChatMessage) => boolean
+}
+
+export function useTurnStatus(options: UseTurnStatusOptions): UseTurnStatusReturn {
+  const last = computed(() => {
+    const turns = toValue(options.turns)
+    return turns[turns.length - 1]
+  })
+  const failure = computed(() => failureText(toValue(options.error), toValue(options.copy)))
+  const waiting = computed(
+    () => (toValue(options.loading) || Boolean(failure.value)) && last.value?.role === 'user'
+  )
+
+  const statusOf = (turn: AiChatMessage): ChatMessageStatus => {
+    if (turn.role === 'user' || turn !== last.value) return 'success'
+    if (failure.value) return 'error'
+    if (toValue(options.loading)) return hasAnswer(turn) ? 'streaming' : 'pending'
+    return 'success'
+  }
+
+  const state = computed<PromptInputStatus>(() => {
+    if (!toValue(options.loading)) return 'ready'
+    return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
+  })
+
+  const stopped = (turn: AiChatMessage) =>
+    Boolean(turn.metadata?.stopped) || toValue(options.stoppedIds).has(turn.id)
+
+  const lastAnswer = computed(() =>
+    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
+      ? last.value
+      : null
+  )
+
+  return { last, failure, waiting, state, lastAnswer, statusOf, stopped }
+}
+```
+
 ## `composables/use-wide-screen.ts`
 
 ```ts
@@ -1723,11 +1811,24 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import CodeBlock from '@aziontech/ui/code-block'
   import { computed, ref } from 'vue'
 
-  const props = defineProps<{ title: string; versions: string[]; downloadable: boolean }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      title: string
+      versions: string[]
+      downloadable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ close: [] }>()
 
   const version = defineModel<number>('version', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const canvasEl = ref<InstanceType<typeof ArtifactCanvas> | null>(null)
   const code = computed(() => props.versions[version.value] ?? '')
@@ -1741,7 +1842,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     ref="canvasEl"
     v-model:version="version"
     :title="title"
-    :meta="`SQL · ${lines} lines`"
+    :meta="copy.artifactMeta(lines)"
     type="code"
     :versions="versions.length"
     :copy-value="code"
@@ -1768,9 +1869,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import ResizableHandle from '@aziontech/ui/resizable-handle'
   import ResizablePane from '@aziontech/ui/resizable-pane'
-  import { nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { useWideScreen } from '../composables/use-wide-screen'
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import AiChatArtifact from './ai-chat-artifact.vue'
 
   export interface AiChatArtifactPaneProps {
@@ -1778,9 +1880,15 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     title: string
     /** The code of each version of the artifact, oldest first. */
     versions: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AiChatCopy>
   }
 
-  const props = defineProps<AiChatArtifactPaneProps>()
+  const props = withDefaults(defineProps<AiChatArtifactPaneProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const version = ref(props.versions.length - 1)
   const paneOpen = ref(true)
@@ -1829,12 +1937,12 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
 <template>
   <template v-if="paneOpen && !narrow">
-    <ResizableHandle aria-label="Resize the artifact" />
+    <ResizableHandle :aria-label="copy.resizeArtifact" />
     <ResizablePane
       v-model:basis="width"
       :min="320"
       :max="880"
-      aria-label="Artifact"
+      :aria-label="copy.artifact"
     >
       <AiChatArtifact
         ref="paneCanvasEl"
@@ -1842,6 +1950,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :title="title"
         :versions="versions"
         :downloadable="true"
+        :labels="labels"
         @close="onClose"
       />
     </ResizablePane>
@@ -1854,7 +1963,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   >
     <DrawerContent>
       <div class="sr-only">
-        <DrawerTitle>Artifact</DrawerTitle>
+        <DrawerTitle>{{ copy.artifact }}</DrawerTitle>
       </div>
       <AiChatArtifact
         ref="drawerCanvasEl"
@@ -1862,6 +1971,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :title="title"
         :versions="versions"
         :downloadable="false"
+        :labels="labels"
         @close="onClose"
       />
     </DrawerContent>
@@ -1886,8 +1996,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import {
     sampleAccessModes,
     sampleContexts,
@@ -1897,18 +2008,23 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   } from '../sample'
   import AiChatVoice from './ai-chat-voice.vue'
 
-  defineProps<{
-    state: PromptInputStatus
-    queueable: boolean
-    hydrating: boolean
-    accept: string
-    maxFiles: number
-    maxFileSize: number
-    attachable: boolean
-    voice: boolean
-    models: PromptInputMenuOption[]
-    tools: PromptInputMenuOption[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      queueable: boolean
+      hydrating: boolean
+      accept: string
+      maxFiles: number
+      maxFileSize: number
+      attachable: boolean
+      voice: boolean
+      models: PromptInputMenuOption[]
+      tools: PromptInputMenuOption[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: MouseEvent | KeyboardEvent, value: string]
@@ -1920,6 +2036,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   const files = defineModel<PromptInputFile[]>('files', { required: true })
   const modelKey = defineModel<string>('modelKey', { required: true })
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const modeKey = ref('medium')
   const contextKey = ref('')
@@ -1949,6 +2067,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <template>
   <AiChatVoice
     v-if="voiceActive"
+    :labels="labels"
     @send="(event, text) => emit('submit', event, text)"
   />
   <PromptInput
@@ -1987,17 +2106,17 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
+        :mode-label="copy.thinkingLevel"
       >
         <template #footer>
           <ToggleGroup
             v-model="speedKey"
             :options="sampleSpeeds"
             size="small"
-            aria-label="Response speed"
+            :aria-label="copy.responseSpeed"
           />
           <Button
-            label="Ultracode"
+            :label="copy.ultracode"
             icon="az az-sparkles"
             :variant="ultracode ? 'secondary' : 'ghost'"
             size="small"
@@ -2020,7 +2139,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         v-if="contexts.length"
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
   </PromptInput>
@@ -2036,12 +2155,21 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import type { AiChatConnection } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, watch } from 'vue'
 
-  const props = defineProps<{
-    connection: AiChatConnection
-    resuming: boolean
-    sessionGenerating: boolean
-    loading: boolean
-  }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      connection: AiChatConnection
+      resuming: boolean
+      sessionGenerating: boolean
+      loading: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const wasConnected = ref(props.connection === 'connected')
   watch(
@@ -2065,7 +2193,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     v-if="reconnecting"
     key="reconnecting"
     severity="warning"
-    label="Reconnecting"
+    :label="copy.reconnecting"
     loading
   />
   <Alert
@@ -2073,15 +2201,15 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     key="offline"
     severity="danger"
     size="small"
-    title="Connection lost"
+    :title="copy.connectionLost"
   >
-    Your messages send when the connection returns.
+    {{ copy.connectionLostDescription }}
   </Alert>
   <StatusIndicator
     v-else-if="sessionGenerating && !loading"
     key="elsewhere"
     severity="info"
-    label="Responding in another tab"
+    :label="copy.respondingElsewhere"
     loading
   />
 </template>
@@ -2099,17 +2227,23 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import IconButton from '@aziontech/ui/icon-button'
   import { computed, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { sampleThreads } from '../sample'
   import AiChatRemoveDialog from './ai-chat-remove-dialog.vue'
 
   export type AiChatHeaderAction = 'share' | 'rename' | 'archive' | 'remove'
 
-  const props = defineProps<{
-    empty: boolean
-    /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
-    historyOpen: boolean | null
-    conversationKey: string | null
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      empty: boolean
+      /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
+      historyOpen: boolean | null
+      conversationKey: string | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'new-chat': [event: MouseEvent]
@@ -2118,17 +2252,22 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     action: [event: MouseEvent | KeyboardEvent, action: AiChatHeaderAction]
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const title = computed(
     () =>
-      sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ?? 'AI assistant'
+      sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ??
+      copy.value.heading
   )
 
-  const actions: { value: AiChatHeaderAction; label: string; severity?: 'danger' }[] = [
-    { value: 'share', label: 'Share' },
-    { value: 'rename', label: 'Rename' },
-    { value: 'archive', label: 'Archive' },
-    { value: 'remove', label: 'Delete', severity: 'danger' }
-  ]
+  const actions = computed<{ value: AiChatHeaderAction; label: string; severity?: 'danger' }[]>(
+    () => [
+      { value: 'share', label: copy.value.share },
+      { value: 'rename', label: copy.value.rename },
+      { value: 'archive', label: copy.value.archive },
+      { value: 'remove', label: copy.value.delete, severity: 'danger' }
+    ]
+  )
 
   const removeOpen = ref(false)
 
@@ -2155,7 +2294,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
         <IconButton
           icon="az az-menu"
-          aria-label="Open conversation history"
+          :aria-label="copy.openHistory"
           variant="ghost"
           @click="emit('open-history', $event)"
         />
@@ -2166,7 +2305,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
         <IconButton
           icon="az az-history"
-          :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
+          :aria-label="historyOpen ? copy.hideHistory : copy.showHistory"
           :aria-expanded="Boolean(historyOpen)"
           aria-controls="ai-chat-history"
           variant="ghost"
@@ -2184,7 +2323,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     <div class="flex items-center gap-(--spacing-2xs)">
       <span class="pointer-events-auto inline-flex max-md:hidden">
         <Button
-          label="Share"
+          :label="copy.share"
           variant="ghost"
           size="small"
           icon="az az-share"
@@ -2195,7 +2334,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       <span :class="FLOATING_CLASS">
         <IconButton
           icon="az az-square-pen"
-          aria-label="New chat"
+          :aria-label="copy.newChat"
           variant="ghost"
           :disabled="empty"
           @click="emit('new-chat', $event)"
@@ -2209,7 +2348,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <DropdownMenuTrigger>
             <IconButton
               icon="az az-ellipsis"
-              aria-label="More conversation actions"
+              :aria-label="copy.moreActions"
               variant="ghost"
               :disabled="empty"
             />
@@ -2231,7 +2370,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
         <IconButton
           icon="az az-square-pen"
-          aria-label="New chat"
+          :aria-label="copy.newChat"
           variant="ghost"
           size="medium"
           :disabled="empty"
@@ -2248,7 +2387,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <DropdownMenuTrigger>
             <IconButton
               icon="az az-ellipsis"
-              aria-label="More conversation actions"
+              :aria-label="copy.moreActions"
               variant="ghost"
               size="medium"
               :disabled="empty"
@@ -2270,6 +2409,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   <AiChatRemoveDialog
     v-model:open="removeOpen"
     :conversation-key="conversationKey"
+    :labels="labels"
     @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
   />
 </template>
@@ -2295,16 +2435,26 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { type AiChatProject, type AiChatThread, sampleProjects, sampleThreads } from '../sample'
   import AiChatHistoryList from './ai-chat-history-list.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
 
-  defineProps<{ panelOpen: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      panelOpen: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ create: [event: MouseEvent] }>()
 
   const active = defineModel<string | null>({ required: true })
   const drawerOpen = defineModel<boolean>('drawerOpen', { required: true })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const projects = ref<AiChatProject[]>(sampleProjects.map((item) => ({ ...item })))
   const threads = ref<AiChatThread[]>(sampleThreads.map((item) => ({ ...item })))
@@ -2314,25 +2464,25 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   const addProjectOpen = ref(false)
   const settledOpen = ref(false)
 
-  const projectTemplates: Omit<AiChatProject, 'id'>[] = [
-    { code: 'WL', title: 'New workload', kind: 'workload', icon: 'az az-workloads' },
-    { code: 'DN', title: 'New Edge DNS', kind: 'dns', icon: 'az az-edge-dns' },
-    { code: 'FW', title: 'New firewall', kind: 'firewall', icon: 'az az-firewall' },
+  const projectTemplates = computed<Omit<AiChatProject, 'id'>[]>(() => [
+    { code: 'WL', title: copy.value.newWorkload, kind: 'workload', icon: 'az az-workloads' },
+    { code: 'DN', title: copy.value.newEdgeDns, kind: 'dns', icon: 'az az-edge-dns' },
+    { code: 'FW', title: copy.value.newFirewall, kind: 'firewall', icon: 'az az-firewall' },
     {
       code: 'FN',
-      title: 'New function',
+      title: copy.value.newFunction,
       kind: 'function',
       icon: 'az az-functions',
       inCloud: true
     },
     {
       code: 'OS',
-      title: 'New Object Storage',
+      title: copy.value.newObjectStorage,
       kind: 'storage',
       icon: 'az az-object-storage',
       inCloud: true
     }
-  ]
+  ])
 
   const projectMap = computed(() => new Map(projects.value.map((item) => [item.id, item])))
   const threadMap = computed(() => new Map(threads.value.map((item) => [item.id, item])))
@@ -2407,9 +2557,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     const wasActive = active.value === id
     threads.value = threads.value.filter((item) => item.id !== id)
     if (wasActive) active.value = null
-    toast('Draft discarded', {
+    toast(copy.value.draftDiscarded, {
       action: {
-        label: 'Undo',
+        label: copy.value.undo,
         onClick: () => {
           const next = [...threads.value]
           next.splice(index, 0, thread)
@@ -2433,7 +2583,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <template>
   <aside
     id="ai-chat-history"
-    aria-label="Conversation history"
+    :aria-label="copy.history"
     :data-state="panelOpen ? 'open' : 'closed'"
     :inert="!panelOpen"
     :class="PANEL_CLASS"
@@ -2445,8 +2595,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         <Input
           v-model="search"
           size="small"
-          placeholder="Search"
-          aria-label="Search conversations"
+          :placeholder="copy.search"
+          :aria-label="copy.searchConversations"
           role="searchbox"
           autocomplete="off"
           class="min-w-0 flex-1"
@@ -2461,6 +2611,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         <AiChatProjectFilter
           v-model="selectedProject"
           :projects="projects"
+          :labels="labels"
           @toggle-pin="togglePinProject"
         />
         <Popover
@@ -2472,7 +2623,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <PopoverTrigger>
             <IconButton
               icon="az az-folder-plus"
-              aria-label="Add project"
+              :aria-label="copy.addProject"
               variant="ghost"
               size="small"
             />
@@ -2480,7 +2631,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <PopoverContent>
             <div class="flex flex-col gap-0.5 p-(--spacing-xs)">
               <span class="px-(--spacing-sm) py-(--spacing-2xs) text-label-xs text-(--text-muted)">
-                Add Azion resource
+                {{ copy.addResource }}
               </span>
               <Button
                 v-for="template in projectTemplates"
@@ -2495,10 +2646,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             </div>
           </PopoverContent>
         </Popover>
-        <Tooltip content="New thread">
+        <Tooltip :content="copy.newThread">
           <IconButton
             icon="az az-square-pen"
-            aria-label="New thread"
+            :aria-label="copy.newThread"
             variant="ghost"
             size="small"
             @click="create"
@@ -2508,18 +2659,12 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
       <div class="flex items-center justify-between px-(--spacing-xs)">
         <span class="text-label-xs text-(--text-muted)">
-          {{ selectedProject ? projectMap.get(selectedProject)?.title : 'Threads' }}
+          {{ selectedProject ? projectMap.get(selectedProject)?.title : copy.threads }}
         </span>
-        <Tooltip
-          :content="
-            viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
-          "
-        >
+        <Tooltip :content="viewMode === 'detailed' ? copy.singleLineView : copy.detailedView">
           <IconButton
             :icon="viewMode === 'detailed' ? 'az az-list' : 'az az-layout-grid'"
-            :aria-label="
-              viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
-            "
+            :aria-label="viewMode === 'detailed' ? copy.singleLineView : copy.detailedView"
             variant="ghost"
             size="small"
             @click="viewMode = viewMode === 'detailed' ? 'compact' : 'detailed'"
@@ -2533,6 +2678,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :thread-map="threadMap"
         :project-map="projectMap"
         :view-mode="viewMode"
+        :labels="labels"
         @snooze="toggleSnooze"
         @settle="toggleSettle"
         @discard="discardDraft"
@@ -2543,15 +2689,16 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
       >
         <span class="px-(--spacing-xs) text-label-xs text-(--text-muted)">
-          Snoozed ({{ snoozedItems.length }})
+          {{ copy.snoozedCount(snoozedItems.length) }}
         </span>
         <AiChatHistoryList
           v-model="active"
           :items="snoozedItems"
-          aria-label="Snoozed conversations"
+          :aria-label="copy.snoozedConversations"
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
           @discard="discardDraft"
@@ -2563,7 +2710,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
       >
         <Button
-          :label="`Settled (${settledItems.length})`"
+          :label="copy.settledCount(settledItems.length)"
           :icon="settledOpen ? 'az az-chevron-down' : 'az az-chevron-right'"
           icon-position="trailing"
           variant="ghost"
@@ -2575,10 +2722,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           v-if="settledOpen"
           v-model="active"
           :items="settledItems"
-          aria-label="Settled conversations"
+          :aria-label="copy.settledConversations"
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
           @discard="discardDraft"
@@ -2594,15 +2742,15 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   >
     <DrawerContent>
       <DrawerHeader class="w-full">
-        <DrawerTitle>Conversation history</DrawerTitle>
+        <DrawerTitle>{{ copy.history }}</DrawerTitle>
       </DrawerHeader>
       <div class="flex flex-col gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-xs)">
         <div class="flex items-center gap-(--spacing-2xs)">
           <Input
             v-model="search"
             size="small"
-            placeholder="Search"
-            aria-label="Search conversations"
+            :placeholder="copy.search"
+            :aria-label="copy.searchConversations"
             role="searchbox"
             autocomplete="off"
             class="min-w-0 flex-1"
@@ -2617,11 +2765,12 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <AiChatProjectFilter
             v-model="selectedProject"
             :projects="projects"
+            :labels="labels"
             @toggle-pin="togglePinProject"
           />
         </div>
         <Button
-          label="New chat"
+          :label="copy.newChat"
           icon="az az-square-pen"
           variant="ghost"
           size="small"
@@ -2639,6 +2788,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             :thread-map="threadMap"
             :project-map="projectMap"
             :view-mode="viewMode"
+            :labels="labels"
             @snooze="toggleSnooze"
             @settle="toggleSettle"
             @discard="discardDraft"
@@ -2658,24 +2808,27 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     type ConversationHistoryItem
   } from '@aziontech/ui/conversation-history'
 
+  import type { AiChatCopy } from '../lib/ai-chat-copy'
+  import type { AiChatThreadActionEmits } from '../lib/ai-chat-thread-actions'
   import { type AiChatProject, type AiChatThread, sampleHistoryNow } from '../sample'
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
 
   defineOptions({ inheritAttrs: false })
 
-  defineProps<{
-    items: ConversationHistoryItem[]
-    threadMap: Map<string, AiChatThread>
-    projectMap: Map<string, AiChatProject>
-    viewMode: 'detailed' | 'compact'
-  }>()
+  withDefaults(
+    defineProps<{
+      items: ConversationHistoryItem[]
+      threadMap: Map<string, AiChatThread>
+      projectMap: Map<string, AiChatProject>
+      viewMode: 'detailed' | 'compact'
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
-  const emit = defineEmits<{
-    snooze: [event: MouseEvent | KeyboardEvent, id: string]
-    settle: [event: MouseEvent | KeyboardEvent, id: string]
-    discard: [event: MouseEvent | KeyboardEvent, id: string]
-  }>()
+  const emit = defineEmits<AiChatThreadActionEmits>()
 
   const active = defineModel<string | null>({ required: true })
 
@@ -2697,12 +2850,14 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           :thread="threadMap.get(item.id)!"
           :project="projectMap.get(threadMap.get(item.id)!.projectId)"
           :view-mode="viewMode"
+          :labels="labels"
         />
       </template>
       <template #item-actions="{ item }">
         <AiChatHistoryActions
           v-if="threadMap.get(item.id)"
           :thread="threadMap.get(item.id)!"
+          :labels="labels"
           @snooze="(event, id) => emit('snooze', event, id)"
           @settle="(event, id) => emit('settle', event, id)"
           @discard="(event, id) => emit('discard', event, id)"
@@ -2720,9 +2875,17 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { computed } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { sampleThreads } from '../sample'
 
-  const props = defineProps<{ conversationKey: string | null }>()
+  const props = withDefaults(
+    defineProps<{
+      conversationKey: string | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     confirm: [event: MouseEvent]
@@ -2730,9 +2893,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const title = computed(() => {
     const name = sampleThreads.find((thread) => thread.id === props.conversationKey)?.title
-    return name ? `Delete “${name}”?` : 'Delete this conversation?'
+    return name ? copy.value.deleteTitle(name) : copy.value.deleteUnnamedTitle
   })
 </script>
 
@@ -2740,8 +2905,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   <ConfirmDialog
     v-model:open="open"
     :title="title"
-    description="The conversation and its messages are removed from your history. This cannot be undone."
-    confirm-label="Delete"
+    :description="copy.deleteDescription"
+    :confirm-label="copy.delete"
     @confirm="(event: MouseEvent) => emit('confirm', event)"
   />
 </template>
@@ -2773,9 +2938,17 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import VideoPlayer from '@aziontech/ui/video-player'
   import { computed, ref } from 'vue'
 
-  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
-    trusted: false
-  })
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      segment: AiChatSegment
+      trusted?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { trusted: false, labels: () => ({}) }
+  )
 
   defineSlots<{
     /** Your own view of a structured answer, in place of its JSON. */
@@ -2783,6 +2956,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   }>()
 
   const loaded = ref(false)
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const remoteUrls = computed(() => {
     const segment = props.segment
@@ -2810,8 +2985,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   const mediaWord = computed(() => {
     const type = props.segment.type
-    if (type === 'gallery') return 'image'
-    if (type === 'document') return 'document'
+    if (type === 'gallery') return copy.value.mediaImage
+    if (type === 'document') return copy.value.mediaDocument
+    if (type === 'audio') return copy.value.mediaAudio
+    if (type === 'video') return copy.value.mediaVideo
     return type
   })
 </script>
@@ -2827,7 +3004,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       aria-hidden="true"
     />
     <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
-      This {{ mediaWord }} loads from
+      {{ copy.mediaLoadsFrom(mediaWord) }}
       <bdi
         dir="ltr"
         class="text-(--text-default)"
@@ -2835,7 +3012,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
     </span>
     <Button
-      :label="`Load ${mediaWord}`"
+      :label="copy.loadMedia(mediaWord)"
       variant="outline"
       size="small"
       data-testid="ai-chat-media-segment__load"
@@ -2891,9 +3068,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       v-if="segment.part.status === 'error'"
       severity="danger"
       size="small"
-      title="The structured answer failed"
+      :title="copy.structuredFailed"
     >
-      {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
+      {{ segment.part.errorMessage || copy.structuredMismatch }}
     </Alert>
     <slot
       v-else
@@ -2918,12 +3095,25 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 ```ts
 <script setup lang="ts">
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     role="status"
-    aria-label="Loading the conversation"
+    :aria-label="copy.loadingConversation"
     class="flex flex-col gap-(--spacing-xl)"
   >
     <template
@@ -2951,8 +3141,18 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <script setup lang="ts">
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import Resizable from '@aziontech/ui/resizable-root'
+  import { computed } from 'vue'
 
-  defineProps<{ split: boolean }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      split: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   defineSlots<{
     /** The conversation column. */
@@ -2960,12 +3160,14 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     /** The resizable handle and pane beside it. */
     canvas?(): unknown
   }>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 </script>
 
 <template>
   <component
     :is="split ? Resizable : 'div'"
-    :aria-label="split ? 'Conversation and artifact' : undefined"
+    :aria-label="split ? copy.conversationAndArtifact : undefined"
     class="flex min-h-0 min-w-0 flex-1"
   >
     <component
@@ -2984,14 +3186,26 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 ```ts
 <script setup lang="ts">
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import { computed } from 'vue'
 
-  defineProps<{ starters: SuggestionGroupItem[] }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      starters: SuggestionGroupItem[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, item: SuggestionGroupItem]
   }>()
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const START_CLASS =
     'flex min-h-0 flex-1 flex-col overflow-y-auto px-(--spacing-md) pt-(--spacing-2xl) ' +
@@ -3004,7 +3218,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       class="mx-auto flex w-full max-w-(--container-2xl) flex-col gap-(--spacing-md) max-md:flex-1 md:my-auto"
     >
       <div class="flex items-center justify-center max-md:flex-1 md:pb-(--spacing-sm)">
-        <h2 class="text-center text-title-md text-(--text-default)">What can I help with?</h2>
+        <h2 class="text-center text-title-md text-(--text-default)">{{ copy.startTitle }}</h2>
       </div>
       <div class="flex md:order-last md:justify-center">
         <div class="max-md:hidden">
@@ -3030,7 +3244,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       data-testid="ai-chat__disclaimer"
       class="pt-(--spacing-sm) text-center text-body-xs text-(--text-muted)"
     >
-      The AI assistant can make mistakes. Check important information before you act on it.
+      {{ copy.disclaimer }}
     </p>
   </div>
 </template>
@@ -3059,15 +3273,23 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
+  import { computed } from 'vue'
 
-  defineProps<{
-    call: AiChatToolCallPart
-    result?: AiChatToolResultPart
-    tool: AiChatTool
-    ask: AiChatQuestion
-    edit: string
-    busy: boolean
-  }>()
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      tool: AiChatTool
+      ask: AiChatQuestion
+      edit: string
+      busy: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { result: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     answer: [event: Event, value: string]
@@ -3082,6 +3304,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     /** Your own view of the tool's result, under its row. */
     tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -3097,7 +3321,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   <template v-else>
     <ToolApproval
       v-if="needsApproval(call)"
-      :title="tool.question || tool.title || `Run ${call.name}?`"
+      :title="tool.question || tool.title || copy.runTool(call.name)"
       :description="tool.description"
       :approve-label="tool.approveLabel"
       :variant="tool.variant"
@@ -3209,23 +3433,29 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import AiChatMediaSegment from './ai-chat-media-segment.vue'
   import AiChatToolSegment from './ai-chat-tool-segment.vue'
 
-  const props = defineProps<{
-    turn: AiChatMessage
-    messages: ReadonlyArray<AiChatMessage>
-    status: ChatMessageStatus
-    time: string
-    failure: string
-    tools: Record<string, AiChatTool>
-    busy: boolean
-    ready: boolean
-    stopped: boolean
-    versions: UseAiChatVersionsReturn
-    chatTools: UseAiChatToolsReturn
-    resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      turn: AiChatMessage
+      messages: ReadonlyArray<AiChatMessage>
+      status: ChatMessageStatus
+      time: string
+      failure: string
+      tools: Record<string, AiChatTool>
+      busy: boolean
+      ready: boolean
+      stopped: boolean
+      versions: UseAiChatVersionsReturn
+      chatTools: UseAiChatToolsReturn
+      resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { resolveAppUrl: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     retry: [event: MouseEvent | KeyboardEvent]
@@ -3252,6 +3482,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     structured?(props: AiChatStructuredView): unknown
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const reasonOpen = ref(false)
   const rating = ref<ChatMessageFeedbackValue | null>(null)
   const versionsOfTurn = computed(() => props.versions.versionsOf(props.turn))
@@ -3274,14 +3506,14 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   function rate(value: ChatMessageFeedbackValue | null) {
     rating.value = value
     emit('rate', value)
-    if (value === 'up') toast('Thanks for your feedback')
+    if (value === 'up') toast(copy.value.feedbackThanks)
     if (value === 'down') reasonOpen.value = true
   }
 
   function sendReason(reason: FeedbackReasonDialogPayload) {
     reasonOpen.value = false
     emit('rate', 'down', reason)
-    toast('Thanks for your feedback')
+    toast(copy.value.feedbackThanks)
   }
 
   const MEDIA_TYPES = new Set(['gallery', 'audio', 'video', 'document', 'subagent', 'structured'])
@@ -3347,6 +3579,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :ask="chatTools.askOf(segment.call)"
         :edit="chatTools.editOf(segment.call)"
         :busy="busy"
+        :labels="labels"
         @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
         @edit="(text) => chatTools.setEdit(segment.call, text)"
         @approve="(event, text) => chatTools.approve(event, segment.call, text)"
@@ -3364,6 +3597,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
+        :labels="labels"
       >
         <template #structured="view">
           <slot
@@ -3386,7 +3620,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         v-if="stopped"
         class="text-body-sm text-(--text-muted)"
       >
-        You stopped this response.
+        {{ copy.stoppedResponse }}
       </p>
       <slot name="end" />
     </template>
@@ -3407,7 +3641,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           <ResponseBranches
             :model-value="versionsOfTurn.index"
             :count="versionsOfTurn.count"
-            aria-label="Prompt versions"
+            :aria-label="copy.promptVersions"
             :disabled="!ready"
             @update:model-value="page"
           />
@@ -3486,16 +3720,28 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     send: [event: MouseEvent, text: string]
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const spoken = ref('')
 
   function simulateSpeak(event: MouseEvent) {
-    spoken.value = 'Why is storefront answering with 502 errors?'
+    spoken.value = copy.value.sampleQuestion
     emit('send', event, spoken.value)
   }
 
@@ -3507,7 +3753,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <template>
   <div
     role="region"
-    aria-label="Live voice conversation"
+    :aria-label="copy.liveVoice"
     data-testid="ai-chat-voice"
     :class="VOICE_CLASS"
   >
@@ -3518,7 +3764,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       />
       <StatusIndicator
         severity="info"
-        label="Listening"
+        :label="copy.listening"
         live
       />
       <span
@@ -3528,7 +3774,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       >
     </div>
     <Button
-      label="Try sample question"
+      :label="copy.trySampleQuestion"
       icon="az az-sparkles"
       variant="outline"
       size="small"
@@ -3548,16 +3794,24 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
+  import type { AiChatThreadActionEmits } from '../lib/ai-chat-thread-actions'
   import type { AiChatThread } from '../sample'
 
-  const props = defineProps<{ thread: AiChatThread }>()
+  const props = withDefaults(
+    defineProps<{
+      thread: AiChatThread
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
-  const emit = defineEmits<{
-    snooze: [event: MouseEvent | KeyboardEvent, id: string]
-    settle: [event: MouseEvent | KeyboardEvent, id: string]
-    discard: [event: MouseEvent | KeyboardEvent, id: string]
-  }>()
+  const emit = defineEmits<AiChatThreadActionEmits>()
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number) {
     if (value === 'snooze') emit('snooze', event, props.thread.id)
@@ -3571,11 +3825,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     <Tooltip
       v-if="thread.draft"
       key="discard"
-      content="Discard draft"
+      :content="copy.discardDraft"
     >
       <IconButton
         icon="az az-x"
-        aria-label="Discard draft"
+        :aria-label="copy.discardDraft"
         variant="ghost"
         size="small"
         @click="emit('discard', $event, thread.id)"
@@ -3583,11 +3837,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     </Tooltip>
     <Tooltip
       key="snooze"
-      :content="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+      :content="thread.snoozed ? copy.unsnooze : copy.snooze"
     >
       <IconButton
         icon="az az-clock"
-        :aria-label="thread.snoozed ? 'Unsnooze thread' : 'Snooze thread'"
+        :aria-label="thread.snoozed ? copy.unsnoozeThread : copy.snoozeThread"
         variant="ghost"
         size="small"
         @click="emit('snooze', $event, thread.id)"
@@ -3595,11 +3849,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     </Tooltip>
     <Tooltip
       key="settle"
-      :content="thread.settled ? 'Reopen' : 'Settle'"
+      :content="thread.settled ? copy.reopen : copy.settle"
     >
       <IconButton
         icon="az az-check"
-        :aria-label="thread.settled ? 'Reopen thread' : 'Settle thread'"
+        :aria-label="thread.settled ? copy.reopenThread : copy.settleThread"
         variant="ghost"
         size="small"
         @click="emit('settle', $event, thread.id)"
@@ -3616,7 +3870,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       <DropdownMenuTrigger>
         <IconButton
           icon="az az-ellipsis"
-          aria-label="Thread actions"
+          :aria-label="copy.threadActions"
           variant="ghost"
           size="small"
         />
@@ -3624,18 +3878,18 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="snooze"
-          :label="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+          :label="thread.snoozed ? copy.unsnooze : copy.snooze"
         />
         <DropdownMenuItem
           value="settle"
-          :label="thread.settled ? 'Reopen' : 'Settle'"
+          :label="thread.settled ? copy.reopen : copy.settle"
         />
       </DropdownMenuGroup>
       <DropdownMenuGroup v-if="thread.draft">
         <DropdownMenuItem
           value="discard"
           severity="danger"
-          label="Discard draft"
+          :label="copy.discardDraft"
         />
       </DropdownMenuGroup>
     </DropdownMenu>
@@ -3652,13 +3906,21 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import HoverCardTrigger from '@aziontech/ui/hover-card-trigger'
   import { computed } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import { type AiChatProject, type AiChatThread, sampleProducts } from '../sample'
 
-  const props = defineProps<{
-    thread: AiChatThread
-    project?: AiChatProject
-    viewMode: 'detailed' | 'compact'
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      thread: AiChatThread
+      project?: AiChatProject
+      viewMode: 'detailed' | 'compact'
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { project: undefined, labels: () => ({}) }
+  )
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const products = computed(() =>
     props.thread.products.map((key) => sampleProducts[key]).filter((item) => item !== undefined)
@@ -3670,7 +3932,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   const summary = computed(() =>
     [
       products.value.map((item) => item.label).join(', '),
-      props.thread.version ? `version ${props.thread.version}` : '',
+      props.thread.version ? copy.value.threadVersion(props.thread.version) : '',
       props.thread.environment,
       props.thread.modelLabel
     ]
@@ -3711,7 +3973,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)"
         :class="BESIDE_ACTIONS_CLASS"
       >
-        {{ project?.title ?? 'No project' }}
+        {{ project?.title ?? copy.noProject }}
       </span>
       <time
         class="shrink-0 text-label-xs text-(--text-muted) tabular-nums"
@@ -3864,17 +4126,25 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import PopoverTrigger from '@aziontech/ui/popover-trigger'
   import { computed, ref, watch } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import type { AiChatProject } from '../sample'
 
-  const props = defineProps<{
-    projects: AiChatProject[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      projects: AiChatProject[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'toggle-pin': [id: string]
   }>()
 
   const selected = defineModel<string>({ default: '' })
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
   const open = ref(false)
   const query = ref('')
 
@@ -3912,7 +4182,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         v-if="activeProject"
         variant="ghost"
         size="small"
-        :aria-label="`Filter by project: ${activeProject.title}`"
+        :aria-label="copy.filterByNamedProject(activeProject.title)"
         class="shrink-0"
       >
         <span
@@ -3924,7 +4194,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       <IconButton
         v-else
         icon="az az-filter"
-        aria-label="Filter by project"
+        :aria-label="copy.filterByProject"
         variant="ghost"
         size="small"
       />
@@ -3934,8 +4204,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         <Input
           v-model="query"
           size="small"
-          placeholder="Search projects..."
-          aria-label="Search projects"
+          :placeholder="copy.searchProjectsPlaceholder"
+          :aria-label="copy.searchProjects"
           role="searchbox"
           autocomplete="off"
         >
@@ -3954,7 +4224,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             class="w-full"
             @click="choose('')"
           >
-            <span class="min-w-0 flex-1 truncate text-start">All projects</span>
+            <span class="min-w-0 flex-1 truncate text-start">{{ copy.allProjects }}</span>
             <i
               v-if="selected === ''"
               class="az az-check shrink-0 text-body-sm text-(--primary)"
@@ -4001,7 +4271,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             >
               <IconButton
                 icon="az az-pin"
-                :aria-label="project.pinned ? `Unpin ${project.title}` : `Pin ${project.title}`"
+                :aria-label="
+                  project.pinned ? copy.unpinProject(project.title) : copy.pinProject(project.title)
+                "
                 variant="ghost"
                 size="small"
                 @click.stop="emit('toggle-pin', project.id)"
@@ -4012,11 +4284,120 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
             v-if="!filtered.length"
             class="m-0 px-(--spacing-sm) py-(--spacing-sm) text-center text-body-xs text-(--text-muted)"
           >
-            No matching projects.
+            {{ copy.noMatchingProjects }}
           </p>
         </div>
       </div>
     </PopoverContent>
   </Popover>
 </template>
+```
+
+## `lib/ai-chat-copy.ts`
+
+```ts
+export const AI_CHAT_COPY = {
+  heading: 'AI assistant',
+  conversation: 'Conversation with the AI assistant',
+  conversationAndArtifact: 'Conversation and artifact',
+  loadingConversation: 'Loading the conversation',
+  connectionInterrupted: 'The connection was interrupted before the response finished.',
+  followUps: 'Follow-up questions',
+  answerNotSent: 'Your answer was not sent',
+  retry: 'Retry',
+
+  startTitle: 'What can I help with?',
+  disclaimer:
+    'The AI assistant can make mistakes. Check important information before you act on it.',
+
+  share: 'Share',
+  rename: 'Rename',
+  archive: 'Archive',
+  delete: 'Delete',
+  newChat: 'New chat',
+  moreActions: 'More conversation actions',
+  openHistory: 'Open conversation history',
+  showHistory: 'Show conversation history',
+  hideHistory: 'Hide conversation history',
+  deleteTitle: (name: string) => `Delete “${name}”?`,
+  deleteUnnamedTitle: 'Delete this conversation?',
+  deleteDescription:
+    'The conversation and its messages are removed from your history. This cannot be undone.',
+
+  history: 'Conversation history',
+  search: 'Search',
+  searchConversations: 'Search conversations',
+  addProject: 'Add project',
+  addResource: 'Add Azion resource',
+  newWorkload: 'New workload',
+  newEdgeDns: 'New Edge DNS',
+  newFirewall: 'New firewall',
+  newFunction: 'New function',
+  newObjectStorage: 'New Object Storage',
+  newThread: 'New thread',
+  threads: 'Threads',
+  singleLineView: 'Switch to single-line view',
+  detailedView: 'Switch to detailed view',
+  snoozedCount: (count: number) => `Snoozed (${count})`,
+  snoozedConversations: 'Snoozed conversations',
+  settledCount: (count: number) => `Settled (${count})`,
+  settledConversations: 'Settled conversations',
+  draftDiscarded: 'Draft discarded',
+  undo: 'Undo',
+  noProject: 'No project',
+  threadVersion: (version: string) => `version ${version}`,
+
+  discardDraft: 'Discard draft',
+  snooze: 'Snooze',
+  unsnooze: 'Unsnooze',
+  snoozeThread: 'Snooze thread',
+  unsnoozeThread: 'Unsnooze thread',
+  settle: 'Settle',
+  reopen: 'Reopen',
+  settleThread: 'Settle thread',
+  reopenThread: 'Reopen thread',
+  threadActions: 'Thread actions',
+
+  filterByProject: 'Filter by project',
+  filterByNamedProject: (project: string) => `Filter by project: ${project}`,
+  searchProjectsPlaceholder: 'Search projects...',
+  searchProjects: 'Search projects',
+  allProjects: 'All projects',
+  pinProject: (project: string) => `Pin ${project}`,
+  unpinProject: (project: string) => `Unpin ${project}`,
+  noMatchingProjects: 'No matching projects.',
+
+  thinkingLevel: 'Thinking Level',
+  responseSpeed: 'Response speed',
+  ultracode: 'Ultracode',
+  chooseProject: 'Choose project',
+  liveVoice: 'Live voice conversation',
+  listening: 'Listening',
+  trySampleQuestion: 'Try sample question',
+  sampleQuestion: 'Why is storefront answering with 502 errors?',
+
+  reconnecting: 'Reconnecting',
+  connectionLost: 'Connection lost',
+  connectionLostDescription: 'Your messages send when the connection returns.',
+  respondingElsewhere: 'Responding in another tab',
+
+  runTool: (name: string) => `Run ${name}?`,
+  stoppedResponse: 'You stopped this response.',
+  promptVersions: 'Prompt versions',
+  feedbackThanks: 'Thanks for your feedback',
+  structuredFailed: 'The structured answer failed',
+  structuredMismatch: 'The answer did not match the expected format.',
+  mediaImage: 'image',
+  mediaDocument: 'document',
+  mediaAudio: 'audio',
+  mediaVideo: 'video',
+  mediaLoadsFrom: (media: string) => `This ${media} loads from`,
+  loadMedia: (media: string) => `Load ${media}`,
+
+  artifact: 'Artifact',
+  resizeArtifact: 'Resize the artifact',
+  artifactMeta: (lines: number) => `SQL · ${lines} lines`
+}
+
+export type AiChatCopy = typeof AI_CHAT_COPY
 ```

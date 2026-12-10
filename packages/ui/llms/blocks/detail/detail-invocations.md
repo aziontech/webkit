@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `invocations-copy.ts`; pass `labels` with any key (`{ replay: 'Repetir' }`) to replace it.
 - **Heading:** "Invocation", with "One run of this function, end to end: the path the request took and what each step cost."
 - **Facts:** "Started", "Completed" ("Not yet" while running), "Duration", "Location".
 - **Durations:** milliseconds under a second ("412 ms"), seconds with two decimals above ("1.24 s"); log times relative ("+16 ms").
@@ -166,6 +167,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref } from 'vue'
 
+  import { INVOCATIONS_COPY, type InvocationsCopy } from './invocations-copy'
   import { formatInvocationDuration, formatInvocationTime } from './invocations-format'
   import InvocationRequestPath, {
     type InvocationPathNode as PathNode
@@ -237,16 +239,21 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
     originHost: string
   }
 
+  export type InvocationsLabels = Partial<InvocationsCopy>
+
   export interface InvocationsProps {
     /** The function and its request path. Left out, the sample renders. */
     functionDetail?: InvocationsFunction
     /** Recent invocations, newest first; the Recent menu lists them. Left out, the sample renders. */
     invocations?: InvocationsInvocation[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: InvocationsLabels
   }
 
   const props = withDefaults(defineProps<InvocationsProps>(), {
     functionDetail: undefined,
-    invocations: undefined
+    invocations: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -259,6 +266,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
 
   const invocationId = defineModel<string>('invocation', { default: '' })
   const selectedSpan = defineModel<string>('span', { default: '' })
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const fn = computed<InvocationsFunction>(() => props.functionDetail ?? sampleFunction)
   const runs = computed<InvocationsInvocation[]>(() => props.invocations ?? sampleInvocations)
@@ -281,74 +290,77 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
   const facts = computed(() =>
     run.value
       ? [
-          { label: 'Started', value: formatTime(run.value.startedAt) },
+          { label: copy.value.factStarted, value: formatTime(run.value.startedAt) },
           {
-            label: 'Completed',
-            value: run.value.completedAt ? formatTime(run.value.completedAt) : 'Not yet'
+            label: copy.value.factCompleted,
+            value: run.value.completedAt ? formatTime(run.value.completedAt) : copy.value.factNotYet
           },
-          { label: 'Duration', value: formatDuration(run.value.duration) },
-          { label: 'Location', value: run.value.location }
+          { label: copy.value.factDuration, value: formatDuration(run.value.duration) },
+          { label: copy.value.factLocation, value: run.value.location }
         ]
       : []
   )
 
   const spanTime = (id: string) => {
     const span = run.value?.spans.find((entry) => entry.id === id)
-    return span ? formatDuration(span.duration) : 'Not reached'
+    return span ? formatDuration(span.duration) : copy.value.notReached
   }
   const path = computed<PathNode[]>(() => {
+    const c = copy.value
     const failed = run.value?.status === 'Failed'
+    const pick = <T,>(onFail: T, onRun: T, onDone: T) =>
+      failed ? onFail : running.value ? onRun : onDone
     return [
       {
         key: 'service',
-        eyebrow: 'Service',
+        eyebrow: c.nodeService,
         icon: 'az az-globe',
         title: fn.value.service,
-        label: 'Live',
+        label: c.stateLive,
         severity: 'success',
         spanId: '',
         fields: [
-          { label: 'Address', value: fn.value.serviceAddress },
-          { label: 'Location', value: run.value?.location ?? '' }
+          { label: c.fieldAddress, value: fn.value.serviceAddress },
+          { label: c.fieldLocation, value: run.value?.location ?? '' }
         ]
       },
       {
         key: 'resource',
-        eyebrow: 'Resource',
+        eyebrow: c.nodeResource,
         icon: 'az az-box',
         title: fn.value.resource,
-        label: 'Active',
+        label: c.stateActive,
         severity: 'success',
         spanId: '',
         fields: [
-          { label: 'Matched rule', value: fn.value.rule },
-          { label: 'Phase', value: fn.value.phase }
+          { label: c.fieldMatchedRule, value: fn.value.rule },
+          { label: c.fieldPhase, value: fn.value.phase }
         ]
       },
       {
         key: 'function',
-        eyebrow: 'Function',
+        eyebrow: c.nodeFunction,
         icon: 'az az-functions',
         title: fn.value.name,
-        label: failed ? 'Failed' : running.value ? 'Running' : 'Active',
-        severity: failed ? 'danger' : running.value ? 'warning' : 'success',
+        label: pick(c.stateFailed, c.stateRunning, c.stateActive),
+        severity: pick('danger', 'warning', 'success'),
         spanId: 'root',
         fields: [
-          { label: 'Runtime', value: fn.value.runtime },
-          { label: 'Time in function', value: spanTime('root') }
+          { label: c.fieldRuntime, value: fn.value.runtime },
+          { label: c.fieldTimeInFunction, value: spanTime('root') }
         ]
       },
       {
         key: 'origin',
-        eyebrow: 'Origin',
+        eyebrow: c.nodeOrigin,
         icon: 'az az-server',
         title: fn.value.origin,
-        label: failed ? 'Timed out' : running.value ? 'Waiting' : 'Answered',
-        severity: failed ? 'danger' : running.value ? 'warning' : 'success',
+        label: pick(c.stateTimedOut, c.stateWaiting, c.stateAnswered),
+        severity: pick('danger', 'warning', 'success'),
         spanId: 'origin',
         fields: [
-          { label: 'Host', value: fn.value.originHost },
-          { label: 'Time at origin', value: spanTime('origin') }
+          { label: c.fieldHost, value: fn.value.originHost },
+          { label: c.fieldTimeAtOrigin, value: spanTime('origin') }
         ]
       }
     ]
@@ -389,8 +401,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
   <div class="layout-boundary flex min-h-0 w-full flex-1 flex-col">
     <div class="layout-column flex min-w-0 flex-col pb-(--layout-section-gap)">
       <PageHeader
-        title="Invocation"
-        description="One run of this function, end to end: the path the request took and what each step cost."
+        :title="copy.title"
+        :description="copy.description"
         size="medium"
       />
 
@@ -403,6 +415,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
           :severity="severity"
           :running="running"
           :facts="facts"
+          :labels="labels"
           @replay="replay"
           @pick="pickRun"
           @invocation-action="(event, value) => emit('invocation-action', event, value)"
@@ -411,36 +424,37 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
         <InvocationRequestPath
           v-if="run"
           :path="path"
+          :labels="labels"
           @show-span="showSpan"
         />
 
         <section
           v-if="run"
           ref="traceEl"
-          aria-label="Trace"
+          :aria-label="copy.traceTitle"
           class="flex min-w-0 scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
         >
           <Subheader
-            title="Trace"
-            description="One row per span, placed against the run's own clock. Select a row to read what it measured."
+            :title="copy.traceTitle"
+            :description="copy.traceDescription"
             size="small"
           />
           <Trace
             :key="run.id"
             v-model:selected-key="selectedSpan"
             :spans="run.spans"
-            :aria-label="`Trace of ${run.id}`"
+            :aria-label="copy.traceOf(run.id)"
           />
         </section>
 
         <section
           v-if="run"
-          aria-label="Logs"
+          :aria-label="copy.logsTitle"
           class="flex min-w-0 flex-col gap-(--layout-group-gap)"
         >
           <Subheader
-            title="Logs"
-            description="What the function printed while it ran, on the same clock as the trace."
+            :title="copy.logsTitle"
+            :description="copy.logsDescription"
             size="small"
           >
             <template
@@ -450,18 +464,18 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
               <StatusIndicator
                 severity="warning"
                 live
-                label="Streaming"
+                :label="copy.streaming"
               />
             </template>
           </Subheader>
           <LogViewer
             :lines="lines"
             :loading="running && !lines.length"
-            loading-label="Waiting for the function to finish…"
+            :loading-label="copy.logsLoading"
             copyable
           >
             <LogViewerContent>
-              <template #empty>No log lines yet.</template>
+              <template #empty>{{ copy.logsEmpty }}</template>
             </LogViewerContent>
           </LogViewer>
         </section>
@@ -753,6 +767,9 @@ export const formatInvocationDuration = (
   import Subheader from '@aziontech/ui/subheader'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { INVOCATIONS_COPY, type InvocationsCopy } from '../invocations-copy'
 
   /** One resource on the request path. */
   export interface InvocationPathNode {
@@ -777,13 +794,19 @@ export const formatInvocationDuration = (
   export interface InvocationRequestPathProps {
     /** The resources the request travelled, in order. */
     path: InvocationPathNode[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<InvocationsCopy>
   }
 
-  defineProps<InvocationRequestPathProps>()
+  const props = withDefaults(defineProps<InvocationRequestPathProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'show-span': [spanId: string]
   }>()
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const FLOW_NODE_CARD_CLASS =
     'flex w-full min-w-0 flex-col ' +
@@ -794,19 +817,19 @@ export const formatInvocationDuration = (
 
 <template>
   <section
-    aria-label="Request path"
+    :aria-label="copy.pathTitle"
     class="flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <Subheader
-      title="Request path"
-      description="The resources this invocation travelled, and the time it spent in each one."
+      :title="copy.pathTitle"
+      :description="copy.pathDescription"
       size="small"
     />
     <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
       <FlowDiagram
         align="start"
         :show-ports="false"
-        aria-label="Request path"
+        :aria-label="copy.pathTitle"
       >
         <FlowDiagram.Node
           v-for="node in path"
@@ -844,12 +867,12 @@ export const formatInvocationDuration = (
                 v-if="node.spanId"
                 class="ms-auto flex shrink-0 items-center"
               >
-                <Tooltip :content="`Show ${node.title} in the trace`">
+                <Tooltip :content="copy.showInTrace(node.title)">
                   <IconButton
                     icon="az az-align-left"
                     variant="outline"
                     size="small"
-                    :aria-label="`Show ${node.title} in the trace`"
+                    :aria-label="copy.showInTrace(node.title)"
                     @click="emit('show-span', node.spanId)"
                   />
                 </Tooltip>
@@ -890,8 +913,14 @@ export const formatInvocationDuration = (
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { InvocationsFunction, InvocationsInvocation } from '../detail-invocations.vue'
+  import {
+    INVOCATIONS_COPY,
+    type InvocationsCopy,
+    invocationStatusLabel
+  } from '../invocations-copy'
   import { formatInvocationTime } from '../invocations-format'
 
   export interface InvocationSummaryCardProps {
@@ -907,9 +936,13 @@ export const formatInvocationDuration = (
     running: boolean
     /** The started, completed, duration and location facts. */
     facts: { label: string; value: string }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<InvocationsCopy>
   }
 
-  defineProps<InvocationSummaryCardProps>()
+  const props = withDefaults(defineProps<InvocationSummaryCardProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     replay: [event: MouseEvent]
@@ -919,6 +952,8 @@ export const formatInvocationDuration = (
       value: DropdownMenuItemValue
     ]
   }>()
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const { formatDate } = useLocale()
   const formatTime = (value: Date) => formatInvocationTime(formatDate, value)
@@ -943,7 +978,7 @@ export const formatInvocationDuration = (
           />
           <div class="flex min-w-0 max-w-1/2 shrink-0">
             <Tooltip
-              :content="`Open ${fn.name} in Functions`"
+              :content="copy.openFunction(fn.name)"
               class="w-full"
             >
               <Link
@@ -962,21 +997,21 @@ export const formatInvocationDuration = (
           <CopyButton
             variant="outline"
             :value="run.id"
-            aria-label="Copy invocation ID"
+            :aria-label="copy.copyInvocationId"
             class="shrink-0"
             size="small"
           />
           <StatusIndicator
             :severity="severity"
             :loading="running"
-            :label="run.status"
+            :label="invocationStatusLabel(copy, run.status)"
             class="shrink-0"
           />
         </div>
 
         <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
           <Button
-            label="Replay"
+            :label="copy.replay"
             variant="secondary"
             size="medium"
             icon="az az-replay"
@@ -990,9 +1025,9 @@ export const formatInvocationDuration = (
             @select="(_event, value) => emit('pick', String(value))"
           >
             <DropdownMenu.Trigger>
-              <Tooltip content="Pick another invocation of this function">
+              <Tooltip :content="copy.recentTooltip">
                 <Button
-                  label="Recent"
+                  :label="copy.recent"
                   variant="outline"
                   size="medium"
                   icon="az az-history"
@@ -1000,7 +1035,7 @@ export const formatInvocationDuration = (
               </Tooltip>
             </DropdownMenu.Trigger>
 
-            <DropdownMenu.Group label="Recent invocations">
+            <DropdownMenu.Group :label="copy.recentGroup">
               <DropdownMenu.Item
                 v-for="option in runs"
                 :key="option.id"
@@ -1010,7 +1045,8 @@ export const formatInvocationDuration = (
               >
                 <template #trailing>
                   <span class="text-label-sm text-(--text-muted)">
-                    {{ option.status }} · {{ formatTime(option.startedAt) }}
+                    {{ invocationStatusLabel(copy, option.status) }} ·
+                    {{ formatTime(option.startedAt) }}
                   </span>
                 </template>
               </DropdownMenu.Item>
@@ -1023,12 +1059,12 @@ export const formatInvocationDuration = (
             @select="(event, value) => emit('invocation-action', event, value)"
           >
             <DropdownMenu.Trigger>
-              <Tooltip content="Invocation actions">
+              <Tooltip :content="copy.actions">
                 <IconButton
                   icon="az az-ellipsis"
                   variant="outline"
                   size="medium"
-                  aria-label="Invocation actions"
+                  :aria-label="copy.actions"
                 />
               </Tooltip>
             </DropdownMenu.Trigger>
@@ -1036,7 +1072,7 @@ export const formatInvocationDuration = (
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="events"
-                label="Open in Real-Time Events"
+                :label="copy.openEvents"
               >
                 <template #leading>
                   <i
@@ -1047,7 +1083,7 @@ export const formatInvocationDuration = (
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 value="settings"
-                label="Function settings"
+                :label="copy.functionSettings"
               >
                 <template #leading>
                   <i
@@ -1089,7 +1125,7 @@ export const formatInvocationDuration = (
           <CopyButton
             variant="outline"
             :value="run.trigger"
-            aria-label="Copy the request that triggered this invocation"
+            :aria-label="copy.copyTrigger"
             class="shrink-0"
             size="small"
           />
@@ -1104,4 +1140,82 @@ export const formatInvocationDuration = (
     </template>
   </Card>
 </template>
+```
+
+## `invocations-copy.ts`
+
+```ts
+import type { InvocationsStatus } from './detail-invocations.vue'
+
+export const INVOCATIONS_COPY = {
+  title: 'Invocation',
+  description:
+    'One run of this function, end to end: the path the request took and what each step cost.',
+
+  statusCompleted: 'Completed',
+  statusFailed: 'Failed',
+  statusRunning: 'Running',
+  openFunction: (name: string) => `Open ${name} in Functions`,
+  copyInvocationId: 'Copy invocation ID',
+  replay: 'Replay',
+  recent: 'Recent',
+  recentTooltip: 'Pick another invocation of this function',
+  recentGroup: 'Recent invocations',
+  actions: 'Invocation actions',
+  openEvents: 'Open in Real-Time Events',
+  functionSettings: 'Function settings',
+  copyTrigger: 'Copy the request that triggered this invocation',
+
+  factStarted: 'Started',
+  factCompleted: 'Completed',
+  factNotYet: 'Not yet',
+  factDuration: 'Duration',
+  factLocation: 'Location',
+
+  pathTitle: 'Request path',
+  pathDescription: 'The resources this invocation travelled, and the time it spent in each one.',
+  showInTrace: (name: string) => `Show ${name} in the trace`,
+  notReached: 'Not reached',
+  nodeService: 'Service',
+  nodeResource: 'Resource',
+  nodeFunction: 'Function',
+  nodeOrigin: 'Origin',
+  stateLive: 'Live',
+  stateActive: 'Active',
+  stateFailed: 'Failed',
+  stateRunning: 'Running',
+  stateTimedOut: 'Timed out',
+  stateWaiting: 'Waiting',
+  stateAnswered: 'Answered',
+  fieldAddress: 'Address',
+  fieldLocation: 'Location',
+  fieldMatchedRule: 'Matched rule',
+  fieldPhase: 'Phase',
+  fieldRuntime: 'Runtime',
+  fieldTimeInFunction: 'Time in function',
+  fieldHost: 'Host',
+  fieldTimeAtOrigin: 'Time at origin',
+
+  traceTitle: 'Trace',
+  traceDescription:
+    "One row per span, placed against the run's own clock. Select a row to read what it measured.",
+  traceOf: (id: string) => `Trace of ${id}`,
+
+  logsTitle: 'Logs',
+  logsDescription: 'What the function printed while it ran, on the same clock as the trace.',
+  streaming: 'Streaming',
+  logsLoading: 'Waiting for the function to finish…',
+  logsEmpty: 'No log lines yet.'
+}
+
+export type InvocationsCopy = typeof INVOCATIONS_COPY
+
+const STATUS_KEYS = {
+  Completed: 'statusCompleted',
+  Failed: 'statusFailed',
+  Running: 'statusRunning'
+} as const satisfies Record<InvocationsStatus, keyof InvocationsCopy>
+
+export const invocationStatusLabel = (copy: InvocationsCopy, status: InvocationsStatus) =>
+  copy[STATUS_KEYS[status]]
 ```

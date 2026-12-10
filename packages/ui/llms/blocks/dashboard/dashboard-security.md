@@ -221,6 +221,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `security-copy.ts`; pass `labels` with any key (`{ requestsBlocked: 'Requisições bloqueadas' }`) to replace it.
 - **Title:** `Security`. **Description:** `Requests your rules blocked and inspected, and the settings that need a decision.`
 - **Attention title:** the problem as a statement. `Service without a rule set`.
 - **Attention description:** one sentence of evidence with a figure. `SQL injection against the API rose 64% in the last hour.`
@@ -297,6 +298,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     sampleSummary
   } from './sample'
   import { runSecurityOption, securityCards, securityQuery } from './security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from './security-copy'
 
   /** The period every region reads. */
   export type SecurityPeriod = '1h' | '24h' | '7d' | '30d'
@@ -376,6 +378,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     end: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type SecurityDashboardLabels = Partial<SecurityCopy>
+
   export interface SecurityDashboardProps {
     /** The three summary tiles. Left out, the sample renders. */
     summary?: SecuritySummary
@@ -399,6 +404,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     error?: string
     /** The Source IP search the dashboard opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SecurityDashboardLabels
   }
 
   const props = withDefaults(defineProps<SecurityDashboardProps>(), {
@@ -412,7 +419,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     range: undefined,
     loading: false,
     error: '',
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -420,6 +428,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   }>()
 
   const period = defineModel<SecurityPeriod>('period', { default: '24h' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const cards = computed(() => securityCards(copy.value))
 
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
@@ -463,20 +474,16 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     }
   }
 
-  const fallbackPeriod = {
-    value: '24h',
-    label: 'Last 24 hours',
-    comparison: 'vs previous 24 hours'
-  }
-  const periods = [
-    { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-    fallbackPeriod,
-    { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-    { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
-  ]
-  const periodLabel = (value: string) => periods.find((entry) => entry.value === value)?.label ?? ''
+  const periods = computed(() => [
+    { value: '1h', label: copy.value.lastHour, comparison: copy.value.lastHourComparison },
+    { value: '24h', label: copy.value.last24Hours, comparison: copy.value.last24HoursComparison },
+    { value: '7d', label: copy.value.last7Days, comparison: copy.value.last7DaysComparison },
+    { value: '30d', label: copy.value.last30Days, comparison: copy.value.last30DaysComparison }
+  ])
+  const periodLabel = (value: string) =>
+    periods.value.find((entry) => entry.value === value)?.label ?? ''
   const currentPeriod = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? fallbackPeriod
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
   )
   const periodComparison = computed(() => currentPeriod.value.comparison)
   const periodSlug = computed(() => currentPeriod.value.label.toLowerCase().replaceAll(' ', '-'))
@@ -489,10 +496,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
   const formatPercent = (value: number) => `${fixed(value, value >= 10 ? 0 : 1)}%`
 
-  const forms = [
-    { label: 'Line', value: 'line' },
-    { label: 'Bar', value: 'bar' }
-  ]
+  const forms = computed(() => [
+    { label: copy.value.formLine, value: 'line' },
+    { label: copy.value.formBar, value: 'bar' }
+  ])
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
@@ -520,21 +527,25 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   }
 
   const card = (id: SecurityCardId) => ({
-    title: securityCards[id].label,
-    hint: securityCards[id].description,
-    subject: securityCards[id].subject,
+    title: cards.value[id].label,
+    hint: cards.value[id].description,
+    subject: cards.value[id].subject,
     change: changeTag(id),
     blocked: blocked.value,
     error: props.error
   })
 
   const onCardOption = (id: SecurityCardId, value: string | number) =>
-    runSecurityOption(value, {
-      query: securityQuery(securityCards[id], range.value),
-      filename: `${id}-${periodSlug.value}.csv`,
-      columns: securityCards[id].columns,
-      rows: cardRows[id]
-    })
+    runSecurityOption(
+      value,
+      {
+        query: securityQuery(cards.value[id], range.value),
+        filename: `${id}-${periodSlug.value}.csv`,
+        columns: cards.value[id].columns,
+        rows: cardRows[id]
+      },
+      copy.value
+    )
 
   const barCards = ['categories', 'countries'] as const
 </script>
@@ -543,8 +554,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Security"
-        description="Requests your rules blocked and inspected, and the settings that need a decision."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Select
@@ -554,7 +565,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             size="medium"
             :display-value="periodLabel"
           >
-            <Select.Trigger aria-label="Period" />
+            <Select.Trigger :aria-label="copy.period" />
             <Select.Content />
           </Select>
         </template>
@@ -562,15 +573,15 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load security data. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-security__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
       <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-3">
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Requests blocked"
+            :label="copy.requestsBlocked"
             :value="summary.blocked.value"
             :format-value="formatCount"
             :delta="summary.blocked.delta"
@@ -581,15 +592,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :error="error"
           >
             <template #aside>
-              <Hint
-                content="Requests a security rule identified as attacks and blocked before they reached a service."
-              />
+              <Hint :content="copy.requestsBlockedHint" />
             </template>
           </StatTile>
         </li>
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Requests inspected"
+            :label="copy.requestsInspected"
             :value="summary.inspected.value"
             :format-value="formatCount"
             :delta="summary.inspected.delta"
@@ -599,13 +608,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :error="error"
           >
             <template #aside>
-              <Hint content="Requests checked against security rules across every service." />
+              <Hint :content="copy.requestsInspectedHint" />
             </template>
           </StatTile>
         </li>
         <li class="flex min-w-0 flex-col">
           <StatTile
-            label="Block rate"
+            :label="copy.blockRate"
             :value="summary.blockRate.value"
             :format-value="formatPercent"
             :delta="summary.blockRate.delta"
@@ -616,21 +625,21 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :error="error"
           >
             <template #aside>
-              <Hint content="Share of inspected requests blocked as attacks." />
+              <Hint :content="copy.blockRateHint" />
             </template>
           </StatTile>
         </li>
       </ul>
       <EmptyState
         v-if="empty"
-        title="No security rules protect your services"
-        description="Security metrics and the Needs attention list appear once a rule set protects a service."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         icon="az az-shield"
         bordered
       >
         <template #actions>
           <Button
-            label="Add rule set"
+            :label="copy.addRuleSet"
             variant="primary"
             size="medium"
             icon="az az-plus"
@@ -647,6 +656,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :span="8"
           v-bind="card('matched')"
           :forms="forms"
+          :labels="labels"
           @expand="openExpanded('matched')"
           @select="(_event, value) => onCardOption('matched', value)"
         >
@@ -656,6 +666,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :format-value="formatCount"
             :bar="form === 'bar'"
             :loading="loading"
+            :labels="labels"
           />
         </SecurityCard>
         <AttentionCard
@@ -663,27 +674,30 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :blocked="blocked"
           :loading="loading"
           :error="error"
+          :labels="labels"
         />
         <SecurityCard
           v-for="id in barCards"
           :key="id"
           :span="6"
           v-bind="card(id)"
+          :labels="labels"
           @expand="openExpanded(id)"
           @select="(_event, value) => onCardOption(id, value)"
         >
           <BarList
             :items="id === 'categories' ? categories : countries"
             :format-value="formatCount"
-            empty-title="No blocked requests in this period"
+            :empty-title="copy.noBlockedRequests"
             :loading="loading"
-            :aria-label="securityCards[id].label"
+            :aria-label="cards[id].label"
           />
         </SecurityCard>
         <SecurityCard
           :span="12"
           v-bind="card('ips')"
           wide
+          :labels="labels"
           @expand="openExpanded('ips')"
           @select="(_event, value) => onCardOption('ips', value)"
         >
@@ -692,6 +706,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :rows="sourceIps"
             :format-count="formatCount"
             :loading="loading"
+            :labels="labels"
           />
         </SecurityCard>
       </div>
@@ -706,6 +721,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       :source-ips="sourceIps"
       :forms="forms"
       :format-count="formatCount"
+      :labels="labels"
     />
   </div>
 </template>
@@ -1344,8 +1360,10 @@ export const sampleActorRows: ActorActivityRow[] = [
   import Link from '@aziontech/ui/link'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { SecurityAttentionEntry } from '../dashboard-security.vue'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface AttentionCardProps {
     /** The entries that need a decision. */
@@ -1356,21 +1374,25 @@ export const sampleActorRows: ActorActivityRow[] = [
     loading: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  defineProps<AttentionCardProps>()
+  const props = withDefaults(defineProps<AttentionCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
 </script>
 
 <template>
   <ChartCard :span="4">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>Needs attention</ChartCard.Title>
-        <Hint content="Settings and traffic on your services that ask for a decision." />
+        <ChartCard.Title>{{ copy.attentionTitle }}</ChartCard.Title>
+        <Hint :content="copy.attentionHint" />
       </span>
       <ChartCard.Action v-if="!blocked">
         <Tag
-          :label="`${attention.length} open`"
+          :label="copy.openCount(attention.length)"
           severity="neutral"
           size="small"
         />
@@ -1445,8 +1467,10 @@ export const sampleActorRows: ActorActivityRow[] = [
 ```ts
 <script setup lang="ts">
   import Chart from '@aziontech/ui/chart'
+  import { computed } from 'vue'
 
   import type { SecurityMatchedRequests } from '../dashboard-security.vue'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface MatchedChartProps {
     /** The Blocked and Logged series with their labels. */
@@ -1461,15 +1485,20 @@ export const sampleActorRows: ActorActivityRow[] = [
     loading?: boolean
     /** Accessible name of the chart. */
     ariaLabel?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  withDefaults(defineProps<MatchedChartProps>(), {
+  const props = withDefaults(defineProps<MatchedChartProps>(), {
     height: undefined,
     loading: false,
-    ariaLabel: ''
+    ariaLabel: '',
+    labels: () => ({})
   })
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1479,8 +1508,8 @@ export const sampleActorRows: ActorActivityRow[] = [
     :labels="matched.labels"
     :format-value="formatValue"
     :height="height"
-    empty-title="No matched requests in this period"
-    empty-description="Nothing was recorded in this period."
+    :empty-title="copy.matchedEmptyTitle"
+    :empty-description="copy.nothingRecorded"
     :loading="loading"
     :aria-label="ariaLabel || undefined"
   >
@@ -1510,6 +1539,9 @@ export const sampleActorRows: ActorActivityRow[] = [
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   /** The change tag beside the Sum tag. */
   export interface SecurityCardChange {
@@ -1540,9 +1572,15 @@ export const sampleActorRows: ActorActivityRow[] = [
     blocked: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  withDefaults(defineProps<SecurityCardProps>(), { forms: () => [], wide: false })
+  const props = withDefaults(defineProps<SecurityCardProps>(), {
+    forms: () => [],
+    wide: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     expand: [event: MouseEvent]
@@ -1553,10 +1591,12 @@ export const sampleActorRows: ActorActivityRow[] = [
 
   defineSlots<{ default(): unknown }>()
 
-  const menuOptions = [
-    { value: 'query', label: 'Copy query' },
-    { value: 'export', label: 'Export CSV' }
-  ]
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+
+  const menuOptions = computed(() => [
+    { value: 'query', label: copy.value.copyQuery },
+    { value: 'export', label: copy.value.exportCsv }
+  ])
 </script>
 
 <template>
@@ -1571,7 +1611,7 @@ export const sampleActorRows: ActorActivityRow[] = [
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) sm:flex lg:hidden xl:flex data-wide:lg:flex"
         >
-          <span class="text-label-sm text-(--text-muted)">Sum</span>
+          <span class="text-label-sm text-(--text-muted)">{{ copy.sum }}</span>
           <Tag
             v-if="change"
             :label="change.label"
@@ -1584,15 +1624,15 @@ export const sampleActorRows: ActorActivityRow[] = [
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartForm(title)"
           />
         </span>
-        <Tooltip content="Expand">
+        <Tooltip :content="copy.expand">
           <IconButton
             icon="az az-app-window"
             variant="ghost"
             size="small"
-            :aria-label="`Expand ${title}`"
+            :aria-label="copy.expandCard(title)"
             :disabled="blocked"
             @click="(event: MouseEvent) => emit('expand', event)"
           />
@@ -1607,7 +1647,7 @@ export const sampleActorRows: ActorActivityRow[] = [
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptions(title)"
               :disabled="blocked"
             />
           </DropdownMenu.Trigger>
@@ -1650,6 +1690,7 @@ export const sampleActorRows: ActorActivityRow[] = [
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import type {
     SecurityCardId,
@@ -1657,6 +1698,7 @@ export const sampleActorRows: ActorActivityRow[] = [
     SecuritySourceIp
   } from '../dashboard-security.vue'
   import { ipColumns, securityCards } from '../security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
   import MatchedChart from './matched-chart.vue'
 
   export interface SecurityDialogProps {
@@ -1674,12 +1716,18 @@ export const sampleActorRows: ActorActivityRow[] = [
     forms: ToggleGroupOption[]
     /** Writes a request count. */
     formatCount: (value: number) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  defineProps<SecurityDialogProps>()
+  const props = withDefaults(defineProps<SecurityDialogProps>(), { labels: () => ({}) })
 
   const open = defineModel<boolean>('open', { default: false })
   const form = defineModel<string>('form', { default: 'line' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const cards = computed(() => securityCards(copy.value))
+  const columns = computed(() => ipColumns(copy.value))
 </script>
 
 <template>
@@ -1690,8 +1738,8 @@ export const sampleActorRows: ActorActivityRow[] = [
     <DialogContent>
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-          <DialogTitle>{{ securityCards[cardId].label }}</DialogTitle>
-          <DialogDescription>{{ securityCards[cardId].description }}</DialogDescription>
+          <DialogTitle>{{ cards[cardId].label }}</DialogTitle>
+          <DialogDescription>{{ cards[cardId].description }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -1702,7 +1750,7 @@ export const sampleActorRows: ActorActivityRow[] = [
                 v-model="form"
                 :options="forms"
                 size="small"
-                :aria-label="`Chart form for ${securityCards[cardId].label}`"
+                :aria-label="copy.chartForm(cards[cardId].label)"
               />
             </div>
             <MatchedChart
@@ -1710,20 +1758,21 @@ export const sampleActorRows: ActorActivityRow[] = [
               :format-value="formatCount"
               :bar="form === 'bar'"
               :height="420"
-              :aria-label="securityCards[cardId].label"
+              :aria-label="cards[cardId].label"
+              :labels="labels"
             />
           </template>
           <BarList
             v-else-if="cardId === 'categories' || cardId === 'countries'"
             :items="cardId === 'categories' ? categories : countries"
             :format-value="formatCount"
-            empty-title="No blocked requests in this period"
-            :aria-label="securityCards[cardId].label"
+            :empty-title="copy.noBlockedRequests"
+            :aria-label="cards[cardId].label"
           />
           <DataTable
             v-else
             :data="sourceIps"
-            :columns="ipColumns"
+            :columns="columns"
             row-key="id"
             sortable
             density="compact"
@@ -1733,8 +1782,8 @@ export const sampleActorRows: ActorActivityRow[] = [
               <EmptyState
                 size="small"
                 icon="az az-shield"
-                title="No blocked requests in this period"
-                description="Nothing was recorded in this period."
+                :title="copy.noBlockedRequests"
+                :description="copy.nothingRecorded"
               />
             </template>
             <template #cell-requests="{ row }">
@@ -1764,6 +1813,7 @@ export const sampleActorRows: ActorActivityRow[] = [
 
   import type { SecuritySourceIp } from '../dashboard-security.vue'
   import { ipColumns } from '../security-cards'
+  import { SECURITY_COPY, type SecurityCopy } from '../security-copy'
 
   export interface SourceIpSearchProps {
     /** The Top source IPs rows. */
@@ -1772,17 +1822,22 @@ export const sampleActorRows: ActorActivityRow[] = [
     formatCount: (value: number) => string
     /** The period is loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SecurityCopy>
   }
 
-  const props = defineProps<SourceIpSearchProps>()
+  const props = withDefaults(defineProps<SourceIpSearchProps>(), { labels: () => ({}) })
 
   const search = defineModel<string>('search', { default: '' })
+
+  const copy = computed<SecurityCopy>(() => ({ ...SECURITY_COPY, ...props.labels }))
+  const columns = computed(() => ipColumns(copy.value))
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
       matchesText(
         row,
         search.value,
-        ipColumns.flatMap((column) => column.accessorKey ?? [])
+        columns.value.flatMap((column) => column.accessorKey ?? [])
       )
     )
   )
@@ -1795,8 +1850,8 @@ export const sampleActorRows: ActorActivityRow[] = [
         <Input
           v-model="search"
           size="medium"
-          placeholder="Search addresses, networks or attacks"
-          aria-label="Search addresses, networks or attacks"
+          :placeholder="copy.ipSearch"
+          :aria-label="copy.ipSearch"
         >
           <template #leading>
             <i
@@ -1809,7 +1864,7 @@ export const sampleActorRows: ActorActivityRow[] = [
     </div>
     <DataTable
       :data="matchingRows"
-      :columns="ipColumns"
+      :columns="columns"
       row-key="id"
       sortable
       density="compact"
@@ -1821,8 +1876,8 @@ export const sampleActorRows: ActorActivityRow[] = [
         <EmptyState
           size="small"
           icon="az az-search"
-          title="No matching rows"
-          description="Change the search."
+          :title="copy.noMatchingRows"
+          :description="copy.changeSearch"
         />
       </template>
       <template #cell-requests="{ row }">
@@ -1848,6 +1903,7 @@ import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
 
 import type { SecurityCardId, SecurityPeriodRange } from './dashboard-security.vue'
+import type { SecurityCopy } from './security-copy'
 
 /** The fixed part of one card: its title, its query and its CSV columns. */
 export interface SecurityCardSpec {
@@ -1886,55 +1942,56 @@ const ipColumn = (id: string, header: string): TableColumn => ({
   principal: id === 'remoteAddress'
 })
 
-export const ipColumns: TableColumn[] = [
-  ipColumn('remoteAddress', 'IP address'),
-  ipColumn('asn', 'Network'),
-  ipColumn('country', 'Country'),
-  ipColumn('category', 'Main attack'),
-  ipColumn('requests', 'Blocked requests')
+export const ipColumns = (copy: SecurityCopy): TableColumn[] => [
+  ipColumn('remoteAddress', copy.columnIpAddress),
+  ipColumn('asn', copy.columnNetwork),
+  ipColumn('country', copy.columnCountry),
+  ipColumn('category', copy.columnMainAttack),
+  ipColumn('requests', copy.columnBlockedRequests)
 ]
 
-const blockedColumn: CsvColumn = { header: 'Blocked requests', id: 'value' }
-
-export const securityCards: Record<SecurityCardId, SecurityCardSpec> = {
-  matched: {
-    label: 'Matched requests over time',
-    description: 'Requests that matched a rule: blocked, or logged and allowed through.',
-    subject: 'matched requests over time',
-    fields: ['ts', 'action', 'requests'],
-    orderBy: 'ts_ASC',
-    columns: [
-      { header: 'Time', id: 'ts' },
-      { header: 'Blocked', id: 'blocked' },
-      { header: 'Logged', id: 'logged' }
-    ]
-  },
-  categories: {
-    label: 'Blocked requests by attack category',
-    description: 'Blocked requests, broken down by the attack category of the rule they matched.',
-    subject: 'blocked requests by attack category',
-    fields: ['attackCategory', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: [{ header: 'Attack category', id: 'name' }, blockedColumn]
-  },
-  countries: {
-    label: 'Blocked requests by country',
-    description: 'Blocked requests, broken down by the country they came from.',
-    subject: 'blocked requests by country',
-    fields: ['country', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: [{ header: 'Country', id: 'name' }, blockedColumn]
-  },
-  ips: {
-    label: 'Top source IPs by blocked requests',
-    description: 'The addresses blocked most often, with their network and main attack.',
-    subject: 'top source IPs by blocked requests',
-    fields: ['remoteAddress', 'asn', 'country', 'attackCategory', 'requests'],
-    orderBy: 'requests_DESC',
-    columns: ipColumns.map((column) => ({
-      header: String(column.header),
-      id: column.id ?? ''
-    }))
+export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, SecurityCardSpec> => {
+  const blockedColumn: CsvColumn = { header: copy.columnBlockedRequests, id: 'value' }
+  return {
+    matched: {
+      label: copy.matchedTitle,
+      description: copy.matchedDescription,
+      subject: copy.matchedSubject,
+      fields: ['ts', 'action', 'requests'],
+      orderBy: 'ts_ASC',
+      columns: [
+        { header: copy.columnTime, id: 'ts' },
+        { header: copy.columnBlocked, id: 'blocked' },
+        { header: copy.columnLogged, id: 'logged' }
+      ]
+    },
+    categories: {
+      label: copy.categoriesTitle,
+      description: copy.categoriesDescription,
+      subject: copy.categoriesSubject,
+      fields: ['attackCategory', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: [{ header: copy.columnAttackCategory, id: 'name' }, blockedColumn]
+    },
+    countries: {
+      label: copy.countriesTitle,
+      description: copy.countriesDescription,
+      subject: copy.countriesSubject,
+      fields: ['country', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: [{ header: copy.columnCountry, id: 'name' }, blockedColumn]
+    },
+    ips: {
+      label: copy.ipsTitle,
+      description: copy.ipsDescription,
+      subject: copy.ipsSubject,
+      fields: ['remoteAddress', 'asn', 'country', 'attackCategory', 'requests'],
+      orderBy: 'requests_DESC',
+      columns: ipColumns(copy).map((column) => ({
+        header: String(column.header),
+        id: column.id ?? ''
+      }))
+    }
   }
 }
 
@@ -1954,19 +2011,147 @@ export const securityQuery = (card: SecurityCardSpec, range: SecurityPeriodRange
 
 export const runSecurityOption = async (
   value: string | number,
-  option: SecurityOption
+  option: SecurityOption,
+  copy: SecurityCopy
 ): Promise<void> => {
   if (value !== 'query') {
     downloadCsv(option.filename, toCsv({ columns: option.columns, rows: option.rows() }))
-    toast.success('CSV exported.', { description: option.filename })
+    toast.success(copy.csvExported, { description: option.filename })
     return
   }
   if (await copyText(option.query)) {
-    toast.success('Query copied.', {
-      description: 'Paste it into any GraphQL client that sends your token.'
-    })
+    toast.success(copy.queryCopied, { description: copy.queryCopiedDescription })
   } else {
-    toast.error('The query could not be copied.')
+    toast.error(copy.queryCopyFailed)
   }
 }
+```
+
+## `security-copy.ts`
+
+```ts
+export const SECURITY_COPY = {
+  title: 'Security',
+  description: 'Requests your rules blocked and inspected, and the settings that need a decision.',
+  period: 'Period',
+  loadError: (error: string) => `Couldn't load security data. ${error}`,
+  retry: 'Retry',
+
+  lastHour: 'Last hour',
+  lastHourComparison: 'vs previous hour',
+  last24Hours: 'Last 24 hours',
+  last24HoursComparison: 'vs previous 24 hours',
+  last7Days: 'Last 7 days',
+  last7DaysComparison: 'vs previous 7 days',
+  last30Days: 'Last 30 days',
+  last30DaysComparison: 'vs previous 30 days',
+
+  requestsBlocked: 'Requests blocked',
+  requestsBlockedHint:
+    'Requests a security rule identified as attacks and blocked before they reached a service.',
+  requestsInspected: 'Requests inspected',
+  requestsInspectedHint: 'Requests checked against security rules across every service.',
+  blockRate: 'Block rate',
+  blockRateHint: 'Share of inspected requests blocked as attacks.',
+
+  emptyTitle: 'No security rules protect your services',
+  emptyDescription:
+    'Security metrics and the Needs attention list appear once a rule set protects a service.',
+  addRuleSet: 'Add rule set',
+
+  formLine: 'Line',
+  formBar: 'Bar',
+  sum: 'Sum',
+  expand: 'Expand',
+  expandCard: (title: string) => `Expand ${title}`,
+  moreOptions: (title: string) => `More options for ${title}`,
+  chartForm: (title: string) => `Chart form for ${title}`,
+  copyQuery: 'Copy query',
+  exportCsv: 'Export CSV',
+  csvExported: 'CSV exported.',
+  queryCopied: 'Query copied.',
+  queryCopiedDescription: 'Paste it into any GraphQL client that sends your token.',
+  queryCopyFailed: 'The query could not be copied.',
+
+  matchedTitle: 'Matched requests over time',
+  matchedDescription: 'Requests that matched a rule: blocked, or logged and allowed through.',
+  matchedSubject: 'matched requests over time',
+  matchedEmptyTitle: 'No matched requests in this period',
+  nothingRecorded: 'Nothing was recorded in this period.',
+  categoriesTitle: 'Blocked requests by attack category',
+  categoriesDescription:
+    'Blocked requests, broken down by the attack category of the rule they matched.',
+  categoriesSubject: 'blocked requests by attack category',
+  countriesTitle: 'Blocked requests by country',
+  countriesDescription: 'Blocked requests, broken down by the country they came from.',
+  countriesSubject: 'blocked requests by country',
+  ipsTitle: 'Top source IPs by blocked requests',
+  ipsDescription: 'The addresses blocked most often, with their network and main attack.',
+  ipsSubject: 'top source IPs by blocked requests',
+  noBlockedRequests: 'No blocked requests in this period',
+
+  columnTime: 'Time',
+  columnBlocked: 'Blocked',
+  columnLogged: 'Logged',
+  columnAttackCategory: 'Attack category',
+  columnIpAddress: 'IP address',
+  columnNetwork: 'Network',
+  columnCountry: 'Country',
+  columnMainAttack: 'Main attack',
+  columnBlockedRequests: 'Blocked requests',
+
+  ipSearch: 'Search addresses, networks or attacks',
+  noMatchingRows: 'No matching rows',
+  changeSearch: 'Change the search.',
+
+  attentionTitle: 'Needs attention',
+  attentionHint: 'Settings and traffic on your services that ask for a decision.',
+  openCount: (count: number) => `${count} open`,
+
+  activityTitle: 'Request activity',
+  activityDescription: 'What each actor requested through the rules and what the rules decided.',
+  timeRange: 'Time range',
+  refresh: 'Refresh',
+  filters: 'Filters',
+  hostPlaceholder: 'Filter by host',
+  destinationHost: 'Destination host',
+  destination: 'Destination',
+  outcomes: 'Outcomes',
+  activityComparison: 'vs prior day',
+  outcomesOverTime: 'Outcomes over time',
+  outcomesOverTimeHint: 'Requests per hour, stacked by the outcome the rules gave them.',
+  actors: 'Actors',
+  actorsHint: 'Requests per actor, every outcome included.',
+  actorsList: 'Requests by actor',
+  categories: 'Categories',
+  categoriesHint: 'Requests per category of action, every outcome included.',
+  categoriesList: 'Requests by category',
+  destinations: 'Destinations',
+  destinationsHint: 'Requests per destination host, every outcome included.',
+  destinationsList: 'Requests by destination',
+  noFilterMatchTitle: 'No requests match these filters',
+  noFilterMatchDescription: 'Clear the filters or pick other values.',
+  noRequestsTitle: 'No requests in this time range',
+  noRequestsDescription:
+    'Requests the rules evaluate appear here. Widen the time range to see older ones.',
+  clearFilters: 'Clear filters',
+
+  requests: 'Requests',
+  requestsHint: 'The latest requests, newest first, with the rule that decided each one.',
+  requestsCount: (count: number) => `${count} requests`,
+  columnActor: 'Actor',
+  columnOutcome: 'Outcome',
+  columnCategory: 'Category',
+  columnSeverity: 'Severity',
+  columnDestination: 'Destination',
+  columnMethod: 'Method',
+  columnRule: 'Rule',
+  outcomeAllowed: 'Allowed',
+  outcomeBlocked: 'Blocked',
+  outcomeHeld: 'Held',
+  outcomeApproved: 'Approved',
+  outcomeDenied: 'Denied'
+}
+
+export type SecurityCopy = typeof SECURITY_COPY
 ```

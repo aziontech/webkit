@@ -189,6 +189,7 @@ Then delete `sample.ts` and its import, and give `fields` its own list. A log th
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ searchAriaLabel: 'Buscar eventos' }`) to replace it.
 - **Search:** placeholder names what is searched, e.g. "Search events, hosts, paths or addresses"; `aria-label` "Search events".
 - **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
 - **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
@@ -275,6 +276,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   import { useEventsExplorerLog } from './composables/use-events-explorer-log'
   import { useEventsExplorerSelection } from './composables/use-events-explorer-selection'
   import { useEventsExplorerVolume } from './composables/use-events-explorer-volume'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './lib/events-explorer-copy'
   import EventDocument from './parts/event-document.vue'
   import EventsTable from './parts/events-table.vue'
   import EventsToolbar from './parts/events-toolbar.vue'
@@ -377,6 +379,9 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     filterable: boolean
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type EventsExplorerLabels = Partial<EventsExplorerCopy>
+
   export interface EventsExplorerProps {
     /** The events. Left out, the sample renders. Filtered, searched and paged in the browser unless total is set. */
     events?: EventsExplorerEvent[]
@@ -404,6 +409,8 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     timeZone?: string
     /** An extra test every event must pass besides the filters, such as a typed query. */
     match?: (event: EventsExplorerEvent) => boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: EventsExplorerLabels
   }
 
   const props = withDefaults(defineProps<EventsExplorerProps>(), {
@@ -419,7 +426,8 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     loading: false,
     error: '',
     timeZone: 'UTC',
-    match: undefined
+    match: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -450,10 +458,13 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     }): unknown
   }>()
 
-  const format = useEventsExplorerFormat(() => props.timeZone)
-  const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format)
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+  const readCopy = () => copy.value
+
+  const format = useEventsExplorerFormat(() => props.timeZone, readCopy)
+  const log = useEventsExplorerLog(props, { filters, exclusions, search, page }, format, readCopy)
   const { matchedEvents, eventFields, eventFieldCategories, menuFields, exclusionChips } = log
-  const volume = useEventsExplorerVolume(props, filters, matchedEvents, log.nowDate, format)
+  const volume = useEventsExplorerVolume(props, filters, log, format, readCopy)
 
   const fieldsOpen = ref(true)
   const fieldsWidth = ref(defaultFieldsWidth)
@@ -495,7 +506,8 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     log,
     selection.selectedEvent,
     documentEvent,
-    format
+    format,
+    readCopy
   )
   const traceView = ref<TraceView>('waterfall')
 
@@ -526,6 +538,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
           :loading="loading"
           :export-disabled="!tableEl"
           :disabled="error !== ''"
+          :labels="labels"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
           @export="exportCsv"
         />
@@ -534,6 +547,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
           v-model:filters="filters"
           :menu-fields="menuFields"
           :exclusion-chips="exclusionChips"
+          :labels="labels"
           @remove-exclusion="log.removeExclusion"
         />
       </slot>
@@ -545,10 +559,10 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     >
       <Resizable
         orientation="horizontal"
-        aria-label="Events explorer"
+        :aria-label="copy.explorerAriaLabel"
         class="min-h-0 min-w-0 flex-1"
       >
-        <Resizable.Pane aria-label="Events">
+        <Resizable.Pane :aria-label="copy.eventsPaneAriaLabel">
           <div class="flex h-full min-h-0 min-w-0 flex-1">
             <div
               v-if="showFieldsPanel"
@@ -564,6 +578,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :events="matchedEvents"
                 :shown-columns="shownColumns"
                 :count-state="loading ? 'loading' : error ? 'unknown' : 'ready'"
+                :labels="labels"
                 @toggle-column="toggleColumn"
               />
             </div>
@@ -575,7 +590,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
               <Alert
                 severity="danger"
                 :label="error"
-                action-label="Retry"
+                :action-label="copy.retry"
                 @action="(event: MouseEvent) => emit('retry', event)"
               />
             </div>
@@ -588,7 +603,8 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :summary="volume.summary.value"
                 :error-share-label="volume.errorShareLabel.value"
                 :series="volume.volumeSeries.value"
-                :labels="volume.volumeLabels.value"
+                :periods="volume.volumeLabels.value"
+                :labels="labels"
                 :format-label="format.formatEventClock"
                 :chart-label="volume.chartLabel.value"
                 @select-range="volume.selectVolume"
@@ -611,6 +627,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :no-traffic="noTraffic"
                 :searching="Boolean(search.trim())"
                 :format-clock="format.formatEventClockSeconds"
+                :labels="labels"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
                 @clear-search="search = ''"
@@ -620,7 +637,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
         </Resizable.Pane>
         <Resizable.Handle
           v-if="documentPaneExpanded"
-          aria-label="Resize the event panel"
+          :aria-label="copy.resizeDocumentAriaLabel"
         />
         <Resizable.Pane
           v-model:basis="documentWidth"
@@ -628,7 +645,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
           collapsible
           :min="320"
           :max="512"
-          aria-label="Event document"
+          :aria-label="copy.documentPaneAriaLabel"
         >
           <aside
             :inert="!documentPaneExpanded"
@@ -642,14 +659,14 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 id="event-document-title"
                 class="min-w-0 truncate text-title-sm text-(--text-default)"
               >
-                Event
+                {{ copy.documentTitle }}
               </h2>
-              <Tooltip content="Close">
+              <Tooltip :content="copy.close">
                 <IconButton
                   icon="az az-x"
                   variant="ghost"
                   size="small"
-                  aria-label="Close the event document"
+                  :aria-label="copy.closeDocumentAriaLabel"
                   @click="closeDocument"
                 />
               </Tooltip>
@@ -665,6 +682,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                   :fields="documentFields"
                   :rows="documentRows"
                   :tabs="documentTabs"
+                  :labels="labels"
                 >
                   <template
                     v-if="$slots['document-fields']"
@@ -690,7 +708,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     >
       <DrawerContent>
         <PanelHeader class="w-full">
-          <DrawerTitle>Event</DrawerTitle>
+          <DrawerTitle>{{ copy.documentTitle }}</DrawerTitle>
         </PanelHeader>
         <div
           class="min-h-0 flex-1 overflow-auto outline-none"
@@ -704,6 +722,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
             :fields="documentFields"
             :rows="documentRows"
             :tabs="documentTabs"
+            :labels="labels"
           >
             <template
               v-if="$slots['document-fields']"
@@ -727,6 +746,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
 ```ts
 import type { TraceSpan } from '@aziontech/ui/trace'
 
+import type { QueryEntry, SavedQuery } from './lib/event-query'
 import type {
   EventsExplorerEvent,
   EventsExplorerEventLevel,
@@ -1100,6 +1120,44 @@ const seedEvents = (): EventsExplorerEvent[] => {
 }
 
 export const sampleEvents: EventsExplorerEvent[] = seedEvents()
+
+export const sampleRecentQueries = (): QueryEntry[] => [
+  {
+    text: 'status >= 500',
+    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
+  },
+  {
+    text: 'source = security AND level = Warning',
+    query: {
+      tokens: [
+        { propertyKey: 'source', operator: '=', value: 'security' },
+        { propertyKey: 'level', operator: '=', value: 'Warning' }
+      ],
+      operation: 'and'
+    }
+  }
+]
+
+export const sampleSavedQueries = (): SavedQuery[] => [
+  {
+    id: 'q1',
+    name: 'Server errors',
+    text: 'status >= 500',
+    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
+  },
+  {
+    id: 'q2',
+    name: 'Cache misses on the API',
+    text: 'cacheStatus = MISS AND host = api.example.com',
+    query: {
+      tokens: [
+        { propertyKey: 'cacheStatus', operator: '=', value: 'MISS' },
+        { propertyKey: 'host', operator: '=', value: 'api.example.com' }
+      ],
+      operation: 'and'
+    }
+  }
+]
 ```
 
 ## `composables/use-event-query-range.ts`
@@ -1236,16 +1294,17 @@ import type { PropertyFilterQuery, PropertyFilterSubmit } from '@aziontech/ui/pr
 import { matchesQuery } from '@aziontech/ui/use-collection'
 import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
-import { eventSources } from '../lib/event-log'
+import { eventSourcesOf } from '../lib/event-log'
 import {
   filtersFromQuery,
   type QueryEntry,
-  queryProperties,
+  queryPropertiesOf,
   queryToText,
   searchableFields,
   tokensForFilters
 } from '../lib/event-query'
-import { sampleEvents } from '../sample'
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
+import { sampleEvents, sampleRecentQueries } from '../sample'
 import type { EventsExplorerEvent, EventsExplorerFilters } from '../view-events-explorer.vue'
 import type { UseEventQueryRangeReturn } from './use-event-query-range'
 
@@ -1285,23 +1344,6 @@ const initialQuery: PropertyFilterQuery = {
   operation: 'and'
 }
 
-const initialRecent = (): QueryEntry[] => [
-  {
-    text: 'status >= 500',
-    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
-  },
-  {
-    text: 'source = security AND level = Warning',
-    query: {
-      tokens: [
-        { propertyKey: 'source', operator: '=', value: 'security' },
-        { propertyKey: 'level', operator: '=', value: 'Warning' }
-      ],
-      operation: 'and'
-    }
-  }
-]
-
 const writable = <T>(source: { value: T }) =>
   computed({
     get: () => source.value,
@@ -1316,14 +1358,14 @@ interface QueryState {
   appliedText: Ref<string>
   page: Ref<number>
   recentQueries: Ref<QueryEntry[]>
+  copy: () => EventsExplorerCopy
 }
 
 const queryApplier =
   (state: QueryState) =>
   ({ text, query }: PropertyFilterSubmit) => {
     if (!query) {
-      state.queryNotice.value =
-        'This query mixes AND and OR. Use one of them throughout, then press Enter again.'
+      state.queryNotice.value = state.copy().queryMixedOperators
       return
     }
     state.queryNotice.value = ''
@@ -1338,25 +1380,39 @@ const queryApplier =
     ].slice(0, recentLimit)
   }
 
-export function useEventQuery(timeRange: UseEventQueryRangeReturn): UseEventQueryReturn {
+const appliedMatcher =
+  (appliedQuery: Ref<PropertyFilterQuery>, copy: () => EventsExplorerCopy) =>
+  (event: EventsExplorerEvent) =>
+    matchesQuery(
+      { ...event, sourceLabel: eventSourcesOf(copy())[event.source] ?? event.source },
+      appliedQuery.value,
+      queryPropertiesOf(copy()),
+      searchableFields
+    )
+
+export function useEventQuery(
+  timeRange: UseEventQueryRangeReturn,
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseEventQueryReturn {
   const queryText = ref(queryToText(initialQuery))
   const appliedQuery = ref<PropertyFilterQuery>(initialQuery)
   const appliedText = ref(queryText.value)
   const queryNotice = ref('')
   const page = ref(1)
-  const recentQueries = ref<QueryEntry[]>(initialRecent())
+  const recentQueries = ref<QueryEntry[]>(sampleRecentQueries())
 
-  const applyQuery = queryApplier({ queryNotice, appliedQuery, appliedText, page, recentQueries })
+  const applyQuery = queryApplier({
+    queryNotice,
+    appliedQuery,
+    appliedText,
+    page,
+    recentQueries,
+    copy
+  })
 
   const submitQuery = (_event: KeyboardEvent, payload: PropertyFilterSubmit) => applyQuery(payload)
 
-  const matchesAppliedQuery = (event: EventsExplorerEvent) =>
-    matchesQuery(
-      { ...event, sourceLabel: eventSources[event.source] ?? event.source },
-      appliedQuery.value,
-      queryProperties,
-      searchableFields
-    )
+  const matchesAppliedQuery = appliedMatcher(appliedQuery, copy)
 
   const runQuery = (entry: QueryEntry) => {
     queryText.value = entry.text
@@ -1494,6 +1550,7 @@ import type { FilterMenuValue } from '@aziontech/ui/filter-menu'
 import { computed, type ComputedRef } from 'vue'
 
 import { canFilterField, type EventRow, hasEventValue } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerDocumentField, EventsExplorerField } from '../view-events-explorer.vue'
 import type { UseEventsExplorerFormatReturn } from './use-events-explorer-format'
 
@@ -1548,7 +1605,8 @@ export function useEventsExplorerDocument(
   source: EventsExplorerDocumentSource,
   selectedEvent: ComputedRef<EventRow | null>,
   documentEvent: ComputedRef<EventRow | null>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerDocumentReturn {
   const { eventFields, optionalFields, eventField } = source
 
@@ -1593,7 +1651,7 @@ export function useEventsExplorerDocument(
     )
     return [
       {
-        label: 'Document',
+        label: copy().documentTab,
         value: 'document',
         language: 'json',
         code: JSON.stringify(payload, null, 2)
@@ -1613,6 +1671,7 @@ import { useLocale } from '@aziontech/ui/use-locale'
 import { type MaybeRefOrGetter, toValue } from 'vue'
 
 import { formatFieldValue, isDate } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerField } from '../view-events-explorer.vue'
 
 /** The formatters of the explorer, written in its time zone and locale. */
@@ -1632,7 +1691,8 @@ export interface UseEventsExplorerFormatReturn {
 }
 
 export function useEventsExplorerFormat(
-  timeZone: MaybeRefOrGetter<string>
+  timeZone: MaybeRefOrGetter<string>,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerFormatReturn {
   const { formatDate, formatNumber } = useLocale()
 
@@ -1662,13 +1722,13 @@ export function useEventsExplorerFormat(
   const formatPeriod = (value: FilterMenuValue) => {
     if (!value || typeof value !== 'object') return ''
     const { start, end } = value
-    if (!start) return end ? `Until ${formatEventClock(end)}` : ''
+    if (!start) return end ? copy().until(formatEventClock(end)) : ''
     const sameDay = end && dayFormat(start) === dayFormat(end)
     const from = `${dayFormat(start)}, ${formatEventClock(start)}`
-    if (!end) return `Since ${from}`
+    if (!end) return copy().since(from)
     return sameDay
-      ? `${from} to ${formatEventClock(end)}`
-      : `${from} to ${dayFormat(end)}, ${formatEventClock(end)}`
+      ? copy().periodSpan(from, formatEventClock(end))
+      : copy().periodSpan(from, `${dayFormat(end)}, ${formatEventClock(end)}`)
   }
 
   const formatEventValue = (field: EventsExplorerField | undefined, value: unknown) =>
@@ -1770,15 +1830,16 @@ import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import {
   eventLevelOptions,
-  eventPeriods,
+  eventPeriodsOf,
   type EventRow,
-  eventSourceOptions,
-  eventSources,
+  eventSourceOptionsOf,
+  eventSourcesOf,
   fieldValueCounts,
   type FilterField,
   matchPeriod,
   searchEvents
 } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import { sampleCategories, sampleEvents, sampleFields, sampleNow } from '../sample'
 import type {
   EventsExplorerEvent,
@@ -1859,25 +1920,26 @@ const fieldsOf = (props: EventsExplorerProps) => {
 
 const baseFilterFieldsOf = (
   nowDate: ComputedRef<Date>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: EventsExplorerCopy
 ): FilterField[] => [
   {
-    label: 'Period',
+    label: copy.periodField,
     id: 'period',
     kind: 'range',
-    options: eventPeriods,
+    options: eventPeriodsOf(copy),
     formatValue: format.formatPeriod,
     match: (event, values) => matchPeriod(event.at, values, nowDate.value)
   },
   {
-    label: 'Source',
+    label: copy.sourceField,
     id: 'source',
     kind: 'options',
-    options: eventSourceOptions,
+    options: eventSourceOptionsOf(copy),
     match: (event, values) => values.includes(event.source)
   },
   {
-    label: 'Level',
+    label: copy.levelField,
     id: 'level',
     kind: 'options',
     options: eventLevelOptions,
@@ -1890,10 +1952,11 @@ const filterFieldsOf = (
   eventRows: ComputedRef<EventRow[]>,
   eventField: (id: string) => EventsExplorerField | undefined,
   nowDate: ComputedRef<Date>,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ) => {
-  const baseFilterFields = baseFilterFieldsOf(nowDate, format)
-  const baseFilterIds = new Set(baseFilterFields.map((field) => field.id))
+  const baseFilterFields = computed(() => baseFilterFieldsOf(nowDate, format, copy()))
+  const baseFilterIds = new Set(['period', 'source', 'level'])
 
   const activeFieldIds = computed(() =>
     Object.keys(filters.value).filter(
@@ -1902,7 +1965,7 @@ const filterFieldsOf = (
   )
 
   const filterFields = computed<FilterField[]>(() => [
-    ...baseFilterFields,
+    ...baseFilterFields.value,
     ...activeFieldIds.value.map((id): FilterField => {
       const field = eventField(id)
       return {
@@ -1960,39 +2023,46 @@ const exclusionsOf = (
   return { exclusionChips, removeExclusion }
 }
 
-const rowsOf = (props: EventsExplorerProps, format: UseEventsExplorerFormatReturn) => {
+const rowsOf = (
+  props: EventsExplorerProps,
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
+) => {
   const serverMode = computed(() => props.total !== undefined)
   const sourceEvents = computed<EventsExplorerEvent[]>(
     () => props.events ?? (props.loading || props.error ? [] : sampleEvents)
   )
-  const eventRows = computed<EventRow[]>(() =>
-    sourceEvents.value.map((event) => ({
+  const eventRows = computed<EventRow[]>(() => {
+    const sources = eventSourcesOf(copy())
+    return sourceEvents.value.map((event) => ({
       ...event,
       time: format.formatEventTime(event.at),
-      sourceLabel: eventSources[event.source] ?? event.source
+      sourceLabel: sources[event.source] ?? event.source
     }))
-  )
+  })
   return { serverMode, sourceEvents, eventRows }
 }
 
 export function useEventsExplorerLog(
   props: EventsExplorerProps,
   models: EventsExplorerLogModels,
-  format: UseEventsExplorerFormatReturn
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerLogReturn {
   const { filters, exclusions, search, page } = models
   const nowDate = computed(() => props.now ?? sampleNow)
   const fields = fieldsOf(props)
   const { eventFields, eventField } = fields
 
-  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format)
+  const { serverMode, sourceEvents, eventRows } = rowsOf(props, format, copy)
 
   const { filterFields, menuFields } = filterFieldsOf(
     filters,
     eventRows,
     eventField,
     nowDate,
-    format
+    format,
+    copy
   )
 
   const passesFilters = (event: EventRow) =>
@@ -2137,19 +2207,21 @@ import { computed, type ComputedRef, type Ref } from 'vue'
 
 import {
   eventBuckets,
-  eventPeriods,
-  type EventRow,
+  eventPeriodsOf,
   eventSummary,
   levelColors,
   levelOrder,
   periodRange
 } from '../lib/event-log'
+import type { EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type {
+  EventsExplorerBucket,
   EventsExplorerFilters,
   EventsExplorerProps,
   EventsExplorerSummary
 } from '../view-events-explorer.vue'
 import type { UseEventsExplorerFormatReturn } from './use-events-explorer-format'
+import type { UseEventsExplorerLogReturn } from './use-events-explorer-log'
 
 /** The numbers and the volume chart above the log. */
 export interface UseEventsExplorerVolumeReturn {
@@ -2167,20 +2239,50 @@ export interface UseEventsExplorerVolumeReturn {
   selectVolume: (span: ChartRange | null) => void
 }
 
+const chartLabelOf = (
+  buckets: ComputedRef<EventsExplorerBucket[]>,
+  windowLabel: ComputedRef<string>,
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
+) => {
+  const busiestIndex = computed(() =>
+    buckets.value.reduce(
+      (highest, bucket, index) =>
+        bucket.total > (buckets.value[highest]?.total ?? 0) ? index : highest,
+      0
+    )
+  )
+
+  const busiestBucket = computed(() => buckets.value[busiestIndex.value] ?? null)
+
+  const chartSummary = computed(() => {
+    if (!busiestBucket.value?.total) return copy().noEventsInWindow(windowLabel.value.toLowerCase())
+    return copy().busiestBucket(
+      format.formatEventClock(busiestBucket.value.at),
+      busiestBucket.value.total
+    )
+  })
+
+  return computed(() => copy().chartLabel(windowLabel.value.toLowerCase(), chartSummary.value))
+}
+
 export function useEventsExplorerVolume(
   props: EventsExplorerProps,
   filters: Ref<EventsExplorerFilters>,
-  matchedEvents: ComputedRef<EventRow[]>,
-  nowDate: ComputedRef<Date>,
-  format: UseEventsExplorerFormatReturn
+  log: Pick<UseEventsExplorerLogReturn, 'matchedEvents' | 'nowDate'>,
+  format: UseEventsExplorerFormatReturn,
+  copy: () => EventsExplorerCopy
 ): UseEventsExplorerVolumeReturn {
+  const { matchedEvents, nowDate } = log
   const appliedPeriod = computed(() => filters.value.period?.[0] ?? '')
   const activeWindow = computed(() => periodRange(appliedPeriod.value, nowDate.value))
 
   const windowLabel = computed(() => {
     const period = appliedPeriod.value
     if (period && typeof period === 'object') return format.formatPeriod(period)
-    return eventPeriods.find((option) => option.value === period)?.label ?? 'Last 24 hours'
+    return (
+      eventPeriodsOf(copy()).find((option) => option.value === period)?.label ?? copy().period24h
+    )
   })
 
   const buckets = computed(
@@ -2190,11 +2292,13 @@ export function useEventsExplorerVolume(
 
   const errorShareLabel = computed(() =>
     summary.value.total
-      ? `${format.formatNumber((summary.value.errors / summary.value.total) * 100, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1
-        })}% of events`
-      : 'none'
+      ? copy().errorShare(
+          format.formatNumber((summary.value.errors / summary.value.total) * 100, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1
+          })
+        )
+      : copy().errorShareNone
   )
 
   const volumeLabels = computed(() => buckets.value.map((bucket) => bucket.at))
@@ -2208,16 +2312,6 @@ export function useEventsExplorerVolume(
     }))
   )
 
-  const busiestIndex = computed(() =>
-    buckets.value.reduce(
-      (highest, bucket, index) =>
-        bucket.total > (buckets.value[highest]?.total ?? 0) ? index : highest,
-      0
-    )
-  )
-
-  const busiestBucket = computed(() => buckets.value[busiestIndex.value] ?? null)
-
   const selectVolume = (span: ChartRange | null) => {
     if (!span) return
     const from = buckets.value[span[0]]
@@ -2225,15 +2319,7 @@ export function useEventsExplorerVolume(
     if (from && to) filters.value = { ...filters.value, period: [{ start: from.at, end: to.end }] }
   }
 
-  const chartSummary = computed(() => {
-    if (!busiestBucket.value?.total) return `No events in the ${windowLabel.value.toLowerCase()}.`
-    return `Busiest bucket at ${format.formatEventClock(busiestBucket.value.at)} with ${busiestBucket.value.total} events.`
-  })
-
-  const chartLabel = computed(
-    () =>
-      `Event volume, ${windowLabel.value.toLowerCase()}. ${chartSummary.value} Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span.`
-  )
+  const chartLabel = chartLabelOf(buckets, windowLabel, format, copy)
 
   return { summary, errorShareLabel, volumeLabels, volumeSeries, chartLabel, selectVolume }
 }
@@ -2244,6 +2330,7 @@ export function useEventsExplorerVolume(
 ```ts
 import { computed, type ComputedRef, type Ref, ref, type WritableComputedRef } from 'vue'
 
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
 /** One investigation tab: its own filters and search. */
@@ -2283,7 +2370,6 @@ export interface UseInvestigationSessionsReturn {
 }
 
 const sessionLimit = 5
-const limitNotice = `Up to ${sessionLimit} investigations stay open. Close one to start another.`
 
 const initialSessions = (): InvestigationSession[] => [
   { id: 's1', name: 'All traffic', filters: { period: ['24h'] }, search: '' },
@@ -2305,9 +2391,10 @@ interface SessionState {
   sessions: Ref<InvestigationSession[]>
   active: Ref<string>
   notice: Ref<string>
+  copy: () => EventsExplorerCopy
 }
 
-const sessionActions = ({ sessions, active, notice }: SessionState) => {
+const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
   let sessionSeed = 3
 
   const nextId = () => {
@@ -2317,7 +2404,7 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
 
   const full = () => {
     if (sessions.value.length < sessionLimit) return false
-    notice.value = limitNotice
+    notice.value = copy().sessionLimit(sessionLimit)
     return true
   }
 
@@ -2337,7 +2424,7 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
     const seed = nextId()
     const session = {
       id: `s${seed}`,
-      name: `Investigation ${seed}`,
+      name: copy().newSessionName(seed),
       filters: { period: ['24h'] },
       search: ''
     }
@@ -2347,10 +2434,10 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
   const duplicate = (id: string) => {
     const source = sessions.value.find((session) => session.id === id)
     if (!source || full()) return
-    const copy = { ...source, id: `s${nextId()}`, name: `${source.name} copy` }
+    const twin = { ...source, id: `s${nextId()}`, name: copy().sessionCopyName(source.name) }
     insertAfter(
       sessions.value.findIndex((session) => session.id === id),
-      copy
+      twin
     )
   }
 
@@ -2366,11 +2453,18 @@ const sessionActions = ({ sessions, active, notice }: SessionState) => {
   return { create, duplicate, close }
 }
 
-export function useInvestigationSessions(): UseInvestigationSessionsReturn {
+export function useInvestigationSessions(
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseInvestigationSessionsReturn {
   const sessions = ref<InvestigationSession[]>(initialSessions())
   const active = ref('s2')
   const notice = ref('')
-  const { create, duplicate, close } = sessionActions({ sessions, active, notice })
+  const { create, duplicate, close } = sessionActions({
+    sessions,
+    active,
+    notice,
+    copy
+  })
 
   const currentSession = computed(
     () => sessions.value.find((session) => session.id === active.value) ?? sessions.value[0]
@@ -2422,6 +2516,8 @@ import {
 } from 'vue'
 
 import type { QueryEntry, SavedQuery } from '../lib/event-query'
+import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
+import { sampleSavedQueries } from '../sample'
 import type { UseEventQueryReturn } from './use-event-query'
 
 /** The saved and recent queries popovers of the Query variant. */
@@ -2450,27 +2546,6 @@ export interface UseSavedQueriesReturn {
   clearRecentQueries: () => void
 }
 
-const initialSaved = (): SavedQuery[] => [
-  {
-    id: 'q1',
-    name: 'Server errors',
-    text: 'status >= 500',
-    query: { tokens: [{ propertyKey: 'status', operator: '>=', value: '500' }], operation: 'and' }
-  },
-  {
-    id: 'q2',
-    name: 'Cache misses on the API',
-    text: 'cacheStatus = MISS AND host = api.example.com',
-    query: {
-      tokens: [
-        { propertyKey: 'cacheStatus', operator: '=', value: 'MISS' },
-        { propertyKey: 'host', operator: '=', value: 'api.example.com' }
-      ],
-      operation: 'and'
-    }
-  }
-]
-
 const writable = <T>(source: { value: T }) =>
   computed({
     get: () => source.value,
@@ -2479,35 +2554,43 @@ const writable = <T>(source: { value: T }) =>
     }
   })
 
-const deleteWithUndo = (list: Ref<SavedQuery[]>, status: Ref<string>, entry: SavedQuery) => {
+const deleteWithUndo = (
+  list: Ref<SavedQuery[]>,
+  status: Ref<string>,
+  entry: SavedQuery,
+  copy: EventsExplorerCopy
+) => {
   const snapshot = [...list.value]
   list.value = list.value.filter((saved) => saved.id !== entry.id)
-  status.value = `Deleted “${entry.name}”.`
-  toast.info(`Saved query “${entry.name}” deleted.`, {
+  status.value = copy.deletedStatus(entry.name)
+  toast.info(copy.deletedToast(entry.name), {
     id: 'events-saved-query',
     actions: [
       {
-        label: 'Undo',
+        label: copy.undo,
         onClick: () => {
           list.value = snapshot
-          status.value = `Restored “${entry.name}”.`
+          status.value = copy.restoredStatus(entry.name)
         }
       }
     ]
   })
 }
 
-const clearWithUndo = (recent: { value: QueryEntry[] }) => {
+const clearWithUndo = (recent: { value: QueryEntry[] }, copy: EventsExplorerCopy) => {
   const snapshot = [...recent.value]
   recent.value = []
-  toast.info('Recent queries cleared.', {
+  toast.info(copy.recentCleared, {
     id: 'events-recent-queries',
-    actions: [{ label: 'Undo', onClick: () => (recent.value = snapshot) }]
+    actions: [{ label: copy.undo, onClick: () => (recent.value = snapshot) }]
   })
 }
 
-export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQueriesReturn {
-  const savedQueries = ref<SavedQuery[]>(initialSaved())
+export function useSavedQueries(
+  eventQuery: UseEventQueryReturn,
+  copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
+): UseSavedQueriesReturn {
+  const savedQueries = ref<SavedQuery[]>(sampleSavedQueries())
   let savedSeed = 2
   const savedOpen = ref(false)
   const recentOpen = ref(false)
@@ -2530,10 +2613,11 @@ export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQuerie
       }
     ]
     saveName.value = ''
-    savedStatus.value = `Saved “${name}”.`
+    savedStatus.value = copy().savedStatus(name)
   }
 
-  const deleteSavedQuery = (entry: SavedQuery) => deleteWithUndo(savedQueries, savedStatus, entry)
+  const deleteSavedQuery = (entry: SavedQuery) =>
+    deleteWithUndo(savedQueries, savedStatus, entry, copy())
 
   const applySavedQuery = (entry: SavedQuery) => {
     eventQuery.runQuery(entry)
@@ -2547,7 +2631,7 @@ export function useSavedQueries(eventQuery: UseEventQueryReturn): UseSavedQuerie
 
   const clearRecentQueries = () => {
     recentOpen.value = false
-    clearWithUndo(eventQuery.recentQueries)
+    clearWithUndo(eventQuery.recentQueries, copy())
   }
 
   onBeforeUnmount(() => {
@@ -2614,6 +2698,7 @@ import type {
   EventsExplorerField,
   EventsExplorerSummary
 } from '../view-events-explorer.vue'
+import type { EventsExplorerCopy } from './events-explorer-copy'
 
 /** An event as the log shows it, with its written time and source. */
 export type EventRow = EventsExplorerEvent & { time: string; sourceLabel: string }
@@ -2644,17 +2729,15 @@ export interface FilterField {
   match: (event: EventRow, values: FilterMenuValue[]) => boolean
 }
 
-export const eventSources: Record<string, string> = {
-  http: 'HTTP Requests',
-  security: 'Security',
-  services: 'Services',
-  access: 'Access Control'
-}
+export const eventSourcesOf = (copy: EventsExplorerCopy): Record<string, string> => ({
+  http: copy.sourceHttp,
+  security: copy.sourceSecurity,
+  services: copy.sourceServices,
+  access: copy.sourceAccess
+})
 
-export const eventSourceOptions = Object.entries(eventSources).map(([value, label]) => ({
-  value,
-  label
-}))
+export const eventSourceOptionsOf = (copy: EventsExplorerCopy) =>
+  Object.entries(eventSourcesOf(copy)).map(([value, label]) => ({ value, label }))
 
 const eventLevels: Record<EventsExplorerEventLevel, TagSeverity> = {
   Error: 'danger',
@@ -2677,12 +2760,12 @@ export const levelColors: Record<EventsExplorerEventLevel, ChartColor> = {
   Debug: 'severity-info'
 }
 
-export const eventPeriods: FilterOption[] = [
-  { value: '15m', label: 'Last 15 minutes' },
-  { value: '1h', label: 'Last hour' },
-  { value: '6h', label: 'Last 6 hours' },
-  { value: '24h', label: 'Last 24 hours' },
-  { value: 'custom', label: 'Custom range', custom: true }
+export const eventPeriodsOf = (copy: EventsExplorerCopy): FilterOption[] => [
+  { value: '15m', label: copy.period15m },
+  { value: '1h', label: copy.period1h },
+  { value: '6h', label: copy.period6h },
+  { value: '24h', label: copy.period24h },
+  { value: 'custom', label: copy.periodCustom, custom: true }
 ]
 
 const periodMinutes: Record<string, number> = { '15m': 15, '1h': 60, '6h': 360, '24h': 1440 }
@@ -2842,7 +2925,8 @@ import type {
 
 import { sampleEvents, sampleFields, sampleNow } from '../sample'
 import type { EventsExplorerEvent, EventsExplorerFilters } from '../view-events-explorer.vue'
-import { eventLevelOptions, eventSourceOptions } from './event-log'
+import { eventLevelOptions, eventSourceOptionsOf } from './event-log'
+import type { EventsExplorerCopy } from './events-explorer-copy'
 
 /** One applied value of a filter field. */
 export type QueryFilterValue = EventsExplorerFilters[string][number]
@@ -2901,9 +2985,9 @@ const valueCounts = (list: EventsExplorerEvent[], id: string) => {
 
 const valueFields = ['host', 'requestMethod', 'cacheStatus', 'country', 'ruleName', 'serviceName']
 
-export const queryProperties: FilteringProperty[] = [
-  { key: 'level', label: 'Level', options: eventLevelOptions },
-  { key: 'source', label: 'Source', options: eventSourceOptions },
+export const queryPropertiesOf = (copy: EventsExplorerCopy): FilteringProperty[] => [
+  { key: 'level', label: copy.levelField, options: eventLevelOptions },
+  { key: 'source', label: copy.sourceField, options: eventSourceOptionsOf(copy) },
   ...sampleFields
     .filter((field) => !field.core)
     .map((field): FilteringProperty => {
@@ -3003,6 +3087,135 @@ export const tokensForFilters = (
 }
 ```
 
+## `lib/events-explorer-copy.ts`
+
+```ts
+export const EVENTS_EXPLORER_COPY = {
+  retry: 'Retry',
+  explorerAriaLabel: 'Events explorer',
+  eventsPaneAriaLabel: 'Events',
+  resizeDocumentAriaLabel: 'Resize the event panel',
+  documentPaneAriaLabel: 'Event document',
+  documentTitle: 'Event',
+  close: 'Close',
+  closeDocumentAriaLabel: 'Close the event document',
+
+  sourceHttp: 'HTTP Requests',
+  sourceSecurity: 'Security',
+  sourceServices: 'Services',
+  sourceAccess: 'Access Control',
+
+  period15m: 'Last 15 minutes',
+  period1h: 'Last hour',
+  period6h: 'Last 6 hours',
+  period24h: 'Last 24 hours',
+  periodCustom: 'Custom range',
+  periodField: 'Period',
+  sourceField: 'Source',
+  levelField: 'Level',
+  until: (time: string) => `Until ${time}`,
+  since: (from: string) => `Since ${from}`,
+  periodSpan: (from: string, to: string) => `${from} to ${to}`,
+
+  focusSearch: 'Focus search',
+  searchPlaceholder: 'Search events, hosts, paths or addresses',
+  searchAriaLabel: 'Search events',
+  timesIn: (timeZone: string) => `Times in ${timeZone}`,
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+
+  exclusionChip: (label: string, text: string) => `${label} is not ${text}`,
+  exclusionPrefix: (label: string) => `${label} is not`,
+
+  summaryEvents: 'Events',
+  summaryErrors: 'Errors',
+  errorsAriaLabel: (errors: number, share: string) => `${errors} errors, ${share}`,
+  avgRequestTime: 'Avg request time',
+  errorShare: (percent: string) => `${percent}% of events`,
+  errorShareNone: 'none',
+  chartTooltipFooter: 'Click to filter to this bucket, or drag to select a span.',
+  noEventsInWindow: (window: string) => `No events in the ${window}.`,
+  busiestBucket: (time: string, count: number) => `Busiest bucket at ${time} with ${count} events.`,
+  chartLabel: (window: string, summary: string) =>
+    `Event volume, ${window}. ${summary} Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span.`,
+
+  openDocumentHeader: 'Open the event document',
+  openEventAriaLabel: (message: string, time: string) => `Open event: ${message}, ${time}`,
+  noTrafficTitle: 'No events yet',
+  noTrafficDescription: "Events appear here as soon as traffic reaches this workspace's resources.",
+  noMatchTitle: 'No events match this search',
+  noMatchDescription: 'Clear the search, or widen the period to cover more of the log.',
+  clearSearch: 'Clear search',
+  noEventsTitle: 'No events in this window',
+  noEventsDescription: 'Widen the period or clear a filter to see more of the log.',
+
+  fieldsAriaLabel: 'Fields',
+  hideFieldsAriaLabel: 'Hide the fields panel',
+  showFieldsAriaLabel: 'Show the fields panel',
+  resizeFieldsAriaLabel: 'Resize the fields panel',
+  searchFields: 'Search fields',
+  shownFields: 'Shown',
+  fieldValues: 'Values',
+  noFieldsMatch: (term: string) => `No fields match "${term}".`,
+  valuesUnknownAriaLabel: (label: string) => `${label} values unknown`,
+  filterByFieldAriaLabel: (label: string, count: number) => `Filter by ${label}, ${count} values`,
+  topValues: (label: string) => `${label} · top values`,
+  moreValues: (count: number) => `${count} more values in this window.`,
+  distinctValues: (count: number) => `${count} distinct values`,
+
+  documentTab: 'Document',
+  trace: 'Trace',
+  traceAriaLabel: (id: string) => `Trace of request ${id}`,
+  eventDocument: 'Event document',
+  copyDocumentAriaLabel: 'Copy the event document as JSON',
+  searchInEvent: 'Search in this event',
+  copyShownFields: 'Copy the fields shown as JSON',
+  shownFieldsCopied: 'Fields copied as JSON',
+  fieldsMatch: (shown: number, total: number) => `${shown} of ${total} fields match.`,
+  filterByValue: (label: string, value: string) => `Filter by ${label} ${value}`,
+  excludeValue: (label: string, value: string) => `Exclude ${label} ${value}`,
+  noFieldMatches: (term: string) => `No field matches “${term}”.`,
+
+  rangeAriaLabel: 'Events time range',
+  timeZoneAriaLabel: 'Time zone',
+  queryAriaLabel: 'Query events',
+  queryPlaceholder: 'Query events, for example status >= 500 AND host = example.com',
+  queryMixedOperators:
+    'This query mixes AND and OR. Use one of them throughout, then press Enter again.',
+  recentQueries: 'Recent queries',
+  recentEmpty: 'Queries you run appear here.',
+  clearHistory: 'Clear history',
+  recentCleared: 'Recent queries cleared.',
+  savedQueries: 'Saved queries',
+  deleteSaved: 'Delete',
+  deleteSavedAriaLabel: (name: string) => `Delete ${name}`,
+  savedEmpty: 'No saved queries yet. Name the current query to keep it.',
+  saveNamePlaceholder: 'Name the current query',
+  saveNameAriaLabel: 'Name for the current query',
+  save: 'Save',
+  savedStatus: (name: string) => `Saved “${name}”.`,
+  deletedStatus: (name: string) => `Deleted “${name}”.`,
+  deletedToast: (name: string) => `Saved query “${name}” deleted.`,
+  restoredStatus: (name: string) => `Restored “${name}”.`,
+  undo: 'Undo',
+
+  investigations: 'Investigations',
+  newInvestigation: 'New investigation',
+  investigationActions: 'Investigation actions',
+  investigationActionsAriaLabel: (name: string) => `Actions for ${name}`,
+  rename: 'Rename',
+  duplicate: 'Duplicate',
+  closeInvestigation: 'Close investigation',
+  investigationName: 'Investigation name',
+  sessionLimit: (limit: number) =>
+    `Up to ${limit} investigations stay open. Close one to start another.`,
+  newSessionName: (seed: number) => `Investigation ${seed}`,
+  sessionCopyName: (name: string) => `${name} copy`
+}
+
+export type EventsExplorerCopy = typeof EVENTS_EXPLORER_COPY
+```
+
 ## `parts/document-field-search.vue`
 
 ```ts
@@ -3011,8 +3224,9 @@ export const tokensForFilters = (
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerDocumentField,
     EventsExplorerFilters
@@ -3023,12 +3237,17 @@ export const tokensForFilters = (
     fields: EventsExplorerDocumentField[]
     /** Id of the open event; a new one clears the search. */
     selectedKey: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = defineProps<DocumentFieldSearchProps>()
+  const props = withDefaults(defineProps<DocumentFieldSearchProps>(), { labels: () => ({}) })
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
   const exclusions = defineModel<EventsExplorerFilters>('exclusions', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   type AppliedValue = EventsExplorerDocumentField['raw']
 
@@ -3072,7 +3291,7 @@ export const tokensForFilters = (
 
   const documentStatus = (fields: EventsExplorerDocumentField[]) => {
     if (!documentQuery.value.trim()) return ''
-    return `${shownRows(fields).length} of ${fields.length} fields match.`
+    return copy.value.fieldsMatch(shownRows(fields).length, fields.length)
   }
 
   const shownFieldsJson = (fields: EventsExplorerDocumentField[]) =>
@@ -3116,8 +3335,8 @@ export const tokensForFilters = (
         <Input
           v-model="documentQuery"
           size="small"
-          placeholder="Search in this event"
-          aria-label="Search in this event"
+          :placeholder="copy.searchInEvent"
+          :aria-label="copy.searchInEvent"
           class="w-full"
           data-testid="document-search"
         >
@@ -3129,13 +3348,13 @@ export const tokensForFilters = (
           </template>
         </Input>
       </div>
-      <Tooltip content="Copy the fields shown as JSON">
+      <Tooltip :content="copy.copyShownFields">
         <CopyButton
           :value="shownFieldsJson(fields)"
           variant="outline"
           size="small"
-          aria-label="Copy the fields shown as JSON"
-          copied-label="Fields copied as JSON"
+          :aria-label="copy.copyShownFields"
+          :copied-label="copy.shownFieldsCopied"
           data-testid="document-copy"
         />
       </Tooltip>
@@ -3177,23 +3396,23 @@ export const tokensForFilters = (
             v-if="row.filterable"
             class="flex shrink-0 items-center gap-(--spacing-2xs)"
           >
-            <Tooltip :content="`Filter by ${row.label} ${row.value}`">
+            <Tooltip :content="copy.filterByValue(row.label, row.value)">
               <IconButton
                 icon="az az-zoom-in"
                 variant="ghost"
                 size="small"
-                :aria-label="`Filter by ${row.label} ${row.value}`"
+                :aria-label="copy.filterByValue(row.label, row.value)"
                 :aria-pressed="isIncluded(row.id, row.raw)"
                 data-testid="document-include"
                 @click="includeValue(row.id, row.raw)"
               />
             </Tooltip>
-            <Tooltip :content="`Exclude ${row.label} ${row.value}`">
+            <Tooltip :content="copy.excludeValue(row.label, row.value)">
               <IconButton
                 icon="az az-zoom-out"
                 variant="ghost"
                 size="small"
-                :aria-label="`Exclude ${row.label} ${row.value}`"
+                :aria-label="copy.excludeValue(row.label, row.value)"
                 :aria-pressed="isExcluded(row.id, row.raw)"
                 data-testid="document-exclude"
                 @click="excludeValue(row.id, row.raw)"
@@ -3207,7 +3426,7 @@ export const tokensForFilters = (
       v-else
       class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
-      No field matches “{{ documentQuery }}”.
+      {{ copy.noFieldMatches(documentQuery) }}
     </p>
   </div>
 </template>
@@ -3220,9 +3439,11 @@ export const tokensForFilters = (
   import CodeBlock, { type CodeBlockTab } from '@aziontech/ui/code-block'
   import Tag from '@aziontech/ui/tag'
   import Trace, { type TraceView } from '@aziontech/ui/trace'
+  import { computed } from 'vue'
 
   import type { EventsExplorerDocumentRow } from '../composables/use-events-explorer-document'
   import { eventLevelSeverity, type EventRow } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerDocumentField,
     EventsExplorerEvent
@@ -3237,11 +3458,15 @@ export const tokensForFilters = (
     rows: EventsExplorerDocumentRow[]
     /** The JSON tab of the event. */
     tabs: CodeBlockTab[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<EventDocumentProps>()
+  const props = withDefaults(defineProps<EventDocumentProps>(), { labels: () => ({}) })
 
   const traceView = defineModel<TraceView>('traceView', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   defineSlots<{
     /** Replaces the fields of the event. */
@@ -3299,7 +3524,7 @@ export const tokensForFilters = (
       v-if="event.spans?.length"
       class="flex min-w-0 flex-col gap-(--spacing-xs) pb-(--spacing-lg)"
     >
-      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">Trace</h3>
+      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
       <div class="border-y border-(--border-muted)">
         <Trace
           :key="event.id"
@@ -3307,19 +3532,21 @@ export const tokensForFilters = (
           :spans="event.spans"
           :bordered="false"
           highlight-critical-path
-          :aria-label="`Trace of request ${String(event.requestId ?? event.id)}`"
+          :aria-label="copy.traceAriaLabel(String(event.requestId ?? event.id))"
         />
       </div>
     </div>
 
     <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">Event document</h3>
+      <h3 class="px-(--spacing-md) text-label-sm text-(--text-default)">
+        {{ copy.eventDocument }}
+      </h3>
       <div class="min-w-0">
         <CodeBlock
           :tabs="tabs"
           :bordered="false"
           show-line-numbers
-          copy-aria-label="Copy the event document as JSON"
+          :copy-aria-label="copy.copyDocumentAriaLabel"
           class="w-full"
         />
       </div>
@@ -3340,7 +3567,7 @@ export const tokensForFilters = (
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     eventLevelSeverity,
@@ -3348,6 +3575,7 @@ export const tokensForFilters = (
     formatFieldValue,
     statusSeverity
   } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerEventLevel, EventsExplorerField } from '../view-events-explorer.vue'
 
   export interface EventsTableProps {
@@ -3377,9 +3605,15 @@ export const tokensForFilters = (
     searching: boolean
     /** Writes the clock time of the folded Event cell. */
     formatClock: (date: unknown) => string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  withDefaults(defineProps<EventsTableProps>(), { statusField: undefined, total: undefined })
+  const props = withDefaults(defineProps<EventsTableProps>(), {
+    labels: () => ({}),
+    statusField: undefined,
+    total: undefined
+  })
 
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
@@ -3388,7 +3622,10 @@ export const tokensForFilters = (
   }>()
 
   const page = defineModel<number>('page', { required: true })
+
   const pageSize = defineModel<number>('pageSize', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 
@@ -3424,7 +3661,7 @@ export const tokensForFilters = (
         @row-click="(event: MouseEvent | KeyboardEvent, row: EventRow) => emit('open', event, row)"
       >
         <template #header-detail>
-          <span class="sr-only">Open the event document</span>
+          <span class="sr-only">{{ copy.openDocumentHeader }}</span>
         </template>
 
         <template #cell-detail="{ row }">
@@ -3432,7 +3669,7 @@ export const tokensForFilters = (
             :icon="row.id === selectedKey ? 'az az-chevron-down' : 'az az-chevron-right'"
             variant="ghost"
             size="small"
-            :aria-label="`Open event: ${row.message}, ${row.time}`"
+            :aria-label="copy.openEventAriaLabel(row.message, row.time)"
             :aria-expanded="row.id === selectedKey"
             :data-open-event="row.id === selectedKey || undefined"
             @click.stop="emit('open', $event, row)"
@@ -3510,20 +3747,20 @@ export const tokensForFilters = (
             key="no-traffic"
             size="small"
             icon="az az-inbox"
-            title="No events yet"
-            description="Events appear here as soon as traffic reaches this workspace's resources."
+            :title="copy.noTrafficTitle"
+            :description="copy.noTrafficDescription"
           />
           <EmptyState
             v-else-if="searching"
             key="no-match"
             size="small"
             icon="az az-search"
-            title="No events match this search"
-            description="Clear the search, or widen the period to cover more of the log."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="(event: MouseEvent) => emit('clear-search', event)"
@@ -3535,8 +3772,8 @@ export const tokensForFilters = (
             key="no-events"
             size="small"
             icon="az az-filter-off"
-            title="No events in this window"
-            description="Widen the period or clear a filter to see more of the log."
+            :title="copy.noEventsTitle"
+            :description="copy.noEventsDescription"
           />
         </template>
         <template #load-more>
@@ -3573,8 +3810,9 @@ export const tokensForFilters = (
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface EventsToolbarProps {
@@ -3588,9 +3826,14 @@ export const tokensForFilters = (
     exportDisabled: boolean
     /** Nothing is loaded to filter: the filter and the search show, disabled. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  withDefaults(defineProps<EventsToolbarProps>(), { disabled: false })
+  const props = withDefaults(defineProps<EventsToolbarProps>(), {
+    labels: () => ({}),
+    disabled: false
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -3598,12 +3841,15 @@ export const tokensForFilters = (
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
   const search = defineModel<string>('search', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: () => copy.value.focusSearch,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     handler: () => searchEl.value?.focus()
   })
@@ -3625,9 +3871,9 @@ export const tokensForFilters = (
           v-model="search"
           size="medium"
           :disabled="disabled"
-          placeholder="Search events, hosts, paths or addresses"
+          :placeholder="copy.searchPlaceholder"
           :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-          aria-label="Search events"
+          :aria-label="copy.searchAriaLabel"
           class="w-full"
         >
           <template #leading>
@@ -3648,10 +3894,10 @@ export const tokensForFilters = (
           class="az az-globe"
           aria-hidden="true"
         />
-        Times in {{ timeZone }}
+        {{ copy.timesIn(timeZone) }}
       </span>
       <Tooltip
-        content="Refresh"
+        :content="copy.refresh"
         class="shrink-0"
       >
         <IconButton
@@ -3659,13 +3905,13 @@ export const tokensForFilters = (
           variant="outline"
           size="medium"
           :loading="loading"
-          aria-label="Refresh"
+          :aria-label="copy.refresh"
           data-testid="refresh-button"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
-        content="Download CSV"
+        :content="copy.downloadCsv"
         class="shrink-0"
       >
         <IconButton
@@ -3673,7 +3919,7 @@ export const tokensForFilters = (
           variant="outline"
           size="medium"
           :disabled="exportDisabled"
-          aria-label="Download CSV"
+          :aria-label="copy.downloadCsv"
           data-testid="export-button"
           @click="(event: MouseEvent) => emit('export', event)"
         />
@@ -3694,6 +3940,7 @@ export const tokensForFilters = (
   import Popover from '@aziontech/ui/popover'
   import Skeleton from '@aziontech/ui/skeleton'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import {
     countFieldValues,
@@ -3701,6 +3948,7 @@ export const tokensForFilters = (
     fieldValueCounts,
     formatFieldValue
   } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerField } from '../view-events-explorer.vue'
 
   export interface FieldRowProps {
@@ -3718,14 +3966,21 @@ export const tokensForFilters = (
     applied: FilterMenuValue[]
     /** Whether the count is known: the events are loading, or failed to load. */
     countState?: 'ready' | 'loading' | 'unknown'
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = withDefaults(defineProps<FieldRowProps>(), { countState: 'ready' })
+  const props = withDefaults(defineProps<FieldRowProps>(), {
+    labels: () => ({}),
+    countState: 'ready'
+  })
 
   const emit = defineEmits<{
     'toggle-column': []
     'toggle-value': [value: FilterMenuValue]
   }>()
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 
@@ -3782,7 +4037,7 @@ export const tokensForFilters = (
     <span
       v-else-if="countState === 'unknown'"
       class="shrink-0 px-(--spacing-2xs) text-label-code-sm text-(--text-muted)"
-      :aria-label="`${field.label} values unknown`"
+      :aria-label="copy.valuesUnknownAriaLabel(field.label)"
     >
       –
     </span>
@@ -3796,7 +4051,7 @@ export const tokensForFilters = (
         <Popover.Trigger
           role="button"
           tabindex="0"
-          :aria-label="`Filter by ${field.label}, ${count} values`"
+          :aria-label="copy.filterByFieldAriaLabel(field.label, count)"
         >
           <span
             data-testid="field-row__count"
@@ -3809,7 +4064,7 @@ export const tokensForFilters = (
       <Popover.Content>
         <div class="flex min-w-0 flex-col p-(--spacing-2xs)">
           <p class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)">
-            {{ field.label }} · top values
+            {{ copy.topValues(field.label) }}
           </p>
 
           <Item
@@ -3839,7 +4094,7 @@ export const tokensForFilters = (
             v-if="fieldValueOverflow()"
             class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
           >
-            {{ fieldValueOverflow() }} more values in this window.
+            {{ copy.moreValues(fieldValueOverflow()) }}
           </p>
         </div>
       </Popover.Content>
@@ -3849,7 +4104,7 @@ export const tokensForFilters = (
       v-else
       class="shrink-0 px-(--spacing-2xs) text-label-code-sm tabular-nums text-(--text-muted) data-empty:text-(--text-disabled)"
       :data-empty="count ? null : true"
-      :aria-label="`${count} distinct values`"
+      :aria-label="copy.distinctValues(count)"
     >
       {{ count }}
     </span>
@@ -3869,6 +4124,7 @@ export const tokensForFilters = (
   import { computed, ref, watch } from 'vue'
 
   import { canFilterField, countFieldValues, type EventRow } from '../lib/event-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
     EventsExplorerField,
     EventsExplorerFieldCategory,
@@ -3887,9 +4143,14 @@ export const tokensForFilters = (
     shownColumns: string[]
     /** Whether the value counts are known: the events are loading, or failed to load. */
     countState?: 'ready' | 'loading' | 'unknown'
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = withDefaults(defineProps<FieldsPanelProps>(), { countState: 'ready' })
+  const props = withDefaults(defineProps<FieldsPanelProps>(), {
+    labels: () => ({}),
+    countState: 'ready'
+  })
 
   const emit = defineEmits<{
     'toggle-column': [id: string]
@@ -3898,6 +4159,8 @@ export const tokensForFilters = (
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const open = defineModel<boolean>('open', { required: true })
   const width = defineModel<number>('width', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const fieldSearch = ref('')
 
@@ -3982,10 +4245,10 @@ export const tokensForFilters = (
     v-model:width="width"
     resizable
     collapsible
-    aria-label="Fields"
-    collapse-aria-label="Hide the fields panel"
-    expand-aria-label="Show the fields panel"
-    resize-aria-label="Resize the fields panel"
+    :aria-label="copy.fieldsAriaLabel"
+    :collapse-aria-label="copy.hideFieldsAriaLabel"
+    :expand-aria-label="copy.showFieldsAriaLabel"
+    :resize-aria-label="copy.resizeFieldsAriaLabel"
   >
     <template #header>
       <div class="px-(--spacing-xs)">
@@ -3993,8 +4256,8 @@ export const tokensForFilters = (
           v-model="fieldSearch"
           size="medium"
           class="w-full"
-          placeholder="Search fields"
-          aria-label="Search fields"
+          :placeholder="copy.searchFields"
+          :aria-label="copy.searchFields"
         >
           <template #leading>
             <i
@@ -4010,11 +4273,12 @@ export const tokensForFilters = (
       <div
         class="flex items-baseline justify-between gap-(--spacing-xs) px-(--spacing-xs) pb-(--spacing-2xs) pt-(--spacing-2xs)"
       >
-        <span class="text-label-sm text-(--text-muted)">Shown</span>
-        <span class="text-label-sm text-(--text-muted)">Values</span>
+        <span class="text-label-sm text-(--text-muted)">{{ copy.shownFields }}</span>
+        <span class="text-label-sm text-(--text-muted)">{{ copy.fieldValues }}</span>
       </div>
 
       <FieldRow
+        :labels="labels"
         v-for="field in shownFields"
         :key="field.id"
         :field="field"
@@ -4059,6 +4323,7 @@ export const tokensForFilters = (
 
             <Accordion.Content :padded="false">
               <FieldRow
+                :labels="labels"
                 v-for="field in category.fields"
                 :key="field.id"
                 :field="field"
@@ -4080,7 +4345,7 @@ export const tokensForFilters = (
         v-if="!hasFieldMatches"
         class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
       >
-        No fields match "{{ fieldSearch }}".
+        {{ copy.noFieldsMatch(fieldSearch) }}
       </p>
     </div>
   </Sidebar>
@@ -4093,8 +4358,10 @@ export const tokensForFilters = (
 <script setup lang="ts">
   import Chip from '@aziontech/ui/chip'
   import FilterMenu, { type FilterMenuField, type FilterMenuValue } from '@aziontech/ui/filter-menu'
+  import { computed } from 'vue'
 
   import type { EventsExplorerExclusionChip } from '../composables/use-events-explorer-log'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
 
   export interface FilterChipsProps {
@@ -4102,15 +4369,19 @@ export const tokensForFilters = (
     menuFields: FilterMenuField[]
     /** One chip per exclusion. */
     exclusionChips: EventsExplorerExclusionChip[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<FilterChipsProps>()
+  const props = withDefaults(defineProps<FilterChipsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'remove-exclusion': [id: string, value: FilterMenuValue]
   }>()
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -4129,7 +4400,7 @@ export const tokensForFilters = (
       class="inline-flex w-fit max-w-full"
     >
       <Chip
-        :label="`${chip.label} is not ${chip.text}`"
+        :label="copy.exclusionChip(chip.label, chip.text)"
         variant="filled"
         size="medium"
         removable
@@ -4137,7 +4408,7 @@ export const tokensForFilters = (
         @remove="emit('remove-exclusion', chip.id, chip.value)"
       >
         <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-          <span class="truncate text-(--text-muted)">{{ chip.label }} is not</span>
+          <span class="truncate text-(--text-muted)">{{ copy.exclusionPrefix(chip.label) }}</span>
           <span class="truncate">{{ chip.text }}</span>
         </span>
       </Chip>
@@ -4161,9 +4432,10 @@ export const tokensForFilters = (
   import Input from '@aziontech/ui/input'
   import Tabs from '@aziontech/ui/tabs'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import type { InvestigationSession } from '../composables/use-investigation-sessions'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface InvestigationTabsProps {
     /** The open investigations, in order. */
@@ -4172,9 +4444,11 @@ export const tokensForFilters = (
     currentName: string
     /** Why the last action did nothing. */
     notice: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  const props = defineProps<InvestigationTabsProps>()
+  const props = withDefaults(defineProps<InvestigationTabsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     create: []
@@ -4184,6 +4458,8 @@ export const tokensForFilters = (
   }>()
 
   const activeSession = defineModel<string>('active', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const sessionStripEl = ref<HTMLElement | null>(null)
 
@@ -4262,7 +4538,7 @@ export const tokensForFilters = (
 <template>
   <section
     ref="sessionStripEl"
-    aria-label="Investigations"
+    :aria-label="copy.investigations"
     class="relative flex shrink-0 flex-col gap-(--spacing-2xs) border-b border-(--border-default) px-(--spacing-lg) pt-(--spacing-xs)"
     data-testid="session-strip"
   >
@@ -4287,12 +4563,12 @@ export const tokensForFilters = (
           </Tabs.List>
         </Tabs>
       </div>
-      <Tooltip content="New investigation">
+      <Tooltip :content="copy.newInvestigation">
         <IconButton
           icon="az az-plus"
           variant="ghost"
           size="small"
-          aria-label="New investigation"
+          :aria-label="copy.newInvestigation"
           data-testid="session-new"
           @click="act(() => emit('create'))"
         />
@@ -4303,12 +4579,12 @@ export const tokensForFilters = (
         @select="onSessionAction"
       >
         <DropdownMenu.Trigger>
-          <Tooltip content="Investigation actions">
+          <Tooltip :content="copy.investigationActions">
             <IconButton
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`Actions for ${currentName}`"
+              :aria-label="copy.investigationActionsAriaLabel(currentName)"
               data-testid="session-actions"
             />
           </Tooltip>
@@ -4316,16 +4592,16 @@ export const tokensForFilters = (
         <DropdownMenu.Group>
           <DropdownMenu.Item
             value="rename"
-            label="Rename"
+            :label="copy.rename"
             command="F2"
           />
           <DropdownMenu.Item
             value="duplicate"
-            label="Duplicate"
+            :label="copy.duplicate"
           />
           <DropdownMenu.Item
             value="close"
-            label="Close investigation"
+            :label="copy.closeInvestigation"
             :disabled="sessions.length === 1"
           />
         </DropdownMenu.Group>
@@ -4340,7 +4616,7 @@ export const tokensForFilters = (
         ref="renameInputEl"
         v-model="renameDraft"
         size="small"
-        aria-label="Investigation name"
+        :aria-label="copy.investigationName"
         class="w-full"
         data-testid="session-rename"
         @keydown.enter.prevent="finishRename(true)"
@@ -4368,11 +4644,13 @@ export const tokensForFilters = (
   import PropertyFilter from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { UseEventQueryReturn } from '../composables/use-event-query'
   import type { UseEventQueryRangeReturn } from '../composables/use-event-query-range'
   import type { UseSavedQueriesReturn } from '../composables/use-saved-queries'
-  import { queryProperties, timeZones, zoneLabel } from '../lib/event-query'
+  import { queryPropertiesOf, timeZones, zoneLabel } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import RecentQueries from './recent-queries.vue'
   import SavedQueries from './saved-queries.vue'
 
@@ -4387,9 +4665,13 @@ export const tokensForFilters = (
     loading?: boolean
     /** Nothing to export. */
     exportDisabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
   const props = withDefaults(defineProps<QueryToolbarProps>(), {
+    labels: () => ({}),
+
     loading: false,
     exportDisabled: false
   })
@@ -4400,7 +4682,11 @@ export const tokensForFilters = (
   }>()
 
   const timeZone = defineModel<string>('timeZone', { required: true })
+
   const refreshInterval = defineModel<number>('refreshInterval', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+  const queryProperties = computed(() => queryPropertiesOf(copy.value))
 
   const { range, relativeOptions, rangeNow, rangeMin } = props.timeRange
   const { queryText, queryNotice, matchedCount, recentQueries, submitQuery } = props.eventQuery
@@ -4440,7 +4726,7 @@ export const tokensForFilters = (
           :min="rangeMin"
           :max="rangeNow"
           show-step
-          aria-label="Events time range"
+          :aria-label="copy.rangeAriaLabel"
           data-testid="events-range"
           @refresh="emit('refresh')"
         />
@@ -4451,7 +4737,7 @@ export const tokensForFilters = (
           :display-value="zoneLabel"
           size="medium"
           variant="ghost"
-          aria-label="Time zone"
+          :aria-label="copy.timeZoneAriaLabel"
           data-testid="events-time-zone"
           @update:model-value="setTimeZone"
         >
@@ -4480,8 +4766,8 @@ export const tokensForFilters = (
           mode="query"
           :properties="queryProperties"
           :total-count="matchedCount"
-          aria-label="Query events"
-          placeholder="Query events, for example status >= 500 AND host = example.com"
+          :aria-label="copy.queryAriaLabel"
+          :placeholder="copy.queryPlaceholder"
           data-testid="events-query"
           @submit="submitQuery"
         />
@@ -4495,16 +4781,18 @@ export const tokensForFilters = (
           :can-save="canSave"
           @apply="applySavedQuery"
           @delete="deleteSavedQuery"
+          :labels="labels"
           @save="saveQuery"
         />
         <RecentQueries
           v-model:open="recentOpen"
           :entries="recentQueries"
           @apply="applyRecentQuery"
+          :labels="labels"
           @clear="clearRecentQueries"
         />
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -4512,13 +4800,13 @@ export const tokensForFilters = (
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             data-testid="refresh-button"
             @click="emit('refresh')"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -4526,7 +4814,7 @@ export const tokensForFilters = (
             variant="outline"
             size="medium"
             :disabled="exportDisabled"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             data-testid="export-button"
             @click="emit('export')"
           />
@@ -4552,7 +4840,9 @@ export const tokensForFilters = (
   import Chart, { type ChartRange, type ChartSeries } from '@aziontech/ui/chart'
   import Skeleton from '@aziontech/ui/skeleton'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type { EventsExplorerSummary } from '../view-events-explorer.vue'
 
   export interface LogSummaryProps {
@@ -4565,18 +4855,22 @@ export const tokensForFilters = (
     /** One stacked series per level. */
     series: ChartSeries[]
     /** Start of each bar. */
-    labels: Date[]
+    periods: Date[]
     /** Writes a bar start on the axis. */
     formatLabel: (value: unknown) => string
     /** Name of the chart. */
     chartLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<LogSummaryProps>()
+  const props = withDefaults(defineProps<LogSummaryProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'select-range': [span: ChartRange | null]
   }>()
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
 </script>
@@ -4588,7 +4882,7 @@ export const tokensForFilters = (
     <div class="flex flex-wrap items-end gap-(--spacing-md)">
       <dl class="flex flex-wrap items-end gap-(--spacing-xl)">
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Events</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryEvents }}</dt>
           <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
             <Skeleton
               v-if="loading"
@@ -4599,11 +4893,11 @@ export const tokensForFilters = (
           </dd>
         </div>
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Errors</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryErrors }}</dt>
           <dd
             class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--danger-foreground)"
             :data-raised="summary.errors ? true : null"
-            :aria-label="`${summary.errors} errors, ${errorShareLabel}`"
+            :aria-label="copy.errorsAriaLabel(summary.errors, errorShareLabel)"
           >
             <Skeleton
               v-if="loading"
@@ -4614,7 +4908,7 @@ export const tokensForFilters = (
           </dd>
         </div>
         <div class="flex flex-col">
-          <dt class="text-label-sm text-(--text-muted)">Avg request time</dt>
+          <dt class="text-label-sm text-(--text-muted)">{{ copy.avgRequestTime }}</dt>
           <dd class="m-0 text-heading-xs tabular-nums text-(--text-default)">
             <Skeleton
               v-if="loading"
@@ -4648,7 +4942,7 @@ export const tokensForFilters = (
       v-else
       :range="null"
       :series="series"
-      :labels="labels"
+      :labels="periods"
       :format-label="formatLabel"
       :height="80"
       :aria-label="chartLabel"
@@ -4666,7 +4960,7 @@ export const tokensForFilters = (
       <Chart.Crosshair />
       <Chart.Legend />
       <Chart.Tooltip total>
-        <template #footer>Click to filter to this bucket, or drag to select a span.</template>
+        <template #footer>{{ copy.chartTooltipFooter }}</template>
       </Chart.Tooltip>
     </Chart>
   </section>
@@ -4682,15 +4976,19 @@ export const tokensForFilters = (
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { QueryEntry } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface RecentQueriesProps {
     /** The last queries run, newest first. */
     entries: QueryEntry[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<RecentQueriesProps>()
+  const props = withDefaults(defineProps<RecentQueriesProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     apply: [entry: QueryEntry]
@@ -4698,6 +4996,8 @@ export const tokensForFilters = (
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -4708,12 +5008,12 @@ export const tokensForFilters = (
     size="small"
   >
     <Popover.Trigger>
-      <Tooltip content="Recent queries">
+      <Tooltip :content="copy.recentQueries">
         <IconButton
           icon="az az-history"
           variant="outline"
           size="medium"
-          aria-label="Recent queries"
+          :aria-label="copy.recentQueries"
           data-testid="recent-queries__trigger"
         />
       </Tooltip>
@@ -4724,12 +5024,12 @@ export const tokensForFilters = (
         data-testid="recent-queries"
       >
         <h2 class="px-(--spacing-xs) pt-(--spacing-2xs) text-label-sm text-(--text-muted)">
-          Recent queries
+          {{ copy.recentQueries }}
         </h2>
         <ul
           v-if="entries.length"
           class="flex flex-col"
-          aria-label="Recent queries"
+          :aria-label="copy.recentQueries"
         >
           <li
             v-for="entry in entries"
@@ -4757,14 +5057,14 @@ export const tokensForFilters = (
           v-else
           class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          Queries you run appear here.
+          {{ copy.recentEmpty }}
         </p>
         <div
           v-if="entries.length"
           class="border-t border-(--border-default) pt-(--spacing-2xs)"
         >
           <Button
-            label="Clear history"
+            :label="copy.clearHistory"
             variant="ghost"
             size="small"
             data-testid="recent-queries__clear"
@@ -4787,8 +5087,10 @@ export const tokensForFilters = (
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { SavedQuery } from '../lib/event-query'
+  import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
 
   export interface SavedQueriesProps {
     /** The saved queries, in order. */
@@ -4797,9 +5099,11 @@ export const tokensForFilters = (
     status: string
     /** A name is typed and a query is applied. */
     canSave: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<EventsExplorerCopy>
   }
 
-  defineProps<SavedQueriesProps>()
+  const props = withDefaults(defineProps<SavedQueriesProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     apply: [entry: SavedQuery]
@@ -4808,7 +5112,10 @@ export const tokensForFilters = (
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
   const name = defineModel<string>('name', { required: true })
+
+  const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -4819,12 +5126,12 @@ export const tokensForFilters = (
     size="small"
   >
     <Popover.Trigger>
-      <Tooltip content="Saved queries">
+      <Tooltip :content="copy.savedQueries">
         <IconButton
           icon="az az-bookmark"
           variant="outline"
           size="medium"
-          aria-label="Saved queries"
+          :aria-label="copy.savedQueries"
           data-testid="saved-queries__trigger"
         />
       </Tooltip>
@@ -4835,12 +5142,12 @@ export const tokensForFilters = (
         data-testid="saved-queries"
       >
         <h2 class="px-(--spacing-xs) pt-(--spacing-2xs) text-label-sm text-(--text-muted)">
-          Saved queries
+          {{ copy.savedQueries }}
         </h2>
         <ul
           v-if="entries.length"
           class="flex flex-col"
-          aria-label="Saved queries"
+          :aria-label="copy.savedQueries"
         >
           <li
             v-for="entry in entries"
@@ -4863,12 +5170,12 @@ export const tokensForFilters = (
                 </span>
               </span>
             </Item>
-            <Tooltip content="Delete">
+            <Tooltip :content="copy.deleteSaved">
               <IconButton
                 icon="az az-trash"
                 variant="ghost"
                 size="small"
-                :aria-label="`Delete ${entry.name}`"
+                :aria-label="copy.deleteSavedAriaLabel(entry.name)"
                 data-testid="saved-queries__delete"
                 @click="emit('delete', entry)"
               />
@@ -4879,7 +5186,7 @@ export const tokensForFilters = (
           v-else
           class="px-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          No saved queries yet. Name the current query to keep it.
+          {{ copy.savedEmpty }}
         </p>
         <div
           class="flex items-center gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-2xs) pt-(--spacing-xs)"
@@ -4888,15 +5195,15 @@ export const tokensForFilters = (
             <Input
               v-model="name"
               size="small"
-              placeholder="Name the current query"
-              aria-label="Name for the current query"
+              :placeholder="copy.saveNamePlaceholder"
+              :aria-label="copy.saveNameAriaLabel"
               class="w-full"
               data-testid="saved-queries__name"
               @keydown.enter.prevent="emit('save')"
             />
           </div>
           <Button
-            label="Save"
+            :label="copy.save"
             variant="secondary"
             size="small"
             :disabled="!canSave"

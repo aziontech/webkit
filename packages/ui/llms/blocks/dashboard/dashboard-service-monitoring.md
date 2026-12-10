@@ -103,15 +103,16 @@ Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` un
 
 The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop / model     | Type                          | What it does                                                                                                                    |
-| ---------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `services`       | `ServiceMonitoringService[]`  | One tile per service. A service with `latency: null` shows a dash and no state.                                                 |
-| `latency`        | `ServiceMonitoringSeriesData` | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                |
-| `errorRate`      | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window.                                                                        |
-| `alerts`         | `ServiceMonitoringAlert[]`    | The open alerts in the rail. Pass `[]` for `No open alerts`.                                                                    |
-| `loading`        | `boolean`                     | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                      |
-| `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:window` | `'1h' \| '6h' \| '24h'`       | The window every tile and chart reads; refetch when it changes. Defaults to `24h`.                                              |
+| Prop / model     | Type                               | What it does                                                                                                                    |
+| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `services`       | `ServiceMonitoringService[]`       | One tile per service. A service with `latency: null` shows a dash and no state.                                                 |
+| `latency`        | `ServiceMonitoringSeriesData`      | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart.                                |
+| `errorRate`      | `ServiceMonitoringSeriesData`      | The `Status 4xx` and `Status 5xx` lines over the window.                                                                        |
+| `alerts`         | `ServiceMonitoringAlert[]`         | The open alerts in the rail. Pass `[]` for `No open alerts`.                                                                    |
+| `loading`        | `boolean`                          | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable.                      |
+| `error`          | `string`                           | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels`         | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`).                                             |
+| `v-model:window` | `'1h' \| '6h' \| '24h'`            | The window every tile and chart reads; refetch when it changes. Defaults to `24h`.                                              |
 
 | Event   | Payload   | When                             |
 | ------- | --------- | -------------------------------- |
@@ -164,6 +165,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `service-monitoring-copy.ts`; pass `labels` with any key (`{ latencyTitle: 'Latência' }`) to replace it.
 - **Service state:** one word. `Operational`, `Degraded`, `Down`.
 - **Delta label:** what is compared. `p95 latency vs previous 24 hours`.
 - **Alert title:** metric, comparison, threshold with unit. `p95 latency above 800 ms`.
@@ -211,10 +213,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
   import MetricChartCard from './parts/metric-chart-card.vue'
   import OpenAlerts from './parts/open-alerts.vue'
   import ServiceTiles from './parts/service-tiles.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from './service-monitoring-copy'
   import { useDashboardServiceMonitoring } from './use-dashboard-service-monitoring'
 
   /** The window every tile and chart reads. */
@@ -260,6 +264,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     openedAt: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ServiceMonitoringDashboardLabels = Partial<ServiceMonitoringCopy>
+
   export interface ServiceMonitoringDashboardProps {
     /** One tile per service. Left out, the sample renders. */
     services?: ServiceMonitoringService[]
@@ -273,6 +280,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the metrics could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ServiceMonitoringDashboardLabels
   }
 
   const props = withDefaults(defineProps<ServiceMonitoringDashboardProps>(), {
@@ -281,7 +290,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     errorRate: undefined,
     alerts: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -290,14 +300,23 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const timeWindow = defineModel<ServiceMonitoringWindow>('window', { default: '24h' })
 
-  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
-    useDashboardServiceMonitoring(() => props, timeWindow)
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 
-  const windows = [
-    { label: '1h', value: '1h' },
-    { label: '6h', value: '6h' },
-    { label: '24h', value: '24h' }
-  ]
+  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
+    useDashboardServiceMonitoring(
+      () => props,
+      timeWindow,
+      () => copy.value
+    )
+
+  const windows = computed(() => [
+    { label: copy.value.window1h, value: '1h' },
+    { label: copy.value.window6h, value: '6h' },
+    { label: copy.value.window24h, value: '24h' }
+  ])
 </script>
 
 <template>
@@ -308,23 +327,23 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     <div class="layout-boundary flex min-w-0 flex-1 flex-col xl:overflow-y-auto">
       <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
         <PageHeader
-          title="Service monitoring"
-          description="Latency and error rate of every service, with the alerts still open."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <ToggleGroup
               v-model="timeWindow"
               :options="windows"
               size="medium"
-              aria-label="Window"
+              :aria-label="copy.window"
             />
           </template>
         </PageHeader>
         <Alert
           v-if="error"
           severity="danger"
-          :label="`Couldn't load service monitoring. ${error}`"
-          action-label="Retry"
+          :label="copy.loadError(error)"
+          :action-label="copy.retry"
           data-testid="dashboard-service-monitoring__error"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
@@ -336,7 +355,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             href="#open-alerts"
             icon="az az-arrow-down"
             size="medium"
-            :label="`${alerts.length} open ${alerts.length === 1 ? 'alert' : 'alerts'}`"
+            :label="copy.openAlertsLink(alerts.length)"
           />
         </div>
         <ServiceTiles
@@ -348,21 +367,23 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
         <div class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1]">
           <MetricChartCard
-            title="Latency"
-            hint="Time to the first byte, by percentile, across every service."
+            :title="copy.latencyTitle"
+            :hint="copy.latencyHint"
             :data="latency"
             :format-value="formatLatency"
-            empty-description="Latency appears here once a service serves requests."
+            :empty-description="copy.latencyEmpty"
+            :labels="labels"
             :loading="loading"
             :error="error"
           />
 
           <MetricChartCard
-            title="Error rate"
-            hint="Share of responses with a 4xx or 5xx status, across every service."
+            :title="copy.errorRateTitle"
+            :hint="copy.errorRateHint"
             :data="errorRate"
             :format-value="formatRate"
-            empty-description="Error rates appear here once a service serves requests."
+            :empty-description="copy.errorRateEmpty"
+            :labels="labels"
             :loading="loading"
             :error="error"
           />
@@ -374,6 +395,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       :alerts="alerts"
       :loading="loading"
       :error="error"
+      :labels="labels"
     />
   </div>
 </template>
@@ -790,6 +812,41 @@ export const sampleAlerts: ServiceMonitoringAlert[] = [
 ]
 ```
 
+## `service-monitoring-copy.ts`
+
+```ts
+export const SERVICE_MONITORING_COPY = {
+  title: 'Service monitoring',
+  description: 'Latency and error rate of every service, with the alerts still open.',
+  window: 'Window',
+  window1h: '1h',
+  window6h: '6h',
+  window24h: '24h',
+  loadError: (reason: string) => `Couldn't load service monitoring. ${reason}`,
+  retry: 'Retry',
+  openAlertsLink: (count: number) => (count === 1 ? '1 open alert' : `${count} open alerts`),
+
+  deltaLabel1h: 'p95 latency vs previous hour',
+  deltaLabel6h: 'p95 latency vs previous 6 hours',
+  deltaLabel24h: 'p95 latency vs previous 24 hours',
+
+  latencyTitle: 'Latency',
+  latencyHint: 'Time to the first byte, by percentile, across every service.',
+  latencyEmpty: 'Latency appears here once a service serves requests.',
+  errorRateTitle: 'Error rate',
+  errorRateHint: 'Share of responses with a 4xx or 5xx status, across every service.',
+  errorRateEmpty: 'Error rates appear here once a service serves requests.',
+  chartEmptyTitle: 'No traffic yet',
+
+  openAlerts: 'Open alerts',
+  openedAgo: (when: string) => `Opened ${when}`,
+  noOpenAlertsTitle: 'No open alerts',
+  noOpenAlertsDescription: 'Alerts appear here when a service crosses a threshold.'
+}
+
+export type ServiceMonitoringCopy = typeof SERVICE_MONITORING_COPY
+```
+
 ## `use-dashboard-service-monitoring.ts`
 
 ```ts
@@ -804,14 +861,15 @@ import type {
   ServiceMonitoringWindow
 } from './dashboard-service-monitoring.vue'
 import { sampleAlerts, sampleErrorRate, sampleLatency, sampleServices } from './sample'
+import type { ServiceMonitoringCopy } from './service-monitoring-copy'
 
 const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
 
-const windowNames: Record<ServiceMonitoringWindow, string> = {
-  '1h': 'hour',
-  '6h': '6 hours',
-  '24h': '24 hours'
-}
+const deltaKeys = {
+  '1h': 'deltaLabel1h',
+  '6h': 'deltaLabel6h',
+  '24h': 'deltaLabel24h'
+} as const satisfies Record<ServiceMonitoringWindow, keyof ServiceMonitoringCopy>
 
 export interface UseDashboardServiceMonitoringReturn {
   /** One tile per service. */
@@ -832,7 +890,8 @@ export interface UseDashboardServiceMonitoringReturn {
 
 export function useDashboardServiceMonitoring(
   source: () => ServiceMonitoringDashboardProps,
-  timeWindow: Ref<ServiceMonitoringWindow>
+  timeWindow: Ref<ServiceMonitoringWindow>,
+  copy: () => ServiceMonitoringCopy
 ): UseDashboardServiceMonitoringReturn {
   const blocked = computed(() => !!source().loading || !!source().error)
   const services = computed(() => source().services ?? (blocked.value ? [] : sampleServices))
@@ -844,7 +903,7 @@ export function useDashboardServiceMonitoring(
   )
   const alerts = computed(() => source().alerts ?? (blocked.value ? [] : sampleAlerts))
 
-  const deltaLabel = computed(() => `p95 latency vs previous ${windowNames[timeWindow.value]}`)
+  const deltaLabel = computed(() => copy()[deltaKeys[timeWindow.value]])
 
   const formatLatency = (value: number) => `${Math.round(value)} ms`
   const { formatNumber } = useLocale()
@@ -928,8 +987,10 @@ export function useDashboardServiceMonitoring(
   import Chart from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import Hint from '@aziontech/ui/hint'
+  import { computed } from 'vue'
 
   import type { ServiceMonitoringSeriesData } from '../dashboard-service-monitoring.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from '../service-monitoring-copy'
 
   export interface MetricChartCardProps {
     /** Card title. */
@@ -946,12 +1007,20 @@ export function useDashboardServiceMonitoring(
     loading?: boolean
     /** Why the metrics could not load; the card shows a quiet gray band. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ServiceMonitoringCopy>
   }
 
-  withDefaults(defineProps<MetricChartCardProps>(), {
+  const props = withDefaults(defineProps<MetricChartCardProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -974,7 +1043,7 @@ export function useDashboardServiceMonitoring(
         :series="data.series"
         :labels="data.labels"
         :format-value="formatValue"
-        empty-title="No traffic yet"
+        :empty-title="copy.chartEmptyTitle"
         :empty-description="emptyDescription"
         :loading="loading"
       >
@@ -1000,8 +1069,10 @@ export function useDashboardServiceMonitoring(
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { ServiceMonitoringAlert } from '../dashboard-service-monitoring.vue'
+  import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from '../service-monitoring-copy'
 
   export interface OpenAlertsProps {
     /** The alerts still open. */
@@ -1010,12 +1081,20 @@ export function useDashboardServiceMonitoring(
     loading?: boolean
     /** Why the alerts could not load; the rail shows a quiet gray band. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ServiceMonitoringCopy>
   }
 
-  withDefaults(defineProps<OpenAlertsProps>(), {
+  const props = withDefaults(defineProps<OpenAlertsProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<ServiceMonitoringCopy>(() => ({
+    ...SERVICE_MONITORING_COPY,
+    ...props.labels
+  }))
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -1034,7 +1113,7 @@ export function useDashboardServiceMonitoring(
         id="open-alerts-title"
         class="m-0 text-label-lg text-(--text-default)"
       >
-        Open alerts
+        {{ copy.openAlerts }}
       </h2>
       <Tag
         v-if="!loading && alerts.length"
@@ -1068,7 +1147,7 @@ export function useDashboardServiceMonitoring(
       </div>
       <Item.Group
         v-else-if="alerts.length"
-        aria-label="Open alerts"
+        :aria-label="copy.openAlerts"
       >
         <Item
           v-for="alert in alerts"
@@ -1079,7 +1158,7 @@ export function useDashboardServiceMonitoring(
           <Item.Content>
             <Item.Title>{{ alert.title }}</Item.Title>
             <Item.Description>{{ alert.service }}</Item.Description>
-            <Item.Description>Opened {{ ago(alert.openedAt) }}</Item.Description>
+            <Item.Description>{{ copy.openedAgo(ago(alert.openedAt)) }}</Item.Description>
           </Item.Content>
           <Item.Actions>
             <Tag
@@ -1095,8 +1174,8 @@ export function useDashboardServiceMonitoring(
         v-else
         size="small"
         icon="az az-circle-check"
-        title="No open alerts"
-        description="Alerts appear here when a service crosses a threshold."
+        :title="copy.noOpenAlertsTitle"
+        :description="copy.noOpenAlertsDescription"
       />
     </div>
   </aside>

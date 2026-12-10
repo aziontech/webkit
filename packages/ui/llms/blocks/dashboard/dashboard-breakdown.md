@@ -120,12 +120,13 @@ The block takes its figures and records through props and emits every action; it
 | Prop             | Type                              | What it does                                                                                                                           |
 | ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`           | `BreakdownDashboardKpis`          | The value, delta and sparkline of each tile, by metric (`total`, `compute`, `database`, `storage`). A metric left out reads as a dash. |
-| `labels`         | `string[]`                        | The month labels of Spend by category.                                                                                                 |
+| `periods`        | `string[]`                        | The months of Spend by category, one per point of each series.                                                                         |
 | `series`         | `ChartSeries[]`                   | Monthly spend, one series per category. `[]` shows the chart's empty state.                                                            |
 | `split`          | `ChartSeries[]`                   | This month's spend by category, one value per series, for the donut.                                                                   |
 | `contributors`   | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range.                                                                          |
 | `loading`        | `boolean`                         | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable.                             |
 | `error`          | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band        |
+| `labels`         | `BreakdownDashboardLabels`        | Copy that replaces the English defaults, key by key.                                                                                   |
 | `v-model:period` | `string`                          | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes.                                                      |
 
 | Event           | Payload         | When                                                                                                             |
@@ -148,7 +149,7 @@ To go live, render the block from a page that owns the request and pass what it 
   <DashboardBreakdown
     v-model:period="period"
     :kpis="data?.kpis ?? {}"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? []"
     :split="data?.split ?? []"
     :contributors="data?.contributors ?? []"
@@ -177,6 +178,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `breakdown-copy.ts`; pass `labels` with any key (`{ topContributors: 'Maiores contribuintes' }`) to replace it.
 - **Title:** `Cost breakdown`.
 - **Description:** `How the organization’s spend splits across categories and the resources that drive it.`
 - **Tile labels:** the category name only. `Total spend`, `Compute`, `Database`, `Storage`.
@@ -232,9 +234,16 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref, useId } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from './breakdown-copy'
   import ContributorsTable from './parts/contributors-table.vue'
   import SpendCard from './parts/spend-card.vue'
-  import { sampleContributors, sampleKpis, sampleLabels, sampleSeries, sampleSplit } from './sample'
+  import {
+    sampleContributors,
+    sampleKpis,
+    samplePeriods,
+    sampleSeries,
+    sampleSplit
+  } from './sample'
 
   /** A summary tile. */
   export type BreakdownDashboardMetric = 'total' | 'compute' | 'database' | 'storage'
@@ -277,11 +286,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   /** A card whose data can be exported as CSV. */
   export type BreakdownDashboardCard = 'spend-by-category' | 'current-split' | 'top-contributors'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type BreakdownDashboardLabels = Partial<BreakdownCopy>
+
   export interface BreakdownDashboardProps {
     /** The summary tile figures. Left out, the sample renders. */
     kpis?: BreakdownDashboardKpis
-    /** The month labels of Spend by category. Left out, the sample renders. */
-    labels?: string[]
+    /** The months of Spend by category, one per point of each series. Left out, the sample renders. */
+    periods?: string[]
     /** Monthly spend, one series per category. Left out, the sample renders. */
     series?: ChartSeries[]
     /** This month's spend by category, one value per series. Left out, the sample renders. */
@@ -292,16 +304,19 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: BreakdownDashboardLabels
   }
 
   const props = withDefaults(defineProps<BreakdownDashboardProps>(), {
     kpis: undefined,
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     split: undefined,
     contributors: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -311,7 +326,6 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const period = defineModel<string>('period', { default: '12m' })
 
-  const comparison = 'vs last month'
   const kpisHeadingId = useId()
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const tileTrend = (trend?: (number | null)[]) => {
@@ -319,32 +333,20 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     return nothing.value ? [] : PLACEHOLDER_TREND
   }
 
-  const tiles: { metric: BreakdownDashboardMetric; label: string; description: string }[] = [
-    {
-      metric: 'total',
-      label: 'Total spend',
-      description: 'Everything billed to the organization this month.'
-    },
-    {
-      metric: 'compute',
-      label: 'Compute',
-      description: 'Spend on compute this month, the share of the total it carries.'
-    },
-    {
-      metric: 'database',
-      label: 'Database',
-      description: 'Spend on database this month, the share of the total it carries.'
-    },
-    {
-      metric: 'storage',
-      label: 'Storage',
-      description: 'Spend on storage this month, the share of the total it carries.'
-    }
-  ]
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
+
+  const tiles = computed<
+    { metric: BreakdownDashboardMetric; label: string; description: string }[]
+  >(() => [
+    { metric: 'total', label: copy.value.totalSpend, description: copy.value.totalSpendHint },
+    { metric: 'compute', label: copy.value.compute, description: copy.value.computeHint },
+    { metric: 'database', label: copy.value.database, description: copy.value.databaseHint },
+    { metric: 'storage', label: copy.value.storage, description: copy.value.storageHint }
+  ])
 
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const labels = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
   const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
   const split = computed(() => props.split ?? (blocked.value ? [] : sampleSplit))
   const contributors = computed(
@@ -364,31 +366,16 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       (series.value.length > 0 || split.value.length > 0 || contributors.value.length > 0)
   )
 
-  const periods = [
-    {
-      label: 'Last 12 months',
-      value: '12m'
-    },
-    {
-      label: 'Last 6 months',
-      value: '6m'
-    },
-    {
-      label: 'This year',
-      value: 'ytd'
-    }
-  ]
+  const periodOptions = computed(() => [
+    { label: copy.value.last12Months, value: '12m' },
+    { label: copy.value.last6Months, value: '6m' },
+    { label: copy.value.thisYear, value: 'ytd' }
+  ])
 
-  const forms = [
-    {
-      label: 'Area',
-      value: 'area'
-    },
-    {
-      label: 'Bar',
-      value: 'bar'
-    }
-  ]
+  const forms = computed(() => [
+    { label: copy.value.area, value: 'area' },
+    { label: copy.value.bar, value: 'bar' }
+  ])
 
   const { formatNumber } = useLocale()
 
@@ -417,36 +404,39 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const reports: Record<BreakdownDashboardCard, CsvReport> = {
     'spend-by-category': {
       columns: () => [
-        ...csvColumns({ month: 'Month' }),
+        ...csvColumns({ month: copy.value.csvMonth }),
         ...series.value.map((entry) => ({ id: entry.id, header: entry.name }))
       ],
       rows: () =>
-        labels.value.map((month, index) => ({
+        chartPeriods.value.map((month, index) => ({
           month,
           ...Object.fromEntries(series.value.map((entry) => [entry.id, entry.values[index] ?? '']))
         }))
     },
     'current-split': {
-      columns: () => csvColumns({ category: 'Category', amount: 'Spend (USD)' }),
+      columns: () => csvColumns({ category: copy.value.csvCategory, amount: copy.value.csvSpend }),
       rows: () =>
         split.value.map((entry) => ({ category: entry.name, amount: entry.values[0] ?? '' }))
     },
     'top-contributors': {
       columns: () =>
         csvColumns({
-          rank: 'Rank',
-          name: 'Resource',
-          category: 'Category',
-          amount: 'Spend (USD)',
-          share: 'Share (%)',
-          change: 'Change (%)'
+          rank: copy.value.csvRank,
+          name: copy.value.csvResource,
+          category: copy.value.csvCategory,
+          amount: copy.value.csvSpend,
+          share: copy.value.csvShare,
+          change: copy.value.csvChange
         }),
       rows: () => contributors.value
     }
   }
 
   const periodSlug = computed(() =>
-    (periods.find((option) => option.value === period.value)?.label ?? 'period')
+    (
+      periodOptions.value.find((option) => option.value === period.value)?.label ??
+      copy.value.periodFallback
+    )
       .toLowerCase()
       .replaceAll(' ', '-')
   )
@@ -457,9 +447,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     try {
       const report = reports[card]
       downloadCsv(filename, toCsv({ columns: report.columns(), rows: report.rows() }))
-      toast.success('CSV exported.', { description: filename })
+      toast.success(copy.value.exported, { description: filename })
     } catch {
-      toast.error('The CSV could not be exported.', { description: 'Try again in a moment.' })
+      toast.error(copy.value.exportFailed, {
+        description: copy.value.exportFailedDescription
+      })
     }
   }
 
@@ -472,26 +464,27 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--spacing-lg)">
       <PageHeader
-        title="Cost breakdown"
-        description="How the organization’s spend splits across categories and the resources that drive it."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
             <Select
-              :options="periods"
+              :options="periodOptions"
               variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
-                (value) => periods.find((option) => option.value === value)?.label ?? String(value)
+                (value) =>
+                  periodOptions.find((option) => option.value === value)?.label ?? String(value)
               "
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content />
             </Select>
           </div>
           <Button
-            label="Export CSV"
+            :label="copy.exportCsv"
             icon="az az-download"
             variant="outline"
             size="medium"
@@ -503,8 +496,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the cost breakdown. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-breakdown__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -517,7 +510,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :id="kpisHeadingId"
           class="text-title-sm text-(--text-default)"
         >
-          This month
+          {{ copy.thisMonth }}
         </h2>
         <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
           <li
@@ -530,7 +523,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :value="kpis[tile.metric]?.value ?? null"
               :format-value="formatters.spend"
               :delta="kpis[tile.metric]?.delta ?? null"
-              :delta-label="comparison"
+              :delta-label="copy.comparison"
               inverse
               :trend="tileTrend(kpis[tile.metric]?.trend)"
               :loading="loading"
@@ -549,8 +542,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="nothing"
         bordered
         icon="az az-chart-bar"
-        title="No spend in this period"
-        description="Nothing was billed to the organization yet. Spend by category, the split and the top contributors fill in once a resource runs."
+        :title="copy.emptyTitle"
+        :description="copy.emptyDescription"
         data-testid="dashboard-breakdown__empty"
       >
         <template
@@ -558,7 +551,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           #actions
         >
           <Button
-            label="Show the last 12 months"
+            :label="copy.showLast12Months"
             variant="outline"
             size="medium"
             @click="period = '12m'"
@@ -573,19 +566,20 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         <SpendCard
           v-model:form="trendForm"
           :span="8"
-          title="Spend by category"
-          hint="Monthly spend stacked by category over the period picked in the header; the top edge is the total. Legend totals sum the whole range."
+          :title="copy.spendByCategory"
+          :hint="copy.spendByCategoryHint"
           :forms="forms"
+          :labels="labels"
           :exportable="exportable"
           :error="error"
           @select="(event, value) => onCardOption(event, 'spend-by-category', value)"
         >
           <Chart
             :series="series"
-            :labels="labels"
+            :labels="chartPeriods"
             :format-value="formatters.spend"
-            empty-title="No spend in this range"
-            empty-description="Nothing was billed to the organization in the selected period."
+            :empty-title="copy.noSpendInRange"
+            :empty-description="copy.noSpendInRangeDescription"
             :loading="loading"
           >
             <Chart.Grid />
@@ -607,34 +601,37 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
         <SpendCard
           :span="4"
-          title="Current split"
-          hint="This month’s spend by category, with the total in the center."
+          :title="copy.currentSplit"
+          :hint="copy.currentSplitHint"
           :exportable="exportable"
+          :labels="labels"
           :error="error"
           @select="(event, value) => onCardOption(event, 'current-split', value)"
         >
           <DonutChart
             :series="split"
             :format-value="formatters.spend"
-            total-label="This month"
-            empty-title="No spend in this range"
-            empty-description="Nothing was billed to the organization in the selected period."
+            :total-label="copy.thisMonth"
+            :empty-title="copy.noSpendInRange"
+            :empty-description="copy.noSpendInRangeDescription"
             :loading="loading"
-            aria-label="Current split"
+            :aria-label="copy.currentSplit"
           />
         </SpendCard>
 
         <SpendCard
           :span="12"
-          title="Top contributors"
-          hint="The resources that cost the most this month, their share of the total and the change against last month."
+          :title="copy.topContributors"
+          :hint="copy.topContributorsHint"
           :exportable="exportable"
+          :labels="labels"
           :error="error"
           @select="(event, value) => onCardOption(event, 'top-contributors', value)"
         >
           <ContributorsTable
             :contributors="contributors"
             :loading="loading"
+            :labels="labels"
           />
         </SpendCard>
       </div>
@@ -676,7 +673,7 @@ export const sampleKpis: BreakdownDashboardKpis = {
   }
 }
 
-export const sampleLabels: string[] = [
+export const samplePeriods: string[] = [
   'Dec',
   'Jan',
   'Feb',
@@ -851,6 +848,78 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
 ]
 ```
 
+## `breakdown-copy.ts`
+
+```ts
+export const BREAKDOWN_COPY = {
+  title: 'Cost breakdown',
+  description:
+    'How the organization’s spend splits across categories and the resources that drive it.',
+  period: 'Period',
+  last12Months: 'Last 12 months',
+  last6Months: 'Last 6 months',
+  thisYear: 'This year',
+  periodFallback: 'period',
+  exportCsv: 'Export CSV',
+  loadError: (error: string) => `Couldn't load the cost breakdown. ${error}`,
+  retry: 'Retry',
+  exported: 'CSV exported.',
+  exportFailed: 'The CSV could not be exported.',
+  exportFailedDescription: 'Try again in a moment.',
+
+  thisMonth: 'This month',
+  comparison: 'vs last month',
+  totalSpend: 'Total spend',
+  totalSpendHint: 'Everything billed to the organization this month.',
+  compute: 'Compute',
+  computeHint: 'Spend on compute this month, the share of the total it carries.',
+  database: 'Database',
+  databaseHint: 'Spend on database this month, the share of the total it carries.',
+  storage: 'Storage',
+  storageHint: 'Spend on storage this month, the share of the total it carries.',
+
+  emptyTitle: 'No spend in this period',
+  emptyDescription:
+    'Nothing was billed to the organization yet. Spend by category, the split and the top contributors fill in once a resource runs.',
+  showLast12Months: 'Show the last 12 months',
+  noSpendInRange: 'No spend in this range',
+  noSpendInRangeDescription: 'Nothing was billed to the organization in the selected period.',
+
+  spendByCategory: 'Spend by category',
+  spendByCategoryHint:
+    'Monthly spend stacked by category over the period picked in the header; the top edge is the total. Legend totals sum the whole range.',
+  area: 'Area',
+  bar: 'Bar',
+  chartForm: 'Chart form',
+  chartFormFor: (title: string) => `Chart form for ${title}`,
+  moreOptionsFor: (title: string) => `More options for ${title}`,
+
+  currentSplit: 'Current split',
+  currentSplitHint: 'This month’s spend by category, with the total in the center.',
+
+  topContributors: 'Top contributors',
+  topContributorsHint:
+    'The resources that cost the most this month, their share of the total and the change against last month.',
+  rankColumn: 'Rank',
+  nameColumn: 'Name',
+  categoryColumn: 'Category',
+  amountColumn: 'Amount',
+  shareColumn: 'Share of total',
+  changeColumn: 'Change',
+  shareOfTotal: (name: string) => `${name} share of total`,
+
+  csvMonth: 'Month',
+  csvCategory: 'Category',
+  csvSpend: 'Spend (USD)',
+  csvRank: 'Rank',
+  csvResource: 'Resource',
+  csvShare: 'Share (%)',
+  csvChange: 'Change (%)'
+}
+
+export type BreakdownCopy = typeof BREAKDOWN_COPY
+```
+
 ## `parts/contributors-table.vue`
 
 ```ts
@@ -861,7 +930,9 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from '../breakdown-copy'
   import type { BreakdownDashboardContributor } from '../dashboard-breakdown.vue'
 
   export interface ContributorsTableProps {
@@ -869,21 +940,25 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
     contributors: BreakdownDashboardContributor[]
     /** The rows are loading. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BreakdownCopy>
   }
 
-  defineProps<ContributorsTableProps>()
+  const props = withDefaults(defineProps<ContributorsTableProps>(), { labels: () => ({}) })
 
-  const contributorColumns: TableColumn[] = [
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
+
+  const contributorColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'rank',
-      header: 'Rank',
+      header: copy.value.rankColumn,
       align: 'start',
       sortable: true,
       minWidth: 64
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: copy.value.nameColumn,
       align: 'start',
       sortable: true,
       principal: true,
@@ -891,33 +966,33 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
     },
     {
       accessorKey: 'category',
-      header: 'Category',
+      header: copy.value.categoryColumn,
       align: 'start',
       sortable: true,
       minWidth: 120
     },
     {
       accessorKey: 'amount',
-      header: 'Amount',
+      header: copy.value.amountColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     },
     {
       accessorKey: 'share',
-      header: 'Share of total',
+      header: copy.value.shareColumn,
       align: 'start',
       sortable: true,
       minWidth: 160
     },
     {
       accessorKey: 'change',
-      header: 'Change',
+      header: copy.value.changeColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     }
-  ]
+  ])
 
   const { formatNumber } = useLocale()
   const fixed = (value: number, digits: number) =>
@@ -946,8 +1021,8 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
       <EmptyState
         size="small"
         icon="az az-chart-bar"
-        title="No spend in this range"
-        description="Nothing was billed to the organization in the selected period."
+        :title="copy.noSpendInRange"
+        :description="copy.noSpendInRangeDescription"
       />
     </template>
 
@@ -980,7 +1055,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
           <Progress
             :value="row.share"
             size="small"
-            :aria-label="row.name + ' share of total'"
+            :aria-label="copy.shareOfTotal(row.name)"
           />
         </div>
         <span class="tabular-nums">{{ formatters.share(row.share) }}</span>
@@ -1014,7 +1089,9 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
 
+  import { BREAKDOWN_COPY, type BreakdownCopy } from '../breakdown-copy'
   import { useNarrowViewport } from '../composables/use-narrow-viewport'
 
   export interface SpendCardProps {
@@ -1030,9 +1107,14 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
     exportable: boolean
     /** Why the period could not load; shows a danger alert with Retry. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BreakdownCopy>
   }
 
-  const props = withDefaults(defineProps<SpendCardProps>(), { forms: () => [] })
+  const props = withDefaults(defineProps<SpendCardProps>(), {
+    forms: () => [],
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -1041,6 +1123,8 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
 
   const narrow = useNarrowViewport('(width < 40rem)')
 
@@ -1072,7 +1156,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartFormFor(title)"
           />
         </div>
         <DropdownMenu
@@ -1085,12 +1169,12 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptionsFor(title)"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group
             v-if="narrow && forms.length"
-            label="Chart form"
+            :label="copy.chartForm"
           >
             <DropdownMenu.Item
               v-for="option in forms"
@@ -1104,7 +1188,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="export"
-              label="Export CSV"
+              :label="copy.exportCsv"
               :disabled="!exportable"
             />
           </DropdownMenu.Group>

@@ -136,6 +136,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `hierarchy-copy.ts`; pass `labels` with any key (`{ title: 'Gerenciar recursos' }`) to replace it. The `labels` field of a resource and the `labels` event are data, not copy.
 - **Title:** `Manage resources`. **Create:** `Create workspace`, `Create group` (the entity keeps its capital, as in `Create team`).
 - **Search:** `Search resources`; no match `No matching resources`, `No resource matches “…”.`, `Clear search`.
 - **Bulk:** `Move`, `Labels`, `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
@@ -189,13 +190,13 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { HIERARCHY_COPY, type HierarchyCopy } from './hierarchy-copy'
   import {
     buildTree,
     descendantsIn,
-    plural,
     pruneTree,
     type ResourceNode,
-    types
+    typeLabel
   } from './hierarchy-model'
   import HierarchyDetails from './parts/hierarchy-details.vue'
   import HierarchyLabelsDialog from './parts/hierarchy-labels-dialog.vue'
@@ -237,6 +238,9 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     members: number
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type AccountHierarchyLabels = Partial<HierarchyCopy>
+
   export interface AccountHierarchyProps {
     /** Every resource of the account, flat. Left out, the sample renders. */
     resources?: AccountHierarchyResource[]
@@ -248,6 +252,8 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     loading?: boolean
     /** Why the resources could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AccountHierarchyLabels
   }
 
   type Resource = AccountHierarchyResource
@@ -257,7 +263,8 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     currentId: undefined,
     roleBindings: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -272,6 +279,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const uid = useId()
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
   const blank = computed(() => props.loading || props.error !== '')
   const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
@@ -293,7 +301,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   const query = ref('')
   const needle = computed(() => query.value.trim().toLowerCase())
   const matchesQuery = (item: Resource) =>
-    [item.name, item.id, types[item.type].label, ...(item.labels ?? [])].some((value) =>
+    [item.name, item.id, typeLabel(copy.value, item.type), ...(item.labels ?? [])].some((value) =>
       value.toLowerCase().includes(needle.value)
     )
   const visibleTree = computed<ResourceNode[]>(() =>
@@ -323,8 +331,8 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   const detailsTab = ref('permissions')
   const detailsTitle = computed(() =>
     selectedCount.value === 0
-      ? 'No resource selected'
-      : `${plural(selectedCount.value, 'resource', 'resources')} selected`
+      ? copy.value.noResourceSelected
+      : copy.value.selectedCount(selectedCount.value)
   )
   const moveOpen = ref(false)
   const moving = ref<Resource[]>([])
@@ -347,7 +355,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   const confirmMove = (event: Event) => {
     const target = items.value.find((item) => item.id === destination.value)
     if (!target) {
-      destinationError.value = 'Choose where to move the resources.'
+      destinationError.value = copy.value.newParentRequired
       return
     }
     const ids = new Set(moving.value.map((item) => item.id))
@@ -359,11 +367,11 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
     emit('move', event, { resources: moved, destination: target })
-    toast.success(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
-      description: 'Role bindings inherited from the old parent no longer apply.',
+    toast.success(copy.value.moved(ids.size, target.name), {
+      description: copy.value.movedDescription,
       actions: [
         {
-          label: 'Undo',
+          label: copy.value.undo,
           onClick: (undoEvent) => {
             items.value = before
             emit('undo', undoEvent, { action: 'move', resources: moved })
@@ -404,11 +412,11 @@ Each variant is the same screen in another state: `get_block("account/account-hi
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    toast.success(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
-      description: 'They stay in Resources pending deletion for 30 days.',
+    toast.success(copy.value.deleted(ids.size), {
+      description: copy.value.deletedDescription,
       actions: [
         {
-          label: 'Undo',
+          label: copy.value.undo,
           onClick: (undoEvent) => {
             items.value = before
             emit('undo', undoEvent, { action: 'delete', resources: removed })
@@ -449,7 +457,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    toast.success(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
+    toast.success(copy.value.labelsUpdated(ids.size))
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {
@@ -469,12 +477,12 @@ Each variant is the same screen in another state: `get_block("account/account-hi
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Manage resources"
-        description="Organize workspaces into a hierarchy of organizations and groups. Role bindings set on a parent apply to everything under it."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Create workspace"
+            :label="copy.createWorkspace"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -489,6 +497,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
         :selected-count="selectedCount"
         :refreshing="refreshing"
         :details-available="!error"
+        :labels="labels"
         @move="openMove(selectedResources)"
         @labels="openLabels(selectedResources)"
         @delete="openDelete(selectedResources)"
@@ -508,6 +517,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
           :needle="needle"
           :visible-tree="visibleTree"
           :current-id="currentId"
+          :labels="labels"
           @retry="(event) => emit('retry', event)"
           @row-action="onRowAction"
         />
@@ -520,6 +530,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
           :selected-count="selectedCount"
           :focused="focused"
           :role-bindings="roleBindings"
+          :labels="labels"
           @edit-labels="(resource) => openLabels([resource])"
         />
       </div>
@@ -531,6 +542,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       v-model:error="destinationError"
       :moving="moving"
       :destination-options="destinationOptions"
+      :labels="labels"
       @confirm="confirmMove"
     />
 
@@ -541,6 +553,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       :labelling="labelling"
       :known-labels="knownLabels"
       :present-labels="presentLabels"
+      :labels="labels"
       @confirm="confirmLabels"
     />
 
@@ -548,15 +561,13 @@ Each variant is the same screen in another state: `get_block("account/account-hi
       v-model:open="deleteOpen"
       :title="
         deleting.length === 1
-          ? `Delete ${deleting[0].name}`
-          : `Delete ${plural(deleting.length, 'resource', 'resources')}`
+          ? copy.deleteTitle(deleting[0].name)
+          : copy.deleteManyTitle(deleting.length)
       "
       :description="
-        deletingInside
-          ? `This also deletes the ${plural(deletingInside, 'resource', 'resources')} inside. Everything stays in Resources pending deletion for 30 days, then is removed with its data.`
-          : 'It stays in Resources pending deletion for 30 days, then is removed with its data.'
+        deletingInside ? copy.deleteInsideDescription(deletingInside) : copy.deleteDescription
       "
-      confirm-label="Delete"
+      :confirm-label="copy.delete"
       size="small"
       @confirm="confirmDelete"
     />
@@ -658,11 +669,10 @@ import type {
   AccountHierarchyResourceStatus,
   AccountHierarchyResourceType
 } from './account-hierarchy.vue'
+import type { HierarchyCopy } from './hierarchy-copy'
 
-/** How a resource level reads: its label, glyph and tag colour. */
+/** How a resource level reads: its glyph and tag colour. */
 export interface ResourceTypeMeta {
-  /** The level name. */
-  label: string
   /** The level glyph class. */
   icon: string
   /** The tag severity. */
@@ -678,10 +688,30 @@ export interface ResourceNode extends AccountHierarchyResource {
 }
 
 export const types: Record<AccountHierarchyResourceType, ResourceTypeMeta> = {
-  organization: { label: 'Organization', icon: 'az az-building', variant: 'accent' },
-  group: { label: 'Group', icon: 'az az-users', severity: 'info' },
-  workspace: { label: 'Workspace', icon: 'az az-layout-grid', severity: 'neutral' }
+  organization: { icon: 'az az-building', variant: 'accent' },
+  group: { icon: 'az az-users', severity: 'info' },
+  workspace: { icon: 'az az-layout-grid', severity: 'neutral' }
 }
+
+const typeKeys = {
+  organization: 'typeOrganization',
+  group: 'typeGroup',
+  workspace: 'typeWorkspace'
+} as const satisfies Record<AccountHierarchyResourceType, keyof HierarchyCopy>
+
+export const typeLabel = (copy: HierarchyCopy, type: AccountHierarchyResourceType): string =>
+  copy[typeKeys[type]]
+
+const statusKeys = {
+  Active: 'statusActive',
+  Suspended: 'statusSuspended',
+  Pending: 'statusPending'
+} as const satisfies Record<AccountHierarchyResourceStatus, keyof HierarchyCopy>
+
+export const statusLabel = (
+  copy: HierarchyCopy,
+  status?: AccountHierarchyResourceStatus
+): string => (status ? copy[statusKeys[status]] : '')
 
 const statusSeverities: Record<AccountHierarchyResourceStatus, TagSeverity> = {
   Active: 'success',
@@ -699,9 +729,6 @@ export const initials = (name: string): string =>
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join('')
-
-export const plural = (count: number, one: string, other: string): string =>
-  `${count} ${count === 1 ? one : other}`
 
 export const buildTree = (items: AccountHierarchyResource[]): ResourceNode[] => {
   const byParent = new Map<string | null, AccountHierarchyResource[]>()
@@ -745,6 +772,116 @@ export const descendantsIn = (
 }
 ```
 
+## `hierarchy-copy.ts`
+
+```ts
+const count = (value: number, one: string, other: string) => `${value} ${value === 1 ? one : other}`
+
+export const HIERARCHY_COPY = {
+  title: 'Manage resources',
+  description:
+    'Organize workspaces into a hierarchy of organizations and groups. Role bindings set on a parent apply to everything under it.',
+  createWorkspace: 'Create workspace',
+  resourcesCount: (value: number) => count(value, 'resource', 'resources'),
+  membersCount: (value: number) => count(value, 'member', 'members'),
+
+  typeOrganization: 'Organization',
+  typeGroup: 'Group',
+  typeWorkspace: 'Workspace',
+  statusActive: 'Active',
+  statusSuspended: 'Suspended',
+  statusPending: 'Pending',
+
+  toolbarLabel: 'Resource actions',
+  createGroup: 'Create group',
+  move: 'Move',
+  labels: 'Labels',
+  delete: 'Delete',
+  refresh: 'Refresh',
+  refreshResources: 'Refresh resources',
+  hideDetails: 'Hide details',
+  showDetails: 'Show details',
+
+  resources: 'Resources',
+  clearSelection: 'Clear selection',
+  retry: 'Retry',
+  emptyTitle: 'No resources yet',
+  emptyDescription:
+    'Create a workspace, then group workspaces under organizations and groups to share role bindings.',
+  searchPlaceholder: 'Search by name, ID, type or label',
+  searchLabel: 'Search resources',
+  noMatchTitle: 'No matching resources',
+  noMatchDescription: (query: string) => `No resource matches “${query}”.`,
+  clearSearch: 'Clear search',
+  pendingDeletion: 'Resources pending deletion',
+
+  columnName: 'Name',
+  columnId: 'ID',
+  columnType: 'Type',
+  columnLastAccessed: 'Last accessed',
+  columnStatus: 'Status',
+  columnCharges: 'Charges',
+  columnLabels: 'Labels',
+  chargesHint: 'Estimated month-to-date charges.',
+  chargesHintLabel: 'About charges',
+  actions: 'Actions',
+  currentWorkspace: 'Current workspace',
+  viewDetails: 'View details',
+  editLabels: 'Edit labels',
+  labelNounOne: 'label',
+  labelNounOther: 'labels',
+
+  noResourceSelected: 'No resource selected',
+  selectedCount: (value: number) => `${count(value, 'resource', 'resources')} selected`,
+  detailsTabs: 'Details',
+  permissions: 'Permissions',
+  severalSelected: 'Several resources selected',
+  selectResource: 'Select a resource',
+  selectOneForBindings: 'Select a single resource to see its role bindings.',
+  selectOneForLabels: 'Select a single resource to see its labels.',
+  selectForDetails: 'Select a resource to see its role bindings and labels.',
+  roleBindings: 'Role bindings',
+  noLabelsTitle: 'No labels',
+  noLabelsDescription: 'This resource has no labels.',
+
+  moveTitle: (name: string) => `Move ${name}`,
+  moveManyTitle: (value: number) => `Move ${count(value, 'resource', 'resources')}`,
+  moveDescription:
+    'Everything inside moves with it. Role bindings inherited from the old parent stop applying; bindings set on the resource itself stay.',
+  newParent: 'New parent',
+  newParentPlaceholder: 'Choose an organization or group',
+  newParentHint: 'A resource cannot move into itself or into anything inside it.',
+  newParentRequired: 'Choose where to move the resources.',
+  cancel: 'Cancel',
+  shortcutGroup: 'Dialog',
+  moved: (value: number, target: string) =>
+    `${count(value, 'resource', 'resources')} moved to ${target}.`,
+  movedDescription: 'Role bindings inherited from the old parent no longer apply.',
+  undo: 'Undo',
+
+  labelsTitle: (name: string) => `Labels of ${name}`,
+  labelsManyTitle: (value: number) => `Labels of ${count(value, 'resource', 'resources')}`,
+  labelsDescription:
+    'Labels group resources for search, billing reports and policies. Changes apply to every selected resource.',
+  addLabels: 'Add labels',
+  removeLabels: 'Remove labels',
+  chooseLabels: 'Choose labels',
+  saveLabels: 'Save labels',
+  labelsUpdated: (value: number) => `Labels updated on ${count(value, 'resource', 'resources')}.`,
+
+  deleteTitle: (name: string) => `Delete ${name}`,
+  deleteManyTitle: (value: number) => `Delete ${count(value, 'resource', 'resources')}`,
+  deleteDescription:
+    'It stays in Resources pending deletion for 30 days, then is removed with its data.',
+  deleteInsideDescription: (value: number) =>
+    `This also deletes the ${count(value, 'resource', 'resources')} inside. Everything stays in Resources pending deletion for 30 days, then is removed with its data.`,
+  deleted: (value: number) => `${count(value, 'resource', 'resources')} scheduled for deletion.`,
+  deletedDescription: 'They stay in Resources pending deletion for 30 days.'
+}
+
+export type HierarchyCopy = typeof HIERARCHY_COPY
+```
+
 ## `parts/hierarchy-details.vue`
 
 ```ts
@@ -755,12 +892,14 @@ export const descendantsIn = (
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type {
     AccountHierarchyResource,
     AccountHierarchyRoleBinding
   } from '../account-hierarchy.vue'
-  import { plural, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import { typeLabel, types } from '../hierarchy-model'
 
   export interface HierarchyDetailsProps {
     /** The prefix of the ids the panel labels itself with. */
@@ -773,15 +912,21 @@ export const descendantsIn = (
     focused: AccountHierarchyResource | null
     /** Role bindings of the selected resource. */
     roleBindings: AccountHierarchyRoleBinding[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyDetailsProps>()
+  const props = withDefaults(defineProps<HierarchyDetailsProps>(), {
+    labels: () => ({})
+  })
 
   const detailsTab = defineModel<string>('tab', { required: true })
 
   const emit = defineEmits<{
     'edit-labels': [resource: AccountHierarchyResource]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
   const openLabels = ([resource]: AccountHierarchyResource[]) => emit('edit-labels', resource)
 </script>
@@ -805,14 +950,14 @@ export const descendantsIn = (
 
           <Tabs v-model="detailsTab">
             <div class="flex w-full flex-col">
-              <Tabs.List aria-label="Details">
+              <Tabs.List :aria-label="copy.detailsTabs">
                 <Tabs.Trigger
                   value="permissions"
-                  label="Permissions"
+                  :label="copy.permissions"
                 />
                 <Tabs.Trigger
                   value="labels"
-                  label="Labels"
+                  :label="copy.labels"
                 />
               </Tabs.List>
               <div class="relative isolate w-full">
@@ -822,12 +967,8 @@ export const descendantsIn = (
                     v-if="!focused"
                     size="small"
                     icon="az az-sitemap"
-                    :title="selectedCount ? 'Several resources selected' : 'Select a resource'"
-                    :description="
-                      selectedCount
-                        ? 'Select a single resource to see its role bindings.'
-                        : 'Select a resource to see its role bindings and labels.'
-                    "
+                    :title="selectedCount ? copy.severalSelected : copy.selectResource"
+                    :description="selectedCount ? copy.selectOneForBindings : copy.selectForDetails"
                   />
                   <div
                     v-else
@@ -835,7 +976,7 @@ export const descendantsIn = (
                   >
                     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                       <Tag
-                        :label="types[focused.type].label"
+                        :label="typeLabel(copy, focused.type)"
                         :icon="types[focused.type].icon"
                         :variant="types[focused.type].variant"
                         :severity="types[focused.type].severity"
@@ -847,14 +988,14 @@ export const descendantsIn = (
                     </div>
                     <KeyValueList
                       variant="split"
-                      aria-label="Role bindings"
+                      :aria-label="copy.roleBindings"
                       class="max-w-(--layout-measure-form)"
                     >
                       <KeyValueList.Item
                         v-for="binding in roleBindings"
                         :key="binding.role"
                         :label="binding.role"
-                        >{{ plural(binding.members, 'member', 'members') }}</KeyValueList.Item
+                        >{{ copy.membersCount(binding.members) }}</KeyValueList.Item
                       >
                     </KeyValueList>
                   </div>
@@ -865,12 +1006,8 @@ export const descendantsIn = (
                     v-if="!focused"
                     size="small"
                     icon="az az-tag"
-                    :title="selectedCount ? 'Several resources selected' : 'Select a resource'"
-                    :description="
-                      selectedCount
-                        ? 'Select a single resource to see its labels.'
-                        : 'Select a resource to see its role bindings and labels.'
-                    "
+                    :title="selectedCount ? copy.severalSelected : copy.selectResource"
+                    :description="selectedCount ? copy.selectOneForLabels : copy.selectForDetails"
                   />
                   <div
                     v-else
@@ -878,7 +1015,7 @@ export const descendantsIn = (
                   >
                     <ul
                       v-if="focused.labels?.length"
-                      aria-label="Labels"
+                      :aria-label="copy.labels"
                       class="m-0 flex list-none flex-wrap gap-(--spacing-xs) p-0"
                     >
                       <li
@@ -897,11 +1034,11 @@ export const descendantsIn = (
                       v-else
                       size="small"
                       icon="az az-tag"
-                      title="No labels"
-                      description="This resource has no labels."
+                      :title="copy.noLabelsTitle"
+                      :description="copy.noLabelsDescription"
                     />
                     <Button
-                      label="Edit labels"
+                      :label="copy.editLabels"
                       icon="az az-tag"
                       variant="outline"
                       size="small"
@@ -940,10 +1077,10 @@ export const descendantsIn = (
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
-  import { plural } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
 
   export interface HierarchyLabelsDialogProps {
     /** The resources whose labels change. */
@@ -952,9 +1089,13 @@ export const descendantsIn = (
     knownLabels: string[]
     /** The labels the resources carry. */
     presentLabels: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyLabelsDialogProps>()
+  const props = withDefaults(defineProps<HierarchyLabelsDialogProps>(), {
+    labels: () => ({})
+  })
 
   const labelsOpen = defineModel<boolean>('open', { required: true })
   const addLabels = defineModel<string[]>('add', { required: true })
@@ -964,6 +1105,8 @@ export const descendantsIn = (
     confirm: [event: Event]
   }>()
 
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
   const confirmLabels = (event: Event) => emit('confirm', event)
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -971,8 +1114,8 @@ export const descendantsIn = (
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save labels',
-    group: 'Dialog',
+    label: copy.value.saveLabels,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => labelsOpen.value && Boolean(addLabels.value.length || removeLabels.value.length),
     handler: () => formEl.value?.requestSubmit()
@@ -989,12 +1132,11 @@ export const descendantsIn = (
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             labelling.length === 1
-              ? `Labels of ${labelling[0].name}`
-              : `Labels of ${plural(labelling.length, 'resource', 'resources')}`
+              ? copy.labelsTitle(labelling[0].name)
+              : copy.labelsManyTitle(labelling.length)
           }}</DialogTitle>
           <DialogDescription>
-            Labels group resources for search, billing reports and policies. Changes apply to every
-            selected resource.
+            {{ copy.labelsDescription }}
           </DialogDescription>
         </div>
       </PanelHeader>
@@ -1006,10 +1148,10 @@ export const descendantsIn = (
           @submit.prevent="confirmLabels"
         >
           <Field>
-            <Field.Label>Add labels</Field.Label>
+            <Field.Label>{{ copy.addLabels }}</Field.Label>
             <MultiSelect
               v-model="addLabels"
-              placeholder="Choose labels"
+              :placeholder="copy.chooseLabels"
             >
               <MultiSelect.Trigger />
               <MultiSelect.Content>
@@ -1023,10 +1165,10 @@ export const descendantsIn = (
             </MultiSelect>
           </Field>
           <Field v-if="presentLabels.length">
-            <Field.Label>Remove labels</Field.Label>
+            <Field.Label>{{ copy.removeLabels }}</Field.Label>
             <MultiSelect
               v-model="removeLabels"
-              placeholder="Choose labels"
+              :placeholder="copy.chooseLabels"
             >
               <MultiSelect.Trigger />
               <MultiSelect.Content>
@@ -1044,7 +1186,7 @@ export const descendantsIn = (
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="labelsOpen = false"
@@ -1060,7 +1202,7 @@ export const descendantsIn = (
             "
             @click="confirmLabels"
           >
-            Save labels
+            {{ copy.saveLabels }}
             <Kbd
               v-if="addLabels.length || removeLabels.length"
               meta
@@ -1096,22 +1238,27 @@ export const descendantsIn = (
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type {
     AccountHierarchyResource,
     AccountHierarchyResourceType
   } from '../account-hierarchy.vue'
-  import { plural, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import { typeLabel } from '../hierarchy-model'
 
   export interface HierarchyMoveDialogProps {
     /** The resources being moved. */
     moving: AccountHierarchyResource[]
     /** Where they can go: organizations and groups outside them. */
     destinationOptions: { value: string; label: string; type: AccountHierarchyResourceType }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyMoveDialogProps>()
+  const props = withDefaults(defineProps<HierarchyMoveDialogProps>(), {
+    labels: () => ({})
+  })
 
   const moveOpen = defineModel<boolean>('open', { required: true })
   const destination = defineModel<string>('destination', { required: true })
@@ -1121,6 +1268,8 @@ export const descendantsIn = (
     confirm: [event: Event]
   }>()
 
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
   const confirmMove = (event: Event) => emit('confirm', event)
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -1128,8 +1277,8 @@ export const descendantsIn = (
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Move',
-    group: 'Dialog',
+    label: copy.value.move,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => moveOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -1145,13 +1294,10 @@ export const descendantsIn = (
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
-            moving.length === 1
-              ? `Move ${moving[0].name}`
-              : `Move ${plural(moving.length, 'resource', 'resources')}`
+            moving.length === 1 ? copy.moveTitle(moving[0].name) : copy.moveManyTitle(moving.length)
           }}</DialogTitle>
           <DialogDescription>
-            Everything inside moves with it. Role bindings inherited from the old parent stop
-            applying; bindings set on the resource itself stay.
+            {{ copy.moveDescription }}
           </DialogDescription>
         </div>
       </PanelHeader>
@@ -1163,11 +1309,11 @@ export const descendantsIn = (
           @submit.prevent="confirmMove"
         >
           <Field :invalid="!!destinationError">
-            <Field.Label>New parent</Field.Label>
+            <Field.Label>{{ copy.newParent }}</Field.Label>
             <Select
               v-model="destination"
               size="large"
-              placeholder="Choose an organization or group"
+              :placeholder="copy.newParentPlaceholder"
               @update:model-value="destinationError = ''"
             >
               <Select.Trigger />
@@ -1176,13 +1322,11 @@ export const descendantsIn = (
                   v-for="option in destinationOptions"
                   :key="option.value"
                   :value="option.value"
-                  >{{ option.label }} · {{ types[option.type].label }}</Select.Item
+                  >{{ option.label }} · {{ typeLabel(copy, option.type) }}</Select.Item
                 >
               </Select.Content>
             </Select>
-            <Field.Description
-              >A resource cannot move into itself or into anything inside it.</Field.Description
-            >
+            <Field.Description>{{ copy.newParentHint }}</Field.Description>
             <Field.Error v-if="destinationError">{{ destinationError }}</Field.Error>
           </Field>
         </form>
@@ -1190,7 +1334,7 @@ export const descendantsIn = (
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="moveOpen = false"
@@ -1201,7 +1345,7 @@ export const descendantsIn = (
             :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
           >
-            Move
+            {{ copy.move }}
             <Kbd
               meta
               key-name="enter"
@@ -1238,7 +1382,15 @@ export const descendantsIn = (
   import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
-  import { initials, plural, type ResourceNode, statusSeverity, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import {
+    initials,
+    type ResourceNode,
+    statusLabel,
+    statusSeverity,
+    typeLabel,
+    types
+  } from '../hierarchy-model'
 
   export interface HierarchyResourcesTableProps {
     /** The tree the table shows, pruned by the search. */
@@ -1249,9 +1401,13 @@ export const descendantsIn = (
     loading: boolean
     /** The id of the heading that names the table. */
     labelledby: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  const props = defineProps<HierarchyResourcesTableProps>()
+  const props = withDefaults(defineProps<HierarchyResourcesTableProps>(), {
+    labels: () => ({})
+  })
 
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
@@ -1263,16 +1419,18 @@ export const descendantsIn = (
   const onRowAction = (value: DropdownMenuItemValue, row: AccountHierarchyResource) =>
     emit('row-action', value, row)
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
-    { accessorKey: 'id', header: 'ID', minWidth: 128, narrow: false },
-    { accessorKey: 'type', header: 'Type', minWidth: 136 },
-    { accessorKey: 'lastAccessed', header: 'Last accessed', minWidth: 120 },
-    { accessorKey: 'status', header: 'Status', minWidth: 112 },
-    { accessorKey: 'charges', header: 'Charges', align: 'end', minWidth: 112 },
-    { accessorKey: 'labels', header: 'Labels', minWidth: 120 },
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
+  const columns = computed<TableColumn[]>(() => [
+    { accessorKey: 'name', header: copy.value.columnName, principal: true, grow: 3 },
+    { accessorKey: 'id', header: copy.value.columnId, minWidth: 128, narrow: false },
+    { accessorKey: 'type', header: copy.value.columnType, minWidth: 136 },
+    { accessorKey: 'lastAccessed', header: copy.value.columnLastAccessed, minWidth: 120 },
+    { accessorKey: 'status', header: copy.value.columnStatus, minWidth: 112 },
+    { accessorKey: 'charges', header: copy.value.columnCharges, align: 'end', minWidth: 112 },
+    { accessorKey: 'labels', header: copy.value.columnLabels, minWidth: 120 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const { formatNumber } = useLocale()
 
@@ -1325,11 +1483,11 @@ export const descendantsIn = (
             </span>
             <Tooltip
               v-if="row.id === currentId"
-              content="Current workspace"
+              :content="copy.currentWorkspace"
             >
               <i
                 class="az az-check shrink-0 text-body-xs text-(--text-muted)"
-                aria-label="Current workspace"
+                :aria-label="copy.currentWorkspace"
                 role="img"
               />
             </Tooltip>
@@ -1349,7 +1507,7 @@ export const descendantsIn = (
         </template>
         <template #cell-type="{ value }">
           <TableCellCategory
-            :label="types[value].label"
+            :label="typeLabel(copy, value)"
             :icon="types[value].icon"
           />
         </template>
@@ -1358,7 +1516,7 @@ export const descendantsIn = (
         </template>
         <template #cell-status="{ value }">
           <TableCellStatus
-            :label="value"
+            :label="statusLabel(copy, value)"
             :severity="statusSeverity(value)"
           />
         </template>
@@ -1371,10 +1529,10 @@ export const descendantsIn = (
         </template>
         <template #header-charges>
           <span class="inline-flex items-center gap-(--spacing-2xs)">
-            Charges
+            {{ copy.columnCharges }}
             <Hint
-              content="Estimated month-to-date charges."
-              aria-label="About charges"
+              :content="copy.chargesHint"
+              :aria-label="copy.chargesHintLabel"
             />
           </span>
         </template>
@@ -1382,11 +1540,11 @@ export const descendantsIn = (
           <TableCellTags
             :items="value ?? []"
             icon="az az-tag"
-            :noun="{ one: 'label', other: 'labels' }"
+            :noun="{ one: copy.labelNounOne, other: copy.labelNounOther }"
           />
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -1396,21 +1554,21 @@ export const descendantsIn = (
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="details"
-                label="View details"
+                :label="copy.viewDetails"
               />
               <DropdownMenu.Item
                 value="move"
-                label="Move"
+                :label="copy.move"
               />
               <DropdownMenu.Item
                 value="labels"
-                label="Edit labels"
+                :label="copy.editLabels"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="delete"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -1422,7 +1580,7 @@ export const descendantsIn = (
               class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
               dir="auto"
             >
-              {{ plural(resourceCount, 'resource', 'resources') }}
+              {{ copy.resourcesCount(resourceCount) }}
             </p>
           </TableFooter>
         </template>
@@ -1443,8 +1601,10 @@ export const descendantsIn = (
   import EmptyState from '@aziontech/ui/empty-state'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import { computed } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
   import type { ResourceNode } from '../hierarchy-model'
   import HierarchyResourcesTable from './hierarchy-resources-table.vue'
 
@@ -1465,9 +1625,13 @@ export const descendantsIn = (
     visibleTree: ResourceNode[]
     /** The id of the workspace the person is in. */
     currentId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyResourcesProps>()
+  const props = withDefaults(defineProps<HierarchyResourcesProps>(), {
+    labels: () => ({})
+  })
 
   const query = defineModel<string>('query', { required: true })
   const tableExpanded = defineModel<string[]>('openKeys', { required: true })
@@ -1477,6 +1641,8 @@ export const descendantsIn = (
     retry: [event: MouseEvent]
     'row-action': [value: DropdownMenuItemValue, row: AccountHierarchyResource]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
   const clearSelection = () => {
     selectedKeys.value = []
@@ -1496,11 +1662,11 @@ export const descendantsIn = (
         :id="`${uid}-resources`"
         class="text-title-sm text-(--text-default)"
       >
-        Resources
+        {{ copy.resources }}
       </h2>
       <Button
         v-if="selectedCount"
-        label="Clear selection"
+        :label="copy.clearSelection"
         variant="ghost"
         size="small"
         @click="clearSelection"
@@ -1514,7 +1680,7 @@ export const descendantsIn = (
       {{ error }}
       <template #actions>
         <Button
-          label="Retry"
+          :label="copy.retry"
           variant="secondary"
           size="small"
           @click="emit('retry', $event)"
@@ -1532,12 +1698,12 @@ export const descendantsIn = (
           :heading-level="3"
           size="medium"
           icon="az az-sitemap"
-          title="No resources yet"
-          description="Create a workspace, then group workspaces under organizations and groups to share role bindings."
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription"
         >
           <template #actions>
             <Button
-              label="Create workspace"
+              :label="copy.createWorkspace"
               icon="az az-plus"
               variant="secondary"
               size="small"
@@ -1551,8 +1717,8 @@ export const descendantsIn = (
     <template v-else>
       <Input
         v-model="query"
-        placeholder="Search by name, ID, type or label"
-        aria-label="Search resources"
+        :placeholder="copy.searchPlaceholder"
+        :aria-label="copy.searchLabel"
         class="w-full"
       >
         <template #leading>
@@ -1573,12 +1739,12 @@ export const descendantsIn = (
             :heading-level="3"
             size="small"
             icon="az az-search"
-            title="No matching resources"
-            :description="`No resource matches “${query.trim()}”.`"
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription(query.trim())"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="clearQuery"
@@ -1597,13 +1763,14 @@ export const descendantsIn = (
         :current-id="currentId"
         :loading="loading"
         :labelledby="`${uid}-resources`"
+        :labels="labels"
         @row-action="(value, row) => emit('row-action', value, row)"
       />
     </template>
 
     <Link
       v-if="!error"
-      label="Resources pending deletion"
+      :label="copy.pendingDeletion"
       size="medium"
       href="/account/resources/pending-deletion"
       class="self-start"
@@ -1619,6 +1786,9 @@ export const descendantsIn = (
   import Button from '@aziontech/ui/button'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
 
   export interface HierarchyToolbarProps {
     /** The prefix of the ids the toolbar points at. */
@@ -1629,9 +1799,13 @@ export const descendantsIn = (
     refreshing: boolean
     /** The details panel has something to show; false hides its toggle (a failed load). */
     detailsAvailable: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyToolbarProps>()
+  const props = withDefaults(defineProps<HierarchyToolbarProps>(), {
+    labels: () => ({})
+  })
 
   const detailsOpen = defineModel<boolean>('detailsOpen', { required: true })
 
@@ -1641,16 +1815,18 @@ export const descendantsIn = (
     delete: []
     refresh: [event: MouseEvent]
   }>()
+
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     role="group"
-    aria-label="Resource actions"
+    :aria-label="copy.toolbarLabel"
     class="layout-section-start flex flex-wrap items-center gap-(--spacing-xs)"
   >
     <Button
-      label="Create group"
+      :label="copy.createGroup"
       icon="az az-folder"
       variant="outline"
       size="medium"
@@ -1667,7 +1843,7 @@ export const descendantsIn = (
       :disabled="!selectedCount"
       @click="emit('move')"
     >
-      <span class="max-sm:sr-only">Move</span>
+      <span class="max-sm:sr-only">{{ copy.move }}</span>
     </Button>
     <Button
       icon="az az-tag"
@@ -1676,7 +1852,7 @@ export const descendantsIn = (
       :disabled="!selectedCount"
       @click="emit('labels')"
     >
-      <span class="max-sm:sr-only">Labels</span>
+      <span class="max-sm:sr-only">{{ copy.labels }}</span>
     </Button>
     <Button
       icon="az az-trash"
@@ -1685,22 +1861,22 @@ export const descendantsIn = (
       :disabled="!selectedCount"
       @click="emit('delete')"
     >
-      <span class="max-sm:sr-only">Delete</span>
+      <span class="max-sm:sr-only">{{ copy.delete }}</span>
     </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
-      <Tooltip content="Refresh">
+      <Tooltip :content="copy.refresh">
         <IconButton
           icon="az az-refresh"
           variant="outline"
           size="medium"
           :loading="refreshing"
-          aria-label="Refresh resources"
+          :aria-label="copy.refreshResources"
           @click="emit('refresh', $event)"
         />
       </Tooltip>
       <Button
         v-if="detailsAvailable"
-        :label="detailsOpen ? 'Hide details' : 'Show details'"
+        :label="detailsOpen ? copy.hideDetails : copy.showDetails"
         :icon="detailsOpen ? 'az az-eye-off' : 'az az-eye'"
         variant="ghost"
         size="medium"

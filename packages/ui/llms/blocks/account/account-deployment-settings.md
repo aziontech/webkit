@@ -136,6 +136,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deployment-settings-copy.ts`; pass `labels` with any key (`{ title: 'Build e implantação' }`) to replace it.
 - **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
@@ -193,14 +194,16 @@ Each variant is the same screen in another state: `get_block("account/account-de
 
   import {
     bindingLabel,
-    reachLabel,
     rewrittenNames,
     savedDefaultsDescription,
     servicesBoundTo,
     settingNameIn,
     type SettingsRowData,
-    withBindingPolicy
+    withBindingPolicy,
+    withEnvironmentBound,
+    withSettingUnbound
   } from './deployment-policies'
+  import { DEPLOYMENT_SETTINGS_COPY, type DeploymentSettingsCopy } from './deployment-settings-copy'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
@@ -285,6 +288,9 @@ Each variant is the same screen in another state: `get_block("account/account-de
     settingId: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type DeploymentSettingsLabels = Partial<DeploymentSettingsCopy>
+
   export interface DeploymentSettingsProps {
     /** Every Deployment Setting of the account. Left out, the sample renders. */
     settings?: DeploymentSettingsSetting[]
@@ -302,6 +308,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploymentSettingsLabels
   }
 
   const props = withDefaults(defineProps<DeploymentSettingsProps>(), {
@@ -312,7 +320,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
     currentUser: undefined,
     loading: false,
     saving: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -330,6 +339,11 @@ Each variant is the same screen in another state: `get_block("account/account-de
   }>()
 
   const SAVE_TOAST = 'deployment-defaults-save'
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
     () => props.settings ?? (props.loading ? [] : sampleSettings)
@@ -390,9 +404,9 @@ Each variant is the same screen in another state: `get_block("account/account-de
     save(event)
   }
   const showFailure = () => {
-    toast.error("The deployment defaults weren't saved.", {
+    toast.error(copy.value.saveFailed, {
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) },
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => save(event) },
       id: SAVE_TOAST
     })
   }
@@ -418,8 +432,13 @@ Each variant is the same screen in another state: `get_block("account/account-de
         settingList.value = withBindingPolicy(settingList.value, form.bindingPolicy, author.value)
       Object.assign(saved, { ...form, applyToExisting: false })
       form.applyToExisting = false
-      toast.success('Deployment defaults saved.', {
-        description: savedDefaultsDescription(settingList.value, form.bindingPolicy, apply),
+      toast.success(copy.value.defaultsSaved, {
+        description: savedDefaultsDescription(
+          copy.value,
+          settingList.value,
+          form.bindingPolicy,
+          apply
+        ),
         id: SAVE_TOAST
       })
     }
@@ -437,26 +456,17 @@ Each variant is the same screen in another state: `get_block("account/account-de
   ) => {
     const id = String(value)
     if (!id || id === environment.settingId) return
-    serviceList.value = serviceList.value.map((item) =>
-      item.id !== service.id
-        ? item
-        : {
-            ...item,
-            environments: item.environments.map((env) =>
-              env.name === environment.name ? { ...env, settingId: id, auto: false } : env
-            )
-          }
-    )
+    serviceList.value = withEnvironmentBound(serviceList.value, service.id, environment.name, id)
     emit('bind', { serviceId: service.id, environment: environment.name, settingId: id })
     const reach = boundTo(id).length
-    const title = `${service.name} · ${environment.name} now publishes with ${settingName(id)}.`
+    const title = copy.value.rebound(service.name, environment.name, settingName(id))
     if (reach > 1) {
       toast.warning(title, {
-        description: `A deploy into ${settingName(id)} reaches ${reachLabel(reach)}.`
+        description: copy.value.reboundSharedDescription(settingName(id), reach)
       })
       return
     }
-    toast.success(title, { description: 'It reaches this service only.' })
+    toast.success(title, { description: copy.value.reboundDescription })
   }
 
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
@@ -472,8 +482,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
         setting.id === current.id ? next : setting
       )
       emit('update', event, next)
-      toast.success(`${name} saved.`, {
-        description: 'Environments that publish with it use the change on their next deploy.'
+      toast.success(copy.value.settingSaved(name), {
+        description: copy.value.settingSavedDescription
       })
     } else {
       const created: DeploymentSettingsSetting = {
@@ -483,8 +493,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
       }
       settingList.value = [...settingList.value, created]
       emit('create', event, created)
-      toast.success(`${name} created.`, {
-        description: 'Point an environment at it under All services to start publishing with it.'
+      toast.success(copy.value.settingCreated(name), {
+        description: copy.value.settingCreatedDescription
       })
     }
   }
@@ -495,26 +505,18 @@ Each variant is the same screen in another state: `get_block("account/account-de
     const count = pending.value?.services.length ?? 0
     const name = pending.value?.name ?? ''
     return count === 0
-      ? `${name} is deleted. No environment publishes with it.`
-      : `${name} is deleted, and ${reachLabel(count)} fall back to Default on their next deploy.`
+      ? copy.value.deleteUnusedDescription(name)
+      : copy.value.deleteBoundDescription(name, count)
   })
   const remove = (event: Event) => {
     const row = pending.value
     if (!row) return
-    const fallback = systemId.value
-    serviceList.value = serviceList.value.map((service) => ({
-      ...service,
-      environments: service.environments.map((environment) =>
-        environment.settingId === row.id
-          ? { ...environment, settingId: fallback, auto: true }
-          : environment
-      )
-    }))
+    serviceList.value = withSettingUnbound(serviceList.value, row.id, systemId.value)
     const setting = settingById(row.id)
     settingList.value = settingList.value.filter((item) => item.id !== row.id)
     deleteOpen.value = false
     if (setting) emit('delete', event, setting)
-    toast.success(`${row.name} deleted.`)
+    toast.success(copy.value.settingDeleted(row.name))
   }
 
   const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
@@ -525,7 +527,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
       return
     }
     if (value === 'clone') {
-      const copy: DeploymentSettingsSetting = {
+      const cloned: DeploymentSettingsSetting = {
         ...source,
         id: `ds-${settingList.value.length + 1}-${row.id}-copy`,
         name: `${row.name}-copy`,
@@ -533,10 +535,10 @@ Each variant is the same screen in another state: `get_block("account/account-de
         updatedAt: new Date(),
         updatedBy: author.value
       }
-      settingList.value = [...settingList.value, copy]
-      emit('clone', event, { source, copy })
-      toast.success(`${copy.name} created from ${row.name}.`, {
-        description: 'The copy has the same policies and no environment yet.'
+      settingList.value = [...settingList.value, cloned]
+      emit('clone', event, { source, copy: cloned })
+      toast.success(copy.value.settingCloned(cloned.name, row.name), {
+        description: copy.value.settingClonedDescription
       })
       return
     }
@@ -545,22 +547,19 @@ Each variant is the same screen in another state: `get_block("account/account-de
       deleteOpen.value = true
     }
   }
-
-  const INFO_ALERT_LABEL =
-    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.'
 </script>
 
 <template>
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Build and deployment"
-        description="Every environment is linked to a Deployment Setting automatically, matching its deployment policy. Point two environments at the same setting when they should publish together."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -568,7 +567,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
             target="_blank"
           />
           <Button
-            label="Create deployment setting"
+            :label="copy.createSetting"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -583,7 +582,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
           severity="info"
           size="small"
           closable
-          :label="INFO_ALERT_LABEL"
+          :label="copy.infoAlert"
           @close="infoOpen = false"
         />
 
@@ -592,12 +591,14 @@ Each variant is the same screen in another state: `get_block("account/account-de
             :form="form"
             :first-load="firstLoad"
             :saving="saving"
+            :labels="labels"
           />
 
           <DeploymentServicesGroup
             :service-list="serviceList"
             :setting-list="settingList"
             :first-load="firstLoad"
+            :labels="labels"
             @rebind="rebind"
           />
 
@@ -606,6 +607,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
             :service-list="serviceList"
             :loading="loading"
             :first-load="firstLoad"
+            :labels="labels"
             @refresh="(event) => emit('refresh', event)"
             @action="onAction"
           />
@@ -616,7 +618,8 @@ Each variant is the same screen in another state: `get_block("account/account-de
         :dirty="dirty"
         :saving="saving"
         :rewritten="form.applyToExisting ? rewrittenNames(settingList, form.bindingPolicy) : []"
-        :binding-label="bindingLabel(form.bindingPolicy)"
+        :binding-label="bindingLabel(copy, form.bindingPolicy)"
+        :labels="labels"
         @save-shortcut="onSaveShortcut"
         @discard="discard"
         @save="save"
@@ -627,14 +630,15 @@ Each variant is the same screen in another state: `get_block("account/account-de
       ref="drawerEl"
       :setting-list="settingList"
       :defaults="saved"
+      :labels="labels"
       @submit="commitDraft"
     />
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete deployment setting"
+      :title="copy.deleteTitle"
       :description="deleteDescription"
-      confirm-label="Delete"
+      :confirm-label="copy.delete"
       size="small"
       @confirm="remove"
     />
@@ -775,57 +779,84 @@ import type {
   DeploymentSettingsBindingPolicy,
   DeploymentSettingsDeploymentPolicy,
   DeploymentSettingsService,
-  DeploymentSettingsSetting
+  DeploymentSettingsSetting,
+  DeploymentSettingsStatus
 } from './account-deployment-settings.vue'
+import type { DeploymentSettingsCopy } from './deployment-settings-copy'
+
+/** How many services publish with a setting. */
+export type SettingsRowReach = 'Shared' | 'Dedicated' | 'Unused'
 
 /** A row of the settings table: the setting and the services that publish with it. */
 export type SettingsRowData = DeploymentSettingsSetting & {
   type: string
-  reach: 'Shared' | 'Dedicated' | 'Unused'
+  reach: SettingsRowReach
   services: string[]
 }
 
-export const BINDING_POLICIES: {
-  value: DeploymentSettingsBindingPolicy
+/** A policy choice: its value, name and what it does. */
+export interface DeploymentPolicyOption<T> {
+  /** The policy value. */
+  value: T
+  /** The policy name. */
   label: string
+  /** What the policy does. */
   description: string
-}[] = [
-  {
-    value: 'STRICT',
-    label: 'Strict',
-    description: 'Lock resource IDs to each version. Promoted versions stay Strict.'
-  },
-  {
-    value: 'FLEXIBLE',
-    label: 'Flexible',
-    description: 'Allow resource IDs to change across versions.'
-  }
+}
+
+export const bindingPolicies = (
+  copy: DeploymentSettingsCopy
+): DeploymentPolicyOption<DeploymentSettingsBindingPolicy>[] => [
+  { value: 'STRICT', label: copy.bindingStrict, description: copy.bindingStrictDescription },
+  { value: 'FLEXIBLE', label: copy.bindingFlexible, description: copy.bindingFlexibleDescription }
 ]
-export const DEPLOYMENT_POLICIES: {
-  value: DeploymentSettingsDeploymentPolicy
-  label: string
-  description: string
-}[] = [
+
+export const deploymentPolicies = (
+  copy: DeploymentSettingsCopy
+): DeploymentPolicyOption<DeploymentSettingsDeploymentPolicy>[] => [
   {
     value: 'single_version',
-    label: 'Single',
-    description: 'One version serves the environment. Deploying replaces what is live.'
+    label: copy.deploymentSingle,
+    description: copy.deploymentSingleDescription
   },
   {
     value: 'versioned_urls',
-    label: 'Versioned',
-    description: 'Each version keeps its own URL, so several are reachable at once.'
+    label: copy.deploymentVersioned,
+    description: copy.deploymentVersionedDescription
   }
 ]
 
-export const bindingLabel = (value: unknown): string =>
-  BINDING_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
+export const bindingLabel = (copy: DeploymentSettingsCopy, value: unknown): string =>
+  bindingPolicies(copy).find((policy) => policy.value === value)?.label ?? String(value ?? '')
 
-export const deploymentLabel = (value: unknown): string =>
-  DEPLOYMENT_POLICIES.find((policy) => policy.value === value)?.label ?? String(value ?? '')
+export const deploymentLabel = (copy: DeploymentSettingsCopy, value: unknown): string =>
+  deploymentPolicies(copy).find((policy) => policy.value === value)?.label ?? String(value ?? '')
 
-export const reachLabel = (count: number): string =>
-  count === 0 ? 'No services' : count === 1 ? '1 service' : `${count} services`
+const reachKeys = {
+  Shared: 'reachShared',
+  Dedicated: 'reachDedicated',
+  Unused: 'reachUnused'
+} as const satisfies Record<SettingsRowReach, keyof DeploymentSettingsCopy>
+
+export const reachOptions = (copy: DeploymentSettingsCopy) =>
+  (Object.keys(reachKeys) as SettingsRowReach[]).map((value) => ({
+    value,
+    label: copy[reachKeys[value]]
+  }))
+
+const statusKeys = {
+  Active: 'statusActive',
+  Inactive: 'statusInactive'
+} as const satisfies Record<DeploymentSettingsStatus, keyof DeploymentSettingsCopy>
+
+export const statusLabel = (copy: DeploymentSettingsCopy, value: unknown): string =>
+  copy[statusKeys[value as DeploymentSettingsStatus]] ?? String(value ?? '')
+
+export const statusOptions = (copy: DeploymentSettingsCopy) =>
+  (Object.keys(statusKeys) as DeploymentSettingsStatus[]).map((value) => ({
+    value,
+    label: copy[statusKeys[value]]
+  }))
 
 export const settingNameIn = (settings: DeploymentSettingsSetting[], id: unknown): string =>
   settings.find((setting) => setting.id === String(id))?.name ?? ''
@@ -840,13 +871,14 @@ export const servicesBoundTo = (
 
 export const settingRows = (
   settings: DeploymentSettingsSetting[],
-  services: DeploymentSettingsService[]
+  services: DeploymentSettingsService[],
+  copy: DeploymentSettingsCopy
 ): SettingsRowData[] =>
   settings.map((setting) => {
     const bound = servicesBoundTo(services, setting.id).map((service) => service.name)
     return {
       ...setting,
-      type: setting.system ? 'System' : 'Custom',
+      type: setting.system ? copy.typeSystem : copy.typeCustom,
       reach: bound.length > 1 ? 'Shared' : bound.length === 1 ? 'Dedicated' : 'Unused',
       services: bound
     }
@@ -870,13 +902,198 @@ export const withBindingPolicy = (
   )
 
 export const savedDefaultsDescription = (
+  copy: DeploymentSettingsCopy,
   settings: DeploymentSettingsSetting[],
   bindingPolicy: DeploymentSettingsBindingPolicy,
   applied: boolean
 ): string =>
   applied
-    ? `${settings.filter((setting) => !setting.system).length} settings now use the ${bindingLabel(bindingPolicy)} binding policy. Default is never changed.`
-    : 'The next service is created with them. Existing settings keep theirs.'
+    ? copy.defaultsAppliedDescription(
+        settings.filter((setting) => !setting.system).length,
+        bindingLabel(copy, bindingPolicy)
+      )
+    : copy.defaultsSavedDescription
+
+export const withEnvironmentBound = (
+  services: DeploymentSettingsService[],
+  serviceId: string,
+  environmentName: string,
+  settingId: string
+): DeploymentSettingsService[] =>
+  services.map((item) =>
+    item.id !== serviceId
+      ? item
+      : {
+          ...item,
+          environments: item.environments.map((env) =>
+            env.name === environmentName ? { ...env, settingId, auto: false } : env
+          )
+        }
+  )
+
+export const withSettingUnbound = (
+  services: DeploymentSettingsService[],
+  removedId: string,
+  fallbackId: string
+): DeploymentSettingsService[] =>
+  services.map((service) => ({
+    ...service,
+    environments: service.environments.map((environment) =>
+      environment.settingId === removedId
+        ? { ...environment, settingId: fallbackId, auto: true }
+        : environment
+    )
+  }))
+```
+
+## `deployment-settings-copy.ts`
+
+```ts
+const services = (count: number) =>
+  count === 0 ? 'No services' : count === 1 ? '1 service' : `${count} services`
+
+export const DEPLOYMENT_SETTINGS_COPY = {
+  title: 'Build and deployment',
+  description:
+    'Every environment is linked to a Deployment Setting automatically, matching its deployment policy. Point two environments at the same setting when they should publish together.',
+  documentation: 'Documentation',
+  documentationLabel: 'Documentation (opens in a new tab)',
+  createSetting: 'Create deployment setting',
+  infoAlert:
+    'A Deployment Setting holds a binding policy, a deployment policy and rollout defaults. Only a setting with the same deployment policy as an environment can be chosen for it.',
+  servicesCount: services,
+
+  bindingStrict: 'Strict',
+  bindingStrictDescription: 'Lock resource IDs to each version. Promoted versions stay Strict.',
+  bindingFlexible: 'Flexible',
+  bindingFlexibleDescription: 'Allow resource IDs to change across versions.',
+  deploymentSingle: 'Single',
+  deploymentSingleDescription:
+    'One version serves the environment. Deploying replaces what is live.',
+  deploymentVersioned: 'Versioned',
+  deploymentVersionedDescription:
+    'Each version keeps its own URL, so several are reachable at once.',
+  typeSystem: 'System',
+  typeCustom: 'Custom',
+  reachShared: 'Shared',
+  reachDedicated: 'Dedicated',
+  reachUnused: 'Unused',
+  statusActive: 'Active',
+  statusInactive: 'Inactive',
+
+  saveFailed: "The deployment defaults weren't saved.",
+  retry: 'Retry',
+  defaultsSaved: 'Deployment defaults saved.',
+  defaultsAppliedDescription: (count: number, binding: string) =>
+    `${count} settings now use the ${binding} binding policy. Default is never changed.`,
+  defaultsSavedDescription: 'The next service is created with them. Existing settings keep theirs.',
+  rebound: (service: string, environment: string, setting: string) =>
+    `${service} · ${environment} now publishes with ${setting}.`,
+  reboundSharedDescription: (setting: string, count: number) =>
+    `A deploy into ${setting} reaches ${services(count)}.`,
+  reboundDescription: 'It reaches this service only.',
+  settingSaved: (name: string) => `${name} saved.`,
+  settingSavedDescription: 'Environments that publish with it use the change on their next deploy.',
+  settingCreated: (name: string) => `${name} created.`,
+  settingCreatedDescription:
+    'Point an environment at it under All services to start publishing with it.',
+  settingCloned: (name: string, source: string) => `${name} created from ${source}.`,
+  settingClonedDescription: 'The copy has the same policies and no environment yet.',
+  settingDeleted: (name: string) => `${name} deleted.`,
+  deleteTitle: 'Delete deployment setting',
+  deleteUnusedDescription: (name: string) =>
+    `${name} is deleted. No environment publishes with it.`,
+  deleteBoundDescription: (name: string, count: number) =>
+    `${name} is deleted, and ${services(count)} fall back to Default on their next deploy.`,
+  delete: 'Delete',
+
+  defaultsLabel: 'New service defaults',
+  defaultsHint: 'What the Deployment Setting created with the next service starts with.',
+  bindingPolicy: 'Binding policy',
+  bindingPolicyDescription:
+    'Whether a version locks the resource IDs it shipped with. Changing it does not touch the settings that already exist.',
+  deploymentPolicy: 'Deployment policy',
+  deploymentPolicyDescription:
+    'Single serves one version and a deploy replaces it; Versioned gives each version its own URL. An environment can only use a setting that matches its own.',
+  applyToExisting: 'Apply to existing Deployment Settings',
+  applyToExistingDescription:
+    'Give every setting this account already holds the binding policy above when you save. Default is never changed.',
+
+  saveBarMessage: 'You have unsaved changes.',
+  saveBarRewrite: (count: number, binding: string) =>
+    `Saving moves ${count} ${count === 1 ? 'setting' : 'settings'} to the ${binding} binding policy.`,
+  confirmRewriteTitle: (count: number) =>
+    `Change ${count} Deployment ${count === 1 ? 'Setting' : 'Settings'}`,
+  confirmRewriteDescription: (names: string, count: number, binding: string) =>
+    `${names} ${count === 1 ? 'takes' : 'take'} the ${binding} binding policy. Their other values and Default stay as they are.`,
+  discard: 'Discard',
+  save: 'Save',
+
+  servicesLabel: 'All services',
+  servicesHint:
+    'Every service, every environment, and the Deployment Setting each one publishes with.',
+  noServicesTitle: 'No services yet',
+  noServicesDescription:
+    'Each environment of a new service is linked to a matching Deployment Setting automatically.',
+  sharedServices: (count: number) => `${count} on a shared setting`,
+  searchServicesPlaceholder: 'Search services or settings',
+  searchServicesLabel: 'Search services or Deployment Settings',
+  noMatchingServices: 'No matching services',
+  noMatchingServicesDescription: (query: string) => `No service or setting matches “${query}”.`,
+  clearSearch: 'Clear search',
+  servicesList: 'Services',
+  servicesDestination: 'Services',
+  settingFor: (service: string, environment: string) =>
+    `Deployment Setting for ${service} ${environment}`,
+  linkedAutomatically: 'Linked automatically',
+  sharedReach: (count: number) => `Shared · ${services(count)}`,
+  servicesPages: 'Services pages',
+
+  tableLabel: 'Deployment Settings',
+  tableHint: 'Every setting this account holds, and the services each one publishes to.',
+  filterPlaceholder: 'Filter deployment settings',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  columnName: 'Name',
+  columnServices: 'Services',
+  columnType: 'Type',
+  columnBindingPolicy: 'Binding policy',
+  columnDeploymentPolicy: 'Deployment policy',
+  columnStatus: 'Status',
+  columnUpdatedAt: 'Last modified',
+  filterReach: 'Reach',
+  noEnvironment: 'No environment publishes with this setting yet.',
+  actions: 'Actions',
+  edit: 'Edit',
+  clone: 'Clone',
+  noMatchingSettings: 'No matching Deployment Settings',
+  noMatchingSettingsDescription: 'No setting matches these filters.',
+  clearFilters: 'Clear filters',
+
+  editTitle: 'Edit deployment setting',
+  saveChanges: 'Save changes',
+  drawerDescription:
+    'A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one.',
+  general: 'General',
+  generalHint: 'How this setting reads in this list and in the field that applies it.',
+  name: 'Name',
+  namePlaceholder: 'production-hardened',
+  nameHint: 'Name it after the services or the traffic it serves.',
+  nameRequired: 'This field is required.',
+  nameTaken: 'A Deployment Setting with this name already exists.',
+  descriptionLabel: 'Description',
+  descriptionHint: 'Optional. Used for internal identification.',
+  active: 'Active',
+  activeHint: 'When off, the setting stays in the list but no environment can choose it.',
+  routing: 'Routing and policy',
+  routingHint: 'How versions bind to the resources they ship with, and how traffic reaches them.',
+  deploymentPolicyLocked: 'Cannot be changed after the setting is created.',
+  cancel: 'Cancel',
+  shortcutGroup: 'Drawer'
+}
+
+export type DeploymentSettingsCopy = typeof DEPLOYMENT_SETTINGS_COPY
 ```
 
 ## `parts/deployment-defaults-group.vue`
@@ -890,87 +1107,101 @@ export const savedDefaultsDescription = (
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { DeploymentSettingsDefaultsValues } from '../account-deployment-settings.vue'
   import {
-    BINDING_POLICIES,
     bindingLabel,
-    DEPLOYMENT_POLICIES,
-    deploymentLabel
+    bindingPolicies,
+    deploymentLabel,
+    deploymentPolicies
   } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentDefaultsGroupProps {
     /** The first load is in flight: skeletons replace the controls. */
     firstLoad: boolean
     /** The defaults save is in flight. */
     saving: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  defineProps<DeploymentDefaultsGroupProps>()
+  const props = withDefaults(defineProps<DeploymentDefaultsGroupProps>(), {
+    labels: () => ({})
+  })
 
   const form = defineModel<DeploymentSettingsDefaultsValues>('form', { required: true })
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <SettingsGroup
-    label="New service defaults"
+    :label="copy.defaultsLabel"
     anchor="new-service-defaults"
-    hint="What the Deployment Setting created with the next service starts with."
+    :hint="copy.defaultsHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Binding policy"
-            description="Whether a version locks the resource IDs it shipped with. Changing it does not touch the settings that already exist."
+            :title="copy.bindingPolicy"
+            :description="copy.bindingPolicyDescription"
           >
             <Skeleton
               v-if="firstLoad"
               height="2.5rem"
             />
             <Select
-              :options="BINDING_POLICIES"
+              :options="bindingPolicies(copy)"
               v-else
               v-model="form.bindingPolicy"
               size="large"
               class="w-full"
               :disabled="saving"
-              :display-value="bindingLabel"
+              :display-value="(value: unknown) => bindingLabel(copy, value)"
             >
-              <Select.Trigger aria-label="Binding policy" />
+              <Select.Trigger :aria-label="copy.bindingPolicy" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="Deployment policy"
-            description="Single serves one version and a deploy replaces it; Versioned gives each version its own URL. An environment can only use a setting that matches its own."
+            :title="copy.deploymentPolicy"
+            :description="copy.deploymentPolicyDescription"
           >
             <Skeleton
               v-if="firstLoad"
               height="2.5rem"
             />
             <Select
-              :options="DEPLOYMENT_POLICIES"
+              :options="deploymentPolicies(copy)"
               v-else
               v-model="form.deploymentPolicy"
               size="large"
               class="w-full"
               :disabled="saving"
-              :display-value="deploymentLabel"
+              :display-value="(value: unknown) => deploymentLabel(copy, value)"
             >
-              <Select.Trigger aria-label="Deployment policy" />
+              <Select.Trigger :aria-label="copy.deploymentPolicy" />
               <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
-            title="Apply to existing Deployment Settings"
-            description="Give every setting this account already holds the binding policy above when you save. Default is never changed."
+            :title="copy.applyToExisting"
+            :description="copy.applyToExistingDescription"
             variant="compact"
           >
             <Switch
               v-model="form.applyToExisting"
               :disabled="saving || firstLoad"
-              aria-label="Apply to existing Deployment Settings"
+              :aria-label="copy.applyToExisting"
             />
           </SettingsRow>
         </Item.List>
@@ -991,6 +1222,11 @@ export const savedDefaultsDescription = (
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
+
   export interface DeploymentSaveBarProps {
     /** The defaults differ from the saved ones. */
     dirty: boolean
@@ -1000,9 +1236,13 @@ export const savedDefaultsDescription = (
     rewritten: string[]
     /** The binding policy those settings take. */
     bindingLabel: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSaveBarProps>()
+  const props = withDefaults(defineProps<DeploymentSaveBarProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'save-shortcut': [event: KeyboardEvent]
@@ -1010,18 +1250,25 @@ export const savedDefaultsDescription = (
     save: [event: MouseEvent]
   }>()
 
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const confirmOpen = ref(false)
   const count = computed(() => props.rewritten.length)
   const message = computed(() =>
     count.value
-      ? `Saving moves ${count.value} ${count.value === 1 ? 'setting' : 'settings'} to the ${props.bindingLabel} binding policy.`
-      : 'You have unsaved changes.'
+      ? copy.value.saveBarRewrite(count.value, props.bindingLabel)
+      : copy.value.saveBarMessage
   )
-  const confirmDescription = computed(
-    () =>
-      `${props.rewritten.join(', ')} ${count.value === 1 ? 'takes' : 'take'} the ${props.bindingLabel} binding policy. ` +
-      'Their other values and Default stay as they are.'
+  const confirmDescription = computed(() =>
+    copy.value.confirmRewriteDescription(
+      props.rewritten.join(', '),
+      count.value,
+      props.bindingLabel
+    )
   )
 
   const onSaveShortcut = (event: KeyboardEvent) => {
@@ -1055,7 +1302,7 @@ export const savedDefaultsDescription = (
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -1068,7 +1315,7 @@ export const savedDefaultsDescription = (
           @click="save"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"
@@ -1082,9 +1329,9 @@ export const savedDefaultsDescription = (
   <ConfirmDialog
     v-model:open="confirmOpen"
     variant="primary"
-    :title="`Change ${count} Deployment ${count === 1 ? 'Setting' : 'Settings'}`"
+    :title="copy.confirmRewriteTitle(count)"
     :description="confirmDescription"
-    confirm-label="Save"
+    :confirm-label="copy.save"
     size="small"
     @confirm="confirmSave"
   />
@@ -1114,12 +1361,11 @@ export const savedDefaultsDescription = (
     DeploymentSettingsService,
     DeploymentSettingsSetting
   } from '../account-deployment-settings.vue'
+  import { deploymentLabel, servicesBoundTo, settingNameIn } from '../deployment-policies'
   import {
-    deploymentLabel,
-    reachLabel,
-    servicesBoundTo,
-    settingNameIn
-  } from '../deployment-policies'
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentServicesGroupProps {
     /** Every service and its environments. */
@@ -1128,9 +1374,13 @@ export const savedDefaultsDescription = (
     settingList: DeploymentSettingsSetting[]
     /** The first load is in flight. */
     firstLoad: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentServicesGroupProps>()
+  const props = withDefaults(defineProps<DeploymentServicesGroupProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     rebind: [
@@ -1141,6 +1391,11 @@ export const savedDefaultsDescription = (
   }>()
 
   const SERVICES_PAGE_SIZE = 10
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const settingName = (id: unknown): string => settingNameIn(props.settingList, id)
   const boundTo = (id: string) => servicesBoundTo(props.serviceList, id)
@@ -1187,9 +1442,9 @@ export const savedDefaultsDescription = (
 
 <template>
   <SettingsGroup
-    label="All services"
+    :label="copy.servicesLabel"
     anchor="all-services"
-    hint="Every service, every environment, and the Deployment Setting each one publishes with."
+    :hint="copy.servicesHint"
   >
     <Card :padded="false">
       <template #default>
@@ -1208,8 +1463,8 @@ export const savedDefaultsDescription = (
           v-else-if="!serviceList.length"
           size="small"
           icon="az az-server"
-          title="No services yet"
-          description="Each environment of a new service is linked to a matching Deployment Setting automatically."
+          :title="copy.noServicesTitle"
+          :description="copy.noServicesDescription"
         />
         <Accordion
           v-else
@@ -1220,15 +1475,15 @@ export const savedDefaultsDescription = (
           <Accordion.Item value="all-services">
             <Accordion.Trigger :heading-level="3">
               <span class="flex flex-1 flex-wrap items-center gap-(--spacing-sm)">
-                <span class="text-label-md text-(--text-default)">All services</span>
+                <span class="text-label-md text-(--text-default)">{{ copy.servicesLabel }}</span>
                 <span
                   class="text-body-sm text-(--text-muted)"
                   dir="auto"
-                  >{{ reachLabel(serviceList.length) }}</span
+                  >{{ copy.servicesCount(serviceList.length) }}</span
                 >
                 <Tag
                   v-if="sharedCount"
-                  :label="`${sharedCount} on a shared setting`"
+                  :label="copy.sharedServices(sharedCount)"
                   severity="warning"
                   size="small"
                 />
@@ -1239,8 +1494,8 @@ export const savedDefaultsDescription = (
                 <Input
                   v-bind="serviceFilterProps"
                   size="medium"
-                  placeholder="Search services or settings"
-                  aria-label="Search services or Deployment Settings"
+                  :placeholder="copy.searchServicesPlaceholder"
+                  :aria-label="copy.searchServicesLabel"
                   class="w-full"
                 >
                   <template #leading>
@@ -1258,12 +1513,14 @@ export const savedDefaultsDescription = (
                     :heading-level="3"
                     size="small"
                     icon="az az-search"
-                    title="No matching services"
-                    :description="`No service or setting matches “${serviceFilterProps.modelValue}”.`"
+                    :title="copy.noMatchingServices"
+                    :description="
+                      copy.noMatchingServicesDescription(String(serviceFilterProps.modelValue))
+                    "
                   >
                     <template #actions>
                       <Button
-                        label="Clear search"
+                        :label="copy.clearSearch"
                         variant="outline"
                         size="small"
                         @click="clearServiceSearch"
@@ -1274,7 +1531,7 @@ export const savedDefaultsDescription = (
                 <ul
                   v-else
                   class="m-0 flex list-none flex-col p-0"
-                  aria-label="Services"
+                  :aria-label="copy.servicesList"
                 >
                   <li
                     v-for="service in pagedServices"
@@ -1284,7 +1541,7 @@ export const savedDefaultsDescription = (
                     <TableCellLink
                       :label="service.name"
                       :href="`/services/${service.id}`"
-                      destination="Services"
+                      :destination="copy.servicesDestination"
                     />
                     <div
                       v-for="environment in service.environments"
@@ -1297,7 +1554,7 @@ export const savedDefaultsDescription = (
                         size="small"
                       />
                       <Tag
-                        :label="deploymentLabel(environment.deploymentPolicy)"
+                        :label="deploymentLabel(copy, environment.deploymentPolicy)"
                         severity="info"
                         size="small"
                       />
@@ -1309,7 +1566,7 @@ export const savedDefaultsDescription = (
                         @update:model-value="(value) => rebind(service, environment, value)"
                       >
                         <Select.Trigger
-                          :aria-label="`Deployment Setting for ${service.name} ${environment.name}`"
+                          :aria-label="copy.settingFor(service.name, environment.name)"
                         />
                         <Select.Content>
                           <Select.Item
@@ -1325,14 +1582,14 @@ export const savedDefaultsDescription = (
                       <Tag
                         v-if="environment.auto"
                         key="auto"
-                        label="Linked automatically"
+                        :label="copy.linkedAutomatically"
                         severity="neutral"
                         size="small"
                       />
                       <Tag
                         key="shared"
                         v-if="boundTo(environment.settingId).length > 1"
-                        :label="`Shared · ${reachLabel(boundTo(environment.settingId).length)}`"
+                        :label="copy.sharedReach(boundTo(environment.settingId).length)"
                         severity="warning"
                         size="small"
                       />
@@ -1342,7 +1599,7 @@ export const savedDefaultsDescription = (
                 <Pagination
                   v-if="matchingServiceCount > SERVICES_PAGE_SIZE"
                   v-bind="servicePaginationProps"
-                  aria-label="Services pages"
+                  :aria-label="copy.servicesPages"
                 />
               </div>
             </Accordion.Content>
@@ -1384,7 +1641,11 @@ export const savedDefaultsDescription = (
     DeploymentSettingsSetting,
     DeploymentSettingsStatus
   } from '../account-deployment-settings.vue'
-  import { BINDING_POLICIES, DEPLOYMENT_POLICIES } from '../deployment-policies'
+  import { bindingPolicies, deploymentPolicies } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   /** What a valid submit of the drawer sends. */
   export type DeploymentSettingDraftValues = Pick<
@@ -1397,13 +1658,22 @@ export const savedDefaultsDescription = (
     settingList: DeploymentSettingsSetting[]
     /** The policies a new setting starts with. */
     defaults: DeploymentSettingsDefaults
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSettingDrawerProps>()
+  const props = withDefaults(defineProps<DeploymentSettingDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     submit: [event: Event, editingId: string, values: DeploymentSettingDraftValues]
   }>()
+
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
@@ -1420,10 +1690,10 @@ export const savedDefaultsDescription = (
   const nameError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
+    editingId.value ? copy.value.editTitle : copy.value.createSetting
   )
   const submitLabel = computed(() =>
-    editingId.value ? 'Save changes' : 'Create deployment setting'
+    editingId.value ? copy.value.saveChanges : copy.value.createSetting
   )
 
   const openCreate = () => {
@@ -1448,9 +1718,9 @@ export const savedDefaultsDescription = (
   const submit = (event: Event) => {
     const name = draft.name.trim()
     nameError.value = !name
-      ? 'This field is required.'
+      ? copy.value.nameRequired
       : props.settingList.some((setting) => setting.name === name && setting.id !== editingId.value)
-        ? 'A Deployment Setting with this name already exists.'
+        ? copy.value.nameTaken
         : ''
     if (nameError.value) {
       nextTick(() => formEl.value?.querySelector<HTMLElement>('#deployment-settings-name')?.focus())
@@ -1469,7 +1739,7 @@ export const savedDefaultsDescription = (
   useShortcuts({
     keys: 'meta+enter',
     label: () => submitLabel.value,
-    group: 'Drawer',
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => drawerOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -1503,9 +1773,7 @@ export const savedDefaultsDescription = (
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ drawerTitle }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              A Deployment Setting says how a deploy routes: whether versions lock the resource IDs
-              they shipped with, and how many of them take traffic. An environment publishes with
-              exactly one.
+              {{ copy.drawerDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -1514,35 +1782,35 @@ export const savedDefaultsDescription = (
           <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
             <legend class="sr-only">{{ drawerTitle }}</legend>
             <SettingsGroup
-              label="General"
-              hint="How this setting reads in this list and in the field that applies it."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
                   required
                   :invalid="Boolean(nameError)"
                 >
-                  <Field.Label for="deployment-settings-name">Name</Field.Label>
+                  <Field.Label for="deployment-settings-name">{{ copy.name }}</Field.Label>
                   <Input
                     id="deployment-settings-name"
                     v-model="draft.name"
                     size="large"
-                    placeholder="production-hardened"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     @update:model-value="nameError = ''"
                   />
-                  <Field.Description>{{
-                    nameError || 'Name it after the services or the traffic it serves.'
-                  }}</Field.Description>
+                  <Field.Description>{{ nameError || copy.nameHint }}</Field.Description>
                 </Field>
                 <Field>
-                  <Field.Label for="deployment-settings-description">Description</Field.Label>
+                  <Field.Label for="deployment-settings-description">{{
+                    copy.descriptionLabel
+                  }}</Field.Label>
                   <Textarea
                     id="deployment-settings-description"
                     v-model="draft.description"
                     :rows="3"
                   />
-                  <Field.Description>Optional. Used for internal identification.</Field.Description>
+                  <Field.Description>{{ copy.descriptionHint }}</Field.Description>
                 </Field>
                 <Field orientation="horizontal">
                   <Switch
@@ -1550,30 +1818,27 @@ export const savedDefaultsDescription = (
                     v-model="draft.active"
                   />
                   <Field.Content>
-                    <Field.Label for="deployment-settings-active">Active</Field.Label>
-                    <Field.Description
-                      >When off, the setting stays in the list but no environment can choose
-                      it.</Field.Description
-                    >
+                    <Field.Label for="deployment-settings-active">{{ copy.active }}</Field.Label>
+                    <Field.Description>{{ copy.activeHint }}</Field.Description>
                   </Field.Content>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Routing and policy"
-              hint="How versions bind to the resources they ship with, and how traffic reaches them."
+              :label="copy.routing"
+              :hint="copy.routingHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-                  <Field.Legend type="label">Binding policy</Field.Legend>
+                  <Field.Legend type="label">{{ copy.bindingPolicy }}</Field.Legend>
                   <RadioGroup
                     v-model="draft.bindingPolicy"
                     name="deployment-settings-binding"
-                    aria-label="Binding policy"
+                    :aria-label="copy.bindingPolicy"
                   >
                     <RadioGroup.Item
-                      v-for="policy in BINDING_POLICIES"
+                      v-for="policy in bindingPolicies(copy)"
                       :key="policy.value"
                       :value="policy.value"
                       :description="policy.description"
@@ -1582,24 +1847,22 @@ export const savedDefaultsDescription = (
                   </RadioGroup>
                 </fieldset>
                 <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-                  <Field.Legend type="label">Deployment policy</Field.Legend>
+                  <Field.Legend type="label">{{ copy.deploymentPolicy }}</Field.Legend>
                   <RadioGroup
                     v-model="draft.deploymentPolicy"
                     name="deployment-settings-policy"
-                    aria-label="Deployment policy"
+                    :aria-label="copy.deploymentPolicy"
                     :disabled="Boolean(editingId)"
                   >
                     <RadioGroup.Item
-                      v-for="policy in DEPLOYMENT_POLICIES"
+                      v-for="policy in deploymentPolicies(copy)"
                       :key="policy.value"
                       :value="policy.value"
                       :description="policy.description"
                       >{{ policy.label }}</RadioGroup.Item
                     >
                   </RadioGroup>
-                  <Field.Description
-                    >Cannot be changed after the setting is created.</Field.Description
-                  >
+                  <Field.Description>{{ copy.deploymentPolicyLocked }}</Field.Description>
                 </fieldset>
               </div>
             </SettingsGroup>
@@ -1610,7 +1873,7 @@ export const savedDefaultsDescription = (
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               @click="drawerOpen = false"
@@ -1666,13 +1929,19 @@ export const savedDefaultsDescription = (
     DeploymentSettingsSetting
   } from '../account-deployment-settings.vue'
   import {
-    BINDING_POLICIES,
     bindingLabel,
+    bindingPolicies,
     deploymentLabel,
-    reachLabel,
+    reachOptions,
     settingRows,
-    type SettingsRowData
+    type SettingsRowData,
+    statusLabel,
+    statusOptions
   } from '../deployment-policies'
+  import {
+    DEPLOYMENT_SETTINGS_COPY,
+    type DeploymentSettingsCopy
+  } from '../deployment-settings-copy'
 
   export interface DeploymentSettingsTableProps {
     /** Every Deployment Setting of the account. */
@@ -1683,47 +1952,65 @@ export const savedDefaultsDescription = (
     loading: boolean
     /** The first load is in flight. */
     firstLoad: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeploymentSettingsCopy>
   }
 
-  const props = defineProps<DeploymentSettingsTableProps>()
+  const props = withDefaults(defineProps<DeploymentSettingsTableProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
     action: [event: Event, value: DropdownMenuItemValue, row: SettingsRowData]
   }>()
 
-  const rows = computed<SettingsRowData[]>(() => settingRows(props.settingList, props.serviceList))
+  const copy = computed<DeploymentSettingsCopy>(() => ({
+    ...DEPLOYMENT_SETTINGS_COPY,
+    ...props.labels
+  }))
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'services', header: 'Services', minWidth: 170 },
-    { accessorKey: 'type', header: 'Type', sortable: true, minWidth: 110 },
-    { accessorKey: 'bindingPolicy', header: 'Binding policy', sortable: true, minWidth: 140 },
+  const rows = computed<SettingsRowData[]>(() =>
+    settingRows(props.settingList, props.serviceList, copy.value)
+  )
+
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.columnName,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'services', header: copy.value.columnServices, minWidth: 170 },
+    { accessorKey: 'type', header: copy.value.columnType, sortable: true, minWidth: 110 },
+    {
+      accessorKey: 'bindingPolicy',
+      header: copy.value.columnBindingPolicy,
+      sortable: true,
+      minWidth: 140
+    },
     {
       accessorKey: 'deploymentPolicy',
-      header: 'Deployment policy',
+      header: copy.value.columnDeploymentPolicy,
       sortable: true,
       minWidth: 160
     },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110 },
-    { accessorKey: 'updatedAt', header: 'Last modified', sortable: true, minWidth: 170 },
+    { accessorKey: 'status', header: copy.value.columnStatus, sortable: true, minWidth: 110 },
+    { accessorKey: 'updatedAt', header: copy.value.columnUpdatedAt, sortable: true, minWidth: 170 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'reach',
-      label: 'Reach',
-      options: [{ value: 'Shared' }, { value: 'Dedicated' }, { value: 'Unused' }]
-    },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.columnName },
+    { key: 'reach', label: copy.value.filterReach, options: reachOptions(copy.value) },
     {
       key: 'bindingPolicy',
-      label: 'Binding policy',
-      options: BINDING_POLICIES.map((policy) => ({ value: policy.value, label: policy.label }))
+      label: copy.value.columnBindingPolicy,
+      options: bindingPolicies(copy.value).map(({ value, label }) => ({ value, label }))
     },
-    { key: 'status', label: 'Status', options: [{ value: 'Active' }, { value: 'Inactive' }] }
-  ]
+    { key: 'status', label: copy.value.columnStatus, options: statusOptions(copy.value) }
+  ])
 
   const {
     paginationProps,
@@ -1754,22 +2041,22 @@ export const savedDefaultsDescription = (
 
 <template>
   <SettingsGroup
-    label="Deployment Settings"
+    :label="copy.tableLabel"
     anchor="deployment-settings"
-    hint="Every setting this account holds, and the services each one publishes to."
+    :hint="copy.tableHint"
   >
     <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
         <div class="flex min-w-0 grow basis-(--container-2xs)">
           <PropertyFilter
             v-bind="propertyFilterProps"
-            placeholder="Filter deployment settings"
-            aria-label="Filter deployment settings"
+            :placeholder="copy.filterPlaceholder"
+            :aria-label="copy.filterPlaceholder"
           />
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
           <Tooltip
-            content="Refresh"
+            :content="copy.refresh"
             class="shrink-0"
           >
             <IconButton
@@ -1777,12 +2064,12 @@ export const savedDefaultsDescription = (
               variant="outline"
               size="medium"
               :loading="loading && !firstLoad"
-              aria-label="Refresh"
+              :aria-label="copy.refresh"
               @click="emit('refresh', $event)"
             />
           </Tooltip>
           <Tooltip
-            content="Download CSV"
+            :content="copy.downloadCsv"
             class="shrink-0"
           >
             <IconButton
@@ -1790,13 +2077,13 @@ export const savedDefaultsDescription = (
               variant="outline"
               size="medium"
               :disabled="!matchingItems.length"
-              aria-label="Download CSV"
+              :aria-label="copy.downloadCsv"
               @click="exportCsv"
             />
           </Tooltip>
           <CollectionPreferences
             v-bind="preferencesProps"
-            title="Table preferences"
+            :title="copy.tablePreferences"
           />
         </div>
       </header>
@@ -1809,14 +2096,14 @@ export const savedDefaultsDescription = (
             :loading="loading"
             sortable
             :bordered="false"
-            aria-label="Deployment Settings"
+            :aria-label="copy.tableLabel"
           >
             <template #cell-name="{ row }">
               <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                 <span class="truncate">{{ row.name }}</span>
                 <Tag
                   v-if="row.system"
-                  label="System"
+                  :label="copy.typeSystem"
                   severity="neutral"
                   size="small"
                   class="shrink-0"
@@ -1825,11 +2112,7 @@ export const savedDefaultsDescription = (
             </template>
             <template #cell-services="{ row }">
               <Tooltip
-                :content="
-                  row.services.length
-                    ? row.services.join(' · ')
-                    : 'No environment publishes with this setting yet.'
-                "
+                :content="row.services.length ? row.services.join(' · ') : copy.noEnvironment"
               >
                 <span
                   class="flex min-w-0 items-center gap-(--spacing-xs)"
@@ -1837,7 +2120,7 @@ export const savedDefaultsDescription = (
                 >
                   <Tag
                     v-if="row.reach === 'Shared'"
-                    label="Shared"
+                    :label="copy.reachShared"
                     severity="warning"
                     size="small"
                     class="shrink-0"
@@ -1846,7 +2129,7 @@ export const savedDefaultsDescription = (
                     class="truncate"
                     dir="auto"
                     :data-unused="row.reach === 'Unused' || null"
-                    >{{ reachLabel(row.services.length) }}</span
+                    >{{ copy.servicesCount(row.services.length) }}</span
                   >
                 </span>
               </Tooltip>
@@ -1855,14 +2138,14 @@ export const savedDefaultsDescription = (
               <TableCellCategory :label="value" />
             </template>
             <template #cell-bindingPolicy="{ value }">
-              <span class="truncate">{{ bindingLabel(value) }}</span>
+              <span class="truncate">{{ bindingLabel(copy, value) }}</span>
             </template>
             <template #cell-deploymentPolicy="{ value }">
-              <span class="truncate">{{ deploymentLabel(value) }}</span>
+              <span class="truncate">{{ deploymentLabel(copy, value) }}</span>
             </template>
             <template #cell-status="{ value }">
               <TableCellStatus
-                :label="value"
+                :label="statusLabel(copy, value)"
                 :severity="value === 'Active' ? 'success' : 'neutral'"
               />
             </template>
@@ -1873,7 +2156,7 @@ export const savedDefaultsDescription = (
               />
             </template>
             <template #header-actions>
-              <span class="sr-only">Actions</span>
+              <span class="sr-only">{{ copy.actions }}</span>
             </template>
             <template #cell-actions="{ row }">
               <TableCellActions
@@ -1884,17 +2167,17 @@ export const savedDefaultsDescription = (
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="edit"
-                    label="Edit"
+                    :label="copy.edit"
                   />
                   <DropdownMenu.Item
                     value="clone"
-                    label="Clone"
+                    :label="copy.clone"
                   />
                 </DropdownMenu.Group>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="delete"
-                    label="Delete"
+                    :label="copy.delete"
                     severity="danger"
                   />
                 </DropdownMenu.Group>
@@ -1904,12 +2187,12 @@ export const savedDefaultsDescription = (
               <EmptyState
                 size="small"
                 icon="az az-search"
-                title="No matching Deployment Settings"
-                description="No setting matches these filters."
+                :title="copy.noMatchingSettings"
+                :description="copy.noMatchingSettingsDescription"
               >
                 <template #actions>
                   <Button
-                    label="Clear filters"
+                    :label="copy.clearFilters"
                     variant="outline"
                     size="small"
                     @click="clearFilters"

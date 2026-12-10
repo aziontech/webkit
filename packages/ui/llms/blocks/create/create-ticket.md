@@ -147,6 +147,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ saveAndAddAnother: 'Salvar e adicionar outro' }`) to replace it.
 - **Title:** `Create ticket`; description `Log a request on behalf of a customer. They get an email with the ticket number.`
 - **Bands:** `Requester`, `Request`, `Assignment`, each with a one-sentence Hint. **Rows:** a noun title and one sentence of guidance (`The customer who asked. Search by name or email address.`).
 - **Requester:** placeholder `Search contacts`, no match `No contact matches. Add a new contact instead.`, actions `Add new contact` and `Search contacts`.
@@ -212,6 +213,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './lib/ticket-copy'
   import {
     contactOf,
     emptyDraft,
@@ -309,6 +311,9 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     subject: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreateTicketLabels = Partial<TicketCopy>
+
   export interface CreateTicketProps {
     /** The contacts the requester search offers. Left out, the sample contacts render. */
     contacts?: CreateTicketContact[]
@@ -330,6 +335,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     error?: string
     /** The ticket the request created: the success toast names it and the form clears for the next one. */
     created?: CreateTicketCreated
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateTicketLabels
   }
 
   const props = withDefaults(defineProps<CreateTicketProps>(), {
@@ -342,7 +349,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     loading: false,
     submitting: false,
     error: '',
-    created: undefined
+    created: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -352,6 +360,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
   }>()
 
   const RESULT_TOAST = 'create-ticket-result'
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const contacts = computed(() => props.contacts ?? (props.loading ? [] : sampleContacts))
   const groups = computed(() => props.groups ?? (props.loading ? [] : sampleGroups))
@@ -375,7 +385,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 
   const tagOptions = computed(() => props.tagOptions ?? sampleTagOptions)
 
-  const errors = computed(() => ticketErrors(draft, newContact.value))
+  const errors = computed(() => ticketErrors(draft, newContact.value, copy.value))
   const message = (field: TicketFormField) => (submitted.value ? errors.value[field] : '')
   const locked = computed(() => props.submitting || props.loading)
 
@@ -411,8 +421,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save',
-    group: 'Page',
+    label: () => copy.value.shortcutSave,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => !locked.value,
     handler: () => formEl.value?.requestSubmit()
@@ -442,11 +452,11 @@ Each variant is the same screen in another state: `get_block("create/create-tick
     attachments.value = []
     submitted.value = false
     guard.commit()
-    toast.success(`Ticket #${ticket.id} was created.`, {
+    toast.success(copy.value.createdToast(ticket.id), {
       id: RESULT_TOAST,
       description: ticket.subject,
       action: {
-        label: 'Open ticket',
+        label: copy.value.openTicket,
         onClick: (event: MouseEvent) => emit('open', event, ticket.id)
       }
     })
@@ -483,7 +493,10 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <TicketCreationHeader @back="onCancel" />
+    <TicketCreationHeader
+      :labels="labels"
+      @back="onCancel"
+    />
 
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <form
@@ -499,8 +512,8 @@ Each variant is the same screen in another state: `get_block("create/create-tick
             class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create ticket"
-              description="Log a request on behalf of a customer. They get an email with the ticket number."
+              :title="copy.title"
+              :description="copy.description"
               size="small"
               title-id="create-ticket-title"
             />
@@ -510,9 +523,9 @@ Each variant is the same screen in another state: `get_block("create/create-tick
               :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
-              title="The ticket wasn't created."
+              :title="copy.errorTitle"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => submit(event, addAnother)"
             />
             <Transition
@@ -522,6 +535,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
               <TicketLoadingBands
                 v-if="loading"
                 class="mt-(--layout-section-gap)"
+                :labels="labels"
               />
 
               <fieldset
@@ -529,7 +543,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
                 :disabled="submitting"
                 class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               >
-                <legend class="sr-only">Create ticket</legend>
+                <legend class="sr-only">{{ copy.title }}</legend>
 
                 <TicketRequesterBand
                   ref="requesterEl"
@@ -540,6 +554,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
                   v-model:cc="draft.cc"
                   :contacts="contacts"
                   :disabled="submitting"
+                  :labels="labels"
                   :errors="{
                     requester: message('requester'),
                     contactName: message('contactName'),
@@ -556,6 +571,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
                   v-model:priority="draft.priority"
                   :mentions="mentions"
                   :disabled="submitting"
+                  :labels="labels"
                   :errors="{ subject: message('subject'), description: message('description') }"
                 />
                 <TicketAssignmentBand
@@ -566,6 +582,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
                   :agents="agents"
                   :tag-options="tagOptions"
                   :disabled="submitting"
+                  :labels="labels"
                 />
               </fieldset>
             </Transition>
@@ -576,6 +593,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
                 :loading="loading"
                 :submitting="submitting"
                 :add-another="addAnother"
+                :labels="labels"
                 @cancel="onCancel"
                 @add-another="(event: MouseEvent) => submit(event, true)"
               />
@@ -662,6 +680,7 @@ import type {
   CreateTicketPriority,
   CreateTicketType
 } from '../create-ticket.vue'
+import type { TicketCopy } from './ticket-copy'
 
 export type TicketFormField =
   'requester' | 'contactName' | 'contactEmail' | 'cc' | 'subject' | 'description'
@@ -681,14 +700,23 @@ export interface TicketFormDraft {
   cc: string[]
 }
 
-export const channelOptions: { value: CreateTicketChannel; icon: string }[] = [
-  { value: 'Email', icon: 'az az-mail' },
-  { value: 'Chat', icon: 'az az-comment' },
-  { value: 'Web form', icon: 'az az-globe' },
-  { value: 'Phone', icon: 'az az-phone' }
+export const channelOptions: {
+  value: CreateTicketChannel
+  icon: string
+  labelKey: keyof TicketCopy
+}[] = [
+  { value: 'Email', icon: 'az az-mail', labelKey: 'channelEmail' },
+  { value: 'Chat', icon: 'az az-comment', labelKey: 'channelChat' },
+  { value: 'Web form', icon: 'az az-globe', labelKey: 'channelWebForm' },
+  { value: 'Phone', icon: 'az az-phone', labelKey: 'channelPhone' }
 ]
 
-export const typeOptions: CreateTicketType[] = ['Question', 'Incident', 'Problem', 'Task']
+export const typeOptions: { value: CreateTicketType; labelKey: keyof TicketCopy }[] = [
+  { value: 'Question', labelKey: 'typeQuestion' },
+  { value: 'Incident', labelKey: 'typeIncident' },
+  { value: 'Problem', labelKey: 'typeProblem' },
+  { value: 'Task', labelKey: 'typeTask' }
+]
 
 export const priorityOptions: CreateTicketPriority[] = ['urgent', 'high', 'medium', 'low']
 
@@ -719,27 +747,115 @@ export const emptyDraft = (): TicketFormDraft => ({
 
 export function ticketErrors(
   draft: TicketFormDraft,
-  newContact: boolean
+  newContact: boolean,
+  copy: TicketCopy
 ): Record<TicketFormField, string> {
   const badCc = draft.cc.find((address) => !isEmail(address))
   return {
-    requester:
-      !newContact && !draft.requesterEmail
-        ? 'Select the customer who asked, or add a new contact.'
-        : '',
-    contactName: newContact && !draft.contactName.trim() ? 'Enter the contact’s name.' : '',
+    requester: !newContact && !draft.requesterEmail ? copy.requesterMissing : '',
+    contactName: newContact && !draft.contactName.trim() ? copy.contactNameMissing : '',
     contactEmail: !newContact
       ? ''
       : !draft.contactEmail.trim()
-        ? 'Enter the contact’s email address.'
+        ? copy.contactEmailMissing
         : isEmail(draft.contactEmail)
           ? ''
-          : 'Enter an email address such as name@example.com.',
-    cc: badCc ? `${badCc} is not an email address. Fix it or remove it.` : '',
-    subject: draft.subject.trim() ? '' : 'Enter a subject.',
-    description: draft.description.trim() ? '' : 'Describe what the customer needs.'
+          : copy.contactEmailInvalid,
+    cc: badCc ? copy.ccInvalid(badCc) : '',
+    subject: draft.subject.trim() ? '' : copy.subjectMissing,
+    description: draft.description.trim() ? '' : copy.descriptionMissing
   }
 }
+```
+
+## `lib/ticket-copy.ts`
+
+```ts
+export const TICKET_COPY = {
+  headerLabel: 'Console',
+  backToTickets: 'Back to tickets',
+  brandHome: 'Azion home',
+  accountSettings: 'Account settings',
+  breadcrumbTickets: 'Tickets',
+
+  title: 'Create ticket',
+  description: 'Log a request on behalf of a customer. They get an email with the ticket number.',
+  errorTitle: "The ticket wasn't created.",
+  retry: 'Retry',
+  loading: 'Loading contacts and agents',
+  createdToast: (id: string) => `Ticket #${id} was created.`,
+  openTicket: 'Open ticket',
+  shortcutSave: 'Save',
+  shortcutGroup: 'Page',
+
+  requester: 'Requester',
+  requesterHint: 'Who asked, and who else gets the replies.',
+  requesterDescription: 'The customer who asked. Search by name or email address.',
+  searchContacts: 'Search contacts',
+  noContactMatch: 'No contact matches. Add a new contact instead.',
+  addNewContact: 'Add new contact',
+  contactName: 'Contact name',
+  contactNameDescription: 'A new contact, saved with the ticket. They get its emails.',
+  contactEmail: 'Contact email',
+  contactEmailDescription: 'Where the customer gets replies to this ticket.',
+  cc: 'CC',
+  ccDescription: 'Email addresses copied on every reply. Type an address and press Enter.',
+  ccPlaceholder: 'Add email addresses',
+
+  request: 'Request',
+  requestHint: 'What the customer needs, in the words the team will read first.',
+  subject: 'Subject',
+  subjectDescription: 'One line that says what is wrong or what is needed.',
+  descriptionLabel: 'Description',
+  descriptionDescription:
+    'What the customer asked, in their words where you can. Type @ to mention a teammate.',
+  attachFiles: 'Attach files',
+  attachments: 'Attachments',
+  channel: 'Channel',
+  channelDescription: 'How the request reached the team.',
+  channelPlaceholder: 'Select a channel',
+  channelEmail: 'Email',
+  channelChat: 'Chat',
+  channelWebForm: 'Web form',
+  channelPhone: 'Phone',
+  type: 'Type',
+  typeDescription: 'Incidents and problems open the incident workflow.',
+  typePlaceholder: 'Select a type',
+  typeQuestion: 'Question',
+  typeIncident: 'Incident',
+  typeProblem: 'Problem',
+  typeTask: 'Task',
+  priority: 'Priority',
+  priorityDescription: 'Sets the response target. Urgent pages the on-call agent.',
+  priorityPlaceholder: 'Select a priority',
+
+  assignment: 'Assignment',
+  assignmentHint: "Who owns the ticket. Leave it unassigned to route it to the group's queue.",
+  group: 'Group',
+  groupDescription: 'The team whose queue the ticket joins.',
+  searchGroups: 'Search groups',
+  assignee: 'Assignee',
+  assigneeDescription: 'The agent who answers next. Only agents in the group are listed.',
+  searchAgents: 'Search agents',
+  noAgentMatch: 'No agent in this group matches.',
+  tags: 'Tags',
+  tagsDescription: 'Labels for routing rules and reports. Type a new tag and press Enter.',
+  tagsPlaceholder: 'Add tags',
+
+  cancel: 'Cancel',
+  saveAndAddAnother: 'Save and add another',
+  save: 'Save',
+
+  requesterMissing: 'Select the customer who asked, or add a new contact.',
+  contactNameMissing: 'Enter the contact’s name.',
+  contactEmailMissing: 'Enter the contact’s email address.',
+  contactEmailInvalid: 'Enter an email address such as name@example.com.',
+  ccInvalid: (address: string) => `${address} is not an email address. Fix it or remove it.`,
+  subjectMissing: 'Enter a subject.',
+  descriptionMissing: 'Describe what the customer needs.'
+}
+
+export type TicketCopy = typeof TICKET_COPY
 ```
 
 ## `parts/ticket-creation-header.vue`
@@ -751,27 +867,42 @@ export function ticketErrors(
   import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import IconButton from '@aziontech/ui/icon-button'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+
+  export interface TicketCreationHeaderProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
+  }
+
+  const props = withDefaults(defineProps<TicketCreationHeaderProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Tickets', href: '/tickets' }, { label: 'Create ticket' }]
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const breadcrumb = computed(() => [
+    { label: copy.value.breadcrumbTickets, href: '/tickets' },
+    { label: copy.value.title }
+  ])
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to tickets"
+        :aria-label="copy.backToTickets"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.brandHome"
       >
         <Brand
           variant="default"
@@ -786,7 +917,7 @@ export function ticketErrors(
     <AppHeader.End>
       <AppHeaderAccount
         name="jane.doe@example.com"
-        aria-label="Account settings"
+        :aria-label="copy.accountSettings"
       />
     </AppHeader.End>
   </AppHeader>
@@ -806,6 +937,7 @@ export function ticketErrors(
   import { computed, ref } from 'vue'
 
   import type { CreateTicketContact } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketRequesterField from './ticket-requester-field.vue'
 
   export interface TicketRequesterBandProps {
@@ -815,11 +947,16 @@ export function ticketErrors(
     disabled?: boolean
     /** The messages a submit found, empty for a valid field. */
     errors: { requester: string; contactName: string; contactEmail: string; cc: string }
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketRequesterBandProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const requesterEmail = defineModel<string>('requesterEmail', { default: '' })
   const contactName = defineModel<string>('contactName', { default: '' })
@@ -849,8 +986,8 @@ export function ticketErrors(
 
 <template>
   <SettingsGroup
-    label="Requester"
-    hint="Who asked, and who else gets the replies."
+    :label="copy.requester"
+    :hint="copy.requesterHint"
   >
     <Card :padded="false">
       <template #default>
@@ -866,11 +1003,12 @@ export function ticketErrors(
             :requester-error="errors.requester"
             :name-error="errors.contactName"
             :email-error="errors.contactEmail"
+            :copy="copy"
           />
           <SettingsRow
             stackable
-            title="CC"
-            description="Email addresses copied on every reply. Type an address and press Enter."
+            :title="copy.cc"
+            :description="copy.ccDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <MultiSelect
@@ -879,8 +1017,8 @@ export function ticketErrors(
                 size="large"
                 searchable
                 allow-custom
-                placeholder="Add email addresses"
-                aria-label="CC"
+                :placeholder="copy.ccPlaceholder"
+                :aria-label="copy.cc"
                 :disabled="disabled"
                 :invalid="Boolean(errors.cc)"
                 :aria-describedby="errors.cc ? 'create-ticket-cc-message' : undefined"
@@ -922,6 +1060,7 @@ export function ticketErrors(
   import { computed, nextTick, ref } from 'vue'
 
   import type { CreateTicketContact } from '../create-ticket.vue'
+  import type { TicketCopy } from '../lib/ticket-copy'
   import TicketPersonOption from './ticket-person-option.vue'
 
   export interface TicketRequesterFieldProps {
@@ -937,6 +1076,8 @@ export function ticketErrors(
     nameError?: string
     /** Why the new contact's email is missing or wrong; empty when valid. */
     emailError?: string
+    /** The block's copy, resolved by the band. */
+    copy: TicketCopy
   }
 
   const props = withDefaults(defineProps<TicketRequesterFieldProps>(), {
@@ -997,8 +1138,8 @@ export function ticketErrors(
     v-if="!newContact"
     required
     stackable
-    title="Requester"
-    description="The customer who asked. Search by name or email address."
+    :title="copy.requester"
+    :description="copy.requesterDescription"
   >
     <div class="flex w-full flex-col gap-(--spacing-xs)">
       <Combobox
@@ -1012,9 +1153,9 @@ export function ticketErrors(
         :invalid="Boolean(requesterError)"
         :aria-describedby="requesterError ? 'create-ticket-requester-message' : undefined"
         size="large"
-        placeholder="Search contacts"
-        aria-label="Requester"
-        no-match="No contact matches. Add a new contact instead."
+        :placeholder="copy.searchContacts"
+        :aria-label="copy.requester"
+        :no-match="copy.noContactMatch"
         required
         clearable
       >
@@ -1032,7 +1173,7 @@ export function ticketErrors(
       >
       <Button
         type="button"
-        label="Add new contact"
+        :label="copy.addNewContact"
         icon="az az-user-plus"
         variant="ghost"
         size="small"
@@ -1046,8 +1187,8 @@ export function ticketErrors(
     <SettingsRow
       required
       stackable
-      title="Contact name"
-      description="A new contact, saved with the ticket. They get its emails."
+      :title="copy.contactName"
+      :description="copy.contactNameDescription"
     >
       <div class="flex w-full flex-col gap-(--spacing-xs)">
         <Input
@@ -1055,7 +1196,7 @@ export function ticketErrors(
           v-model="contactName"
           size="large"
           class="w-full"
-          aria-label="Contact name"
+          :aria-label="copy.contactName"
           autocomplete="off"
           required
           :disabled="disabled"
@@ -1072,8 +1213,8 @@ export function ticketErrors(
     <SettingsRow
       required
       stackable
-      title="Contact email"
-      description="Where the customer gets replies to this ticket."
+      :title="copy.contactEmail"
+      :description="copy.contactEmailDescription"
     >
       <div class="flex w-full flex-col gap-(--spacing-xs)">
         <Input
@@ -1081,7 +1222,7 @@ export function ticketErrors(
           type="email"
           size="large"
           class="w-full"
-          aria-label="Contact email"
+          :aria-label="copy.contactEmail"
           autocomplete="off"
           required
           :disabled="disabled"
@@ -1095,7 +1236,7 @@ export function ticketErrors(
         >
         <Button
           type="button"
-          label="Search contacts"
+          :label="copy.searchContacts"
           icon="az az-search"
           variant="ghost"
           size="small"
@@ -1173,12 +1314,14 @@ export function ticketErrors(
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type {
     CreateTicketChannel,
     CreateTicketPriority,
     CreateTicketType
   } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import { channelOptions, priorityOptions, typeOptions } from '../lib/ticket-form'
   import TicketDescriptionField from './ticket-description-field.vue'
 
@@ -1189,10 +1332,13 @@ export function ticketErrors(
     disabled?: boolean
     /** The messages a submit found, empty for a valid field. */
     errors: { subject: string; description: string }
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  withDefaults(defineProps<TicketRequestBandProps>(), {
-    disabled: false
+  const props = withDefaults(defineProps<TicketRequestBandProps>(), {
+    disabled: false,
+    labels: () => ({})
   })
 
   const subject = defineModel<string>('subject', { default: '' })
@@ -1203,12 +1349,24 @@ export function ticketErrors(
   const priority = defineModel<CreateTicketPriority | ''>('priority', { default: '' })
 
   const { t } = useLocale()
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const channelLabel = (value: unknown) => {
+    const option = channelOptions.find((entry) => entry.value === value)
+    return option ? String(copy.value[option.labelKey]) : ''
+  }
+
+  const typeLabel = (value: unknown) => {
+    const option = typeOptions.find((entry) => entry.value === value)
+    return option ? String(copy.value[option.labelKey]) : ''
+  }
 </script>
 
 <template>
   <SettingsGroup
-    label="Request"
-    hint="What the customer needs, in the words the team will read first."
+    :label="copy.request"
+    :hint="copy.requestHint"
   >
     <Card :padded="false">
       <template #default>
@@ -1216,15 +1374,15 @@ export function ticketErrors(
           <SettingsRow
             required
             stackable
-            title="Subject"
-            description="One line that says what is wrong or what is needed."
+            :title="copy.subject"
+            :description="copy.subjectDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <Input
                 v-model="subject"
                 size="large"
                 class="w-full"
-                aria-label="Subject"
+                :aria-label="copy.subject"
                 autocomplete="off"
                 required
                 :disabled="disabled"
@@ -1244,17 +1402,19 @@ export function ticketErrors(
             :mentions="mentions"
             :disabled="disabled"
             :error="errors.description"
+            :labels="labels"
           />
           <SettingsRow
             stackable
-            title="Channel"
-            description="How the request reached the team."
+            :title="copy.channel"
+            :description="copy.channelDescription"
           >
             <Select
               v-model="channel"
               size="large"
-              placeholder="Select a channel"
-              aria-label="Channel"
+              :placeholder="copy.channelPlaceholder"
+              :aria-label="copy.channel"
+              :display-value="channelLabel"
               :disabled="disabled"
             >
               <Select.Trigger />
@@ -1264,44 +1424,45 @@ export function ticketErrors(
                   :key="option.value"
                   :value="option.value"
                   :icon="option.icon"
-                  >{{ option.value }}</Select.Item
+                  >{{ channelLabel(option.value) }}</Select.Item
                 >
               </Select.Content>
             </Select>
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Type"
-            description="Incidents and problems open the incident workflow."
+            :title="copy.type"
+            :description="copy.typeDescription"
           >
             <Select
               v-model="type"
               size="large"
-              placeholder="Select a type"
-              aria-label="Type"
+              :placeholder="copy.typePlaceholder"
+              :aria-label="copy.type"
+              :display-value="typeLabel"
               :disabled="disabled"
             >
               <Select.Trigger />
               <Select.Content>
                 <Select.Item
                   v-for="option in typeOptions"
-                  :key="option"
-                  :value="option"
-                  >{{ option }}</Select.Item
+                  :key="option.value"
+                  :value="option.value"
+                  >{{ typeLabel(option.value) }}</Select.Item
                 >
               </Select.Content>
             </Select>
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Priority"
-            description="Sets the response target. Urgent pages the on-call agent."
+            :title="copy.priority"
+            :description="copy.priorityDescription"
           >
             <Select
               v-model="priority"
               size="large"
-              placeholder="Select a priority"
-              aria-label="Priority"
+              :placeholder="copy.priorityPlaceholder"
+              :aria-label="copy.priority"
               :display-value="(value) => (value ? t(`priorityTag.${value}`) : '')"
               :disabled="disabled"
             >
@@ -1335,6 +1496,8 @@ export function ticketErrors(
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+
   export interface TicketDescriptionFieldProps {
     /** The agents the @ menu offers. */
     mentions: MarkdownEditorMention[]
@@ -1342,12 +1505,17 @@ export function ticketErrors(
     disabled?: boolean
     /** Why the description is missing; empty when valid. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  withDefaults(defineProps<TicketDescriptionFieldProps>(), {
+  const props = withDefaults(defineProps<TicketDescriptionFieldProps>(), {
     disabled: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const description = defineModel<string>({ default: '' })
   const attachments = defineModel<File[]>('attachments', { default: () => [] })
@@ -1370,14 +1538,14 @@ export function ticketErrors(
   <SettingsRow
     required
     variant="stacked"
-    title="Description"
-    description="What the customer asked, in their words where you can. Type @ to mention a teammate."
+    :title="copy.descriptionLabel"
+    :description="copy.descriptionDescription"
   >
     <div class="flex w-full flex-col gap-(--spacing-xs)">
       <MarkdownEditor
         id="create-ticket-description"
         v-model="description"
-        aria-label="Description"
+        :aria-label="copy.descriptionLabel"
         :mentions="mentions"
         :min-rows="6"
         :disabled="disabled"
@@ -1389,7 +1557,7 @@ export function ticketErrors(
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-xs)">
             <IconButton
               icon="az az-paperclip"
-              aria-label="Attach files"
+              :aria-label="copy.attachFiles"
               variant="ghost"
               size="medium"
               :disabled="disabled"
@@ -1400,7 +1568,7 @@ export function ticketErrors(
               :items="items"
               orientation="horizontal"
               :readonly="disabled"
-              aria-label="Attachments"
+              :aria-label="copy.attachments"
               class="min-w-0 flex-1"
               @remove="(_event, { index }) => remove(index)"
             />
@@ -1430,6 +1598,7 @@ export function ticketErrors(
   import { computed, ref, watch } from 'vue'
 
   import type { CreateTicketAgent, CreateTicketGroup } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketPersonOption from './ticket-person-option.vue'
 
   export interface TicketAssignmentBandProps {
@@ -1441,11 +1610,16 @@ export function ticketErrors(
     tagOptions: string[]
     /** Locks every control while the request runs. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketAssignmentBandProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const groupId = defineModel<string>('groupId', { default: '' })
   const assigneeId = defineModel<string>('assigneeId', { default: '' })
@@ -1484,24 +1658,24 @@ export function ticketErrors(
 
 <template>
   <SettingsGroup
-    label="Assignment"
-    hint="Who owns the ticket. Leave it unassigned to route it to the group's queue."
+    :label="copy.assignment"
+    :hint="copy.assignmentHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
             stackable
-            title="Group"
-            description="The team whose queue the ticket joins."
+            :title="copy.group"
+            :description="copy.groupDescription"
           >
             <Combobox
               v-model="groupId"
               :options="groupOptions"
               :allow-custom="false"
               size="large"
-              placeholder="Search groups"
-              aria-label="Group"
+              :placeholder="copy.searchGroups"
+              :aria-label="copy.group"
               clearable
               :disabled="disabled"
             >
@@ -1515,17 +1689,17 @@ export function ticketErrors(
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Assignee"
-            description="The agent who answers next. Only agents in the group are listed."
+            :title="copy.assignee"
+            :description="copy.assigneeDescription"
           >
             <Combobox
               v-model="assigneeId"
               :options="assigneeOptions"
               :allow-custom="false"
               size="large"
-              placeholder="Search agents"
-              aria-label="Assignee"
-              no-match="No agent in this group matches."
+              :placeholder="copy.searchAgents"
+              :aria-label="copy.assignee"
+              :no-match="copy.noAgentMatch"
               clearable
               :disabled="disabled"
             >
@@ -1540,8 +1714,8 @@ export function ticketErrors(
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Tags"
-            description="Labels for routing rules and reports. Type a new tag and press Enter."
+            :title="copy.tags"
+            :description="copy.tagsDescription"
           >
             <MultiSelect
               v-model="tags"
@@ -1549,8 +1723,8 @@ export function ticketErrors(
               size="large"
               searchable
               allow-custom
-              placeholder="Add tags"
-              aria-label="Tags"
+              :placeholder="copy.tagsPlaceholder"
+              :aria-label="copy.tags"
               :disabled="disabled"
               @create="addTag"
             >
@@ -1578,13 +1752,25 @@ export function ticketErrors(
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+
+  export interface TicketLoadingBandsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
+  }
+
+  const props = withDefaults(defineProps<TicketLoadingBandsProps>(), { labels: () => ({}) })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex flex-col gap-(--layout-section-gap)"
     role="status"
-    aria-label="Loading contacts and agents"
+    :aria-label="copy.loading"
   >
     <Card
       v-for="band in 3"
@@ -1615,6 +1801,9 @@ export function ticketErrors(
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface TicketSaveActionsProps {
     /** The pickers' data is still arriving; neither create button works yet. */
@@ -1623,12 +1812,15 @@ export function ticketErrors(
     submitting?: boolean
     /** The request in flight came from Save and add another. */
     addAnother?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  withDefaults(defineProps<TicketSaveActionsProps>(), {
+  const props = withDefaults(defineProps<TicketSaveActionsProps>(), {
     loading: false,
     submitting: false,
-    addAnother: false
+    addAnother: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1636,6 +1828,8 @@ export function ticketErrors(
     'add-another': [event: MouseEvent]
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1644,7 +1838,7 @@ export function ticketErrors(
   >
     <Button
       type="button"
-      label="Cancel"
+      :label="copy.cancel"
       variant="outline"
       size="medium"
       :disabled="submitting"
@@ -1653,7 +1847,7 @@ export function ticketErrors(
     <span class="contents max-sm:hidden">
       <Button
         type="button"
-        label="Save and add another"
+        :label="copy.saveAndAddAnother"
         variant="secondary"
         size="medium"
         :disabled="loading || (submitting && !addAnother)"
@@ -1669,7 +1863,7 @@ export function ticketErrors(
       :loading="submitting && !addAnother"
       :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
     >
-      Save
+      {{ copy.save }}
       <span
         v-if="shortcutsEnabled"
         class="contents max-sm:hidden"

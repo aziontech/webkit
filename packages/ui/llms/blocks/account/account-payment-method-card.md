@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `payment-method-card-copy.ts`; pass `labels` with any key (`{ change: 'Alterar' }`) to replace it.
 - **Row:** `Ending in 8888`. **Actions:** `Change`, `Cancel`, `Update`.
 - **Labels:** 1 to 3 words, sentence case, no parentheses: `Cardholder name`, `Country or region`, `Card number`, `Expiration date`, `Security code`. The format goes in the description: `Month and year, as MM/YY.`, `3 or 4 digits on the back.`
 - **Field errors:** what is wrong and what to do: `This field is required.`, `Enter the month and year as MM/YY.`, `Enter the 3 or 4 digits on the back of the card.`
@@ -155,6 +156,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
   import CardOnFile from './parts/card-on-file.vue'
   import PaymentMethodForm from './parts/payment-method-form.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from './payment-method-card-copy'
   import { sampleCard } from './sample'
   import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
@@ -180,6 +182,9 @@ Each variant is the same screen in another state: `get_block("account/account-pa
     code: string
   }
 
+  /** The card's own copy; any key replaces the English default. */
+  export type PaymentMethodCardLabels = Partial<PaymentMethodCardCopy>
+
   export interface PaymentMethodCardProps {
     /** The card on file. Left out, the sample renders. */
     card?: PaymentMethodCardCard
@@ -189,13 +194,16 @@ Each variant is the same screen in another state: `get_block("account/account-pa
     loading?: boolean
     /** Why the card was not changed (a decline), shown in a danger alert at the top of the form. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PaymentMethodCardLabels
   }
 
   const props = withDefaults(defineProps<PaymentMethodCardProps>(), {
     card: undefined,
     disabled: false,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -203,6 +211,11 @@ Each variant is the same screen in another state: `get_block("account/account-pa
   }>()
 
   const editingCard = defineModel<boolean>('editing', { default: false })
+
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
 
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
 
@@ -212,7 +225,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
     startEditing,
     cancelEditing,
     submitValues
-  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading)
+  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading, copy)
 
   const updateCard = (event: Event) => {
     const values = submitValues()
@@ -222,7 +235,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.title"
     :padded="false"
     class="w-full max-w-(--layout-measure-form)"
   >
@@ -232,6 +245,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
           v-if="!editingCard"
           :card="cardOnFile"
           :disabled="disabled"
+          :labels="labels"
           @change="startEditing"
         />
         <PaymentMethodForm
@@ -241,6 +255,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
           :disabled="disabled"
           :loading="loading"
           :error="error"
+          :labels="labels"
           @submit="updateCard"
           @cancel="cancelEditing"
         />
@@ -258,13 +273,54 @@ import type { PaymentMethodCardCard } from './account-payment-method-card.vue'
 export const sampleCard: PaymentMethodCardCard = { brand: 'visa', last4: '8888' }
 ```
 
+## `payment-method-card-copy.ts`
+
+```ts
+export const PAYMENT_METHOD_CARD_COPY = {
+  title: 'Payment method',
+  endingIn: (last4: string) => `Ending in ${last4}`,
+  change: 'Change',
+  changeDisabledReason: 'You can change the card once the current request finishes.',
+
+  formLabel: 'Change payment method',
+  legend: 'Payment method',
+  holder: 'Cardholder name',
+  holderPlaceholder: 'Jane A. Doe',
+  country: 'Country or region',
+  countryPlaceholder: 'Select an option',
+  countryBrazil: 'Brazil',
+  countryCanada: 'Canada',
+  countryGermany: 'Germany',
+  countryJapan: 'Japan',
+  countryUnitedKingdom: 'United Kingdom',
+  countryUnitedStates: 'United States',
+  number: 'Card number',
+  expiry: 'Expiration date',
+  expiryPlaceholder: 'MM / YY',
+  expiryHint: 'Month and year, as MM/YY.',
+  code: 'Security code',
+  codeHint: '3 or 4 digits on the back.',
+  pciNotice: 'Sensitive data is handled by a PCI-compliant payment partner.',
+  cancel: 'Cancel',
+  update: 'Update',
+
+  required: 'This field is required.',
+  numberInvalid: 'Enter the 12 to 19 digits on the front of the card.',
+  expiryInvalid: 'Enter the month and year as MM/YY.',
+  codeInvalid: 'Enter the 3 or 4 digits on the back of the card.'
+}
+
+export type PaymentMethodCardCopy = typeof PAYMENT_METHOD_CARD_COPY
+```
+
 ## `use-account-payment-method-card.ts`
 
 ```ts
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { nextTick, reactive, type Ref, watch } from 'vue'
+import { type MaybeRefOrGetter, nextTick, reactive, type Ref, toValue, watch } from 'vue'
 
 import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
+import type { PaymentMethodCardCopy } from './payment-method-card-copy'
 
 /** A card field that is checked before Update. */
 export type PaymentMethodCardField = 'holder' | 'number' | 'expiry' | 'code'
@@ -287,26 +343,25 @@ const blankCard = (): PaymentMethodCardValues => ({
   code: ''
 })
 
-const cardErrorsOf = (form: PaymentMethodCardValues): PaymentMethodCardErrors => {
+const cardErrorsOf = (
+  form: PaymentMethodCardValues,
+  copy: PaymentMethodCardCopy
+): PaymentMethodCardErrors => {
   const digits = form.number.replace(/\D/g, '')
   const code = form.code.trim()
   return {
-    holder: form.holder.trim() ? '' : 'This field is required.',
+    holder: form.holder.trim() ? '' : copy.required,
     number: !digits
-      ? 'This field is required.'
+      ? copy.required
       : digits.length >= 12 && digits.length <= 19
         ? ''
-        : 'Enter the 12 to 19 digits on the front of the card.',
+        : copy.numberInvalid,
     expiry: !form.expiry.trim()
-      ? 'This field is required.'
+      ? copy.required
       : /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(form.expiry.trim())
         ? ''
-        : 'Enter the month and year as MM/YY.',
-    code: !code
-      ? 'This field is required.'
-      : /^\d{3,4}$/.test(code)
-        ? ''
-        : 'Enter the 3 or 4 digits on the back of the card.'
+        : copy.expiryInvalid,
+    code: !code ? copy.required : /^\d{3,4}$/.test(code) ? '' : copy.codeInvalid
   }
 }
 
@@ -325,7 +380,8 @@ export interface UseAccountPaymentMethodCardReturn {
 
 export function useAccountPaymentMethodCard(
   editing: Ref<boolean>,
-  locked: () => boolean
+  locked: () => boolean,
+  copy: MaybeRefOrGetter<PaymentMethodCardCopy>
 ): UseAccountPaymentMethodCardReturn {
   const form = reactive(blankCard())
   const errors = reactive<PaymentMethodCardErrors>({
@@ -342,7 +398,7 @@ export function useAccountPaymentMethodCard(
   }
 
   const validate = () => {
-    Object.assign(errors, cardErrorsOf(form))
+    Object.assign(errors, cardErrorsOf(form, toValue(copy)))
     const first = (Object.keys(paymentCardFieldIds) as PaymentMethodCardField[]).find(
       (field) => errors[field]
     )
@@ -389,36 +445,48 @@ export function useAccountPaymentMethodCard(
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import PaymentBrand from '@aziontech/ui/payment-brand'
+  import { computed } from 'vue'
 
   import type { PaymentMethodCardCard } from '../account-payment-method-card.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
 
   export interface CardOnFileProps {
     /** The card on file. */
     card: PaymentMethodCardCard
     /** Disables Change. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PaymentMethodCardCopy>
   }
 
-  withDefaults(defineProps<CardOnFileProps>(), {
-    disabled: false
+  const props = withDefaults(defineProps<CardOnFileProps>(), {
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     change: [event: MouseEvent]
   }>()
+
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <div class="flex min-h-14 flex-wrap items-center gap-(--spacing-md)">
     <PaymentBrand :brand="card.brand" />
-    <p class="min-w-0 flex-1 text-label-md text-(--text-default)">Ending in {{ card.last4 }}</p>
+    <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
+      {{ copy.endingIn(card.last4) }}
+    </p>
     <Button
       id="card-change"
-      label="Change"
+      :label="copy.change"
       variant="outline"
       size="small"
       :disabled="disabled"
-      disabled-reason="You can change the card once the current request finishes."
+      :disabled-reason="copy.changeDisabledReason"
       @click="(event: MouseEvent) => emit('change', event)"
     />
   </div>
@@ -437,6 +505,7 @@ export function useAccountPaymentMethodCard(
   import { computed } from 'vue'
 
   import type { PaymentMethodCardValues } from '../account-payment-method-card.vue'
+  import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
   import {
     paymentCardFieldIds,
     type PaymentMethodCardErrors,
@@ -450,12 +519,15 @@ export function useAccountPaymentMethodCard(
     loading?: boolean
     /** Why the card was not changed, shown in a danger alert at the top of the form. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PaymentMethodCardCopy>
   }
 
   const props = withDefaults(defineProps<PaymentMethodFormProps>(), {
     disabled: false,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -466,14 +538,19 @@ export function useAccountPaymentMethodCard(
   const form = defineModel<PaymentMethodCardValues>('form', { required: true })
   const errors = defineModel<PaymentMethodCardErrors>('errors', { required: true })
 
-  const countryOptions: SelectOptionItem[] = [
-    { value: 'Brazil', label: 'Brazil' },
-    { value: 'Canada', label: 'Canada' },
-    { value: 'Germany', label: 'Germany' },
-    { value: 'Japan', label: 'Japan' },
-    { value: 'United Kingdom', label: 'United Kingdom' },
-    { value: 'United States', label: 'United States' }
-  ]
+  const copy = computed<PaymentMethodCardCopy>(() => ({
+    ...PAYMENT_METHOD_CARD_COPY,
+    ...props.labels
+  }))
+
+  const countryOptions = computed<SelectOptionItem[]>(() => [
+    { value: 'Brazil', label: copy.value.countryBrazil },
+    { value: 'Canada', label: copy.value.countryCanada },
+    { value: 'Germany', label: copy.value.countryGermany },
+    { value: 'Japan', label: copy.value.countryJapan },
+    { value: 'United Kingdom', label: copy.value.countryUnitedKingdom },
+    { value: 'United States', label: copy.value.countryUnitedStates }
+  ])
 
   const locked = computed(() => props.disabled || props.loading)
 
@@ -486,7 +563,7 @@ export function useAccountPaymentMethodCard(
 <template>
   <form
     class="flex flex-col gap-(--spacing-lg)"
-    aria-label="Change payment method"
+    :aria-label="copy.formLabel"
     novalidate
     @submit.prevent="(event: Event) => emit('submit', event)"
   >
@@ -500,26 +577,26 @@ export function useAccountPaymentMethodCard(
       class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
       :disabled="locked"
     >
-      <legend class="sr-only">Payment method</legend>
+      <legend class="sr-only">{{ copy.legend }}</legend>
       <Field v-bind="fieldState('holder')">
-        <Field.Label :for="paymentCardFieldIds.holder">Cardholder name</Field.Label>
+        <Field.Label :for="paymentCardFieldIds.holder">{{ copy.holder }}</Field.Label>
         <Input
           :id="paymentCardFieldIds.holder"
           v-model="form.holder"
           name="cardholderName"
           size="large"
-          placeholder="Jane A. Doe"
+          :placeholder="copy.holderPlaceholder"
           autocomplete="cc-name"
           @update:model-value="errors.holder = ''"
         />
         <Field.Description v-if="errors.holder">{{ errors.holder }}</Field.Description>
       </Field>
       <Field>
-        <Field.Label for="card-country">Country or region</Field.Label>
+        <Field.Label for="card-country">{{ copy.country }}</Field.Label>
         <Select
           :options="countryOptions"
           v-model="form.country"
-          placeholder="Select an option"
+          :placeholder="copy.countryPlaceholder"
           size="large"
         >
           <Select.Trigger id="card-country" />
@@ -527,7 +604,7 @@ export function useAccountPaymentMethodCard(
         </Select>
       </Field>
       <Field v-bind="fieldState('number')">
-        <Field.Label :for="paymentCardFieldIds.number">Card number</Field.Label>
+        <Field.Label :for="paymentCardFieldIds.number">{{ copy.number }}</Field.Label>
         <Input
           :id="paymentCardFieldIds.number"
           v-model="form.number"
@@ -542,21 +619,21 @@ export function useAccountPaymentMethodCard(
       </Field>
       <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
         <Field v-bind="fieldState('expiry')">
-          <Field.Label :for="paymentCardFieldIds.expiry">Expiration date</Field.Label>
+          <Field.Label :for="paymentCardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
           <Input
             :id="paymentCardFieldIds.expiry"
             v-model="form.expiry"
             name="cardExpiry"
             size="large"
-            placeholder="MM / YY"
+            :placeholder="copy.expiryPlaceholder"
             autocomplete="cc-exp"
             inputmode="numeric"
             @update:model-value="errors.expiry = ''"
           />
-          <Field.Description>{{ errors.expiry || 'Month and year, as MM/YY.' }}</Field.Description>
+          <Field.Description>{{ errors.expiry || copy.expiryHint }}</Field.Description>
         </Field>
         <Field v-bind="fieldState('code')">
-          <Field.Label :for="paymentCardFieldIds.code">Security code</Field.Label>
+          <Field.Label :for="paymentCardFieldIds.code">{{ copy.code }}</Field.Label>
           <Input
             :id="paymentCardFieldIds.code"
             v-model="form.code"
@@ -567,13 +644,13 @@ export function useAccountPaymentMethodCard(
             inputmode="numeric"
             @update:model-value="errors.code = ''"
           />
-          <Field.Description>{{ errors.code || '3 or 4 digits on the back.' }}</Field.Description>
+          <Field.Description>{{ errors.code || copy.codeHint }}</Field.Description>
         </Field>
       </div>
       <Alert
         severity="info"
         size="small"
-        label="Sensitive data is handled by a PCI-compliant payment partner."
+        :label="copy.pciNotice"
       />
     </fieldset>
     <div class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:justify-end">
@@ -581,7 +658,7 @@ export function useAccountPaymentMethodCard(
         <Button
           class="w-full"
           type="button"
-          label="Cancel"
+          :label="copy.cancel"
           variant="outline"
           size="medium"
           :disabled="locked"
@@ -592,7 +669,7 @@ export function useAccountPaymentMethodCard(
         <Button
           class="w-full"
           type="submit"
-          label="Update"
+          :label="copy.update"
           variant="primary"
           size="medium"
           :disabled="disabled"

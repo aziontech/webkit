@@ -104,6 +104,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `delete-dialog-copy.ts`; pass `labels` with any key (`{ title: 'Excluir recurso' }`) to replace it.
 - **Title:** Delete plus the resource kind, in sentence case, e.g. "Delete workload"; the visible trigger and the confirm button repeat it.
 - **Trigger:** verb and object, e.g. "Delete resource" on a visible button; "Delete" in a row menu.
 - **Alert:** one fact, e.g. "Once confirmed, this action can't be reversed."
@@ -154,6 +155,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
   import { toast } from '@aziontech/ui/toast'
   import { computed, watch } from 'vue'
 
+  import { DELETE_DIALOG_COPY, type DeleteDialogCopy } from './delete-dialog-copy'
   import { sampleResourceName } from './sample'
 
   export interface DeleteDialogProps {
@@ -167,7 +169,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeleteDialogLabels
   }
+
+  /** The dialog's own copy; any key replaces the English default. */
+  export type DeleteDialogLabels = Partial<DeleteDialogCopy>
 
   /** A place that still uses the resource. */
   export interface DeleteDialogUsage {
@@ -182,7 +189,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     loading: false,
     error: '',
     defaultOpen: false,
-    usedBy: undefined
+    usedBy: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -192,6 +200,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
   const open = defineModel<boolean>('open', { default: false })
   if (props.defaultOpen) open.value = true
 
+  const copy = computed<DeleteDialogCopy>(() => ({ ...DELETE_DIALOG_COPY, ...props.labels }))
   const name = computed(() => props.name || sampleResourceName)
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
@@ -202,7 +211,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
     (now, before) => {
       if (!before || now || props.error || !open.value) return
       open.value = false
-      toast.success(`${name.value} was deleted.`, { id: 'delete-resource-result' })
+      toast.success(copy.value.deletedToast(name.value), { id: 'delete-resource-result' })
     }
   )
 
@@ -215,10 +224,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
 <template>
   <ConfirmDialog
     v-model:open="open"
-    title="Delete resource"
+    :title="copy.title"
     size="medium"
-    confirm-label="Delete resource"
-    cancel-label="Cancel"
+    :confirm-label="copy.confirmLabel"
+    :cancel-label="copy.cancelLabel"
     :loading="deleting"
     :disabled="inUse"
     :confirmation-phrase="inUse ? '' : name"
@@ -226,7 +235,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
   >
     <template #trigger>
       <Button
-        label="Delete resource"
+        :label="copy.triggerLabel"
         variant="danger"
         size="medium"
       />
@@ -254,17 +263,16 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
         v-else
         key="delete-warning"
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.warning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        The selected resource will be deleted, along with all associated settings or instances.
-        Check the
+        {{ copy.consequence }}
         <Link
           href="https://example.com/docs"
           inline
-          >Help Center</Link
+          >{{ copy.helpCenter }}</Link
         >
-        for more details.
+        {{ copy.moreDetails }}
       </p>
     </div>
   </ConfirmDialog>
@@ -275,4 +283,24 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
 
 ```ts
 export const sampleResourceName = 'resource-01'
+```
+
+## `delete-dialog-copy.ts`
+
+```ts
+export const DELETE_DIALOG_COPY = {
+  title: 'Delete resource',
+  confirmLabel: 'Delete resource',
+  cancelLabel: 'Cancel',
+  triggerLabel: 'Delete resource',
+  deletedToast: (name: string) => `${name} was deleted.`,
+
+  warning: "Once confirmed, this action can't be reversed.",
+  consequence:
+    'The selected resource will be deleted, along with all associated settings or instances. Check the',
+  helpCenter: 'Help Center',
+  moreDetails: 'for more details.'
+}
+
+export type DeleteDialogCopy = typeof DELETE_DIALOG_COPY
 ```

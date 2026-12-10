@@ -160,6 +160,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `action-approval-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Title:** a question naming the action, with the command or tool in code: ``Allow `azion deploy --env production`?``, "Delete the domain `old.example.com`?".
 - **Description:** what changes and what stays, e.g. "Deploys build `b-4821` of storefront to production. The current version stays available for rollback."
 - **Buttons:** Deny and the verb of the title (Deploy, Delete); "Approve" only for a generic tool call.
@@ -251,8 +252,12 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
+  import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from './action-approval-copy'
   import AiActionApprovalComposer from './parts/ai-action-approval-composer.vue'
   import { sampleMessages, sampleTools } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiActionApprovalLabels = Partial<ActionApprovalCopy>
 
   export interface AiActionApprovalProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Left out, the sample deployment renders. */
@@ -269,6 +274,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
     interruptErrors?: ReadonlyArray<AiChatInterruptError>
     /** The reader may attach images and PDFs (up to 4, 10 MB each) from the Attach control at the start of the composer; `send` then hands over the multimodal content `sendMessage` takes. */
     attachable?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiActionApprovalLabels
   }
 
   const props = withDefaults(defineProps<AiActionApprovalProps>(), {
@@ -278,7 +285,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
     tools: undefined,
     interrupts: () => [],
     interruptErrors: () => [],
-    attachable: true
+    attachable: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -292,6 +300,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
   }>()
 
   const { formatDate } = useLocale()
+
+  const copy = computed<ActionApprovalCopy>(() => ({ ...ACTION_APPROVAL_COPY, ...props.labels }))
 
   const edits = ref<Record<string, string>>({})
   const answers = ref<Record<string, string>>({})
@@ -308,7 +318,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
   const failure = computed(() => {
     if (!props.error) return ''
     if (typeof props.error === 'string') return props.error
-    return 'The connection was interrupted before the response finished.'
+    return copy.value.connectionInterrupted
   })
 
   function statusOf(turn: AiChatMessage): ChatMessageStatus {
@@ -342,7 +352,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
   function retryLabelOf(turn: AiChatMessage): string {
     const call = failedCall(turn)
     const verb = call ? toolOf(call).approveLabel : ''
-    return verb ? `${verb} again` : 'Retry'
+    return verb ? copy.value.actionAgain(verb) : copy.value.retry
   }
 
   const state = computed<PromptInputStatus>(() => {
@@ -421,10 +431,10 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
         id="ai-approval-title"
         class="text-label-md text-(--text-default)"
       >
-        AI assistant
+        {{ copy.heading }}
       </h1>
     </header>
-    <Conversation aria-label="Conversation with the AI assistant">
+    <Conversation :aria-label="copy.conversation">
       <ChatMessage
         v-for="turn in turns"
         :key="turn.id"
@@ -451,7 +461,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                 :title="
                   toolOf(segment.call).question ||
                   toolOf(segment.call).title ||
-                  `Run ${segment.call.name}?`
+                  copy.runTool(segment.call.name)
                 "
                 :description="toolOf(segment.call).description"
                 :approve-label="toolOf(segment.call).approveLabel"
@@ -532,9 +542,9 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
                 v-if="segment.part.status === 'error'"
                 severity="danger"
                 size="small"
-                title="The structured answer failed"
+                :title="copy.structuredFailed"
               >
-                {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
+                {{ segment.part.errorMessage || copy.structuredMismatch }}
               </Alert>
               <CodeBlock
                 v-else-if="structuredOf(segment.part)"
@@ -595,8 +605,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
           v-if="interruptErrors.length"
           severity="danger"
           size="small"
-          title="Your decision was not sent"
-          :action-label="retryable ? 'Retry' : ''"
+          :title="copy.decisionNotSent"
+          :action-label="retryable ? copy.retry : ''"
           @action="emit('retry-interrupts', $event)"
         >
           {{ interruptErrorText(interruptErrors) }}
@@ -604,6 +614,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
         <AiActionApprovalComposer
           :state="state"
           :attachable="attachable"
+          :labels="labels"
           @send="(event, content) => emit('send', event, content)"
           @stop="emit('stop', $event)"
         />
@@ -799,12 +810,19 @@ export const sampleDeleteMessages: AiChatMessage[] = [
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import { type AiChatSendContent, contentOf } from '@aziontech/ui/utils/ai-chat'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  const props = defineProps<{
-    state: PromptInputStatus
-    attachable: boolean
-  }>()
+  import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from '../action-approval-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      attachable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ActionApprovalCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     send: [event: MouseEvent | KeyboardEvent, content: AiChatSendContent]
@@ -820,25 +838,39 @@ export const sampleDeleteMessages: AiChatMessage[] = [
   const toolKeys = ref<string[]>([])
   const voiceActive = ref(false)
 
-  const models: PromptInputMenuOption[] = [
-    { value: 'auto', label: 'Auto', description: 'Decides how long to think' },
-    { value: 'fast', label: 'Fast', description: 'Answers right away' },
-    { value: 'thinking', label: 'Thinking', description: 'Thinks longer for harder questions' }
-  ]
-  const modes: PromptInputMenuOption[] = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' }
-  ]
-  const contexts: PromptInputMenuOption[] = [
-    { value: 'storefront', label: 'storefront', description: 'Workload · Production' },
-    { value: 'docs-site', label: 'docs-site', description: 'Product documentation' }
-  ]
-  const tools: PromptInputMenuOption[] = [
-    { value: 'web-search', label: 'Web search', icon: 'az az-globe' },
-    { value: 'deep-research', label: 'Deep research', icon: 'az az-lightbulb' },
-    { value: 'create-image', label: 'Create image', icon: 'az az-image' }
-  ]
+  const copy = computed<ActionApprovalCopy>(() => ({ ...ACTION_APPROVAL_COPY, ...props.labels }))
+
+  const models = computed<PromptInputMenuOption[]>(() => [
+    { value: 'auto', label: copy.value.modelAuto, description: copy.value.modelAutoDescription },
+    { value: 'fast', label: copy.value.modelFast, description: copy.value.modelFastDescription },
+    {
+      value: 'thinking',
+      label: copy.value.modelThinking,
+      description: copy.value.modelThinkingDescription
+    }
+  ])
+  const modes = computed<PromptInputMenuOption[]>(() => [
+    { value: 'low', label: copy.value.effortLow },
+    { value: 'medium', label: copy.value.effortMedium },
+    { value: 'high', label: copy.value.effortHigh }
+  ])
+  const contexts = computed<PromptInputMenuOption[]>(() => [
+    {
+      value: 'storefront',
+      label: copy.value.contextStorefront,
+      description: copy.value.contextStorefrontDescription
+    },
+    {
+      value: 'docs-site',
+      label: copy.value.contextDocsSite,
+      description: copy.value.contextDocsSiteDescription
+    }
+  ])
+  const tools = computed<PromptInputMenuOption[]>(() => [
+    { value: 'web-search', label: copy.value.webSearch, icon: 'az az-globe' },
+    { value: 'deep-research', label: copy.value.deepResearch, icon: 'az az-lightbulb' },
+    { value: 'create-image', label: copy.value.createImage, icon: 'az az-image' }
+  ])
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
@@ -890,7 +922,7 @@ export const sampleDeleteMessages: AiChatMessage[] = [
         v-model:mode="modeKey"
         :models="models"
         :modes="modes"
-        mode-label="Effort"
+        :mode-label="copy.effort"
       />
       <PromptInputDictateButton />
     </template>
@@ -898,9 +930,46 @@ export const sampleDeleteMessages: AiChatMessage[] = [
       <PromptInputContextPicker
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
   </PromptInput>
 </template>
+```
+
+## `action-approval-copy.ts`
+
+```ts
+export const ACTION_APPROVAL_COPY = {
+  heading: 'AI assistant',
+  conversation: 'Conversation with the AI assistant',
+  connectionInterrupted: 'The connection was interrupted before the response finished.',
+  runTool: (name: string) => `Run ${name}?`,
+  actionAgain: (verb: string) => `${verb} again`,
+  retry: 'Retry',
+  structuredFailed: 'The structured answer failed',
+  structuredMismatch: 'The answer did not match the expected format.',
+  decisionNotSent: 'Your decision was not sent',
+
+  modelAuto: 'Auto',
+  modelAutoDescription: 'Decides how long to think',
+  modelFast: 'Fast',
+  modelFastDescription: 'Answers right away',
+  modelThinking: 'Thinking',
+  modelThinkingDescription: 'Thinks longer for harder questions',
+  effort: 'Effort',
+  effortLow: 'Low',
+  effortMedium: 'Medium',
+  effortHigh: 'High',
+  contextStorefront: 'storefront',
+  contextStorefrontDescription: 'Workload · Production',
+  contextDocsSite: 'docs-site',
+  contextDocsSiteDescription: 'Product documentation',
+  chooseProject: 'Choose project',
+  webSearch: 'Web search',
+  deepResearch: 'Deep research',
+  createImage: 'Create image'
+}
+
+export type ActionApprovalCopy = typeof ACTION_APPROVAL_COPY
 ```

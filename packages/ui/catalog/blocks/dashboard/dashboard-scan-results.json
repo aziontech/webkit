@@ -28,6 +28,7 @@
   "parts/filter-select.vue",
   "parts/held-flagged-card.vue",
   "parts/submissions-table.vue",
-  "scan-results-config.ts"
+  "scan-results-config.ts",
+  "scan-results-copy.ts"
  ]
 }

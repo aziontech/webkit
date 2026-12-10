@@ -130,6 +130,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/template-browser-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar templates' }`) to replace it.
 - **Title:** "Templates". Description: one sentence with a period, e.g. "Start a project from a template and deploy it in a few steps."
 - **Filter:** placeholder and `aria-label` "Search templates".
 - **Sections:** the category in title case, plural: "Frameworks", "Starters", "Functions".
@@ -188,7 +189,8 @@ Each variant is the same screen in another state: `get_block("view/view-template
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
-  import { CATEGORIES, FRAMEWORKS } from './lib/template-catalog'
+  import { TEMPLATE_BROWSER_COPY, type TemplateBrowserCopy } from './lib/template-browser-copy'
+  import { categoriesOf, FRAMEWORKS } from './lib/template-catalog'
   import TemplateLoadingSection from './parts/template-loading-section.vue'
   import TemplatePreviewDrawer from './parts/template-preview-drawer.vue'
   import TemplateSection from './parts/template-section.vue'
@@ -221,6 +223,9 @@ Each variant is the same screen in another state: `get_block("view/view-template
     repository: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TemplateBrowserLabels = Partial<TemplateBrowserCopy>
+
   export interface TemplateBrowserProps {
     /** The catalog; filtered in the browser. Left out, the sample renders. */
     templates?: TemplateBrowserTemplate[]
@@ -232,6 +237,8 @@ Each variant is the same screen in another state: `get_block("view/view-template
     defaultText?: string
     /** Id of the template whose preview starts open. */
     defaultPreview?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TemplateBrowserLabels
   }
 
   const props = withDefaults(defineProps<TemplateBrowserProps>(), {
@@ -239,7 +246,8 @@ Each variant is the same screen in another state: `get_block("view/view-template
     loading: false,
     error: '',
     defaultText: '',
-    defaultPreview: ''
+    defaultPreview: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -247,24 +255,29 @@ Each variant is the same screen in another state: `get_block("view/view-template
     retry: [event: MouseEvent]
   }>()
 
+  const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
+
   const templates = computed<TemplateBrowserTemplate[]>(
     () => props.templates ?? (props.loading || props.error ? [] : sampleTemplates)
   )
   const blocked = computed(() => props.loading || props.error !== '')
 
-  const properties = [
-    { key: 'title', label: 'Name' },
+  const properties = computed(() => [
+    { key: 'title', label: copy.value.propertyName },
     {
       key: 'category',
-      label: 'Category',
-      options: CATEGORIES.map((category) => ({ value: category.id, label: category.label }))
+      label: copy.value.propertyCategory,
+      options: categoriesOf(copy.value).map((category) => ({
+        value: category.id,
+        label: category.label
+      }))
     },
     {
       key: 'framework',
-      label: 'Framework',
+      label: copy.value.propertyFramework,
       options: Object.entries(FRAMEWORKS).map(([value, label]) => ({ value, label }))
     }
-  ]
+  ])
 
   const { items, propertyFilterProps, status, clearFilters } = useCollection({
     items: templates,
@@ -280,10 +293,12 @@ Each variant is the same screen in another state: `get_block("view/view-template
   })
 
   const sections = computed(() =>
-    CATEGORIES.map((category) => ({
-      ...category,
-      items: items.value.filter((item) => item.category === category.id)
-    })).filter((section) => section.items.length)
+    categoriesOf(copy.value)
+      .map((category) => ({
+        ...category,
+        items: items.value.filter((item) => item.category === category.id)
+      }))
+      .filter((section) => section.items.length)
   )
 
   const loadingSections = [
@@ -305,13 +320,13 @@ Each variant is the same screen in another state: `get_block("view/view-template
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Templates"
-        description="Start a project from a template and deploy it in a few steps."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -324,12 +339,12 @@ Each variant is the same screen in another state: `get_block("view/view-template
       <section
         class="@container/templates layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)"
         :aria-busy="loading || undefined"
-        :aria-label="loading ? 'Loading templates' : undefined"
+        :aria-label="loading ? copy.loadingAriaLabel : undefined"
       >
         <PropertyFilter
           v-bind="propertyFilterProps"
-          placeholder="Search templates"
-          aria-label="Search templates"
+          :placeholder="copy.searchPlaceholder"
+          :aria-label="copy.searchAriaLabel"
           :disabled="blocked"
         />
 
@@ -355,18 +370,18 @@ Each variant is the same screen in another state: `get_block("view/view-template
             <Alert
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
             <EmptyState
               size="medium"
               icon="az az-layout-grid"
-              title="Templates are unavailable"
-              description="The catalog shows here once it loads. You can still deploy from your own repository."
+              :title="copy.unavailableTitle"
+              :description="copy.unavailableDescription"
             >
               <template #actions>
                 <Button
-                  label="Import from Git"
+                  :label="copy.importFromGit"
                   icon="az az-github"
                   variant="secondary"
                   size="small"
@@ -380,12 +395,12 @@ Each variant is the same screen in another state: `get_block("view/view-template
             v-else-if="status === 'no-match'"
             size="medium"
             icon="az az-filter-off"
-            title="No matching templates"
-            description="No template matches this search. Remove a filter to widen the results."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="clearFilters"
@@ -414,6 +429,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
       v-if="selected"
       v-model:open="previewOpen"
       :template="selected"
+      :labels="labels"
     />
   </div>
 </template>
@@ -557,11 +573,14 @@ import type {
   TemplateBrowserCategory,
   TemplateBrowserFramework
 } from '../view-template-browser.vue'
+import type { TemplateBrowserCopy } from './template-browser-copy'
 
-export const CATEGORIES: { id: TemplateBrowserCategory; label: string }[] = [
-  { label: 'Frameworks', id: 'frameworks' },
-  { label: 'Starters', id: 'starters' },
-  { label: 'Functions', id: 'functions' }
+export const categoriesOf = (
+  copy: TemplateBrowserCopy
+): { id: TemplateBrowserCategory; label: string }[] => [
+  { label: copy.categoryFrameworks, id: 'frameworks' },
+  { label: copy.categoryStarters, id: 'starters' },
+  { label: copy.categoryFunctions, id: 'functions' }
 ]
 
 export const FRAMEWORKS: Record<TemplateBrowserFramework, string> = {
@@ -579,8 +598,58 @@ export const MARKS: Partial<Record<TemplateBrowserFramework, string>> = {
   next: '[[data-theme=dark]_&]:invert'
 }
 
-export const categoryLabel = (id: string): string =>
-  CATEGORIES.find((category) => category.id === id)?.label ?? id
+export const categoryLabel = (copy: TemplateBrowserCopy, id: string): string =>
+  categoriesOf(copy).find((category) => category.id === id)?.label ?? id
+```
+
+## `lib/template-browser-copy.ts`
+
+```ts
+export const TEMPLATE_BROWSER_COPY = {
+  title: 'Templates',
+  description: 'Start a project from a template and deploy it in a few steps.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+
+  loadingAriaLabel: 'Loading templates',
+  searchPlaceholder: 'Search templates',
+  searchAriaLabel: 'Search templates',
+  propertyName: 'Name',
+  propertyCategory: 'Category',
+  propertyFramework: 'Framework',
+
+  categoryFrameworks: 'Frameworks',
+  categoryStarters: 'Starters',
+  categoryFunctions: 'Functions',
+
+  retry: 'Retry',
+  unavailableTitle: 'Templates are unavailable',
+  unavailableDescription:
+    'The catalog shows here once it loads. You can still deploy from your own repository.',
+  importFromGit: 'Import from Git',
+  noMatchTitle: 'No matching templates',
+  noMatchDescription: 'No template matches this search. Remove a filter to widen the results.',
+  clearFilters: 'Clear filters',
+
+  detailsAriaLabel: 'Template details',
+  detailFramework: 'Framework',
+  detailCategory: 'Category',
+  detailRepository: 'Repository',
+  detailUpdated: 'Updated',
+  readme: 'README',
+  readmeDeployTitle: 'Deploy',
+  readmeDeployBody:
+    'Deploy creates a copy of this repository in your Git account, builds it and publishes it. Every push to the main branch deploys again.',
+  readmeLocalTitle: 'Run it locally',
+  readmeSettingsTitle: 'Settings',
+  readmeSettingsBuild: 'The build command and the output folder are read from the project.',
+  readmeSettingsEnvironment: 'Environment variables can be added after the first deploy.',
+  viewRepository: 'View repository',
+  viewRepositoryAriaLabel: 'View repository (opens in a new tab)',
+  deploy: 'Deploy'
+}
+
+export type TemplateBrowserCopy = typeof TEMPLATE_BROWSER_COPY
 ```
 
 ## `parts/template-loading-section.vue`
@@ -657,18 +726,26 @@ export const categoryLabel = (id: string): string =>
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { computed } from 'vue'
 
+  import { TEMPLATE_BROWSER_COPY, type TemplateBrowserCopy } from '../lib/template-browser-copy'
   import { categoryLabel, FRAMEWORKS, MARKS } from '../lib/template-catalog'
   import type { TemplateBrowserTemplate } from '../view-template-browser.vue'
 
   export interface TemplatePreviewDrawerProps {
     /** The template the drawer previews. */
     template: TemplateBrowserTemplate
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TemplateBrowserCopy>
   }
 
-  defineProps<TemplatePreviewDrawerProps>()
+  const props = withDefaults(defineProps<TemplatePreviewDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -699,18 +776,20 @@ export const categoryLabel = (id: string): string =>
 
           <KeyValueList
             :columns="2"
-            aria-label="Template details"
+            :aria-label="copy.detailsAriaLabel"
           >
-            <KeyValueList.Item label="Framework">{{
+            <KeyValueList.Item :label="copy.detailFramework">{{
               FRAMEWORKS[template.framework]
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Category">{{
-              categoryLabel(template.category)
+            <KeyValueList.Item :label="copy.detailCategory">{{
+              categoryLabel(copy, template.category)
             }}</KeyValueList.Item>
-            <KeyValueList.Item label="Repository"
+            <KeyValueList.Item :label="copy.detailRepository"
               ><bdi>{{ template.repository }}</bdi></KeyValueList.Item
             >
-            <KeyValueList.Item label="Updated">{{ template.updated }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.detailUpdated">{{
+              template.updated
+            }}</KeyValueList.Item>
           </KeyValueList>
 
           <section
@@ -721,23 +800,20 @@ export const categoryLabel = (id: string): string =>
               id="template-readme"
               class="text-heading-2xs text-(--text-default)"
             >
-              README
+              {{ copy.readme }}
             </h3>
             <Card>
               <template #default>
                 <DocProse size="small">
-                  <h4>Deploy</h4>
-                  <p>
-                    Deploy creates a copy of this repository in your Git account, builds it and
-                    publishes it. Every push to the main branch deploys again.
-                  </p>
-                  <h4>Run it locally</h4>
+                  <h4>{{ copy.readmeDeployTitle }}</h4>
+                  <p>{{ copy.readmeDeployBody }}</p>
+                  <h4>{{ copy.readmeLocalTitle }}</h4>
                   <pre><code>npm install
 npm run dev</code></pre>
-                  <h4>Settings</h4>
+                  <h4>{{ copy.readmeSettingsTitle }}</h4>
                   <ul>
-                    <li>The build command and the output folder are read from the project.</li>
-                    <li>Environment variables can be added after the first deploy.</li>
+                    <li>{{ copy.readmeSettingsBuild }}</li>
+                    <li>{{ copy.readmeSettingsEnvironment }}</li>
                   </ul>
                 </DocProse>
               </template>
@@ -749,8 +825,8 @@ npm run dev</code></pre>
       <PanelFooter>
         <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
           <Button
-            label="View repository"
-            aria-label="View repository (opens in a new tab)"
+            :label="copy.viewRepository"
+            :aria-label="copy.viewRepositoryAriaLabel"
             icon="az az-external-link"
             icon-position="trailing"
             variant="outline"
@@ -759,7 +835,7 @@ npm run dev</code></pre>
             target="_blank"
           />
           <Button
-            label="Deploy"
+            :label="copy.deploy"
             icon="az az-cloud-upload"
             variant="primary"
             size="medium"

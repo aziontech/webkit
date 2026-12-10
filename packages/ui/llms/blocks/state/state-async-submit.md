@@ -127,6 +127,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `async-submit-copy.ts`; pass `labels` with any key (`{ redeploy: 'Reimplantar' }`) to replace it.
 - **Page heading:** names the action and the resource, sentence case: `Deploy web-app`. Lead: the static purpose only, `Builds acme/web-app and publishes it to production.`; the timing and that the user may leave are said once, in the empty state, and the running and outcome states carry their own lines.
 - **Status tag:** one or two words: `Idle`, `Deploying`, `Failed`, `Deployed`.
 - **Empty state:** title states the fact, description says what to do: `No deployment running` / `Start one above. It takes about half a minute.`
@@ -178,7 +179,9 @@ Each variant is the same screen in another state: `get_block("state/state-async-
   import type { LogViewerStep } from '@aziontech/ui/log-viewer'
   import PageHeader from '@aziontech/ui/page-header'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './async-submit-copy'
   import DeploymentLogsCard from './parts/deployment-logs-card.vue'
   import { REPO, useStateAsyncSubmit } from './use-state-async-submit'
 
@@ -207,6 +210,9 @@ Each variant is the same screen in another state: `get_block("state/state-async-
     attempts: number
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type AsyncSubmitLabels = Partial<AsyncSubmitCopy>
+
   export interface AsyncSubmitProps {
     /** A run is in flight: the heading reads Deploying and the logs card streams the steps. */
     loading?: boolean
@@ -218,6 +224,8 @@ Each variant is the same screen in another state: `get_block("state/state-async-
     deployment?: AsyncSubmitDeployment
     /** The steps of the current or the failed run, streamed in the logs card. */
     steps?: AsyncSubmitStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AsyncSubmitLabels
   }
 
   const props = withDefaults(defineProps<AsyncSubmitProps>(), {
@@ -225,7 +233,8 @@ Each variant is the same screen in another state: `get_block("state/state-async-
     error: '',
     errorSummary: '',
     deployment: undefined,
-    steps: () => []
+    steps: () => [],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -235,7 +244,9 @@ Each variant is the same screen in another state: `get_block("state/state-async-
     'open-service': [event: MouseEvent]
   }>()
 
-  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(props, {
+  const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
+
+  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(props, copy, {
     edit: (event) => emit('edit', event),
     redeploy: (event) => emit('redeploy', event)
   })
@@ -250,8 +261,8 @@ Each variant is the same screen in another state: `get_block("state/state-async-
   <div class="layout-boundary">
     <div class="layout-column-focused flex min-h-full flex-col">
       <PageHeader
-        title="Deploy web-app"
-        description="Builds acme/web-app and publishes it to production."
+        :title="copy.title(REPO.name)"
+        :description="copy.description(`${REPO.scope}/${REPO.name}`)"
       >
         <template #meta>
           <Tag
@@ -280,13 +291,13 @@ Each variant is the same screen in another state: `get_block("state/state-async-
             <template #actions>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Button
-                  label="Edit"
+                  :label="copy.edit"
                   variant="ghost"
                   size="medium"
                   @click="edit"
                 />
                 <Button
-                  label="Redeploy"
+                  :label="copy.redeploy"
                   variant="secondary"
                   size="medium"
                   icon="az az-refresh"
@@ -304,25 +315,25 @@ Each variant is the same screen in another state: `get_block("state/state-async-
         >
           <Alert
             severity="success"
-            :label="`${REPO.name} is live at ${deployment.domain}. It took ${deployment.attempts} attempt${deployment.attempts > 1 ? 's' : ''}.`"
+            :label="copy.live(REPO.name, deployment.domain, deployment.attempts)"
           >
             <template #actions>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Button
-                  label="Edit"
+                  :label="copy.edit"
                   variant="ghost"
                   size="medium"
                   @click="edit"
                 />
                 <Button
-                  label="Redeploy"
+                  :label="copy.redeploy"
                   variant="ghost"
                   size="medium"
                   icon="az az-refresh"
                   @click="redeploy"
                 />
                 <Button
-                  label="Open service"
+                  :label="copy.openService"
                   variant="secondary"
                   size="medium"
                   @click="emit('open-service', $event)"
@@ -340,6 +351,7 @@ Each variant is the same screen in another state: `get_block("state/state-async-
         <DeploymentLogsCard
           :status="status === 'running' ? 'running' : 'error'"
           :steps="steps"
+          :labels="labels"
         />
       </div>
 
@@ -350,12 +362,12 @@ Each variant is the same screen in another state: `get_block("state/state-async-
         <EmptyState
           bordered
           icon="az az-cloud-upload"
-          title="No deployment running"
-          description="Deploy web-app to build it and publish it to production. It takes about half a minute, and you can leave this page while it runs."
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription(REPO.name)"
         >
           <template #actions>
             <Button
-              label="Deploy"
+              :label="copy.deploy"
               variant="primary"
               size="medium"
               icon="az az-play"
@@ -690,6 +702,7 @@ export const sampleDeployment: AsyncSubmitDeployment = {
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref, watch } from 'vue'
 
+  import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from '../async-submit-copy'
   import type { AsyncSubmitStep } from '../state-async-submit.vue'
 
   export interface DeploymentLogsCardProps {
@@ -697,14 +710,20 @@ export const sampleDeployment: AsyncSubmitDeployment = {
     status: 'running' | 'error'
     /** The steps of the current or the failed run. */
     steps: AsyncSubmitStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AsyncSubmitCopy>
   }
 
-  const props = defineProps<DeploymentLogsCardProps>()
+  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), {
+    labels: () => ({})
+  })
 
-  const logViews = [
-    { label: 'Phased', value: 'phased' },
-    { label: 'Complete', value: 'complete' }
-  ]
+  const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
+
+  const logViews = computed(() => [
+    { label: copy.value.phased, value: 'phased' },
+    { label: copy.value.complete, value: 'complete' }
+  ])
 
   const runningStep = computed(() => props.steps.find((step) => step.status === 'running'))
   const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
@@ -727,19 +746,19 @@ export const sampleDeployment: AsyncSubmitDeployment = {
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="truncate text-title-sm text-(--text-default)">Deployment</p>
+      <p class="truncate text-title-sm text-(--text-default)">{{ copy.deployment }}</p>
       <StatusIndicator
         v-if="status === 'running'"
         loading
         severity="info"
-        label="Building"
+        :label="copy.building"
       />
       <ToggleGroup
         v-else
         v-model="logViewer"
         :options="logViews"
         class="shrink-0"
-        aria-label="Log view"
+        :aria-label="copy.logView"
       />
     </template>
 
@@ -753,12 +772,12 @@ export const sampleDeployment: AsyncSubmitDeployment = {
         :progress="status === 'running'"
       >
         <template #header>
-          <p class="shrink-0 text-heading-2xs text-(--text-default)">Logs</p>
+          <p class="shrink-0 text-heading-2xs text-(--text-default)">{{ copy.logs }}</p>
           <div class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)">
             <template v-if="status === 'running'">
-              <span class="shrink-0 text-label-sm text-(--text-default)"
-                >{{ doneCount }}/{{ steps.length }} steps</span
-              >
+              <span class="shrink-0 text-label-sm text-(--text-default)">{{
+                copy.stepsDone(doneCount, steps.length)
+              }}</span>
               <span
                 v-if="runningStep"
                 class="truncate text-label-sm text-(--text-muted)"
@@ -767,7 +786,7 @@ export const sampleDeployment: AsyncSubmitDeployment = {
             </template>
             <Tag
               v-else
-              :label="`Failed: ${failedTitle}`"
+              :label="copy.failedStep(failedTitle)"
               severity="danger"
             />
           </div>
@@ -783,11 +802,7 @@ export const sampleDeployment: AsyncSubmitDeployment = {
           v-if="status === 'error'"
           #step-empty="{ step }"
         >
-          {{
-            step.status === 'skipped'
-              ? `Never ran. The deployment stopped at ${failedTitle}.`
-              : 'No log lines yet.'
-          }}
+          {{ step.status === 'skipped' ? copy.neverRan(failedTitle) : copy.noLogLines }}
         </template>
       </LogViewer.Steps>
     </template>
@@ -799,8 +814,17 @@ export const sampleDeployment: AsyncSubmitDeployment = {
 
 ```ts
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, onBeforeUnmount, onMounted, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  onBeforeUnmount,
+  onMounted,
+  toValue,
+  watch
+} from 'vue'
 
+import type { AsyncSubmitCopy } from './async-submit-copy'
 import type {
   AsyncSubmitDeployment,
   AsyncSubmitProps,
@@ -831,23 +855,28 @@ export interface UseStateAsyncSubmitReturn {
   redeploy: (event: MouseEvent) => void
 }
 
+const runStatusOf = (props: AsyncSubmitRunProps): AsyncSubmitStatus => {
+  if (props.loading) return 'running'
+  if (props.error) return 'error'
+  if (props.deployment) return 'success'
+  return 'idle'
+}
+
+const runStatusTag = (text: AsyncSubmitCopy, status: AsyncSubmitStatus): AsyncSubmitTag => {
+  if (status === 'running') return { label: text.statusDeploying, severity: 'info' }
+  if (status === 'error') return { label: text.statusFailed, severity: 'danger' }
+  if (status === 'success') return { label: text.statusDeployed, severity: 'success' }
+  return { label: text.statusIdle, severity: 'neutral' }
+}
+
 export function useStateAsyncSubmit(
   props: AsyncSubmitRunProps,
+  copy: MaybeRefOrGetter<AsyncSubmitCopy>,
   actions: AsyncSubmitRunActions
 ): UseStateAsyncSubmitReturn {
-  const status = computed<AsyncSubmitStatus>(() => {
-    if (props.loading) return 'running'
-    if (props.error) return 'error'
-    if (props.deployment) return 'success'
-    return 'idle'
-  })
+  const status = computed<AsyncSubmitStatus>(() => runStatusOf(props))
 
-  const statusTag = computed<AsyncSubmitTag>(() => {
-    if (status.value === 'running') return { label: 'Deploying', severity: 'info' }
-    if (status.value === 'error') return { label: 'Failed', severity: 'danger' }
-    if (status.value === 'success') return { label: 'Deployed', severity: 'success' }
-    return { label: 'Idle', severity: 'neutral' }
-  })
+  const statusTag = computed<AsyncSubmitTag>(() => runStatusTag(toValue(copy), status.value))
 
   const edit = (event: MouseEvent) => {
     toast.dismiss(RUN_TOAST)
@@ -856,34 +885,36 @@ export function useStateAsyncSubmit(
 
   const redeploy = (event: MouseEvent) => actions.redeploy(event)
 
-  const outcomeActions = [
-    { label: 'Edit', onClick: edit },
-    { label: 'Redeploy', onClick: redeploy }
+  const outcomeActions = () => [
+    { label: toValue(copy).edit, onClick: edit },
+    { label: toValue(copy).redeploy, onClick: redeploy }
   ]
 
   const reportRunning = () =>
-    toast.loading(`Deploying ${REPO.name}…`, {
-      description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`,
+    toast.loading(toValue(copy).toastRunning(REPO.name), {
+      description: toValue(copy).toastRunningDescription(`${REPO.scope}/${REPO.name}`),
       id: RUN_TOAST
     })
 
   const reportFailure = () => {
+    const text = toValue(copy)
     const failed = props.steps.find((step) => step.status === 'error')
-    toast.error(`${REPO.name} wasn't deployed.`, {
-      description: props.errorSummary || `${failed?.title ?? 'The deploy'} failed.`,
+    toast.error(text.toastFailed(REPO.name), {
+      description:
+        props.errorSummary || text.toastFailedDescription(failed?.title ?? text.theDeploy),
       id: RUN_TOAST,
       duration: 0,
       closable: true,
-      actions: outcomeActions
+      actions: outcomeActions()
     })
   }
 
   const reportSuccess = (deployment: AsyncSubmitDeployment) =>
-    toast.success(`${REPO.name} is live.`, {
-      description: `It is available at ${deployment.domain}.`,
+    toast.success(toValue(copy).toastLive(REPO.name), {
+      description: toValue(copy).toastLiveDescription(deployment.domain),
       id: RUN_TOAST,
       closable: true,
-      actions: outcomeActions
+      actions: outcomeActions()
     })
 
   const pageInView = () => globalThis.document?.visibilityState !== 'hidden'
@@ -903,4 +934,49 @@ export function useStateAsyncSubmit(
 
   return { status, statusTag, edit, redeploy }
 }
+```
+
+## `async-submit-copy.ts`
+
+```ts
+export const ASYNC_SUBMIT_COPY = {
+  title: (name: string) => `Deploy ${name}`,
+  description: (path: string) => `Builds ${path} and publishes it to production.`,
+  statusDeploying: 'Deploying',
+  statusFailed: 'Failed',
+  statusDeployed: 'Deployed',
+  statusIdle: 'Idle',
+
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  openService: 'Open service',
+  live: (name: string, domain: string, attempts: number) =>
+    `${name} is live at ${domain}. It took ${attempts} attempt${attempts > 1 ? 's' : ''}.`,
+
+  emptyTitle: 'No deployment running',
+  emptyDescription: (name: string) =>
+    `Deploy ${name} to build it and publish it to production. It takes about half a minute, and you can leave this page while it runs.`,
+  deploy: 'Deploy',
+
+  toastRunning: (name: string) => `Deploying ${name}…`,
+  toastRunningDescription: (path: string) => `${path}. It keeps running if you leave.`,
+  toastFailed: (name: string) => `${name} wasn't deployed.`,
+  toastFailedDescription: (step: string) => `${step} failed.`,
+  theDeploy: 'The deploy',
+  toastLive: (name: string) => `${name} is live.`,
+  toastLiveDescription: (domain: string) => `It is available at ${domain}.`,
+
+  deployment: 'Deployment',
+  building: 'Building',
+  logView: 'Log view',
+  phased: 'Phased',
+  complete: 'Complete',
+  logs: 'Logs',
+  stepsDone: (done: number, total: number) => `${done}/${total} steps`,
+  failedStep: (step: string) => `Failed: ${step}`,
+  neverRan: (step: string) => `Never ran. The deployment stopped at ${step}.`,
+  noLogLines: 'No log lines yet.'
+}
+
+export type AsyncSubmitCopy = typeof ASYNC_SUBMIT_COPY
 ```

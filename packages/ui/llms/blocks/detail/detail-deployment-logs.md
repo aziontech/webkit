@@ -97,6 +97,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deployment-logs-copy.ts`; pass `labels` with any key (`{ title: 'Logs da implantação' }`) to replace it.
 - **Header:** "Deployment logs"; inside a card, "Logs" under a card titled "Deployment" or "Provisioning".
 - **Running status:** count and step, e.g. "3/8 steps", "Build"; the card indicator a progressive word, e.g. "Cloning", "Building".
 - **Outcome tags:** a past-tense word, or the failure and its step, e.g. "Completed", "Failed: Routing rules".
@@ -160,6 +161,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from './deployment-logs-copy'
   import { sampleSteps } from './sample'
 
   /** One step of the run with its own log lines; a step with status error is where the run failed. */
@@ -168,20 +170,27 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
   /** Phased shows one log per step; complete shows every line as one log. */
   export type DeploymentLogsView = LogViewerStepsView
 
+  export type DeploymentLogsLabels = Partial<DeploymentLogsCopy>
+
   export interface DeploymentLogsProps {
     /** The steps of the run, in order. Left out, the sample run renders. */
     steps?: DeploymentLogsStep[]
     /** How long the settled run took, shown beside its outcome. */
     duration?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeploymentLogsLabels
   }
 
   const props = withDefaults(defineProps<DeploymentLogsProps>(), {
     steps: undefined,
-    duration: ''
+    duration: '',
+    labels: () => ({})
   })
 
   const view = defineModel<DeploymentLogsView>('view', { default: 'phased' })
   const openStepModel = defineModel<string | undefined>('openStep', { default: undefined })
+
+  const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
   const steps = computed<DeploymentLogsStep[]>(() => props.steps ?? sampleSteps)
 
@@ -211,12 +220,12 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
       steps.value.find((step) => step.status === 'running' || step.status === 'error')?.title ?? ''
   )
 
-  const stepTags: Partial<
-    Record<DeploymentLogsStep['status'], { label: string; severity: TagSeverity }>
-  > = {
-    error: { label: 'Failed', severity: 'danger' },
-    skipped: { label: 'Skipped', severity: 'neutral' }
-  }
+  const stepTags = computed<
+    Partial<Record<DeploymentLogsStep['status'], { label: string; severity: TagSeverity }>>
+  >(() => ({
+    error: { label: copy.value.stepFailed, severity: 'danger' },
+    skipped: { label: copy.value.stepSkipped, severity: 'neutral' }
+  }))
 </script>
 
 <template>
@@ -229,7 +238,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
     :progress="!settled"
   >
     <template #header>
-      <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">Deployment logs</h2>
+      <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">{{ copy.title }}</h2>
       <div
         role="status"
         class="ms-auto flex min-w-0 items-center"
@@ -238,9 +247,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
           v-if="!settled"
           class="flex min-w-0 items-center gap-(--spacing-sm)"
         >
-          <span class="shrink-0 text-label-sm text-(--text-default)"
-            >{{ doneCount }}/{{ steps.length }} steps</span
-          >
+          <span class="shrink-0 text-label-sm text-(--text-default)">{{
+            copy.stepsProgress(doneCount, steps.length)
+          }}</span>
           <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
         </div>
         <div
@@ -249,14 +258,14 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
         >
           <span class="flex shrink-0 whitespace-nowrap">
             <Tag
-              :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
+              :label="failedStep ? copy.failedAt(failedStep.title) : copy.completed"
               :severity="failedStep ? 'danger' : 'success'"
             />
           </span>
           <span
             v-if="duration"
             class="whitespace-nowrap text-label-sm text-(--text-muted)"
-            >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+            >{{ failedStep ? copy.failedAfter(duration) : copy.deployedIn(duration) }}</span
           >
         </div>
       </div>
@@ -272,11 +281,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
       v-if="failedStep"
       #step-empty="{ step }"
     >
-      {{
-        step.status === 'skipped'
-          ? `Never ran. The deployment stopped at ${failedStep.title}.`
-          : 'No log lines yet.'
-      }}
+      {{ step.status === 'skipped' ? copy.neverRan(failedStep.title) : copy.noLines }}
     </template>
   </LogViewer.Steps>
 </template>
@@ -1017,4 +1022,65 @@ export const sampleDeploymentFailedSteps: DeploymentLogsStep[] = deploymentSteps
     ? { ...step, duration }
     : notRun(step, 'skipped', 'Never ran. The deployment stopped at Rules')
 })
+```
+
+## `deployment-logs-copy.ts`
+
+```ts
+export const DEPLOYMENT_LOGS_COPY = {
+  title: 'Deployment logs',
+  stepsProgress: (done: number, total: number) => `${done}/${total} steps`,
+  completed: 'Completed',
+  failedAt: (step: string) => `Failed: ${step}`,
+  failedAfter: (duration: string) => `Failed after ${duration}`,
+  deployedIn: (duration: string) => `Deployed in ${duration}`,
+  stepFailed: 'Failed',
+  stepSkipped: 'Skipped',
+  neverRan: (step: string) => `Never ran. The deployment stopped at ${step}.`,
+  noLines: 'No log lines yet.',
+
+  logView: 'Log view',
+  viewPhased: 'Phased',
+  viewComplete: 'Complete',
+  queuedTitle: 'Queued, not started',
+  queuedDescription: 'The steps appear here as soon as the deployment starts running.',
+
+  cloning: (repository: string, destination: string) => `Cloning ${repository} to ${destination}`,
+
+  redeploy: 'Redeploy',
+  detailsTitle: 'Deployment details',
+  visit: 'Visit',
+  visitLabel: 'Visit (opens in a new tab)',
+  visitUnavailable: 'Available once the deployment is live',
+  deploymentActions: 'Deployment actions',
+  logs: 'Logs',
+  requests: 'Requests',
+  created: 'Created',
+  status: 'Status',
+  duration: 'Duration',
+  notStarted: 'Not started',
+  environment: 'Environment',
+  service: 'Service',
+  services: 'Services',
+  resource: 'Resource',
+  resources: 'Resources',
+  triggeredBy: 'Triggered by',
+  preset: 'Preset',
+  presetHint: 'build.preset in platform.config.js',
+  storage: 'Storage',
+  domains: 'Domains',
+  copyDomain: 'Copy domain name',
+  deploymentSettings: 'Deployment Settings',
+  settingsDefault: 'Default',
+  settingsDestination: 'Build and deployment settings',
+  bindingPolicy: 'Binding policy',
+  bindingStrict: 'Strict',
+  deploymentPolicy: 'Deployment policy',
+  deploymentSingle: 'Single',
+  canary: 'Canary',
+  skewProtection: 'Skew protection',
+  disabled: 'Disabled'
+}
+
+export type DeploymentLogsCopy = typeof DEPLOYMENT_LOGS_COPY
 ```

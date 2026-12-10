@@ -35,6 +35,7 @@
  "guidelinesFile": "blocks/settings/settings-api-key/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "api-key-copy.ts",
   "parts/api-key-actions.vue",
   "parts/api-key-status-row.vue"
  ]

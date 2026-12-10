@@ -188,6 +188,7 @@ Reduced states the page handles:
 - **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past."
 - **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
+- **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
 - **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
 - **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
@@ -264,13 +265,15 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   import { useRuleListPosition } from './composables/use-rule-list-position'
   import { useRuleListReorder } from './composables/use-rule-list-reorder'
   import {
-    ALL_PHASES,
     matchesSearch,
     pageDescription,
     phaseCount,
+    phasesFor,
     ruleColumns,
-    type RuleListDraft
+    type RuleListDraft,
+    subjectNameOf
   } from './lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from './lib/rule-list-copy'
   import RulePhaseTable from './parts/rule-phase-table.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
@@ -312,6 +315,9 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     active?: boolean
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type RuleListLabels = Partial<RuleListCopy>
+
   export interface RuleListProps {
     /** What runs the rules; it sets the phases and the copy. */
     subject?: RuleListSubject
@@ -331,6 +337,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: RuleListLabels
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -342,7 +350,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -353,11 +362,9 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
-  const PHASES = computed(() =>
-    props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
-  )
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
+  const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
   const source = computed<RuleListRule[]>(
     () =>
@@ -377,7 +384,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     changeCount,
     markSaved,
     discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits, copy)
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -385,7 +392,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: () => copy.value.searchShortcut,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     when: () => !props.loading && !loadFailed.value,
     handler: () => searchEl.value?.focus()
@@ -421,11 +428,11 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
   const listEl = ref<HTMLElement | null>(null)
   const { announcement, announce } = useRuleListAnnouncement()
-  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce)
+  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce, copy)
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, copy.value))
 
   const setActive = (item: RuleListRule, value: boolean) => {
     item.active = value
@@ -433,7 +440,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
   const discard = () => {
     discardDraft()
-    announce('Changes discarded. The rules are back in their saved order.')
+    announce(copy.value.changesDiscarded)
   }
 
   const reviewOpen = ref(props.defaultReviewOpen)
@@ -474,8 +481,8 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
       markSaved()
       reviewOpen.value = false
       setTimeout(() => listEl.value?.focus(), 0)
-      toast.success('Rule order saved.', {
-        description: `The ${SUBJECT.value} runs its rules in the new order.`
+      toast.success(copy.value.savedToast, {
+        description: copy.value.savedToastDescription(subjectName.value)
       })
     }
   )
@@ -485,14 +492,14 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Rules"
-        :description="PAGE_DESCRIPTION"
+        :title="copy.title"
+        :description="pageDescription(subject, copy)"
         size="small"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -500,7 +507,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             target="_blank"
           />
           <Button
-            label="Add rule"
+            :label="copy.addRule"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -514,7 +521,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
         ref="listEl"
         tabindex="-1"
         class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
-        aria-label="Rules by phase"
+        :aria-label="copy.listAriaLabel"
       >
         <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
           <div class="min-w-36 grow basis-(--container-2xs)">
@@ -522,9 +529,9 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
               ref="searchEl"
               v-model="search"
               size="medium"
-              placeholder="Search rules"
+              :placeholder="copy.searchPlaceholder"
               :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              aria-label="Search rules"
+              :aria-label="copy.searchAriaLabel"
               class="w-full"
               :disabled="loading || loadFailed"
             >
@@ -543,14 +550,14 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
           key="load-error"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Alert
           v-else-if="searching"
           key="searching"
           severity="info"
-          label="Reordering is off while a search narrows the list. Clear the search to change the order rules run in."
+          :label="copy.searchingNotice"
         />
 
         <Card
@@ -571,7 +578,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
               >
                 <Accordion.Trigger :heading-level="2">
                   <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate">{{ group.label }} phase</span>
+                    <span class="truncate">{{ copy.phaseTitle(group.label) }}</span>
                     <span
                       class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
                       :data-loading="loading || null"
@@ -583,7 +590,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                         height="var(--size-3)"
                       />
                       <span class="in-data-[loading]:sr-only">{{
-                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                        phaseCount(group.items.length, group.total, searching, copy, loading)
                       }}</span>
                     </span>
                   </span>
@@ -600,6 +607,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       :search="search"
                       :reorder="reorder"
                       :positioning="positioning"
+                      :labels="labels"
                       @edit="(event, rule) => emit('edit', event, rule)"
                       @set-active="setActive"
                       @clear-search="search = ''"
@@ -608,12 +616,12 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       :heading-level="3"
                       v-else
                       size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :title="copy.phaseEmptyTitle(group.label)"
+                      :description="copy.phaseEmptyDescription(group.label, subjectName)"
                     >
                       <template #actions>
                         <Button
-                          label="Add rule"
+                          :label="copy.addRule"
                           icon="az az-plus"
                           variant="outline"
                           size="medium"
@@ -643,12 +651,11 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
-        {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved
-        yet.
+        {{ copy.unsavedChanges(changeCount) }}
         <template #actions>
           <Button
             type="button"
-            label="Discard"
+            :label="copy.discard"
             variant="outline"
             size="medium"
             :disabled="saving"
@@ -662,7 +669,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             @click="openReview"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
-            Review changes
+            {{ copy.reviewChanges }}
             <span
               v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"
@@ -683,10 +690,11 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     <RuleReviewDialog
       v-model:open="reviewOpen"
       :changes="changes"
-      :subject="SUBJECT"
+      :subject="subject"
       :saving="saving"
       :save-failed="saveFailed"
       :save-error="saveError"
+      :labels="labels"
       @save="save"
     />
   </div>
@@ -1417,7 +1425,16 @@ export function useRuleBehaviors(
 ## `composables/use-rule-builder-form.ts`
 
 ```ts
-import { computed, type ComputedRef, nextTick, type Ref, ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 import {
   type ArgumentField,
@@ -1426,6 +1443,7 @@ import {
   type RuleForm,
   type RuleSeed
 } from '../lib/rule-builder'
+import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListPhase } from '../view-rule-list.vue'
 
 /** The rule builder form's validation and submit. */
@@ -1461,7 +1479,8 @@ export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
   formEl: Ref<HTMLElement | null>,
-  onDone: () => void
+  onDone: () => void,
+  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
 ): UseRuleBuilderFormReturn {
   const submitted = ref(false)
   const submitting = ref(false)
@@ -1499,7 +1518,7 @@ export function useRuleBuilderForm(
       submitted.value
         ? form.criteria.map((group) =>
             group.map((condition): Record<string, string> =>
-              condition.variable.trim() ? {} : { variable: 'Enter the variable to compare.' }
+              condition.variable.trim() ? {} : { variable: toValue(copy).variableRequired }
             )
           )
         : []
@@ -1514,10 +1533,18 @@ export function useRuleBuilderForm(
 
 ```ts
 import { toast } from '@aziontech/ui/toast'
-import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  ref,
+  toValue,
+  type WritableComputedRef
+} from 'vue'
 
 import { type RuleForm, type RuleSeed, seedFor } from '../lib/rule-builder'
 import { phaseLabel } from '../lib/rule-list'
+import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 import { sampleApplicationRules } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
@@ -1543,27 +1570,29 @@ export interface UseRuleEditingReturn {
   applyRule: (form: RuleForm) => void
 }
 
-const updatedRule = (row: RuleListRule, form: RuleForm): RuleListRule => ({
+const updatedRule = (row: RuleListRule, form: RuleForm, author: string): RuleListRule => ({
   ...row,
   name: form.name.trim(),
   description: form.description.trim(),
   active: form.active,
   modified: new Date(),
-  author: 'You'
+  author
 })
 
-const createdRule = (id: string, form: RuleForm): RuleListRule => ({
+const createdRule = (id: string, form: RuleForm, author: string): RuleListRule => ({
   id,
   name: form.name.trim(),
   description: form.description.trim(),
   phase: form.phase,
-  author: 'You',
+  author,
   modified: new Date(),
   active: form.active,
   locked: false
 })
 
-export function useRuleEditing(): UseRuleEditingReturn {
+export function useRuleEditing(
+  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
+): UseRuleEditingReturn {
   const rules = ref<RuleListRule[]>(sampleApplicationRules.map((item) => ({ ...item })))
   const saving = ref(false)
   const builderOpen = ref(false)
@@ -1579,20 +1608,19 @@ export function useRuleEditing(): UseRuleEditingReturn {
   }
 
   const applyRule = (form: RuleForm) => {
+    const text = toValue(copy)
     const row = editingRow.value
     if (row) {
-      const updated = updatedRule(row, form)
+      const updated = updatedRule(row, form, text.you)
       rules.value = rules.value.map((item) => (item.id === row.id ? updated : item))
-      toast.success(`${updated.name} saved.`, {
-        description: 'The rule runs with its new criteria and behaviors.'
-      })
+      toast.success(text.ruleSaved(updated.name), { description: text.ruleSavedDescription })
       return
     }
-    const created = createdRule(`re-new-${(createdCount += 1)}`, form)
+    const created = createdRule(`re-new-${(createdCount += 1)}`, form, text.you)
     rules.value = [...rules.value, created]
-    toast.success(`${created.name} added.`, {
-      description: `It runs last in the ${phaseLabel(form.phase)} phase. Move it to change when it runs.`,
-      actions: [{ label: 'Edit', onClick: () => openRule(created) }]
+    toast.success(text.ruleAdded(created.name), {
+      description: text.ruleAddedDescription(phaseLabel(form.phase, text)),
+      actions: [{ label: text.edit, onClick: () => openRule(created) }]
     })
   }
 
@@ -1666,6 +1694,7 @@ import {
   type RuleListSnapshot,
   snapshotOf
 } from '../lib/rule-list'
+import type { RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListEdit, RuleListRule } from '../view-rule-list.vue'
 
 /** The saved order of the rules and the edits made since. */
@@ -1686,7 +1715,8 @@ export function useRuleListDraft(
   draft: RuleListDraft,
   source: MaybeRefOrGetter<RuleListRule[]>,
   phases: MaybeRefOrGetter<RuleListPhaseOption[]>,
-  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>
+  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>,
+  copy: MaybeRefOrGetter<RuleListCopy>
 ): UseRuleListDraftReturn {
   const snapshot = () => snapshotOf(draft, toValue(phases))
   const saved = ref<RuleListSnapshot>(snapshot())
@@ -1711,7 +1741,7 @@ export function useRuleListDraft(
   )
 
   const dirty = computed(() => JSON.stringify(snapshot()) !== JSON.stringify(saved.value))
-  const changes = computed(() => changesOf(draft, saved.value, toValue(phases)))
+  const changes = computed(() => changesOf(draft, saved.value, toValue(phases), toValue(copy)))
   const changeCount = computed(() =>
     changes.value.reduce((sum, phase) => sum + phase.items.length, 0)
   )
@@ -1812,9 +1842,10 @@ export function useRuleListPosition(
 ## `composables/use-rule-list-reorder.ts`
 
 ```ts
-import { type ComputedRef, nextTick, type Ref } from 'vue'
+import { type ComputedRef, type MaybeRefOrGetter, nextTick, type Ref, toValue } from 'vue'
 
 import { phaseLabel, pinnedCount, type RuleListControl, type RuleListDraft } from '../lib/rule-list'
+import type { RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
 
 /** Moving rules within their phase, and what each move says. */
@@ -1837,13 +1868,6 @@ export interface UseRuleListReorderReturn {
   reorderable: (phase: RuleListPhase) => (row: RuleListRule) => boolean
 }
 
-const lockText = {
-  locked: 'The default rule runs first and stays first.',
-  searching: 'Clear the search to change the order rules run in.',
-  saving: 'Wait for the save to finish.',
-  alone: 'There is no other rule in this phase to move it past.'
-}
-
 const focusControl = (listEl: Ref<HTMLElement | null>, id: string, control: RuleListControl) =>
   nextTick(() => {
     const row = listEl.value?.querySelector(`[data-rule-id="${id}"]`)
@@ -1861,7 +1885,8 @@ export function useRuleListReorder(
   searching: ComputedRef<boolean>,
   saving: ComputedRef<boolean>,
   listEl: Ref<HTMLElement | null>,
-  announce: (text: string) => void
+  announce: (text: string) => void,
+  copy: MaybeRefOrGetter<RuleListCopy>
 ): UseRuleListReorderReturn {
   const pinned = (phase: RuleListPhase) => pinnedCount(draft[phase])
   const canReorder = (phase: RuleListPhase) =>
@@ -1872,10 +1897,11 @@ export function useRuleListReorder(
     return to >= pinned(phase) && to < draft[phase].length
   }
   const lockReason = (phase: RuleListPhase, item: RuleListRule) => {
-    if (item.locked) return lockText.locked
-    if (searching.value) return lockText.searching
-    if (saving.value) return lockText.saving
-    if (!canReorder(phase)) return lockText.alone
+    const text = toValue(copy)
+    if (item.locked) return text.lockLocked
+    if (searching.value) return text.lockSearching
+    if (saving.value) return text.lockSaving
+    if (!canReorder(phase)) return text.lockAlone
     return ''
   }
 
@@ -1886,9 +1912,8 @@ export function useRuleListReorder(
     if (from < head || target === from || !canReorder(phase)) return
     const [moved] = list.splice(from, 1)
     list.splice(target, 0, moved)
-    announce(
-      `${moved.name} moved to position ${target + 1} of ${list.length} in the ${phaseLabel(phase)} phase.`
-    )
+    const text = toValue(copy)
+    announce(text.movedAnnouncement(moved.name, target + 1, list.length, phaseLabel(phase, text)))
     if (control) focusControl(listEl, moved.id, control)
   }
   const step = (
@@ -1932,6 +1957,7 @@ import {
   sampleVariables
 } from '../sample'
 import type { RuleListPhase, RuleListRule } from '../view-rule-list.vue'
+import type { RuleListCopy } from './rule-list-copy'
 
 export type OptionSource = 'policies' | 'cache-settings' | 'services'
 export type ArgumentField =
@@ -2031,10 +2057,10 @@ export interface DragState {
 
 export { BUILDER_PHASES, OPERATORS }
 
-export const criteriaColumns = [
-  { key: 'variable', label: 'Variable', required: true },
-  { key: 'operator', label: 'Operator' },
-  { key: 'argument', label: 'Argument' }
+export const criteriaColumns = (copy: RuleListCopy) => [
+  { key: 'variable', label: copy.criteriaVariable, required: true },
+  { key: 'operator', label: copy.criteriaOperator },
+  { key: 'argument', label: copy.criteriaArgument }
 ]
 
 const byValue = Object.fromEntries(
@@ -2064,10 +2090,11 @@ export const behaviorOptions = (source: OptionSource, phase: RuleListPhase) => {
   }
   return sampleOptionSources[source] ?? []
 }
-export const behaviorArgumentNote = (source: OptionSource, phase: RuleListPhase) =>
-  source === 'policies' && phase === 'response'
-    ? 'Only policies scoped to any phase run in the response phase.'
-    : ''
+export const behaviorArgumentNote = (
+  source: OptionSource,
+  phase: RuleListPhase,
+  copy: RuleListCopy
+) => (source === 'policies' && phase === 'response' ? copy.policiesResponseNote : '')
 export const variablesFor = (phase: RuleListPhase) =>
   [...sampleVariables, ...samplePhaseVariables[phase]]
     .sort((a, b) => a.localeCompare(b))
@@ -2175,6 +2202,7 @@ export const ruleFormFactory = () => {
 import type { TableColumn } from '@aziontech/ui/data-table'
 
 import type { RuleListEdit, RuleListPhase, RuleListRule } from '../view-rule-list.vue'
+import { RULE_LIST_COPY, type RuleListCopy } from './rule-list-copy'
 
 /** A phase and its label. */
 export interface RuleListPhaseOption {
@@ -2214,13 +2242,15 @@ export type RuleListDraft = Record<RuleListPhase, RuleListRule[]>
 /** The control that moved a rule, to focus it again. */
 export type RuleListControl = 'up' | 'down' | 'position' | 'menu'
 
-export const ALL_PHASES: RuleListPhaseOption[] = [
-  { value: 'request', label: 'Request' },
-  { value: 'response', label: 'Response' }
+export const phaseOptions = (copy: RuleListCopy = RULE_LIST_COPY): RuleListPhaseOption[] => [
+  { value: 'request', label: copy.phaseRequest },
+  { value: 'response', label: copy.phaseResponse }
 ]
 
-export const phaseLabel = (phase: RuleListPhase) =>
-  ALL_PHASES.find((item) => item.value === phase)?.label ?? phase
+export const ALL_PHASES: RuleListPhaseOption[] = phaseOptions()
+
+export const phaseLabel = (phase: RuleListPhase, copy: RuleListCopy = RULE_LIST_COPY) =>
+  phaseOptions(copy).find((item) => item.value === phase)?.label ?? phase
 
 export const snapshotOf = (
   draft: RuleListDraft,
@@ -2273,7 +2303,8 @@ const changeLines = (
   item: RuleListRule,
   index: number,
   phase: RuleListPhase,
-  saved: RuleListSnapshot
+  saved: RuleListSnapshot,
+  copy: RuleListCopy
 ) => {
   const lines: RuleListChangeLine[] = []
   const before = saved.order[phase].indexOf(item.id)
@@ -2281,14 +2312,14 @@ const changeLines = (
     lines.push({
       key: `${item.id}-order`,
       name: item.name,
-      text: `moves from position ${before + 1} to ${index + 1}`
+      text: copy.changeMoves(before + 1, index + 1)
     })
   }
   if (saved.active[item.id] !== item.active) {
     lines.push({
       key: `${item.id}-status`,
       name: item.name,
-      text: item.active ? 'is turned on' : 'is turned off'
+      text: item.active ? copy.changeTurnedOn : copy.changeTurnedOff
     })
   }
   return lines
@@ -2297,13 +2328,14 @@ const changeLines = (
 export const changesOf = (
   draft: RuleListDraft,
   saved: RuleListSnapshot,
-  phases: RuleListPhaseOption[]
+  phases: RuleListPhaseOption[],
+  copy: RuleListCopy
 ): RuleListPhaseChanges[] =>
   phases
     .map((phase) => ({
       ...phase,
       items: draft[phase.value].flatMap((item, index) =>
-        changeLines(item, index, phase.value, saved)
+        changeLines(item, index, phase.value, saved, copy)
       )
     }))
     .filter((phase) => phase.items.length)
@@ -2322,43 +2354,204 @@ export const matchesSearch = (item: RuleListRule, search: string) => {
   )
 }
 
-const nameColumn: TableColumn = {
-  accessorKey: 'name',
-  header: 'Name',
-  principal: true,
-  hideable: false
+export const ruleColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => {
+  const nameColumn: TableColumn = {
+    accessorKey: 'name',
+    header: copy.columnName,
+    principal: true,
+    hideable: false
+  }
+  const statusColumn: TableColumn = { id: 'status', header: copy.columnStatus }
+  const moveColumn: TableColumn = { id: 'move', header: copy.columnPosition, hideable: false }
+  if (narrow)
+    return [
+      nameColumn,
+      { ...statusColumn, width: 64, frozen: 'end' },
+      { ...moveColumn, header: copy.columnMove, width: 56, align: 'center', frozen: 'end' }
+    ]
+  return [
+    { ...moveColumn, width: 168 },
+    nameColumn,
+    { accessorKey: 'description', header: copy.columnDescription, grow: 3 },
+    { ...statusColumn, width: 152 },
+    { accessorKey: 'modified', header: copy.columnModified, grow: 2 }
+  ]
 }
-const descriptionColumn: TableColumn = {
-  accessorKey: 'description',
-  header: 'Description',
-  grow: 3
+
+export const pageDescription = (subject: string, copy: RuleListCopy) =>
+  subject === 'firewall' ? copy.descriptionFirewall : copy.descriptionApplication
+
+export const phaseCount = (
+  shown: number,
+  total: number,
+  searching: boolean,
+  copy: RuleListCopy,
+  loading = false
+) => {
+  if (loading) return copy.loading
+  return searching ? copy.phaseCountShown(shown, total) : copy.phaseCount(total)
 }
-const modifiedColumn: TableColumn = { accessorKey: 'modified', header: 'Last modified', grow: 2 }
-const statusColumn: TableColumn = { id: 'status', header: 'Status' }
-const moveColumn: TableColumn = { id: 'move', header: 'Position', hideable: false }
 
-export const ruleColumns = (narrow: boolean): TableColumn[] =>
-  narrow
-    ? [
-        nameColumn,
-        { ...statusColumn, width: 64, frozen: 'end' },
-        { ...moveColumn, header: 'Move', width: 56, align: 'center', frozen: 'end' }
-      ]
-    : [
-        { ...moveColumn, width: 168 },
-        nameColumn,
-        descriptionColumn,
-        { ...statusColumn, width: 152 },
-        modifiedColumn
-      ]
+export const subjectNameOf = (subject: string, copy: RuleListCopy) =>
+  subject === 'firewall' ? copy.subjectFirewall : copy.subjectApplication
 
-export const pageDescription = (subject: string) =>
-  subject === 'firewall'
-    ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
-    : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+export const phasesFor = (subject: string, copy: RuleListCopy) =>
+  subject === 'firewall' ? phaseOptions(copy).slice(0, 1) : phaseOptions(copy)
+```
 
-export const phaseCount = (shown: number, total: number, searching: boolean) =>
-  searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`
+## `lib/rule-list-copy.ts`
+
+```ts
+export const RULE_LIST_COPY = {
+  title: 'Rules',
+  descriptionApplication:
+    'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.',
+  descriptionFirewall:
+    'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  addRule: 'Add rule',
+  subjectApplication: 'application',
+  subjectFirewall: 'firewall',
+
+  listAriaLabel: 'Rules by phase',
+  searchPlaceholder: 'Search rules',
+  searchAriaLabel: 'Search rules',
+  searchShortcut: 'Focus search',
+  retry: 'Retry',
+  searchingNotice:
+    'Reordering is off while a search narrows the list. Clear the search to change the order rules run in.',
+  phaseRequest: 'Request',
+  phaseResponse: 'Response',
+  phaseTitle: (phase: string) => `${phase} phase`,
+  loading: 'Loading',
+  phaseCountShown: (shown: number, total: number) => `${shown} of ${total}`,
+  phaseCount: (total: number) => `${total} ${total === 1 ? 'rule' : 'rules'}`,
+  phaseEmptyTitle: (phase: string) => `No ${phase.toLowerCase()} rules yet`,
+  phaseEmptyDescription: (phase: string, subject: string) =>
+    `Add a rule to act on every ${phase.toLowerCase()} this ${subject} handles.`,
+
+  unsavedChanges: (count: number) =>
+    `${count} ${count === 1 ? 'change' : 'changes'} to the rules, not saved yet.`,
+  discard: 'Discard',
+  reviewChanges: 'Review changes',
+  changesDiscarded: 'Changes discarded. The rules are back in their saved order.',
+  savedToast: 'Rule order saved.',
+  savedToastDescription: (subject: string) => `The ${subject} runs its rules in the new order.`,
+
+  columnName: 'Name',
+  columnDescription: 'Description',
+  columnModified: 'Last modified',
+  columnStatus: 'Status',
+  columnPosition: 'Position',
+  columnMove: 'Move',
+
+  changeMoves: (from: number, to: number) => `moves from position ${from} to ${to}`,
+  changeTurnedOn: 'is turned on',
+  changeTurnedOff: 'is turned off',
+
+  lockLocked: 'The default rule runs first and stays first.',
+  lockSearching: 'Clear the search to change the order rules run in.',
+  lockSaving: 'Wait for the save to finish.',
+  lockAlone: 'There is no other rule in this phase to move it past.',
+  movedAnnouncement: (name: string, position: number, total: number, phase: string) =>
+    `${name} moved to position ${position} of ${total} in the ${phase} phase.`,
+
+  reviewTitle: 'Review changes',
+  reviewDescriptionApplication:
+    'Rules run top to bottom within each phase. Saving applies this order to every request and response the application handles.',
+  reviewDescriptionFirewall:
+    'Rules run top to bottom within each phase. Saving applies this order to every request the firewall handles.',
+  cancel: 'Cancel',
+  save: 'Save',
+  saveAgain: 'Save again',
+
+  tableAriaLabel: (phase: string) => `${phase} phase rules, in the order they run`,
+  editRuleAriaLabel: (name: string) => `Edit ${name}`,
+  defaultTag: 'Default',
+  runRuleAriaLabel: (name: string) => `Run ${name}`,
+  active: 'Active',
+  inactive: 'Inactive',
+  noMatchTitle: (phase: string, search: string) => `No ${phase} rule matches “${search}”`,
+  clearSearch: 'Clear search',
+
+  moveMenuAriaLabel: (name: string, position: number, total: number) =>
+    `Move ${name}, position ${position} of ${total}`,
+  moveToTop: 'Move to top',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  moveToBottom: 'Move to bottom',
+  positionHint: 'Type a position to move the rule there',
+  positionLockedAriaLabel: (position: number, name: string, phase: string, reason: string) =>
+    `Position ${position} of ${name} in the ${phase} phase. ${reason}`,
+  positionAriaLabel: (name: string, phase: string, first: number, last: number) =>
+    `Position of ${name} in the ${phase} phase. Type a number from ${first} to ${last} to move it.`,
+  moveRuleUp: (name: string) => `Move ${name} up`,
+  moveRuleDown: (name: string) => `Move ${name} down`,
+
+  editRule: 'Edit rule',
+  builderAddRule: 'Add rule',
+  builderDescription: 'Choose when this rule runs and what it does.',
+  general: 'General',
+  generalHint: 'Names the rule in the list and in the deployment log.',
+  name: 'Name',
+  namePlaceholder: 'My rule',
+  nameRequired: 'Name is required.',
+  description: 'Description',
+  descriptionPlaceholder: 'Optional',
+  descriptionHint: 'For whoever reads this rule next. It never affects what the rule does.',
+  phase: 'Phase',
+  phaseHint:
+    'When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave.',
+  phaseFixed:
+    'A rule’s phase is set when it is created. Create a rule in the other phase to run these behaviors there.',
+  criteria: 'Criteria',
+  criteriaHint:
+    'The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough.',
+  behaviors: 'Behaviors',
+  behaviorsHint: 'What the rule does when its criteria are met, run top to bottom in this order.',
+  status: 'Status',
+  statusHint:
+    'An inactive rule stays in the list and in its place in the order, but is skipped at runtime.',
+  activeDescription: 'Turn the rule on right after it is created.',
+  saveRuleShortcut: 'Save rule',
+  drawerShortcutGroup: 'Drawer',
+
+  criteriaVariable: 'Variable',
+  criteriaOperator: 'Operator',
+  criteriaArgument: 'Argument',
+  variablePlaceholder: '${uri}',
+  addCondition: 'Add condition',
+  addOrGroup: 'Add OR group',
+  removeCondition: 'Remove condition',
+  noVariableMatch: 'No variable matches. Type the one you need.',
+  noArgument: 'No argument',
+  variableRequired: 'Enter the variable to compare.',
+
+  then: 'Then',
+  behavior: 'Behavior',
+  searchBehaviors: 'Search behaviors',
+  noBehaviorMatch: (query: string) => `No behavior matches “${query}”.`,
+  selectArgument: (label: string) => `Select a ${label}`,
+  policiesResponseNote: 'Only policies scoped to any phase run in the response phase.',
+  dragBehavior: 'Drag to reorder behavior, or use arrow keys',
+  moveBehaviorUp: 'Move behavior up',
+  moveBehaviorDown: 'Move behavior down',
+  removeBehavior: 'Remove behavior',
+  addBehavior: 'Add behavior',
+  behaviorLimit: 'A rule holds up to 10 behaviors.',
+  behaviorEndsRule: (behavior: string) => `${behavior} ends the rule. Nothing after it runs.`,
+
+  ruleSaved: (name: string) => `${name} saved.`,
+  ruleSavedDescription: 'The rule runs with its new criteria and behaviors.',
+  ruleAdded: (name: string) => `${name} added.`,
+  ruleAddedDescription: (phase: string) =>
+    `It runs last in the ${phase} phase. Move it to change when it runs.`,
+  edit: 'Edit',
+  you: 'You'
+}
+
+export type RuleListCopy = typeof RULE_LIST_COPY
 ```
 
 ## `parts/rule-behaviors-card.vue`
@@ -2372,7 +2565,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import type { UseBehaviorDragReturn } from '../composables/use-behavior-drag'
   import type { UseRuleBehaviorsReturn } from '../composables/use-rule-behaviors'
@@ -2389,6 +2582,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     selectArgument,
     textArgument
   } from '../lib/rule-builder'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 
   export interface RuleBehaviorsCardProps {
     /** The rule form. */
@@ -2401,9 +2595,13 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     list: UseRuleBehaviorsReturn
     /** Dragging behaviors into a new order. */
     drag: UseBehaviorDragReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  const props = defineProps<RuleBehaviorsCardProps>()
+  const props = withDefaults(defineProps<RuleBehaviorsCardProps>(), { labels: () => ({}) })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const {
     behaviorQuery,
@@ -2453,7 +2651,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       >
         <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
           <div class="flex items-center gap-(--spacing-xs)">
-            <span class="text-overline-sm text-(--text-muted)">Then</span>
+            <span class="text-overline-sm text-(--text-muted)">{{ copy.then }}</span>
             <span class="h-px flex-1 bg-(--border-default)" />
           </div>
 
@@ -2480,15 +2678,15 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                   @update:model-value="setBehaviorType(bIdx, $event)"
                   @update:open="onBehaviorPanel(behavior.id, $event)"
                 >
-                  <Select.Trigger aria-label="Behavior" />
+                  <Select.Trigger :aria-label="copy.behavior" />
                   <Select.Content>
                     <template #search>
                       <Input
                         v-model="behaviorQuery[behavior.id]"
                         size="medium"
                         class="w-full"
-                        placeholder="Search behaviors"
-                        aria-label="Search behaviors"
+                        :placeholder="copy.searchBehaviors"
+                        :aria-label="copy.searchBehaviors"
                       >
                         <template #leading>
                           <i
@@ -2509,7 +2707,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                       v-if="!behaviorMatches(behavior.id).length"
                       class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                     >
-                      No behavior matches “{{ behaviorQuery[behavior.id] }}”.
+                      {{ copy.noBehaviorMatch(behaviorQuery[behavior.id] ?? '') }}
                     </p>
                   </Select.Content>
                 </Select>
@@ -2537,7 +2735,9 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                       size="large"
                       class="w-full"
                       :disabled="submitting"
-                      :placeholder="`Select a ${selectArgument(behavior.type).label.toLowerCase()}`"
+                      :placeholder="
+                        copy.selectArgument(selectArgument(behavior.type).label.toLowerCase())
+                      "
                       required
                       :invalid="argumentMissing(behavior, selectArgument(behavior.type).field)"
                       :display-value="
@@ -2548,9 +2748,13 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                       <Select.Content />
                     </Select>
                     <FieldDescription
-                      v-if="behaviorArgumentNote(selectArgument(behavior.type).source, form.phase)"
+                      v-if="
+                        behaviorArgumentNote(selectArgument(behavior.type).source, form.phase, copy)
+                      "
                     >
-                      {{ behaviorArgumentNote(selectArgument(behavior.type).source, form.phase) }}
+                      {{
+                        behaviorArgumentNote(selectArgument(behavior.type).source, form.phase, copy)
+                      }}
                     </FieldDescription>
                   </div>
                 </template>
@@ -2578,7 +2782,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                   v-if="form.behaviors.length > 1"
                   role="button"
                   tabindex="0"
-                  aria-label="Drag to reorder behavior, or use arrow keys"
+                  :aria-label="copy.dragBehavior"
                   draggable="true"
                   :class="DRAG_HANDLE_CLASS"
                   @dragstart="onDragstart('behavior', bIdx, $event)"
@@ -2591,32 +2795,32 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                     aria-hidden="true"
                   />
                 </span>
-                <Tooltip content="Move behavior up">
+                <Tooltip :content="copy.moveBehaviorUp">
                   <IconButton
                     icon="az az-chevron-up"
                     variant="outline"
                     size="large"
-                    aria-label="Move behavior up"
+                    :aria-label="copy.moveBehaviorUp"
                     :disabled="submitting || bIdx === 0"
                     @click="moveBehavior(bIdx, -1)"
                   />
                 </Tooltip>
-                <Tooltip content="Move behavior down">
+                <Tooltip :content="copy.moveBehaviorDown">
                   <IconButton
                     icon="az az-chevron-down"
                     variant="outline"
                     size="large"
-                    aria-label="Move behavior down"
+                    :aria-label="copy.moveBehaviorDown"
                     :disabled="submitting || bIdx === form.behaviors.length - 1"
                     @click="moveBehavior(bIdx, 1)"
                   />
                 </Tooltip>
-                <Tooltip content="Remove behavior">
+                <Tooltip :content="copy.removeBehavior">
                   <IconButton
                     icon="az az-trash"
                     variant="outline"
                     size="large"
-                    aria-label="Remove behavior"
+                    :aria-label="copy.removeBehavior"
                     :disabled="submitting || form.behaviors.length <= 1"
                     @click="removeBehavior(bIdx)"
                   />
@@ -2628,7 +2832,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           <div class="flex flex-wrap items-center gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Add behavior"
+              :label="copy.addBehavior"
               variant="outline"
               size="medium"
               icon="az az-circle-plus"
@@ -2641,8 +2845,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             >
               {{
                 form.behaviors.length >= 10
-                  ? 'A rule holds up to 10 behaviors.'
-                  : `${behaviorLabel(form.behaviors[form.behaviors.length - 1].type)} ends the rule. Nothing after it runs.`
+                  ? copy.behaviorLimit
+                  : copy.behaviorEndsRule(
+                      behaviorLabel(form.behaviors[form.behaviors.length - 1].type)
+                    )
               }}
             </span>
           </div>
@@ -2691,6 +2897,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     type RuleSeed,
     variablesFor
   } from '../lib/rule-builder'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
@@ -2700,11 +2907,14 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     seed?: RuleSeed | null
     /** The phase a new rule starts in. */
     newPhase?: RuleListPhase
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
   const props = withDefaults(defineProps<RuleBuilderDrawerProps>(), {
     seed: null,
-    newPhase: 'request'
+    newPhase: 'request',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -2712,6 +2922,11 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const formTitle = computed(() =>
+    editing.value ? copy.value.editRule : copy.value.builderAddRule
+  )
 
   const { newCondition, newBehavior, blankForm, formFor } = ruleFormFactory()
   const form = reactive(blankForm())
@@ -2725,7 +2940,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     form,
     { open, seed: () => props.seed, newPhase: () => props.newPhase, formFor },
     formEl,
-    () => emit('apply', form)
+    () => emit('apply', form),
+    copy
   )
   const behaviorList = useRuleBehaviors(form, newBehavior)
   const drag = useBehaviorDrag(form)
@@ -2734,8 +2950,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save rule',
-    group: 'Drawer',
+    label: () => copy.value.saveRuleShortcut,
+    group: () => copy.value.drawerShortcutGroup,
     element: formEl,
     when: () => open.value && !submitting.value,
     handler: () => formEl.value?.closest('form')?.requestSubmit()
@@ -2752,15 +2968,15 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="editing ? 'Edit rule' : 'Add rule'"
+        :aria-label="formTitle"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ editing ? 'Edit rule' : 'Add rule' }}</DrawerTitle>
+            <DrawerTitle>{{ formTitle }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Choose when this rule runs and what it does.
+              {{ copy.builderDescription }}
             </p>
           </div>
         </PanelHeader>
@@ -2770,10 +2986,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">{{ editing ? 'Edit rule' : 'Add rule' }}</legend>
+            <legend class="sr-only">{{ formTitle }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
+              :label="copy.general"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
@@ -2781,35 +2997,32 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                   required
                   :invalid="nameError"
                 >
-                  <Field.Label for="rule-name">Name</Field.Label>
+                  <Field.Label for="rule-name">{{ copy.name }}</Field.Label>
                   <Input
                     id="rule-name"
                     v-model="form.name"
                     size="large"
-                    placeholder="My rule"
+                    :placeholder="copy.namePlaceholder"
                   />
-                  <Field.Description v-if="nameError">Name is required.</Field.Description>
+                  <Field.Description v-if="nameError">{{ copy.nameRequired }}</Field.Description>
                 </Field>
 
                 <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
+                  <Field.Label for="rule-description">{{ copy.description }}</Field.Label>
                   <Input
                     id="rule-description"
                     v-model="form.description"
                     size="large"
-                    placeholder="Optional"
+                    :placeholder="copy.descriptionPlaceholder"
                   />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
+                  <Field.Description>{{ copy.descriptionHint }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
+              :label="copy.phase"
+              :hint="copy.phaseHint"
             >
               <Card :padded="false">
                 <template #default>
@@ -2826,7 +3039,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
-                        aria-label="Phase"
+                        :aria-label="copy.phase"
                         :disabled="submitting"
                       >
                         <RadioGroup.Item
@@ -2837,10 +3050,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                           >{{ phase.label }}</RadioGroup.Item
                         >
                       </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
+                      <FieldDescription v-if="editing">{{ copy.phaseFixed }}</FieldDescription>
                     </div>
                   </div>
                 </template>
@@ -2848,8 +3058,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Criteria"
-              hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough."
+              :label="copy.criteria"
+              :hint="copy.criteriaHint"
             >
               <RuleCriteriaEditor
                 v-model:groups="form.criteria"
@@ -2857,12 +3067,13 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                 :errors="criteriaErrors"
                 :variables="variablesForPhase"
                 :submitting="submitting"
+                :labels="labels"
               />
             </SettingsGroup>
 
             <SettingsGroup
-              label="Behaviors"
-              hint="What the rule does when its criteria are met, run top to bottom in this order."
+              :label="copy.behaviors"
+              :hint="copy.behaviorsHint"
             >
               <RuleBehaviorsCard
                 :form="form"
@@ -2870,24 +3081,25 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
                 :argument-missing="argumentMissing"
                 :list="behaviorList"
                 :drag="drag"
+                :labels="labels"
               />
             </SettingsGroup>
 
             <SettingsGroup
-              label="Status"
-              hint="An inactive rule stays in the list and in its place in the order, but is skipped at runtime."
+              :label="copy.status"
+              :hint="copy.statusHint"
             >
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Active"
-                      description="Turn the rule on right after it is created."
+                      :title="copy.active"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.active"
-                        aria-label="Active"
+                        :aria-label="copy.active"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -2902,7 +3114,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -2915,7 +3127,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
               type="submit"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 key-name="enter"
@@ -2939,6 +3151,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import Combobox from '@aziontech/ui/combobox'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
   import {
     type Condition,
@@ -2947,6 +3160,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     OPERATORS,
     takesArgument
   } from '../lib/rule-builder'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 
   export interface RuleCriteriaEditorProps {
     /** Builds an empty condition. */
@@ -2957,17 +3171,22 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     variables: { value: string }[]
     /** The form is saving. */
     submitting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RuleCriteriaEditorProps>()
+  const props = withDefaults(defineProps<RuleCriteriaEditorProps>(), { labels: () => ({}) })
 
   const groups = defineModel<Condition[][]>('groups', { required: true })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const definition = computed(() => criteriaColumns(copy.value))
 </script>
 
 <template>
   <AttributeEditor
     v-model:groups="groups"
-    :definition="criteriaColumns"
+    :definition="definition"
     :new-item="newCondition"
     :errors="errors"
     :limit="10"
@@ -2975,10 +3194,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     :min-items="1"
     :disabled="submitting"
     size="large"
-    add-button-label="Add condition"
-    add-group-label="Add OR group"
-    remove-button-label="Remove condition"
-    aria-label="Criteria"
+    :add-button-label="copy.addCondition"
+    :add-group-label="copy.addOrGroup"
+    :remove-button-label="copy.removeCondition"
+    :aria-label="copy.criteria"
   >
     <template #cell-variable="{ value, update, invalid }">
       <div class="contents">
@@ -2986,8 +3205,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           :model-value="value"
           :options="variables"
           size="large"
-          placeholder="${uri}"
-          no-match="No variable matches. Type the one you need."
+          :placeholder="copy.variablePlaceholder"
+          :no-match="copy.noVariableMatch"
           required
           :invalid="invalid"
           :disabled="submitting"
@@ -3027,7 +3246,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         model-value=""
         size="large"
         class="w-full"
-        placeholder="No argument"
+        :placeholder="copy.noArgument"
         disabled
       />
     </template>
@@ -3043,8 +3262,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { RuleListControl } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListRule } from '../view-rule-list.vue'
 
   export interface RuleMoveCellProps {
@@ -3068,9 +3289,11 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     canMoveDown: boolean
     /** The value the position field shows. */
     positionValue: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RuleMoveCellProps>()
+  const props = withDefaults(defineProps<RuleMoveCellProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'menu-select': [value: DropdownMenuItemValue]
@@ -3079,6 +3302,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     commit: [refocus: boolean]
     cancel: []
   }>()
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const STEP_BUTTONS_CLASS =
     'flex items-center gap-(--spacing-2xs) opacity-0 transition-opacity ' +
@@ -3105,28 +3330,28 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           data-control="menu"
           :disabled="Boolean(lockReason)"
           :disabled-reason="lockReason"
-          :aria-label="`Move ${row.name}, position ${position + 1} of ${total}`"
+          :aria-label="copy.moveMenuAriaLabel(row.name, position + 1, total)"
         />
       </DropdownMenu.Trigger>
       <DropdownMenu.Group>
         <DropdownMenu.Item
           value="top"
-          label="Move to top"
+          :label="copy.moveToTop"
           :disabled="!canMoveUp"
         />
         <DropdownMenu.Item
           value="up"
-          label="Move up"
+          :label="copy.moveUp"
           :disabled="!canMoveUp"
         />
         <DropdownMenu.Item
           value="down"
-          label="Move down"
+          :label="copy.moveDown"
           :disabled="!canMoveDown"
         />
         <DropdownMenu.Item
           value="bottom"
-          label="Move to bottom"
+          :label="copy.moveToBottom"
           :disabled="!canMoveDown"
         />
       </DropdownMenu.Group>
@@ -3137,7 +3362,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     :data-rule-id="row.id"
     class="flex items-center gap-(--spacing-2xs)"
   >
-    <Tooltip :content="lockReason || 'Type a position to move the rule there'">
+    <Tooltip :content="lockReason || copy.positionHint">
       <span class="inline-flex w-14 shrink-0 tabular-nums [&_input]:text-center">
         <Input
           :model-value="positionValue"
@@ -3149,8 +3374,8 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           :disabled="Boolean(lockReason)"
           :aria-label="
             lockReason
-              ? `Position ${position + 1} of ${row.name} in the ${phaseLabel} phase. ${lockReason}`
-              : `Position of ${row.name} in the ${phaseLabel} phase. Type a number from ${pinned + 1} to ${total} to move it.`
+              ? copy.positionLockedAriaLabel(position + 1, row.name, phaseLabel, lockReason)
+              : copy.positionAriaLabel(row.name, phaseLabel, pinned + 1, total)
           "
           @update:model-value="(value: string) => emit('position-input', value)"
           @focus="($event.target as HTMLInputElement).select()"
@@ -3164,25 +3389,25 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
       data-slot="step-buttons"
       :class="STEP_BUTTONS_CLASS"
     >
-      <Tooltip :content="lockReason || 'Move up'">
+      <Tooltip :content="lockReason || copy.moveUp">
         <IconButton
           icon="az az-chevron-up"
           variant="outline"
           size="small"
           data-control="up"
-          :aria-label="`Move ${row.name} up`"
+          :aria-label="copy.moveRuleUp(row.name)"
           :disabled="!canMoveUp"
           :disabled-reason="lockReason"
           @click="emit('step', -1, 'up')"
         />
       </Tooltip>
-      <Tooltip :content="lockReason || 'Move down'">
+      <Tooltip :content="lockReason || copy.moveDown">
         <IconButton
           icon="az az-chevron-down"
           variant="outline"
           size="small"
           data-control="down"
-          :aria-label="`Move ${row.name} down`"
+          :aria-label="copy.moveRuleDown(row.name)"
           :disabled="!canMoveDown"
           :disabled-reason="lockReason"
           @click="emit('step', 1, 'down')"
@@ -3209,6 +3434,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
   import type { RuleListPhaseOption } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListRule } from '../view-rule-list.vue'
   import RuleMoveCell from './rule-move-cell.vue'
 
@@ -3237,15 +3463,19 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
     positioning: UseRuleListPositionReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  const props = defineProps<RulePhaseTableProps>()
+  const props = withDefaults(defineProps<RulePhaseTableProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
     'set-active': [rule: RuleListRule, value: boolean]
     'clear-search': []
   }>()
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const loadingRows = computed<RuleListRule[]>(() =>
     Array.from({ length: props.group.total || 3 }, (_, index) => ({
@@ -3274,7 +3504,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     :loading="loading"
     :reorderable="!narrow"
     :row-reorderable="reorderable(group.value)"
-    :aria-label="`${group.label} phase rules, in the order they run`"
+    :aria-label="copy.tableAriaLabel(group.label)"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
   >
     <template #cell-move="{ row }">
@@ -3286,6 +3516,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         :lock-reason="lockReason(group.value, row)"
         :position="position(group.value, row)"
         :pinned="pinned(group.value)"
+        :labels="labels"
         :can-move-up="canMove(group.value, position(group.value, row), -1)"
         :can-move-down="canMove(group.value, position(group.value, row), 1)"
         :position-value="positionValue(group.value, row)"
@@ -3304,13 +3535,13 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           variant="link"
           :label="row.name"
           data-rule-name
-          :aria-label="`Edit ${row.name}`"
+          :aria-label="copy.editRuleAriaLabel(row.name)"
           class="min-w-0"
           @click="(event: MouseEvent) => emit('edit', event, row)"
         />
         <Tag
           v-if="row.locked"
-          label="Default"
+          :label="copy.defaultTag"
           severity="neutral"
           size="small"
         />
@@ -3325,14 +3556,14 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"
-            :aria-label="`Run ${row.name}`"
+            :aria-label="copy.runRuleAriaLabel(row.name)"
             @update:model-value="(value: boolean) => emit('set-active', row, value)"
           />
           <Field.Label>
             <span
               class="text-body-sm max-md:sr-only"
               aria-hidden="true"
-              >{{ row.active ? 'Active' : 'Inactive' }}</span
+              >{{ row.active ? copy.active : copy.inactive }}</span
             >
           </Field.Label>
         </Field>
@@ -3349,11 +3580,11 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
         :heading-level="3"
         size="small"
         icon="az az-search"
-        :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"
+        :title="copy.noMatchTitle(group.label.toLowerCase(), search.trim())"
       >
         <template #actions>
           <Button
-            label="Clear search"
+            :label="copy.clearSearch"
             variant="outline"
             size="small"
             @click="emit('clear-search')"
@@ -3378,8 +3609,10 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import { computed } from 'vue'
 
   import type { RuleListPhaseChanges } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListSubject } from '../view-rule-list.vue'
 
   export interface RuleReviewDialogProps {
@@ -3393,15 +3626,19 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
     saveFailed: boolean
     /** Why the save failed. */
     saveError: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  defineProps<RuleReviewDialogProps>()
+  const props = withDefaults(defineProps<RuleReviewDialogProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: MouseEvent]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -3413,7 +3650,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
   >
     <DialogContent>
       <PanelHeader class="w-full">
-        <DialogTitle>Review changes</DialogTitle>
+        <DialogTitle>{{ copy.reviewTitle }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
         <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
@@ -3423,9 +3660,11 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             :label="saveError"
           />
           <DialogDescription>
-            Rules run top to bottom within each phase. Saving applies this order to every
-            {{ subject === 'firewall' ? 'request' : 'request and response' }} the
-            {{ subject }} handles.
+            {{
+              subject === 'firewall'
+                ? copy.reviewDescriptionFirewall
+                : copy.reviewDescriptionApplication
+            }}
           </DialogDescription>
           <section
             v-for="phase in changes"
@@ -3437,7 +3676,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
               :id="`rules-review-${phase.value}`"
               class="m-0 text-label-sm text-(--text-muted)"
             >
-              {{ phase.label }} phase
+              {{ copy.phaseTitle(phase.label) }}
             </h3>
             <ul class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0">
               <li
@@ -3458,7 +3697,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             <Button
               class="w-full"
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               :disabled="saving"
               @click="open = false"
@@ -3468,7 +3707,7 @@ export const phaseCount = (shown: number, total: number, searching: boolean) =>
             <Button
               class="w-full"
               type="button"
-              :label="saveFailed ? 'Save again' : 'Save'"
+              :label="saveFailed ? copy.saveAgain : copy.save"
               variant="primary"
               :loading="saving"
               @click="(event: MouseEvent) => emit('save', event)"

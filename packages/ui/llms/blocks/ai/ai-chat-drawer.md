@@ -295,6 +295,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `chat-drawer-copy.ts`; pass `labels` with any key (`{ heading: 'Assistente de IA' }`) to replace it.
 - **Entry point:** `Agent`, the name the console header's `HighlightButton` gives the same assistant; the panel title says what it is, `AI assistant`.
 - **Drawer title:** `AI assistant`, with the Preview tag while in preview.
 - **Empty state:** "Ask about <resource>" and one sentence saying the assistant reads this resource's settings and metrics.
@@ -382,8 +383,11 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
+  import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
+  import { useDrawerWide } from './composables/use-drawer-wide'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -397,6 +401,9 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     sampleSuggestions,
     sampleTools
   } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiChatDrawerLabels = Partial<ChatDrawerCopy>
 
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -449,6 +456,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     contexts?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiChatDrawerLabels
   }
 
   const props = withDefaults(defineProps<AiChatDrawerProps>(), {
@@ -476,7 +485,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     models: undefined,
     modes: undefined,
     contexts: undefined,
-    toolOptions: undefined
+    toolOptions: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -527,18 +537,10 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   }>()
 
   const { formatDate } = useLocale()
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
 
-  const wide = ref(true)
-  const wideQuery = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
-  const onWideChange = (event: MediaQueryListEvent) => {
-    wide.value = event.matches
-  }
-  onMounted(() => {
-    wide.value = wideQuery?.matches ?? true
-    wideQuery?.addEventListener('change', onWideChange)
-  })
-  onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
+  const wide = useDrawerWide()
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
@@ -568,7 +570,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   const failure = computed(() => {
     if (!props.error) return ''
     if (typeof props.error === 'string') return props.error
-    return 'The connection was interrupted before the response finished.'
+    return copy.value.connectionInterrupted
   })
   const waiting = computed(
     () => (props.loading || Boolean(failure.value)) && last.value?.role === 'user'
@@ -605,22 +607,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     return turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
   }
 
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (before && !now) composerEl.value?.focus()
-    }
-  )
-
-  watch(
-    open,
-    async (isOpen) => {
-      if (!isOpen) return
-      await nextTick()
-      composerEl.value?.focus()
-    },
-    { flush: 'post' }
-  )
+  useDrawerComposerFocus(composerEl, () => props.loading, open)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string) {
     const attached = files.value
@@ -667,6 +654,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   >
     <WorkloadOverview
       :open="open"
+      :labels="labels"
       @open="open = true"
     />
 
@@ -680,13 +668,14 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
         <div class="flex min-h-0 flex-1 flex-col">
           <DrawerChatHeader
             :empty="!turns.length"
+            :labels="labels"
             @new-chat="newChat"
           />
           <div
             class="flex min-h-0 flex-1 flex-col [--conversation-composer-fade:var(--bg-surface)]"
           >
             <Conversation
-              aria-label="Conversation with the AI assistant"
+              :aria-label="copy.conversation"
               :more-messages="moreMessages"
               :loading-more="loadingMore"
               @load-more="emit('load-more', $event)"
@@ -695,6 +684,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 v-if="!turns.length"
                 :hydrating="hydrating"
                 :starters="starters"
+                :labels="labels"
                 @select="(event, item) => send(event, item.label)"
               />
               <AiChatTurn
@@ -713,6 +703,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 :chat-tools="chatTools"
                 :resolve-app-url="resolveAppUrl"
                 :versions="versions"
+                :labels="labels"
                 @retry="emit('retry', $event, turn)"
                 @rate="(value, reason) => emit('feedback', value, turn, reason)"
                 @share="(event) => emit('share', event, turn)"
@@ -743,7 +734,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
               <SuggestionGroup
                 v-if="lastAnswer && followUps?.length"
                 :items="followUps"
-                aria-label="Follow-up questions"
+                :aria-label="copy.followUps"
                 @select="(event, item) => send(event, item.label)"
               />
               <template #composer>
@@ -752,13 +743,14 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                   :resuming="resuming"
                   :session-generating="sessionGenerating"
                   :loading="loading"
+                  :labels="labels"
                 />
                 <Alert
                   v-if="interruptErrors.length"
                   severity="danger"
                   size="small"
-                  title="Your answer was not sent"
-                  :action-label="retryable ? 'Retry' : ''"
+                  :title="copy.answerNotSent"
+                  :action-label="retryable ? copy.retry : ''"
                   @action="emit('retry-interrupts', $event)"
                 >
                   {{ interruptErrorText(interruptErrors) }}
@@ -789,6 +781,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                   :modes="modeOptions"
                   :contexts="contextOptions"
                   :tools="composerTools"
+                  :labels="labels"
                   @submit="send"
                   @stop="stop"
                   @voice-start="emit('voice-start', $event)"
@@ -1270,6 +1263,17 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     createdAt: at('14:12')
   }
 ]
+
+export const sampleWorkload = {
+  name: 'storefront',
+  description: 'Workload · Production',
+  status: 'Errors above 30%',
+  domains: 'www.example.com, shop.example.com',
+  origin: 'api.example.com',
+  cacheHitRatio: '91%',
+  lastDeployment: 'Today, 13:58',
+  region: 'US East (Washington)'
+}
 ````
 
 ## `parts/ai-chat-connection-status.vue`
@@ -1281,12 +1285,21 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import type { AiChatConnection } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, watch } from 'vue'
 
-  const props = defineProps<{
-    connection: AiChatConnection
-    resuming: boolean
-    sessionGenerating: boolean
-    loading: boolean
-  }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      connection: AiChatConnection
+      resuming: boolean
+      sessionGenerating: boolean
+      loading: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
   const wasConnected = ref(props.connection === 'connected')
   watch(
@@ -1310,7 +1323,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     v-if="reconnecting"
     key="reconnecting"
     severity="warning"
-    label="Reconnecting"
+    :label="copy.reconnecting"
     loading
   />
   <Alert
@@ -1318,15 +1331,15 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     key="offline"
     severity="danger"
     size="small"
-    title="Connection lost"
+    :title="copy.connectionLost"
   >
-    Your messages send when the connection returns.
+    {{ copy.connectionLostDescription }}
   </Alert>
   <StatusIndicator
     v-else-if="sessionGenerating && !loading"
     key="elsewhere"
     severity="info"
-    label="Responding in another tab"
+    :label="copy.respondingElsewhere"
     loading
   />
 </template>
@@ -1358,9 +1371,17 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import VideoPlayer from '@aziontech/ui/video-player'
   import { computed, ref } from 'vue'
 
-  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
-    trusted: false
-  })
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      segment: AiChatSegment
+      trusted?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { trusted: false, labels: () => ({}) }
+  )
 
   defineSlots<{
     /** Your own view of a structured answer, in place of its JSON. */
@@ -1368,6 +1389,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   }>()
 
   const loaded = ref(false)
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
   const remoteUrls = computed(() => {
     const segment = props.segment
@@ -1395,8 +1418,10 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
 
   const mediaWord = computed(() => {
     const type = props.segment.type
-    if (type === 'gallery') return 'image'
-    if (type === 'document') return 'document'
+    if (type === 'gallery') return copy.value.mediaImage
+    if (type === 'document') return copy.value.mediaDocument
+    if (type === 'audio') return copy.value.mediaAudio
+    if (type === 'video') return copy.value.mediaVideo
     return type
   })
 </script>
@@ -1412,7 +1437,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
       aria-hidden="true"
     />
     <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
-      This {{ mediaWord }} loads from
+      {{ copy.mediaLoadsFrom(mediaWord) }}
       <bdi
         dir="ltr"
         class="text-(--text-default)"
@@ -1420,7 +1445,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
       >
     </span>
     <Button
-      :label="`Load ${mediaWord}`"
+      :label="copy.loadMedia(mediaWord)"
       variant="outline"
       size="small"
       data-testid="ai-chat-media-segment__load"
@@ -1476,9 +1501,9 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
       v-if="segment.part.status === 'error'"
       severity="danger"
       size="small"
-      title="The structured answer failed"
+      :title="copy.structuredFailed"
     >
-      {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
+      {{ segment.part.errorMessage || copy.structuredMismatch }}
     </Alert>
     <slot
       v-else
@@ -1521,15 +1546,23 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
+  import { computed } from 'vue'
 
-  defineProps<{
-    call: AiChatToolCallPart
-    result?: AiChatToolResultPart
-    tool: AiChatTool
-    ask: AiChatQuestion
-    edit: string
-    busy: boolean
-  }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      tool: AiChatTool
+      ask: AiChatQuestion
+      edit: string
+      busy: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { result: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     answer: [event: Event, value: string]
@@ -1544,6 +1577,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     /** Your own view of the tool's result, under its row. */
     tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1559,7 +1594,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   <template v-else>
     <ToolApproval
       v-if="needsApproval(call)"
-      :title="tool.question || tool.title || `Run ${call.name}?`"
+      :title="tool.question || tool.title || copy.runTool(call.name)"
       :description="tool.description"
       :approve-label="tool.approveLabel"
       :variant="tool.variant"
@@ -1671,23 +1706,29 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
   import AiChatMediaSegment from './ai-chat-media-segment.vue'
   import AiChatToolSegment from './ai-chat-tool-segment.vue'
 
-  const props = defineProps<{
-    turn: AiChatMessage
-    messages: ReadonlyArray<AiChatMessage>
-    status: ChatMessageStatus
-    time: string
-    failure: string
-    tools: Record<string, AiChatTool>
-    busy: boolean
-    ready: boolean
-    stopped: boolean
-    versions: UseAiChatVersionsReturn
-    chatTools: UseAiChatToolsReturn
-    resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      turn: AiChatMessage
+      messages: ReadonlyArray<AiChatMessage>
+      status: ChatMessageStatus
+      time: string
+      failure: string
+      tools: Record<string, AiChatTool>
+      busy: boolean
+      ready: boolean
+      stopped: boolean
+      versions: UseAiChatVersionsReturn
+      chatTools: UseAiChatToolsReturn
+      resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { resolveAppUrl: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     retry: [event: MouseEvent | KeyboardEvent]
@@ -1709,6 +1750,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     tool?(props: AiChatToolView): unknown
     structured?(props: AiChatStructuredView): unknown
   }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
   const reasonOpen = ref(false)
   const rating = ref<ChatMessageFeedbackValue | null>(null)
@@ -1732,14 +1775,14 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   function rate(value: ChatMessageFeedbackValue | null) {
     rating.value = value
     emit('rate', value)
-    if (value === 'up') toast('Thanks for your feedback')
+    if (value === 'up') toast(copy.value.feedbackThanks)
     if (value === 'down') reasonOpen.value = true
   }
 
   function sendReason(reason: FeedbackReasonDialogPayload) {
     reasonOpen.value = false
     emit('rate', 'down', reason)
-    toast('Thanks for your feedback')
+    toast(copy.value.feedbackThanks)
   }
 
   const MEDIA_TYPES = new Set(['gallery', 'audio', 'video', 'document', 'subagent', 'structured'])
@@ -1805,6 +1848,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         :ask="chatTools.askOf(segment.call)"
         :edit="chatTools.editOf(segment.call)"
         :busy="busy"
+        :labels="labels"
         @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
         @edit="(text) => chatTools.setEdit(segment.call, text)"
         @approve="(event, text) => chatTools.approve(event, segment.call, text)"
@@ -1822,6 +1866,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
+        :labels="labels"
       >
         <template #structured="view">
           <slot
@@ -1844,7 +1889,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         v-if="stopped"
         class="text-body-sm text-(--text-muted)"
       >
-        You stopped this response.
+        {{ copy.stoppedResponse }}
       </p>
     </template>
     <template
@@ -1864,7 +1909,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
           <ResponseBranches
             :model-value="versionsOfTurn.index"
             :count="versionsOfTurn.count"
-            aria-label="Prompt versions"
+            :aria-label="copy.promptVersions"
             :disabled="!ready"
             @update:model-value="page"
           />
@@ -1954,25 +1999,31 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { sampleAccessModes, sampleProviders, sampleSpeeds } from '../sample'
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+  import { sampleAccessModes, sampleProviders, sampleSpeeds, sampleWorkload } from '../sample'
 
-  defineProps<{
-    state: PromptInputStatus
-    queueable: boolean
-    hydrating: boolean
-    empty: boolean
-    accept: string
-    maxFiles: number
-    maxFileSize: number
-    attachable: boolean
-    voice: boolean
-    models: PromptInputMenuOption[]
-    modes: PromptInputMenuOption[]
-    contexts: PromptInputMenuOption[]
-    tools: PromptInputMenuOption[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      queueable: boolean
+      hydrating: boolean
+      empty: boolean
+      accept: string
+      maxFiles: number
+      maxFileSize: number
+      attachable: boolean
+      voice: boolean
+      models: PromptInputMenuOption[]
+      modes: PromptInputMenuOption[]
+      contexts: PromptInputMenuOption[]
+      tools: PromptInputMenuOption[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: MouseEvent | KeyboardEvent, value: string]
@@ -1986,6 +2037,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   const modeKey = defineModel<string>('modeKey', { required: true })
   const contextKey = defineModel<string>('contextKey', { required: true })
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
   const accessKey = ref('full')
   const speedKey = ref('standard')
@@ -2012,7 +2065,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     :max-rows="4"
     :voice="voice"
     :voice-active="voiceActive"
-    placeholder="Ask about storefront"
+    :placeholder="copy.askAbout(sampleWorkload.name)"
     @submit="(event, { value }) => emit('submit', event, value)"
     @stop="emit('stop', $event)"
     @voice-start="
@@ -2041,17 +2094,17 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
+        :mode-label="copy.thinkingLevel"
       >
         <template #footer>
           <ToggleGroup
             v-model="speedKey"
             :options="sampleSpeeds"
             size="small"
-            aria-label="Response speed"
+            :aria-label="copy.responseSpeed"
           />
           <Button
-            label="Ultracode"
+            :label="copy.ultracode"
             icon="az az-sparkles"
             :variant="ultracode ? 'secondary' : 'ghost'"
             size="small"
@@ -2074,14 +2127,13 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
         v-if="contexts.length"
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
     <template
       v-if="empty"
       #hint
-      >The AI assistant can make mistakes. Check important information before you act on
-      it.</template
+      >{{ copy.disclaimer }}</template
     >
   </PromptInput>
 </template>
@@ -2095,18 +2147,30 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import IconButton from '@aziontech/ui/icon-button'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
-  defineProps<{ empty: boolean }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      empty: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ 'new-chat': [event: MouseEvent] }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
   <PanelHeader class="w-full">
     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-      <DrawerTitle>AI assistant</DrawerTitle>
+      <DrawerTitle>{{ copy.heading }}</DrawerTitle>
       <Tag
-        label="Preview"
+        :label="copy.preview"
         severity="info"
         size="small"
       />
@@ -2114,7 +2178,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     <div class="flex items-center gap-(--spacing-2xs)">
       <IconButton
         icon="az az-square-pen"
-        aria-label="New chat"
+        :aria-label="copy.newChat"
         variant="ghost"
         size="medium"
         :disabled="empty"
@@ -2132,19 +2196,33 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import EmptyState from '@aziontech/ui/empty-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import { computed } from 'vue'
 
-  defineProps<{ hydrating: boolean; starters: SuggestionGroupItem[] }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+  import { sampleWorkload } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      hydrating: boolean
+      starters: SuggestionGroupItem[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, item: SuggestionGroupItem]
   }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     v-if="hydrating"
     role="status"
-    aria-label="Loading the conversation"
+    :aria-label="copy.loadingConversation"
     class="flex flex-col gap-(--spacing-xl)"
   >
     <template
@@ -2168,8 +2246,8 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   >
     <EmptyState
       :heading-level="3"
-      title="Ask about storefront"
-      description="The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses."
+      :title="copy.askAbout(sampleWorkload.name)"
+      :description="copy.startDescription"
       icon="az az-ask-azion"
       size="small"
     />
@@ -2192,22 +2270,35 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
   import StatusIndicator from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
 
-  defineProps<{ open: boolean }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
+  import { sampleWorkload } from '../sample'
+
+  const props = withDefaults(
+    defineProps<{
+      open: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ open: [] }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
-        title="storefront"
-        description="Workload · Production"
+        :title="sampleWorkload.name"
+        :description="sampleWorkload.description"
       >
         <template #actions>
           <Button
-            label="Agent"
+            :label="copy.agent"
             variant="outline"
             size="medium"
             icon="az az-ask-azion"
@@ -2221,21 +2312,29 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
           <div class="p-(--spacing-md)">
             <KeyValueList
               :columns="3"
-              aria-label="Workload details"
+              :aria-label="copy.workloadDetails"
             >
-              <KeyValueList.Item label="Status">
+              <KeyValueList.Item :label="copy.status">
                 <StatusIndicator
                   severity="danger"
-                  label="Errors above 30%"
+                  :label="sampleWorkload.status"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item label="Domains"
-                >www.example.com, shop.example.com</KeyValueList.Item
-              >
-              <KeyValueList.Item label="Origin">api.example.com</KeyValueList.Item>
-              <KeyValueList.Item label="Cache hit ratio">91%</KeyValueList.Item>
-              <KeyValueList.Item label="Last deployment">Today, 13:58</KeyValueList.Item>
-              <KeyValueList.Item label="Region">US East (Washington)</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.domains">{{
+                sampleWorkload.domains
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.origin">{{
+                sampleWorkload.origin
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.cacheHitRatio">{{
+                sampleWorkload.cacheHitRatio
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.lastDeployment">{{
+                sampleWorkload.lastDeployment
+              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.region">{{
+                sampleWorkload.region
+              }}</KeyValueList.Item>
             </KeyValueList>
           </div>
         </template>
@@ -2243,4 +2342,112 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     </div>
   </div>
 </template>
+```
+
+## `chat-drawer-copy.ts`
+
+```ts
+export const CHAT_DRAWER_COPY = {
+  heading: 'AI assistant',
+  preview: 'Preview',
+  newChat: 'New chat',
+  conversation: 'Conversation with the AI assistant',
+  loadingConversation: 'Loading the conversation',
+  connectionInterrupted: 'The connection was interrupted before the response finished.',
+  followUps: 'Follow-up questions',
+  answerNotSent: 'Your answer was not sent',
+  retry: 'Retry',
+
+  askAbout: (workload: string) => `Ask about ${workload}`,
+  startDescription:
+    'The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses.',
+  disclaimer:
+    'The AI assistant can make mistakes. Check important information before you act on it.',
+  thinkingLevel: 'Thinking Level',
+  responseSpeed: 'Response speed',
+  ultracode: 'Ultracode',
+  chooseProject: 'Choose project',
+
+  reconnecting: 'Reconnecting',
+  connectionLost: 'Connection lost',
+  connectionLostDescription: 'Your messages send when the connection returns.',
+  respondingElsewhere: 'Responding in another tab',
+
+  runTool: (name: string) => `Run ${name}?`,
+  stoppedResponse: 'You stopped this response.',
+  promptVersions: 'Prompt versions',
+  feedbackThanks: 'Thanks for your feedback',
+  structuredFailed: 'The structured answer failed',
+  structuredMismatch: 'The answer did not match the expected format.',
+  mediaImage: 'image',
+  mediaDocument: 'document',
+  mediaAudio: 'audio',
+  mediaVideo: 'video',
+  mediaLoadsFrom: (media: string) => `This ${media} loads from`,
+  loadMedia: (media: string) => `Load ${media}`,
+
+  agent: 'Agent',
+  workloadDetails: 'Workload details',
+  status: 'Status',
+  domains: 'Domains',
+  origin: 'Origin',
+  cacheHitRatio: 'Cache hit ratio',
+  lastDeployment: 'Last deployment',
+  region: 'Region'
+}
+
+export type ChatDrawerCopy = typeof CHAT_DRAWER_COPY
+```
+
+## `composables/use-drawer-composer-focus.ts`
+
+```ts
+import { type MaybeRefOrGetter, nextTick, type Ref, toValue, watch } from 'vue'
+
+export interface UseDrawerComposerFocusTarget {
+  focus: () => void
+}
+
+export function useDrawerComposerFocus(
+  composerEl: Ref<UseDrawerComposerFocusTarget | null>,
+  loading: MaybeRefOrGetter<boolean>,
+  open: MaybeRefOrGetter<boolean>
+): void {
+  watch(
+    () => toValue(loading),
+    (now, before) => {
+      if (before && !now) composerEl.value?.focus()
+    }
+  )
+
+  watch(
+    () => toValue(open),
+    async (isOpen) => {
+      if (!isOpen) return
+      await nextTick()
+      composerEl.value?.focus()
+    },
+    { flush: 'post' }
+  )
+}
+```
+
+## `composables/use-drawer-wide.ts`
+
+```ts
+import { onMounted, onScopeDispose, readonly, type Ref, ref } from 'vue'
+
+export function useDrawerWide(): Readonly<Ref<boolean>> {
+  const wide = ref(true)
+  const wideQuery = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
+  const onWideChange = (event: MediaQueryListEvent) => {
+    wide.value = event.matches
+  }
+  onMounted(() => {
+    wide.value = wideQuery?.matches ?? true
+    wideQuery?.addEventListener('change', onWideChange)
+  })
+  onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
+  return readonly(wide)
+}
 ```

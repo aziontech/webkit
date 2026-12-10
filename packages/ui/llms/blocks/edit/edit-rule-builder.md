@@ -119,6 +119,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/rule-builder-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Drawer title and trigger:** `Add rule` for a new rule, `Edit rule` for an existing one.
 - **Section hints:** one sentence saying what the section decides, e.g. "The conditions that decide whether the rule runs."
 - **Logic labels:** single words, e.g. "and", "or", "Then".
@@ -188,8 +189,13 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { PHASES } from './lib/rule-behavior-data'
-  import { behaviorAllowedIn, behaviorArgument, behaviorOptions } from './lib/rule-catalog'
+  import { RULE_BUILDER_COPY, type RuleBuilderCopy } from './lib/rule-builder-copy'
+  import {
+    behaviorAllowedIn,
+    behaviorArgument,
+    behaviorOptions,
+    phaseOptions
+  } from './lib/rule-catalog'
   import { createIds, criteriaErrorsOf, isValid, valuesOf } from './lib/rule-form'
   import RuleBehaviors from './parts/rule-behaviors.vue'
   import RuleCriteria from './parts/rule-criteria.vue'
@@ -237,19 +243,27 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     error?: string
     /** The drawer starts open. */
     defaultOpen?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: RuleBuilderLabels
   }
+
+  /** The drawer's own copy; any key replaces the English default. */
+  export type RuleBuilderLabels = Partial<RuleBuilderCopy>
 
   const props = withDefaults(defineProps<RuleBuilderProps>(), {
     rule: null,
     loading: false,
     error: '',
-    defaultOpen: false
+    defaultOpen: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: RuleBuilderRule]
   }>()
 
+  const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
+  const phases = computed(() => phaseOptions(copy.value))
   const open = ref(props.defaultOpen)
   const editing = computed(() => props.rule !== null)
 
@@ -261,7 +275,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   const pending = ref(false)
   const saveError = ref('')
   const nameError = computed(() => submitted.value && !form.name.trim())
-  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form) : []))
+  const criteriaErrors = computed(() => (submitted.value ? criteriaErrorsOf(form, copy.value) : []))
 
   watch(
     open,
@@ -275,8 +289,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     { immediate: true }
   )
 
-  const title = computed(() => (editing.value ? 'Edit rule' : 'Add rule'))
-  const lockedPhase = computed(() => PHASES.find((phase) => phase.value === form.phase))
+  const title = computed(() => (editing.value ? copy.value.editRule : copy.value.addRule))
+  const lockedPhase = computed(() => phases.value.find((phase) => phase.value === form.phase))
 
   watch(
     () => form.phase,
@@ -347,8 +361,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save rule',
-    group: 'Drawer',
+    label: copy.value.saveShortcut,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !submitting.value,
     handler: () => formEl.value?.requestSubmit()
@@ -364,7 +378,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     <DrawerTrigger>
       <Button
         v-if="editing"
-        label="Edit rule"
+        :label="copy.editRule"
         icon="az az-pencil"
         variant="outline"
         size="medium"
@@ -374,7 +388,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
         class="w-full md:w-fit"
       >
         <Button
-          label="Add rule"
+          :label="copy.addRule"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -393,9 +407,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ title }}</DrawerTitle>
-            <p class="text-body-sm text-(--text-muted)">
-              Choose when this rule runs and what it does.
-            </p>
+            <p class="text-body-sm text-(--text-muted)">{{ copy.intro }}</p>
           </div>
         </PanelHeader>
 
@@ -416,8 +428,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
           >
             <legend class="sr-only">{{ title }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the rule in the list and in the deployment log."
+              :label="copy.generalLabel"
+              :hint="copy.generalHint"
             >
               <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
                 <Field
@@ -425,35 +437,32 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
                   required
                   :invalid="nameError"
                 >
-                  <Field.Label for="rule-name">Name</Field.Label>
+                  <Field.Label for="rule-name">{{ copy.nameLabel }}</Field.Label>
                   <Input
                     id="rule-name"
                     v-model="form.name"
                     size="large"
-                    placeholder="My rule"
+                    :placeholder="copy.namePlaceholder"
                   />
-                  <Field.Error v-if="nameError">Name is required.</Field.Error>
+                  <Field.Error v-if="nameError">{{ copy.nameRequired }}</Field.Error>
                 </Field>
 
                 <Field :disabled="submitting">
-                  <Field.Label for="rule-description">Description</Field.Label>
+                  <Field.Label for="rule-description">{{ copy.descriptionLabel }}</Field.Label>
                   <Input
                     id="rule-description"
                     v-model="form.description"
                     size="large"
-                    placeholder="Optional"
+                    :placeholder="copy.descriptionPlaceholder"
                   />
-                  <Field.Description
-                    >For whoever reads this rule next. It never affects what the rule
-                    does.</Field.Description
-                  >
+                  <Field.Description>{{ copy.descriptionHelp }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
 
             <SettingsGroup
-              label="Phase"
-              hint="When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave."
+              :label="copy.phaseLabel"
+              :hint="copy.phaseHint"
             >
               <Card :padded="false">
                 <template #default>
@@ -473,21 +482,18 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
-                        aria-label="Phase"
+                        :aria-label="copy.phaseLabel"
                         :disabled="submitting"
                       >
                         <RadioGroup.Item
-                          v-for="phase in PHASES"
+                          v-for="phase in phases"
                           :key="phase.value"
                           :value="phase.value"
                           :description="phase.description"
                           >{{ phase.label }}</RadioGroup.Item
                         >
                       </RadioGroup>
-                      <FieldDescription v-if="editing"
-                        >A rule’s phase is set when it is created. Create a rule in the other phase
-                        to run these behaviors there.</FieldDescription
-                      >
+                      <FieldDescription v-if="editing">{{ copy.phaseLocked }}</FieldDescription>
                     </div>
                   </div>
                 </template>
@@ -500,6 +506,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
               :disabled="submitting"
               :errors="criteriaErrors"
               :new-item="newCondition"
+              :labels="labels"
             />
 
             <RuleBehaviors
@@ -508,23 +515,24 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
               :disabled="submitting"
               :submitted="submitted"
               :new-item="newBehavior"
+              :labels="labels"
             />
 
             <SettingsGroup
-              label="Status"
-              hint="An inactive rule stays in the list and in its place in the order, but is skipped at runtime."
+              :label="copy.statusLabel"
+              :hint="copy.statusHint"
             >
               <Card :padded="false">
                 <template #default>
                   <Item.List>
                     <SettingsRow
-                      title="Active"
-                      description="Turn the rule on right after it is created."
+                      :title="copy.activeTitle"
+                      :description="copy.activeDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.active"
-                        aria-label="Active"
+                        :aria-label="copy.activeTitle"
                         :disabled="submitting"
                       />
                     </SettingsRow>
@@ -539,7 +547,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="submitting"
@@ -552,7 +560,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
               type="submit"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save
+              {{ copy.save }}
               <Kbd
                 meta
                 key-name="enter"
@@ -568,9 +576,135 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
 </template>
 ```
 
+## `lib/rule-builder-copy.ts`
+
+```ts
+export const RULE_BUILDER_COPY = {
+  addRule: 'Add rule',
+  editRule: 'Edit rule',
+  intro: 'Choose when this rule runs and what it does.',
+  saveShortcut: 'Save rule',
+  shortcutGroup: 'Drawer',
+  cancel: 'Cancel',
+  save: 'Save',
+
+  generalLabel: 'General',
+  generalHint: 'Names the rule in the list and in the deployment log.',
+  nameLabel: 'Name',
+  namePlaceholder: 'My rule',
+  nameRequired: 'Name is required.',
+  descriptionLabel: 'Description',
+  descriptionPlaceholder: 'Optional',
+  descriptionHelp: 'For whoever reads this rule next. It never affects what the rule does.',
+
+  phaseLabel: 'Phase',
+  phaseHint:
+    'When the rule runs. Request rules act on what arrives at the service; response rules act on what leaves it. The two are separate programs and never interleave.',
+  phaseLocked:
+    'A rule’s phase is set when it is created. Create a rule in the other phase to run these behaviors there.',
+  phaseRequest: 'Request phase',
+  phaseRequestDescription: 'Configure the requests the service receives.',
+  phaseResponse: 'Response phase',
+  phaseResponseDescription: 'Configure the responses sent back to clients.',
+
+  criteriaLabel: 'Criteria',
+  criteriaHint:
+    'The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough. A variable reads a request value, for example ${uri}.',
+  addCondition: 'Add condition',
+  addOrGroup: 'Add OR group',
+  removeCondition: 'Remove condition',
+  variableColumn: 'Variable',
+  operatorColumn: 'Operator',
+  argumentColumn: 'Argument',
+  variablePlaceholder: 'Search variables',
+  variableNoMatch: 'No variable matches. Type the one you need.',
+  variableRequired: 'Enter the variable to compare.',
+  noArgument: 'No argument',
+
+  operatorIsEqual: 'is equal',
+  operatorIsNotEqual: 'is not equal',
+  operatorStartsWith: 'starts with',
+  operatorDoesNotStartWith: 'does not start with',
+  operatorMatches: 'matches',
+  operatorDoesNotMatch: 'does not match',
+  operatorExists: 'exists',
+  operatorDoesNotExist: 'does not exist',
+
+  behaviorsLabel: 'Behaviors',
+  behaviorsHint: 'What the rule does when its criteria are met, run top to bottom in this order.',
+  then: 'Then',
+  behaviorColumn: 'Behavior',
+  addBehavior: 'Add behavior',
+  removeBehavior: 'Remove behavior',
+  searchBehaviors: 'Search behaviors',
+  behaviorNoMatch: (query: string) => `No behavior matches “${query}”.`,
+  selectArgument: (label: string) => `Select a ${label.toLowerCase()}`,
+  endsRule: (behavior: string) => `${behavior} ends the rule. Nothing after it runs.`,
+  responsePoliciesNote: 'Only policies scoped to any phase run in the response phase.',
+
+  behaviorAddRequestCookie: 'Add Request Cookie',
+  behaviorAddRequestHeader: 'Add Request Header',
+  behaviorAddResponseCookie: 'Add Response Cookie',
+  behaviorAddResponseHeader: 'Add Response Header',
+  behaviorApplyPolicy: 'Apply Policy',
+  behaviorBypassCache: 'Bypass Cache',
+  behaviorCaptureMatchGroups: 'Capture Match Groups',
+  behaviorDeliver: 'Deliver',
+  behaviorDeny: 'Deny (403 Forbidden)',
+  behaviorEnableGzip: 'Enable Gzip',
+  behaviorFilterRequestCookie: 'Filter Request Cookie',
+  behaviorFilterRequestHeader: 'Filter Request Header',
+  behaviorFilterResponseCookie: 'Filter Response Cookie',
+  behaviorFilterResponseHeader: 'Filter Response Header',
+  behaviorForwardCookies: 'Forward Cookies',
+  behaviorNoContent: 'No Content (204)',
+  behaviorOptimizeImages: 'Optimize Images',
+  behaviorRedirectHttpToHttps: 'Redirect HTTP to HTTPS',
+  behaviorRedirect301: 'Redirect To (301 Moved Permanently)',
+  behaviorRedirect302: 'Redirect To (302 Found)',
+  behaviorRewriteRequest: 'Rewrite Request',
+  behaviorRouteToService: 'Route to Service',
+  behaviorSetCachePolicy: 'Set Cache Policy',
+
+  argumentCookie: 'Cookie',
+  argumentHeader: 'Header',
+  argumentPolicy: 'Policy',
+  argumentCapturedArray: 'Captured array',
+  argumentSubject: 'Subject',
+  argumentRegex: 'Regex',
+  argumentLocation: 'Location',
+  argumentPath: 'Path',
+  argumentService: 'Service',
+  argumentCachePolicy: 'Cache policy',
+  placeholderCookie: 'cookie-name=value',
+  placeholderHeader: 'header-name: value',
+  placeholderCookieFilter: 'cookie-name or cookie-name=cookie-value',
+  placeholderHeaderFilter: 'header-name',
+  placeholderCapturedArray: 'Captured array name',
+  placeholderSubject: 'Subject',
+  placeholderRegex: 'Regex',
+  placeholderLocation: 'https://example.com${uri}',
+  placeholderPath: 'URL-path',
+
+  statusLabel: 'Status',
+  statusHint:
+    'An inactive rule stays in the list and in its place in the order, but is skipped at runtime.',
+  activeTitle: 'Active',
+  activeDescription: 'Turn the rule on right after it is created.'
+}
+
+export type RuleBuilderCopy = typeof RULE_BUILDER_COPY
+
+export type RuleBuilderTextKey = {
+  [K in keyof RuleBuilderCopy]: RuleBuilderCopy[K] extends string ? K : never
+}[keyof RuleBuilderCopy]
+```
+
 ## `sample.ts`
 
 ```ts
+import type { SelectOptionItem } from '@aziontech/ui/select'
+
 import type { RuleBuilderRule } from './edit-rule-builder.vue'
 
 export const sampleRule: RuleBuilderRule = {
@@ -584,232 +718,286 @@ export const sampleRule: RuleBuilderRule = {
   ],
   active: true
 }
+
+export const samplePolicies = [
+  { value: '4021884', label: 'auth-check', scope: 'request' },
+  { value: '4021885', label: 'rate-limit', scope: 'request' },
+  { value: '4021886', label: 'geo-routing', scope: 'request' },
+  { value: '4021887', label: 'ab-test-split', scope: 'request' },
+  { value: '4021890', label: 'security-headers', scope: 'any' }
+]
+
+export const sampleSources: Record<string, SelectOptionItem[]> = {
+  'cache-settings': [
+    { value: 'cs-default', label: 'Default Cache' },
+    { value: 'cs-static', label: 'Static Assets' }
+  ],
+  services: [
+    { value: '7710021', label: 'api-primary' },
+    { value: '7710022', label: 'static-assets' },
+    { value: '7710023', label: 'api-failover' },
+    { value: '7710024', label: 'uploads' },
+    { value: '7710025', label: 'live-events' },
+    { value: '7710026', label: 'legacy-cms' },
+    { value: '7710027', label: 'docs-static' }
+  ]
+}
 ```
 
 ## `lib/rule-behavior-data.ts`
 
 ```ts
-import type { SelectOptionItem } from '@aziontech/ui/select'
+import type { RuleBuilderTextKey } from './rule-builder-copy'
 
-type ArgumentInput = { field: string; placeholder: string; label: string }
+type ArgumentInput = {
+  field: string
+  placeholderKey: RuleBuilderTextKey
+  labelKey: RuleBuilderTextKey
+}
 export type BehaviorArgument =
   | ({ kind: 'text' } & ArgumentInput)
-  | { kind: 'select'; field: string; source: string; label: string }
+  | { kind: 'select'; field: string; source: string; labelKey: RuleBuilderTextKey }
   | { kind: 'group'; fields: ArgumentInput[] }
 type BehaviorDefinition = {
   value: string
-  label: string
+  labelKey: RuleBuilderTextKey
   phases: string[]
   argument: BehaviorArgument | null
 }
 export type Condition = { variable: string; id: string; operator: string; argument: string }
 export type RuleBehavior = { type: string; id: string; [field: string]: string }
 
-export const PHASES = [
-  {
-    value: 'request',
-    label: 'Request phase',
-    description: 'Configure the requests the service receives.'
-  },
-  {
-    value: 'response',
-    label: 'Response phase',
-    description: 'Configure the responses sent back to clients.'
-  }
+export const PHASES: {
+  value: string
+  labelKey: RuleBuilderTextKey
+  descriptionKey: RuleBuilderTextKey
+}[] = [
+  { value: 'request', labelKey: 'phaseRequest', descriptionKey: 'phaseRequestDescription' },
+  { value: 'response', labelKey: 'phaseResponse', descriptionKey: 'phaseResponseDescription' }
 ]
-export const OPERATORS = [
-  { value: 'is-equal', label: 'is equal' },
-  { value: 'is-not-equal', label: 'is not equal' },
-  { value: 'starts-with', label: 'starts with' },
-  { value: 'does-not-start-with', label: 'does not start with' },
-  { value: 'matches', label: 'matches' },
-  { value: 'does-not-match', label: 'does not match' },
-  { value: 'exists', label: 'exists' },
-  { value: 'does-not-exist', label: 'does not exist' }
+export const OPERATORS: { value: string; labelKey: RuleBuilderTextKey }[] = [
+  { value: 'is-equal', labelKey: 'operatorIsEqual' },
+  { value: 'is-not-equal', labelKey: 'operatorIsNotEqual' },
+  { value: 'starts-with', labelKey: 'operatorStartsWith' },
+  { value: 'does-not-start-with', labelKey: 'operatorDoesNotStartWith' },
+  { value: 'matches', labelKey: 'operatorMatches' },
+  { value: 'does-not-match', labelKey: 'operatorDoesNotMatch' },
+  { value: 'exists', labelKey: 'operatorExists' },
+  { value: 'does-not-exist', labelKey: 'operatorDoesNotExist' }
 ]
 export const catalog: BehaviorDefinition[] = [
   {
     value: 'add-request-cookie',
-    label: 'Add Request Cookie',
-    phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'cookie-name=value', label: 'Cookie' }
-  },
-  {
-    value: 'add-request-header',
-    label: 'Add Request Header',
+    labelKey: 'behaviorAddRequestCookie',
     phases: ['request'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'header-name: value',
-      label: 'Header'
+      placeholderKey: 'placeholderCookie',
+      labelKey: 'argumentCookie'
+    }
+  },
+  {
+    value: 'add-request-header',
+    labelKey: 'behaviorAddRequestHeader',
+    phases: ['request'],
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeader',
+      labelKey: 'argumentHeader'
     }
   },
   {
     value: 'add-response-cookie',
-    label: 'Add Response Cookie',
-    phases: ['response'],
-    argument: { kind: 'text', field: 'target', placeholder: 'cookie-name=value', label: 'Cookie' }
-  },
-  {
-    value: 'add-response-header',
-    label: 'Add Response Header',
+    labelKey: 'behaviorAddResponseCookie',
     phases: ['response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'header-name: value',
-      label: 'Header'
+      placeholderKey: 'placeholderCookie',
+      labelKey: 'argumentCookie'
+    }
+  },
+  {
+    value: 'add-response-header',
+    labelKey: 'behaviorAddResponseHeader',
+    phases: ['response'],
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeader',
+      labelKey: 'argumentHeader'
     }
   },
   {
     value: 'apply-policy',
-    label: 'Apply Policy',
+    labelKey: 'behaviorApplyPolicy',
     phases: ['request', 'response'],
-    argument: { kind: 'select', field: 'policyId', source: 'policies', label: 'Policy' }
+    argument: { kind: 'select', field: 'policyId', source: 'policies', labelKey: 'argumentPolicy' }
   },
   {
     value: 'bypass-cache',
-    label: 'Bypass Cache',
+    labelKey: 'behaviorBypassCache',
     phases: ['request'],
     argument: null
   },
   {
     value: 'capture-match-groups',
-    label: 'Capture Match Groups',
+    labelKey: 'behaviorCaptureMatchGroups',
     phases: ['request', 'response'],
     argument: {
       kind: 'group',
       fields: [
         {
           field: 'capturedArray',
-          placeholder: 'Captured array name',
-          label: 'Captured array'
+          placeholderKey: 'placeholderCapturedArray',
+          labelKey: 'argumentCapturedArray'
         },
-        { field: 'subject', placeholder: 'Subject', label: 'Subject' },
-        { field: 'regex', placeholder: 'Regex', label: 'Regex' }
+        { field: 'subject', placeholderKey: 'placeholderSubject', labelKey: 'argumentSubject' },
+        { field: 'regex', placeholderKey: 'placeholderRegex', labelKey: 'argumentRegex' }
       ]
     }
   },
   {
     value: 'deliver',
-    label: 'Deliver',
+    labelKey: 'behaviorDeliver',
     phases: ['request', 'response'],
     argument: null
   },
   {
     value: 'deny',
-    label: 'Deny (403 Forbidden)',
+    labelKey: 'behaviorDeny',
     phases: ['request'],
     argument: null
   },
   {
     value: 'enable-gzip',
-    label: 'Enable Gzip',
+    labelKey: 'behaviorEnableGzip',
     phases: ['request', 'response'],
     argument: null
   },
   {
     value: 'filter-request-cookie',
-    label: 'Filter Request Cookie',
+    labelKey: 'behaviorFilterRequestCookie',
     phases: ['request'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'cookie-name or cookie-name=cookie-value',
-      label: 'Cookie'
+      placeholderKey: 'placeholderCookieFilter',
+      labelKey: 'argumentCookie'
     }
   },
   {
     value: 'filter-request-header',
-    label: 'Filter Request Header',
+    labelKey: 'behaviorFilterRequestHeader',
     phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'header-name', label: 'Header' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeaderFilter',
+      labelKey: 'argumentHeader'
+    }
   },
   {
     value: 'filter-response-cookie',
-    label: 'Filter Response Cookie',
+    labelKey: 'behaviorFilterResponseCookie',
     phases: ['response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'cookie-name or cookie-name=cookie-value',
-      label: 'Cookie'
+      placeholderKey: 'placeholderCookieFilter',
+      labelKey: 'argumentCookie'
     }
   },
   {
     value: 'filter-response-header',
-    label: 'Filter Response Header',
+    labelKey: 'behaviorFilterResponseHeader',
     phases: ['response'],
-    argument: { kind: 'text', field: 'target', placeholder: 'header-name', label: 'Header' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderHeaderFilter',
+      labelKey: 'argumentHeader'
+    }
   },
   {
     value: 'forward-cookies',
-    label: 'Forward Cookies',
+    labelKey: 'behaviorForwardCookies',
     phases: ['request'],
     argument: null
   },
   {
     value: 'no-content',
-    label: 'No Content (204)',
+    labelKey: 'behaviorNoContent',
     phases: ['request'],
     argument: null
   },
   {
     value: 'optimize-images',
-    label: 'Optimize Images',
+    labelKey: 'behaviorOptimizeImages',
     phases: ['request'],
     argument: null
   },
   {
     value: 'redirect-http-to-https',
-    label: 'Redirect HTTP to HTTPS',
+    labelKey: 'behaviorRedirectHttpToHttps',
     phases: ['request'],
     argument: null
   },
   {
     value: 'redirect-301',
-    label: 'Redirect To (301 Moved Permanently)',
+    labelKey: 'behaviorRedirect301',
     phases: ['request', 'response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'https://example.com${uri}',
-      label: 'Location'
+      placeholderKey: 'placeholderLocation',
+      labelKey: 'argumentLocation'
     }
   },
   {
     value: 'redirect-302',
-    label: 'Redirect To (302 Found)',
+    labelKey: 'behaviorRedirect302',
     phases: ['request', 'response'],
     argument: {
       kind: 'text',
       field: 'target',
-      placeholder: 'https://example.com${uri}',
-      label: 'Location'
+      placeholderKey: 'placeholderLocation',
+      labelKey: 'argumentLocation'
     }
   },
   {
     value: 'rewrite-request',
-    label: 'Rewrite Request',
+    labelKey: 'behaviorRewriteRequest',
     phases: ['request'],
-    argument: { kind: 'text', field: 'target', placeholder: 'URL-path', label: 'Path' }
+    argument: {
+      kind: 'text',
+      field: 'target',
+      placeholderKey: 'placeholderPath',
+      labelKey: 'argumentPath'
+    }
   },
   {
     value: 'route-to-service',
-    label: 'Route to Service',
+    labelKey: 'behaviorRouteToService',
     phases: ['request'],
-    argument: { kind: 'select', field: 'serviceId', source: 'services', label: 'Service' }
+    argument: {
+      kind: 'select',
+      field: 'serviceId',
+      source: 'services',
+      labelKey: 'argumentService'
+    }
   },
   {
     value: 'set-cache-policy',
-    label: 'Set Cache Policy',
+    labelKey: 'behaviorSetCachePolicy',
     phases: ['request'],
     argument: {
       kind: 'select',
       field: 'cacheId',
       source: 'cache-settings',
-      label: 'Cache policy'
+      labelKey: 'argumentCachePolicy'
     }
   }
 ]
@@ -851,28 +1039,6 @@ export const phaseVariables: Record<string, string[]> = {
     '${upstream_status}'
   ]
 }
-export const policies = [
-  { value: '4021884', label: 'auth-check', scope: 'request' },
-  { value: '4021885', label: 'rate-limit', scope: 'request' },
-  { value: '4021886', label: 'geo-routing', scope: 'request' },
-  { value: '4021887', label: 'ab-test-split', scope: 'request' },
-  { value: '4021890', label: 'security-headers', scope: 'any' }
-]
-export const sources: Record<string, SelectOptionItem[]> = {
-  'cache-settings': [
-    { value: 'cs-default', label: 'Default Cache' },
-    { value: 'cs-static', label: 'Static Assets' }
-  ],
-  services: [
-    { value: '7710021', label: 'api-primary' },
-    { value: '7710022', label: 'static-assets' },
-    { value: '7710023', label: 'api-failover' },
-    { value: '7710024', label: 'uploads' },
-    { value: '7710025', label: 'live-events' },
-    { value: '7710026', label: 'legacy-cms' },
-    { value: '7710027', label: 'docs-static' }
-  ]
-}
 ```
 
 ## `lib/rule-catalog.ts`
@@ -880,41 +1046,69 @@ export const sources: Record<string, SelectOptionItem[]> = {
 ```ts
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
-import {
-  catalog,
-  OPERATORS,
-  phaseVariables,
-  policies,
-  sources,
-  variables
-} from './rule-behavior-data'
+import { samplePolicies, sampleSources } from '../sample'
+import { catalog, OPERATORS, PHASES, phaseVariables, variables } from './rule-behavior-data'
+import type { RuleBuilderCopy, RuleBuilderTextKey } from './rule-builder-copy'
 
 const byValue = Object.fromEntries(catalog.map((behavior) => [behavior.value, behavior]))
 
-export const operatorLabel = (value: string) =>
-  OPERATORS.find((o) => o.value === value)?.label ?? ''
+export const phaseOptions = (copy: RuleBuilderCopy) =>
+  PHASES.map(({ value, labelKey, descriptionKey }) => ({
+    value,
+    label: copy[labelKey],
+    description: copy[descriptionKey]
+  }))
+export const operatorOptions = (copy: RuleBuilderCopy): SelectOptionItem[] =>
+  OPERATORS.map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
+export const operatorLabel = (copy: RuleBuilderCopy, value: string) => {
+  const operator = OPERATORS.find((o) => o.value === value)
+  return operator ? copy[operator.labelKey] : ''
+}
 export const takesArgument = (operator: string) =>
   operator !== 'exists' && operator !== 'does-not-exist'
-export const behaviorLabel = (value: string) => byValue[value]?.label ?? ''
+export const behaviorLabel = (copy: RuleBuilderCopy, value: string) => {
+  const behavior = byValue[value]
+  return behavior ? copy[behavior.labelKey] : ''
+}
 export const behaviorArgument = (value: string) => byValue[value]?.argument ?? null
-export const behaviorsFor = (phase: string) =>
-  catalog.filter((behavior) => behavior.phases.includes(phase))
+export const behaviorArgumentText = (copy: RuleBuilderCopy, value: string) => {
+  const argument = behaviorArgument(value)
+  if (!argument) return null
+  if (argument.kind === 'select') {
+    return {
+      kind: argument.kind,
+      field: argument.field,
+      source: argument.source,
+      label: copy[argument.labelKey]
+    }
+  }
+  const resolve = (part: {
+    field: string
+    placeholderKey: RuleBuilderTextKey
+    labelKey: RuleBuilderTextKey
+  }) => ({ field: part.field, label: copy[part.labelKey], placeholder: copy[part.placeholderKey] })
+  if (argument.kind === 'group')
+    return { kind: argument.kind, fields: argument.fields.map(resolve) }
+  return { kind: argument.kind, ...resolve(argument) }
+}
+export const behaviorsFor = (copy: RuleBuilderCopy, phase: string) =>
+  catalog
+    .filter((behavior) => behavior.phases.includes(phase))
+    .map(({ value, labelKey }) => ({ value, label: copy[labelKey] }))
 export const behaviorAllowedIn = (value: string, phase: string) =>
   Boolean(byValue[value]?.phases.includes(phase))
 export const isTerminalBehavior = (value: string | undefined) =>
   ['deliver', 'deny', 'no-content', 'redirect-301', 'redirect-302'].includes(value ?? '')
 export const behaviorOptions = (source: string, phase: string): SelectOptionItem[] => {
   if (source === 'policies') {
-    return policies
+    return samplePolicies
       .filter((policy) => phase !== 'response' || policy.scope === 'any')
       .map(({ value, label }) => ({ value, label }))
   }
-  return sources[source] ?? []
+  return sampleSources[source] ?? []
 }
-export const behaviorArgumentNote = (source: string, phase: string) =>
-  source === 'policies' && phase === 'response'
-    ? 'Only policies scoped to any phase run in the response phase.'
-    : ''
+export const behaviorArgumentNote = (copy: RuleBuilderCopy, source: string, phase: string) =>
+  source === 'policies' && phase === 'response' ? copy.responsePoliciesNote : ''
 export const variablesFor = (phase: string) =>
   [...variables, ...phaseVariables[phase]]
     .sort((a, b) => a.localeCompare(b))
@@ -926,6 +1120,7 @@ export const variablesFor = (phase: string) =>
 ```ts
 import type { RuleBuilderRule } from '../edit-rule-builder.vue'
 import { type Condition, PHASES, type RuleBehavior } from './rule-behavior-data'
+import type { RuleBuilderCopy } from './rule-builder-copy'
 import { behaviorArgument } from './rule-catalog'
 
 export type RuleForm = {
@@ -937,15 +1132,15 @@ export type RuleForm = {
   active: boolean
 }
 
-export const criteriaColumns = [
-  { key: 'variable', label: 'Variable', required: true },
-  { key: 'operator', label: 'Operator' },
-  { key: 'argument', label: 'Argument' }
+export const criteriaColumns = (copy: RuleBuilderCopy) => [
+  { key: 'variable', label: copy.variableColumn, required: true },
+  { key: 'operator', label: copy.operatorColumn },
+  { key: 'argument', label: copy.argumentColumn }
 ]
 
-export const behaviorColumns = [
-  { key: 'type', label: 'Behavior', required: true },
-  { key: 'argument', label: 'Argument' }
+export const behaviorColumns = (copy: RuleBuilderCopy) => [
+  { key: 'type', label: copy.behaviorColumn, required: true },
+  { key: 'argument', label: copy.argumentColumn }
 ]
 
 export const createIds = () => {
@@ -1006,11 +1201,9 @@ export const isValid = (form: RuleForm) =>
   form.behaviors.length > 0 &&
   form.behaviors.every(behaviorFilled)
 
-export const criteriaErrorsOf = (form: RuleForm) =>
+export const criteriaErrorsOf = (form: RuleForm, copy: RuleBuilderCopy) =>
   form.criteria.map((group) =>
-    group.map((condition) =>
-      condition.variable.trim() ? {} : { variable: 'Enter the variable to compare.' }
-    )
+    group.map((condition) => (condition.variable.trim() ? {} : { variable: copy.variableRequired }))
   )
 ```
 
@@ -1027,9 +1220,10 @@ export const criteriaErrorsOf = (form: RuleForm) =>
   import { computed, reactive } from 'vue'
 
   import type { RuleBehavior } from '../lib/rule-behavior-data'
+  import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
   import {
-    behaviorArgument,
     behaviorArgumentNote,
+    behaviorArgumentText,
     behaviorLabel,
     behaviorOptions,
     behaviorsFor,
@@ -1037,18 +1231,23 @@ export const criteriaErrorsOf = (form: RuleForm) =>
   } from '../lib/rule-catalog'
   import { behaviorColumns } from '../lib/rule-form'
 
-  const props = defineProps<{
-    phase: string
-    disabled: boolean
-    submitted: boolean
-    newItem: () => RuleBehavior
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      phase: string
+      disabled: boolean
+      submitted: boolean
+      newItem: () => RuleBehavior
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<RuleBuilderCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const behaviors = defineModel<RuleBehavior[]>('behaviors', { required: true })
 
-  const behaviorsForPhase = computed(() =>
-    behaviorsFor(props.phase).map(({ value, label }) => ({ value, label }))
-  )
+  const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
+  const columns = computed(() => behaviorColumns(copy.value))
+  const behaviorsForPhase = computed(() => behaviorsFor(copy.value, props.phase))
   const behaviorQuery = reactive<Record<string, string>>({})
   const behaviorMatches = (id: string) => {
     const query = (behaviorQuery[id] ?? '').trim().toLowerCase()
@@ -1074,8 +1273,8 @@ export const criteriaErrorsOf = (form: RuleForm) =>
 
 <template>
   <SettingsGroup
-    label="Behaviors"
-    hint="What the rule does when its criteria are met, run top to bottom in this order."
+    :label="copy.behaviorsLabel"
+    :hint="copy.behaviorsHint"
   >
     <Card :padded="false">
       <template #default>
@@ -1084,13 +1283,13 @@ export const criteriaErrorsOf = (form: RuleForm) =>
         >
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
             <div class="flex items-center gap-(--spacing-xs)">
-              <span class="text-overline-sm text-(--text-muted)">Then</span>
+              <span class="text-overline-sm text-(--text-muted)">{{ copy.then }}</span>
               <span class="h-px flex-1 bg-(--border-default)" />
             </div>
 
             <AttributeEditor
               v-model:items="behaviors"
-              :definition="behaviorColumns"
+              :definition="columns"
               :new-item="newItem"
               :limit="10"
               :min-items="1"
@@ -1098,9 +1297,9 @@ export const criteriaErrorsOf = (form: RuleForm) =>
               :disabled="disabled"
               reorderable
               size="large"
-              add-button-label="Add behavior"
-              remove-button-label="Remove behavior"
-              aria-label="Behaviors"
+              :add-button-label="copy.addBehavior"
+              :remove-button-label="copy.removeBehavior"
+              :aria-label="copy.behaviorsLabel"
             >
               <template #cell-type="{ item, index }">
                 <Select
@@ -1108,7 +1307,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                   size="large"
                   class="w-full"
                   :disabled="disabled"
-                  :display-value="behaviorLabel"
+                  :display-value="(value) => behaviorLabel(copy, String(value))"
                   @update:model-value="setBehaviorType(index, $event)"
                   @update:open="onBehaviorPanel(item.id, $event)"
                 >
@@ -1119,8 +1318,8 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                         v-model="behaviorQuery[item.id]"
                         size="medium"
                         class="w-full"
-                        placeholder="Search behaviors"
-                        aria-label="Search behaviors"
+                        :placeholder="copy.searchBehaviors"
+                        :aria-label="copy.searchBehaviors"
                       >
                         <template #leading>
                           <i
@@ -1141,14 +1340,14 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                       v-if="!behaviorMatches(item.id).length"
                       class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                     >
-                      No behavior matches “{{ behaviorQuery[item.id] }}”.
+                      {{ copy.behaviorNoMatch(behaviorQuery[item.id] ?? '') }}
                     </p>
                   </Select.Content>
                 </Select>
               </template>
               <template #cell-argument="{ item, index }">
                 <template
-                  v-for="argument in [behaviorArgument(item.type)]"
+                  v-for="argument in [behaviorArgumentText(copy, item.type)]"
                   :key="item.type"
                 >
                   <Input
@@ -1173,7 +1372,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                       size="large"
                       class="w-full"
                       :disabled="disabled"
-                      :placeholder="`Select a ${argument.label.toLowerCase()}`"
+                      :placeholder="copy.selectArgument(argument.label)"
                       required
                       :invalid="argumentMissing(item, argument.field)"
                       :display-value="(value) => optionLabelIn(argument.source, value)"
@@ -1181,8 +1380,8 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                       <Select.Trigger :aria-label="argument.label" />
                       <Select.Content />
                     </Select>
-                    <FieldDescription v-if="behaviorArgumentNote(argument.source, phase)">
-                      {{ behaviorArgumentNote(argument.source, phase) }}
+                    <FieldDescription v-if="behaviorArgumentNote(copy, argument.source, phase)">
+                      {{ behaviorArgumentNote(copy, argument.source, phase) }}
                     </FieldDescription>
                   </div>
                   <div
@@ -1208,7 +1407,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                     model-value=""
                     size="large"
                     class="w-full"
-                    placeholder="No argument"
+                    :placeholder="copy.noArgument"
                     disabled
                   />
                 </template>
@@ -1217,8 +1416,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                 v-if="lastBehaviorEnds"
                 #info
               >
-                {{ behaviorLabel(behaviors[behaviors.length - 1].type) }} ends the rule. Nothing
-                after it runs.
+                {{ copy.endsRule(behaviorLabel(copy, behaviors[behaviors.length - 1].type)) }}
               </template>
             </AttributeEditor>
           </div>
@@ -1240,30 +1438,39 @@ export const criteriaErrorsOf = (form: RuleForm) =>
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { computed } from 'vue'
 
-  import { type Condition, OPERATORS } from '../lib/rule-behavior-data'
-  import { operatorLabel, takesArgument, variablesFor } from '../lib/rule-catalog'
+  import type { Condition } from '../lib/rule-behavior-data'
+  import { RULE_BUILDER_COPY, type RuleBuilderCopy } from '../lib/rule-builder-copy'
+  import { operatorLabel, operatorOptions, takesArgument, variablesFor } from '../lib/rule-catalog'
   import { criteriaColumns } from '../lib/rule-form'
 
-  const props = defineProps<{
-    phase: string
-    disabled: boolean
-    errors: Record<string, string | undefined>[][]
-    newItem: () => Condition
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      phase: string
+      disabled: boolean
+      errors: Record<string, string | undefined>[][]
+      newItem: () => Condition
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<RuleBuilderCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const criteria = defineModel<Condition[][]>('criteria', { required: true })
 
+  const copy = computed<RuleBuilderCopy>(() => ({ ...RULE_BUILDER_COPY, ...props.labels }))
+  const operators = computed(() => operatorOptions(copy.value))
+  const columns = computed(() => criteriaColumns(copy.value))
   const variablesForPhase = computed(() => variablesFor(props.phase))
 </script>
 
 <template>
   <SettingsGroup
-    label="Criteria"
-    hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough. A variable reads a request value, for example ${uri}."
+    :label="copy.criteriaLabel"
+    :hint="copy.criteriaHint"
   >
     <AttributeEditor
       v-model:groups="criteria"
-      :definition="criteriaColumns"
+      :definition="columns"
       :new-item="newItem"
       :errors="errors"
       :limit="10"
@@ -1272,10 +1479,10 @@ export const criteriaErrorsOf = (form: RuleForm) =>
       :disabled="disabled"
       reorderable
       size="large"
-      add-button-label="Add condition"
-      add-group-label="Add OR group"
-      remove-button-label="Remove condition"
-      aria-label="Criteria"
+      :add-button-label="copy.addCondition"
+      :add-group-label="copy.addOrGroup"
+      :remove-button-label="copy.removeCondition"
+      :aria-label="copy.criteriaLabel"
     >
       <template #cell-variable="{ value, update, invalid }">
         <div class="contents">
@@ -1283,8 +1490,8 @@ export const criteriaErrorsOf = (form: RuleForm) =>
             :model-value="value"
             :options="variablesForPhase"
             size="large"
-            placeholder="Search variables"
-            no-match="No variable matches. Type the one you need."
+            :placeholder="copy.variablePlaceholder"
+            :no-match="copy.variableNoMatch"
             required
             :invalid="invalid"
             :disabled="disabled"
@@ -1294,12 +1501,12 @@ export const criteriaErrorsOf = (form: RuleForm) =>
       </template>
       <template #cell-operator="{ value, update }">
         <Select
-          :options="OPERATORS"
+          :options="operators"
           :model-value="value"
           size="large"
           class="w-full"
           :disabled="disabled"
-          :display-value="operatorLabel"
+          :display-value="(value) => operatorLabel(copy, String(value))"
           @update:model-value="update"
         >
           <Select.Trigger />
@@ -1324,7 +1531,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
           model-value=""
           size="large"
           class="w-full"
-          placeholder="No argument"
+          :placeholder="copy.noArgument"
           disabled
         />
       </template>

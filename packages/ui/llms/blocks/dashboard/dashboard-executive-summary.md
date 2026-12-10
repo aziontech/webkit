@@ -117,11 +117,12 @@ The block takes its figures and records through props and emits every action; it
 | ----------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`            | `ExecutiveSummaryDashboardKpis`   | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash. |
 | `goals`           | `ExecutiveSummaryDashboardGoal[]` | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                             |
-| `labels`          | `string[]`                        | The month labels of the trend charts.                                                                                                                                   |
+| `periods`         | `string[]`                        | The month periods on the x axis of the trend charts.                                                                                                                    |
 | `trends`          | `ExecutiveSummaryDashboardTrends` | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                             |
 | `notes`           | `ExecutiveSummaryDashboardNote[]` | The notes from the leads, newest first. `[]` shows No notes.                                                                                                            |
 | `loading`         | `boolean`                         | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                 |
 | `error`           | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                         |
+| `labels`          | `ExecutiveSummaryDashboardLabels` | Copy that replaces the English defaults, key by key (see Copy).                                                                                                         |
 | `v-model:quarter` | `string`                          | The selected quarter (`Q3 2026` down to `Q3 2025`); default `Q3 2026`. Refetch when it changes.                                                                         |
 
 | Event            | Payload   | When                                                                      |
@@ -145,7 +146,7 @@ To go live, render the block from a page that owns the request and pass what it 
     v-model:quarter="quarter"
     :kpis="data?.kpis ?? {}"
     :goals="data?.goals ?? []"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :trends="data?.trends ?? {}"
     :notes="data?.notes ?? []"
     :loading="pending"
@@ -173,6 +174,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `executive-summary-copy.ts`; pass `labels` with any key (`{ commentary: 'Comentários' }`) to replace it.
 - **Title:** `Executive summary`.
 - **Description:** `Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads.`
 - **Tile labels:** spelled-out metric, acronyms uppercase. `Net revenue retention`, `NPS`.
@@ -226,6 +228,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref } from 'vue'
 
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from './executive-summary-copy'
   import { scorecardTiles, trendCharts } from './executive-summary-metrics'
   import CommentaryCard from './parts/commentary-card.vue'
   import GoalsCard from './parts/goals-card.vue'
@@ -313,13 +316,16 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     body: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ExecutiveSummaryDashboardLabels = Partial<ExecutiveSummaryCopy>
+
   export interface ExecutiveSummaryDashboardProps {
     /** The scorecard figures. Left out, the sample renders. */
     kpis?: ExecutiveSummaryDashboardKpis
     /** The quarter goals. Left out, the sample renders. */
     goals?: ExecutiveSummaryDashboardGoal[]
-    /** The month labels of the trend charts. Left out, the sample renders. */
-    labels?: string[]
+    /** The month periods on the x axis of the trend charts. Left out, the sample renders. */
+    periods?: string[]
     /** The trend cards' values and change tags. Left out, the sample renders. */
     trends?: ExecutiveSummaryDashboardTrends
     /** The notes from the leads, newest first. Left out, the sample renders. */
@@ -328,16 +334,19 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the quarter could not load, after the name of each card in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ExecutiveSummaryDashboardLabels
   }
 
   const props = withDefaults(defineProps<ExecutiveSummaryDashboardProps>(), {
     kpis: undefined,
     goals: undefined,
-    labels: undefined,
+    periods: undefined,
     trends: undefined,
     notes: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -347,7 +356,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const quarter = defineModel<string>('quarter', { default: 'Q3 2026' })
 
-  const comparison = 'vs last quarter'
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
+  const comparison = computed(() => copy.value.comparison)
+  const tiles = computed(() => scorecardTiles(copy.value))
   const activeIndex = ref<number | null>(null)
 
   const quarters = ['Q3 2026', 'Q2 2026', 'Q1 2026', 'Q4 2025', 'Q3 2025']
@@ -355,7 +369,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
   const goals = computed(() => props.goals ?? (blocked.value ? [] : sampleGoals))
-  const months = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const months = computed(() => props.periods ?? (blocked.value ? [] : sampleLabels))
   const trendData = computed(() => props.trends ?? (blocked.value ? {} : sampleTrends))
   const notes = computed(() => props.notes ?? (blocked.value ? [] : sampleNotes))
   const nothing = computed(
@@ -372,7 +386,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   })
 
   const trendCards = computed(() =>
-    trendCharts.map((chart) => {
+    trendCharts(copy.value).map((chart) => {
       const data = trendData.value[chart.metric]
       const series: ChartSeries[] = data
         ? [{ id: chart.metric, name: chart.title, values: data.values }]
@@ -417,28 +431,29 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       })
   }
 
-  const reportColumns: CsvColumn[] = Object.entries({
-    section: 'Section',
-    metric: 'Metric',
-    value: 'Value',
-    detail: 'Change or target'
-  }).map(([id, header]) => ({ id, header }))
+  const reportColumns = (): CsvColumn[] =>
+    Object.entries({
+      section: copy.value.csvSection,
+      metric: copy.value.csvMetric,
+      value: copy.value.csvValue,
+      detail: copy.value.csvDetail
+    }).map(([id, header]) => ({ id, header }))
 
   const reportRows = () => [
-    ...scorecardTiles.map((tile) => {
+    ...tiles.value.map((tile) => {
       const kpi = kpis.value[tile.metric]
       return {
-        section: 'Scorecard',
+        section: copy.value.csvScorecard,
         metric: tile.label,
         value: kpi?.value == null ? '' : formatters[tile.format](kpi.value),
-        detail: kpi?.delta == null ? '' : `${kpi.delta}% ${comparison}`
+        detail: kpi?.delta == null ? '' : copy.value.csvDelta(kpi.delta, comparison.value)
       }
     }),
     ...goals.value.map((goal) => ({
-      section: 'Goals',
+      section: copy.value.csvGoals,
       metric: goal.label,
       value: formatters[goal.format](goal.current),
-      detail: `Target ${formatters[goal.format](goal.target)}, ${goal.status.label}`
+      detail: copy.value.csvTarget(formatters[goal.format](goal.target), goal.status.label)
     }))
   ]
 
@@ -446,10 +461,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     emit('export', event)
     const filename = `executive-summary-${quarter.value.toLowerCase().replaceAll(' ', '-')}.csv`
     try {
-      downloadCsv(filename, toCsv({ columns: reportColumns, rows: reportRows() }))
-      toast.success('CSV exported.', { description: filename })
+      downloadCsv(filename, toCsv({ columns: reportColumns(), rows: reportRows() }))
+      toast.success(copy.value.exported, { description: filename })
     } catch {
-      toast.error('The CSV could not be exported.', { description: 'Try again in a moment.' })
+      toast.error(copy.value.exportFailed, { description: copy.value.exportFailedDescription })
     }
   }
 </script>
@@ -458,8 +473,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Executive summary"
-        description="Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
@@ -468,7 +483,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               v-model="quarter"
               size="medium"
             >
-              <Select.Trigger aria-label="Quarter" />
+              <Select.Trigger :aria-label="copy.quarter" />
               <Select.Content>
                 <Select.Item
                   v-for="option in quarters"
@@ -481,7 +496,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             </Select>
           </div>
           <Button
-            label="Export"
+            :label="copy.export"
             variant="outline"
             size="medium"
             icon="az az-download"
@@ -493,18 +508,18 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the executive summary. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-executive-summary__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <section aria-label="Scorecard">
+      <section :aria-label="copy.scorecard">
         <ul
           class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
         >
           <li
-            v-for="tile in scorecardTiles"
+            v-for="tile in tiles"
             :key="tile.metric"
             class="flex min-w-0 flex-col"
           >
@@ -530,8 +545,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="nothing"
         bordered
         icon="az az-chart-line"
-        :title="'No results reported for ' + quarter"
-        description="The scorecard, trends, goals and notes fill in once the quarter reports its first month."
+        :title="copy.emptyTitle(quarter)"
+        :description="copy.emptyDescription"
         data-testid="dashboard-executive-summary__empty"
       >
         <template
@@ -539,7 +554,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           #actions
         >
           <Button
-            :label="'Show ' + laterQuarter"
+            :label="copy.showQuarter(laterQuarter)"
             variant="outline"
             size="medium"
             @click="quarter = laterQuarter"
@@ -552,7 +567,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         class="grid grid-cols-1 items-start gap-(--spacing-md) xl:grid-cols-12"
       >
         <section
-          aria-label="Trends"
+          :aria-label="copy.trends"
           class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] md:grid-cols-2 md:[--chart-grid-columns:2] xl:col-span-8"
         >
           <ChartCard
@@ -569,7 +584,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                 <span
                   v-if="trend.change && !loading"
                   class="text-label-sm text-(--text-muted)"
-                  >over {{ months.length }} months</span
+                  >{{ copy.overMonths(months.length) }}</span
                 >
                 <Tag
                   v-if="trend.change && !loading"
@@ -595,8 +610,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                 :min="trend.min"
                 :format-value="formatters[trend.format]"
                 :height="160"
-                :empty-title="'No results for ' + quarter"
-                empty-description="Nothing was reported in this period. Select a later quarter."
+                :empty-title="copy.chartEmptyTitle(quarter)"
+                :empty-description="copy.chartEmptyDescription"
                 :loading="loading"
               >
                 <Chart.Grid />
@@ -621,6 +636,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :formatters="formatters"
             :loading="loading"
             :error="error"
+            :labels="labels"
           />
 
           <CommentaryCard
@@ -628,6 +644,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :notes="notes"
             :loading="loading"
             :error="error"
+            :labels="labels"
           />
         </div>
       </div>
@@ -826,6 +843,74 @@ export const sampleNotes: ExecutiveSummaryDashboardNote[] = [
 ]
 ```
 
+## `executive-summary-copy.ts`
+
+```ts
+export const EXECUTIVE_SUMMARY_COPY = {
+  title: 'Executive summary',
+  description:
+    'Headline results for the quarter, progress on its goals, twelve-month trends and notes from the leads.',
+  quarter: 'Quarter',
+  export: 'Export',
+  loadError: (error: string) => `Couldn't load the executive summary. ${error}`,
+  retry: 'Retry',
+
+  scorecard: 'Scorecard',
+  comparison: 'vs last quarter',
+  revenue: 'Revenue',
+  revenueHint: 'Recognized revenue for the quarter.',
+  revenueTrendHint: 'Recognized revenue per month.',
+  activeUsers: 'Monthly active users',
+  activeUsersHint: 'People who signed in at least once in the last month of the quarter.',
+  activeUsersTrendHint: 'People who signed in at least once in the month.',
+  retention: 'Net revenue retention',
+  retentionHint: 'Revenue kept from existing customers, expansion included, over twelve months.',
+  retentionTrendHint: 'Trailing twelve months, measured at month end.',
+  nps: 'NPS',
+  npsHint: 'Net promoter score from the quarterly customer survey.',
+  npsTrendHint: 'Net promoter score from the monthly pulse survey.',
+  uptime: 'Uptime',
+  uptimeHint: 'Share of minutes every public service answered, averaged over the quarter.',
+  uptimeTrendHint: 'Share of minutes every public service answered.',
+  costPerRequest: 'Cost per request',
+  costPerRequestHint: 'Infrastructure spend divided by requests served. A rise is a regression.',
+  costPerRequestTrendHint: 'Infrastructure spend divided by requests served.',
+
+  emptyTitle: (quarter: string) => `No results reported for ${quarter}`,
+  emptyDescription:
+    'The scorecard, trends, goals and notes fill in once the quarter reports its first month.',
+  showQuarter: (quarter: string) => `Show ${quarter}`,
+
+  trends: 'Trends',
+  overMonths: (count: number) => `over ${count} months`,
+  chartEmptyTitle: (quarter: string) => `No results for ${quarter}`,
+  chartEmptyDescription: 'Nothing was reported in this period. Select a later quarter.',
+
+  goalsTitle: (quarter: string) => `${quarter} goals`,
+  goalProgress: (current: string, target: string) => `${current} of ${target}`,
+  goalsEmptyTitle: (quarter: string) => `No goal results for ${quarter}`,
+  goalsEmptyDescription: 'Progress appears once the quarter reports its first month.',
+
+  commentary: 'Commentary',
+  notesEmptyTitle: (quarter: string) => `No notes for ${quarter}`,
+  notesEmptyDescription: 'Leads add notes here when they review the quarter.',
+
+  csvSection: 'Section',
+  csvMetric: 'Metric',
+  csvValue: 'Value',
+  csvDetail: 'Change or target',
+  csvScorecard: 'Scorecard',
+  csvGoals: 'Goals',
+  csvDelta: (delta: number, comparison: string) => `${delta}% ${comparison}`,
+  csvTarget: (target: string, status: string) => `Target ${target}, ${status}`,
+  exported: 'CSV exported.',
+  exportFailed: 'The CSV could not be exported.',
+  exportFailedDescription: 'Try again in a moment.'
+}
+
+export type ExecutiveSummaryCopy = typeof EXECUTIVE_SUMMARY_COPY
+```
+
 ## `executive-summary-metrics.ts`
 
 ```ts
@@ -833,110 +918,115 @@ import type {
   ExecutiveSummaryDashboardFormat,
   ExecutiveSummaryDashboardMetric
 } from './dashboard-executive-summary.vue'
+import type { ExecutiveSummaryCopy } from './executive-summary-copy'
 
-export const scorecardTiles: {
+export const scorecardTiles = (
+  copy: ExecutiveSummaryCopy
+): {
   metric: ExecutiveSummaryDashboardMetric
   label: string
   description: string
   format: ExecutiveSummaryDashboardFormat
   inverse: boolean
-}[] = [
+}[] => [
   {
     metric: 'revenue',
-    label: 'Revenue',
-    description: 'Recognized revenue for the quarter.',
+    label: copy.revenue,
+    description: copy.revenueHint,
     format: 'currency',
     inverse: false
   },
   {
     metric: 'active-users',
-    label: 'Monthly active users',
-    description: 'People who signed in at least once in the last month of the quarter.',
+    label: copy.activeUsers,
+    description: copy.activeUsersHint,
     format: 'count',
     inverse: false
   },
   {
     metric: 'retention',
-    label: 'Net revenue retention',
-    description: 'Revenue kept from existing customers, expansion included, over twelve months.',
+    label: copy.retention,
+    description: copy.retentionHint,
     format: 'percentage',
     inverse: false
   },
   {
     metric: 'nps',
-    label: 'NPS',
-    description: 'Net promoter score from the quarterly customer survey.',
+    label: copy.nps,
+    description: copy.npsHint,
     format: 'score',
     inverse: false
   },
   {
     metric: 'uptime',
-    label: 'Uptime',
-    description: 'Share of minutes every public service answered, averaged over the quarter.',
+    label: copy.uptime,
+    description: copy.uptimeHint,
     format: 'uptime',
     inverse: false
   },
   {
     metric: 'cost-per-request',
-    label: 'Cost per request',
-    description: 'Infrastructure spend divided by requests served. A rise is a regression.',
+    label: copy.costPerRequest,
+    description: copy.costPerRequestHint,
     format: 'cost',
     inverse: true
   }
 ]
 
-export const trendCharts: {
+export const trendCharts = (
+  copy: ExecutiveSummaryCopy
+): {
   metric: ExecutiveSummaryDashboardMetric
   title: string
   description: string
   mark: 'area' | 'line'
   format: ExecutiveSummaryDashboardFormat
   min: number
-}[] = [
+}[] => [
   {
     metric: 'revenue',
-    title: 'Revenue',
-    description: 'Recognized revenue per month.',
+    title: copy.revenue,
+    description: copy.revenueTrendHint,
     mark: 'area',
     format: 'currency',
     min: 0
   },
   {
     metric: 'active-users',
-    title: 'Monthly active users',
-    description: 'People who signed in at least once in the month.',
+    title: copy.activeUsers,
+    description: copy.activeUsersTrendHint,
     mark: 'area',
     format: 'count',
     min: 0
   },
   {
     metric: 'retention',
-    title: 'Net revenue retention',
-    description: 'Trailing twelve months, measured at month end.',
+    title: copy.retention,
+    description: copy.retentionTrendHint,
     mark: 'line',
     format: 'percentage',
     min: 100
   },
   {
     metric: 'nps',
-    title: 'NPS',
-    description: 'Net promoter score from the monthly pulse survey.',
+    title: copy.nps,
+    description: copy.npsTrendHint,
     mark: 'line',
     format: 'score',
     min: 0
   },
   {
     metric: 'uptime',
-    title: 'Uptime',
-    description: 'Share of minutes every public service answered.',
+    title: copy.uptime,
+    description: copy.uptimeTrendHint,
     mark: 'line',
     format: 'uptime',
     min: 99.8
   },
   {
     metric: 'cost-per-request',
-    title: 'Cost per request',
-    description: 'Infrastructure spend divided by requests served.',
+    title: copy.costPerRequest,
+    description: copy.costPerRequestTrendHint,
     mark: 'line',
     format: 'cost',
     min: 0
@@ -953,8 +1043,10 @@ export const trendCharts: {
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
   import type { ExecutiveSummaryDashboardNote } from '../dashboard-executive-summary.vue'
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from '../executive-summary-copy'
 
   export interface CommentaryCardProps {
     /** The quarter the notes belong to. */
@@ -965,14 +1057,23 @@ export const trendCharts: {
     loading: boolean
     /** Why the notes could not load. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ExecutiveSummaryCopy>
   }
 
-  defineProps<CommentaryCardProps>()
+  const props = withDefaults(defineProps<CommentaryCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
   <Card
-    title="Commentary"
+    :title="copy.commentary"
     :padded="error !== ''"
   >
     <template #default>
@@ -1042,8 +1143,8 @@ export const trendCharts: {
         v-else
         size="small"
         icon="az az-comment"
-        :title="'No notes for ' + quarter"
-        description="Leads add notes here when they review the quarter."
+        :title="copy.notesEmptyTitle(quarter)"
+        :description="copy.notesEmptyDescription"
       />
     </template>
   </Card>
@@ -1059,11 +1160,13 @@ export const trendCharts: {
   import Progress from '@aziontech/ui/progress'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type {
     ExecutiveSummaryDashboardFormat,
     ExecutiveSummaryDashboardGoal
   } from '../dashboard-executive-summary.vue'
+  import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from '../executive-summary-copy'
 
   export interface GoalsCardProps {
     /** The quarter the goals belong to. */
@@ -1076,13 +1179,22 @@ export const trendCharts: {
     loading: boolean
     /** Why the goals could not load. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ExecutiveSummaryCopy>
   }
 
-  defineProps<GoalsCardProps>()
+  const props = withDefaults(defineProps<GoalsCardProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<ExecutiveSummaryCopy>(() => ({
+    ...EXECUTIVE_SUMMARY_COPY,
+    ...props.labels
+  }))
 </script>
 
 <template>
-  <Card :title="quarter + ' goals'">
+  <Card :title="copy.goalsTitle(quarter)">
     <template #default>
       <div
         v-if="error"
@@ -1135,7 +1247,10 @@ export const trendCharts: {
             :severity="goal.status.severity"
             :aria-label="goal.label"
             :aria-valuetext="
-              formatters[goal.format](goal.current) + ' of ' + formatters[goal.format](goal.target)
+              copy.goalProgress(
+                formatters[goal.format](goal.current),
+                formatters[goal.format](goal.target)
+              )
             "
           />
           <div
@@ -1145,8 +1260,12 @@ export const trendCharts: {
               class="tabular-nums"
               dir="auto"
             >
-              {{ formatters[goal.format](goal.current) }} of
-              {{ formatters[goal.format](goal.target) }}
+              {{
+                copy.goalProgress(
+                  formatters[goal.format](goal.current),
+                  formatters[goal.format](goal.target)
+                )
+              }}
             </span>
             <span
               class="tabular-nums"
@@ -1160,8 +1279,8 @@ export const trendCharts: {
         v-else
         size="small"
         icon="az az-flag"
-        :title="'No goal results for ' + quarter"
-        description="Progress appears once the quarter reports its first month."
+        :title="copy.goalsEmptyTitle(quarter)"
+        :description="copy.goalsEmptyDescription"
       />
     </template>
   </Card>

@@ -102,6 +102,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string of the shell lives in `docs-copy.ts`; pass `labels` with any key (`{ ctaTitle: 'Pronto para construir?' }`) to replace it.
 - **Article headings:** verb-led tasks in sentence case: `Create the function`, `Verify the response`.
 - **Navigation rows:** page titles exactly as the `h1` reads.
 - **Step titles:** imperative, ending with a period when the step is a sentence: `Open Azion Console.`
@@ -161,8 +162,9 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
-  import { provide, ref } from 'vue'
+  import { computed, provide, ref } from 'vue'
 
+  import { DOCS_COPY, type DocsCopy } from './docs-copy'
   import { ShellDocsInjectionKey } from './injection-key'
   import {
     sampleFooterColumns,
@@ -190,6 +192,8 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
     href: string
   }
 
+  export type ShellDocsLabels = Partial<DocsCopy>
+
   export interface ShellDocsProps {
     /** The top-bar sections. Left out, the sample sections render. */
     sections?: DocLayoutSection[]
@@ -201,14 +205,17 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
     footerColumns?: ShellDocsFooterColumn[]
     /** The footer's social profiles. Left out, the sample profiles render. */
     socials?: ShellDocsSocial[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ShellDocsLabels
   }
 
-  withDefaults(defineProps<ShellDocsProps>(), {
+  const props = withDefaults(defineProps<ShellDocsProps>(), {
     sections: () => sampleSections,
     navigation: () => sampleNavigation,
     outlineGroups: () => sampleOutlineGroups,
     footerColumns: () => sampleFooterColumns,
-    socials: () => sampleSocials
+    socials: () => sampleSocials,
+    labels: () => ({})
   })
 
   const slots = defineSlots<{
@@ -216,7 +223,12 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
     default?(): unknown
   }>()
 
-  const crumbs = [{ label: 'Functions', href: '/docs/functions' }, { label: 'Getting started' }]
+  const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
+
+  const crumbs = computed(() => [
+    { label: copy.value.articleSection, href: '/docs/functions' },
+    { label: copy.value.articleTitle }
+  ])
 
   const pageId = ref('')
   provide(ShellDocsInjectionKey, pageId)
@@ -240,46 +252,41 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
         class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
       >
         <DocPageHeader
-          title="Getting started"
-          description="Create a function, instantiate it in an application, and verify the response from the edge."
+          :title="copy.articleTitle"
+          :description="copy.articleDescription"
           :breadcrumbs="crumbs"
         />
         <DocProse>
           <DocHeading
             anchor="prerequisites"
             :level="2"
-            >Prerequisites</DocHeading
+            >{{ copy.prerequisitesHeading }}</DocHeading
           >
-          <p>An Azion account and an application that already answers on its Azion domain.</p>
+          <p>{{ copy.prerequisitesText }}</p>
           <DocHeading
             anchor="create-the-function"
             :level="2"
-            >Create the function</DocHeading
+            >{{ copy.createHeading }}</DocHeading
           >
-          <p>
-            Open Functions in the console, select Create Function, paste your handler and save it.
-          </p>
+          <p>{{ copy.createText }}</p>
           <DocHeading
             anchor="instantiate-the-function"
             :level="2"
-            >Instantiate it in your application</DocHeading
+            >{{ copy.instantiateHeading }}</DocHeading
           >
-          <p>
-            On the application's Functions tab, add an instance pointing at the function you just
-            created.
-          </p>
+          <p>{{ copy.instantiateText }}</p>
           <DocHeading
             anchor="verify-the-response"
             :level="2"
-            >Verify the response</DocHeading
+            >{{ copy.verifyHeading }}</DocHeading
           >
-          <p>Request the domain and read the header the function sets.</p>
+          <p>{{ copy.verifyText }}</p>
           <DocHeading
             anchor="next-steps"
             :level="2"
-            >Next steps</DocHeading
+            >{{ copy.nextStepsHeading }}</DocHeading
           >
-          <p>Read the limits before you move a production route onto the function.</p>
+          <p>{{ copy.nextStepsText }}</p>
         </DocProse>
       </article>
     </slot>
@@ -289,13 +296,13 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
         icon="az az-github"
         variant="outline"
         size="medium"
-        aria-label="Azion on GitHub (opens in a new tab)"
+        :aria-label="copy.githubLink"
         href="https://github.com/aziontech"
         target="_blank"
         class="shrink-0"
       />
       <Button
-        label="Console"
+        :label="copy.console"
         variant="secondary"
         size="medium"
         class="shrink-0"
@@ -306,17 +313,17 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
     <template #navigation-footer>
       <ThemeSwitcher
         v-model="theme"
-        aria-label="Theme"
+        :aria-label="copy.theme"
       />
     </template>
 
     <template #aside>
       <DocCallToAction
-        title="Ready to build?"
-        :primary-action="{ label: 'Start for free', href: 'https://console.azion.com/signup' }"
-        :secondary-action="{ label: 'See our plans', href: 'https://www.azion.com/en/pricing/' }"
+        :title="copy.ctaTitle"
+        :primary-action="{ label: copy.startForFree, href: 'https://console.azion.com/signup' }"
+        :secondary-action="{ label: copy.seePlans, href: 'https://www.azion.com/en/pricing/' }"
       >
-        Deploy your first application in minutes.
+        {{ copy.ctaBody }}
       </DocCallToAction>
     </template>
 
@@ -324,9 +331,9 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
       <div class="w-full border-t border-(--border-default)">
         <Footer
           variant="content"
-          aria-label="Footer"
+          :aria-label="copy.footer"
           home-href="/"
-          home-aria-label="Azion home"
+          :home-aria-label="copy.homeLink"
         >
           <Footer.Column
             v-for="column in footerColumns"
@@ -348,7 +355,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
               variant="ghost"
               size="small"
               :icon="social.icon"
-              :aria-label="`${social.label} (opens in a new tab)`"
+              :aria-label="copy.socialLink(social.label)"
               :href="social.href"
               target="_blank"
             />
@@ -357,7 +364,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
           <template #status>
             <StatusIndicator
               severity="success"
-              label="All systems operational"
+              :label="copy.systemsOperational"
             />
           </template>
 
@@ -524,4 +531,44 @@ export const sampleSocials: ShellDocsSocial[] = [
   { icon: 'az az-discord', label: 'Azion on Discord', href: 'https://discord.gg/azion' },
   { icon: 'az az-reddit', label: 'Azion on Reddit', href: 'https://www.reddit.com/r/aziontech' }
 ]
+```
+
+## `docs-copy.ts`
+
+```ts
+export const DOCS_COPY = {
+  githubLink: 'Azion on GitHub (opens in a new tab)',
+  console: 'Console',
+  theme: 'Theme',
+
+  ctaTitle: 'Ready to build?',
+  ctaBody: 'Deploy your first application in minutes.',
+  startForFree: 'Start for free',
+  seePlans: 'See our plans',
+
+  footer: 'Footer',
+  homeLink: 'Azion home',
+  socialLink: (platform: string) => `${platform} (opens in a new tab)`,
+  systemsOperational: 'All systems operational',
+
+  articleSection: 'Functions',
+  articleTitle: 'Getting started',
+  articleDescription:
+    'Create a function, instantiate it in an application, and verify the response from the edge.',
+  prerequisitesHeading: 'Prerequisites',
+  prerequisitesText:
+    'An Azion account and an application that already answers on its Azion domain.',
+  createHeading: 'Create the function',
+  createText:
+    'Open Functions in the console, select Create Function, paste your handler and save it.',
+  instantiateHeading: 'Instantiate it in your application',
+  instantiateText:
+    "On the application's Functions tab, add an instance pointing at the function you just created.",
+  verifyHeading: 'Verify the response',
+  verifyText: 'Request the domain and read the header the function sets.',
+  nextStepsHeading: 'Next steps',
+  nextStepsText: 'Read the limits before you move a production route onto the function.'
+}
+
+export type DocsCopy = typeof DOCS_COPY
 ```

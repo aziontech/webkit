@@ -32,5 +32,8 @@
   }
  ],
  "sfcFile": "blocks/state/state-error-page/state-error-page.vue",
- "guidelinesFile": "blocks/state/state-error-page/guidelines.md"
+ "guidelinesFile": "blocks/state/state-error-page/guidelines.md",
+ "fileSources": [
+  "error-page-copy.ts"
+ ]
 }

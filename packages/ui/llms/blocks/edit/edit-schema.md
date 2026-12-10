@@ -141,6 +141,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/schema-copy.ts`; pass `labels` with any key (`{ createTable: 'Criar tabela' }`) to replace it.
 - **Titles:** `Create table`, `Add column`, `Insert row`, `Change the type of <column>`, `Truncate <table>`.
 - **Buttons:** the title's verb and object: `Create table`, `Add column`, `Insert row`, `Change type`, `Truncate table`; Cancel beside each.
 - **Errors:** `This field is required.`, `Start with a letter or an underscore; use letters, numbers and underscores.`, `Another column is also named email.`, `Add at least one named column.`, `customers already has a column named email.`, `email cannot be NULL. Enter a value.`
@@ -198,6 +199,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
   import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import { createdDescription } from './lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from './lib/schema-copy'
   import AddColumnDrawer from './parts/add-column-drawer.vue'
   import ChangeTypeDialog from './parts/change-type-dialog.vue'
   import CreateTableDrawer from './parts/create-table-drawer.vue'
@@ -312,7 +314,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
     defaultAlterColumn?: string
     /** The open drawer starts as if submitted, so its validation messages show. */
     defaultSubmitted?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SchemaEditorLabels
   }
+
+  /** The editor's own copy; any key replaces the English default. */
+  export type SchemaEditorLabels = Partial<SchemaCopy>
 
   type PendingChange = {
     kind: SchemaEditorDialog
@@ -330,7 +337,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
     defaultColumn: () => ({}),
     defaultRow: undefined,
     defaultAlterColumn: '',
-    defaultSubmitted: false
+    defaultSubmitted: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -350,6 +358,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
   const dialog = defineModel<SchemaEditorDialog>('dialog', { default: 'create' })
   const tableName = defineModel<string>('table', { default: '' })
 
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
   const database = computed(() => props.database || sampleDatabase)
   const source = computed<SchemaEditorTable[]>(() => props.tables ?? sampleTables)
   const items = ref<SchemaEditorTable[]>([])
@@ -423,12 +432,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
         ]
         tableName.value = name
         createOpen.value = false
-        toast.success(`Table ${name} created.`, {
+        toast.success(copy.value.tableCreatedToast(name), {
           ...TOAST,
-          description: createdDescription(rows.length, relations.length),
+          description: createdDescription(copy.value, rows.length, relations.length),
           actions: [
-            { label: 'Insert row', onClick: () => openRow() },
-            { label: 'Add column', onClick: () => openColumn() }
+            { label: copy.value.insertRow, onClick: () => openRow() },
+            { label: copy.value.addColumn, onClick: () => openColumn() }
           ]
         })
       }
@@ -446,9 +455,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       apply: () => {
         target.columns = [...target.columns, column]
         columnOpen.value = false
-        toast.success(`Column ${column.name} added to ${target.name}.`, {
+        toast.success(copy.value.columnAddedToast(column.name, target.name), {
           ...TOAST,
-          actions: [{ label: 'Change type', onClick: () => openAlter(column.name) }]
+          actions: [{ label: copy.value.changeType, onClick: () => openAlter(column.name) }]
         })
       }
     }
@@ -465,9 +474,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       apply: () => {
         target.rowCount += 1
         rowOpen.value = false
-        toast.success(`Row inserted into ${target.name}.`, {
+        toast.success(copy.value.rowInsertedToast(target.name), {
           ...TOAST,
-          actions: [{ label: 'Insert another', onClick: () => openRow() }]
+          actions: [{ label: copy.value.insertAnother, onClick: () => openRow() }]
         })
       }
     }
@@ -486,9 +495,9 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       apply: () => {
         column.type = type
         alterOpen.value = false
-        toast.success(`${column.name} is now ${type}.`, {
+        toast.success(copy.value.typeChangedToast(column.name, type), {
           ...TOAST,
-          actions: [{ label: 'Change again', onClick: () => openAlter(column.name) }]
+          actions: [{ label: copy.value.changeAgain, onClick: () => openAlter(column.name) }]
         })
       }
     }
@@ -506,25 +515,22 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       apply: () => {
         target.rowCount = 0
         truncateOpen.value = false
-        toast.success(
-          `${target.name} truncated. ${removed} ${removed === 1 ? 'row' : 'rows'} removed.`,
-          {
-            ...TOAST,
-            actions: [{ label: 'Insert row', onClick: () => openRow() }]
-          }
-        )
+        toast.success(copy.value.truncatedToast(target.name, removed), {
+          ...TOAST,
+          actions: [{ label: copy.value.insertRow, onClick: () => openRow() }]
+        })
       }
     }
     toast.dismiss(SCHEMA_TOAST)
     emit('truncate', event, target)
   }
 
-  const FAILURES: Partial<Record<SchemaEditorDialog, string>> = {
-    column: "The column wasn't added.",
-    row: "The row wasn't inserted.",
-    alter: "The type wasn't changed.",
-    truncate: "The table wasn't truncated."
-  }
+  const failures = computed<Partial<Record<SchemaEditorDialog, string>>>(() => ({
+    column: copy.value.columnFailed,
+    row: copy.value.rowFailed,
+    alter: copy.value.typeFailed,
+    truncate: copy.value.truncateFailed
+  }))
   const showFailure = () => {
     const change = pending.value
     if (!change || !props.error) return
@@ -532,10 +538,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       createServerError.value = props.error
       return
     }
-    toast.error(FAILURES[change.kind] ?? '', {
+    toast.error(failures.value[change.kind] ?? '', {
       ...TOAST,
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => change.retry(event) }
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => change.retry(event) }
     })
   }
   watch(
@@ -571,6 +577,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
   <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
     <SchemaColumnsTable
       :table="table"
+      :labels="labels"
       @add-column="openColumn"
       @insert-row="openRow"
       @table-action="onTableAction"
@@ -588,6 +595,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       :default-draft="defaultDraft"
       :default-csv="defaultCsv"
       :default-submitted="defaultSubmitted && dialog === 'create'"
+      :labels="labels"
       @submit="submitCreate"
     />
 
@@ -599,6 +607,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       :submitting="submitting"
       :default-column="defaultColumn"
       :default-submitted="defaultSubmitted && dialog === 'column'"
+      :labels="labels"
       @submit="submitColumn"
     />
 
@@ -609,6 +618,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       :submitting="submitting"
       :default-row="defaultRow"
       :default-submitted="defaultSubmitted && dialog === 'row'"
+      :labels="labels"
       @submit="submitRow"
     />
 
@@ -619,6 +629,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       :column="alterColumn"
       :current="alterCurrent"
       :submitting="submitting"
+      :labels="labels"
       @confirm="confirmAlter"
     />
 
@@ -626,6 +637,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
       v-model:open="truncateOpen"
       :table="table"
       :submitting="submitting"
+      :labels="labels"
       @confirm="confirmTruncate"
     />
   </div>
@@ -695,10 +707,20 @@ export const sampleRelations: SchemaEditorRelation[] = [
 
 ```ts
 import { useFilePicker } from '@aziontech/ui/use-file-picker'
-import { computed, type ComputedRef, type DeepReadonly, readonly, type Ref, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type DeepReadonly,
+  type MaybeRefOrGetter,
+  readonly,
+  type Ref,
+  ref,
+  toValue
+} from 'vue'
 
 import type { SchemaEditorCsvFile } from '../edit-schema.vue'
 import { type CsvRow, parseCsv } from '../lib/csv'
+import type { SchemaCopy } from '../lib/schema-copy'
 
 /** A CSV file picked or dropped, parsed into headers and rows. */
 export interface UseCsvImportReturn {
@@ -723,6 +745,7 @@ export interface UseCsvImportReturn {
 }
 
 export function useCsvImport(
+  copy: MaybeRefOrGetter<SchemaCopy>,
   onRead: (file: SchemaEditorCsvFile, headers: string[], rows: CsvRow[]) => void
 ): UseCsvImportReturn {
   const picker = useFilePicker({ accept: '.csv,text/csv' })
@@ -741,7 +764,7 @@ export function useCsvImport(
     const parsed = parseCsv(text)
     file.value = next
     if (!parsed) {
-      error.value = 'The first line must name every column.'
+      error.value = toValue(copy).csvNoHeader
       return
     }
     headers.value = parsed.headers
@@ -754,7 +777,7 @@ export function useCsvImport(
     if (!/\.csv$/i.test(picked.name)) {
       clear()
       file.value = { name: picked.name, size: picked.size, type: picked.type }
-      error.value = 'Choose a .csv file.'
+      error.value = toValue(copy).csvWrongType
       return
     }
     apply({ name: picked.name, size: picked.size, type: 'text/csv' }, await picked.text())
@@ -780,44 +803,55 @@ export function useCsvImport(
 ## `lib/column-types.ts`
 
 ```ts
+import type { SchemaCopy } from './schema-copy'
+
 interface ColumnType {
   value: string
   description: string
   glyph: string
 }
 
-export const TYPES: ColumnType[] = [
-  { value: 'int2', description: 'Signed two-byte integer', glyph: '#' },
-  { value: 'int4', description: 'Signed four-byte integer', glyph: '#' },
-  { value: 'int8', description: 'Signed eight-byte integer', glyph: '#' },
-  { value: 'float4', description: 'Single precision floating-point number', glyph: '#' },
-  { value: 'float8', description: 'Double precision floating-point number', glyph: '#' },
-  { value: 'numeric', description: 'Exact number of selectable precision', glyph: '#' },
-  { value: 'json', description: 'Textual JSON data', glyph: '{}' },
-  { value: 'jsonb', description: 'Binary JSON data, decomposed', glyph: '{}' },
-  { value: 'text', description: 'Variable-length character string', glyph: 'T' },
-  { value: 'varchar', description: 'Variable-length string with a limit', glyph: 'T' },
-  { value: 'uuid', description: 'Universally unique identifier', glyph: '#' },
-  { value: 'bool', description: 'Logical boolean, true or false', glyph: 'B' },
-  { value: 'date', description: 'Calendar date: year, month, day', glyph: '@' },
-  { value: 'timestamp', description: 'Date and time', glyph: '@' },
-  { value: 'timestamptz', description: 'Date and time, with time zone', glyph: '@' }
+type TypeKey = Exclude<
+  keyof SchemaCopy & `type${string}`,
+  'typeLabel' | 'typeChangedToast' | 'typeFailed'
+>
+
+const TYPE_ROWS: [value: string, key: TypeKey, glyph: string][] = [
+  ['int2', 'typeInt2', '#'],
+  ['int4', 'typeInt4', '#'],
+  ['int8', 'typeInt8', '#'],
+  ['float4', 'typeFloat4', '#'],
+  ['float8', 'typeFloat8', '#'],
+  ['numeric', 'typeNumeric', '#'],
+  ['json', 'typeJson', '{}'],
+  ['jsonb', 'typeJsonb', '{}'],
+  ['text', 'typeText', 'T'],
+  ['varchar', 'typeVarchar', 'T'],
+  ['uuid', 'typeUuid', '#'],
+  ['bool', 'typeBool', 'B'],
+  ['date', 'typeDate', '@'],
+  ['timestamp', 'typeTimestamp', '@'],
+  ['timestamptz', 'typeTimestamptz', '@']
 ]
+
+export const columnTypes = (copy: SchemaCopy): ColumnType[] =>
+  TYPE_ROWS.map(([value, key, glyph]) => ({ value, description: copy[key], glyph }))
 
 export const INTEGER_TYPES = ['int2', 'int4', 'int8']
 
-export const ON_DELETE = [
-  { value: 'NO ACTION', label: 'No action' },
-  { value: 'CASCADE', label: 'Cascade' },
-  { value: 'SET NULL', label: 'Set null' }
+export const onDeleteOptions = (copy: SchemaCopy) => [
+  { value: 'NO ACTION', label: copy.onDeleteNoAction },
+  { value: 'CASCADE', label: copy.onDeleteCascade },
+  { value: 'SET NULL', label: copy.onDeleteSetNull }
 ]
 
-export const glyphOf = (value: string) => TYPES.find((type) => type.value === value)?.glyph ?? '#'
+export const glyphOf = (value: string) => TYPE_ROWS.find((row) => row[0] === value)?.[2] ?? '#'
 
-export const filterTypes = (query: string) => {
+export const filterTypes = (copy: SchemaCopy, query: string) => {
+  const types = columnTypes(copy)
   const term = query.trim().toLowerCase()
-  if (!term) return TYPES
-  return TYPES.filter(
+  if (!term) return types
+  return types.filter(
     (type) => type.value.includes(term) || type.description.toLowerCase().includes(term)
   )
 }
@@ -858,6 +892,7 @@ export const parseCsv = (text: string): { headers: string[]; rows: CsvRow[] } | 
 
 ```ts
 import type { SchemaEditorRelation } from '../edit-schema.vue'
+import type { SchemaCopy } from './schema-copy'
 
 export interface DraftColumn {
   key: string
@@ -873,18 +908,18 @@ export interface DraftTable {
   relations: SchemaEditorRelation[]
 }
 
-export const columnDefinition = [
-  { key: 'name', label: 'Name', required: true },
-  { key: 'type', label: 'Type' },
-  { key: 'defaultValue', label: 'Default' },
-  { key: 'primaryKey', label: 'Primary' }
+export const columnDefinition = (copy: SchemaCopy) => [
+  { key: 'name', label: copy.columnNameHeader, required: true },
+  { key: 'type', label: copy.columnTypeHeader },
+  { key: 'defaultValue', label: copy.columnDefaultHeader },
+  { key: 'primaryKey', label: copy.columnPrimaryHeader }
 ]
 
-export const relationDefinition = [
-  { key: 'column', label: 'Column', required: true },
-  { key: 'table', label: 'References table', required: true },
-  { key: 'references', label: 'References column', required: true },
-  { key: 'onDelete', label: 'On delete' }
+export const relationDefinition = (copy: SchemaCopy) => [
+  { key: 'column', label: copy.relationColumnHeader, required: true },
+  { key: 'table', label: copy.relationTableHeader, required: true },
+  { key: 'references', label: copy.relationReferencesHeader, required: true },
+  { key: 'onDelete', label: copy.relationOnDeleteHeader }
 ]
 
 export const createDraftIds = () => {
@@ -928,31 +963,178 @@ export const duplicateNamesOf = (columns: DraftColumn[]) => {
   return new Set([...seen].filter(([, count]) => count > 1).map(([name]) => name))
 }
 
-export const tableNameProblem = (name: string) => {
-  if (!name.trim()) return 'This field is required.'
-  if (!/^[a-z_][a-z0-9_]*$/i.test(name.trim())) {
-    return 'Start with a letter or an underscore; use letters, numbers and underscores.'
-  }
+export const tableNameProblem = (name: string, copy: SchemaCopy) => {
+  if (!name.trim()) return copy.fieldRequired
+  if (!/^[a-z_][a-z0-9_]*$/i.test(name.trim())) return copy.tableNameInvalid
   return ''
 }
 
-export const relationErrorOf = (relation: SchemaEditorRelation) => {
+export const relationErrorOf = (relation: SchemaEditorRelation, copy: SchemaCopy) => {
   const missing = (['column', 'table', 'references'] as const).find((key) => !relation[key])
-  return missing
-    ? { [missing]: 'Choose the column, the table and the column it references.' }
-    : undefined
+  return missing ? { [missing]: copy.relationIncomplete } : undefined
 }
 
 export const relationIncomplete = (relation: SchemaEditorRelation) =>
   !relation.column || !relation.table || !relation.references
 
-export const createdDescription = (rows: number, relations: number) =>
-  [
-    rows ? `${rows} ${rows === 1 ? 'row' : 'rows'} imported from CSV.` : '',
-    relations ? `${relations} foreign ${relations === 1 ? 'key' : 'keys'} added.` : ''
-  ]
+export const createdDescription = (copy: SchemaCopy, rows: number, relations: number) =>
+  [rows ? copy.rowsImported(rows) : '', relations ? copy.foreignKeysAdded(relations) : '']
     .filter(Boolean)
     .join(' ') || undefined
+```
+
+## `lib/schema-copy.ts`
+
+```ts
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+
+export const SCHEMA_COPY = {
+  tableColumnHeader: 'Column',
+  tableTypeHeader: 'Type',
+  tableConstraintsHeader: 'Constraints',
+  tableColumnsOf: (table: string) => `Columns of ${table}`,
+  tableRowCount: (count: number) => plural(count, 'row', 'rows'),
+  tableActions: 'Table actions',
+  addColumn: 'Add column',
+  insertRow: 'Insert row',
+  createTable: 'Create table',
+  truncateTable: 'Truncate table',
+  changeType: 'Change type',
+  noConstraints: 'None',
+
+  tableCreatedToast: (name: string) => `Table ${name} created.`,
+  rowsImported: (count: number) => `${plural(count, 'row', 'rows')} imported from CSV.`,
+  foreignKeysAdded: (count: number) => `${count} foreign ${count === 1 ? 'key' : 'keys'} added.`,
+  columnAddedToast: (column: string, table: string) => `Column ${column} added to ${table}.`,
+  rowInsertedToast: (table: string) => `Row inserted into ${table}.`,
+  insertAnother: 'Insert another',
+  typeChangedToast: (column: string, type: string) => `${column} is now ${type}.`,
+  changeAgain: 'Change again',
+  truncatedToast: (table: string, removed: number) =>
+    `${table} truncated. ${plural(removed, 'row', 'rows')} removed.`,
+  columnFailed: "The column wasn't added.",
+  rowFailed: "The row wasn't inserted.",
+  typeFailed: "The type wasn't changed.",
+  truncateFailed: "The table wasn't truncated.",
+  retry: 'Retry',
+
+  cancel: 'Cancel',
+  fieldRequired: 'This field is required.',
+  nameLabel: 'Name',
+  typeLabel: 'Type',
+  columnNamePlaceholder: 'column_name',
+  nullPlaceholder: 'NULL',
+
+  searchTypes: 'Search types',
+  dataTypes: 'Data types',
+  typeInt2: 'Signed two-byte integer',
+  typeInt4: 'Signed four-byte integer',
+  typeInt8: 'Signed eight-byte integer',
+  typeFloat4: 'Single precision floating-point number',
+  typeFloat8: 'Double precision floating-point number',
+  typeNumeric: 'Exact number of selectable precision',
+  typeJson: 'Textual JSON data',
+  typeJsonb: 'Binary JSON data, decomposed',
+  typeText: 'Variable-length character string',
+  typeVarchar: 'Variable-length string with a limit',
+  typeUuid: 'Universally unique identifier',
+  typeBool: 'Logical boolean, true or false',
+  typeDate: 'Calendar date: year, month, day',
+  typeTimestamp: 'Date and time',
+  typeTimestamptz: 'Date and time, with time zone',
+  onDeleteNoAction: 'No action',
+  onDeleteCascade: 'Cascade',
+  onDeleteSetNull: 'Set null',
+
+  addColumnDescription: (table: string) => `The column is added at the end of ${table}.`,
+  columnGroup: 'Column',
+  columnGroupHint: 'Its name, type and the value rows get when they leave it empty.',
+  columnNameTaken: (table: string, name: string) => `${table} already has a column named ${name}.`,
+  defaultValueLabel: 'Default value',
+  defaultValueDescription:
+    'Applies to rows that do not supply a value. Leave it empty for NULL, or use an expression such as now().',
+  constraintsGroup: 'Constraints',
+  constraintsGroupHint:
+    'A primary key is always NOT NULL, so turning it on also turns on Not null.',
+  primaryKey: 'Primary key',
+  primaryKeyDescription: "Use this column as the table's primary key.",
+  notNull: 'Not null',
+  notNullAlwaysOn: 'Always on for a primary key.',
+  notNullDescription: 'Require a value in every row.',
+
+  createTableDescription: (database: string) =>
+    `Define the table name and its columns in ${database}, or start from a CSV file. Drag a column's grip, or focus it and use the arrow keys, to reorder.`,
+  generalGroup: 'General',
+  generalGroupHint: 'Names the table inside this database.',
+  createFailed: (error: string) =>
+    `The table wasn't created. ${error} Your columns are kept; pick another name and create it again.`,
+  tableNameDescription:
+    'For example, users. Every query addresses it, so it cannot be changed later without rewriting them.',
+  tableNameInvalid: 'Start with a letter or an underscore; use letters, numbers and underscores.',
+  duplicateColumn: (name: string) => `Another column is also named ${name}.`,
+  noNamedColumns: 'Add at least one named column.',
+
+  columnsGroup: 'Columns',
+  columnsGroupHint: "The table's schema, created in this order. A primary key is NOT NULL.",
+  aboutDataTypes: 'About data types',
+  aboutDataTypesNewTab: 'About data types (opens in a new tab)',
+  removeColumn: 'Remove column',
+  columnsLabel: 'Columns',
+  columnNameHeader: 'Name',
+  columnTypeHeader: 'Type',
+  columnDefaultHeader: 'Default',
+  columnPrimaryHeader: 'Primary',
+
+  foreignKeysGroup: 'Foreign keys',
+  foreignKeysGroupHint:
+    'Optional. Tie a column to a row in another table, so a value that does not exist there is refused.',
+  addForeignKey: 'Add foreign key',
+  removeForeignKey: 'Remove foreign key',
+  noForeignKeys: 'No foreign keys.',
+  foreignKeysLabel: 'Foreign keys',
+  relationColumnHeader: 'Column',
+  relationTableHeader: 'References table',
+  relationReferencesHeader: 'References column',
+  relationOnDeleteHeader: 'On delete',
+  columnPlaceholder: 'Column',
+  tablePlaceholder: 'Table',
+  relationIncomplete: 'Choose the column, the table and the column it references.',
+
+  csvGroup: 'Import data from CSV',
+  csvGroupHint:
+    'Optional. The first line names the columns; the types are guessed from the values and can be changed below. Every row is inserted after the table is created.',
+  csvDropDescription: 'One .csv file, comma-separated, up to 10 MB.',
+  browseFiles: 'Browse files',
+  csvRead: (columns: number, rows: number, shown: number) =>
+    `${columns} columns and ${plural(rows, 'row', 'rows')} read. The first ${shown} below; the columns were filled from the header.`,
+  csvPreview: 'CSV preview',
+  csvNoHeader: 'The first line must name every column.',
+  csvWrongType: 'Choose a .csv file.',
+
+  insertRowDescription: (table: string) =>
+    `One field per column of ${table}, in the table's own order.`,
+  cannotBeNull: (column: string) => `${column} cannot be NULL. Enter a value.`,
+  generatedHint: 'Generated by the database.',
+  usesDefaultHint: (value: string) => `Empty uses the default, ${value}.`,
+  requiredHint: 'Required.',
+  storesNullHint: 'Empty stores NULL.',
+  generatedPlaceholder: 'Automatically generated',
+
+  changeTypeTitle: (column: string) => `Change the type of ${column}`,
+  changeTypeWarning:
+    "Changing a type rebuilds the table and copies every row. It can't be undone, and values that don't fit the new type make it fail.",
+  newType: 'New type',
+  currentType: (type: string) => `Currently ${type}. Review the statements that will run.`,
+  statementsLabel: 'Statements that will run',
+
+  truncateTitle: (table: string) => `Truncate ${table}`,
+  truncateWarning: "Once confirmed, this action can't be reversed.",
+  truncateDescription: (table: string, rows: number) =>
+    `Every row of ${table} is removed (${rows} now). The columns, their types and constraints stay as they are.`,
+  statementLabel: 'Statement that will run'
+}
+
+export type SchemaCopy = typeof SCHEMA_COPY
 ```
 
 ## `parts/add-column-drawer.vue`
@@ -975,15 +1157,21 @@ export const createdDescription = (rows: number, relations: number) =>
     SchemaEditorColumnForm,
     SchemaEditorTable
   } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
   import DrawerFormFooter from './drawer-form-footer.vue'
 
-  const props = defineProps<{
-    table: SchemaEditorTable | undefined
-    submitting: boolean
-    defaultColumn: Partial<SchemaEditorColumnForm>
-    defaultSubmitted: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      submitting: boolean
+      defaultColumn: Partial<SchemaEditorColumnForm>
+      defaultSubmitted: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: Event, column: SchemaEditorColumn]
@@ -991,6 +1179,8 @@ export const createdDescription = (rows: number, relations: number) =>
 
   const open = defineModel<boolean>('open', { required: true })
   const typeQuery = defineModel<string>('typeQuery', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const blankColumn = (): SchemaEditorColumnForm => ({
     name: '',
@@ -1004,9 +1194,9 @@ export const createdDescription = (rows: number, relations: number) =>
   const columnNameError = computed(() => {
     if (!columnSubmitted.value) return ''
     const name = columnForm.name.trim()
-    if (!name) return 'This field is required.'
+    if (!name) return copy.value.fieldRequired
     if (props.table?.columns.some((column) => column.name === name.toLowerCase())) {
-      return `${props.table.name} already has a column named ${name}.`
+      return copy.value.columnNameTaken(props.table.name, name)
     }
     return ''
   })
@@ -1042,15 +1232,15 @@ export const createdDescription = (rows: number, relations: number) =>
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Add column"
+        :aria-label="copy.addColumn"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Add column</DrawerTitle>
+            <DrawerTitle>{{ copy.addColumn }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              The column is added at the end of {{ table?.name }}.
+              {{ copy.addColumnDescription(table?.name ?? '') }}
             </p>
           </div>
         </PanelHeader>
@@ -1059,77 +1249,71 @@ export const createdDescription = (rows: number, relations: number) =>
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Add column</legend>
+            <legend class="sr-only">{{ copy.addColumn }}</legend>
             <SettingsGroup
-              label="Column"
-              hint="Its name, type and the value rows get when they leave it empty."
+              :label="copy.columnGroup"
+              :hint="copy.columnGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
                 <Field :invalid="!!columnNameError">
-                  <Field.Label>Name</Field.Label>
+                  <Field.Label>{{ copy.nameLabel }}</Field.Label>
                   <Input
                     v-model="columnForm.name"
                     size="large"
                     class="w-full"
-                    placeholder="column_name"
+                    :placeholder="copy.columnNamePlaceholder"
                     autocomplete="off"
                   />
                   <Field.Error v-if="columnNameError">{{ columnNameError }}</Field.Error>
                 </Field>
                 <Field>
-                  <Field.Label>Type</Field.Label>
+                  <Field.Label>{{ copy.typeLabel }}</Field.Label>
                   <ColumnTypeSelect
                     v-model:type="columnForm.type"
                     v-model:query="typeQuery"
+                    :labels="labels"
                     searchable
                   />
                 </Field>
                 <Field>
-                  <Field.Label>Default value</Field.Label>
+                  <Field.Label>{{ copy.defaultValueLabel }}</Field.Label>
                   <Input
                     v-model="columnForm.defaultValue"
                     size="large"
                     class="w-full"
-                    placeholder="NULL"
+                    :placeholder="copy.nullPlaceholder"
                     autocomplete="off"
                   />
-                  <Field.Description
-                    >Applies to rows that do not supply a value. Leave it empty for NULL, or use an
-                    expression such as now().</Field.Description
-                  >
+                  <Field.Description>{{ copy.defaultValueDescription }}</Field.Description>
                 </Field>
               </div>
             </SettingsGroup>
             <SettingsGroup
-              label="Constraints"
-              hint="A primary key is always NOT NULL, so turning it on also turns on Not null."
+              :label="copy.constraintsGroup"
+              :hint="copy.constraintsGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                 <Field orientation="horizontal">
                   <Field.Content>
-                    <Field.Title>Primary key</Field.Title>
-                    <Field.Description
-                      >Use this column as the table's primary key.</Field.Description
-                    >
+                    <Field.Title>{{ copy.primaryKey }}</Field.Title>
+                    <Field.Description>{{ copy.primaryKeyDescription }}</Field.Description>
                   </Field.Content>
                   <Switch
                     v-model="columnForm.primaryKey"
-                    aria-label="Primary key"
+                    :aria-label="copy.primaryKey"
                   />
                 </Field>
                 <Field orientation="horizontal">
                   <Field.Content>
-                    <Field.Title>Not null</Field.Title>
+                    <Field.Title>{{ copy.notNull }}</Field.Title>
                     <Field.Description>{{
-                      columnForm.primaryKey
-                        ? 'Always on for a primary key.'
-                        : 'Require a value in every row.'
+                      columnForm.primaryKey ? copy.notNullAlwaysOn : copy.notNullDescription
                     }}</Field.Description>
                   </Field.Content>
                   <Switch
                     :model-value="columnForm.notNull || columnForm.primaryKey"
                     :disabled="columnForm.primaryKey"
-                    aria-label="Not null"
+                    :aria-label="copy.notNull"
                     @update:model-value="(value) => (columnForm.notNull = !!value)"
                   />
                 </Field>
@@ -1138,7 +1322,8 @@ export const createdDescription = (rows: number, relations: number) =>
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          submit-label="Add column"
+          :submit-label="copy.addColumn"
+          :labels="labels"
           :submitting="submitting"
           @cancel="open = false"
         />
@@ -1160,14 +1345,20 @@ export const createdDescription = (rows: number, relations: number) =>
   import { computed } from 'vue'
 
   import type { SchemaEditorColumn, SchemaEditorTable } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
 
-  const props = defineProps<{
-    table: SchemaEditorTable | undefined
-    column: string
-    current: SchemaEditorColumn | undefined
-    submitting: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      column: string
+      current: SchemaEditorColumn | undefined
+      submitting: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     confirm: [event: MouseEvent]
@@ -1175,6 +1366,8 @@ export const createdDescription = (rows: number, relations: number) =>
 
   const open = defineModel<boolean>('open', { required: true })
   const type = defineModel<string>('type', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const sql = computed(() => {
     if (!props.table || !props.current) return ''
@@ -1198,39 +1391,40 @@ export const createdDescription = (rows: number, relations: number) =>
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="`Change the type of ${column}`"
+    :title="copy.changeTypeTitle(column)"
     size="medium"
   >
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Changing a type rebuilds the table and copies every row. It can't be undone, and values that don't fit the new type make it fail."
+        :label="copy.changeTypeWarning"
       />
       <Field>
-        <Field.Label>New type</Field.Label>
-        <ColumnTypeSelect v-model:type="type" />
-        <Field.Description
-          >Currently {{ current?.type }}. Review the statements that will run.</Field.Description
-        >
+        <Field.Label>{{ copy.newType }}</Field.Label>
+        <ColumnTypeSelect
+          v-model:type="type"
+          :labels="labels"
+        />
+        <Field.Description>{{ copy.currentType(current?.type ?? '') }}</Field.Description>
       </Field>
       <CodeEditor
         :model-value="sql"
         language="sql"
         readonly
         height="10rem"
-        aria-label="Statements that will run"
+        :aria-label="copy.statementsLabel"
       />
     </div>
     <template #actions="{ close }">
       <Button
-        label="Cancel"
+        :label="copy.cancel"
         variant="outline"
         size="medium"
         :disabled="submitting"
         @click="close"
       />
       <Button
-        label="Change type"
+        :label="copy.changeType"
         variant="danger"
         size="medium"
         :loading="submitting"
@@ -1250,16 +1444,28 @@ export const createdDescription = (rows: number, relations: number) =>
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
-  import { filterTypes, glyphOf, TYPES } from '../lib/column-types'
+  import { columnTypes, filterTypes, glyphOf } from '../lib/column-types'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = withDefaults(defineProps<{ searchable?: boolean }>(), { searchable: false })
+  const props = withDefaults(
+    defineProps<{
+      searchable?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { searchable: false, labels: () => ({}) }
+  )
 
   const type = defineModel<string>('type', { required: true })
   const query = defineModel<string>('query', { default: '' })
 
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
+
   const typeName = (value: string) => value
 
-  const types = computed(() => (props.searchable ? filterTypes(query.value) : TYPES))
+  const types = computed(() =>
+    props.searchable ? filterTypes(copy.value, query.value) : columnTypes(copy.value)
+  )
 </script>
 
 <template>
@@ -1287,13 +1493,13 @@ export const createdDescription = (rows: number, relations: number) =>
           v-model="query"
           size="medium"
           class="w-full"
-          placeholder="Search types"
-          aria-label="Search types"
+          :placeholder="copy.searchTypes"
+          :aria-label="copy.searchTypes"
           @keydown.home.stop
           @keydown.end.stop
         />
       </template>
-      <Select.Group label="Data types">
+      <Select.Group :label="copy.dataTypes">
         <Select.Item
           v-for="item in types"
           :key="item.value"
@@ -1320,32 +1526,41 @@ export const createdDescription = (rows: number, relations: number) =>
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
 
   import { columnDefinition, type DraftColumn } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import ColumnTypeSelect from './column-type-select.vue'
 
-  defineProps<{
-    errors: (Record<string, string> | undefined)[]
-    error: string
-    disabled: boolean
-    newItem: () => DraftColumn
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      errors: (Record<string, string> | undefined)[]
+      error: string
+      disabled: boolean
+      newItem: () => DraftColumn
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const columns = defineModel<DraftColumn[]>('columns', { required: true })
   const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Columns"
-    hint="The table's schema, created in this order. A primary key is NOT NULL."
+    :label="copy.columnsGroup"
+    :hint="copy.columnsGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <div class="flex flex-wrap items-center gap-(--spacing-xs)">
         <Button
           type="button"
-          label="About data types"
-          aria-label="About data types (opens in a new tab)"
+          :label="copy.aboutDataTypes"
+          :aria-label="copy.aboutDataTypesNewTab"
           variant="outline"
           size="small"
           icon="az az-external-link"
@@ -1355,23 +1570,23 @@ export const createdDescription = (rows: number, relations: number) =>
       </div>
       <AttributeEditor
         v-model:items="columns"
-        :definition="columnDefinition"
+        :definition="columnDefinition(copy)"
         :errors="errors"
         :new-item="newItem"
         :min-items="1"
         :disabled="disabled"
         reorderable
         size="large"
-        add-button-label="Add column"
-        remove-button-label="Remove column"
-        aria-label="Columns"
+        :add-button-label="copy.addColumn"
+        :remove-button-label="copy.removeColumn"
+        :aria-label="copy.columnsLabel"
       >
         <template #cell-name="{ index, invalid }">
           <Input
             v-model="columns[index].name"
             size="large"
             class="w-full"
-            placeholder="column_name"
+            :placeholder="copy.columnNamePlaceholder"
             :invalid="invalid"
           />
         </template>
@@ -1379,6 +1594,7 @@ export const createdDescription = (rows: number, relations: number) =>
           <ColumnTypeSelect
             v-model:type="columns[index].type"
             v-model:query="query"
+            :labels="labels"
             searchable
           />
         </template>
@@ -1387,7 +1603,7 @@ export const createdDescription = (rows: number, relations: number) =>
             v-model="columns[index].defaultValue"
             size="large"
             class="w-full"
-            placeholder="NULL"
+            :placeholder="copy.nullPlaceholder"
           />
         </template>
         <template #cell-primaryKey="{ index }">
@@ -1432,19 +1648,25 @@ export const createdDescription = (rows: number, relations: number) =>
     relationIncomplete,
     tableNameProblem
   } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import CreateTableColumns from './create-table-columns.vue'
   import CreateTableRelations from './create-table-relations.vue'
   import CsvImport from './csv-import.vue'
   import DrawerFormFooter from './drawer-form-footer.vue'
 
-  const props = defineProps<{
-    database: string
-    tables: SchemaEditorTable[]
-    submitting: boolean
-    defaultDraft: { name?: string; relations?: SchemaEditorRelation[] }
-    defaultCsv: SchemaEditorCsv | undefined
-    defaultSubmitted: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      database: string
+      tables: SchemaEditorTable[]
+      submitting: boolean
+      defaultDraft: { name?: string; relations?: SchemaEditorRelation[] }
+      defaultCsv: SchemaEditorCsv | undefined
+      defaultSubmitted: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: Event, table: SchemaEditorNewTable]
@@ -1453,6 +1675,8 @@ export const createdDescription = (rows: number, relations: number) =>
   const open = defineModel<boolean>('open', { required: true })
   const serverError = defineModel<string>('serverError', { required: true })
   const typeQuery = defineModel<string>('typeQuery', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const { newColumn, newRelation, blankTable } = createDraftIds()
 
@@ -1464,7 +1688,7 @@ export const createdDescription = (rows: number, relations: number) =>
     createForm.relations = props.defaultDraft.relations.map((relation) => ({ ...relation }))
   const createSubmitted = ref(props.defaultSubmitted)
 
-  const csv = useCsvImport((file, headers, rows) => {
+  const csv = useCsvImport(copy, (file, headers, rows) => {
     createForm.columns = headers.map((header) =>
       newColumn(
         header,
@@ -1480,14 +1704,14 @@ export const createdDescription = (rows: number, relations: number) =>
   const tableNameError = computed(() => {
     if (serverError.value) return serverError.value
     if (!createSubmitted.value) return ''
-    return tableNameProblem(createForm.name)
+    return tableNameProblem(createForm.name, copy.value)
   })
   const columnError = (name: string) =>
     createSubmitted.value && duplicateNames.value.has(name.trim().toLowerCase())
-      ? `Another column is also named ${name.trim()}.`
+      ? copy.value.duplicateColumn(name.trim())
       : ''
   const columnsError = computed(() =>
-    createSubmitted.value && !namedColumns.value.length ? 'Add at least one named column.' : ''
+    createSubmitted.value && !namedColumns.value.length ? copy.value.noNamedColumns : ''
   )
   const columnErrors = computed(() =>
     createForm.columns.map((column) => {
@@ -1497,7 +1721,7 @@ export const createdDescription = (rows: number, relations: number) =>
   )
   const relationErrors = computed(() =>
     createForm.relations.map((relation) =>
-      createSubmitted.value ? relationErrorOf(relation) : undefined
+      createSubmitted.value ? relationErrorOf(relation, copy.value) : undefined
     )
   )
 
@@ -1553,16 +1777,15 @@ export const createdDescription = (rows: number, relations: number) =>
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create table"
+        :aria-label="copy.createTable"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Create table</DrawerTitle>
+            <DrawerTitle>{{ copy.createTable }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Define the table name and its columns in {{ database }}, or start from a CSV file.
-              Drag a column's grip, or focus it and use the arrow keys, to reorder.
+              {{ copy.createTableDescription(database) }}
             </p>
           </div>
         </PanelHeader>
@@ -1572,22 +1795,22 @@ export const createdDescription = (rows: number, relations: number) =>
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create table</legend>
+            <legend class="sr-only">{{ copy.createTable }}</legend>
             <SettingsGroup
-              label="General"
-              hint="Names the table inside this database."
+              :label="copy.generalGroup"
+              :hint="copy.generalGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
                 <Alert
                   v-if="serverError"
                   severity="danger"
-                  :label="`The table wasn't created. ${serverError} Your columns are kept; pick another name and create it again.`"
+                  :label="copy.createFailed(serverError)"
                 />
                 <Field
                   :invalid="!!tableNameError"
                   required
                 >
-                  <Field.Label>Name</Field.Label>
+                  <Field.Label>{{ copy.nameLabel }}</Field.Label>
                   <Input
                     v-model="createForm.name"
                     size="large"
@@ -1595,10 +1818,7 @@ export const createdDescription = (rows: number, relations: number) =>
                     autocomplete="off"
                     @update:model-value="serverError = ''"
                   />
-                  <Field.Description
-                    >For example, users. Every query addresses it, so it cannot be changed later
-                    without rewriting them.</Field.Description
-                  >
+                  <Field.Description>{{ copy.tableNameDescription }}</Field.Description>
                   <Field.Error v-if="tableNameError">{{ tableNameError }}</Field.Error>
                 </Field>
               </div>
@@ -1609,6 +1829,7 @@ export const createdDescription = (rows: number, relations: number) =>
               :tokens="csv.tokens.value"
               :headers="csv.headers.value"
               :rows="csv.rows.value"
+              :labels="labels"
               @files="csv.onFiles"
               @pick="csv.pick"
               @remove="csv.clear"
@@ -1621,6 +1842,7 @@ export const createdDescription = (rows: number, relations: number) =>
               :error="columnsError"
               :disabled="submitting"
               :new-item="newColumn"
+              :labels="labels"
             />
 
             <CreateTableRelations
@@ -1630,12 +1852,14 @@ export const createdDescription = (rows: number, relations: number) =>
               :errors="relationErrors"
               :disabled="submitting"
               :new-item="newRelation"
+              :labels="labels"
             />
           </fieldset>
         </PanelBody>
 
         <DrawerFormFooter
-          submit-label="Create table"
+          :submit-label="copy.createTable"
+          :labels="labels"
           :submitting="submitting"
           @cancel="open = false"
         />
@@ -1652,20 +1876,29 @@ export const createdDescription = (rows: number, relations: number) =>
   import AttributeEditor from '@aziontech/ui/attribute-editor'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { computed } from 'vue'
 
   import type { SchemaEditorRelation, SchemaEditorTable } from '../edit-schema.vue'
-  import { ON_DELETE } from '../lib/column-types'
+  import { onDeleteOptions } from '../lib/column-types'
   import { type DraftColumn, relationDefinition } from '../lib/draft-table'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{
-    tables: SchemaEditorTable[]
-    columns: DraftColumn[]
-    errors: (Record<string, string> | undefined)[]
-    disabled: boolean
-    newItem: () => SchemaEditorRelation
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tables: SchemaEditorTable[]
+      columns: DraftColumn[]
+      errors: (Record<string, string> | undefined)[]
+      disabled: boolean
+      newItem: () => SchemaEditorRelation
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const relations = defineModel<SchemaEditorRelation[]>('relations', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const referenceColumns = (relation: SchemaEditorRelation) =>
     props.tables.find((item) => item.name === relation.table)?.columns ?? []
@@ -1673,28 +1906,28 @@ export const createdDescription = (rows: number, relations: number) =>
 
 <template>
   <SettingsGroup
-    label="Foreign keys"
-    hint="Optional. Tie a column to a row in another table, so a value that does not exist there is refused."
+    :label="copy.foreignKeysGroup"
+    :hint="copy.foreignKeysGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <AttributeEditor
         v-model:items="relations"
-        :definition="relationDefinition"
+        :definition="relationDefinition(copy)"
         :errors="errors"
         :new-item="newItem"
         :disabled="disabled"
         size="large"
-        add-button-label="Add foreign key"
-        remove-button-label="Remove foreign key"
-        empty-title="No foreign keys."
-        aria-label="Foreign keys"
+        :add-button-label="copy.addForeignKey"
+        :remove-button-label="copy.removeForeignKey"
+        :empty-title="copy.noForeignKeys"
+        :aria-label="copy.foreignKeysLabel"
       >
         <template #cell-column="{ index, invalid }">
           <Select
             v-model="relations[index].column"
             size="large"
             class="w-full"
-            placeholder="Column"
+            :placeholder="copy.columnPlaceholder"
             :invalid="invalid"
           >
             <Select.Trigger />
@@ -1713,7 +1946,7 @@ export const createdDescription = (rows: number, relations: number) =>
             v-model="relations[index].table"
             size="large"
             class="w-full"
-            placeholder="Table"
+            :placeholder="copy.tablePlaceholder"
             :invalid="invalid"
             @update:model-value="relations[index].references = ''"
           >
@@ -1733,7 +1966,7 @@ export const createdDescription = (rows: number, relations: number) =>
             v-model="relations[index].references"
             size="large"
             class="w-full"
-            placeholder="Column"
+            :placeholder="copy.columnPlaceholder"
             :invalid="invalid"
             :disabled="!item.table"
           >
@@ -1757,7 +1990,7 @@ export const createdDescription = (rows: number, relations: number) =>
             <Select.Trigger />
             <Select.Content>
               <Select.Item
-                v-for="option in ON_DELETE"
+                v-for="option in onDeleteOptions(copy)"
                 :key="option.value"
                 :value="option.value"
                 >{{ option.label }}</Select.Item
@@ -1784,19 +2017,27 @@ export const createdDescription = (rows: number, relations: number) =>
   import { computed } from 'vue'
 
   import type { SchemaEditorCsvFile } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{
-    file: SchemaEditorCsvFile | null
-    tokens: { file: SchemaEditorCsvFile; error: string | undefined }[]
-    headers: readonly string[]
-    rows: readonly Readonly<Record<string, string>>[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      file: SchemaEditorCsvFile | null
+      tokens: { file: SchemaEditorCsvFile; error: string | undefined }[]
+      headers: readonly string[]
+      rows: readonly Readonly<Record<string, string>>[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     files: [files: FileList | File[] | null]
     pick: []
     remove: []
   }>()
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const previewColumns = computed(() =>
     props.headers.map((header): TableColumn => ({ accessorKey: header, header, minWidth: 120 }))
@@ -1808,19 +2049,19 @@ export const createdDescription = (rows: number, relations: number) =>
 
 <template>
   <SettingsGroup
-    label="Import data from CSV"
-    hint="Optional. The first line names the columns; the types are guessed from the values and can be changed below. Every row is inserted after the table is created."
+    :label="copy.csvGroup"
+    :hint="copy.csvGroupHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
       <FileDropzone
         v-if="!file"
         accept=".csv,text/csv"
-        description="One .csv file, comma-separated, up to 10 MB."
+        :description="copy.csvDropDescription"
         @drop="(_event, files) => emit('files', files)"
       >
         <Button
           type="button"
-          label="Browse files"
+          :label="copy.browseFiles"
           variant="secondary"
           size="medium"
           @click="emit('pick')"
@@ -1833,16 +2074,14 @@ export const createdDescription = (rows: number, relations: number) =>
       />
       <template v-if="rows.length">
         <p class="m-0 text-body-sm text-(--text-muted)">
-          {{ headers.length }} columns and {{ rows.length }}
-          {{ rows.length === 1 ? 'row' : 'rows' }} read. The first {{ preview.length }} below; the
-          columns were filled from the header.
+          {{ copy.csvRead(headers.length, rows.length, preview.length) }}
         </p>
         <DataTable
           :data="preview"
           :columns="previewColumns"
           row-key="__row"
           :bordered="true"
-          aria-label="CSV preview"
+          :aria-label="copy.csvPreview"
         />
       </template>
     </div>
@@ -1861,24 +2100,32 @@ export const createdDescription = (rows: number, relations: number) =>
   import Input from '@aziontech/ui/input'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import { reactive, ref, watch } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import type { SchemaEditorColumn, SchemaEditorTable } from '../edit-schema.vue'
   import { INTEGER_TYPES } from '../lib/column-types'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
   import DrawerFormFooter from './drawer-form-footer.vue'
 
-  const props = defineProps<{
-    table: SchemaEditorTable | undefined
-    submitting: boolean
-    defaultRow: Record<string, string> | undefined
-    defaultSubmitted: boolean
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      submitting: boolean
+      defaultRow: Record<string, string> | undefined
+      defaultSubmitted: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: Event, values: Record<string, string>]
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const rowForm = reactive<Record<string, string>>({ ...props.defaultRow })
   const rowSubmitted = ref(props.defaultSubmitted)
@@ -1890,12 +2137,12 @@ export const createdDescription = (rows: number, relations: number) =>
     !isAuto(column) &&
     !column.defaultValue &&
     !String(rowForm[column.name] ?? '').trim()
-      ? `${column.name} cannot be NULL. Enter a value.`
+      ? copy.value.cannotBeNull(column.name)
       : ''
   const rowHint = (column: SchemaEditorColumn) => {
-    if (isAuto(column)) return 'Generated by the database.'
-    if (column.defaultValue) return `Empty uses the default, ${column.defaultValue}.`
-    return column.notNull ? 'Required.' : 'Empty stores NULL.'
+    if (isAuto(column)) return copy.value.generatedHint
+    if (column.defaultValue) return copy.value.usesDefaultHint(column.defaultValue)
+    return column.notNull ? copy.value.requiredHint : copy.value.storesNullHint
   }
 
   watch(open, (isOpen) => {
@@ -1924,15 +2171,15 @@ export const createdDescription = (rows: number, relations: number) =>
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Insert row"
+        :aria-label="copy.insertRow"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Insert row</DrawerTitle>
+            <DrawerTitle>{{ copy.insertRow }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              One field per column of {{ table?.name }}, in the table's own order.
+              {{ copy.insertRowDescription(table?.name ?? '') }}
             </p>
           </div>
         </PanelHeader>
@@ -1941,7 +2188,7 @@ export const createdDescription = (rows: number, relations: number) =>
             class="m-0 flex min-w-0 flex-col gap-(--spacing-md) border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Insert row</legend>
+            <legend class="sr-only">{{ copy.insertRow }}</legend>
             <Field
               v-for="column in table?.columns ?? []"
               :key="column.name"
@@ -1959,8 +2206,8 @@ export const createdDescription = (rows: number, relations: number) =>
                 class="w-full"
                 :placeholder="
                   isAuto(column)
-                    ? 'Automatically generated'
-                    : column.defaultValue || (column.notNull ? '' : 'NULL')
+                    ? copy.generatedPlaceholder
+                    : column.defaultValue || (column.notNull ? '' : copy.nullPlaceholder)
                 "
                 autocomplete="off"
               />
@@ -1970,7 +2217,8 @@ export const createdDescription = (rows: number, relations: number) =>
           </fieldset>
         </PanelBody>
         <DrawerFormFooter
-          submit-label="Insert row"
+          :submit-label="copy.insertRow"
+          :labels="labels"
           :submitting="submitting"
           @cancel="open = false"
         />
@@ -1997,8 +2245,16 @@ export const createdDescription = (rows: number, relations: number) =>
   import { computed } from 'vue'
 
   import type { SchemaEditorTable } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  const props = defineProps<{ table: SchemaEditorTable | undefined }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'add-column': []
@@ -2007,12 +2263,19 @@ export const createdDescription = (rows: number, relations: number) =>
     'column-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue, name: string]
   }>()
 
-  const definitionColumns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Column', principal: true, hideable: false },
-    { accessorKey: 'type', header: 'Type', minWidth: 120 },
-    { accessorKey: 'constraints', header: 'Constraints', grow: 2 },
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
+
+  const definitionColumns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.tableColumnHeader,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'type', header: copy.value.tableTypeHeader, minWidth: 120 },
+    { accessorKey: 'constraints', header: copy.value.tableConstraintsHeader, grow: 2 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
   const definitionRows = computed(() =>
     (props.table?.columns ?? []).map((column) => ({
       name: column.name,
@@ -2037,7 +2300,7 @@ export const createdDescription = (rows: number, relations: number) =>
         :columns="definitionColumns"
         row-key="id"
         :bordered="false"
-        :aria-label="`Columns of ${table?.name ?? ''}`"
+        :aria-label="copy.tableColumnsOf(table?.name ?? '')"
       >
         <template #toolbar>
           <div class="flex w-full flex-wrap items-center gap-(--spacing-xs)">
@@ -2048,21 +2311,21 @@ export const createdDescription = (rows: number, relations: number) =>
               />
               <span class="truncate text-heading-2xs text-(--text-default)">{{ table?.name }}</span>
               <Tag
-                :label="`${table?.rowCount ?? 0} ${table?.rowCount === 1 ? 'row' : 'rows'}`"
+                :label="copy.tableRowCount(table?.rowCount ?? 0)"
                 severity="neutral"
                 size="small"
               />
             </div>
             <div class="ms-auto flex flex-wrap items-center gap-(--spacing-xs)">
               <Button
-                label="Add column"
+                :label="copy.addColumn"
                 variant="outline"
                 size="medium"
                 icon="az az-plus"
                 @click="emit('add-column')"
               />
               <Button
-                label="Insert row"
+                :label="copy.insertRow"
                 variant="primary"
                 size="medium"
                 icon="az az-plus"
@@ -2074,19 +2337,19 @@ export const createdDescription = (rows: number, relations: number) =>
                 @select="(event, value) => emit('table-action', event, value)"
               >
                 <DropdownMenu.Trigger>
-                  <Tooltip content="Table actions">
+                  <Tooltip :content="copy.tableActions">
                     <IconButton
                       icon="az az-ellipsis"
                       variant="outline"
                       size="medium"
-                      aria-label="Table actions"
+                      :aria-label="copy.tableActions"
                     />
                   </Tooltip>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="create"
-                    label="Create table"
+                    :label="copy.createTable"
                   >
                     <template #leading
                       ><i
@@ -2098,7 +2361,7 @@ export const createdDescription = (rows: number, relations: number) =>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="truncate"
-                    label="Truncate table"
+                    :label="copy.truncateTable"
                   >
                     <template #leading
                       ><i
@@ -2118,7 +2381,7 @@ export const createdDescription = (rows: number, relations: number) =>
           <TableCellCategory :label="value" />
         </template>
         <template #cell-constraints="{ value }">
-          <span class="text-body-sm text-(--text-muted)">{{ value || 'None' }}</span>
+          <span class="text-body-sm text-(--text-muted)">{{ value || copy.noConstraints }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -2128,7 +2391,7 @@ export const createdDescription = (rows: number, relations: number) =>
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="alter"
-                label="Change type"
+                :label="copy.changeType"
               >
                 <template #leading
                   ><i
@@ -2152,24 +2415,36 @@ export const createdDescription = (rows: number, relations: number) =>
   import Alert from '@aziontech/ui/alert'
   import CodeEditor from '@aziontech/ui/code-editor'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { computed } from 'vue'
 
   import type { SchemaEditorTable } from '../edit-schema.vue'
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
-  defineProps<{ table: SchemaEditorTable | undefined; submitting: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      table: SchemaEditorTable | undefined
+      submitting: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     confirm: [event: Event]
   }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 </script>
 
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="`Truncate ${table?.name ?? ''}`"
+    :title="copy.truncateTitle(table?.name ?? '')"
     size="medium"
-    confirm-label="Truncate table"
+    :confirm-label="copy.truncateTable"
     :confirmation-phrase="table?.name ?? ''"
     :loading="submitting"
     @confirm="emit('confirm', $event)"
@@ -2177,11 +2452,10 @@ export const createdDescription = (rows: number, relations: number) =>
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.truncateWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        Every row of {{ table?.name }} is removed ({{ table?.rowCount }} now). The columns, their
-        types and constraints stay as they are.
+        {{ copy.truncateDescription(table?.name ?? '', table?.rowCount ?? 0) }}
       </p>
       <CodeEditor
         :model-value="`TRUNCATE TABLE ${table?.name ?? ''};`"
@@ -2189,7 +2463,7 @@ export const createdDescription = (rows: number, relations: number) =>
         readonly
         height="3rem"
         :show-line-numbers="false"
-        aria-label="Statement that will run"
+        :aria-label="copy.statementLabel"
       />
     </div>
   </ConfirmDialog>
@@ -2208,13 +2482,25 @@ export const createdDescription = (rows: number, relations: number) =>
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  const props = defineProps<{ submitLabel: string; submitting: boolean }>()
+  import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      submitLabel: string
+      submitting: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<SchemaCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     cancel: []
   }>()
+
+  const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const footerEl = ref<HTMLElement | null>(null)
@@ -2237,7 +2523,7 @@ export const createdDescription = (rows: number, relations: number) =>
     >
       <Button
         type="button"
-        label="Cancel"
+        :label="copy.cancel"
         variant="outline"
         size="medium"
         :disabled="submitting"

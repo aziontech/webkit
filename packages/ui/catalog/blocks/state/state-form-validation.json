@@ -47,5 +47,8 @@
   }
  ],
  "sfcFile": "blocks/state/state-form-validation/state-form-validation.vue",
- "guidelinesFile": "blocks/state/state-form-validation/guidelines.md"
+ "guidelinesFile": "blocks/state/state-form-validation/guidelines.md",
+ "fileSources": [
+  "form-validation-copy.ts"
+ ]
 }

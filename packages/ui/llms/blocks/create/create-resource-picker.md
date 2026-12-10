@@ -123,6 +123,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `resource-picker-copy.ts`; pass `labels` with any key (`{ newProject: 'Novo projeto' }`) to replace it.
 - **Card title:** the bound noun, singular, e.g. "Project".
 - **Lead:** one sentence on what the binding does, e.g. "What this service serves on each environment, so one service can serve different projects on Production and Preview."
 - **Toggle options:** `Existing <noun>` and `New <noun>`, e.g. "Existing project", "New project".
@@ -188,6 +189,7 @@ Each variant is the same screen in another state: `get_block("create/create-reso
   import { computed, reactive } from 'vue'
 
   import { usePagedList } from './composables/use-paged-list'
+  import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from './resource-picker-copy'
   import { sampleProjects, sampleSelected } from './sample'
 
   /** One resource the user can bind. */
@@ -203,6 +205,9 @@ Each variant is the same screen in another state: `get_block("create/create-reso
   /** Where the bound resource comes from. */
   export type ResourcePickerMode = 'existing' | 'new'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type ResourcePickerLabels = Partial<ResourcePickerCopy>
+
   export interface ResourcePickerProps {
     /** The resources that can be bound; searched and paged in the browser. Left out, the sample renders. */
     projects?: ResourcePickerOption[]
@@ -210,12 +215,15 @@ Each variant is the same screen in another state: `get_block("create/create-reso
     loading?: boolean
     /** The required message shown above the list, or under the Name field in New. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ResourcePickerLabels
   }
 
   const props = withDefaults(defineProps<ResourcePickerProps>(), {
     projects: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -230,10 +238,12 @@ Each variant is the same screen in another state: `get_block("create/create-reso
   /** The name of the resource to create in New. */
   const name = defineModel<string>('name', { default: '' })
 
-  const projectModes = [
-    { label: 'Existing project', value: 'existing' },
-    { label: 'New project', value: 'new' }
-  ]
+  const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
+
+  const projectModes = computed(() => [
+    { label: copy.value.existingProject, value: 'existing' },
+    { label: copy.value.newProject, value: 'new' }
+  ])
   const wireWidths = ['62%', '48%', '70%', '54%', '44%']
   const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
@@ -255,10 +265,16 @@ Each variant is the same screen in another state: `get_block("create/create-reso
     }
   })
 
-  const usePicker = (noun: string) => {
+  const usePicker = () => {
     const loading = computed(() => props.loading)
     const message = computed(() => props.error)
-    const { showMore, ...list } = usePagedList(projects, noun, loading, chosen)
+    const summary = computed(() => ({
+      loading: copy.value.projectsLoading,
+      noMatch: copy.value.projectStatusNoMatch,
+      shown: copy.value.projectsShown,
+      count: copy.value.projectsCount
+    }))
+    const { showMore, ...list } = usePagedList(projects, summary, loading, chosen)
 
     const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
@@ -269,20 +285,19 @@ Each variant is the same screen in another state: `get_block("create/create-reso
     return reactive({ ...list, chosen, message, loading, loadMore })
   }
 
-  const projectPicker = usePicker('project')
+  const projectPicker = usePicker()
 </script>
 
 <template>
   <div class="layout-column-form">
     <Card
       :padded="false"
-      title="Project"
+      :title="copy.projectTitle"
     >
       <template #default>
         <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
           <p class="text-body-sm text-(--text-muted)">
-            What this service serves on each environment, so one service can serve different
-            projects on Production and Preview.
+            {{ copy.projectIntro }}
           </p>
           <ToggleGroup
             v-if="projects.length"
@@ -290,21 +305,20 @@ Each variant is the same screen in another state: `get_block("create/create-reso
             :options="projectModes"
             size="large"
             fluid
-            aria-label="Where the project comes from"
+            :aria-label="copy.projectSourceLabel"
           />
           <p
             v-else
             class="text-body-sm text-(--text-muted)"
           >
-            There is no project to bind yet, so a new one is created with this service.
+            {{ copy.noProjectYet }}
           </p>
 
           <p
             v-if="mode === 'existing'"
             class="text-body-sm text-(--text-muted)"
           >
-            The release serves the latest ready version of the selected project, and an older one
-            can be pinned from the deployment.
+            {{ copy.existingProjectHint }}
           </p>
 
           <div
@@ -315,15 +329,13 @@ Each variant is the same screen in another state: `get_block("create/create-reso
               required
               :invalid="!!projectPicker.message"
             >
-              <Field.Label>Name</Field.Label>
+              <Field.Label>{{ copy.nameLabel }}</Field.Label>
               <Input
                 v-model="name"
                 size="large"
-                placeholder="my-project"
+                :placeholder="copy.namePlaceholder"
               />
-              <Field.Description>{{
-                projectPicker.message || 'Lowercase letters, numbers, and hyphens.'
-              }}</Field.Description>
+              <Field.Description>{{ projectPicker.message || copy.nameHint }}</Field.Description>
             </Field>
           </div>
         </div>
@@ -342,8 +354,8 @@ Each variant is the same screen in another state: `get_block("create/create-reso
               v-model="projectPicker.query"
               size="large"
               class="w-full"
-              placeholder="Search projects"
-              aria-label="Search projects"
+              :placeholder="copy.searchProjects"
+              :aria-label="copy.searchProjects"
             >
               <template #leading>
                 <i
@@ -359,7 +371,7 @@ Each variant is the same screen in another state: `get_block("create/create-reso
           <div
             class="border-t border-(--border-default)"
             role="radiogroup"
-            aria-label="Projects"
+            :aria-label="copy.projectsLabel"
           >
             <Item.List>
               <Item
@@ -443,7 +455,7 @@ Each variant is the same screen in another state: `get_block("create/create-reso
             >
               <Button
                 type="button"
-                :label="'Load ' + projectPicker.nextBatch + ' more'"
+                :label="copy.loadMore(projectPicker.nextBatch)"
                 variant="ghost"
                 size="small"
                 class="w-full"
@@ -456,8 +468,7 @@ Each variant is the same screen in another state: `get_block("create/create-reso
               v-if="!projectPicker.matches.length"
               class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              No project matches “{{ projectPicker.query }}”. Create one instead, or clear the
-              search.
+              {{ copy.projectNoMatch(projectPicker.query) }}
             </p>
 
             <span
@@ -590,6 +601,13 @@ import type { ResourcePickerOption } from '../create-resource-picker.vue'
 
 const PAGE_SIZE = 5
 
+export interface PagedListSummaryCopy {
+  loading: (count: number) => string
+  noMatch: (query: string) => string
+  shown: (shown: number, total: number) => string
+  count: (count: number) => string
+}
+
 export interface UsePagedListReturn {
   query: WritableComputedRef<string>
   paged: ComputedRef<boolean>
@@ -603,7 +621,7 @@ export interface UsePagedListReturn {
 
 export const usePagedList = (
   source: MaybeRefOrGetter<ResourcePickerOption[]>,
-  noun: string,
+  text: MaybeRefOrGetter<PagedListSummaryCopy>,
   loading: MaybeRefOrGetter<boolean>,
   chosen: MaybeRefOrGetter<string>
 ): UsePagedListReturn => {
@@ -637,13 +655,13 @@ export const usePagedList = (
   const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
 
   const summary = computed(() => {
-    if (toValue(loading)) return 'Loading ' + nextBatch.value + ' more ' + noun + 's'
-    if (query.value.trim() && !matches.value.length) return 'No ' + noun + ' matches ' + query.value
-    if (remaining.value)
-      return visible.value.length + ' of ' + matches.value.length + ' ' + noun + 's'
+    const copy = toValue(text)
+    if (toValue(loading)) return copy.loading(nextBatch.value)
+    if (query.value.trim() && !matches.value.length) return copy.noMatch(query.value)
+    if (remaining.value) return copy.shown(visible.value.length, matches.value.length)
     return query.value.trim()
-      ? matches.value.length + ' of ' + options.value.length + ' ' + noun + 's'
-      : options.value.length + ' ' + noun + 's'
+      ? copy.shown(matches.value.length, options.value.length)
+      : copy.count(options.value.length)
   })
 
   const showMore = () => {
@@ -652,4 +670,53 @@ export const usePagedList = (
 
   return { query, paged, matches, visible, remaining, nextBatch, summary, showMore }
 }
+```
+
+## `resource-picker-copy.ts`
+
+```ts
+export const RESOURCE_PICKER_COPY = {
+  projectTitle: 'Project',
+  projectIntro:
+    'What this service serves on each environment, so one service can serve different projects on Production and Preview.',
+  existingProject: 'Existing project',
+  newProject: 'New project',
+  projectSourceLabel: 'Where the project comes from',
+  noProjectYet: 'There is no project to bind yet, so a new one is created with this service.',
+  existingProjectHint:
+    'The release serves the latest ready version of the selected project, and an older one can be pinned from the deployment.',
+  nameLabel: 'Name',
+  namePlaceholder: 'my-project',
+  nameHint: 'Lowercase letters, numbers, and hyphens.',
+  searchProjects: 'Search projects',
+  projectsLabel: 'Projects',
+  loadMore: (count: number) => `Load ${count} more`,
+  projectNoMatch: (query: string) =>
+    `No project matches “${query}”. Create one instead, or clear the search.`,
+  projectsLoading: (count: number) => `Loading ${count} more projects`,
+  projectStatusNoMatch: (query: string) => `No project matches ${query}`,
+  projectsShown: (shown: number, total: number) => `${shown} of ${total} projects`,
+  projectsCount: (count: number) => `${count} projects`,
+
+  firewallToggle: 'Protect with a firewall',
+  firewallToggleDescription:
+    'Filters requests before they reach your code. Off by default. Turn it on to bind an existing firewall, or create one with the project.',
+  existingFirewall: 'Existing firewall',
+  newFirewall: 'New firewall',
+  firewallSourceLabel: 'Where the firewall comes from',
+  firewallNameLabel: 'Firewall name',
+  firewallNameHint: 'Created alongside the resource this flow provisions.',
+  firewallNamePlaceholder: 'my-firewall',
+  searchFirewalls: 'Search firewalls',
+  firewallsLabel: 'Firewalls',
+  firewallNoMatch: (query: string) =>
+    `No firewall matches “${query}”. Create one instead, or clear the search.`,
+  firewallsLoading: (count: number) => `Loading ${count} more firewalls`,
+  firewallStatusNoMatch: (query: string) => `No firewall matches ${query}`,
+  firewallsShown: (shown: number, total: number) => `${shown} of ${total} firewalls`,
+  firewallsCount: (count: number) => `${count} firewalls`,
+  firewallModules: 'Firewall modules'
+}
+
+export type ResourcePickerCopy = typeof RESOURCE_PICKER_COPY
 ```

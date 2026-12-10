@@ -176,6 +176,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/drawer-copy.ts`; pass `labels` with any key (`{ title: 'Adicionar domínio' }`) to replace it. Every part of the block (the record, certificate, environment, deployment settings, function instance, origins and rules drawers) takes the same `labels`.
 - **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
@@ -251,6 +252,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
   import { useDrawerGuard } from './composables/use-drawer-guard'
   import { certificateForDomain } from './lib/certificate-match'
+  import { DRAWER_COPY, type DrawerCopy } from './lib/drawer-copy'
   import FormDrawer from './parts/form-drawer.vue'
   import UnsavedChangesDialog from './parts/unsaved-changes-dialog.vue'
   import { sampleCertificates, sampleConnectedEnvironments, sampleEnvironments } from './sample'
@@ -299,10 +301,13 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     host: string
   }
 
+  /** The drawer's own copy; any key replaces the English default. */
+  export type CreateDrawerLabels = Partial<DrawerCopy>
+
   export interface CreateDrawerProps {
-    /** Drawer title, trigger label and form name. */
+    /** Drawer title, trigger label and form name; empty uses the `title` key of `labels`. */
     title?: string
-    /** Muted line under the title. */
+    /** Muted line under the title; empty uses the `intro` key of `labels`. */
     description?: string
     /** Footer button label; empty uses the title. */
     submitLabel?: string
@@ -320,12 +325,13 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     loading?: boolean
     /** Why the save failed, shown in a danger alert with Retry above the footer. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateDrawerLabels
   }
 
   const props = withDefaults(defineProps<CreateDrawerProps>(), {
-    title: 'Add domain',
-    description:
-      'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
+    title: '',
+    description: '',
     submitLabel: '',
     defaultValues: () => ({}),
     defaultOpen: false,
@@ -333,7 +339,8 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     connectedEnvironments: undefined,
     certificates: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -352,6 +359,10 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
   if (props.defaultOpen) open.value = true
 
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const platformSuffix = '.azion.app'
+  const drawerTitle = computed(() => props.title || copy.value.title)
+
   const environmentSelectOpen = ref(false)
 
   const CREATE_ENVIRONMENT = '__create-environment__'
@@ -360,22 +371,14 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     () => props.connectedEnvironments ?? sampleConnectedEnvironments
   )
   const certificateOptions = computed(() => props.certificates ?? sampleCertificates)
-  const policyLabels: Record<CreateDrawerDeploymentPolicy, string> = {
-    single_version: 'Single',
-    versioned_urls: 'Versioned'
-  }
-  const kindOptions = [
-    {
-      value: 'free',
-      label: 'Use a free platform domain',
-      description: 'You can use a free azion.app subdomain.'
-    },
-    {
-      value: 'own',
-      label: 'Bring my own domain',
-      description: 'Use your own DNS and point it to this resource.'
-    }
-  ]
+  const policyLabels = computed<Record<CreateDrawerDeploymentPolicy, string>>(() => ({
+    single_version: copy.value.policySingle,
+    versioned_urls: copy.value.policyVersioned
+  }))
+  const kindOptions = computed(() => [
+    { value: 'free', label: copy.value.kindFree, description: copy.value.kindFreeDescription },
+    { value: 'own', label: copy.value.kindOwn, description: copy.value.kindOwnDescription }
+  ])
 
   const initialForm = (): CreateDrawerValues => ({
     kind: 'free',
@@ -430,13 +433,11 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   }
 
   const certificateHint = computed(() => {
-    if (!form.certificate) {
-      return 'Served by the free platform certificate, issued and renewed automatically.'
-    }
+    if (!form.certificate) return copy.value.certificateFree
     const name = certificateLabel(form.certificate)
     return certificateTouched.value
-      ? `Served with ${name}.`
-      : `${name} already covers this address, so it is selected. Change it if another one should serve it.`
+      ? copy.value.certificateChosen(name)
+      : copy.value.certificateMatched(name)
   })
 
   const chosen = computed(() =>
@@ -448,11 +449,11 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   )
 
   const environmentHint = computed(() => {
-    if (!chosen.value) return 'Where this domain answers. Pick one, or create it from here.'
-    const policy = policyLabels[chosen.value.deploymentPolicy]
+    if (!chosen.value) return copy.value.environmentPick
+    const policy = policyLabels.value[chosen.value.deploymentPolicy]
     return joinsResource.value
-      ? `This resource doesn't publish into ${chosen.value.label} yet. Adding this domain connects it, served by the Deployment Settings set to ${policy}.`
-      : `${chosen.value.label} publishes with the Deployment Settings set to ${policy}.`
+      ? copy.value.environmentJoins(chosen.value.label, policy)
+      : copy.value.environmentPublishes(chosen.value.label, policy)
   })
 
   const onEnvironmentModel = (value: string) => {
@@ -480,8 +481,8 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   })
 
   const validate = () => {
-    errors.domain = form.domain.trim() ? '' : 'This field is required.'
-    errors.environment = form.environment ? '' : 'This field is required.'
+    errors.domain = form.domain.trim() ? '' : copy.value.required
+    errors.environment = form.environment ? '' : copy.value.required
     return !errors.domain && !errors.environment
   }
 
@@ -499,7 +500,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   >
     <Button
       type="button"
-      :label="title"
+      :label="drawerTitle"
       variant="outline"
       size="medium"
       icon="az az-plus"
@@ -509,31 +510,32 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
   <FormDrawer
     :open="open"
-    :title="title"
-    :description="description"
+    :title="drawerTitle"
+    :description="description || copy.intro"
     :submit-label="submitLabel"
-    :shortcut-label="submitLabel || title"
+    :shortcut-label="submitLabel || drawerTitle"
+    :labels="labels"
     :busy="loading"
     @update:open="onOpenChange"
     @submit="submit"
   >
     <SettingsGroup
-      label="Environment"
-      hint="Where the domain answers."
+      :label="copy.environment"
+      :hint="copy.environmentHint"
     >
       <Field
         required
         :invalid="!!errors.environment"
       >
         <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-          <Field.Label for="domain-environment">Environment</Field.Label>
+          <Field.Label for="domain-environment">{{ copy.environment }}</Field.Label>
         </div>
         <Select
           v-model:open="environmentSelectOpen"
           :model-value="form.environment"
           size="large"
           class="w-full"
-          placeholder="Select an environment"
+          :placeholder="copy.selectEnvironment"
           :disabled="loading"
           :invalid="!!errors.environment"
           :display-value="environmentLabel"
@@ -553,7 +555,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
                 :value="CREATE_ENVIRONMENT"
                 class="w-full"
               >
-                Create environment
+                {{ copy.createEnvironment }}
               </Select.Item>
             </template>
           </Select.Content>
@@ -564,17 +566,17 @@ Each variant is the same screen in another state: `get_block("create/create-draw
     </SettingsGroup>
 
     <SettingsGroup
-      label="Domain"
-      hint="The address this resource answers on, where it comes from, and the certificate it is served with."
+      :label="copy.domain"
+      :hint="copy.domainHint"
     >
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <fieldset class="m-0 flex w-full min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
-          <Field.Legend type="label">Domain source</Field.Legend>
+          <Field.Legend type="label">{{ copy.domainSource }}</Field.Legend>
           <RadioGroup
             v-model="form.kind"
             variant="card"
             name="domain-kind"
-            aria-label="Domain source"
+            :aria-label="copy.domainSource"
             :disabled="loading"
           >
             <RadioGroup.Item
@@ -592,14 +594,14 @@ Each variant is the same screen in another state: `get_block("create/create-draw
           required
           :invalid="!!errors.domain"
         >
-          <Field.Label>Domain</Field.Label>
+          <Field.Label>{{ copy.domain }}</Field.Label>
           <InputGroup>
             <InputGroup.Input
               v-model="form.domain"
-              placeholder="my-resource"
+              :placeholder="copy.domainPlaceholder"
               @update:model-value="errors.domain = ''"
             />
-            <InputGroup.Addon v-if="form.kind === 'free'">.azion.app</InputGroup.Addon>
+            <InputGroup.Addon v-if="form.kind === 'free'">{{ platformSuffix }}</InputGroup.Addon>
           </InputGroup>
           <Field.Error v-if="errors.domain">{{ errors.domain }}</Field.Error>
         </Field>
@@ -607,7 +609,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
         <template v-if="form.kind === 'own'">
           <Field>
             <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-              <Field.Label for="domain-certificate">Certificate</Field.Label>
+              <Field.Label for="domain-certificate">{{ copy.certificate }}</Field.Label>
             </div>
             <Select
               :options="certificateOptions"
@@ -632,7 +634,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
         <Alert
           severity="info"
-          label="Your resource is always accessible at an azion.app subdomain based on its name. Custom domains allow visitors to reach it at your own domain."
+          :label="copy.platformDomainNote"
         />
       </div>
     </SettingsGroup>
@@ -644,7 +646,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="submit"
         />
       </div>
@@ -814,6 +816,11 @@ export const sampleFunctionInstances: FunctionInstanceRecord[] = [
     args: { targetUrl: 'https://eu.example.com', countries: ['DE', 'FR'], status: 302 }
   }
 ]
+
+export const sampleRuleOrigins: { value: string; label: string }[] = [
+  { value: 'origin-api', label: 'api-backend' },
+  { value: 'origin-static', label: 'static-assets' }
+]
 ```
 
 ## `composables/use-drawer-guard.ts`
@@ -888,6 +895,290 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
 }
 ```
 
+## `lib/drawer-copy.ts`
+
+```ts
+export const DRAWER_COPY = {
+  cancel: 'Cancel',
+  save: 'Save',
+  retry: 'Retry',
+  shortcutGroup: 'Drawer',
+  required: 'This field is required.',
+  general: 'General',
+  settings: 'Settings',
+  nameTitle: 'Name',
+  description: 'Description',
+  active: 'Active',
+  added: (name: string) => `${name} added.`,
+
+  title: 'Add domain',
+  intro:
+    'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
+  environment: 'Environment',
+  environmentHint: 'Where the domain answers.',
+  selectEnvironment: 'Select an environment',
+  createEnvironment: 'Create environment',
+  environmentPick: 'Where this domain answers. Pick one, or create it from here.',
+  environmentJoins: (environment: string, policy: string) =>
+    `This resource doesn't publish into ${environment} yet. Adding this domain connects it, served by the Deployment Settings set to ${policy}.`,
+  environmentPublishes: (environment: string, policy: string) =>
+    `${environment} publishes with the Deployment Settings set to ${policy}.`,
+  domain: 'Domain',
+  domainHint:
+    'The address this resource answers on, where it comes from, and the certificate it is served with.',
+  domainSource: 'Domain source',
+  kindFree: 'Use a free platform domain',
+  kindFreeDescription: 'You can use a free azion.app subdomain.',
+  kindOwn: 'Bring my own domain',
+  kindOwnDescription: 'Use your own DNS and point it to this resource.',
+  domainPlaceholder: 'my-resource',
+  certificate: 'Certificate',
+  certificateFree: 'Served by the free platform certificate, issued and renewed automatically.',
+  certificateChosen: (name: string) => `Served with ${name}.`,
+  certificateMatched: (name: string) =>
+    `${name} already covers this address, so it is selected. Change it if another one should serve it.`,
+  platformDomainNote:
+    'Your resource is always accessible at an azion.app subdomain based on its name. Custom domains allow visitors to reach it at your own domain.',
+
+  policySingle: 'Single',
+  policySingleDescription: 'One version serves the environment. Deploying replaces what is live.',
+  policyVersioned: 'Versioned',
+  policyVersionedDescription: 'Each version keeps its own URL, so several are reachable at once.',
+  robotsPreserve: 'Preserve origin',
+  robotsPreserveDescription: 'Serves the robots.txt the resource returns.',
+  robotsIndex: 'Index',
+  robotsIndexDescription:
+    'The edge answers with a robots.txt that allows indexing. The origin is not reached.',
+  robotsNoIndex: 'No index',
+  robotsNoIndexDescription:
+    'The edge answers with a robots.txt that blocks indexing. The origin is not reached.',
+  branchIs: 'Branch is',
+  branchStartsWith: 'Branch starts with',
+  branchEndsWith: 'Branch ends with',
+
+  addRecord: 'Add record',
+  addRecordDescription:
+    'A new record in example.com, and how the zone should answer requests for it.',
+  recordSettingsHint:
+    'Which addresses are associated with the domain and how the zone should handle requests.',
+  recordNamePlaceholder: 'subdomain',
+  recordNameHint: 'Use @ to create a record for the root domain.',
+  recordType: 'Record type',
+  recordTypesLink: 'Read more about record types',
+  ttlSeconds: 'TTL in seconds',
+  ttlHint: 'Time-to-live a response can be cached for on a resolver server.',
+  value: 'Value',
+  descriptionPlaceholder: 'Optional description',
+  recordDescriptionHint: 'An optional note to help identify this record.',
+  policy: 'Policy',
+  policyHint: 'How the zone should deal with requests answered by this record.',
+  policyType: 'Policy type',
+  policyTypeHint:
+    'Simple is standard resolution. Weighted distributes answers across records by weight.',
+  policySimple: 'Simple',
+  policyWeighted: 'Weighted',
+  weight: 'Weight',
+  weightHint: 'Relative weight for this record within the weighted set, from 0 to 255.',
+  recordAPlaceholder: '192.0.2.1',
+  recordAaaaPlaceholder: '2001:db8::1',
+  recordCnamePlaceholder: 'example.com',
+  recordMxPlaceholder: '10 mail.example.com',
+  recordTxtPlaceholder: 'v=spf1 include:example.com ~all',
+  recordNsPlaceholder: 'ns1.example.com',
+  recordA: 'A - IPv4 address',
+  recordAHelper: 'Accepts an IPv4 address.',
+  recordAaaa: 'AAAA - IPv6 address',
+  recordAaaaHelper: 'Accepts an IPv6 address.',
+  recordCname: 'CNAME - Canonical name',
+  recordCnameHelper: 'Accepts a single hostname.',
+  recordMx: 'MX - Mail exchange',
+  recordMxHelper: 'Accepts a priority and a mail server, e.g. 10 mail.example.com.',
+  recordTxt: 'TXT - Text',
+  recordTxtHelper: 'Accepts free-form text.',
+  recordNs: 'NS - Nameserver',
+  recordNsHelper: 'Accepts a nameserver hostname.',
+
+  createCertificate: 'Create certificate',
+  certificateDescription:
+    'Import a TLS certificate to serve your domains or to verify client certificates.',
+  saveCertificate: 'Save certificate',
+  certificateGeneralHint: 'Names the certificate where domains and workloads pick it.',
+  certificateType: 'Certificate type',
+  certificateNamePlaceholder: 'shop.example.com',
+  serverCertificate: 'Server certificate',
+  trustedCa: 'Trusted CA',
+  serverHint:
+    'The certificate your domains present, with the private key that signed it. Intermediate certificates go after it in the same field.',
+  caHint: 'A certificate authority whose client certificates your services accept for mutual TLS.',
+  certificatePem: 'Certificate (PEM)',
+  uploadFile: 'Upload file',
+  certificatePemHint: 'Paste the certificate, or upload a .pem, .crt or .cer file.',
+  certificateDetails: 'Certificate details',
+  issuedTo: 'Issued to',
+  issuedBy: 'Issued by',
+  noCommonName: 'No common name',
+  validFrom: 'Valid from',
+  expires: 'Expires',
+  intermediates: (count: number) =>
+    count === 1
+      ? '1 intermediate certificate follow it.'
+      : `${count} intermediate certificates follow it.`,
+  privateKeyPem: 'Private key (PEM)',
+  privateKeyHint: 'Stored encrypted and never shown again; paste a new key to replace it.',
+  expired: 'Expired',
+  expiredMessage: (date: string) => `This certificate expired on ${date}. Paste a current one.`,
+  expiresIn: (days: number) => (days === 1 ? 'Expires in 1 day' : `Expires in ${days} days`),
+  expiresSoonMessage:
+    'It can be saved, but renew it before it expires or the domains stop serving TLS.',
+  validFor: (days: number) => `Valid for ${days} more days`,
+  nameRequired: 'Name is required.',
+  certificateMissing: 'Paste or upload the certificate.',
+  certificateInvalid:
+    'This is not a PEM certificate. It starts with -----BEGIN CERTIFICATE----- and ends with -----END CERTIFICATE-----.',
+  privateKeyMissing: 'Paste the private key that signed the certificate.',
+  privateKeyInvalid: 'This is not a PEM private key. It starts with -----BEGIN PRIVATE KEY-----.',
+  fileLoaded: (file: string, subject: string) =>
+    subject ? `${file} loaded: ${subject}.` : `${file} loaded.`,
+
+  addDomain: 'Add domain',
+  createEnvironmentDescription:
+    'An environment is where a deployment lands. Its deployment policy decides which Deployment Settings can serve it.',
+  environmentGeneralHint: 'How this environment is identified across the console.',
+  environmentNamePlaceholder: 'Preview',
+  environmentNameHint: 'A clear name for this deployment stage.',
+  environmentDescriptionHint: 'Optional and internal: it never reaches traffic.',
+  environmentSettingsHint:
+    "How this environment's URLs are organized, and how the edge answers robots.txt for it.",
+  deploymentPolicy: 'Deployment policy',
+  deploymentPolicyHint: (description: string, policy: string) =>
+    `${description} Only Deployment Settings set to ${policy} can serve this environment.`,
+  robotsPolicy: 'Robots policy',
+  protection: 'Protection',
+  protectionHint: 'Restrict who can reach this environment.',
+  ipAllowlist: 'IP allowlist',
+  ipAllowlistDescription: 'Only allow access from the listed IP addresses or CIDR ranges.',
+  cidrs: 'IP addresses and CIDR ranges',
+  cidrsHint: 'One IPv4 address or CIDR range per line.',
+  branchTracking: 'Branch tracking',
+  branchTrackingHint: 'Build this environment automatically when a matching Git branch is updated.',
+  branchTrackingDescription: 'Track a Git branch pattern to trigger builds.',
+  mode: 'Mode',
+  branchModeHint: 'How the branch name is matched.',
+  branchMatch: 'Branch match',
+  branchMatchHint: 'The branch name or pattern to match.',
+  environmentExists: 'An environment with this name already exists.',
+  cidrsMissing: 'Add at least one IPv4 address or CIDR range.',
+  cidrsInvalid: (entries: string) => `Invalid IPv4 address or CIDR range: ${entries}.`,
+
+  createDeploymentSettings: 'Create deployment settings',
+  deploymentSettingsDescription:
+    'A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one.',
+  deploymentGeneralHint:
+    'How this strategy is identified in the Deployment Settings list and in the field that applies it.',
+  deploymentNamePlaceholder: 'production-hardened',
+  deploymentNameHint: 'How this strategy reads in the Deployment Settings field.',
+  deploymentDescriptionPlaceholder: 'Storefront traffic for production',
+  deploymentDescriptionHint: 'Optional. Used for internal identification.',
+  deploymentActiveHint:
+    'When disabled, the strategy stays in the list but no deployment can apply it.',
+  routingPolicy: 'Routing and policy',
+  routingPolicyHint:
+    'How versions bind to the resources they ship with, and how traffic reaches them.',
+  bindingPolicy: 'Binding policy',
+  bindingPolicyHint:
+    'Defines whether each version locks its resource IDs or allows them to change.',
+  bindingStrict: 'Strict',
+  bindingStrictDescription: 'Lock resource IDs to each version. Promoted versions stay Strict.',
+  bindingFlexible: 'Flexible',
+  bindingFlexibleDescription: 'Allow resource IDs to change across versions.',
+  versionPolicy: 'Deployment version policy',
+  versionPolicyHint: 'Defines how many versions can receive traffic.',
+  versionPolicyNote: 'Cannot be changed after the deployment is created.',
+  shareServices: 'Share across services',
+  shareServicesDescription:
+    'Let more than one service publish with this configuration, so a single deploy reaches every environment bound to it. Turn it off to keep the setting to one service.',
+
+  functionInstances: 'Function instances',
+  addFunctionInstance: 'Add function instance',
+  editFunctionInstance: 'Edit function instance',
+  saveFunctionInstance: 'Save function instance',
+  editInstance: (name: string) => `Edit ${name}`,
+  functionInstanceDescription:
+    'An instance runs a function on this resource with its own arguments.',
+  functionGeneralHint: 'The function this instance runs, and the name it is listed under.',
+  function: 'Function',
+  selectFunction: 'Select a function',
+  functionRequired: 'Select a function.',
+  functionChosen: (runtime: string) => `${runtime}. Changing the function clears the arguments.`,
+  functionPick: 'Its arguments appear below once a function is chosen.',
+  instanceNamePlaceholder: 'resize-product-images',
+  instanceNameHint: 'How this instance is listed on the resource.',
+  argumentsTitle: 'Arguments',
+  argumentsHint:
+    'The values this instance passes to the function, as the fields it declares or as JSON.',
+  argumentsView: 'Arguments view',
+  viewFields: 'Fields',
+  viewJson: 'JSON',
+  fieldsNote: 'The arguments this function declares.',
+  jsonNote: 'What this instance sends as its arguments.',
+  argumentsJson: 'Arguments JSON',
+  jsonInvalid: 'Fix the JSON to keep these arguments. The fields keep the last valid value.',
+  jsonEditsNote: 'Edits here update the fields.',
+  jsonNotObject: 'The arguments must be a JSON object.',
+  jsonNotValid: 'This is not valid JSON.',
+
+  origins: 'Origins',
+  originsDescription: 'Where storefront fetches the content it serves.',
+  addOrigin: 'Add origin',
+  addOriginDescription:
+    'An origin is a server storefront fetches content from. Name it, then say how to reach it.',
+  originNameDescription: 'A unique identifier. Lower-case letters, numbers, and hyphen.',
+  originNamePlaceholder: 'my-origin',
+  originNameInvalid: 'Use lower-case letters, numbers, and hyphen only.',
+  originDescriptionHint: 'A short note about what this origin serves.',
+  optional: 'Optional',
+  connection: 'Connection',
+  protocol: 'Protocol',
+  protocolDescription: 'How storefront connects to the origin.',
+  selectProtocol: 'Select a protocol',
+  protocolHttps: 'HTTPS only',
+  protocolHttp: 'HTTP only',
+  protocolMatch: 'Match the request',
+  region: 'Region',
+  regionDescription: 'Where the origin server runs.',
+  regionUsEast: 'US East (Washington)',
+  regionSaEast: 'South America (São Paulo)',
+  regionEuWest: 'Europe (Frankfurt)',
+  options: 'Options',
+  originActiveDescription: 'Send traffic to the origin as soon as it is added.',
+  requestLogging: 'Request logging',
+  requestLoggingDescription: 'Record the requests storefront sends to this origin.',
+
+  rulesEngine: 'Rules Engine',
+  rulesDescription:
+    'The rules of the storefront resource, run in order on every request they match. A rule that sends requests to an origin the resource does not have yet creates it in a second drawer.',
+  addRule: 'Add rule',
+  addRuleDescription:
+    'A rule sends the requests it matches to one origin of this resource. Select the origin, or create it here.',
+  ruleNameDescription: 'Give a unique and descriptive name to identify the rule.',
+  ruleNamePlaceholder: 'my-rule',
+  behavior: 'Behavior',
+  origin: 'Origin',
+  originRowDescription: 'Select the origin matching requests go to, or create one.',
+  selectOrigin: 'Select an origin',
+  originRequired: 'Select an origin.',
+  createOrigin: 'Create origin',
+  createOriginDescription:
+    'An origin is a host this resource fetches content from. Once saved, the rule sends its requests to it.',
+  childOriginNameDescription: 'A unique name for the origin.',
+  address: 'Address',
+  childAddressDescription: 'The host this resource fetches content from.',
+  addressPlaceholder: 'origin.example.com'
+}
+
+export type DrawerCopy = typeof DRAWER_COPY
+```
+
 ## `parts/form-drawer.vue`
 
 ```ts
@@ -901,8 +1192,9 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
   import PanelHeader from '@aziontech/ui/panel-header'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
   import SubmitButton from './submit-button.vue'
 
   export interface FormDrawerProps {
@@ -922,6 +1214,8 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     size?: 'medium' | 'large'
     /** Spaces the sections of the fieldset by the section gap. */
     spaced?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DrawerCopy>
   }
 
   const props = withDefaults(defineProps<FormDrawerProps>(), {
@@ -929,7 +1223,8 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     submitLabel: '',
     busy: false,
     size: 'large',
-    spaced: false
+    spaced: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -946,6 +1241,8 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     alert(): unknown
   }>()
 
+  const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+
   const FIELDS_CLASS = 'flex min-w-0 flex-col'
   const SPACED_FIELDS_CLASS = 'flex min-w-0 flex-col gap-(--layout-section-gap)'
 
@@ -959,7 +1256,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.shortcutLabel,
-    group: 'Drawer',
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => props.open && !props.busy,
     handler: () => formEl.value?.requestSubmit()
@@ -1007,7 +1304,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               :disabled="busy"

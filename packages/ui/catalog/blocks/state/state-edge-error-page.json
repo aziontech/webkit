@@ -32,5 +32,8 @@
   }
  ],
  "sfcFile": "blocks/state/state-edge-error-page/state-edge-error-page.vue",
- "guidelinesFile": "blocks/state/state-edge-error-page/guidelines.md"
+ "guidelinesFile": "blocks/state/state-edge-error-page/guidelines.md",
+ "fileSources": [
+  "edge-error-page-copy.ts"
+ ]
 }

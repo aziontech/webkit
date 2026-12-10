@@ -42,6 +42,7 @@
   "sample.ts",
   "azion-storage.ts",
   "lib/file-rows.ts",
+  "lib/file-browser-copy.ts",
   "parts/delete-entry-dialog.vue",
   "parts/file-name-cell.vue",
   "parts/file-row-actions.vue",

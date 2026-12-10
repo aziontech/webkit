@@ -148,6 +148,7 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/ticket-copy.ts`; pass `labels` with any key (`{ merge: 'Mesclar' }`) to replace it.
 - **Title:** the ticket's subject; `Ticket` while it loads. **Number:** `#4812`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **SLA:** `Next reply`.
 - **Viewers:** `Sam Lee is viewing`, `Sam Lee and 1 other are viewing`. **Actions:** `Merge`, `More ticket actions`, `Copy link`, `Print`, `Mark as spam`, `Delete ticket`.
@@ -214,7 +215,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
   import type { TimelineItemSeverity } from '@aziontech/ui/timeline'
   import { computed } from 'vue'
 
-  import { slaPaused, statusSeverity } from './lib/ticket-fields'
+  import { TICKET_COPY, type TicketCopy } from './lib/ticket-copy'
+  import { slaPaused, statusSeverity, ticketStatusLabel } from './lib/ticket-fields'
   import TicketActivity from './parts/ticket-activity.vue'
   import TicketComposer from './parts/ticket-composer.vue'
   import TicketConversation from './parts/ticket-conversation.vue'
@@ -385,6 +387,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
     value: string | string[]
   }
 
+  export type DetailTicketLabels = Partial<TicketCopy>
+
   export interface DetailTicketProps {
     /** The ticket. Left out, the sample renders. */
     ticket?: DetailTicketTicket
@@ -414,6 +418,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
     sending?: boolean
     /** Why the last send failed; the composer keeps the draft and offers Retry. */
     sendError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DetailTicketLabels
   }
 
   const props = withDefaults(defineProps<DetailTicketProps>(), {
@@ -430,7 +436,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
     loading: false,
     error: '',
     sending: false,
-    sendError: ''
+    sendError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -446,6 +453,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
   const draft = defineModel<DetailTicketDraft>('draft', {
     default: () => ({ mode: 'reply', cc: [], body: '', files: [] })
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const blank = computed(() => props.loading || props.error !== '')
   const list = <T,>(value: T[] | undefined, sample: T[]): T[] =>
@@ -480,7 +489,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full min-w-0 flex-col">
         <PageHeader
-          :title="current?.subject ?? 'Ticket'"
+          :title="current?.subject ?? copy.titleFallback"
           size="small"
         >
           <template #meta>
@@ -494,7 +503,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
                 >#{{ current.id }}</span
               >
               <Tag
-                :label="current.status"
+                :label="ticketStatusLabel(copy, current.status)"
                 :severity="statusSeverity[current.status]"
                 size="small"
               />
@@ -522,6 +531,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
           >
             <TicketHeaderActions
               :viewers="watching"
+              :labels="labels"
               @merge="onMerge"
               @action="(event, action) => emit('ticket-action', event, action)"
             />
@@ -533,7 +543,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
           <div
@@ -545,6 +555,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
                 :messages="thread"
                 :ticket-id="current?.id ?? ''"
                 :loading="loading"
+                :labels="labels"
               />
               <TicketComposer
                 v-model:draft="draft"
@@ -555,13 +566,14 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
                 :disabled="loading"
                 :sending="sending"
                 :send-error="sendError"
+                :labels="labels"
                 @send="(event, payload) => emit('send', event, payload)"
                 @reopen="onReopen"
               />
             </div>
             <aside
               class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-              aria-label="Ticket details"
+              :aria-label="copy.detailsLabel"
             >
               <TicketProperties
                 :ticket="current"
@@ -569,16 +581,19 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
                 :groups="groupList"
                 :tag-options="tagList"
                 :loading="loading"
+                :labels="labels"
                 @change="(change) => emit('property-change', change)"
               />
               <TicketRequester
                 :requester="customer"
                 :loading="loading"
+                :labels="labels"
                 @open="(event, requester) => emit('open-customer', event, requester)"
               />
               <TicketActivity
                 :activity="history"
                 :loading="loading"
+                :labels="labels"
               />
             </aside>
           </div>
@@ -832,6 +847,7 @@ import type {
   DetailTicketTicket,
   DetailTicketType
 } from '../detail-ticket.vue'
+import type { TicketCopy } from './ticket-copy'
 
 export const TICKET_STATUSES: DetailTicketStatus[] = ['New', 'Open', 'Pending', 'On hold', 'Solved']
 
@@ -845,13 +861,33 @@ export const statusSeverity: Record<DetailTicketStatus, TagSeverity> = {
   Solved: 'success'
 }
 
-export const priorityOptions = [
-  { value: 'urgent', label: 'Urgent' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-  { value: 'none', label: 'No priority' }
-] as const
+const STATUS_KEYS = {
+  New: 'statusNew',
+  Open: 'statusOpen',
+  Pending: 'statusPending',
+  'On hold': 'statusOnHold',
+  Solved: 'statusSolved'
+} as const satisfies Record<DetailTicketStatus, keyof TicketCopy>
+
+const TYPE_KEYS = {
+  Question: 'typeQuestion',
+  Incident: 'typeIncident',
+  Problem: 'typeProblem',
+  Task: 'typeTask'
+} as const satisfies Record<DetailTicketType, keyof TicketCopy>
+
+export const ticketStatusLabel = (copy: TicketCopy, status: DetailTicketStatus) =>
+  copy[STATUS_KEYS[status]]
+
+export const ticketTypeLabel = (copy: TicketCopy, type: DetailTicketType) => copy[TYPE_KEYS[type]]
+
+export const priorityOptions = (copy: TicketCopy) => [
+  { value: 'urgent', label: copy.priorityUrgent },
+  { value: 'high', label: copy.priorityHigh },
+  { value: 'medium', label: copy.priorityMedium },
+  { value: 'low', label: copy.priorityLow },
+  { value: 'none', label: copy.priorityNone }
+]
 
 export const slaPaused = (ticket: DetailTicketTicket) =>
   ticket.status === 'Pending' || ticket.status === 'On hold'
@@ -878,26 +914,31 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   import { computed } from 'vue'
 
   import type { DetailTicketAction, DetailTicketAgent } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface TicketHeaderActionsProps {
     /** Other agents who have the ticket open now. */
     viewers: DetailTicketAgent[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = defineProps<TicketHeaderActionsProps>()
+  const props = withDefaults(defineProps<TicketHeaderActionsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     merge: [event: MouseEvent]
     action: [event: MouseEvent | KeyboardEvent, action: DetailTicketAction]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const shown = computed(() => props.viewers.slice(0, 3))
 
   const viewing = computed(() => {
     const [first, ...rest] = props.viewers
     if (!first) return ''
-    if (!rest.length) return `${first.name} is viewing`
-    return `${first.name} and ${rest.length} ${rest.length === 1 ? 'other' : 'others'} are viewing`
+    if (!rest.length) return copy.value.viewingOne(first.name)
+    return copy.value.viewingMany(first.name, rest.length)
   })
 
   const onSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) =>
@@ -930,7 +971,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       >
     </div>
     <Button
-      label="Merge"
+      :label="copy.merge"
       icon="az az-git-merge"
       variant="outline"
       size="medium"
@@ -946,13 +987,13 @@ export const activityDays = (items: DetailTicketActivity[]) => {
           icon="az az-ellipsis"
           variant="outline"
           size="medium"
-          aria-label="More ticket actions"
+          :aria-label="copy.moreActions"
         />
       </DropdownMenuTrigger>
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="copy-link"
-          label="Copy link"
+          :label="copy.copyLink"
         >
           <template #leading
             ><i
@@ -962,7 +1003,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         </DropdownMenuItem>
         <DropdownMenuItem
           value="print"
-          label="Print"
+          :label="copy.print"
         >
           <template #leading
             ><i
@@ -974,7 +1015,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       <DropdownMenuGroup>
         <DropdownMenuItem
           value="spam"
-          label="Mark as spam"
+          :label="copy.markSpam"
         >
           <template #leading
             ><i
@@ -984,7 +1025,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         </DropdownMenuItem>
         <DropdownMenuItem
           value="delete"
-          label="Delete ticket"
+          :label="copy.deleteTicket"
           severity="danger"
         >
           <template #leading
@@ -1008,6 +1049,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   import { computed } from 'vue'
 
   import type { DetailTicketMessage } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketMessage from './ticket-message.vue'
 
   export interface TicketConversationProps {
@@ -1017,9 +1059,16 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     ticketId: string
     /** The conversation is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<TicketConversationProps>(), { loading: false })
+  const props = withDefaults(defineProps<TicketConversationProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const COLLAPSE_AFTER = 8
   const KEEP_FIRST = 2
@@ -1033,14 +1082,12 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     collapsed.value ? props.messages.slice(KEEP_FIRST, -KEEP_LAST) : []
   )
   const latest = computed(() => (collapsed.value ? props.messages.slice(-KEEP_LAST) : []))
-  const label = computed(() =>
-    props.ticketId ? `Ticket ${props.ticketId} conversation` : 'Conversation'
-  )
+  const label = computed(() => copy.value.conversationOf(props.ticketId))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-    <Subheader title="Conversation" />
+    <Subheader :title="copy.conversationTitle" />
     <MessageThread
       :aria-label="label"
       timestamp-format="relative"
@@ -1143,6 +1190,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     DetailTicketResponse,
     DetailTicketSendPayload
   } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import ComposerFooter from './composer-footer.vue'
 
   export interface TicketComposerProps {
@@ -1160,6 +1208,8 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     sending?: boolean
     /** Why the last send failed. */
     sendError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketComposerProps>(), {
@@ -1167,7 +1217,8 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     solved: false,
     disabled: false,
     sending: false,
-    sendError: ''
+    sendError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1176,6 +1227,8 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   }>()
 
   const draft = defineModel<DetailTicketDraft>('draft', { required: true })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const noteId = useId()
   const titleId = useId()
@@ -1187,10 +1240,10 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     draft.value = { ...draft.value, ...change }
   }
 
-  const modes = [
-    { label: 'Reply', value: 'reply' },
-    { label: 'Internal note', value: 'note' }
-  ]
+  const modes = computed(() => [
+    { label: copy.value.reply, value: 'reply' },
+    { label: copy.value.internalNote, value: 'note' }
+  ])
 
   const mode = computed<DetailTicketReplyMode>({
     get: () => draft.value.mode,
@@ -1253,7 +1306,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       :id="titleId"
       class="sr-only"
     >
-      {{ isNote ? 'Internal note' : 'Reply' }}
+      {{ isNote ? copy.internalNote : copy.reply }}
     </h2>
 
     <div
@@ -1261,10 +1314,10 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       class="flex flex-wrap items-center justify-between gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
     >
       <p class="text-body-md text-(--text-muted)">
-        This ticket is solved. Reopen it to reply to the customer or add a note.
+        {{ copy.solvedNotice }}
       </p>
       <Button
-        label="Reopen"
+        :label="copy.reopen"
         icon="az az-lock-open"
         variant="outline"
         size="medium"
@@ -1283,7 +1336,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
           v-model="mode"
           :options="modes"
           size="small"
-          aria-label="Message type"
+          :aria-label="copy.messageType"
           :disabled="busy"
         />
         <p
@@ -1295,7 +1348,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
             class="az az-lock text-(--warning-mark)"
             aria-hidden="true"
           />
-          Only your team can see internal notes.
+          {{ copy.noteNotice }}
         </p>
       </div>
 
@@ -1304,7 +1357,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
       >
         <p class="min-w-0 truncate text-body-sm text-(--text-default)">
-          <span class="text-(--text-muted)">To: </span>
+          <span class="text-(--text-muted)">{{ copy.to }} </span>
           <bdi>{{ requester.name }}</bdi>
           <span
             class="text-(--text-muted)"
@@ -1314,14 +1367,14 @@ export const activityDays = (items: DetailTicketActivity[]) => {
           >
         </p>
         <Field orientation="responsive">
-          <Field.Label>Cc</Field.Label>
+          <Field.Label>{{ copy.cc }}</Field.Label>
           <MultiSelect
             v-model="cc"
             variant="chips"
             :chip-limit="3"
             searchable
             allow-custom
-            placeholder="Add people to copy"
+            :placeholder="copy.ccPlaceholder"
             :disabled="busy"
             @create="addAddress"
           >
@@ -1343,15 +1396,15 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         severity="danger"
         size="small"
         :label="sendError"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => send(event, lastStatus)"
       />
 
       <MarkdownEditor
         v-model="body"
-        :aria-label="isNote ? 'Internal note' : 'Reply to the customer'"
+        :aria-label="isNote ? copy.internalNote : copy.replyLabel"
         :aria-describedby="isNote ? noteId : undefined"
-        :placeholder="isNote ? 'Write a note for your team, @ to mention' : 'Write a reply'"
+        :placeholder="isNote ? copy.notePlaceholder : copy.replyPlaceholder"
         :mentions="mentions"
         :readonly="sending"
         :disabled="disabled"
@@ -1365,6 +1418,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
             :empty="empty"
             :sending="sending"
             :disabled="disabled"
+            :labels="labels"
             @attach="attach"
             @insert="insert"
             @remove-file="removeFile"
@@ -1375,7 +1429,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
 
       <FileDropzone
         variant="overlay"
-        title="Drop files to attach them"
+        :title="copy.dropFiles"
         :disabled="busy"
         @drop="(_event, files) => addFiles(files)"
       />
@@ -1404,6 +1458,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     DetailTicketResponse,
     DetailTicketSendPayload
   } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface ComposerFooterProps {
     /** Reply to the customer or internal note. */
@@ -1418,9 +1473,11 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     sending: boolean
     /** The composer cannot be used yet. */
     disabled: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = defineProps<ComposerFooterProps>()
+  const props = withDefaults(defineProps<ComposerFooterProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     attach: [event: MouseEvent]
@@ -1429,10 +1486,12 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     send: [event: MouseEvent | KeyboardEvent, status: DetailTicketSendPayload['status']]
   }>()
 
-  const sendItems: SplitButtonItem[] = [
-    { label: 'Send and set Pending', value: 'Pending', icon: 'az az-clock' },
-    { label: 'Send and set Solved', value: 'Solved', icon: 'az az-circle-check' }
-  ]
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const sendItems = computed<SplitButtonItem[]>(() => [
+    { label: copy.value.sendAndSetPending, value: 'Pending', icon: 'az az-clock' },
+    { label: copy.value.sendAndSetSolved, value: 'Solved', icon: 'az az-circle-check' }
+  ])
 
   const tokens = computed(() => props.files.map((file) => ({ file })))
   const busy = computed(() => props.disabled || props.sending)
@@ -1453,16 +1512,16 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       :items="tokens"
       orientation="horizontal"
       :readonly="busy"
-      aria-label="Attached files"
+      :aria-label="copy.attachedFiles"
       @remove="(event, payload) => emit('remove-file', event, payload.index)"
     />
     <div class="flex w-full min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-      <Tooltip content="Attach files">
+      <Tooltip :content="copy.attachFiles">
         <IconButton
           icon="az az-paperclip"
           variant="ghost"
           size="medium"
-          aria-label="Attach files"
+          :aria-label="copy.attachFiles"
           :disabled="busy"
           @click="(event: MouseEvent) => emit('attach', event)"
         />
@@ -1475,7 +1534,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       >
         <DropdownMenuTrigger>
           <Button
-            label="Insert response"
+            :label="copy.insertResponse"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="ghost"
@@ -1493,7 +1552,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
       <div class="ms-auto flex shrink-0 items-center">
         <SplitButton
           v-if="mode === 'reply'"
-          label="Send"
+          :label="copy.send"
           icon="az az-send"
           :items="sendItems"
           size="medium"
@@ -1504,14 +1563,14 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         />
         <Button
           v-else
-          label="Add note"
+          :label="copy.addNote"
           icon="az az-lock"
           variant="secondary"
           size="medium"
           :loading="sending"
-          loading-label="Adding the note"
+          :loading-label="copy.addingNote"
           :disabled="disabled || empty"
-          disabled-reason="Write the note first."
+          :disabled-reason="copy.noteMissing"
           @click="(event: MouseEvent) => emit('send', event, '')"
         />
       </div>
@@ -1538,7 +1597,14 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     DetailTicketPropertyChange,
     DetailTicketTicket
   } from '../detail-ticket.vue'
-  import { priorityOptions, TICKET_STATUSES, TICKET_TYPES } from '../lib/ticket-fields'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+  import {
+    priorityOptions,
+    TICKET_STATUSES,
+    TICKET_TYPES,
+    ticketStatusLabel,
+    ticketTypeLabel
+  } from '../lib/ticket-fields'
 
   export interface TicketPropertiesProps {
     /** The ticket; absent while it loads. */
@@ -1551,24 +1617,29 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     tagOptions: string[]
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketPropertiesProps>(), {
     ticket: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     change: [change: DetailTicketPropertyChange]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const UNASSIGNED = 'unassigned'
-  const PRESENCE: Record<string, string> = {
-    online: 'Online',
-    away: 'Away',
-    busy: 'Busy',
-    offline: 'Offline'
-  }
+  const presence = computed<Record<string, string>>(() => ({
+    online: copy.value.presenceOnline,
+    away: copy.value.presenceAway,
+    busy: copy.value.presenceBusy,
+    offline: copy.value.presenceOffline
+  }))
 
   const extraTags = ref<string[]>([])
 
@@ -1594,15 +1665,24 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   const tags = computed(() => [
     ...new Set([...props.tagOptions, ...extraTags.value, ...(values.value.tags as string[])])
   ])
-  const statusOptions = TICKET_STATUSES.map((value) => ({ value, label: value }))
-  const typeOptions = TICKET_TYPES.map((value) => ({ value, label: value }))
   const groupOptions = computed(() => props.groups.map((value) => ({ value, label: value })))
-  const singleFields = computed(() => [
-    { field: 'status' as const, label: 'Status', options: statusOptions },
-    { field: 'priority' as const, label: 'Priority', options: [...priorityOptions] },
-    { field: 'type' as const, label: 'Type', options: typeOptions },
-    { field: 'group' as const, label: 'Group', options: groupOptions.value }
-  ])
+  const singleFields = computed(() => {
+    const c = copy.value
+    return [
+      {
+        field: 'status' as const,
+        label: c.status,
+        options: TICKET_STATUSES.map((value) => ({ value, label: ticketStatusLabel(c, value) }))
+      },
+      { field: 'priority' as const, label: c.priority, options: priorityOptions(c) },
+      {
+        field: 'type' as const,
+        label: c.type,
+        options: TICKET_TYPES.map((value) => ({ value, label: ticketTypeLabel(c, value) }))
+      },
+      { field: 'group' as const, label: c.group, options: groupOptions.value }
+    ]
+  })
 
   const set = (field: DetailTicketField, value: string | string[]) => {
     values.value = { ...values.value, [field]: value }
@@ -1617,7 +1697,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
 </script>
 
 <template>
-  <Card title="Properties">
+  <Card :title="copy.propertiesTitle">
     <div
       v-if="!ticket && loading"
       class="flex flex-col gap-(--spacing-md)"
@@ -1655,7 +1735,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         </Select>
       </Field>
       <Field>
-        <Field.Label>Assignee</Field.Label>
+        <Field.Label>{{ copy.assignee }}</Field.Label>
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <Avatar
             v-if="assignee"
@@ -1673,7 +1753,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
           >
             <Select.Trigger class="w-full" />
             <Select.Content>
-              <Select.Item :value="UNASSIGNED">Unassigned</Select.Item>
+              <Select.Item :value="UNASSIGNED">{{ copy.unassigned }}</Select.Item>
               <Select.Item
                 v-for="agent in agents"
                 :key="agent.email"
@@ -1685,7 +1765,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
                   #tag
                 >
                   <span class="text-body-xs text-(--text-muted)">{{
-                    PRESENCE[agent.presence]
+                    presence[agent.presence]
                   }}</span>
                 </template>
               </Select.Item>
@@ -1694,13 +1774,13 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         </div>
       </Field>
       <Field>
-        <Field.Label>Tags</Field.Label>
+        <Field.Label>{{ copy.tags }}</Field.Label>
         <MultiSelect
           :model-value="values.tags as string[]"
           variant="chips"
           searchable
           allow-custom
-          placeholder="Add tags"
+          :placeholder="copy.tagsPlaceholder"
           @update:model-value="(value: string[]) => set('tags', value)"
           @create="addTag"
         >
@@ -1731,32 +1811,37 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   import { computed } from 'vue'
 
   import type { DetailTicketRequester } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
 
   export interface TicketRequesterProps {
     /** The customer who asked; absent while the ticket loads. */
     requester?: DetailTicketRequester
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketRequesterProps>(), {
     requester: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     open: [event: MouseEvent, requester: DetailTicketRequester]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const others = computed(() => {
     const count = props.requester?.otherTickets ?? 0
-    if (!count) return 'No other tickets'
-    return `${count} other ${count === 1 ? 'ticket' : 'tickets'}`
+    return count ? copy.value.otherTickets(count) : copy.value.noOtherTickets
   })
 </script>
 
 <template>
-  <Card title="Requester">
+  <Card :title="copy.requesterTitle">
     <div
       v-if="!requester && loading"
       class="flex items-center gap-(--spacing-sm)"
@@ -1797,7 +1882,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
         <span>{{ others }}</span>
       </p>
       <Button
-        label="View customer profile"
+        :label="copy.viewProfile"
         variant="link"
         size="small"
         class="self-start"
@@ -1817,6 +1902,7 @@ export const activityDays = (items: DetailTicketActivity[]) => {
   import { computed } from 'vue'
 
   import type { DetailTicketActivity } from '../detail-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import { activityDays } from '../lib/ticket-fields'
 
   export interface TicketActivityProps {
@@ -1824,19 +1910,26 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     activity: DetailTicketActivity[]
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<TicketActivityProps>(), { loading: false })
+  const props = withDefaults(defineProps<TicketActivityProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const days = computed(() => activityDays(props.activity))
 </script>
 
 <template>
-  <Card title="Activity">
+  <Card :title="copy.activityTitle">
     <Timeline
       size="small"
       time-format="relative"
-      aria-label="Ticket activity"
+      :aria-label="copy.activityLabel"
       :heading-level="3"
       :loading="loading"
     >
@@ -1858,4 +1951,89 @@ export const activityDays = (items: DetailTicketActivity[]) => {
     </Timeline>
   </Card>
 </template>
+```
+
+## `lib/ticket-copy.ts`
+
+```ts
+export const TICKET_COPY = {
+  titleFallback: 'Ticket',
+  retry: 'Retry',
+  detailsLabel: 'Ticket details',
+
+  statusNew: 'New',
+  statusOpen: 'Open',
+  statusPending: 'Pending',
+  statusOnHold: 'On hold',
+  statusSolved: 'Solved',
+  typeQuestion: 'Question',
+  typeIncident: 'Incident',
+  typeProblem: 'Problem',
+  typeTask: 'Task',
+  priorityUrgent: 'Urgent',
+  priorityHigh: 'High',
+  priorityMedium: 'Medium',
+  priorityLow: 'Low',
+  priorityNone: 'No priority',
+
+  viewingOne: (name: string) => `${name} is viewing`,
+  viewingMany: (name: string, others: number) =>
+    `${name} and ${others} ${others === 1 ? 'other' : 'others'} are viewing`,
+  merge: 'Merge',
+  moreActions: 'More ticket actions',
+  copyLink: 'Copy link',
+  print: 'Print',
+  markSpam: 'Mark as spam',
+  deleteTicket: 'Delete ticket',
+
+  conversationTitle: 'Conversation',
+  conversationOf: (id: string) => (id ? `Ticket ${id} conversation` : 'Conversation'),
+
+  reply: 'Reply',
+  internalNote: 'Internal note',
+  messageType: 'Message type',
+  solvedNotice: 'This ticket is solved. Reopen it to reply to the customer or add a note.',
+  reopen: 'Reopen',
+  noteNotice: 'Only your team can see internal notes.',
+  to: 'To:',
+  cc: 'Cc',
+  ccPlaceholder: 'Add people to copy',
+  replyLabel: 'Reply to the customer',
+  notePlaceholder: 'Write a note for your team, @ to mention',
+  replyPlaceholder: 'Write a reply',
+  dropFiles: 'Drop files to attach them',
+  attachedFiles: 'Attached files',
+  attachFiles: 'Attach files',
+  insertResponse: 'Insert response',
+  send: 'Send',
+  sendAndSetPending: 'Send and set Pending',
+  sendAndSetSolved: 'Send and set Solved',
+  addNote: 'Add note',
+  addingNote: 'Adding the note',
+  noteMissing: 'Write the note first.',
+
+  propertiesTitle: 'Properties',
+  status: 'Status',
+  priority: 'Priority',
+  type: 'Type',
+  group: 'Group',
+  assignee: 'Assignee',
+  unassigned: 'Unassigned',
+  presenceOnline: 'Online',
+  presenceAway: 'Away',
+  presenceBusy: 'Busy',
+  presenceOffline: 'Offline',
+  tags: 'Tags',
+  tagsPlaceholder: 'Add tags',
+
+  requesterTitle: 'Requester',
+  noOtherTickets: 'No other tickets',
+  otherTickets: (count: number) => `${count} other ${count === 1 ? 'ticket' : 'tickets'}`,
+  viewProfile: 'View customer profile',
+
+  activityTitle: 'Activity',
+  activityLabel: 'Ticket activity'
+}
+
+export type TicketCopy = typeof TICKET_COPY
 ```

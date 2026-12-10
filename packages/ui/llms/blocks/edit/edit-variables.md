@@ -162,6 +162,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/variables-copy.ts`; pass `labels` with any key (`{ createVariable: 'Criar variável' }`) to replace it.
 - **Title and create action:** "Variables" and "Create variable"; the drawer title repeats "Create variable", or reads "Edit variable" from a row.
 - **Empty states:** "No variables yet" / "Create a variable to store a value your services read at runtime."; "No matching variables" / "No variable matches these filters."
 - **Delete dialog:** title and danger button "Delete variable"; the prompt reads "Type API_BASE_URL to confirm."
@@ -232,6 +233,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { provideVariablesForm, useVariablesForm } from './composables/use-variables-form'
+  import { VARIABLES_COPY, type VariablesCopy } from './lib/variables-copy'
   import {
     cloneKey,
     insertAfter,
@@ -310,7 +312,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     defaultOpen?: boolean
     /** A fixed moment the Last modified times read (a test, a server render). Left out, the real clock; the sample uses its own. */
     now?: Date
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: VariablesLabels
   }
+
+  /** The block's own copy; any key replaces the English default. */
+  export type VariablesLabels = Partial<VariablesCopy>
 
   const props = withDefaults(defineProps<VariablesProps>(), {
     variables: undefined,
@@ -318,7 +325,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     saving: false,
     saveError: '',
     defaultOpen: false,
-    now: undefined
+    now: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -327,6 +335,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     clone: [event: Event, variable: VariablesVariable]
     delete: [event: Event, variable: VariablesVariable]
   }>()
+
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   const source = computed<VariablesVariable[]>(
     () => props.variables ?? (props.loading ? [] : sampleVariables)
@@ -338,7 +348,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   watch(
     source,
     (next) => {
-      rows.value = next.map(withType)
+      rows.value = next.map((variable) => withType(copy.value, variable))
     },
     { immediate: true }
   )
@@ -371,14 +381,18 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
     emit('delete', event, pending.value)
     rows.value = rows.value.filter((variable) => variable.id !== pending.value?.id)
     deleteOpen.value = false
-    toast.success(`${key} deleted.`)
+    toast.success(copy.value.variableDeleted(key))
   }
 
   const cloneRow = (event: Event, row: VariablesRow) => {
-    const copy = touched({ ...row, id: newVariableId(), key: cloneKey(rows.value, row.key) })
+    const clone = touched(copy.value, {
+      ...row,
+      id: newVariableId(),
+      key: cloneKey(rows.value, row.key)
+    })
     emit('clone', event, row)
-    rows.value = insertAfter(rows.value, row.id, copy)
-    toast.success(`${row.key} cloned as ${copy.key}.`)
+    rows.value = insertAfter(rows.value, row.id, clone)
+    toast.success(copy.value.variableCloned(row.key, clone.key))
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: VariablesRow) => {
@@ -395,7 +409,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 
   const form = useVariablesForm({
     existingKeys,
-    lockedSecret: () => Boolean(editing.value?.secret)
+    lockedSecret: () => Boolean(editing.value?.secret),
+    copy: () => copy.value
   })
   provideVariablesForm(form)
 
@@ -403,11 +418,13 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   const saveError = ref(props.defaultOpen ? props.saveError : '')
   const pendingSave = ref<VariablesSavePayload | null>(null)
 
-  const drawerTitle = computed(() => (editing.value ? 'Edit variable' : 'Create variable'))
+  const drawerTitle = computed(() =>
+    editing.value ? copy.value.editDrawerTitle : copy.value.createDrawerTitle
+  )
   const drawerDescription = computed(() => {
-    if (!editing.value) return 'Create one or more variables and define where they are available.'
-    if (editing.value.secret) return 'Leave the value empty to keep the saved secret.'
-    return 'Change the key, value or scope of this variable.'
+    if (!editing.value) return copy.value.createDrawerDescription
+    if (editing.value.secret) return copy.value.editSecretDescription
+    return copy.value.editDescription
   })
 
   watch(drawerOpen, (isOpen) => {
@@ -417,7 +434,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
       current
         ? [form.createEntry(current.key, current.secret ? '' : current.value, current.secret)]
         : [form.createEntry()],
-      current ? scopesFor(current.scope) : createScopes()
+      current ? scopesFor(copy.value, current.scope) : createScopes(copy.value)
     )
     pendingSave.value = null
     saveError.value = ''
@@ -425,15 +442,17 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 
   const finishSave = ({ variable, values }: VariablesSavePayload) => {
     if (variable) {
-      rows.value = updateRow(rows.value, variable.id, values)
-      toast.success(`${values[0].key} updated.`)
+      rows.value = updateRow(copy.value, rows.value, variable.id, values)
+      toast.success(copy.value.variableUpdated(values[0].key))
     } else {
       rows.value = [
-        ...values.map((value) => touched({ ...value, id: newVariableId() })),
+        ...values.map((value) => touched(copy.value, { ...value, id: newVariableId() })),
         ...rows.value
       ]
       toast.success(
-        values.length === 1 ? `${values[0].key} created.` : `${values.length} variables created.`
+        values.length === 1
+          ? copy.value.variableCreated(values[0].key)
+          : copy.value.variablesCreated(values.length)
       )
     }
     editing.value = null
@@ -483,13 +502,13 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
   <ConfigProvider :now="clock">
     <div class="layout-column layout-boundary flex flex-col">
       <PageHeader
-        title="Variables"
-        description="Configure variable names, values, and settings for use across your projects."
+        :title="copy.pageTitle"
+        :description="copy.pageDescription"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             href="https://example.com/docs/variables"
@@ -497,7 +516,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
             size="medium"
           />
           <Button
-            label="Create variable"
+            :label="copy.createVariable"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -509,6 +528,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
       <VariablesList
         :rows="rows"
         :loading="loading"
+        :labels="labels"
         @refresh="refresh"
         @create="openCreate"
         @row-action="onRowAction"
@@ -522,7 +542,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
         <VariablesDrawerForm
           :title="drawerTitle"
           :description="drawerDescription"
-          shortcut-label="Save variable"
+          :shortcut-label="copy.saveShortcut"
+          :labels="labels"
           :active="drawerOpen"
           :submitting="submitting"
           :save-error="saveError"
@@ -532,27 +553,27 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
           <VariablesEntries
             :editing="!!editing"
             :secret-locked="Boolean(editing?.secret)"
+            :labels="labels"
           />
-          <VariablesScopeGroup />
+          <VariablesScopeGroup :labels="labels" />
         </VariablesDrawerForm>
       </Drawer>
 
       <ConfirmDialog
         v-model:open="deleteOpen"
-        title="Delete variable"
+        :title="copy.deleteTitle"
         size="medium"
-        confirm-label="Delete variable"
+        :confirm-label="copy.deleteConfirm"
         :confirmation-phrase="pending?.key ?? ''"
         @confirm="confirmDelete"
       >
         <div class="flex flex-col gap-(--spacing-md)">
           <Alert
             severity="warning"
-            label="Once confirmed, this action can't be reversed."
+            :label="copy.deleteWarning"
           />
           <p class="m-0 text-body-sm text-(--text-muted)">
-            The selected variable will be deleted, and services in its scope stop reading it on
-            their next deployment.
+            {{ copy.deleteConsequence }}
           </p>
         </div>
       </ConfirmDialog>
@@ -565,6 +586,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 
 ```ts
 import type { VariablesVariable } from './edit-variables.vue'
+import type { VariablesScopeOption } from './lib/variables-scope'
 
 export const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
 
@@ -641,17 +663,38 @@ export const sampleNetworkList = [
   '192.0.2.0/33',
   '192.0.2.128/25  # staging'
 ].join('\n')
+
+export const sampleScopeOptions: Record<string, VariablesScopeOption[]> = {
+  environment: [
+    { value: 'env-production', label: 'Production' },
+    { value: 'env-preview', label: 'Preview' },
+    { value: 'env-stage', label: 'Stage' }
+  ],
+  project: [
+    { value: '1020655', label: 'web-app' },
+    { value: '1020828', label: 'docs-site' },
+    { value: '1021001', label: 'api-gateway' },
+    { value: '1021174', label: 'mobile-backend' }
+  ],
+  service: [
+    { value: '4410203040', label: 'checkout' },
+    { value: '3344556677', label: 'storefront' },
+    { value: '8899001122', label: 'search' },
+    { value: '9988776655', label: 'marketing-site' }
+  ],
+  policy: [
+    { value: '5540117', label: 'production-policy' },
+    { value: '5540118', label: 'staging-policy' },
+    { value: '5540119', label: 'api-hardening' },
+    { value: '5540120', label: 'checkout-shield' }
+  ]
+}
 ```
 
 ## `lib/paste-report.ts`
 
 ```ts
 import { nextTick, type Ref } from 'vue'
-
-export const lineList = (lines: number[]): string =>
-  lines.length === 1
-    ? `Line ${lines[0]} is`
-    : `Lines ${lines.slice(0, -1).join(', ')} and ${lines.at(-1)} are`
 
 export const closePastePanel = async (
   open: Ref<boolean>,
@@ -751,21 +794,23 @@ export const plural = (count: number, one: string, many: string): string =>
 
 ```ts
 import type { VariablesDraft, VariablesVariable } from '../edit-variables.vue'
+import type { VariablesCopy } from './variables-copy'
 
 /** A table row: the variable with its Plain or Secret type for the filter. */
 export type VariablesRow = VariablesVariable & { type: string }
 
 export const SECRET_MASK = '••••••••'
 
-export const withType = (variable: VariablesVariable): VariablesRow => ({
+export const withType = (copy: VariablesCopy, variable: VariablesVariable): VariablesRow => ({
   ...variable,
-  type: variable.secret ? 'Secret' : 'Plain'
+  type: variable.secret ? copy.typeSecret : copy.typePlain
 })
 
 export const touched = (
+  copy: VariablesCopy,
   variable: Omit<VariablesVariable, 'lastEditor' | 'lastEditorAvatar' | 'lastModified'>
 ): VariablesRow =>
-  withType({
+  withType(copy, {
     ...variable,
     lastEditor: 'Jane Doe',
     lastEditorAvatar: '',
@@ -773,13 +818,14 @@ export const touched = (
   })
 
 export const updateRow = (
+  copy: VariablesCopy,
   rows: VariablesRow[],
   id: string,
   [changed]: VariablesDraft[]
 ): VariablesRow[] =>
   rows.map((variable) =>
     variable.id === id
-      ? touched({
+      ? touched(copy, {
           ...variable,
           ...changed,
           value: changed.secret && !changed.value ? variable.value : changed.value
@@ -809,6 +855,8 @@ export const insertAfter = (
 
 ```ts
 import type { VariablesScope } from '../edit-variables.vue'
+import { sampleScopeOptions } from '../sample'
+import type { VariablesCopy } from './variables-copy'
 
 /** One resource a scope can select. */
 export type VariablesScopeOption = { value: string; label: string }
@@ -826,55 +874,36 @@ export type VariablesScopeState = {
 }
 
 const SCOPE_TYPES = [
-  { type: 'global', label: 'Global', plural: '' },
-  { type: 'environment', label: 'Environment', plural: 'environments' },
-  { type: 'project', label: 'Project', plural: 'projects' },
-  { type: 'service', label: 'Service', plural: 'services' },
-  { type: 'policy', label: 'Policy', plural: 'policies' }
-]
+  { type: 'global', labelKey: 'scopeGlobal', pluralKey: '' },
+  { type: 'environment', labelKey: 'scopeEnvironment', pluralKey: 'scopeEnvironments' },
+  { type: 'project', labelKey: 'scopeProject', pluralKey: 'scopeProjects' },
+  { type: 'service', labelKey: 'scopeService', pluralKey: 'scopeServices' },
+  { type: 'policy', labelKey: 'scopePolicy', pluralKey: 'scopePolicies' }
+] as const satisfies readonly {
+  type: string
+  labelKey: keyof VariablesCopy
+  pluralKey: keyof VariablesCopy | ''
+}[]
 
-const SCOPE_OPTIONS: Record<string, VariablesScopeOption[]> = {
-  environment: [
-    { value: 'env-production', label: 'Production' },
-    { value: 'env-preview', label: 'Preview' },
-    { value: 'env-stage', label: 'Stage' }
-  ],
-  project: [
-    { value: '1020655', label: 'web-app' },
-    { value: '1020828', label: 'docs-site' },
-    { value: '1021001', label: 'api-gateway' },
-    { value: '1021174', label: 'mobile-backend' }
-  ],
-  service: [
-    { value: '4410203040', label: 'checkout' },
-    { value: '3344556677', label: 'storefront' },
-    { value: '8899001122', label: 'search' },
-    { value: '9988776655', label: 'marketing-site' }
-  ],
-  policy: [
-    { value: '5540117', label: 'production-policy' },
-    { value: '5540118', label: 'staging-policy' },
-    { value: '5540119', label: 'api-hardening' },
-    { value: '5540120', label: 'checkout-shield' }
-  ]
-}
-
-export const SCOPE_HINT =
-  'Global covers the entire account and turns off when you enable a specific scope. Each scope starts with every resource selected. Scope cannot be changed after the variable is ' +
-  'created.'
-
-export const createScopes = (): VariablesScopeState[] =>
+const scopeWords = (copy: VariablesCopy) =>
   SCOPE_TYPES.map((scope) => ({
+    type: scope.type,
+    label: copy[scope.labelKey],
+    plural: scope.pluralKey ? copy[scope.pluralKey] : ''
+  }))
+
+export const createScopes = (copy: VariablesCopy): VariablesScopeState[] =>
+  scopeWords(copy).map((scope) => ({
     ...scope,
-    placeholder: scope.plural ? `Select ${scope.plural}` : '',
+    placeholder: scope.plural ? copy.scopePlaceholder(scope.plural) : '',
     enabled: scope.type === 'global',
     ids: [],
     query: '',
-    options: SCOPE_OPTIONS[scope.type] ?? []
+    options: sampleScopeOptions[scope.type] ?? []
   }))
 
-export const scopesFor = (scope: VariablesScope[]): VariablesScopeState[] =>
-  createScopes().map((item) => {
+export const scopesFor = (copy: VariablesCopy, scope: VariablesScope[]): VariablesScopeState[] =>
+  createScopes(copy).map((item) => {
     const ids = (scope ?? []).filter((entry) => entry.type === item.type).map((entry) => entry.id)
     return item.type === 'global'
       ? { ...item, enabled: ids.length > 0 }
@@ -897,10 +926,10 @@ export const scopeMissing = (scope: VariablesScopeState): boolean =>
   scope.enabled && scope.type !== 'global' && scope.ids.length === 0
 
 export const scopeDisplay =
-  (scope: VariablesScopeState) =>
+  (copy: VariablesCopy, scope: VariablesScopeState) =>
   (ids: unknown[]): string => {
     if (!ids?.length) return ''
-    if (ids.length > 1) return `Selected ${ids.length} ${scope.plural}`
+    if (ids.length > 1) return copy.scopeSelected(ids.length, scope.plural)
     return scope.options.find((option) => option.value === ids[0])?.label ?? String(ids[0])
   }
 
@@ -921,28 +950,32 @@ export const scopePayload = (scopes: VariablesScopeState[]): VariablesScope[] =>
     }))
   })
 
-const scopeDetail = (type: string, names: string[], pluralName: string) => {
+const scopeDetail = (copy: VariablesCopy, type: string, names: string[], pluralName: string) => {
   if (type === 'global') return ''
-  return names.length === 1 ? names[0] : `${names.length} ${pluralName}`
+  return names.length === 1 ? names[0] : copy.scopeCount(names.length, pluralName)
 }
 
 export const scopeSummary = (
+  copy: VariablesCopy,
   scope: VariablesScope[] | undefined
 ): { label: string; detail: string }[] =>
-  SCOPE_TYPES.map((entry) => ({
-    ...entry,
-    names: (scope ?? []).filter((item) => item.type === entry.type).map((item) => item.name)
-  }))
+  scopeWords(copy)
+    .map((entry) => ({
+      ...entry,
+      names: (scope ?? []).filter((item) => item.type === entry.type).map((item) => item.name)
+    }))
     .filter((entry) => entry.names.length > 0)
     .map((group) => ({
       label: group.label,
-      detail: scopeDetail(group.type, group.names, group.plural)
+      detail: scopeDetail(copy, group.type, group.names, group.plural)
     }))
 ```
 
 ## `lib/network-list.ts`
 
 ```ts
+import type { VariablesCopy } from './variables-copy'
+
 /** One row of a network list: the address or ASN, a comment, and whether it came from a paste. */
 export type NetworkListEntry = { value: string; note: string; pasted: boolean }
 
@@ -955,39 +988,45 @@ export type NetworkListCopy = {
   hint: string
 }
 
-export const NETWORK_LIST_TYPES = [
-  { label: 'IP/CIDR', value: 'ip' },
-  { label: 'ASN', value: 'asn' },
-  { label: 'Countries', value: 'countries' }
+export const networkListTypes = (copy: VariablesCopy) => [
+  { label: copy.networkTypeIp, value: 'ip' },
+  { label: copy.networkTypeAsn, value: 'asn' },
+  { label: copy.networkTypeCountries, value: 'countries' }
 ]
 
-export const NETWORK_LIST_COPY: Record<string, NetworkListCopy | undefined> = {
-  ip: {
-    column: 'Address',
-    placeholder: '203.0.113.0/24',
-    noun: 'address',
-    rule: 'an IPv4 or IPv6 address, or a CIDR range',
-    hint: 'One IPv4 or IPv6 address or CIDR range per row, with an optional comment.'
-  },
-  asn: {
-    column: 'ASN',
-    placeholder: 'AS64500',
-    noun: 'ASN',
-    rule: 'a number from 1 to 4294967295, with or without AS',
-    hint: 'One autonomous system number per row, written 64500 or AS64500.'
-  }
+export const networkListWords = (
+  copy: VariablesCopy,
+  kind: string
+): NetworkListCopy | undefined => {
+  if (kind === 'ip')
+    return {
+      column: copy.ipColumn,
+      placeholder: copy.ipPlaceholder,
+      noun: copy.ipNoun,
+      rule: copy.ipRule,
+      hint: copy.ipHint
+    }
+  if (kind === 'asn')
+    return {
+      column: copy.asnColumn,
+      placeholder: copy.asnPlaceholder,
+      noun: copy.asnNoun,
+      rule: copy.asnRule,
+      hint: copy.asnHint
+    }
+  return undefined
 }
 
-export const COUNTRIES = [
-  { value: 'AR', label: 'Argentina' },
-  { value: 'BR', label: 'Brazil' },
-  { value: 'CL', label: 'Chile' },
-  { value: 'DE', label: 'Germany' },
-  { value: 'IN', label: 'India' },
-  { value: 'JP', label: 'Japan' },
-  { value: 'MX', label: 'Mexico' },
-  { value: 'PT', label: 'Portugal' },
-  { value: 'US', label: 'United States' }
+export const countryOptions = (copy: VariablesCopy) => [
+  { value: 'AR', label: copy.countryArgentina },
+  { value: 'BR', label: copy.countryBrazil },
+  { value: 'CL', label: copy.countryChile },
+  { value: 'DE', label: copy.countryGermany },
+  { value: 'IN', label: copy.countryIndia },
+  { value: 'JP', label: copy.countryJapan },
+  { value: 'MX', label: copy.countryMexico },
+  { value: 'PT', label: copy.countryPortugal },
+  { value: 'US', label: copy.countryUnitedStates }
 ]
 
 export const NETWORK_LIST_LIMIT = 200
@@ -1018,11 +1057,11 @@ const validAsn = (raw: string) => {
   return /^\d{1,10}$/.test(digits) && Number(digits) >= 1 && Number(digits) <= 4294967295
 }
 
-export const entryError = (kind: string, value: string): string => {
+export const entryError = (copy: VariablesCopy, kind: string, value: string): string => {
   const text = value.trim()
-  if (!text) return `Enter ${kind === 'ip' ? 'an address' : 'an ASN'}.`
+  if (!text) return kind === 'ip' ? copy.ipRequired : copy.asnRequired
   const ok = kind === 'ip' ? validIp(text) : validAsn(text)
-  return ok ? '' : `${text} is not ${NETWORK_LIST_COPY[kind]?.rule}.`
+  return ok ? '' : copy.entryInvalid(text, kind === 'ip' ? copy.ipRule : copy.asnRule)
 }
 
 const normalize = (kind: string, value: string) =>
@@ -1035,6 +1074,7 @@ export const createListEntry = (value = '', note = '', pasted = false): NetworkL
 })
 
 export const listPasteReport = (
+  copy: VariablesCopy,
   text: string,
   kind: string,
   rows: NetworkListEntry[]
@@ -1055,11 +1095,202 @@ export const listPasteReport = (
       return
     }
     seen.add(key)
-    if (entryError(kind, value)) invalid.push(index + 1)
+    if (entryError(copy, kind, value)) invalid.push(index + 1)
     lines.push(createListEntry(value, comment.join('#').trim(), true))
   })
   return { lines, duplicates, invalid }
 }
+```
+
+## `lib/variables-copy.ts`
+
+```ts
+const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`
+
+export const VARIABLES_COPY = {
+  pageTitle: 'Variables',
+  pageDescription: 'Configure variable names, values, and settings for use across your projects.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  createVariable: 'Create variable',
+
+  variableCreated: (key: string) => `${key} created.`,
+  variablesCreated: (total: number) => `${count(total, 'variable', 'variables')} created.`,
+  variableUpdated: (key: string) => `${key} updated.`,
+  variableDeleted: (key: string) => `${key} deleted.`,
+  variableCloned: (key: string, cloneKey: string) => `${key} cloned as ${cloneKey}.`,
+
+  deleteTitle: 'Delete variable',
+  deleteConfirm: 'Delete variable',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteConsequence:
+    'The selected variable will be deleted, and services in its scope stop reading it on their next deployment.',
+
+  filterPlaceholder: 'Filter variables',
+  filterAriaLabel: 'Filter variables',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  columnKey: 'Key',
+  columnId: 'ID',
+  columnValue: 'Value',
+  columnScope: 'Scope',
+  columnLastModified: 'Last modified',
+  filterAuthor: 'Author',
+  filterType: 'Type',
+  typePlain: 'Plain',
+  typeSecret: 'Secret',
+  idResource: 'variable',
+  edit: 'Edit',
+  clone: 'Clone',
+  delete: 'Delete',
+  emptyTitle: 'No variables yet',
+  emptyDescription: 'Create a variable to store a value your services read at runtime.',
+  noMatchTitle: 'No matching variables',
+  noMatchDescription: 'No variable matches these filters.',
+  clearFilters: 'Clear filters',
+
+  createDrawerTitle: 'Create variable',
+  editDrawerTitle: 'Edit variable',
+  createDrawerDescription: 'Create one or more variables and define where they are available.',
+  editSecretDescription: 'Leave the value empty to keep the saved secret.',
+  editDescription: 'Change the key, value or scope of this variable.',
+  saveShortcut: 'Save variable',
+  shortcutGroup: 'Drawer',
+  cancel: 'Cancel',
+  save: 'Save',
+
+  variablesSection: 'Variables',
+  variablesHint:
+    'Store values your services read at runtime. Add one row per variable, or import a .env file.',
+  upload: 'Upload',
+  viewForm: 'Form',
+  viewJson: 'JSON',
+  viewAriaLabel: 'Variables view',
+  addVariable: 'Add variable',
+  removeVariable: 'Remove variable',
+  entriesAriaLabel: 'Variables',
+  keyLabel: 'Key',
+  valueLabel: 'Value',
+  secretLabel: 'Secret',
+  hideValue: 'Hide value',
+  showValue: 'Show value',
+  secretOnTooltip: 'The value is hidden and write-only.',
+  markSecret: 'Mark as secret',
+  unmarkSecret: 'Unmark as secret',
+  editLimit: 'Edit one variable at a time.',
+  entryExample: 'For example, the key API_URL with the value https://api.example.com.',
+  pasteIntoKeyHint:
+    'Paste JSON or .env contents into an empty key field to create one row per variable.',
+  jsonAriaLabel: 'Variables JSON',
+  jsonFormatHint: 'Use a JSON object format, for example:',
+  secretHint:
+    'Secret values are hidden and write-only after saving. Once saved as a secret, this behavior cannot be changed.',
+  noVariables: 'Add at least one variable.',
+
+  keyRequired: 'Key is required.',
+  keyFormat: 'Use only uppercase letters, numbers, and underscores.',
+  keyDuplicated: (keys: string) => `Duplicated key: ${keys}`,
+  keyExists: (key: string) => `${key} already exists in this list.`,
+  valueRequired: 'Value is required.',
+  jsonNotObject: 'Variables must be a JSON object with key/value pairs.',
+  jsonInvalid: 'Variables must be valid JSON.',
+
+  scopeSection: 'Scope',
+  scopeHint:
+    'Global covers the entire account and turns off when you enable a specific scope. Each scope starts with every resource selected. Scope cannot be changed after the variable is created.',
+  scopeGlobal: 'Global',
+  scopeEnvironment: 'Environment',
+  scopeProject: 'Project',
+  scopeService: 'Service',
+  scopePolicy: 'Policy',
+  scopeEnvironments: 'environments',
+  scopeProjects: 'projects',
+  scopeServices: 'services',
+  scopePolicies: 'policies',
+  scopeEntireAccount: 'The entire account',
+  scopeGlobalHint: 'Turns off by itself when another scope is on.',
+  scopeMissing: 'Select at least one resource for this scope.',
+  scopeSearch: 'Search',
+  scopeEnable: (scope: string) => `Enable ${scope} scope`,
+  scopePlaceholder: (plural: string) => `Select ${plural}`,
+  scopeSelected: (total: number, plural: string) => `Selected ${total} ${plural}`,
+  scopeCount: (total: number, plural: string) => `${total} ${plural}`,
+
+  lineList: (lines: number[]) =>
+    lines.length === 1
+      ? `Line ${lines[0]} is`
+      : `Lines ${lines.slice(0, -1).join(', ')} and ${lines.at(-1)} are`,
+  addFound: (found: string) => `Add ${found}`,
+
+  pasteEnv: 'Paste .env',
+  pasteEnvLabel: 'Paste .env contents',
+  variablesCount: (total: number) => count(total, 'variable', 'variables'),
+  envInvalid: (lines: string) =>
+    `${lines} not KEY=value with an uppercase key and will be skipped.`,
+  envRepeated: (keys: string) => `${keys} appears more than once; the last value is kept.`,
+  envReplaced: (keys: string) => `${keys} is already in the list; its value will be replaced.`,
+  envFound: (found: string) => `${found} found. Lines starting with # are ignored.`,
+  envAdded: (found: string) => `${found} added from the pasted text.`,
+
+  networkGeneral: 'General',
+  networkGeneralHint: 'Names the list where firewall rules pick it.',
+  networkName: 'Name',
+  networkNamePlaceholder: 'Office and partners',
+  networkNameRequired: 'Name is required.',
+  networkEntries: 'Entries',
+  networkCountriesHint: 'The countries the list matches, by where the request comes from.',
+  networkTypeAriaLabel: 'List type',
+  networkTypeIp: 'IP/CIDR',
+  networkTypeAsn: 'ASN',
+  networkTypeCountries: 'Countries',
+  pasteList: 'Paste list',
+  networkPasteLabel: (noun: string) => `Paste one ${noun} per line`,
+  entriesCount: (total: number) => count(total, 'entry', 'entries'),
+  networkFound: (found: string) => `${found} found. Text after # is kept as the comment.`,
+  networkInvalid: (lines: string, rule: string, total: number) =>
+    `${lines} not ${rule}; ${total === 1 ? 'it is' : 'they are'} added with an error to fix.`,
+  networkDuplicates: (lines: string) => `${lines} already in the list and will be skipped.`,
+  networkOverflow: (limit: number, overflow: number) =>
+    `A list holds at most ${limit} entries; the last ${overflow} will be skipped.`,
+  networkAdded: (added: number, invalid: number) =>
+    `${count(added, 'entry', 'entries')} added from the pasted list.${
+      invalid ? ` ${invalid} ${invalid === 1 ? 'needs' : 'need'} a fix.` : ''
+    }`,
+  addNoun: (noun: string) => `Add ${noun}`,
+  removeNoun: (noun: string) => `Remove ${noun}`,
+  networkEntriesAriaLabel: (column: string) => `${column} entries`,
+  commentColumn: 'Comment',
+  commentPlaceholder: 'Optional',
+  ipColumn: 'Address',
+  ipNoun: 'address',
+  ipPlaceholder: '203.0.113.0/24',
+  ipRule: 'an IPv4 or IPv6 address, or a CIDR range',
+  ipHint: 'One IPv4 or IPv6 address or CIDR range per row, with an optional comment.',
+  ipRequired: 'Enter an address.',
+  asnColumn: 'ASN',
+  asnNoun: 'ASN',
+  asnPlaceholder: 'AS64500',
+  asnRule: 'a number from 1 to 4294967295, with or without AS',
+  asnHint: 'One autonomous system number per row, written 64500 or AS64500.',
+  asnRequired: 'Enter an ASN.',
+  entryInvalid: (value: string, rule: string) => `${value} is not ${rule}.`,
+  countriesLabel: 'Countries',
+  countriesPlaceholder: 'Select countries',
+  countriesMissing: 'Select at least one country.',
+  countriesCount: (total: number) => `${total} countries`,
+  countryArgentina: 'Argentina',
+  countryBrazil: 'Brazil',
+  countryChile: 'Chile',
+  countryGermany: 'Germany',
+  countryIndia: 'India',
+  countryJapan: 'Japan',
+  countryMexico: 'Mexico',
+  countryPortugal: 'Portugal',
+  countryUnitedStates: 'United States'
+}
+
+export type VariablesCopy = typeof VARIABLES_COPY
 ```
 
 ## `composables/use-variables-form.ts`
@@ -1083,6 +1314,7 @@ import {
 } from 'vue'
 
 import type { VariablesDraft } from '../edit-variables.vue'
+import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 import {
   formatKey,
   parseEnvFile,
@@ -1122,6 +1354,8 @@ export interface UseVariablesFormOptions {
   existingKeys: MaybeRefOrGetter<string[]>
   /** True while the edited variable is a saved secret: its value may stay empty. */
   lockedSecret?: MaybeRefOrGetter<boolean>
+  /** The block copy the validation messages and scope rows read; English by default. */
+  copy?: MaybeRefOrGetter<VariablesCopy>
 }
 
 export interface UseVariablesFormReturn {
@@ -1191,16 +1425,16 @@ function useEntryChecks(
   const duplicatedKeys = computed(() =>
     [...keyCounts.value].filter(([, count]) => count > 1).map(([key]) => key)
   )
+  const copy = () => toValue(options.copy) ?? VARIABLES_COPY
   const keyError = (entry: VariablesEntry): VariablesEntryProblem | null => {
     if (!submitted.value || isEmptyEntry(entry)) return null
     const key = entry.key.trim()
-    if (!key) return { type: 'required', message: 'Key is required.' }
-    if (!/^[A-Z0-9_]+$/.test(key))
-      return { type: 'invalid', message: 'Use only uppercase letters, numbers, and underscores.' }
+    if (!key) return { type: 'required', message: copy().keyRequired }
+    if (!/^[A-Z0-9_]+$/.test(key)) return { type: 'invalid', message: copy().keyFormat }
     if ((keyCounts.value.get(key) ?? 0) > 1)
-      return { type: 'invalid', message: `Duplicated key: ${duplicatedKeys.value.join(', ')}` }
+      return { type: 'invalid', message: copy().keyDuplicated(duplicatedKeys.value.join(', ')) }
     if (toValue(options.existingKeys).includes(key))
-      return { type: 'invalid', message: `${key} already exists in this list.` }
+      return { type: 'invalid', message: copy().keyExists(key) }
     return null
   }
   const keepsSecret = (entry: VariablesEntry) =>
@@ -1208,7 +1442,7 @@ function useEntryChecks(
   const valueError = (entry: VariablesEntry): VariablesEntryProblem | null => {
     if (!submitted.value || isEmptyEntry(entry) || entry.value.trim() || keepsSecret(entry))
       return null
-    return { type: 'required', message: 'Value is required.' }
+    return { type: 'required', message: copy().valueRequired }
   }
   const noVariables = computed(() => filledEntries.value.length === 0)
   const isValid = computed(
@@ -1227,7 +1461,8 @@ function useJsonView(
   entries: Ref<VariablesEntry[]>,
   filledEntries: ComputedRef<VariablesEntry[]>,
   toEntries: (pairs: VariablesPair[], secrets?: Set<string>) => VariablesEntry[],
-  createEntry: () => VariablesEntry
+  createEntry: () => VariablesEntry,
+  copy: () => VariablesCopy
 ) {
   const view = ref('Form')
   const jsonText = ref('{}')
@@ -1252,11 +1487,9 @@ function useJsonView(
   watch(jsonText, (text) => {
     if (view.value !== 'JSON') return
     try {
-      jsonError.value = parseJsonObject(text)
-        ? ''
-        : 'Variables must be a JSON object with key/value pairs.'
+      jsonError.value = parseJsonObject(text) ? '' : copy().jsonNotObject
     } catch {
-      jsonError.value = 'Variables must be valid JSON.'
+      jsonError.value = copy().jsonInvalid
     }
   })
   return { view, jsonText, jsonError }
@@ -1342,16 +1575,17 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
   const submitted = ref(false)
   const entries = ref<VariablesEntry[]>([createEntry()])
   const checks = useEntryChecks(entries, submitted, options)
-  const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry)
+  const copy = () => toValue(options.copy) ?? VARIABLES_COPY
+  const json = useJsonView(entries, checks.filledEntries, toEntries, createEntry, copy)
   const imports = useEntryImport(entries, checks.filledEntries, toEntries, createEntry)
-  const scopes = reactive(createScopes())
+  const scopes = reactive(createScopes(copy()))
   const check = useFormSubmit(
     json.view,
     json.jsonError,
     submitted,
     () => checks.isValid.value && !scopes.some(scopeMissing)
   )
-  const reset = (seed: VariablesEntry[], nextScopes = createScopes()) => {
+  const reset = (seed: VariablesEntry[], nextScopes = createScopes(copy())) => {
     entries.value = seed
     json.view.value = 'Form'
     json.jsonText.value = '{}'
@@ -1401,26 +1635,28 @@ import {
   type ComputedRef,
   inject,
   type InjectionKey,
+  type MaybeRefOrGetter,
   nextTick,
   provide,
   type Ref,
   ref,
+  toValue,
   useId,
   type WritableComputedRef
 } from 'vue'
 
 import {
-  COUNTRIES,
+  countryOptions,
   createListEntry,
   entryError,
   listPasteReport,
-  NETWORK_LIST_COPY,
   NETWORK_LIST_LIMIT,
   type NetworkListCopy,
-  type NetworkListEntry
+  type NetworkListEntry,
+  networkListWords
 } from '../lib/network-list'
 import { closePastePanel } from '../lib/paste-report'
-import { plural } from '../lib/variables-format'
+import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -1448,7 +1684,7 @@ export interface UseNetworkListFormReturn {
   /** The rows of the current type. */
   rows: WritableComputedRef<NetworkListEntry[]>
   /** The words of the current type; undefined for countries. */
-  copy: ComputedRef<NetworkListCopy | undefined>
+  words: ComputedRef<NetworkListCopy | undefined>
   /** The columns of the entries editor. */
   columns: ComputedRef<NetworkListColumn[]>
   /** The error of each row, shown after Save or right away for a pasted row. */
@@ -1490,7 +1726,7 @@ const INVALID_FIELD =
 
 const emptyEntries = () => ({ ip: [createListEntry()], asn: [createListEntry()] })
 
-function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
+function useListRows(type: Ref<string>, submitted: Ref<boolean>, copy: () => VariablesCopy) {
   const entries = ref<Record<string, NetworkListEntry[]>>(emptyEntries())
   const rows = computed({
     get: () => entries.value[type.value] ?? [],
@@ -1498,17 +1734,17 @@ function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
       entries.value = { ...entries.value, [type.value]: next }
     }
   })
-  const copy = computed(() => NETWORK_LIST_COPY[type.value])
+  const words = computed(() => networkListWords(copy(), type.value))
   const columns = computed<NetworkListColumn[]>(() =>
-    copy.value
+    words.value
       ? [
           {
             key: 'value',
-            label: copy.value.column,
-            placeholder: copy.value.placeholder,
+            label: words.value.column,
+            placeholder: words.value.placeholder,
             required: true
           },
-          { key: 'note', label: 'Comment', placeholder: 'Optional' }
+          { key: 'note', label: copy().commentColumn, placeholder: copy().commentPlaceholder }
         ]
       : []
   )
@@ -1518,26 +1754,32 @@ function useListRows(type: Ref<string>, submitted: Ref<boolean>) {
   const rowErrors = computed(() =>
     rows.value.map((entry): Record<string, string> => {
       const shown = submitted.value ? checked(entry) : entry.pasted && entry.value.trim()
-      const message = shown ? entryError(type.value, entry.value) : ''
+      const message = shown ? entryError(copy(), type.value, entry.value) : ''
       return message ? { value: message } : {}
     })
   )
   const rowsValid = () =>
     filled.value.length > 0 &&
-    rows.value.filter(checked).every((entry) => !entryError(type.value, entry.value))
+    rows.value.filter(checked).every((entry) => !entryError(copy(), type.value, entry.value))
   const clear = () => {
     entries.value = emptyEntries()
   }
-  return { rows, copy, columns, filled, rowErrors, rowsValid, clear }
+  return { rows, words, columns, filled, rowErrors, rowsValid, clear }
 }
 
-function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEntry[]>) {
+function useListPaste(
+  type: Ref<string>,
+  rows: WritableComputedRef<NetworkListEntry[]>,
+  copy: () => VariablesCopy
+) {
   const pasteId = useId()
   const pasteOpen = ref(false)
   const pasteText = ref('')
   const status = ref('')
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
-  const pasteReport = computed(() => listPasteReport(pasteText.value, type.value, rows.value))
+  const pasteReport = computed(() =>
+    listPasteReport(copy(), pasteText.value, type.value, rows.value)
+  )
   const keptRows = () => rows.value.filter((entry) => entry.value.trim() || entry.note.trim())
   const pasteOverflow = computed(() =>
     Math.max(0, pasteReport.value.lines.length - (NETWORK_LIST_LIMIT - keptRows().length))
@@ -1548,10 +1790,7 @@ function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEn
     const kept = keptRows()
     const lines = pasteReport.value.lines.slice(0, Math.max(0, NETWORK_LIST_LIMIT - kept.length))
     rows.value = [...kept, ...lines]
-    const fix = invalid.length
-      ? ` ${invalid.length} ${invalid.length === 1 ? 'needs' : 'need'} a fix.`
-      : ''
-    status.value = `${plural(lines.length, 'entry', 'entries')} added from the pasted list.${fix}`
+    status.value = copy().networkAdded(lines.length, invalid.length)
     pasteText.value = ''
     await cancelPaste()
   }
@@ -1568,19 +1807,24 @@ function useListPaste(type: Ref<string>, rows: WritableComputedRef<NetworkListEn
   }
 }
 
-const countryDisplay = (ids: unknown[]): string => {
-  if (!ids?.length) return ''
-  if (ids.length > 1) return `${ids.length} countries`
-  return COUNTRIES.find((option) => option.value === ids[0])?.label ?? String(ids[0])
-}
+const countryDisplay =
+  (copy: () => VariablesCopy) =>
+  (ids: unknown[]): string => {
+    if (!ids?.length) return ''
+    if (ids.length > 1) return copy().countriesCount(ids.length)
+    return countryOptions(copy()).find((option) => option.value === ids[0])?.label ?? String(ids[0])
+  }
 
-export function useNetworkListForm(): UseNetworkListFormReturn {
+export function useNetworkListForm(
+  labels: MaybeRefOrGetter<VariablesCopy> = VARIABLES_COPY
+): UseNetworkListFormReturn {
+  const copy = () => toValue(labels)
   const name = ref('')
   const type = ref('ip')
   const countries = ref<string[]>([])
   const submitted = ref(false)
-  const list = useListRows(type, submitted)
-  const paste = useListPaste(type, list.rows)
+  const list = useListRows(type, submitted, copy)
+  const paste = useListPaste(type, list.rows, copy)
   const nameMissing = computed(() => submitted.value && !name.value.trim())
   const countriesMissing = computed(
     () => submitted.value && type.value === 'countries' && !countries.value.length
@@ -1609,18 +1853,18 @@ export function useNetworkListForm(): UseNetworkListFormReturn {
   }
   const count = () =>
     type.value === 'countries' ? countries.value.length : list.filled.value.length
-  const { rows, copy, columns, rowErrors } = list
+  const { rows, words, columns, rowErrors } = list
   return {
     name: writable(name),
     type: writable(type),
     countries: writable(countries),
     rows,
-    copy,
+    words,
     columns,
     rowErrors,
     nameMissing,
     countriesMissing,
-    countryDisplay,
+    countryDisplay: countryDisplay(copy),
     reset,
     check,
     count,
@@ -1665,6 +1909,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import { SECRET_MASK, type VariablesRow } from '../lib/variables-rows'
   import { scopeSummary } from '../lib/variables-scope'
 
@@ -1673,9 +1918,14 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     rows: VariablesRow[]
     /** The list is loading or refreshing. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  const props = withDefaults(defineProps<VariablesListProps>(), { loading: false })
+  const props = withDefaults(defineProps<VariablesListProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -1683,32 +1933,43 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     'row-action': [event: Event, value: DropdownMenuItemValue, row: VariablesRow]
   }>()
 
-  const columns: TableColumn[] = [
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'key',
-      header: 'Key',
+      header: copy.value.columnKey,
       sortable: true,
       principal: true,
       hideable: false,
       frozen: 'start'
     },
-    { accessorKey: 'id', header: 'ID', minWidth: 80 },
-    { accessorKey: 'value', header: 'Value', grow: 2, minWidth: 120 },
-    { accessorKey: 'scope', header: 'Scope', minWidth: 80 },
-    { accessorKey: 'lastModified', header: 'Last modified', sortable: true, minWidth: 80 },
+    { accessorKey: 'id', header: copy.value.columnId, minWidth: 80 },
+    { accessorKey: 'value', header: copy.value.columnValue, grow: 2, minWidth: 120 },
+    { accessorKey: 'scope', header: copy.value.columnScope, minWidth: 80 },
+    {
+      accessorKey: 'lastModified',
+      header: copy.value.columnLastModified,
+      sortable: true,
+      minWidth: 80
+    },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed(() => [
-    { key: 'key', label: 'Key' },
+    { key: 'key', label: copy.value.columnKey },
     {
       key: 'lastEditor',
-      label: 'Author',
+      label: copy.value.filterAuthor,
       options: [...new Set(props.rows.map((variable) => variable.lastEditor))].map((value) => ({
         value
       }))
     },
-    { key: 'type', label: 'Type', options: [{ value: 'Plain' }, { value: 'Secret' }] }
+    {
+      key: 'type',
+      label: copy.value.filterType,
+      options: [{ value: copy.value.typePlain }, { value: copy.value.typeSecret }]
+    }
   ])
 
   const {
@@ -1722,7 +1983,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     loading: fetching
   } = useCollection({
     items: () => props.rows,
-    columns,
+    columns: () => columns.value,
     filtering: { fields: ['key', 'id', 'lastEditor', 'type'] },
     propertyFiltering: { properties },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
@@ -1750,13 +2011,13 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         <div class="flex min-w-0 grow">
           <PropertyFilter
             v-bind="propertyFilterProps"
-            placeholder="Filter variables"
-            aria-label="Filter variables"
+            :placeholder="copy.filterPlaceholder"
+            :aria-label="copy.filterAriaLabel"
           />
         </div>
         <div class="flex shrink-0 items-center gap-(--spacing-xs)">
           <Tooltip
-            content="Refresh"
+            :content="copy.refresh"
             class="shrink-0"
           >
             <IconButton
@@ -1764,12 +2025,12 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               variant="outline"
               size="medium"
               :loading="loading"
-              aria-label="Refresh"
+              :aria-label="copy.refresh"
               @click="(event) => emit('refresh', event)"
             />
           </Tooltip>
           <Tooltip
-            content="Download CSV"
+            :content="copy.downloadCsv"
             class="shrink-0"
           >
             <IconButton
@@ -1777,13 +2038,13 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               variant="outline"
               size="medium"
               :disabled="!matchingItems.length"
-              aria-label="Download CSV"
+              :aria-label="copy.downloadCsv"
               @click="exportCsv"
             />
           </Tooltip>
           <CollectionPreferences
             v-bind="preferencesProps"
-            title="Table preferences"
+            :title="copy.tablePreferences"
           />
         </div>
       </header>
@@ -1798,21 +2059,21 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
             <EmptyState
               size="medium"
               icon="az az-key"
-              title="No variables yet"
-              description="Create a variable to store a value your services read at runtime."
+              :title="copy.emptyTitle"
+              :description="copy.emptyDescription"
             >
               <template #actions>
                 <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                   <Button
-                    label="Create variable"
+                    :label="copy.createVariable"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"
                     @click="emit('create')"
                   />
                   <Button
-                    label="Documentation"
-                    aria-label="Documentation (opens in a new tab)"
+                    :label="copy.documentation"
+                    :aria-label="copy.documentationAriaLabel"
                     icon="az az-book"
                     variant="outline"
                     size="small"
@@ -1856,7 +2117,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               <template #cell-id="{ value }">
                 <TableCellId
                   :value="value"
-                  resource="variable"
+                  :resource="copy.idResource"
                 />
               </template>
 
@@ -1879,7 +2140,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               <template #cell-scope="{ value }">
                 <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
                   <span
-                    v-for="item in scopeSummary(value)"
+                    v-for="item in scopeSummary(copy, value)"
                     :key="item.label"
                     class="truncate whitespace-nowrap"
                   >
@@ -1901,7 +2162,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="edit"
-                      label="Edit"
+                      :label="copy.edit"
                     >
                       <template #leading>
                         <i
@@ -1912,7 +2173,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
                       value="duplicate"
-                      label="Clone"
+                      :label="copy.clone"
                     >
                       <template #leading>
                         <i
@@ -1926,7 +2187,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   <DropdownMenu.Group>
                     <DropdownMenu.Item
                       value="delete"
-                      label="Delete"
+                      :label="copy.delete"
                       severity="danger"
                     >
                       <template #leading>
@@ -1944,12 +2205,12 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                 <EmptyState
                   size="medium"
                   icon="az az-filter-off"
-                  title="No matching variables"
-                  description="No variable matches these filters."
+                  :title="copy.noMatchTitle"
+                  :description="copy.noMatchDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Clear filters"
+                      :label="copy.clearFilters"
                       variant="outline"
                       size="small"
                       @click="clearFilters"
@@ -1989,7 +2250,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
   export interface VariablesDrawerFormProps {
     /** The drawer title, also the name of the form. */
@@ -2004,12 +2267,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     submitting?: boolean
     /** Why the save failed, in a danger alert above the sections. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
   const props = withDefaults(defineProps<VariablesDrawerFormProps>(), {
     active: false,
     submitting: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -2024,11 +2290,12 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   useShortcuts({
     keys: 'meta+enter',
     label: props.shortcutLabel,
-    group: 'Drawer',
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => props.active && !props.submitting,
     handler: () => formEl.value?.requestSubmit()
@@ -2077,7 +2344,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
           <Button
             type="button"
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             :disabled="submitting"
@@ -2090,7 +2357,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
             type="submit"
             :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           >
-            Save
+            {{ copy.save }}
             <Kbd
               meta
               key-name="enter"
@@ -2123,8 +2390,10 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import Textarea from '@aziontech/ui/textarea'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import { useVariablesFormContext, type VariablesEntry } from '../composables/use-variables-form'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import { SECRET_MASK } from '../lib/variables-rows'
 
   export interface VariablesEntriesProps {
@@ -2132,9 +2401,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     editing?: boolean
     /** The edited variable is a saved secret: its Secret checkbox is locked. */
     secretLocked?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  withDefaults(defineProps<VariablesEntriesProps>(), { editing: false, secretLocked: false })
+  const props = withDefaults(defineProps<VariablesEntriesProps>(), {
+    editing: false,
+    secretLocked: false,
+    labels: () => ({})
+  })
 
   defineSlots<{
     /** Tools placed before Upload. */
@@ -2160,25 +2435,24 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     pickEnvFile
   } = useVariablesFormContext()
 
-  const SECRET_HINT =
-    'Secret values are hidden and write-only after saving. Once saved as a secret, this behavior cannot be changed.'
-  const VIEW_OPTIONS = [
-    { label: 'Form', value: 'Form' },
-    { label: 'JSON', value: 'JSON' }
-  ]
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const viewOptions = computed(() => [
+    { label: copy.value.viewForm, value: 'Form' },
+    { label: copy.value.viewJson, value: 'JSON' }
+  ])
 
   const fieldId = (entry: VariablesEntry, part: string) => `${formId}-${part}-${entry.id}`
   const messageId = (entry: VariablesEntry, part: string) => `${fieldId(entry, part)}-message`
   const secretTooltip = (entry: VariablesEntry) =>
-    entry.secret ? 'The value is hidden and write-only.' : 'Mark as secret'
+    entry.secret ? copy.value.secretOnTooltip : copy.value.markSecret
   const secretAriaLabel = (entry: VariablesEntry) =>
-    entry.secret ? 'Unmark as secret' : 'Mark as secret'
+    entry.secret ? copy.value.unmarkSecret : copy.value.markSecret
 </script>
 
 <template>
   <SettingsGroup
-    label="Variables"
-    hint="Store values your services read at runtime. Add one row per variable, or import a .env file."
+    :label="copy.variablesSection"
+    :hint="copy.variablesHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div
@@ -2187,7 +2461,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
       >
         <slot name="toolbar" />
         <Button
-          label="Upload"
+          :label="copy.upload"
           icon="az az-upload"
           variant="outline"
           size="medium"
@@ -2195,8 +2469,8 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         />
         <ToggleGroup
           v-model="view"
-          :options="VIEW_OPTIONS"
-          aria-label="Variables view"
+          :options="viewOptions"
+          :aria-label="copy.viewAriaLabel"
           size="medium"
         />
       </div>
@@ -2209,9 +2483,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
           :min-items="1"
           :limit="editing ? 1 : undefined"
           :add-disabled="!canAdd"
-          add-button-label="Add variable"
-          remove-button-label="Remove variable"
-          aria-label="Variables"
+          :add-button-label="copy.addVariable"
+          :remove-button-label="copy.removeVariable"
+          :aria-label="copy.entriesAriaLabel"
         >
           <template #row="{ index, remove, removable, removeLabel }">
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -2223,7 +2497,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'key')">Key</Field.Label>
+                      <Field.Label :for="fieldId(entries[index], 'key')">{{
+                        copy.keyLabel
+                      }}</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
@@ -2240,7 +2516,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   />
                   <Tooltip
                     v-if="removable"
-                    content="Remove variable"
+                    :content="copy.removeVariable"
                   >
                     <IconButton
                       icon="az az-trash"
@@ -2261,7 +2537,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                 >
                   <InputGroupAddon>
                     <span class="inline-block w-20">
-                      <Field.Label :for="fieldId(entries[index], 'value')">Value</Field.Label>
+                      <Field.Label :for="fieldId(entries[index], 'value')">{{
+                        copy.valueLabel
+                      }}</Field.Label>
                     </span>
                   </InputGroupAddon>
                   <InputGroupInput
@@ -2278,13 +2556,13 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   />
                   <Tooltip
                     v-if="entries[index].secret"
-                    :content="entries[index].visible ? 'Hide value' : 'Show value'"
+                    :content="entries[index].visible ? copy.hideValue : copy.showValue"
                   >
                     <IconButton
                       :icon="entries[index].visible ? 'az az-eye-off' : 'az az-eye'"
                       variant="outline"
                       size="large"
-                      :aria-label="entries[index].visible ? 'Hide value' : 'Show value'"
+                      :aria-label="entries[index].visible ? copy.hideValue : copy.showValue"
                       :aria-pressed="entries[index].visible"
                       @click="entries[index].visible = !entries[index].visible"
                     />
@@ -2295,7 +2573,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                         orientation="horizontal"
                         :disabled="secretLocked"
                       >
-                        <Field.Label :for="fieldId(entries[index], 'secret')">Secret</Field.Label>
+                        <Field.Label :for="fieldId(entries[index], 'secret')">{{
+                          copy.secretLabel
+                        }}</Field.Label>
                         <Checkbox
                           v-model="entries[index].secret"
                           :id="fieldId(entries[index], 'secret')"
@@ -2321,15 +2601,11 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               >{{ valueError(entries[index])?.message }}</FieldError
             >
           </template>
-          <template #limit>Edit one variable at a time.</template>
+          <template #limit>{{ copy.editLimit }}</template>
           <template #info>
             <FieldDescription
-              >For example, the key API_URL with the value https://api.example.com.<template
-                v-if="!editing"
-              >
-                Paste JSON or .env contents into an empty key field to create one row per
-                variable.</template
-              ></FieldDescription
+              >{{ copy.entryExample
+              }}<template v-if="!editing"> {{ copy.pasteIntoKeyHint }}</template></FieldDescription
             >
           </template>
         </AttributeEditor>
@@ -2338,12 +2614,12 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
       <template v-else>
         <Textarea
           v-model="jsonText"
-          aria-label="Variables JSON"
+          :aria-label="copy.jsonAriaLabel"
           :invalid="!!jsonError"
           :aria-describedby="jsonError ? formId + '-json-message' : undefined"
         />
         <FieldDescription>
-          Use a JSON object format, for example:
+          {{ copy.jsonFormatHint }}
           <code class="text-label-code-sm">{"API_URL":"https://example.com"}</code>
         </FieldDescription>
         <FieldError
@@ -2353,8 +2629,8 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         >
       </template>
 
-      <FieldDescription>{{ SECRET_HINT }}</FieldDescription>
-      <FieldError v-if="submitted && noVariables">Add at least one variable.</FieldError>
+      <FieldDescription>{{ copy.secretHint }}</FieldDescription>
+      <FieldError v-if="submitted && noVariables">{{ copy.noVariables }}</FieldError>
     </div>
   </SettingsGroup>
 </template>
@@ -2372,22 +2648,27 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import MultiSelect from '@aziontech/ui/multi-select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
-  import {
-    SCOPE_HINT,
-    scopeDisplay,
-    setScopeEnabled,
-    visibleScopeOptions
-  } from '../lib/variables-scope'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import { scopeDisplay, setScopeEnabled, visibleScopeOptions } from '../lib/variables-scope'
+
+  export interface VariablesScopeGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
+  }
+
+  const props = withDefaults(defineProps<VariablesScopeGroupProps>(), { labels: () => ({}) })
 
   const { formId, scopes, scopeError } = useVariablesFormContext()
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Scope"
-    :hint="SCOPE_HINT"
+    :label="copy.scopeSection"
+    :hint="copy.scopeHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div
@@ -2407,7 +2688,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
             v-if="scope.type === 'global'"
             class="flex h-full min-w-0 flex-1 items-center bg-(--bg-canvas) px-(--spacing-md) text-label-sm text-(--text-default)"
           >
-            The entire account
+            {{ copy.scopeEntireAccount }}
           </span>
           <div
             v-else
@@ -2417,7 +2698,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
               v-model="scope.ids"
               size="large"
               :placeholder="scope.placeholder"
-              :display-value="scopeDisplay(scope)"
+              :display-value="scopeDisplay(copy, scope)"
               :disabled="!scope.enabled"
               :required="scope.enabled && scope.type !== 'global'"
               :invalid="scopeError(scope)"
@@ -2431,8 +2712,8 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   <Input
                     v-model="scope.query"
                     size="small"
-                    placeholder="Search"
-                    aria-label="Search"
+                    :placeholder="copy.scopeSearch"
+                    :aria-label="copy.scopeSearch"
                   >
                     <template #leading>
                       <i
@@ -2456,18 +2737,18 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
             <Switch
               :model-value="scope.enabled"
               :disabled="scope.type === 'global'"
-              :aria-label="'Enable ' + scope.label + ' scope'"
+              :aria-label="copy.scopeEnable(scope.label)"
               @update:model-value="(value) => setScopeEnabled(scopes, scope, value)"
             />
           </InputGroupAddon>
         </InputGroupRoot>
-        <FieldDescription v-if="scope.type === 'global'"
-          >Turns off by itself when another scope is on.</FieldDescription
-        >
+        <FieldDescription v-if="scope.type === 'global'">{{
+          copy.scopeGlobalHint
+        }}</FieldDescription>
         <FieldError
           v-if="scopeError(scope)"
           :id="formId + '-scope-' + scope.type"
-          >Select at least one resource for this scope.</FieldError
+          >{{ copy.scopeMissing }}</FieldError
         >
       </div>
     </div>
@@ -2482,6 +2763,9 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
+
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
 
   export interface PastePanelProps {
     /** The id of the text field; the panel and its report derive theirs from it. */
@@ -2500,12 +2784,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     invalid?: boolean
     /** Writes the text in the code font through the Textarea monospace look. */
     monospace?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  withDefaults(defineProps<PastePanelProps>(), {
+  const props = withDefaults(defineProps<PastePanelProps>(), {
     applyDisabled: false,
     invalid: false,
-    monospace: false
+    monospace: false,
+    labels: () => ({})
   })
 
   const text = defineModel<string>({ default: '' })
@@ -2519,6 +2806,8 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     /** What the text holds, read with the field. */
     report(): unknown
   }>()
+
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -2554,7 +2843,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         @click="(event) => emit('apply', event)"
       />
       <Button
-        label="Cancel"
+        :label="copy.cancel"
         variant="ghost"
         size="medium"
         @click="(event) => emit('cancel', event)"
@@ -2573,16 +2862,18 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import { computed } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
-  import { lineList } from '../lib/paste-report'
-  import { envPasteReport, plural, type VariablesPair } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import { envPasteReport, type VariablesPair } from '../lib/variables-format'
   import PastePanel from './paste-panel.vue'
 
   export interface EnvPastePanelProps {
     /** The id of the text field. */
     id: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  defineProps<EnvPastePanelProps>()
+  const props = withDefaults(defineProps<EnvPastePanelProps>(), { labels: () => ({}) })
 
   const text = defineModel<string>({ default: '' })
 
@@ -2592,6 +2883,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   }>()
 
   const { filledEntries } = useVariablesFormContext()
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   const report = computed(() =>
     envPasteReport(
@@ -2599,21 +2891,22 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
       filledEntries.value.map((entry) => entry.key.trim())
     )
   )
-  const found = computed(() => plural(report.value.pairs.length, 'variable', 'variables'))
+  const found = computed(() => copy.value.variablesCount(report.value.pairs.length))
 </script>
 
 <template>
   <PastePanel
     :id="id"
     v-model="text"
-    label="Paste .env contents"
+    :label="copy.pasteEnvLabel"
     :rows="6"
     monospace
     :invalid="report.invalidLines.length > 0"
-    :apply-label="`Add ${found}`"
+    :apply-label="copy.addFound(found)"
     apply-testid="paste-env-apply"
     :apply-disabled="!report.pairs.length"
     data-testid="paste-env-panel"
+    :labels="labels"
     @apply="(event) => emit('apply', event, report.pairs)"
     @cancel="(event) => emit('cancel', event)"
   >
@@ -2621,27 +2914,19 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
       <FieldError
         v-if="report.invalidLines.length"
         key="invalid"
-        >{{
-          `${lineList(report.invalidLines)} not KEY=value with an uppercase key and will be skipped.`
-        }}</FieldError
+        >{{ copy.envInvalid(copy.lineList(report.invalidLines)) }}</FieldError
       >
       <FieldDescription
         v-if="report.repeated.length"
         key="repeated"
-        >{{
-          `${report.repeated.join(', ')} appears more than once; the last value is kept.`
-        }}</FieldDescription
+        >{{ copy.envRepeated(report.repeated.join(', ')) }}</FieldDescription
       >
       <FieldDescription
         v-if="report.replaced.length"
         key="replaced"
-        >{{
-          `${report.replaced.join(', ')} is already in the list; its value will be replaced.`
-        }}</FieldDescription
+        >{{ copy.envReplaced(report.replaced.join(', ')) }}</FieldDescription
       >
-      <FieldDescription key="found">{{
-        `${found} found. Lines starting with # are ignored.`
-      }}</FieldDescription>
+      <FieldDescription key="found">{{ copy.envFound(found) }}</FieldDescription>
     </template>
   </PastePanel>
 </template>
@@ -2652,11 +2937,12 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import { ref, useId, watch } from 'vue'
+  import { computed, ref, useId, watch } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
   import { closePastePanel } from '../lib/paste-report'
-  import { plural, type VariablesPair } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
+  import type { VariablesPair } from '../lib/variables-format'
   import EnvPastePanel from './env-paste-panel.vue'
   import VariablesEntries from './variables-entries.vue'
 
@@ -2665,9 +2951,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     active?: boolean
     /** The text the Paste .env panel opens on. */
     seed?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
   }
 
-  const props = withDefaults(defineProps<VariablesEnvEntriesProps>(), { active: false, seed: '' })
+  const props = withDefaults(defineProps<VariablesEnvEntriesProps>(), {
+    active: false,
+    seed: '',
+    labels: () => ({})
+  })
 
   const form = useVariablesFormContext()
   const { view } = form
@@ -2677,6 +2969,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   const pasteText = ref('')
   const pasteStatus = ref('')
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
   watch(
     () => props.active,
@@ -2693,18 +2986,18 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   const onApply = async (_event: MouseEvent, pairs: VariablesPair[]) => {
     if (!pairs.length) return
     form.mergePairs(pairs)
-    pasteStatus.value = `${plural(pairs.length, 'variable', 'variables')} added from the pasted text.`
+    pasteStatus.value = copy.value.envAdded(copy.value.variablesCount(pairs.length))
     pasteText.value = ''
     await onCancel()
   }
 </script>
 
 <template>
-  <VariablesEntries>
+  <VariablesEntries :labels="labels">
     <template #toolbar>
       <Button
         ref="pasteToggleEl"
-        label="Paste .env"
+        :label="copy.pasteEnv"
         icon="az az-clipboard"
         variant="outline"
         size="medium"
@@ -2719,6 +3012,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         v-if="pasteOpen"
         :id="pasteId"
         v-model="pasteText"
+        :labels="labels"
         @apply="onApply"
         @cancel="onCancel"
       />
@@ -2749,21 +3043,27 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 
   import { useNetworkListFormContext } from '../composables/use-network-list-form'
   import {
-    COUNTRIES,
+    countryOptions,
     createListEntry,
     NETWORK_LIST_LIMIT,
-    NETWORK_LIST_TYPES
+    networkListTypes
   } from '../lib/network-list'
-  import { lineList } from '../lib/paste-report'
-  import { plural } from '../lib/variables-format'
+  import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
   import PastePanel from './paste-panel.vue'
+
+  export interface NetworkListFieldsProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VariablesCopy>
+  }
+
+  const props = withDefaults(defineProps<NetworkListFieldsProps>(), { labels: () => ({}) })
 
   const {
     name,
     type,
     countries,
     rows,
-    copy,
+    words,
     columns,
     rowErrors,
     nameMissing,
@@ -2784,45 +3084,46 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
     pasteToggleEl.value = el as { $el?: HTMLElement } | null
   }
 
-  const found = computed(() => plural(pasteReport.value.lines.length, 'entry', 'entries'))
+  const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const found = computed(() => copy.value.entriesCount(pasteReport.value.lines.length))
 </script>
 
 <template>
   <SettingsGroup
-    label="General"
-    hint="Names the list where firewall rules pick it."
+    :label="copy.networkGeneral"
+    :hint="copy.networkGeneralHint"
   >
     <Field
       required
       :invalid="nameMissing"
     >
-      <Field.Label>Name</Field.Label>
+      <Field.Label>{{ copy.networkName }}</Field.Label>
       <Input
         v-model="name"
         size="large"
-        placeholder="Office and partners"
+        :placeholder="copy.networkNamePlaceholder"
         autocomplete="off"
       />
-      <Field.Error v-if="nameMissing">Name is required.</Field.Error>
+      <Field.Error v-if="nameMissing">{{ copy.networkNameRequired }}</Field.Error>
     </Field>
   </SettingsGroup>
 
   <SettingsGroup
-    label="Entries"
-    :hint="copy?.hint ?? 'The countries the list matches, by where the request comes from.'"
+    :label="copy.networkEntries"
+    :hint="words?.hint ?? copy.networkCountriesHint"
   >
     <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
       <div class="flex flex-wrap items-center justify-between gap-(--spacing-xs)">
         <ToggleGroup
           v-model="type"
-          :options="NETWORK_LIST_TYPES"
-          aria-label="List type"
+          :options="networkListTypes(copy)"
+          :aria-label="copy.networkTypeAriaLabel"
           size="medium"
         />
         <Button
-          v-if="copy"
+          v-if="words"
           :ref="setPasteToggle"
-          label="Paste list"
+          :label="copy.pasteList"
           icon="az az-clipboard"
           variant="outline"
           size="medium"
@@ -2832,45 +3133,44 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         />
       </div>
 
-      <template v-if="copy">
+      <template v-if="words">
         <PastePanel
           v-if="pasteOpen"
           :id="pasteId"
           v-model="pasteText"
-          :label="`Paste one ${copy.noun} per line`"
+          :label="copy.networkPasteLabel(words.noun)"
           :rows="7"
           monospace
-          :apply-label="`Add ${found}`"
+          :apply-label="copy.addFound(found)"
           apply-testid="network-list-paste-apply"
           :apply-disabled="!pasteReport.lines.length"
           data-testid="network-list-paste-panel"
+          :labels="labels"
           @apply="applyPaste"
           @cancel="cancelPaste"
         >
           <template #report>
-            <FieldDescription key="found">{{
-              `${found} found. Text after # is kept as the comment.`
-            }}</FieldDescription>
+            <FieldDescription key="found">{{ copy.networkFound(found) }}</FieldDescription>
             <FieldError
               v-if="pasteReport.invalid.length"
               key="invalid"
               >{{
-                `${lineList(pasteReport.invalid)} not ${copy.rule}; ${pasteReport.invalid.length === 1 ? 'it is' : 'they are'} added with an error to fix.`
+                copy.networkInvalid(
+                  copy.lineList(pasteReport.invalid),
+                  words.rule,
+                  pasteReport.invalid.length
+                )
               }}</FieldError
             >
             <FieldDescription
               v-if="pasteReport.duplicates.length"
               key="duplicates"
-              >{{
-                `${lineList(pasteReport.duplicates)} already in the list and will be skipped.`
-              }}</FieldDescription
+              >{{ copy.networkDuplicates(copy.lineList(pasteReport.duplicates)) }}</FieldDescription
             >
             <FieldError
               v-if="pasteOverflow"
               key="overflow"
-              >{{
-                `A list holds at most ${NETWORK_LIST_LIMIT} entries; the last ${pasteOverflow} will be skipped.`
-              }}</FieldError
+              >{{ copy.networkOverflow(NETWORK_LIST_LIMIT, pasteOverflow) }}</FieldError
             >
           </template>
         </PastePanel>
@@ -2889,15 +3189,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
           :min-items="1"
           :limit="NETWORK_LIST_LIMIT"
           size="large"
-          :add-button-label="`Add ${copy.noun}`"
-          :remove-button-label="`Remove ${copy.noun}`"
-          :aria-label="`${copy.column} entries`"
+          :add-button-label="copy.addNoun(words.noun)"
+          :remove-button-label="copy.removeNoun(words.noun)"
+          :aria-label="copy.networkEntriesAriaLabel(words.column)"
         >
           <template #cell-value="{ value, update, invalid }">
             <Input
               :model-value="value"
               size="large"
-              :placeholder="copy.placeholder"
+              :placeholder="words.placeholder"
               autocomplete="off"
               :spellcheck="false"
               monospace
@@ -2913,18 +3213,18 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
         required
         :invalid="countriesMissing"
       >
-        <Field.Label>Countries</Field.Label>
+        <Field.Label>{{ copy.countriesLabel }}</Field.Label>
         <MultiSelect
-          :options="COUNTRIES"
+          :options="countryOptions(copy)"
           v-model="countries"
           size="large"
-          placeholder="Select countries"
+          :placeholder="copy.countriesPlaceholder"
           :display-value="countryDisplay"
         >
-          <MultiSelect.Trigger aria-label="Countries" />
+          <MultiSelect.Trigger :aria-label="copy.countriesLabel" />
           <MultiSelect.Content />
         </MultiSelect>
-        <Field.Error v-if="countriesMissing">Select at least one country.</Field.Error>
+        <Field.Error v-if="countriesMissing">{{ copy.countriesMissing }}</Field.Error>
       </Field>
     </div>
   </SettingsGroup>

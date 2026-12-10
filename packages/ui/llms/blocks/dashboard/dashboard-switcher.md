@@ -87,6 +87,7 @@ The block takes its views and the selected view's data through props and emits e
 | `data`            | `DashboardSwitcherData`    | The selected view's figure values by id, chart labels and series, and breakdown bars for the period.                            |
 | `loading`         | `boolean`                  | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch.                           |
 | `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels`          | `DashboardSwitcherLabels`  | Copy that replaces the English defaults, key by key (`switcher-copy.ts`).                                                       |
 | `v-model:view`    | `string`                   | The selected view's `value`. Defaults to `traffic`.                                                                             |
 | `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the FilterMenu and its chip. Defaults to `24h`.                                                     |
 | `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`.                                                                   |
@@ -143,6 +144,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `switcher-copy.ts`; pass `labels` with any key (`{ refresh: 'Atualizar' }`) to replace it.
 - **Title:** `Dashboards`.
 - **Description:** one sentence on what the views cover. `Traffic, security and business views across every workload, plus a layout of your own.`
 - **Groups:** one word. `Platform`, `Security`, `Business`, `Yours`.
@@ -196,6 +198,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import SwitcherControls from './parts/switcher-controls.vue'
   import SwitcherFigures from './parts/switcher-figures.vue'
   import { sampleViewData, sampleViews } from './sample'
+  import { SWITCHER_COPY, type SwitcherCopy } from './switcher-copy'
   import { useDashboardSwitcher } from './use-dashboard-switcher'
 
   /** The period a platform view reads. */
@@ -266,6 +269,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     breakdown: BarListItem[]
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DashboardSwitcherLabels = Partial<SwitcherCopy>
+
   export interface DashboardSwitcherProps {
     /** The dashboards in the switcher. Left out, the sample views render. */
     views?: DashboardSwitcherView[]
@@ -275,13 +281,16 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the view could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DashboardSwitcherLabels
   }
 
   const props = withDefaults(defineProps<DashboardSwitcherProps>(), {
     views: undefined,
     data: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -292,6 +301,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const view = defineModel<string>('view', { default: 'traffic' })
   const period = defineModel<DashboardSwitcherPeriod>('period', { default: '24h' })
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { default: 'q4' })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 
   const views = computed(() => props.views ?? sampleViews)
   const active = computed(
@@ -316,7 +327,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const filters = ref<FilterMenuModel>({ period: [period.value] })
   const { quarters, filterFields, periodInfo, formatters } = useDashboardSwitcher({
     period,
-    filters
+    filters,
+    copy: () => copy.value
   })
 
   const activeIndex = ref<number | null>(null)
@@ -329,14 +341,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Dashboards"
-        description="Traffic, security and business views across every workload, plus a layout of your own."
+        :title="copy.title"
+        :description="copy.description"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the dashboard. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-switcher__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -350,6 +362,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         :filter-fields="filterFields"
         :quarters="quarters"
         :refetching="refetching"
+        :labels="labels"
         @refresh="(event: MouseEvent) => emit('refresh', event)"
       />
 
@@ -363,9 +376,10 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :figures="active.figures"
           :values="data?.figures ?? null"
           :formatters="formatters"
-          :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
+          :delta-label="active.ownPeriod ? copy.comparisonQuarter : periodInfo.comparison"
           :loading="firstLoad"
           :error="error"
+          :labels="labels"
         />
 
         <SwitcherCharts
@@ -377,6 +391,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :error="error"
           :loading="firstLoad"
           :refetching="refetching"
+          :labels="labels"
         />
       </section>
     </div>
@@ -1276,6 +1291,42 @@ export const sampleViewData = (
 }
 ```
 
+## `switcher-copy.ts`
+
+```ts
+export const SWITCHER_COPY = {
+  title: 'Dashboards',
+  description:
+    'Traffic, security and business views across every workload, plus a layout of your own.',
+  loadError: (reason: string) => `Couldn't load the dashboard. ${reason}`,
+  retry: 'Retry',
+
+  controls: 'Dashboard controls',
+  dashboard: 'Dashboard',
+  quarter: 'Quarter',
+  refresh: 'Refresh',
+  period: 'Period',
+  period1h: 'Last hour',
+  period24h: 'Last 24 hours',
+  period7d: 'Last 7 days',
+  period30d: 'Last 30 days',
+  comparison1h: 'vs previous hour',
+  comparison24h: 'vs previous 24 hours',
+  comparison7d: 'vs previous 7 days',
+  comparison30d: 'vs previous 30 days',
+  quarterQ2: 'Q2 2026',
+  quarterQ3: 'Q3 2026',
+  quarterQ4: 'Q4 2026',
+  comparisonQuarter: 'vs previous quarter',
+
+  keyFigures: 'Key figures',
+  chartEmptyTitle: 'No data in this period',
+  chartEmptyDescription: 'Widen the period to see more.'
+}
+
+export type SwitcherCopy = typeof SWITCHER_COPY
+```
+
 ## `use-dashboard-switcher.ts`
 
 ```ts
@@ -1285,6 +1336,7 @@ import { useLocale } from '@aziontech/ui/use-locale'
 import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
+import type { SwitcherCopy } from './switcher-copy'
 
 /** One formatter per figure format. */
 export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
@@ -1304,52 +1356,70 @@ export interface UseDashboardSwitcherOptions {
   period: Ref<DashboardSwitcherPeriod>
   /** The filter menu model, kept in step with the period. */
   filters: Ref<FilterMenuModel>
+  /** The block copy the period, quarter and filter labels read. */
+  copy: () => SwitcherCopy
 }
 
 export interface UseDashboardSwitcherReturn {
   /** The quarters a view with its own period offers. */
-  quarters: ToggleGroupOption[]
+  quarters: ComputedRef<ToggleGroupOption[]>
   /** The fields of the period filter. */
-  filterFields: FilterMenuField[]
+  filterFields: ComputedRef<FilterMenuField[]>
   /** The selected period. */
   periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
   /** One formatter per figure format. */
   formatters: DashboardSwitcherFormatters
 }
 
-const periods: DashboardSwitcherPeriodInfo[] = [
-  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
-  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
-]
+const PERIOD_LABEL_KEYS = {
+  '1h': 'period1h',
+  '24h': 'period24h',
+  '7d': 'period7d',
+  '30d': 'period30d'
+} as const satisfies Record<DashboardSwitcherPeriod, keyof SwitcherCopy>
+
+const COMPARISON_KEYS = {
+  '1h': 'comparison1h',
+  '24h': 'comparison24h',
+  '7d': 'comparison7d',
+  '30d': 'comparison30d'
+} as const satisfies Record<DashboardSwitcherPeriod, keyof SwitcherCopy>
+
+const periodValues = Object.keys(PERIOD_LABEL_KEYS) as DashboardSwitcherPeriod[]
 
 const defaultPeriod: DashboardSwitcherPeriod = '24h'
 
-const quarters: ToggleGroupOption[] = [
-  { label: 'Q2 2026', value: 'q2' },
-  { label: 'Q3 2026', value: 'q3' },
-  { label: 'Q4 2026', value: 'q4' }
+const periodsOf = (copy: SwitcherCopy): DashboardSwitcherPeriodInfo[] =>
+  periodValues.map((value) => ({
+    value,
+    label: copy[PERIOD_LABEL_KEYS[value]],
+    comparison: copy[COMPARISON_KEYS[value]]
+  }))
+
+const quartersOf = (copy: SwitcherCopy): ToggleGroupOption[] => [
+  { label: copy.quarterQ2, value: 'q2' },
+  { label: copy.quarterQ3, value: 'q3' },
+  { label: copy.quarterQ4, value: 'q4' }
 ]
 
-const filterFields: FilterMenuField[] = [
+const filterFieldsOf = (copy: SwitcherCopy): FilterMenuField[] => [
   {
     id: 'period',
-    label: 'Period',
+    label: copy.period,
     type: 'single',
-    options: periods.map((entry) => ({ value: entry.value, label: entry.label }))
+    options: periodsOf(copy).map((entry) => ({ value: entry.value, label: entry.label }))
   }
 ]
 
 const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
   const picked = model['period']?.[0]
-  return periods.find((entry) => entry.value === picked)?.value ?? defaultPeriod
+  return periodValues.find((value) => value === picked) ?? defaultPeriod
 }
 
 export function useDashboardSwitcher(
   options: UseDashboardSwitcherOptions
 ): UseDashboardSwitcherReturn {
-  const { period, filters } = options
+  const { period, filters, copy } = options
 
   watch(filters, (next) => {
     const picked = pickedPeriod(next)
@@ -1359,9 +1429,12 @@ export function useDashboardSwitcher(
   watch(period, (next) => {
     if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
   })
+  const periods = computed(() => periodsOf(copy()))
   const periodInfo = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
+    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
   )
+  const quarters = computed(() => quartersOf(copy()))
+  const filterFields = computed(() => filterFieldsOf(copy()))
 
   const { formatNumber } = useLocale()
   const fixed = (value: number, digits: number) =>
@@ -1405,8 +1478,10 @@ export function useDashboardSwitcher(
   import Chart from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import Hint from '@aziontech/ui/hint'
+  import { computed } from 'vue'
 
   import type { DashboardSwitcherData, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
   import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
 
   export interface SwitcherChartsProps {
@@ -1424,11 +1499,17 @@ export function useDashboardSwitcher(
     loading: boolean
     /** A refresh is in flight over data already shown. */
     refetching: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  defineProps<SwitcherChartsProps>()
+  const props = withDefaults(defineProps<SwitcherChartsProps>(), {
+    labels: () => ({})
+  })
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1458,8 +1539,8 @@ export function useDashboardSwitcher(
           time-zone="UTC"
           :loading="loading"
           :refetching="refetching"
-          empty-title="No data in this period"
-          empty-description="Widen the period to see more."
+          :empty-title="copy.chartEmptyTitle"
+          :empty-description="copy.chartEmptyDescription"
         >
           <Chart.Grid />
           <Chart.Axis type="y" />
@@ -1496,7 +1577,7 @@ export function useDashboardSwitcher(
           :items="data?.breakdown ?? []"
           :format-value="formatters[breakdown.format]"
           :loading="loading"
-          empty-title="No data in this period"
+          :empty-title="copy.chartEmptyTitle"
           :aria-label="breakdown.title"
         />
       </ChartCard.Content>
@@ -1514,8 +1595,10 @@ export function useDashboardSwitcher(
   import Select from '@aziontech/ui/select'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { DashboardSwitcherQuarter, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
 
   /** One group of dashboards in the switcher. */
   export interface SwitcherControlsGroup {
@@ -1536,9 +1619,13 @@ export function useDashboardSwitcher(
     quarters: ToggleGroupOption[]
     /** A refresh is in flight; the Refresh button spins. */
     refetching: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  const props = defineProps<SwitcherControlsProps>()
+  const props = withDefaults(defineProps<SwitcherControlsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -1548,13 +1635,15 @@ export function useDashboardSwitcher(
   const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { required: true })
   const filters = defineModel<FilterMenuModel>('filters', { required: true })
 
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
+
   const viewLabel = (value: string) =>
     props.groups.flatMap((group) => group.views).find((entry) => entry.value === value)?.label ?? ''
 </script>
 
 <template>
   <section
-    aria-label="Dashboard controls"
+    :aria-label="copy.controls"
     class="flex min-w-0 flex-col gap-(--spacing-xs)"
   >
     <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
@@ -1564,7 +1653,7 @@ export function useDashboardSwitcher(
           size="medium"
           :display-value="viewLabel"
         >
-          <Select.Trigger aria-label="Dashboard">
+          <Select.Trigger :aria-label="copy.dashboard">
             <template #leading>
               <i
                 class="az az-chart-bar text-(--text-muted)"
@@ -1603,16 +1692,16 @@ export function useDashboardSwitcher(
         v-model="quarter"
         :options="quarters"
         size="medium"
-        aria-label="Quarter"
+        :aria-label="copy.quarter"
       />
 
       <div class="ms-auto flex shrink-0 items-center">
-        <Tooltip content="Refresh">
+        <Tooltip :content="copy.refresh">
           <IconButton
             icon="az az-refresh"
             variant="outline"
             size="medium"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             :loading="refetching"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
@@ -1635,11 +1724,13 @@ export function useDashboardSwitcher(
 <script setup lang="ts">
   import Hint from '@aziontech/ui/hint'
   import StatTile from '@aziontech/ui/stat-tile'
+  import { computed } from 'vue'
 
   import type {
     DashboardSwitcherFigure,
     DashboardSwitcherFigureValue
   } from '../dashboard-switcher.vue'
+  import { SWITCHER_COPY, type SwitcherCopy } from '../switcher-copy'
   import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
 
   export interface SwitcherFiguresProps {
@@ -1655,9 +1746,15 @@ export function useDashboardSwitcher(
     loading: boolean
     /** Why the dashboard could not load; each tile shows a dash over a Couldn't load band. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<SwitcherCopy>
   }
 
-  const props = defineProps<SwitcherFiguresProps>()
+  const props = withDefaults(defineProps<SwitcherFiguresProps>(), {
+    labels: () => ({})
+  })
+
+  const copy = computed<SwitcherCopy>(() => ({ ...SWITCHER_COPY, ...props.labels }))
 
   const PLACEHOLDER_TREND: (number | null)[] = [null]
   const figureValue = (id: string) => props.values?.[id]
@@ -1666,7 +1763,7 @@ export function useDashboardSwitcher(
 
 <template>
   <ul
-    aria-label="Key figures"
+    :aria-label="copy.keyFigures"
     class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
   >
     <li

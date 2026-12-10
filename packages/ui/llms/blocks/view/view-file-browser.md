@@ -233,6 +233,7 @@ did not get.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/file-browser-copy.ts`; pass `labels` with any key (`{ addToFiles: 'Adicionar arquivos' }`) to replace it.
 - **Storage name:** the resource name as created, e.g. "acme-assets"; never prefixed with the type.
 - **Search:** placeholder names the scope, e.g. "Search in folder".
 - **Add action:** "Add to files", with options "Upload file" and "Add folder".
@@ -312,7 +313,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
-  import { fileColumns, type FileRow } from './lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from './lib/file-browser-copy'
+  import { fileColumnsOf, type FileRow } from './lib/file-rows'
   import DeleteEntryDialog from './parts/delete-entry-dialog.vue'
   import FileNameCell from './parts/file-name-cell.vue'
   import FileRowActions from './parts/file-row-actions.vue'
@@ -367,6 +369,9 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     destination: string
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type FileBrowserLabels = Partial<FileBrowserCopy>
+
   export interface FileBrowserProps {
     /** The storage name, the page heading and the first crumb. Left out, the sample name. */
     storageName?: string
@@ -388,6 +393,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
     transferOperation?: FileBrowserTransferOperation
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: FileBrowserLabels
   }
 
   type UploadMode = 'files' | 'folder'
@@ -402,7 +409,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     defaultMoveOpen: false,
     defaultSearch: '',
     transfers: undefined,
-    transferOperation: 'upload'
+    transferOperation: 'upload',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -421,6 +429,9 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
 
   const path = defineModel<string>('path', { default: '' })
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+  const fileColumns = computed(() => fileColumnsOf(copy.value))
 
   const sorting = ref<FileBrowserSort[]>([])
   const search = ref(props.defaultSearch)
@@ -455,7 +466,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     path,
     selectedKeys,
     onDelete: (event, entry) => emit('delete', event, entry),
-    onMove: (event, payload) => emit('move', event, payload)
+    onMove: (event, payload) => emit('move', event, payload),
+    copy
   })
 
   const isFile = (item: FileRow) => item.kind === 'file'
@@ -550,6 +562,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
           :root-name="rootName"
           :crumbs="pathCrumbs"
           :error="error"
+          :labels="labels"
           @navigate="onCrumb"
           @refresh="refresh"
           @retry="(event) => emit('retry', event)"
@@ -561,7 +574,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
         class="relative flex min-h-0 flex-col"
       >
         <PageDropZone
-          :title="`Drop files to upload them to ${folderPath.length ? folderPath.at(-1) : rootName}`"
+          :title="copy.dropTitle(folderPath.at(-1) ?? rootName)"
+          :labels="labels"
           @upload="(event, files) => emit('upload', event, { files, path })"
         />
         <Card :padded="false">
@@ -593,6 +607,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
                   :movable="movable"
                   :selected-count="selectedCount"
                   :movable-selection="hasSelectedFiles(selectedRows)"
+                  :labels="labels"
                   @refresh="refresh"
                   @download="tableEl?.exportCsv({ filename: 'files.csv' })"
                   @navigate="onCrumb"
@@ -607,6 +622,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
                 <FileNameCell
                   :item="item"
                   :value="value"
+                  :labels="labels"
                   @go-up="goUp"
                   @open="openEntry"
                 />
@@ -632,6 +648,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
                 <FileRowActions
                   :item="item"
                   :movable="movable"
+                  :labels="labels"
                   @select="(event, { value }) => onRowAction(event, value, item)"
                 />
               </template>
@@ -639,6 +656,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
               <template #empty>
                 <FolderEmpty
                   :search="search"
+                  :labels="labels"
                   @clear-search="search = ''"
                   @add="onAddClick"
                   @add-item="onAddItem"
@@ -661,11 +679,13 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     <DeleteEntryDialog
       v-model:open="deleteOpen"
       :pending="pending"
+      :labels="labels"
       @confirm="confirmDelete"
     />
     <UploadDialog
       v-model:open="uploadOpen"
       :upload-mode="uploadMode"
+      :labels="labels"
       :path="path"
       :root-name="rootName"
       @upload="startUpload"
@@ -673,6 +693,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     <MoveDialog
       v-model:open="moveOpen"
       :moving="moving"
+      :labels="labels"
       :path="path"
       :root-name="rootName"
       :destination-options="destinationOptions"
@@ -682,6 +703,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
       v-if="transferItems.length"
       :transfer-items="transferItems"
       :transfer-operation="transferOperation"
+      :labels="labels"
       @cancel="(event, id) => emit('cancel-transfer', event, id)"
       @retry="(event, id) => emit('retry-transfer', event, id)"
       @close="closeTransfer"
@@ -826,6 +848,7 @@ export const toFileBrowserEntries = (
 import type { TableColumn } from '@aziontech/ui/data-table'
 
 import type { FileBrowserEntry, FileBrowserEntryKind } from '../view-file-browser.vue'
+import type { FileBrowserCopy } from './file-browser-copy'
 
 /** What a row of the listing is: an entry, or the parent folder link. */
 export type FileRowKind = FileBrowserEntryKind | 'parent'
@@ -866,19 +889,19 @@ const GLYPHS: Record<string, string> = {
   txt: 'az az-file'
 }
 
-export const fileColumns: TableColumn[] = [
+export const fileColumnsOf = (copy: FileBrowserCopy): TableColumn[] => [
   {
     accessorKey: 'name',
-    header: 'Name',
+    header: copy.columnName,
     sortable: true,
     principal: true,
     hideable: false,
     grow: 3
   },
-  { accessorKey: 'bytes', header: 'Size', sortable: true, width: 96, narrow: false },
+  { accessorKey: 'bytes', header: copy.columnSize, sortable: true, width: 96, narrow: false },
   {
     accessorKey: 'modifiedAt',
-    header: 'Last modified',
+    header: copy.columnModified,
     sortable: true,
     width: 176,
     narrow: false
@@ -886,10 +909,10 @@ export const fileColumns: TableColumn[] = [
   { id: 'actions', type: 'action', hideable: false }
 ]
 
-export const addToFilesActions = [
-  { label: 'Upload file', value: 'upload', icon: 'az az-upload' },
-  { label: 'Upload folder', value: 'upload-folder', icon: 'az az-folder-open' },
-  { label: 'Add folder', value: 'folder', icon: 'az az-folder-plus' }
+export const addToFilesActionsOf = (copy: FileBrowserCopy) => [
+  { label: copy.uploadFile, value: 'upload', icon: 'az az-upload' },
+  { label: copy.uploadFolder, value: 'upload-folder', icon: 'az az-folder-open' },
+  { label: copy.addFolder, value: 'folder', icon: 'az az-folder-plus' }
 ]
 
 export const UPLOAD_LIMIT = 300 * 1024 * 1024
@@ -975,22 +998,102 @@ export const normalizeDestination = (raw: string) => {
   return target && !target.endsWith('/') ? `${target}/` : target
 }
 
-export const destinationProblem = (raw: string, path: string) => {
+export const destinationProblem = (raw: string, path: string, copy: FileBrowserCopy) => {
   const target = normalizeDestination(raw)
-  if (/[^ -~]/.test(raw.trim())) return 'Use letters, numbers, dots, hyphens and slashes only.'
-  if (target.split('/').includes('..'))
-    return 'A destination cannot go up with "..". Type the full path.'
-  if (target === path) return 'The files are already in this folder. Pick another one.'
+  if (/[^ -~]/.test(raw.trim())) return copy.destinationInvalidCharacters
+  if (target.split('/').includes('..')) return copy.destinationGoesUp
+  if (target === path) return copy.destinationSameFolder
   return ''
 }
 
 export const folderPathsIn = (entries: FileBrowserEntry[], path: string): string[] =>
   entries.filter((entry) => entry.kind === 'folder').map((entry) => path + folderName(entry.name))
 
-export const destinationOptionsOf = (paths: string[]) => [
-  { value: '/', label: '/', description: 'Storage root' },
+export const destinationOptionsOf = (paths: string[], copy: FileBrowserCopy) => [
+  { value: '/', label: '/', description: copy.storageRoot },
   ...paths.map((value) => ({ value }))
 ]
+```
+
+## `lib/file-browser-copy.ts`
+
+```ts
+export const FILE_BROWSER_COPY = {
+  columnName: 'Name',
+  columnSize: 'Size',
+  columnModified: 'Last modified',
+
+  addToFiles: 'Add to files',
+  uploadFile: 'Upload file',
+  uploadFolder: 'Upload folder',
+  addFolder: 'Add folder',
+  folderPath: 'Folder path',
+  searchPlaceholder: 'Search in folder',
+  searchAriaLabel: 'Search the table',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  retry: 'Retry',
+  goUp: 'Go up to the parent folder',
+
+  selectedCount: (count: number) => `${count} selected`,
+  clearSelection: 'Clear selection',
+  move: 'Move',
+
+  open: 'Open',
+  download: 'Download',
+  delete: 'Delete',
+
+  noMatchTitle: 'No matching files',
+  noMatchDescription: (search: string) => `Nothing in this folder matches “${search}”.`,
+  clearSearch: 'Clear search',
+  emptyTitle: 'This folder is empty',
+  emptyDescription: 'Upload files or create a folder to get started.',
+
+  deleteFolder: 'Delete folder',
+  deleteFile: 'Delete file',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteFolderConsequence: 'The selected folder will be deleted, along with all its files.',
+  deleteFileConsequence: 'The selected file will be deleted.',
+
+  dropTitle: (folder: string) => `Drop files to upload them to ${folder}`,
+  uploadLimit: 'Up to 300 MB per file.',
+  tooLargeToast: (name: string) => `${name} is larger than 300 MB.`,
+  tooLargeToastDescription: 'Files over the limit per file were left out of the upload.',
+
+  uploadFilesTitle: 'Upload files',
+  uploadFolderTitle: 'Upload folder',
+  uploadFilesDescription: (folder: string) =>
+    `Files go to ${folder}. A file with the same path is replaced.`,
+  uploadFolderDescription: (folder: string) =>
+    `The folder and its subfolders go to ${folder}. A file with the same path is replaced.`,
+  dropFolder: 'Drop a folder to upload',
+  browseFolder: 'Browse folder',
+  browseFiles: 'Browse files',
+  filesToUpload: 'Files to upload',
+  fileTooLarge: 'Larger than 300 MB, the limit per file',
+  fileEmpty: 'This file is empty',
+  uploadCount: (count: number) => (count > 1 ? `Upload ${count} files` : 'Upload file'),
+  cancel: 'Cancel',
+
+  moveTitleOne: (name: string) => `Move ${name}`,
+  moveTitleMany: (count: number) => `Move ${count} files`,
+  moveLabel: (count: number) => (count === 1 ? 'Move file' : `Move ${count} files`),
+  moveDescription: (count: number, size: string, folder: string) =>
+    `${count === 1 ? '1 file' : `${count} files`}, ${size}, from ${folder}. Pick a folder or type a new path; leave it empty for the storage root.`,
+  filesToMove: 'Files to move',
+  destinationFolder: 'Destination folder',
+  destinationPlaceholder: '/ (storage root)',
+  destinationDescription: 'A folder that does not exist yet is created with the move.',
+  storageRoot: 'Storage root',
+  destinationInvalidCharacters: 'Use letters, numbers, dots, hyphens and slashes only.',
+  destinationGoesUp: 'A destination cannot go up with "..". Type the full path.',
+  destinationSameFolder: 'The files are already in this folder. Pick another one.',
+  dialogShortcutGroup: 'Dialog',
+
+  openFolder: 'Open folder'
+}
+
+export type FileBrowserCopy = typeof FILE_BROWSER_COPY
 ```
 
 ## `parts/delete-entry-dialog.vue`
@@ -999,10 +1102,21 @@ export const destinationOptionsOf = (paths: string[]) => [
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ pending: FileRow | null }>()
+  const props = withDefaults(
+    defineProps<{
+      pending: FileRow | null
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const emit = defineEmits<{
     confirm: [event: Event]
@@ -1014,23 +1128,19 @@ export const destinationOptionsOf = (paths: string[]) => [
 <template>
   <ConfirmDialog
     v-model:open="open"
-    :title="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
+    :title="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     size="medium"
-    :confirm-label="pending?.kind === 'folder' ? 'Delete folder' : 'Delete file'"
+    :confirm-label="pending?.kind === 'folder' ? copy.deleteFolder : copy.deleteFile"
     :confirmation-phrase="pending?.name ?? ''"
     @confirm="(event: Event) => emit('confirm', event)"
   >
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
         severity="warning"
-        label="Once confirmed, this action can't be reversed."
+        :label="copy.deleteWarning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{
-          pending?.kind === 'folder'
-            ? 'The selected folder will be deleted, along with all its files.'
-            : 'The selected file will be deleted.'
-        }}
+        {{ pending?.kind === 'folder' ? copy.deleteFolderConsequence : copy.deleteFileConsequence }}
       </p>
     </div>
   </ConfirmDialog>
@@ -1043,15 +1153,27 @@ export const destinationOptionsOf = (paths: string[]) => [
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ item: FileRow; value: string }>()
+  const props = withDefaults(
+    defineProps<{
+      item: FileRow
+      value: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'go-up': [event: MouseEvent]
     open: [event: MouseEvent, item: FileRow]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1077,7 +1199,7 @@ export const destinationOptionsOf = (paths: string[]) => [
       v-if="item.kind === 'parent'"
       variant="link"
       label=".."
-      aria-label="Go up to the parent folder"
+      :aria-label="copy.goUp"
       @click.stop="(event: MouseEvent) => emit('go-up', event)"
     />
     <Button
@@ -1125,14 +1247,26 @@ export const destinationOptionsOf = (paths: string[]) => [
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileRow } from '../lib/file-rows'
 
-  defineProps<{ item: FileRow; movable: boolean }>()
+  const props = withDefaults(
+    defineProps<{
+      item: FileRow
+      movable: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: Event, payload: { value: DropdownMenuItemValue; item: FileRow }]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1146,7 +1280,7 @@ export const destinationOptionsOf = (paths: string[]) => [
         v-if="item.kind === 'folder'"
         key="open"
         value="open"
-        label="Open"
+        :label="copy.open"
       >
         <template #leading
           ><i
@@ -1158,7 +1292,7 @@ export const destinationOptionsOf = (paths: string[]) => [
         v-else
         key="download"
         value="download"
-        label="Download"
+        :label="copy.download"
       >
         <template #leading
           ><i
@@ -1170,7 +1304,7 @@ export const destinationOptionsOf = (paths: string[]) => [
         v-if="movable && item.kind === 'file'"
         key="move"
         value="move"
-        label="Move"
+        :label="copy.move"
       >
         <template #leading
           ><i
@@ -1182,7 +1316,7 @@ export const destinationOptionsOf = (paths: string[]) => [
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="delete"
-        label="Delete"
+        :label="copy.delete"
         severity="danger"
       >
         <template #leading
@@ -1203,16 +1337,27 @@ export const destinationOptionsOf = (paths: string[]) => [
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import { computed } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
 
-  defineProps<{ search: string }>()
+  const props = withDefaults(
+    defineProps<{
+      search: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     'clear-search': [event: MouseEvent]
     add: [event: MouseEvent]
     'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1221,12 +1366,12 @@ export const destinationOptionsOf = (paths: string[]) => [
     v-if="search"
     size="medium"
     icon="az az-search"
-    title="No matching files"
-    :description="`Nothing in this folder matches “${search}”.`"
+    :title="copy.noMatchTitle"
+    :description="copy.noMatchDescription(search)"
   >
     <template #actions>
       <Button
-        label="Clear search"
+        :label="copy.clearSearch"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('clear-search', event)"
@@ -1237,16 +1382,16 @@ export const destinationOptionsOf = (paths: string[]) => [
     key="empty-state-2"
     v-else
     size="medium"
-    title="This folder is empty"
-    description="Upload files or create a folder to get started."
+    :title="copy.emptyTitle"
+    :description="copy.emptyDescription"
   >
     <template #actions>
       <SplitButton
-        label="Add to files"
+        :label="copy.addToFiles"
         icon="az az-plus"
         variant="secondary"
         size="medium"
-        :items="addToFilesActions"
+        :items="addToFilesActionsOf(copy)"
         @click="(event: MouseEvent) => emit('add', event)"
         @item-click="(event, item) => emit('add-item', event, item)"
       />
@@ -1263,22 +1408,31 @@ export const destinationOptionsOf = (paths: string[]) => [
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Card from '@aziontech/ui/card'
   import SplitButton from '@aziontech/ui/split-button'
+  import { computed } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
   import FolderSearchRow from './folder-search-row.vue'
   import StorageTitle from './storage-title.vue'
 
-  defineProps<{
-    rootName: string
-    crumbs: { label: string; href: string }[]
-    error: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      rootName: string
+      crumbs: { label: string; href: string }[]
+      error: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     navigate: [event: MouseEvent, href: string]
     refresh: [event: MouseEvent]
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1290,12 +1444,13 @@ export const destinationOptionsOf = (paths: string[]) => [
           :loading="false"
           :exportable="false"
           disabled
+          :labels="labels"
           @refresh="(event: MouseEvent) => emit('refresh', event)"
         />
         <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
           <div class="min-w-0 flex-1">
             <Breadcrumb
-              aria-label="Folder path"
+              :aria-label="copy.folderPath"
               :items="crumbs"
               class="w-full"
               @navigate="(event: MouseEvent, href: string) => emit('navigate', event, href)"
@@ -1303,11 +1458,11 @@ export const destinationOptionsOf = (paths: string[]) => [
           </div>
           <div class="flex shrink-0 items-center gap-(--spacing-xs)">
             <SplitButton
-              label="Add to files"
+              :label="copy.addToFiles"
               icon="az az-plus"
               variant="primary"
               size="medium"
-              :items="addToFilesActions"
+              :items="addToFilesActionsOf(copy)"
               disabled
             />
           </div>
@@ -1315,7 +1470,7 @@ export const destinationOptionsOf = (paths: string[]) => [
         <Alert
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event) => emit('retry', event)"
         />
       </div>
@@ -1333,10 +1488,20 @@ export const destinationOptionsOf = (paths: string[]) => [
   import Input from '@aziontech/ui/input'
   import TableSearch from '@aziontech/ui/table-search'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
-  withDefaults(defineProps<{ loading: boolean; exportable: boolean; disabled?: boolean }>(), {
-    disabled: false
-  })
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      loading: boolean
+      exportable: boolean
+      disabled?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { disabled: false, labels: () => ({}) }
+  )
 
   const search = defineModel<string>('search', { default: '' })
 
@@ -1344,6 +1509,8 @@ export const destinationOptionsOf = (paths: string[]) => [
     refresh: [event: MouseEvent]
     download: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1352,8 +1519,8 @@ export const destinationOptionsOf = (paths: string[]) => [
       <Input
         v-if="disabled"
         size="medium"
-        placeholder="Search in folder"
-        aria-label="Search the table"
+        :placeholder="copy.searchPlaceholder"
+        :aria-label="copy.searchAriaLabel"
         disabled
         class="w-full"
       >
@@ -1368,12 +1535,12 @@ export const destinationOptionsOf = (paths: string[]) => [
         v-else
         v-model="search"
         size="medium"
-        placeholder="Search in folder"
+        :placeholder="copy.searchPlaceholder"
         class="w-full"
       />
     </div>
     <Tooltip
-      content="Refresh"
+      :content="copy.refresh"
       class="shrink-0"
     >
       <IconButton
@@ -1381,12 +1548,12 @@ export const destinationOptionsOf = (paths: string[]) => [
         variant="outline"
         size="medium"
         :loading="loading"
-        aria-label="Refresh"
+        :aria-label="copy.refresh"
         @click="(event: MouseEvent) => emit('refresh', event)"
       />
     </Tooltip>
     <Tooltip
-      content="Download CSV"
+      :content="copy.downloadCsv"
       class="shrink-0"
     >
       <IconButton
@@ -1394,7 +1561,7 @@ export const destinationOptionsOf = (paths: string[]) => [
         variant="outline"
         size="medium"
         :disabled="disabled || !exportable"
-        aria-label="Download CSV"
+        :aria-label="copy.downloadCsv"
         @click="(event: MouseEvent) => emit('download', event)"
       />
     </Tooltip>
@@ -1430,14 +1597,20 @@ export const destinationOptionsOf = (paths: string[]) => [
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { destinationProblem, type FileRow, normalizeDestination } from '../lib/file-rows'
 
-  const props = defineProps<{
-    moving: FileRow[]
-    path: string
-    rootName: string
-    destinationOptions: { value: string; label?: string; description?: string }[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      moving: FileRow[]
+      path: string
+      rootName: string
+      destinationOptions: { value: string; label?: string; description?: string }[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     move: [event: Event, destination: string]
@@ -1447,17 +1620,19 @@ export const destinationOptionsOf = (paths: string[]) => [
 
   const { formatFileSize } = useLocale()
 
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
   const destination = ref('')
   const destinationError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const moveTitle = computed(() =>
-    props.moving.length === 1 ? `Move ${props.moving[0].name}` : `Move ${props.moving.length} files`
+    props.moving.length === 1
+      ? copy.value.moveTitleOne(props.moving[0].name)
+      : copy.value.moveTitleMany(props.moving.length)
   )
-  const moveLabel = computed(() =>
-    props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
-  )
+  const moveLabel = computed(() => copy.value.moveLabel(props.moving.length))
   const movingSize = computed(() =>
     formatFileSize(props.moving.reduce((sum, item) => sum + item.bytes, 0))
   )
@@ -1469,7 +1644,7 @@ export const destinationOptionsOf = (paths: string[]) => [
   })
 
   const confirmMove = (event: Event) => {
-    destinationError.value = destinationProblem(destination.value, props.path)
+    destinationError.value = destinationProblem(destination.value, props.path, copy.value)
     if (destinationError.value) return
     emit('move', event, normalizeDestination(destination.value))
   }
@@ -1477,7 +1652,7 @@ export const destinationOptionsOf = (paths: string[]) => [
   useShortcuts({
     keys: 'meta+enter',
     label: () => moveLabel.value,
-    group: 'Dialog',
+    group: copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value,
     handler: () => formEl.value?.requestSubmit()
@@ -1493,11 +1668,9 @@ export const destinationOptionsOf = (paths: string[]) => [
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{ moveTitle }}</DialogTitle>
-          <DialogDescription>
-            {{ moving.length === 1 ? '1 file' : `${moving.length} files` }}, {{ movingSize }}, from
-            {{ path || rootName }}. Pick a folder or type a new path; leave it empty for the storage
-            root.
-          </DialogDescription>
+          <DialogDescription>{{
+            copy.moveDescription(moving.length, movingSize, path || rootName)
+          }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
@@ -1508,7 +1681,7 @@ export const destinationOptionsOf = (paths: string[]) => [
           @submit.prevent="confirmMove"
         >
           <ul
-            aria-label="Files to move"
+            :aria-label="copy.filesToMove"
             tabindex="-1"
             data-autofocus
             class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0 outline-none"
@@ -1527,18 +1700,16 @@ export const destinationOptionsOf = (paths: string[]) => [
             </li>
           </ul>
           <Field :invalid="!!destinationError">
-            <Field.Label>Destination folder</Field.Label>
+            <Field.Label>{{ copy.destinationFolder }}</Field.Label>
             <Combobox
               v-model="destination"
               :options="destinationOptions"
-              placeholder="/ (storage root)"
+              :placeholder="copy.destinationPlaceholder"
               size="large"
               clearable
               @update:model-value="destinationError = ''"
             />
-            <Field.Description
-              >A folder that does not exist yet is created with the move.</Field.Description
-            >
+            <Field.Description>{{ copy.destinationDescription }}</Field.Description>
             <Field.Error v-if="destinationError">{{ destinationError }}</Field.Error>
           </Field>
         </form>
@@ -1546,7 +1717,7 @@ export const destinationOptionsOf = (paths: string[]) => [
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="open = false"
@@ -1577,29 +1748,42 @@ export const destinationOptionsOf = (paths: string[]) => [
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
 
-  defineProps<{ selectedCount: number; movableSelection: boolean }>()
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      selectedCount: number
+      movableSelection: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     clear: [event: MouseEvent]
     move: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
   >
-    <span class="text-label-sm text-(--text-default)">{{ selectedCount }} selected</span>
+    <span class="text-label-sm text-(--text-default)">{{ copy.selectedCount(selectedCount) }}</span>
     <Button
-      label="Clear selection"
+      :label="copy.clearSelection"
       variant="ghost"
       size="small"
       @click="(event: MouseEvent) => emit('clear', event)"
     />
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
       <Button
-        label="Move"
+        :label="copy.move"
         icon="az az-arrow-right-left"
         variant="outline"
         size="small"
@@ -1639,12 +1823,18 @@ export const destinationOptionsOf = (paths: string[]) => [
   import UploadProgress from '@aziontech/ui/upload-progress'
   import { computed, ref } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import type { FileBrowserTransfer, FileBrowserTransferOperation } from '../view-file-browser.vue'
 
-  const props = defineProps<{
-    transferItems: FileBrowserTransfer[]
-    transferOperation: FileBrowserTransferOperation
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      transferItems: FileBrowserTransfer[]
+      transferOperation: FileBrowserTransferOperation
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     cancel: [event: MouseEvent, id?: string]
@@ -1652,6 +1842,8 @@ export const destinationOptionsOf = (paths: string[]) => [
     close: [event: MouseEvent]
     'open-folder': [event: MouseEvent, target: string]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const transferExpanded = ref(true)
   const lastTarget = computed(
@@ -1675,7 +1867,7 @@ export const destinationOptionsOf = (paths: string[]) => [
     >
       <Button
         v-if="transferItems.some((item) => item.status === 'success')"
-        label="Open folder"
+        :label="copy.openFolder"
         variant="secondary"
         size="small"
         @click="(event: MouseEvent) => emit('open-folder', event, lastTarget)"
@@ -1702,15 +1894,21 @@ export const destinationOptionsOf = (paths: string[]) => [
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed, ref, watch } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { UPLOAD_LIMIT } from '../lib/file-rows'
 
   type PickedFile = FileTokenGroupItem & { file: File }
 
-  defineProps<{
-    uploadMode: 'files' | 'folder'
-    path: string
-    rootName: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      uploadMode: 'files' | 'folder'
+      path: string
+      rootName: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     upload: [event: MouseEvent, files: File[]]
@@ -1718,14 +1916,16 @@ export const destinationOptionsOf = (paths: string[]) => [
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+
   const picked = ref<PickedFile[]>([])
   const filePicker = useFilePicker({ multiple: true })
   const folderPicker = useFilePicker({ directory: true })
 
   const toPicked = (file: File): PickedFile => ({
     file,
-    error: file.size > UPLOAD_LIMIT ? 'Larger than 300 MB, the limit per file' : undefined,
-    warning: file.size === 0 ? 'This file is empty' : undefined
+    error: file.size > UPLOAD_LIMIT ? copy.value.fileTooLarge : undefined,
+    warning: file.size === 0 ? copy.value.fileEmpty : undefined
   })
   const pickable = computed(() => picked.value.filter((item) => !item.error))
   const addPicked = (files: FileList | File[]) => {
@@ -1759,26 +1959,27 @@ export const destinationOptionsOf = (paths: string[]) => [
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
-            uploadMode === 'folder' ? 'Upload folder' : 'Upload files'
+            uploadMode === 'folder' ? copy.uploadFolderTitle : copy.uploadFilesTitle
           }}</DialogTitle>
-          <DialogDescription>
-            {{ uploadMode === 'folder' ? 'The folder and its subfolders go' : 'Files go' }} to
-            {{ path || rootName }}. A file with the same path is replaced.
-          </DialogDescription>
+          <DialogDescription>{{
+            uploadMode === 'folder'
+              ? copy.uploadFolderDescription(path || rootName)
+              : copy.uploadFilesDescription(path || rootName)
+          }}</DialogDescription>
         </div>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-md)">
           <FileDropzone
             :directories="uploadMode === 'folder'"
-            :title="uploadMode === 'folder' ? 'Drop a folder to upload' : undefined"
-            description="Up to 300 MB per file."
+            :title="uploadMode === 'folder' ? copy.dropFolder : undefined"
+            :description="copy.uploadLimit"
             @drop="(_event, files) => addPicked(files)"
           >
             <Button
               key="button-1"
               v-if="uploadMode === 'folder'"
-              label="Browse folder"
+              :label="copy.browseFolder"
               variant="secondary"
               size="medium"
               icon="az az-folder-open"
@@ -1787,7 +1988,7 @@ export const destinationOptionsOf = (paths: string[]) => [
             <Button
               key="button-2"
               v-else
-              label="Browse files"
+              :label="copy.browseFiles"
               variant="secondary"
               size="medium"
               @click="pickFrom(filePicker)"
@@ -1797,7 +1998,7 @@ export const destinationOptionsOf = (paths: string[]) => [
             v-if="picked.length"
             :items="picked"
             :limit="5"
-            aria-label="Files to upload"
+            :aria-label="copy.filesToUpload"
             @remove="(_event, { index }) => removePicked(index)"
           />
         </div>
@@ -1805,13 +2006,13 @@ export const destinationOptionsOf = (paths: string[]) => [
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="open = false"
           />
           <Button
-            :label="pickable.length > 1 ? `Upload ${pickable.length} files` : 'Upload file'"
+            :label="copy.uploadCount(pickable.length)"
             variant="primary"
             size="medium"
             icon="az az-upload"
@@ -1831,9 +2032,10 @@ export const destinationOptionsOf = (paths: string[]) => [
 <script setup lang="ts">
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { addToFilesActions } from '../lib/file-rows'
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
+  import { addToFilesActionsOf } from '../lib/file-rows'
   import type { FileBrowserCrumb } from '../use-view-file-browser'
   import FolderSearchRow from './folder-search-row.vue'
   import SelectionBar from './selection-bar.vue'
@@ -1854,9 +2056,13 @@ export const destinationOptionsOf = (paths: string[]) => [
     selectedCount: number
     /** The selection holds at least one file. */
     movableSelection: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FileBrowserCopy>
   }
 
-  defineProps<FilesToolbarProps>()
+  const props = withDefaults(defineProps<FilesToolbarProps>(), {
+    labels: () => ({})
+  })
 
   const search = defineModel<string>('search', { default: '' })
 
@@ -1869,6 +2075,8 @@ export const destinationOptionsOf = (paths: string[]) => [
     clear: [event: MouseEvent]
     move: [event: MouseEvent]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const selectionHostEl = ref<HTMLElement | null>(null)
   const addHostEl = ref<HTMLElement | null>(null)
@@ -1893,6 +2101,7 @@ export const destinationOptionsOf = (paths: string[]) => [
       v-model:search="search"
       :loading="loading"
       :exportable="exportable"
+      :labels="labels"
       @refresh="(event) => emit('refresh', event)"
       @download="(event) => emit('download', event)"
     />
@@ -1900,7 +2109,7 @@ export const destinationOptionsOf = (paths: string[]) => [
     <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
       <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
         <Breadcrumb
-          aria-label="Folder path"
+          :aria-label="copy.folderPath"
           :items="crumbs"
           class="w-full"
           @navigate="(event, href) => emit('navigate', event, href)"
@@ -1911,11 +2120,11 @@ export const destinationOptionsOf = (paths: string[]) => [
         class="shrink-0"
       >
         <SplitButton
-          label="Add to files"
+          :label="copy.addToFiles"
           icon="az az-plus"
           variant="primary"
           size="medium"
-          :items="addToFilesActions"
+          :items="addToFilesActionsOf(copy)"
           @click="(event) => emit('add', event)"
           @item-click="(event, item) => emit('add-item', event, item)"
         />
@@ -1926,6 +2135,7 @@ export const destinationOptionsOf = (paths: string[]) => [
       v-if="movable && selectedCount"
       :selected-count="selectedCount"
       :movable-selection="movableSelection"
+      :labels="labels"
       @clear="(event) => emit('clear', event)"
       @move="(event) => emit('move', event)"
     />
@@ -1939,27 +2149,35 @@ export const destinationOptionsOf = (paths: string[]) => [
 <script setup lang="ts">
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import { toast } from '@aziontech/ui/toast'
+  import { computed } from 'vue'
 
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from '../lib/file-browser-copy'
   import { UPLOAD_LIMIT } from '../lib/file-rows'
 
   export interface PageDropZoneProps {
     /** The overlay title, naming the folder the files go to. */
     title: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FileBrowserCopy>
   }
 
-  defineProps<PageDropZoneProps>()
+  const props = withDefaults(defineProps<PageDropZoneProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     upload: [event: DragEvent, files: File[]]
   }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
 
   const onDrop = (event: DragEvent, files: File[]) => {
     const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
     if (accepted.length) emit('upload', event, accepted)
     const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
     if (refused.length) {
-      toast.error(`${refused[0].name} is larger than 300 MB.`, {
-        description: 'Files over the limit per file were left out of the upload.',
+      toast.error(copy.value.tooLargeToast(refused[0].name), {
+        description: copy.value.tooLargeToastDescription,
         position: 'top-end'
       })
     }
@@ -1970,7 +2188,7 @@ export const destinationOptionsOf = (paths: string[]) => [
   <FileDropzone
     variant="overlay"
     :title="title"
-    description="Up to 300 MB per file."
+    :description="copy.uploadLimit"
     @drop="onDrop"
   />
 </template>
@@ -1991,6 +2209,7 @@ import {
   type WritableComputedRef
 } from 'vue'
 
+import type { FileBrowserCopy } from './lib/file-browser-copy'
 import {
   destinationOptionsOf,
   type FileRow,
@@ -2038,6 +2257,8 @@ export interface UseViewFileBrowserOptions {
   onDelete: (event: Event, entry: FileBrowserEntry) => void
   /** Sends a confirmed move. */
   onMove: (event: Event, payload: FileBrowserMove) => void
+  /** The block copy, for the storage root option. */
+  copy: MaybeRefOrGetter<FileBrowserCopy>
 }
 
 export interface UseViewFileBrowserReturn {
@@ -2185,7 +2406,8 @@ export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewF
     const entries = toValue(options.entries)
     return destinationOptionsOf(
       toValue(options.destinations) ??
-        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean))
+        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean)),
+      toValue(options.copy)
     )
   })
 

@@ -177,7 +177,7 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 ## Data
 
-The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile labels, hints and formats, the card titles and the period options stay in the SFC.
+The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
 | Prop              | Type                             | What it does                                                                                                                                           |
 | ----------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -271,6 +271,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `analytics-copy.ts`; pass `labels` with any key (`{ requestsOverTime: 'Requisições ao longo do tempo' }`) to replace it.
 - **Title:** `Analytics`. **Description:** `Requests, data transferred and errors your services handled in the period.`
 - **Card titles:** noun phrase, sentence case. `Requests over time`, `Status codes`, `Top hosts`.
 - **Tile labels:** the metric name only. `Data transferred`, never `Data transferred (GB)`; the unit belongs to the value.
@@ -344,15 +345,21 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watchEffect } from 'vue'
 
-  import { type FigureFormat, hostColumns, trafficCards, trafficFigures } from './analytics-cards'
+  import {
+    changeVariation,
+    figureFormatters,
+    hostColumns,
+    trafficCards,
+    trafficFigures,
+    trafficQuery
+  } from './analytics-cards'
+  import { ANALYTICS_COPY, type AnalyticsCopy } from './analytics-copy'
   import {
     chartForms,
     comparedPeriod,
     comparedPeriods,
     fixedFormatter,
     hiddenForStatusForm,
-    metricFormatters,
-    metricQuery,
     periodSlug,
     runCardOption,
     seriesRows,
@@ -360,7 +367,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   } from './analytics-report'
   import ExpandedDialog from './parts/expanded-dialog.vue'
   import ExpandedTable from './parts/expanded-table.vue'
-  import MetricCard, { type MetricCardVariation } from './parts/metric-card.vue'
+  import MetricCard from './parts/metric-card.vue'
   import PeriodHeader from './parts/period-header.vue'
   import SearchTable from './parts/search-table.vue'
   import SeriesChart from './parts/series-chart.vue'
@@ -433,6 +440,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   /** A card that opens in the expanded dialog. */
   export type AnalyticsDashboardCardId = 'requests' | 'status-codes' | 'countries' | 'hosts'
 
+  /** The block's copy (titles, hints, column headers, menus, toasts, empty states); any key replaces the English default. */
+  export type AnalyticsDashboardLabels = Partial<AnalyticsCopy>
+
   export interface AnalyticsDashboardProps {
     /** The KPI figures for the period. Left out, the sample renders. */
     kpis?: AnalyticsDashboardKpis
@@ -460,6 +470,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     refetching?: boolean
     /** The Top hosts search the overview opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AnalyticsDashboardLabels
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
@@ -475,14 +487,24 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading: false,
     error: '',
     refetching: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ retry: [event: MouseEvent] }>()
 
   const period = defineModel<string>('period', { default: '24h' })
 
-  const currentPeriod = computed(() => comparedPeriod(period.value))
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+  const periods = computed(() => comparedPeriods(copy.value))
+  const cards = computed(() => trafficCards(copy.value))
+  const hostTableColumns = computed(() => hostColumns(copy.value))
+  const forms = computed(() => ({
+    requests: chartForms(copy.value),
+    'status-codes': statusForms(copy.value)
+  }))
+
+  const currentPeriod = computed(() => comparedPeriod(periods.value, period.value))
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
@@ -491,13 +513,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const kpiValues = computed(() => fallback(props.kpis, sampleKpis, {}))
   const figures = computed(() =>
-    trafficFigures.map((definition) => ({
+    trafficFigures(copy.value).map((definition) => ({
       ...definition,
       ...(kpiValues.value[definition.id] ?? { value: null, delta: null, trend: [] })
     }))
   )
 
-  const labels = computed(() => fallback(props.intervals, sampleIntervals, []))
+  const intervalLabels = computed(() => fallback(props.intervals, sampleIntervals, []))
   const requests = computed(() => fallback(props.requestSeries, sampleRequestSeries, []))
   const statusCodes = computed(() => fallback(props.statusSeries, sampleStatusSeries, []))
   const countryRows = computed(() => fallback(props.countries, sampleCountries, []))
@@ -507,7 +529,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       ? [
           {
             id: 'requests',
-            name: 'Requests by country',
+            name: copy.value.requestsByCountry,
             values: countryRows.value.map((row) => row.requests)
           }
         ]
@@ -519,25 +541,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const { formatNumber } = useLocale()
   const fixed = fixedFormatter(formatNumber)
 
-  const variation = (change: number | null): MetricCardVariation | null =>
-    change === null
-      ? null
-      : {
-          label: `${change >= 0 ? '+' : ''}${fixed(change, 2)}%`,
-          severity: change >= 0 ? 'success' : 'danger',
-          icon: change >= 0 ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
-        }
-  const variations = computed(() => {
-    const changes = fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
-    return { requests: variation(changes.requests), statusCodes: variation(changes.statusCodes) }
-  })
+  const changes = computed(() =>
+    fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
+  )
 
-  const metric = metricFormatters(formatNumber)
-  const formatters: Record<FigureFormat, (value: number) => string> = {
-    count: metric.count,
-    bytes: metric.bytes,
-    percentage: (value) => `${fixed(value, 0)}%`
-  }
+  const formatters = figureFormatters(formatNumber)
 
   const requestsForm = ref('line')
   const statusForm = ref('bar')
@@ -549,8 +557,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const search = ref(props.defaultSearch)
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
-    requests: () => seriesRows(requests.value, labels.value),
-    'status-codes': () => seriesRows(statusCodes.value, labels.value),
+    requests: () => seriesRows(requests.value, intervalLabels.value),
+    'status-codes': () => seriesRows(statusCodes.value, intervalLabels.value),
     countries: () => countryRows.value,
     hosts: () => hosts.value
   }
@@ -559,26 +567,22 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     0
 
   const card = (id: AnalyticsDashboardCardId) => ({
-    title: trafficCards[id].label,
-    hint: trafficCards[id].description,
+    title: cards.value[id].label,
+    hint: cards.value[id].description,
     blank: blank.value,
     exportDisabled: blank.value || cardEmpty(id),
-    error: props.error
+    error: props.error,
+    labels: props.labels
   })
 
-  const empty = {
-    emptyTitle: 'No traffic yet',
-    emptyDescription: 'Metrics appear here once a service serves requests.'
-  }
+  const empty = computed(() => ({
+    emptyTitle: copy.value.emptyTitle,
+    emptyDescription: copy.value.emptyDescription
+  }))
 
   const expanded = ref(props.defaultExpanded !== '')
   const expandedId = ref<AnalyticsDashboardCardId>(props.defaultExpanded || 'requests')
-  const expandedReport = computed(() => trafficCards[expandedId.value])
-  const cardForms: Partial<Record<AnalyticsDashboardCardId, typeof chartForms>> = {
-    requests: chartForms,
-    'status-codes': statusForms
-  }
-  const expandedForms = computed(() => cardForms[expandedId.value] ?? [])
+  const expandedReport = computed(() => cards.value[expandedId.value])
 
   const openExpanded = (id: AnalyticsDashboardCardId) => {
     expandedId.value = id
@@ -586,21 +590,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   }
 
   const onCardOption = (id: AnalyticsDashboardCardId, value: string | number) => {
-    const report = trafficCards[id]
-    runCardOption(value, {
-      query: metricQuery({
-        dataset: 'workloadMetrics',
-        measure: 'requests',
-        limit: report.limit,
-        groupBy: report.groupBy,
-        orderBy: report.orderBy,
-        begin: range.value.begin,
-        end: range.value.end
-      }),
-      filename: `${id}-${periodSlug(currentPeriod.value)}.csv`,
-      columns: report.columns,
-      rows: cardRows[id]
-    })
+    const report = cards.value[id]
+    runCardOption(
+      value,
+      {
+        query: trafficQuery(report, range.value),
+        filename: `${id}-${periodSlug(currentPeriod.value)}.csv`,
+        columns: report.columns,
+        rows: cardRows[id]
+      },
+      copy.value
+    )
   }
 
   const expandedForm = computed({
@@ -617,16 +617,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"
-        title="Analytics"
-        description="Requests, data transferred and errors your services handled in the period."
-        :options="comparedPeriods"
+        :title="copy.title"
+        :description="copy.description"
+        :options="periods"
+        :labels="labels"
         :refetching="refetching"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load analytics. ${error}`"
-        action-label="Retry"
+        :label="`${copy.loadError} ${error}`"
+        :action-label="copy.retry"
         data-testid="dashboard-analytics__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -635,7 +636,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         class="data-[updating]:[&_[data-testid$=__sparkline]]:opacity-60"
       >
         <StatTileGroup
-          aria-label="Key figures"
+          :aria-label="copy.keyFigures"
           :aria-busy="refetching || undefined"
         >
           <StatTile
@@ -666,8 +667,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           v-model:form="requestsForm"
           :span="12"
           v-bind="card('requests')"
-          :variation="variations.requests"
-          :forms="chartForms"
+          :variation="changeVariation(changes.requests, fixed)"
+          :forms="forms.requests"
           wide
           @expand="openExpanded('requests')"
           @select="(_event, value) => onCardOption('requests', value)"
@@ -675,7 +676,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           <SeriesChart
             v-model:active-index="activeIndex"
             :series="requests"
-            :labels="labels"
+            :categories="intervalLabels"
             :format-value="formatters.count"
             :bar="requestsForm === 'bar'"
             shape="area"
@@ -689,8 +690,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           v-model:form="statusForm"
           :span="6"
           v-bind="card('status-codes')"
-          :variation="variations.statusCodes"
-          :forms="statusForms"
+          :variation="changeVariation(changes.statusCodes, fixed)"
+          :forms="forms['status-codes']"
           @expand="openExpanded('status-codes')"
           @select="(_event, value) => onCardOption('status-codes', value)"
         >
@@ -698,7 +699,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             v-model:active-index="activeIndex"
             v-model:hidden-series="statusHidden"
             :series="statusCodes"
-            :labels="labels"
+            :categories="intervalLabels"
             :format-value="formatters.count"
             :bar="statusForm !== 'line'"
             stacked
@@ -717,7 +718,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           <SeriesChart
             ranking
             :series="countryRequests"
-            :labels="countryLabels"
+            :categories="countryLabels"
             :format-value="formatters.count"
             :height="240"
             :loading="loading"
@@ -736,8 +737,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           <SearchTable
             v-model:search="search"
             :rows="hosts"
-            :columns="hostColumns"
-            search-label="Search hosts or services"
+            :columns="hostTableColumns"
+            :search-label="copy.searchHosts"
+            :labels="labels"
             :format-count="formatters.count"
             :loading="loading"
             :aria-busy="refetching || undefined"
@@ -751,13 +753,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       v-model:form="expandedForm"
       :title="expandedReport.label"
       :description="expandedReport.description"
-      :forms="expandedForms"
+      :forms="expandedId in forms ? forms[expandedId as keyof typeof forms] : []"
+      :labels="labels"
     >
       <SeriesChart
         key="chart-1"
         v-if="expandedId === 'requests'"
         :series="requests"
-        :labels="labels"
+        :categories="intervalLabels"
         :format-value="formatters.count"
         :bar="requestsForm === 'bar'"
         shape="area"
@@ -771,7 +774,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-else-if="expandedId === 'status-codes'"
         v-model:hidden-series="statusHidden"
         :series="statusCodes"
-        :labels="labels"
+        :categories="intervalLabels"
         :format-value="formatters.count"
         :bar="statusForm !== 'line'"
         stacked
@@ -785,7 +788,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-else-if="expandedId === 'countries'"
         ranking
         :series="countryRequests"
-        :labels="countryLabels"
+        :categories="countryLabels"
         :format-value="formatters.count"
         :height="420"
         :refetching="refetching"
@@ -795,7 +798,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <ExpandedTable
         v-else
         :rows="hosts"
-        :columns="hostColumns"
+        :columns="hostTableColumns"
         :format-count="formatters.count"
         v-bind="empty"
       />
@@ -1186,7 +1189,14 @@ export const sampleUsageProjects: UsageProject[] = [
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { CsvColumn } from '@aziontech/ui/utils/csv'
 
-import type { AnalyticsDashboardCardId, AnalyticsDashboardKpiId } from './dashboard-analytics.vue'
+import type { AnalyticsCopy } from './analytics-copy'
+import { fixedFormatter, type FormatFixed, metricFormatters, metricQuery } from './analytics-report'
+import type {
+  AnalyticsDashboardCardId,
+  AnalyticsDashboardKpiId,
+  AnalyticsDashboardRange
+} from './dashboard-analytics.vue'
+import type { MetricCardVariation } from './parts/metric-card.vue'
 
 export type FigureFormat = 'count' | 'bytes' | 'percentage'
 
@@ -1198,32 +1208,32 @@ export interface FigureDefinition {
   inverse: boolean
 }
 
-export const trafficFigures: FigureDefinition[] = [
+export const trafficFigures = (copy: AnalyticsCopy): FigureDefinition[] => [
   {
-    label: 'Requests',
+    label: copy.requests,
     id: 'requests',
-    description: 'Sum of requests served by every service in the period.',
+    description: copy.requestsHint,
     format: 'count',
     inverse: false
   },
   {
-    label: 'Data transferred',
+    label: copy.dataTransferred,
     id: 'data-transferred',
-    description: 'Sum of data delivered to users by every service in the period.',
+    description: copy.dataTransferredHint,
     format: 'bytes',
     inverse: false
   },
   {
-    label: 'Success rate',
+    label: copy.successRate,
     id: 'success-rate',
-    description: 'Share of requests that ended in a 2xx or 3xx status.',
+    description: copy.successRateHint,
     format: 'percentage',
     inverse: false
   },
   {
-    label: 'Status 5xx',
+    label: copy.status5xx,
     id: 'status-5xx',
-    description: 'Requests that ended in a server error. A rise is a regression.',
+    description: copy.status5xxHint,
     format: 'count',
     inverse: true
   }
@@ -1237,10 +1247,10 @@ const hostColumn = (id: string, header: string, align: 'start' | 'end'): TableCo
   sortable: true,
   ...(id === 'host' ? { principal: true } : {})
 })
-export const hostColumns: TableColumn[] = [
-  hostColumn('host', 'Host', 'start'),
-  hostColumn('service', 'Service', 'start'),
-  hostColumn('requests', 'Requests', 'end')
+export const hostColumns = (copy: AnalyticsCopy): TableColumn[] => [
+  hostColumn('host', copy.host, 'start'),
+  hostColumn('service', copy.service, 'start'),
+  hostColumn('requests', copy.requests, 'end')
 ]
 
 export interface TrafficCard {
@@ -1252,51 +1262,88 @@ export interface TrafficCard {
   columns: CsvColumn[]
 }
 
-const timeColumn: CsvColumn = { header: 'Time', id: 'ts' }
+export const trafficCards = (
+  copy: AnalyticsCopy
+): Record<AnalyticsDashboardCardId, TrafficCard> => {
+  const timeColumn: CsvColumn = { header: copy.time, id: 'ts' }
+  return {
+    requests: {
+      label: copy.requestsOverTime,
+      description: copy.requestsOverTimeHint,
+      limit: 10000,
+      groupBy: ['ts'],
+      orderBy: 'ts_ASC',
+      columns: [timeColumn, { header: copy.requests, id: 'requests' }]
+    },
+    'status-codes': {
+      label: copy.statusCodes,
+      description: copy.statusCodesHint,
+      limit: 10000,
+      groupBy: ['ts', 'status'],
+      orderBy: 'ts_ASC',
+      columns: [
+        timeColumn,
+        ...['2xx', '3xx', '4xx', '5xx'].map((id) => ({ header: copy.statusClass(id), id }))
+      ]
+    },
+    countries: {
+      label: copy.requestsByCountry,
+      description: copy.requestsByCountryHint,
+      limit: 10,
+      groupBy: ['geolocCountryName'],
+      orderBy: 'sum_DESC',
+      columns: [
+        { header: copy.country, id: 'country' },
+        { header: copy.requests, id: 'requests' }
+      ]
+    },
+    hosts: {
+      label: copy.topHosts,
+      description: copy.topHostsHint,
+      limit: 1000,
+      groupBy: ['host', 'configurationId'],
+      orderBy: 'sum_DESC',
+      columns: [
+        { header: copy.host, id: 'host' },
+        { header: copy.service, id: 'service' },
+        { header: copy.requests, id: 'requests' }
+      ]
+    }
+  }
+}
 
-export const trafficCards: Record<AnalyticsDashboardCardId, TrafficCard> = {
-  requests: {
-    label: 'Requests over time',
-    description: 'Sum of requests served by every service, per interval.',
-    limit: 10000,
-    groupBy: ['ts'],
-    orderBy: 'ts_ASC',
-    columns: [timeColumn, { header: 'Requests', id: 'requests' }]
-  },
-  'status-codes': {
-    label: 'Status codes',
-    description:
-      'Sum of requests per status class, stacked as bars so 4xx and 5xx show as their part of every interval. Switch to Line to compare the classes on one scale.',
-    limit: 10000,
-    groupBy: ['ts', 'status'],
-    orderBy: 'ts_ASC',
-    columns: [
-      timeColumn,
-      ...['2xx', '3xx', '4xx', '5xx'].map((id) => ({ header: `Status ${id}`, id }))
-    ]
-  },
-  countries: {
-    label: 'Requests by country',
-    description: 'Sum of requests per country of origin, top countries first.',
-    limit: 10,
-    groupBy: ['geolocCountryName'],
-    orderBy: 'sum_DESC',
-    columns: [
-      { header: 'Country', id: 'country' },
-      { header: 'Requests', id: 'requests' }
-    ]
-  },
-  hosts: {
-    label: 'Top hosts',
-    description: 'Hosts that served the most requests in the period, with their service.',
-    limit: 1000,
-    groupBy: ['host', 'configurationId'],
-    orderBy: 'sum_DESC',
-    columns: [
-      { header: 'Host', id: 'host' },
-      { header: 'Service', id: 'service' },
-      { header: 'Requests', id: 'requests' }
-    ]
+export const trafficQuery = (report: TrafficCard, range: AnalyticsDashboardRange): string =>
+  metricQuery({
+    dataset: 'workloadMetrics',
+    measure: 'requests',
+    limit: report.limit,
+    groupBy: report.groupBy,
+    orderBy: report.orderBy,
+    begin: range.begin,
+    end: range.end
+  })
+
+export const changeVariation = (
+  change: number | null,
+  fixed: FormatFixed
+): MetricCardVariation | null =>
+  change === null
+    ? null
+    : {
+        label: `${change >= 0 ? '+' : ''}${fixed(change, 2)}%`,
+        severity: change >= 0 ? 'success' : 'danger',
+        icon: change >= 0 ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
+      }
+
+export const figureFormatters = (
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
+): Record<FigureFormat, (value: number) => string> => {
+  const metric = metricFormatters(formatNumber)
+  const fixed = fixedFormatter(formatNumber)
+  return {
+    count: metric.count,
+    bytes: metric.bytes,
+    percentage: (value) => `${fixed(value, 0)}%`
   }
 }
 ```
@@ -1308,6 +1355,8 @@ import type { ChartLabel, ChartSeries } from '@aziontech/ui/chart'
 import { toast } from '@aziontech/ui/toast'
 import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
+
+import type { AnalyticsCopy } from './analytics-copy'
 
 /** The unit a figure is written in. */
 export type MetricFormat = 'count' | 'bytes' | 'percentage' | 'ms' | 'seconds'
@@ -1361,27 +1410,34 @@ export const metricQuery = (query: MetricQuery): string =>
     '}'
   ].join('\n')
 
-export const copyQuery = async (query: string): Promise<void> => {
+export const copyQuery = async (query: string, copy: AnalyticsCopy): Promise<void> => {
   if (!(await copyText(query))) {
-    toast.error('The query could not be copied.')
+    toast.error(copy.queryCopyFailed)
     return
   }
-  toast.success('Query copied.', {
-    description: 'Paste it into any GraphQL client that sends your token.'
-  })
+  toast.success(copy.queryCopied, { description: copy.queryCopiedHint })
 }
 
-export const exportCsv = (filename: string, columns: CsvColumn[], rows: object[]): void => {
+export const exportCsv = (
+  filename: string,
+  columns: CsvColumn[],
+  rows: object[],
+  copy: AnalyticsCopy
+): void => {
   downloadCsv(filename, toCsv({ columns, rows }))
-  toast.success('CSV exported.', { description: filename })
+  toast.success(copy.csvExported, { description: filename })
 }
 
-export const runCardOption = (value: string | number, card: CardExport): void => {
+export const runCardOption = (
+  value: string | number,
+  card: CardExport,
+  copy: AnalyticsCopy
+): void => {
   if (value === 'query') {
-    copyQuery(card.query)
+    copyQuery(card.query, copy)
     return
   }
-  exportCsv(card.filename, card.columns, card.rows())
+  exportCsv(card.filename, card.columns, card.rows(), copy)
 }
 
 export const seriesRows = (
@@ -1393,8 +1449,8 @@ export const seriesRows = (
     ...Object.fromEntries(series.map((entry) => [entry.id, entry.values[index] ?? '']))
   }))
 
-export const seriesColumns = (series: readonly ChartSeries[]): CsvColumn[] => [
-  { id: 'ts', header: 'Time' },
+export const seriesColumns = (series: readonly ChartSeries[], copy: AnalyticsCopy): CsvColumn[] => [
+  { id: 'ts', header: copy.time },
   ...series.map((entry) => ({ id: entry.id, header: entry.name }))
 ]
 
@@ -1446,30 +1502,264 @@ export interface ComparedPeriod {
   comparison: string
 }
 
-export const comparedPeriods: ComparedPeriod[] = [
-  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
-  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
+export const comparedPeriods = (copy: AnalyticsCopy): ComparedPeriod[] => [
+  { value: '1h', label: copy.lastHour, comparison: copy.previousHour },
+  { value: '24h', label: copy.last24Hours, comparison: copy.previous24Hours },
+  { value: '7d', label: copy.last7Days, comparison: copy.previous7Days },
+  { value: '30d', label: copy.last30Days, comparison: copy.previous30Days }
 ]
 
-export const comparedPeriod = (value: string): ComparedPeriod =>
-  comparedPeriods.find((entry) => entry.value === value) ?? comparedPeriods[1]!
+export const comparedPeriod = (periods: ComparedPeriod[], value: string): ComparedPeriod =>
+  periods.find((entry) => entry.value === value) ?? periods[1]!
 
 export const periodSlug = (period: ComparedPeriod): string =>
   period.label.toLowerCase().replaceAll(' ', '-')
 
-export const chartForms = [
-  { label: 'Line', value: 'line' },
-  { label: 'Bar', value: 'bar' }
+export const chartForms = (copy: AnalyticsCopy) => [
+  { label: copy.line, value: 'line' },
+  { label: copy.bar, value: 'bar' }
 ]
 
-export const statusForms = [...chartForms, { label: 'Errors', value: 'errors' }]
+export const statusForms = (copy: AnalyticsCopy) => [
+  ...chartForms(copy),
+  { label: copy.errors, value: 'errors' }
+]
 
 export const hiddenForStatusForm = (form: string, series: { id: string }[]): string[] =>
   form === 'errors'
     ? series.filter((entry) => !/^[45]xx$/.test(entry.id)).map((entry) => entry.id)
     : []
+```
+
+## `analytics-copy.ts`
+
+```ts
+export const ANALYTICS_COPY = {
+  title: 'Analytics',
+  description: 'Requests, data transferred and errors your services handled in the period.',
+  loadError: "Couldn't load analytics.",
+  retry: 'Retry',
+  keyFigures: 'Key figures',
+  emptyTitle: 'No traffic yet',
+  emptyDescription: 'Metrics appear here once a service serves requests.',
+  searchHosts: 'Search hosts or services',
+
+  requests: 'Requests',
+  requestsHint: 'Sum of requests served by every service in the period.',
+  dataTransferred: 'Data transferred',
+  dataTransferredHint: 'Sum of data delivered to users by every service in the period.',
+  successRate: 'Success rate',
+  successRateHint: 'Share of requests that ended in a 2xx or 3xx status.',
+  status5xx: 'Status 5xx',
+  status5xxHint: 'Requests that ended in a server error. A rise is a regression.',
+
+  host: 'Host',
+  service: 'Service',
+  country: 'Country',
+  time: 'Time',
+  statusClass: (statusClass: string) => `Status ${statusClass}`,
+  requestsOverTime: 'Requests over time',
+  requestsOverTimeHint: 'Sum of requests served by every service, per interval.',
+  statusCodes: 'Status codes',
+  statusCodesHint:
+    'Sum of requests per status class, stacked as bars so 4xx and 5xx show as their part of every interval. Switch to Line to compare the classes on one scale.',
+  requestsByCountry: 'Requests by country',
+  requestsByCountryHint: 'Sum of requests per country of origin, top countries first.',
+  topHosts: 'Top hosts',
+  topHostsHint: 'Hosts that served the most requests in the period, with their service.',
+
+  lastHour: 'Last hour',
+  previousHour: 'vs previous hour',
+  last24Hours: 'Last 24 hours',
+  previous24Hours: 'vs previous 24 hours',
+  last7Days: 'Last 7 days',
+  previous7Days: 'vs previous 7 days',
+  last30Days: 'Last 30 days',
+  previous30Days: 'vs previous 30 days',
+  period: 'Period',
+  updating: 'Updating',
+  refresh: 'Refresh',
+  refreshMetrics: 'Refresh metrics',
+
+  line: 'Line',
+  bar: 'Bar',
+  errors: 'Errors',
+  chartFormFor: (title: string) => `Chart form for ${title}`,
+  sum: 'Sum',
+  percentile: 'Percentile',
+  median: 'Median',
+  expand: 'Expand',
+  expandCard: (title: string) => `Expand ${title}`,
+  moreOptionsFor: (title: string) => `More options for ${title}`,
+  copyQuery: 'Copy query',
+  exportCsv: 'Export CSV',
+  queryCopyFailed: 'The query could not be copied.',
+  queryCopied: 'Query copied.',
+  queryCopiedHint: 'Paste it into any GraphQL client that sends your token.',
+  csvExported: 'CSV exported.',
+
+  noMatchingRows: 'No matching rows',
+  noMatchSearch: 'Change the search.',
+  noMatchSearchOrClass: 'Change the search or the status class.',
+  clearSearch: 'Clear search',
+
+  realTimeMetrics: 'Real-time metrics',
+  overviewDescription: 'Operational metrics from every product, in near real time.',
+  overviewSection: (period: string) => `Metrics overview, ${period}`,
+  productDashboards: (product: string) => `${product} dashboards`,
+  productSection: (product: string, view: string, period: string) =>
+    `${product} metrics, ${view ? `${view}, ` : ''}${period}`,
+  productEmptyDescription: 'Metrics appear here once this product serves requests.',
+  overviewEmptyDescription: 'Metrics appear here once a product serves requests.',
+  openDashboard: (product: string) => `Open ${product} dashboard`,
+  filterByStatusClass: (title: string) => `Filter ${title.toLowerCase()} by status class`,
+  allClasses: 'All',
+  classShort: (digit: string) => `${digit}xx`,
+  overview: 'Overview',
+
+  status: 'Status',
+  upstreamStatus: 'Upstream status',
+  statusUpstream: 'Status and upstream status',
+  statusUpstreamHint:
+    'Requests per status code returned to the user and the status the origin answered with.',
+  searchStatusCodes: 'Search status codes',
+  ipAddress: 'IP address',
+  network: 'Network',
+  region: 'Region',
+  mainThreat: 'Main threat',
+  deniedRequests: 'Denied requests',
+  addresses: 'IP address information',
+  addressesHint: 'Requests per client address, with its network, country and region.',
+  searchAddresses: 'Search addresses, networks or countries',
+  deniedSources: 'Top denied sources',
+  deniedSourcesHint:
+    'Client addresses the firewall denied most often, with their network and main threat.',
+  searchDeniedSources: 'Search addresses, networks or threats',
+
+  applications: 'Applications',
+  applicationsDescription: 'Requests, data transferred, cache and errors across your applications.',
+  requestBreakdown: 'Request breakdown',
+  applicationsRequestsHint: 'Requests your applications served in the period.',
+  applicationsDataHint: 'Bytes delivered to clients in the period.',
+  cacheHitRatio: 'Cache hit ratio',
+  cacheHitRatioHint: 'Share of requests served from cache, not from the origin.',
+  applicationsRequestsPanelHint: 'Sum of requests served by every application, per interval.',
+  applicationsDataPanelHint: 'Sum of bytes delivered to clients, per interval.',
+  applicationsStatusPanelHint:
+    'Sum of requests per status class, per interval, stacked so the error classes read as their part of every bar.',
+  cacheHitsAndMisses: 'Cache hits and misses',
+  applicationsCachePanelHint:
+    'Requests served from cache and requests sent to the origin, stacked.',
+  hits: 'Hits',
+  misses: 'Misses',
+
+  functions: 'Functions',
+  functionsDescription: 'Invocations, errors and duration of your functions.',
+  invocations: 'Invocations',
+  invocationsHint: 'Times your functions ran in the period.',
+  functionErrorsHint: 'Invocations that threw or timed out. A rise is a regression.',
+  durationP95: 'Duration p95',
+  durationP95Hint: '95% of invocations finished within this time.',
+  computeTime: 'Compute time',
+  computeTimeHint: 'Total time your functions ran in the period.',
+  invocationsPanelHint: 'Sum of invocations of every function, per interval.',
+  functionErrorsPanelHint: 'Invocations that threw or timed out, per interval.',
+  duration: 'Duration',
+  durationPanelHint: 'Median and 95th percentile duration of an invocation, per interval.',
+  p50: 'p50',
+  p95: 'p95',
+  computeTimePanelHint: 'Sum of the time every function ran, per interval.',
+
+  firewall: 'Firewall',
+  firewallDescription: 'Requests allowed, denied and rate limited by your firewalls.',
+  deniedSourcesView: 'Denied sources',
+  requestsInspected: 'Requests inspected',
+  requestsInspectedHint: 'Requests your firewalls evaluated in the period.',
+  denied: 'Denied',
+  deniedHint: 'Requests a rule denied in the period.',
+  rateLimited: 'Rate limited',
+  rateLimitedHint: 'Requests held back by a rate limit in the period.',
+  threats: 'Threats',
+  threatsHint: 'Requests that matched a threat signature in the period.',
+  allowedAndDenied: 'Allowed and denied',
+  allowedAndDeniedHint: 'Requests each firewall allowed or denied, stacked per interval.',
+  allowed: 'Allowed',
+  threatsByType: 'Threats by type',
+  threatsByTypeHint: 'Requests that matched a threat signature, per family, per interval.',
+  sqlInjection: 'SQL injection',
+  crossSiteScripting: 'Cross-site scripting',
+  pathTraversal: 'Path traversal',
+  badBots: 'Bad bots',
+  rateLimitedPanelHint: 'Requests held back by a rate limit, per interval.',
+  requestsInspectedPanelHint: 'Requests your firewalls evaluated, per interval.',
+
+  dns: 'DNS',
+  dnsDescription: 'Queries your hosted zones answered, and how they were answered.',
+  queries: 'Queries',
+  queriesHint: 'Queries your hosted zones answered in the period.',
+  noError: 'NOERROR',
+  nxdomain: 'NXDOMAIN',
+  nxdomainHint: 'Queries for a name that does not exist in the zone.',
+  servfail: 'SERVFAIL',
+  servfailHint: 'Queries the server failed to answer. A rise is a regression.',
+  responseTime: 'Response time',
+  responseTimeHint: 'Median time to answer a query.',
+  queriesPanelHint: 'Sum of queries answered by every zone, per interval.',
+  responseCodes: 'Response codes',
+  responseCodesHint: 'Sum of answers per response code, per interval.',
+  queryTypes: 'Query types',
+  queryTypesHint: 'Sum of queries per record type, stacked per interval.',
+  responseTimePanelHint: 'Median time to answer a query, per interval.',
+
+  dataStream: 'Data stream',
+  dataStreamDescription: 'Records collected and delivered to your endpoints.',
+  recordsCollected: 'Records collected',
+  recordsCollectedHint: 'Records your streams collected in the period.',
+  recordsDelivered: 'Records delivered',
+  recordsDeliveredHint: 'Records your endpoints accepted in the period.',
+  deliveryFailures: 'Delivery failures',
+  deliveryFailuresHint: 'Batches an endpoint refused or did not answer. A rise is a regression.',
+  deliveryLag: 'Delivery lag',
+  deliveryLagHint: 'Median time from collecting a record to its delivery.',
+  recordsCollectedAndDelivered: 'Records collected and delivered',
+  recordsPanelHint: 'Records collected and records your endpoints accepted, per interval.',
+  collected: 'Collected',
+  delivered: 'Delivered',
+  deliveryFailuresPanelHint: 'Batches an endpoint refused or did not answer, per interval.',
+  dataDelivered: 'Data delivered',
+  dataDeliveredPanelHint: 'Sum of bytes sent to your endpoints, per interval.',
+  deliveryLagPanelHint: 'Median time from collecting a record to its delivery, per interval.',
+
+  cacheOffload: 'Cache offload',
+  requestsDenied: 'Requests denied',
+  functionInvocations: 'Function invocations',
+  overviewRequestsHint: 'Requests your applications served, per interval.',
+  overviewCacheHint:
+    'Requests answered from the cache and requests sent to the origin, per interval.',
+  overviewDecisionsHint: 'Requests the firewall let through and requests it denied, per interval.',
+  overviewStatusHint:
+    'Requests per status class, per interval, stacked so the error classes read as their part of every bar.',
+  overview5xxHint: 'Requests that ended in a server error, per interval. A rise is a regression.',
+  overviewInvocationsHint: 'Times your functions ran, per interval.',
+
+  dataUsage: 'Data usage',
+  dataUsageDescription: 'What your projects consumed in the period, against the previous period.',
+  noUsageTitle: 'No usage yet',
+  noUsageDescription: 'Usage appears here once a project serves requests.',
+  project: 'Project',
+  comparisonReport: 'Data transferred, this period vs previous',
+  comparisonReportHint:
+    'Data delivered by every project in the selected period, drawn over the same span of the previous period.',
+  thisPeriod: 'This period',
+  previousPeriod: 'Previous period',
+  projectsReport: 'Data transferred by project',
+  projectsReportHint: 'The projects that delivered the most data in the period.',
+  usageReport: 'Usage by project',
+  usageReportHint: 'Requests and data transferred per project in the period.',
+  searchProjects: 'Search projects'
+}
+
+export type AnalyticsCopy = typeof ANALYTICS_COPY
 ```
 
 ## `parts/expanded-dialog.vue`
@@ -1483,6 +1773,9 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { computed } from 'vue'
+
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
   export interface ExpandedDialogProps {
     /** Title of the expanded card. */
@@ -1491,14 +1784,21 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     description: string
     /** The chart forms of the toggle; empty hides it. */
     forms?: ToggleGroupOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
-  withDefaults(defineProps<ExpandedDialogProps>(), { forms: () => [] })
+  const props = withDefaults(defineProps<ExpandedDialogProps>(), {
+    forms: () => [],
+    labels: () => ({})
+  })
 
   const open = defineModel<boolean>('open', { default: false })
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1520,7 +1820,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
               v-model="form"
               :options="forms"
               size="small"
-              :aria-label="`Chart form for ${title}`"
+              :aria-label="copy.chartFormFor(title)"
             />
           </div>
           <slot />
@@ -1597,6 +1897,9 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
   /** The change tag in a card header. */
   export interface MetricCardVariation {
@@ -1640,10 +1943,12 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     footerLabel?: string
     /** Target of the footer link. */
     footerHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
-  withDefaults(defineProps<MetricCardProps>(), {
-    aggregation: 'Sum',
+  const props = withDefaults(defineProps<MetricCardProps>(), {
+    aggregation: '',
     variation: null,
     forms: () => [],
     wide: false,
@@ -1653,7 +1958,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     exportDisabled: false,
     error: '',
     footerLabel: '',
-    footerHref: ''
+    footerHref: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1664,6 +1970,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1682,7 +1990,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
           <span
             class="text-label-sm text-(--text-muted)"
             data-testid="metric-card__aggregation"
-            >{{ aggregation }}</span
+            >{{ aggregation || copy.sum }}</span
           >
           <Tag
             v-if="variation"
@@ -1696,18 +2004,18 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartFormFor(title)"
           />
         </span>
         <Tooltip
           v-if="expandable"
-          content="Expand"
+          :content="copy.expand"
         >
           <IconButton
             icon="az az-app-window"
             variant="ghost"
             size="small"
-            :aria-label="`Expand ${title}`"
+            :aria-label="copy.expandCard(title)"
             :disabled="blank"
             @click="(event: MouseEvent) => emit('expand', event)"
           />
@@ -1722,17 +2030,17 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptionsFor(title)"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="query"
-              label="Copy query"
+              :label="copy.copyQuery"
             />
             <DropdownMenu.Item
               value="export"
-              label="Export CSV"
+              :label="copy.exportCsv"
               :disabled="exportDisabled"
             />
           </DropdownMenu.Group>
@@ -1768,6 +2076,9 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import Select from '@aziontech/ui/select'
   import Spinner from '@aziontech/ui/spinner'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
   /** One entry of the Period Select. */
   export interface PeriodOption {
@@ -1788,16 +2099,21 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     refreshable?: boolean
     /** The page is reloading; the Refresh button shows its spinner. */
     refetching?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
   const props = withDefaults(defineProps<PeriodHeaderProps>(), {
     refreshable: false,
-    refetching: false
+    refetching: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
   const period = defineModel<string>('period', { required: true })
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 
   const periodLabel = (value: string) =>
     props.options.find((entry) => entry.value === value)?.label ?? ''
@@ -1816,7 +2132,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         data-testid="period-header__updating"
       >
         <Spinner class="size-4" />
-        Updating
+        {{ copy.updating }}
       </span>
       <Select
         :options="options"
@@ -1825,18 +2141,18 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         size="medium"
         :display-value="periodLabel"
       >
-        <Select.Trigger aria-label="Period" />
+        <Select.Trigger :aria-label="copy.period" />
         <Select.Content />
       </Select>
       <Tooltip
         v-if="refreshable"
-        content="Refresh"
+        :content="copy.refresh"
       >
         <IconButton
           icon="az az-refresh"
           variant="outline"
           size="medium"
-          aria-label="Refresh metrics"
+          :aria-label="copy.refreshMetrics"
           :loading="refetching"
           @click="(event: MouseEvent) => emit('refresh', event)"
         />
@@ -1859,6 +2175,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed } from 'vue'
 
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
+
   export interface SearchTableProps {
     /** The rows; each has an id and a requests count. */
     rows: object[]
@@ -1878,6 +2196,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     filters?: ToggleGroupOption[]
     /** Accessible name of the filter toggle. */
     filterLabel?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
   const props = withDefaults(defineProps<SearchTableProps>(), {
@@ -1885,18 +2205,21 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     emptyTitle: '',
     emptyDescription: '',
     filters: () => [],
-    filterLabel: ''
+    filterLabel: '',
+    labels: () => ({})
   })
 
   const search = defineModel<string>('search', { default: '' })
   const filter = defineModel<string>('filter', { default: 'all' })
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 
   const onFilter = (value: string | number | undefined) => {
     filter.value = value === undefined ? 'all' : String(value)
   }
 
   const noMatch = () =>
-    props.filters.length ? 'Change the search or the status class.' : 'Change the search.'
+    props.filters.length ? copy.value.noMatchSearchOrClass : copy.value.noMatchSearch
   const matchingRows = computed(() =>
     props.rows.filter((row) =>
       matchesText(
@@ -1961,7 +2284,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
             v-else
             size="small"
             icon="az az-search"
-            title="No matching rows"
+            :title="copy.noMatchingRows"
             :description="noMatch()"
           >
             <template
@@ -1969,7 +2292,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
               #actions
             >
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="search = ''"
@@ -2007,8 +2330,8 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
   export interface SeriesChartProps {
     /** The series, one value per interval or per bar. */
     series: ChartSeries[]
-    /** One label per interval. */
-    labels: ChartLabel[]
+    /** One category per interval, or per bar of a ranking. */
+    categories: ChartLabel[]
     /** Writes a value in the axis, the tooltip and the legend. */
     formatValue: (value: number) => string
     /** Draws one labeled horizontal bar per label, a ranking. */
@@ -2056,7 +2379,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
     v-model:active-index="activeIndex"
     v-model:hidden-series="hiddenSeries"
     :series="series"
-    :labels="labels"
+    :labels="categories"
     :orientation="ranking ? 'horizontal' : undefined"
     :format-value="formatValue"
     :height="height"

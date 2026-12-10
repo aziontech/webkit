@@ -196,6 +196,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `version-copy.ts`; pass `labels` with any key (`{ addVersion: 'Adicionar versão' }`) to replace it.
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
@@ -274,19 +275,18 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
   import Resizable from '@aziontech/ui/resizable'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { usePhoneWidth } from './composables/use-phone-width'
-  import { ADD_ENVIRONMENT, ADD_VERSION, VERSION_TABS as tabs } from './detail-version-states'
+  import { ADD_ENVIRONMENT, ADD_VERSION, versionTabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
   import VersionLoadState from './parts/version-load-state.vue'
+  import VersionPhoneNav from './parts/version-phone-nav.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -296,6 +296,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     sampleSettings,
     sampleVersions
   } from './sample'
+  import { VERSION_COPY, type VersionCopy } from './version-copy'
 
   /** Where a version is in its life: an editable draft, the deployed one, an earlier built one, or a state the page does not know (read-only, no action). */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready' | 'unknown'
@@ -385,6 +386,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     settings: VersionDetailSettings
   }
 
+  /** The page's copy (trail, tabs, version bar, history, list tabs and drawers); any key replaces the English default. */
+  export type VersionDetailLabels = Partial<VersionCopy>
+
   export interface VersionDetailProps {
     /** The resource; left out, the sample resource renders. */
     resource?: VersionDetailResource
@@ -406,6 +410,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: VersionDetailLabels
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -418,7 +424,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     reverting: false,
     now: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -449,6 +456,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     'rules-engine'?(props: { label: string }): unknown
   }>()
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const tabs = computed(() => versionTabs(copy.value))
   const resource = computed(() => props.resource ?? sampleResource)
   const versions = computed(
     () => props.versions ?? (props.loading || props.error ? [] : sampleVersions)
@@ -477,7 +486,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   const earlier = computed(() =>
     versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
   )
-  const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
+  const tabLabel = computed(
+    () => tabs.value.find((tab) => tab.value === activeTab.value)?.label ?? ''
+  )
 
   const query = ref('')
   const environmentQuery = ref('')
@@ -558,6 +569,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
         :version-id="versionId"
         :resource="props.resource"
         :error="error"
+        :labels="labels"
         @retry="(event) => emit('retry', event)"
       />
       <div
@@ -566,7 +578,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
       >
         <ConsoleLayout.Breadcrumb
           :items="[
-            { label: 'Resources', href: '/resources' },
+            { label: copy.resourcesCrumb, href: '/resources' },
             { label: resource.name, href: resource.href }
           ]"
         >
@@ -577,6 +589,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
             size="small"
             :environments="environments"
             :environment-name="environmentName"
+            :labels="labels"
             @pick="pickEnvironment"
             @add="(event) => emit('add-environment', event)"
           />
@@ -587,60 +600,38 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
             :versions="versions"
             :environments="environments"
             :viewed-id="viewed.id"
+            :labels="labels"
             @pick="pickVersion"
             @add="(event) => emit('add-version', event)"
           />
         </ConsoleLayout.Breadcrumb>
-        <nav
-          aria-label="Breadcrumb"
-          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-        >
-          <Tooltip :content="`Back to ${resource.name} versions`">
-            <IconButton
-              icon="az az-arrow-left"
-              variant="ghost"
-              size="medium"
-              :href="`${resource.href}?tab=versions`"
-              :aria-label="`Back to ${resource.name} versions`"
-            />
-          </Tooltip>
-          <div
-            v-if="environments.length"
-            class="min-w-0 flex-1"
-          >
-            <EnvironmentSwitcher
-              v-model:query="environmentQuery"
-              class="w-full"
-              :environments="environments"
-              :environment-name="environmentName"
-              @pick="pickEnvironment"
-              @add="(event) => emit('add-environment', event)"
-            />
-          </div>
-          <div class="min-w-0 flex-1">
-            <VersionSwitcher
-              v-model:query="query"
-              class="w-full"
-              :versions="versions"
-              :environments="environments"
-              :viewed-id="viewed.id"
-              @pick="pickVersion"
-              @add="(event) => emit('add-version', event)"
-            />
-          </div>
-        </nav>
+        <VersionPhoneNav
+          v-model:environment-query="environmentQuery"
+          v-model:query="query"
+          :resource="resource"
+          :versions="versions"
+          :environments="environments"
+          :environment-name="environmentName"
+          :viewed-id="viewed.id"
+          :labels="labels"
+          @pick-environment="pickEnvironment"
+          @pick-version="pickVersion"
+          @add-environment="(event) => emit('add-environment', event)"
+          @add-version="(event) => emit('add-version', event)"
+        />
         <div class="grid min-h-0 flex-1">
           <Resizable
             :orientation="phone ? 'vertical' : 'horizontal'"
-            aria-label="Version workspace"
+            :aria-label="copy.workspaceLabel"
           >
-            <Resizable.Pane aria-label="Version settings">
+            <Resizable.Pane :aria-label="copy.settingsPaneLabel">
               <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                 <VersionTabBar
                   v-model:tab="activeTab"
                   :viewed="viewed"
                   :history-expanded="historyExpanded"
                   :creating="creating"
+                  :labels="labels"
                   @select="openHistory"
                 />
 
@@ -654,10 +645,12 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                     :resource-name="resource.name"
                     :version-name="viewed.name"
                     :is-draft="isDraft"
+                    :labels="labels"
                   />
                   <CreatingWire
                     v-else-if="activeTab === 'main-settings'"
                     :version-name="viewed.name"
+                    :labels="labels"
                   />
                   <section
                     v-else-if="$slots[activeTab]"
@@ -680,11 +673,11 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                           size="medium"
                           icon="az az-external-link"
                           :title="tabLabel"
-                          :description="`${tabLabel} opens on its own page.`"
+                          :description="copy.externalTabDescription(tabLabel)"
                         >
                           <template #actions>
                             <Button
-                              :label="`Open ${tabLabel}`"
+                              :label="copy.openExternalTab(tabLabel)"
                               variant="outline"
                               size="small"
                               :href="`/resources/${resource.name}/${activeTab}`"
@@ -702,6 +695,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
+                  :labels="labels"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"
@@ -711,7 +705,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
             </Resizable.Pane>
             <Resizable.Handle
               v-if="historyExpanded"
-              aria-label="Resize the version history"
+              :aria-label="copy.resizeHistory"
             />
             <Resizable.Pane
               v-model:basis="historyBasis"
@@ -719,7 +713,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
               collapsible
               :min="280"
               :max="560"
-              aria-label="Version history"
+              :aria-label="copy.historyPaneLabel"
               @keydown.esc="historyExpanded = false"
             >
               <VersionHistory
@@ -731,6 +725,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
                 :version="version"
                 :earlier="earlier"
                 :description="description"
+                :labels="labels"
                 @save="saveDescription"
               />
             </Resizable.Pane>
@@ -1084,6 +1079,8 @@ export const sampleCacheSettings: CacheSetting[] = [
 ## `detail-version-cache.ts`
 
 ```ts
+import type { VersionCopy } from './version-copy'
+
 /** One cache setting of the version. */
 export type CacheSetting = {
   id: string
@@ -1111,39 +1108,33 @@ export type CacheSetting = {
 /** The fields the drawer edits. */
 export type CacheSettingForm = Omit<CacheSetting, 'id' | 'author' | 'modifiedAt'>
 
-export const browserBehaviors = [
-  { value: 'honor', label: 'Honor origin cache headers' },
-  { value: 'override', label: 'Override cache settings' },
-  { value: 'no-cache', label: 'No cache' }
+export const browserBehaviors = (copy: VersionCopy) => [
+  { value: 'honor', label: copy.behaviorHonor },
+  { value: 'override', label: copy.behaviorOverride },
+  { value: 'no-cache', label: copy.behaviorNoCache }
 ]
-export const edgeBehaviors = [
-  { value: 'honor', label: 'Honor origin cache headers' },
-  { value: 'override', label: 'Override cache settings' }
+export const edgeBehaviors = (copy: VersionCopy) => [
+  { value: 'honor', label: copy.behaviorHonor },
+  { value: 'override', label: copy.behaviorOverride }
 ]
-export const topologies = [
-  { value: 'nearest-region', label: 'Nearest region' },
-  { value: 'north-america', label: 'North America' },
-  { value: 'europe', label: 'Europe' }
+export const topologies = (copy: VersionCopy) => [
+  { value: 'nearest-region', label: copy.topologyNearest },
+  { value: 'north-america', label: copy.topologyNorthAmerica },
+  { value: 'europe', label: copy.topologyEurope }
 ]
-export const varyBehaviors = [
-  { value: 'ignore', label: 'Ignore all, best cache rate' },
-  { value: 'all', label: 'Vary by all' },
-  { value: 'allowlist', label: 'Vary by some (allowlist)' },
-  { value: 'denylist', label: 'Vary by all except some (denylist)' }
+export const varyBehaviors = (copy: VersionCopy) => [
+  { value: 'ignore', label: copy.varyIgnore },
+  { value: 'all', label: copy.varyAll },
+  { value: 'allowlist', label: copy.varyAllowlist },
+  { value: 'denylist', label: copy.varyDenylist }
 ]
-export const deviceBehaviors = [
-  { value: 'ignore', label: 'Ignore all, best cache rate' },
-  { value: 'allowlist', label: 'Vary by some device groups (allowlist)' }
+export const deviceBehaviors = (copy: VersionCopy) => [
+  { value: 'ignore', label: copy.varyIgnore },
+  { value: 'allowlist', label: copy.deviceAllowlist }
 ]
-export const methods = [
-  { value: 'POST', label: 'POST' },
-  { value: 'OPTIONS', label: 'OPTIONS' }
-]
-export const deviceGroupOptions = [
-  { value: 'mobile', label: 'mobile' },
-  { value: 'tablet', label: 'tablet' },
-  { value: 'crawlers', label: 'crawlers' }
-]
+const asOptions = (values: string[]) => values.map((value) => ({ value, label: value }))
+export const methods = asOptions(['POST', 'OPTIONS'])
+export const deviceGroupOptions = asOptions(['mobile', 'tablet', 'crawlers'])
 
 export const labelOf = (options: { value: string; label: string }[]) => (value: unknown) =>
   options.find((option) => option.value === value)?.label ?? String(value ?? '')
@@ -1152,12 +1143,12 @@ export const methodsLabel = (values: unknown[] | undefined) =>
 export const deviceGroupsLabel = (values: unknown[] | undefined) =>
   values?.length ? values.join(', ') : ''
 
-export const cacheSummary = (behavior: string, maxAge: number) => {
-  if (behavior === 'honor') return 'Origin headers'
-  if (behavior === 'no-cache') return 'No cache'
-  if (maxAge % 86400 === 0) return `${maxAge / 86400} ${maxAge === 86400 ? 'day' : 'days'}`
-  if (maxAge % 3600 === 0) return `${maxAge / 3600} ${maxAge === 3600 ? 'hour' : 'hours'}`
-  return `${maxAge} seconds`
+export const cacheSummary = (copy: VersionCopy, behavior: string, maxAge: number) => {
+  if (behavior === 'honor') return copy.cacheOriginHeaders
+  if (behavior === 'no-cache') return copy.cacheNoCache
+  if (maxAge % 86400 === 0) return copy.cacheDays(maxAge / 86400)
+  if (maxAge % 3600 === 0) return copy.cacheHours(maxAge / 3600)
+  return copy.cacheSeconds(maxAge)
 }
 
 export const blankSetting = (): CacheSettingForm => ({
@@ -1191,6 +1182,7 @@ import type {
   VersionDetailTab,
   VersionDetailVersion
 } from './detail-version.vue'
+import type { VersionCopy } from './version-copy'
 
 /** How a version state reads as a tag. */
 export interface VersionDetailStateTag {
@@ -1204,29 +1196,38 @@ export interface VersionDetailStateTag {
   icon: string
 }
 
-const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
-  draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
-  deployed: { label: 'Deployed', variant: 'primary', icon: '' },
-  ready: { label: 'Ready', severity: 'success', icon: '' },
-  unknown: { label: 'Unknown state', severity: 'neutral', icon: '' }
+const STATE_TAGS: Record<VersionDetailState, Omit<VersionDetailStateTag, 'label'>> = {
+  draft: { severity: 'warning', icon: 'az az-file-pen' },
+  deployed: { variant: 'primary', icon: '' },
+  ready: { severity: 'success', icon: '' },
+  unknown: { severity: 'neutral', icon: '' }
 }
 
-export const CREATING_TAG: VersionDetailStateTag = {
-  label: 'Creating',
+const STATE_LABELS = {
+  draft: 'stateDraft',
+  deployed: 'stateDeployed',
+  ready: 'stateReady',
+  unknown: 'stateUnknown'
+} as const satisfies Record<VersionDetailState, keyof VersionCopy>
+
+export const creatingTag = (copy: VersionCopy): VersionDetailStateTag => ({
+  label: copy.stateCreating,
   severity: 'neutral',
   icon: ''
-}
+})
 
-export const tagFor = (entry: VersionDetailVersion): VersionDetailStateTag =>
-  STATE_TAGS[entry.state]
+export const tagFor = (entry: VersionDetailVersion, copy: VersionCopy): VersionDetailStateTag => ({
+  ...STATE_TAGS[entry.state],
+  label: copy[STATE_LABELS[entry.state]]
+})
 
-export const VERSION_TABS: { value: VersionDetailTab; label: string }[] = [
-  { value: 'main-settings', label: 'Settings' },
-  { value: 'source', label: 'Source' },
-  { value: 'device-groups', label: 'Device Groups' },
-  { value: 'cache-settings', label: 'Cache Settings' },
-  { value: 'functions-instances', label: 'Functions Instances' },
-  { value: 'rules-engine', label: 'Rules Engine' }
+export const versionTabs = (copy: VersionCopy): { value: VersionDetailTab; label: string }[] => [
+  { value: 'main-settings', label: copy.tabMainSettings },
+  { value: 'source', label: copy.tabSource },
+  { value: 'device-groups', label: copy.tabDeviceGroups },
+  { value: 'cache-settings', label: copy.tabCacheSettings },
+  { value: 'functions-instances', label: copy.tabFunctionsInstances },
+  { value: 'rules-engine', label: copy.tabRulesEngine }
 ]
 
 export const ADD_VERSION = '__create-version__'
@@ -1289,15 +1290,22 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import Card from '@aziontech/ui/card'
   import ScrollArea from '@aziontech/ui/scroll-area'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface CreatingWireProps {
     /** Name of the version being copied. */
     versionName: string
     /** What the busy status reads; left empty, it names the version being copied. */
     label?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  withDefaults(defineProps<CreatingWireProps>(), { label: '' })
+  const props = withDefaults(defineProps<CreatingWireProps>(), { label: '', labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const wireSections = [
     { id: 'general', rows: ['62%', '48%'] },
@@ -1310,7 +1318,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] transition-opacity duration-moderate-01 ease-productive-entrance data-processing:opacity-32 motion-reduce:transition-none"
   >
     <ScrollArea
-      aria-label="Version settings"
+      :aria-label="copy.settingsPaneLabel"
       fade
     >
       <div
@@ -1319,7 +1327,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         data-testid="version-detail-wire"
       >
-        <span class="sr-only">{{ label || `Creating a new version from ${versionName}.` }}</span>
+        <span class="sr-only">{{ label || copy.creatingFrom(versionName) }}</span>
         <div
           class="flex flex-col gap-(--spacing-xs)"
           aria-hidden="true"
@@ -1393,15 +1401,18 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 
   import type { VersionDetailEnvironment } from '../detail-version.vue'
   import { ADD_ENVIRONMENT } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface EnvironmentSwitcherProps {
     /** Every environment of the resource. */
     environments: VersionDetailEnvironment[]
     /** The environment the page is on. */
     environmentName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<EnvironmentSwitcherProps>()
+  const props = withDefaults(defineProps<EnvironmentSwitcherProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     pick: [value: unknown]
@@ -1409,6 +1420,8 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   }>()
 
   const environmentQuery = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const environmentMatches = computed(() => {
     const needle = environmentQuery.value.trim().toLowerCase()
@@ -1428,14 +1441,14 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       }
     "
   >
-    <Select.Trigger aria-label="Switch environment" />
-    <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
+    <Select.Trigger :aria-label="copy.switchEnvironment" />
+    <Select.Content :no-match="copy.noEnvironmentsMatch(environmentQuery)">
       <template #search>
         <Input
           v-model="environmentQuery"
           size="small"
-          placeholder="Search environments"
-          aria-label="Search environments"
+          :placeholder="copy.searchEnvironments"
+          :aria-label="copy.searchEnvironments"
           @keydown.home.stop
           @keydown.end.stop
         >
@@ -1449,7 +1462,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       </template>
       <Select.Group
         v-if="environmentMatches.length"
-        label="Environments"
+        :label="copy.environmentsGroup"
       >
         <Select.Item
           v-for="entry in environmentMatches"
@@ -1478,7 +1491,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            Add environment
+            {{ copy.addEnvironment }}
           </span>
         </Select.Item>
       </template>
@@ -1491,16 +1504,23 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 
 ```ts
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { VersionDetailRevertDiff } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface RevertDiffProps {
     /** What the revert changes. */
     revertDiff: VersionDetailRevertDiff
     /** Name of the deployed version the diff is against. */
     deployedName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<RevertDiffProps>()
+  const props = withDefaults(defineProps<RevertDiffProps>(), { labels: () => ({}) })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1513,7 +1533,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         id="revert-settings-title"
         class="text-label-md text-(--text-default)"
       >
-        What changes against {{ deployedName }}
+        {{ copy.revertChangesTitle(deployedName) }}
       </h3>
       <ul
         class="flex min-w-0 flex-col divide-y divide-(--border-muted) rounded-(--shape-control) border border-(--border-default)"
@@ -1524,7 +1544,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           class="flex min-w-0 items-center justify-between gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-xs)"
         >
           <span class="truncate text-body-sm text-(--text-default)">{{ change.setting }}</span>
-          <span class="sr-only">{{ `changes from ${change.from} to ${change.to}` }}</span>
+          <span class="sr-only">{{ copy.revertChange(change.from, change.to) }}</span>
           <span
             class="flex shrink-0 items-center gap-(--spacing-xs) text-body-sm"
             aria-hidden="true"
@@ -1537,7 +1557,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       </ul>
     </section>
     <p class="text-body-sm text-(--text-default)">
-      Rules: {{ revertDiff.rulesAdded }} added, {{ revertDiff.rulesRemoved }} removed.
+      {{ copy.revertRules(revertDiff.rulesAdded, revertDiff.rulesRemoved) }}
       {{ revertDiff.rulesNote }}
     </p>
   </div>
@@ -1558,8 +1578,10 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { VersionDetailSettings } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface SettingsPanelProps {
     /** Resource name, read in the fieldset legend. */
@@ -1568,41 +1590,44 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     versionName: string
     /** Whether the version is an editable draft. */
     isDraft: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<SettingsPanelProps>()
+  const props = withDefaults(defineProps<SettingsPanelProps>(), { labels: () => ({}) })
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
 
-  const defaultModules = [
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
+  const defaultModules = computed(() => [
     {
       key: 'protocol_optimization',
-      title: 'Protocol Optimization',
-      description: 'Optimize protocols and manage dynamic content delivery.'
+      title: copy.value.moduleProtocolOptimization,
+      description: copy.value.moduleProtocolOptimizationDescription
     },
-    { key: 'cache', title: 'Cache', description: 'Customize advanced cache settings.' },
+    { key: 'cache', title: copy.value.moduleCache, description: copy.value.moduleCacheDescription },
     {
       key: 'device_detection',
-      title: 'Device Detection',
-      description: 'Detect device types to configure responsive rules.'
+      title: copy.value.moduleDeviceDetection,
+      description: copy.value.moduleDeviceDetectionDescription
     },
     {
       key: 'custom_code',
-      title: 'Custom Code',
-      description: 'Run your own code on every request.'
+      title: copy.value.moduleCustomCode,
+      description: copy.value.moduleCustomCodeDescription
     },
     {
       key: 'image_optimization',
-      title: 'Image Optimization',
-      description: 'Enable dynamic image editing options.'
+      title: copy.value.moduleImageOptimization,
+      description: copy.value.moduleImageOptimizationDescription
     },
     {
       key: 'load_balancing',
-      title: 'Load Balancing',
-      description:
-        'Balance traffic to your origins ensuring reliability and network congestion control.'
+      title: copy.value.moduleLoadBalancing,
+      description: copy.value.moduleLoadBalancingDescription
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -1610,7 +1635,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] transition-opacity duration-moderate-01 ease-productive-entrance data-processing:opacity-32 motion-reduce:transition-none"
   >
     <ScrollArea
-      aria-label="Version settings"
+      :aria-label="copy.settingsPaneLabel"
       fade
     >
       <div class="flex min-h-full flex-col">
@@ -1619,11 +1644,11 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           class="contents"
         >
           <legend class="sr-only">
-            {{ resourceName }} {{ versionName }}{{ isDraft ? '' : ', read-only' }}
+            {{ resourceName }} {{ versionName }}{{ isDraft ? '' : copy.readOnlyLegend }}
           </legend>
           <form
             class="flex min-h-full flex-col"
-            aria-label="Main settings"
+            :aria-label="copy.mainSettings"
             novalidate
             @submit.prevent
           >
@@ -1631,41 +1656,41 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
               <PageHeader
-                title="Settings"
-                description="Core configuration for this resource."
+                :title="copy.settingsTitle"
+                :description="copy.settingsDescription"
                 size="small"
               />
 
               <fieldset class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0">
-                <legend class="sr-only">Main settings</legend>
+                <legend class="sr-only">{{ copy.mainSettings }}</legend>
 
                 <SettingsGroup
-                  label="General"
-                  hint="How this resource is identified across the console, and whether it is serving traffic."
+                  :label="copy.generalGroup"
+                  :hint="copy.generalHint"
                   anchor="general"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Name"
-                          description="A unique and descriptive name to identify the resource."
+                          :title="copy.nameTitle"
+                          :description="copy.nameDescription"
                         >
                           <Input
                             v-model="form.name"
                             size="large"
                             class="w-full"
-                            aria-label="Name"
+                            :aria-label="copy.nameTitle"
                           />
                         </SettingsRow>
                         <SettingsRow
-                          title="Active"
-                          description="When disabled, the resource stops serving traffic."
+                          :title="copy.activeTitle"
+                          :description="copy.activeDescription"
                           variant="compact"
                         >
                           <Switch
                             v-model="form.active"
-                            aria-label="Active"
+                            :aria-label="copy.activeTitle"
                           />
                         </SettingsRow>
                       </Item.List>
@@ -1674,8 +1699,8 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Modules"
-                  hint="The capabilities this resource runs with, each of which can be toggled here."
+                  :label="copy.modulesGroup"
+                  :hint="copy.modulesHint"
                   anchor="modules"
                 >
                   <Card :padded="false">
@@ -1699,32 +1724,31 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
+                  :label="copy.subscriptionGroup"
+                  :hint="copy.subscriptionHint"
                   anchor="subscription-modules"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="WebSocket Proxy"
+                          :title="copy.webSocketProxy"
                           variant="compact"
                         >
                           <template #description>
-                            Enhance real-time data exchange between your resource and backend
-                            services using the WebSocket protocol.
+                            {{ copy.webSocketProxyDescription }}
                             <Link
                               href="https://example.com/contact-sales"
                               target="_blank"
                               inline
-                              >Contact sales</Link
+                              >{{ copy.contactSales }}</Link
                             >
                           </template>
-                          <Tooltip content="Contact sales to activate this module.">
+                          <Tooltip :content="copy.contactSalesHint">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
                               readonly
-                              aria-label="WebSocket Proxy"
+                              :aria-label="copy.webSocketProxy"
                             />
                           </Tooltip>
                         </SettingsRow>
@@ -1751,6 +1775,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import { computed } from 'vue'
 
   import type { VersionDetailResource } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import CreatingWire from './creating-wire.vue'
 
   export interface VersionLoadStateProps {
@@ -1760,19 +1785,24 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     resource?: VersionDetailResource
     /** The message the failed state shows; empty while the version loads. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
   const props = withDefaults(defineProps<VersionLoadStateProps>(), {
     resource: undefined,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
   }>()
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+
   const crumbs = computed(() => [
-    { label: 'Resources', href: '/resources' },
+    { label: copy.value.resourcesCrumb, href: '/resources' },
     ...(props.resource ? [{ label: props.resource.name, href: props.resource.href }] : []),
     ...(props.versionId ? [{ label: props.versionId }] : [])
   ])
@@ -1781,7 +1811,9 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <ConsoleLayout.Breadcrumb :items="crumbs" />
-    <h1 class="sr-only">{{ versionId ? `Version ${versionId}` : 'Version' }}</h1>
+    <h1 class="sr-only">
+      {{ versionId ? copy.versionHeadingNamed(versionId) : copy.versionHeading }}
+    </h1>
     <div
       v-if="error"
       class="layout-column-form layout-boundary-inline flex min-w-0 flex-col py-(--layout-section-gap)"
@@ -1789,16 +1821,108 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       <Alert
         severity="danger"
         :label="error"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
     </div>
     <CreatingWire
       v-else
       :version-name="versionId"
-      label="Loading the version."
+      :label="copy.loadingVersion"
+      :labels="labels"
     />
   </div>
+</template>
+```
+
+## `parts/version-phone-nav.vue`
+
+```ts
+<script setup lang="ts">
+  import IconButton from '@aziontech/ui/icon-button'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import type {
+    VersionDetailEnvironment,
+    VersionDetailResource,
+    VersionDetailVersion
+  } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
+  import EnvironmentSwitcher from './environment-switcher.vue'
+  import VersionSwitcher from './version-switcher.vue'
+
+  export interface VersionPhoneNavProps {
+    /** The resource the versions belong to. */
+    resource: VersionDetailResource
+    /** Every version, newest first. */
+    versions: VersionDetailVersion[]
+    /** Every environment of the resource. */
+    environments: VersionDetailEnvironment[]
+    /** The environment the page is on. */
+    environmentName: string
+    /** Id of the version the page is on. */
+    viewedId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
+  }
+
+  const props = withDefaults(defineProps<VersionPhoneNavProps>(), { labels: () => ({}) })
+
+  const emit = defineEmits<{
+    'pick-environment': [value: unknown]
+    'pick-version': [value: unknown]
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+    'add-version': [event: MouseEvent | KeyboardEvent]
+  }>()
+
+  const environmentQuery = defineModel<string>('environmentQuery', { required: true })
+  const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+</script>
+
+<template>
+  <nav
+    :aria-label="copy.breadcrumbLabel"
+    class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
+  >
+    <Tooltip :content="copy.backToVersions(resource.name)">
+      <IconButton
+        icon="az az-arrow-left"
+        variant="ghost"
+        size="medium"
+        :href="`${resource.href}?tab=versions`"
+        :aria-label="copy.backToVersions(resource.name)"
+      />
+    </Tooltip>
+    <div
+      v-if="environments.length"
+      class="min-w-0 flex-1"
+    >
+      <EnvironmentSwitcher
+        v-model:query="environmentQuery"
+        class="w-full"
+        :environments="environments"
+        :environment-name="environmentName"
+        :labels="labels"
+        @pick="(value) => emit('pick-environment', value)"
+        @add="(event) => emit('add-environment', event)"
+      />
+    </div>
+    <div class="min-w-0 flex-1">
+      <VersionSwitcher
+        v-model:query="query"
+        class="w-full"
+        :versions="versions"
+        :environments="environments"
+        :viewed-id="viewedId"
+        :labels="labels"
+        @pick="(value) => emit('pick-version', value)"
+        @add="(event) => emit('add-version', event)"
+      />
+    </div>
+  </nav>
 </template>
 ```
 
@@ -1814,6 +1938,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import { computed, ref } from 'vue'
 
   import type { VersionDetailRevertDiff, VersionDetailVersion } from '../detail-version.vue'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import RevertDiff from './revert-diff.vue'
 
   export interface VersionBarProps {
@@ -1827,9 +1952,11 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     creating: boolean
     /** A revert to the viewed version is running. */
     reverting: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<VersionBarProps>()
+  const props = withDefaults(defineProps<VersionBarProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: MouseEvent, action: string]
@@ -1838,28 +1965,29 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     revert: [event: MouseEvent]
   }>()
 
-  const saveOptions = [
-    { label: 'Save and deploy', value: 'deploy' },
-    { label: 'Save and build', value: 'build' },
-    { label: 'Save', value: 'save' }
-  ]
-
   const saveAction = ref<string | undefined>('deploy')
   const confirmOpen = ref(false)
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const saveOptions = computed(() => [
+    { label: copy.value.saveAndDeploy, value: 'deploy' },
+    { label: copy.value.saveAndBuild, value: 'build' },
+    { label: copy.value.save, value: 'save' }
+  ])
+
   const isDraft = computed(() => props.viewed.state === 'draft')
   const statusLabel = computed(() => {
-    if (props.creating) return 'Creating new version…'
-    if (props.reverting) return `Reverting to ${props.viewed.name}…`
-    if (isDraft.value) return 'Draft'
-    if (props.viewed.state === 'unknown') return 'Viewing a version in an unknown state'
+    if (props.creating) return copy.value.creatingVersion
+    if (props.reverting) return copy.value.revertingTo(props.viewed.name)
+    if (isDraft.value) return copy.value.stateDraft
+    if (props.viewed.state === 'unknown') return copy.value.viewingUnknown
     return props.viewed.state === 'deployed'
-      ? 'Viewing a deployed version'
-      : 'Viewing an earlier version'
+      ? copy.value.viewingDeployed
+      : copy.value.viewingEarlier
   })
   const statusLine = computed(() => {
-    if (props.creating) return `Copying ${props.viewed.name} into a new draft.`
-    if (isDraft.value) return 'This version is open for editing. Deploy it when ready.'
+    if (props.creating) return copy.value.copyingInto(props.viewed.name)
+    if (isDraft.value) return copy.value.draftLine
     return props.viewed.comment
   })
 
@@ -1905,7 +2033,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
             class="hidden shrink-0 sm:inline-flex"
           >
             <Tag
-              :label="isDraft ? 'Editable' : 'Read-only'"
+              :label="isDraft ? copy.editable : copy.readOnly"
               :severity="isDraft ? 'info' : 'neutral'"
               :icon="isDraft ? '' : 'az az-lock'"
               size="small"
@@ -1933,7 +2061,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         />
         <template v-else>
           <Button
-            label="Add version"
+            :label="copy.addVersion"
             variant="outline"
             size="medium"
             icon="az az-plus"
@@ -1942,7 +2070,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           />
           <Button
             v-if="viewed.state === 'deployed'"
-            label="Redeploy"
+            :label="copy.redeploy"
             variant="outline"
             size="medium"
             icon="az az-refresh"
@@ -1952,16 +2080,16 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           <ConfirmDialog
             v-else-if="viewed.state === 'ready'"
             v-model:open="confirmOpen"
-            :title="`Revert to ${viewed.name}?`"
-            :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"
-            :confirm-label="`Revert to ${viewed.name}`"
+            :title="copy.revertTitle(viewed.name)"
+            :description="copy.revertDescription(viewed.name, version.name)"
+            :confirm-label="copy.revertTo(viewed.name)"
             variant="primary"
             size="medium"
             @confirm="confirmRevert"
           >
             <template #trigger>
               <Button
-                :label="`Revert to ${viewed.name}`"
+                :label="copy.revertTo(viewed.name)"
                 variant="primary"
                 size="medium"
                 icon="az az-undo"
@@ -1971,6 +2099,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
             <RevertDiff
               :revert-diff="revertDiff"
               :deployed-name="version.name"
+              :labels="labels"
             />
           </ConfirmDialog>
         </template>
@@ -1992,10 +2121,11 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import Tag from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { VersionDetailVersion } from '../detail-version.vue'
   import { tagFor } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionHistoryProps {
     /** Resource name, used in the version links. */
@@ -2008,9 +2138,11 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     earlier: VersionDetailVersion[]
     /** The current version description. */
     description: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  defineProps<VersionHistoryProps>()
+  const props = withDefaults(defineProps<VersionHistoryProps>(), { labels: () => ({}) })
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -2024,6 +2156,8 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   const draftText = defineModel<string>('draftText', { required: true })
 
   const shown = ref(5)
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const VERSION_LINK_CLASS = 'flex w-full min-w-0 gap-(--spacing-sm) text-start'
 </script>
@@ -2042,13 +2176,13 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         id="version-history-title"
         class="truncate text-label-lg text-(--text-default)"
       >
-        Version history
+        {{ copy.historyTitle }}
       </h2>
       <IconButton
         icon="az az-x"
         variant="ghost"
         size="small"
-        aria-label="Close version history"
+        :aria-label="copy.closeHistory"
         @click="historyExpanded = false"
       />
     </header>
@@ -2075,9 +2209,9 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
               </span>
               <span class="flex shrink-0">
                 <Tag
-                  :label="tagFor(version).label"
-                  :variant="tagFor(version).variant"
-                  :severity="tagFor(version).severity"
+                  :label="tagFor(version, copy).label"
+                  :variant="tagFor(version, copy).variant"
+                  :severity="tagFor(version, copy).severity"
                   size="small"
                 />
               </span>
@@ -2089,7 +2223,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                   icon="az az-pencil"
                   variant="ghost"
                   size="small"
-                  aria-label="Edit version info"
+                  :aria-label="copy.editVersionInfo"
                   @click="
                     () => {
                       draftText = description
@@ -2099,31 +2233,29 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                 />
               </span>
             </div>
-            <p class="text-label-sm text-(--text-muted)">Current version</p>
+            <p class="text-label-sm text-(--text-muted)">{{ copy.currentVersion }}</p>
 
             <div
               v-if="version.state === 'draft' && editing"
               class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
             >
               <Field>
-                <Field.Label>Description</Field.Label>
+                <Field.Label>{{ copy.descriptionLabel }}</Field.Label>
                 <Textarea
                   v-model="draftText"
-                  placeholder="What changed in this version?"
+                  :placeholder="copy.descriptionPlaceholder"
                 />
-                <Field.Description
-                  >Shows in the version list and on the deployment.</Field.Description
-                >
+                <Field.Description>{{ copy.descriptionHint }}</Field.Description>
               </Field>
               <div class="flex justify-end gap-(--spacing-xs)">
                 <Button
-                  label="Cancel"
+                  :label="copy.cancel"
                   variant="outline"
                   size="small"
                   @click="editing = false"
                 />
                 <Button
-                  label="Save"
+                  :label="copy.save"
                   variant="primary"
                   size="small"
                   @click="(event: MouseEvent) => emit('save', event)"
@@ -2135,7 +2267,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                 :data-empty="!description || null"
                 class="text-body-sm text-(--text-default) data-empty:text-(--text-muted)"
               >
-                {{ description || 'No description' }}
+                {{ description || copy.noDescription }}
               </p>
               <span
                 class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
@@ -2170,7 +2302,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
               <span class="size-2 rounded-full border border-(--border-strong) bg-(--bg-surface)" />
             </span>
             <span class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
-              No changes yet. Each change you save shows up here.
+              {{ copy.noChangesYet }}
             </span>
           </p>
         </li>
@@ -2206,9 +2338,9 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                   </span>
                   <span class="flex shrink-0">
                     <Tag
-                      :label="tagFor(entry).label"
-                      :variant="tagFor(entry).variant"
-                      :severity="tagFor(entry).severity"
+                      :label="tagFor(entry, copy).label"
+                      :variant="tagFor(entry, copy).variant"
+                      :severity="tagFor(entry, copy).severity"
                       size="small"
                     />
                   </span>
@@ -2217,7 +2349,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
                     class="flex shrink-0"
                   >
                     <Tag
-                      label="Viewing"
+                      :label="copy.viewing"
                       severity="info"
                       size="small"
                     />
@@ -2250,7 +2382,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         class="pt-(--spacing-sm)"
       >
         <Button
-          label="Show older"
+          :label="copy.showOlder"
           variant="ghost"
           size="small"
           @click="shown += 5"
@@ -2272,6 +2404,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 
   import type { VersionDetailEnvironment, VersionDetailVersion } from '../detail-version.vue'
   import { ADD_VERSION, tagFor } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionSwitcherProps {
     /** Every version, newest first. */
@@ -2280,9 +2413,11 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     environments: VersionDetailEnvironment[]
     /** Id of the version the page is on. */
     viewedId: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = defineProps<VersionSwitcherProps>()
+  const props = withDefaults(defineProps<VersionSwitcherProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     pick: [value: unknown]
@@ -2290,6 +2425,8 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   }>()
 
   const query = defineModel<string>('query', { required: true })
+
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const matches = computed(() =>
     props.versions.filter((entry) =>
@@ -2311,14 +2448,14 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       }
     "
   >
-    <Select.Trigger aria-label="Switch version" />
-    <Select.Content :no-match="`No versions match “${query}”.`">
+    <Select.Trigger :aria-label="copy.switchVersion" />
+    <Select.Content :no-match="copy.noVersionsMatch(query)">
       <template #search>
         <Input
           v-model="query"
           size="small"
-          placeholder="Search versions"
-          aria-label="Search versions"
+          :placeholder="copy.searchVersions"
+          :aria-label="copy.searchVersions"
           @keydown.home.stop
           @keydown.end.stop
         >
@@ -2332,7 +2469,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
       </template>
       <Select.Group
         v-if="matches.length"
-        label="Versions"
+        :label="copy.versionsGroup"
       >
         <Select.Item
           v-for="entry in matches"
@@ -2343,14 +2480,14 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           <span
             v-if="servedIn(entry.id).length"
             class="text-body-xs text-(--text-muted)"
-            >Live in {{ servedIn(entry.id).join(', ') }}</span
+            >{{ copy.liveIn(servedIn(entry.id).join(', ')) }}</span
           >
           <template #tag>
             <Tag
-              :label="tagFor(entry).label"
-              :variant="tagFor(entry).variant"
-              :severity="tagFor(entry).severity"
-              :icon="tagFor(entry).icon"
+              :label="tagFor(entry, copy).label"
+              :variant="tagFor(entry, copy).variant"
+              :severity="tagFor(entry, copy).severity"
+              :icon="tagFor(entry, copy).icon"
               size="small"
             />
           </template>
@@ -2368,7 +2505,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            Add version
+            {{ copy.addVersion }}
           </span>
         </Select.Item>
       </template>
@@ -2389,7 +2526,8 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
   import { computed } from 'vue'
 
   import type { VersionDetailTab, VersionDetailVersion } from '../detail-version.vue'
-  import { CREATING_TAG, tagFor, VERSION_TABS as tabs } from '../detail-version-states'
+  import { creatingTag, tagFor, versionTabs } from '../detail-version-states'
+  import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface VersionTabBarProps {
     /** The version the page is on. */
@@ -2398,9 +2536,14 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
     historyExpanded: boolean
     /** A new version is being copied from the viewed one. */
     creating?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<VersionTabBarProps>(), { creating: false })
+  const props = withDefaults(defineProps<VersionTabBarProps>(), {
+    creating: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -2408,8 +2551,12 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
 
   const activeTab = defineModel<VersionDetailTab>('tab', { required: true })
 
+  const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const tabs = computed(() => versionTabs(copy.value))
   const isDraft = computed(() => props.viewed.state === 'draft')
-  const tag = computed(() => (props.creating ? CREATING_TAG : tagFor(props.viewed)))
+  const tag = computed(() =>
+    props.creating ? creatingTag(copy.value) : tagFor(props.viewed, copy.value)
+  )
 </script>
 
 <template>
@@ -2425,7 +2572,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
         v-if="!isDraft && !creating && viewed.createdOn"
         class="hidden text-body-sm text-(--text-muted) md:inline"
       >
-        Created {{ viewed.createdOn }}
+        {{ copy.createdOn(viewed.createdOn) }}
       </span>
       <Tag
         :label="tag.label"
@@ -2444,14 +2591,14 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
             icon="az az-ellipsis"
             variant="ghost"
             size="small"
-            aria-label="Version actions"
+            :aria-label="copy.versionActions"
           />
         </DropdownMenu.Trigger>
         <DropdownMenu.Group>
           <DropdownMenu.Item
             v-if="isDraft"
             value="edit"
-            label="Edit version info"
+            :label="copy.editVersionInfo"
           >
             <template #leading>
               <i
@@ -2462,7 +2609,7 @@ export const toVersionDetailVersions = <T extends AzionVersionState>(
           </DropdownMenu.Item>
           <DropdownMenu.Item
             value="history"
-            :label="historyExpanded ? 'Hide version history' : 'Show version history'"
+            :label="historyExpanded ? copy.hideHistory : copy.showHistory"
           >
             <template #leading>
               <i
@@ -2497,4 +2644,319 @@ export function usePhoneWidth(): Readonly<Ref<boolean>> {
   onScopeDispose(() => media?.removeEventListener('change', onChange))
   return readonly(phone)
 }
+```
+
+## `version-copy.ts`
+
+```ts
+export const VERSION_COPY = {
+  resourcesCrumb: 'Resources',
+  breadcrumbLabel: 'Breadcrumb',
+  backToVersions: (resource: string) => `Back to ${resource} versions`,
+  workspaceLabel: 'Version workspace',
+  settingsPaneLabel: 'Version settings',
+  historyPaneLabel: 'Version history',
+  resizeHistory: 'Resize the version history',
+  externalTabDescription: (tab: string) => `${tab} opens on its own page.`,
+  openExternalTab: (tab: string) => `Open ${tab}`,
+
+  tabMainSettings: 'Settings',
+  tabSource: 'Source',
+  tabDeviceGroups: 'Device Groups',
+  tabCacheSettings: 'Cache Settings',
+  tabFunctionsInstances: 'Functions Instances',
+  tabRulesEngine: 'Rules Engine',
+
+  stateDraft: 'Draft',
+  stateDeployed: 'Deployed',
+  stateReady: 'Ready',
+  stateUnknown: 'Unknown state',
+  stateCreating: 'Creating',
+
+  versionHeading: 'Version',
+  versionHeadingNamed: (id: string) => `Version ${id}`,
+  loadingVersion: 'Loading the version.',
+  creatingFrom: (name: string) => `Creating a new version from ${name}.`,
+  retry: 'Retry',
+
+  notFoundTitle: 'Version not found',
+  notFoundDescription: (resource: string, id: string) =>
+    `${resource} has no version ${id}. It may have been deleted, or the link may be out of date.`,
+  viewVersions: 'View versions',
+
+  switchVersion: 'Switch version',
+  searchVersions: 'Search versions',
+  noVersionsMatch: (query: string) => `No versions match “${query}”.`,
+  versionsGroup: 'Versions',
+  liveIn: (environments: string) => `Live in ${environments}`,
+  addVersion: 'Add version',
+
+  switchEnvironment: 'Switch environment',
+  searchEnvironments: 'Search environments',
+  noEnvironmentsMatch: (query: string) => `No environments match “${query}”.`,
+  environmentsGroup: 'Environments',
+  addEnvironment: 'Add environment',
+
+  createdOn: (date: string) => `Created ${date}`,
+  versionActions: 'Version actions',
+  editVersionInfo: 'Edit version info',
+  hideHistory: 'Hide version history',
+  showHistory: 'Show version history',
+
+  saveAndDeploy: 'Save and deploy',
+  saveAndBuild: 'Save and build',
+  save: 'Save',
+  creatingVersion: 'Creating new version…',
+  revertingTo: (name: string) => `Reverting to ${name}…`,
+  viewingUnknown: 'Viewing a version in an unknown state',
+  viewingDeployed: 'Viewing a deployed version',
+  viewingEarlier: 'Viewing an earlier version',
+  copyingInto: (name: string) => `Copying ${name} into a new draft.`,
+  draftLine: 'This version is open for editing. Deploy it when ready.',
+  editable: 'Editable',
+  readOnly: 'Read-only',
+  redeploy: 'Redeploy',
+  revertTitle: (name: string) => `Revert to ${name}?`,
+  revertDescription: (viewed: string, deployed: string) =>
+    `Reverting deploys ${viewed} to Production in place of ${deployed}. ${deployed} stays in the version history, so you can redeploy it later.`,
+  revertTo: (name: string) => `Revert to ${name}`,
+  revertChangesTitle: (deployed: string) => `What changes against ${deployed}`,
+  revertChange: (from: string, to: string) => `changes from ${from} to ${to}`,
+  revertRules: (added: number, removed: number) => `Rules: ${added} added, ${removed} removed.`,
+
+  historyTitle: 'Version history',
+  closeHistory: 'Close version history',
+  currentVersion: 'Current version',
+  descriptionLabel: 'Description',
+  descriptionPlaceholder: 'What changed in this version?',
+  descriptionHint: 'Shows in the version list and on the deployment.',
+  cancel: 'Cancel',
+  noDescription: 'No description',
+  noChangesYet: 'No changes yet. Each change you save shows up here.',
+  viewing: 'Viewing',
+  showOlder: 'Show older',
+
+  readOnlyLegend: ', read-only',
+  mainSettings: 'Main settings',
+  settingsTitle: 'Settings',
+  settingsDescription: 'Core configuration for this resource.',
+  generalGroup: 'General',
+  generalHint:
+    'How this resource is identified across the console, and whether it is serving traffic.',
+  nameTitle: 'Name',
+  nameDescription: 'A unique and descriptive name to identify the resource.',
+  activeTitle: 'Active',
+  activeDescription: 'When disabled, the resource stops serving traffic.',
+  modulesGroup: 'Modules',
+  modulesHint: 'The capabilities this resource runs with, each of which can be toggled here.',
+  moduleProtocolOptimization: 'Protocol Optimization',
+  moduleProtocolOptimizationDescription: 'Optimize protocols and manage dynamic content delivery.',
+  moduleCache: 'Cache',
+  moduleCacheDescription: 'Customize advanced cache settings.',
+  moduleDeviceDetection: 'Device Detection',
+  moduleDeviceDetectionDescription: 'Detect device types to configure responsive rules.',
+  moduleCustomCode: 'Custom Code',
+  moduleCustomCodeDescription: 'Run your own code on every request.',
+  moduleImageOptimization: 'Image Optimization',
+  moduleImageOptimizationDescription: 'Enable dynamic image editing options.',
+  moduleLoadBalancing: 'Load Balancing',
+  moduleLoadBalancingDescription:
+    'Balance traffic to your origins ensuring reliability and network congestion control.',
+  subscriptionGroup: 'Subscription modules',
+  subscriptionHint: 'Paid add-ons that are activated with sales, not from this page.',
+  webSocketProxy: 'WebSocket Proxy',
+  webSocketProxyDescription:
+    'Enhance real-time data exchange between your resource and backend services using the WebSocket protocol.',
+  contactSales: 'Contact sales',
+  contactSalesHint: 'Contact sales to activate this module.',
+
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  columns: 'Columns',
+  openInObjectStorage: 'Open in Object Storage',
+  nothingMatches: (search: string) => `Nothing matches ${search}.`,
+  clearSearch: 'Clear search',
+  addFirstRecord: 'Add the first one to this version.',
+  shortcutGroup: 'Drawer',
+  draftChangeNote: 'The change is part of this draft until you deploy it.',
+  columnName: 'Name',
+  columnModified: 'Last modified',
+
+  cacheTitle: 'Cache Settings',
+  cacheDescription:
+    'How responses are cached at the edge and in browsers. A rule picks one with the Set cache policy behavior.',
+  addCacheSettings: 'Add cache settings',
+  editCacheSettings: 'Edit cache settings',
+  searchCacheSettings: 'Search cache settings',
+  cacheTableLabel: 'Cache settings',
+  columnBrowserCache: 'Browser cache',
+  columnEdgeCache: 'Edge cache',
+  columnTieredCache: 'Tiered cache',
+  enabled: 'Enabled',
+  disabled: 'Disabled',
+  noMatchingCacheSettings: 'No matching cache settings',
+  noCacheSettings: 'No cache settings yet',
+  cacheDrawerDescription:
+    'How long browsers and the edge keep a response, and what makes two requests two cached objects.',
+  cacheNameError: 'Enter a name for this cache setting.',
+  cacheSaved: (name: string) => `Cache setting "${name}" saved.`,
+  cacheAdded: (name: string) => `Cache setting "${name}" added.`,
+  cacheOriginHeaders: 'Origin headers',
+  cacheNoCache: 'No cache',
+  cacheDays: (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`,
+  cacheHours: (count: number) => `${count} ${count === 1 ? 'hour' : 'hours'}`,
+  cacheSeconds: (count: number) => `${count} seconds`,
+
+  cacheGeneralHint: 'Names the cache setting in the rules that reference it.',
+  cacheNameDescription: 'What the Set cache policy behavior of a rule picks from its list.',
+  cacheNamePlaceholder: 'static-assets',
+
+  behaviorHonor: 'Honor origin cache headers',
+  behaviorOverride: 'Override cache settings',
+  behaviorNoCache: 'No cache',
+  topologyNearest: 'Nearest region',
+  topologyNorthAmerica: 'North America',
+  topologyEurope: 'Europe',
+  varyIgnore: 'Ignore all, best cache rate',
+  varyAll: 'Vary by all',
+  varyAllowlist: 'Vary by some (allowlist)',
+  varyDenylist: 'Vary by all except some (denylist)',
+  deviceAllowlist: 'Vary by some device groups (allowlist)',
+
+  browserHint: "How long the visitor's browser may reuse a response before asking again.",
+  behaviorTitle: 'Behavior',
+  browserBehaviorDescription:
+    'Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here.',
+  browserBehaviorLabel: 'Browser cache behavior',
+  maxTtlTitle: 'Maximum TTL in seconds',
+  browserMaxTtlDescription: 'Up to 31536000 seconds, one year.',
+  browserMaxTtlLabel: 'Browser maximum TTL in seconds',
+
+  edgeHint: 'How long the edge may serve a stored response before it asks the origin again.',
+  edgeBehaviorDescription:
+    'Overriding sets the time the edge keeps each object, from 60 seconds up.',
+  edgeBehaviorLabel: 'Edge cache behavior',
+  edgeMaxTtlDescription: 'From 60 to 31536000 seconds.',
+  edgeMaxTtlLabel: 'Edge maximum TTL in seconds',
+  staleCache: 'Stale cache',
+  staleCacheDescription:
+    'Keep serving the expired object while the origin is unreachable, instead of answering with an error.',
+  largeFile: 'Large file optimization',
+  largeFileDescription:
+    'Fetch and cache large objects in fragments, so a partial request does not wait for the whole file.',
+  fragmentSizeTitle: 'Fragment size in kB',
+  fragmentSizeDescription: 'Each fragment requested from the origin. 1024 kB is the default.',
+  fragmentSizeLabel: 'Fragment size in kilobytes',
+  tieredCache: 'Tiered cache',
+  tieredCacheDescription:
+    'Add a second cache layer between the edge and your origin, so an edge miss can still be answered without reaching it.',
+  topologyTitle: 'Topology',
+  topologyDescription:
+    'Where the second layer sits. Pin a region only when the origin is fixed to one.',
+  topologyLabel: 'Tiered cache topology',
+
+  cacheKeyGroup: 'Advanced cache key',
+  cacheKeyHint: 'Which parts of a request make two requests two different cached objects.',
+  byMethod: 'Cache by HTTP method',
+  byMethodDescription:
+    'GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key.',
+  byMethodPlaceholder: 'GET and HEAD only',
+  byQueryString: 'Cache by query string',
+  queryStringFields: 'Query string fields',
+  queryStringFieldsDescription:
+    'Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields.',
+  queryStringFieldsPlaceholder: 'page, sort, lang',
+  byCookies: 'Cache by cookies',
+  cookieNames: 'Cookie names',
+  cookieNamesDescription:
+    'Comma separated. A name ending in * matches every cookie that starts with it.',
+  cookieNamesPlaceholder: 'session_id, ab_*',
+  adaptiveDelivery: 'Adaptive delivery',
+  adaptiveDeliveryDescription:
+    'Vary the cached object by the device group a request belongs to, so a phone and a desktop get different content from the same URL.',
+  deviceGroups: 'Device groups',
+  deviceGroupsDescription: "Groups defined on this version's Device Groups tab.",
+  deviceGroupsPlaceholder: 'Select device groups',
+
+  deviceGroupsTitle: 'Device Groups',
+  deviceGroupsTabDescription:
+    'Group requests by their User-Agent, then vary cache and rules by group.',
+  addDeviceGroup: 'Add device group',
+  editDeviceGroup: 'Edit device group',
+  searchDeviceGroups: 'Search device groups',
+  columnUserAgent: 'User-Agent match',
+  noMatchingDeviceGroups: 'No matching device groups',
+  noDeviceGroups: 'No device groups yet',
+  deviceGroupDrawerDescription:
+    'Requests whose User-Agent matches the expression belong to the group.',
+  deviceGroupGeneralHint:
+    'Names the group in the rules that reference it, so renaming it means revisiting those rules.',
+  deviceGroupNamePlaceholder: 'mobile',
+  deviceGroupNameHint: 'Lowercase letters, numbers and hyphens.',
+  matchUserAgent: 'Match to User-Agent',
+  matchUserAgentHint:
+    'Every request whose User-Agent header matches this expression belongs to the group.',
+  regularExpression: 'Regular expression',
+  userAgentPlaceholder: '(Mobile|iP(hone|od)|Android)',
+  userAgentHint: 'Matched against the full header value, so anchor the pattern when you need one.',
+  deviceGroupNameError: 'Enter a name for the device group.',
+  deviceGroupNameFormatError: 'Use lowercase letters, numbers and hyphens only.',
+  userAgentError: 'Enter a regular expression.',
+  deviceGroupSaved: (name: string) => `Device group "${name}" saved.`,
+  deviceGroupAdded: (name: string) => `Device group "${name}" added.`,
+
+  functionsTitle: 'Functions Instances',
+  functionsDescription:
+    'Functions instantiated on this resource with their own arguments. A rule runs an instance.',
+  addFunctionInstance: 'Add function instance',
+  editFunctionInstance: 'Edit function instance',
+  searchFunctionsInstances: 'Search functions instances',
+  functionsTableLabel: 'Functions instances',
+  columnFunction: 'Function',
+  columnArguments: 'Arguments',
+  columnStatus: 'Status',
+  javascript: 'JavaScript',
+  active: 'Active',
+  inactive: 'Inactive',
+  noMatchingFunctionsInstances: 'No matching functions instances',
+  noFunctionsInstances: 'No functions instances yet',
+  functionDrawerDescription: 'Pick a function and the arguments it runs with on this resource.',
+  functionGeneralHint:
+    'A function can run more than once with different arguments; the name tells the instances apart in the rules.',
+  instanceNamePlaceholder: 'product-images',
+  functionGroup: 'Function',
+  functionGroupHint: 'Select an existing function and set the arguments it runs with.',
+  functionLabel: 'Function',
+  functionPlaceholder: 'Select a function',
+  createFunction: 'Create function',
+  createFunctionNote: 'The function editor opens, then brings you back here with it selected.',
+  functionHint: 'Only functions written for this resource are listed.',
+  argumentsLabel: 'Arguments',
+  argumentsHint: 'A JSON object, read in the function as event.args.',
+  functionNoun: 'function',
+  instanceNameError: 'Enter a name for the instance.',
+  functionError: 'Select a function.',
+  argumentsError: 'Write the arguments as a JSON object.',
+  instanceSaved: (name: string) => `Instance "${name}" saved.`,
+  instanceAdded: (name: string) => `Instance "${name}" added.`,
+
+  sourceTitle: 'Source',
+  sourceDescription: (bucket: string) =>
+    `Files this version serves, stored in the ${bucket} bucket.`,
+  uploadFiles: 'Upload files',
+  uploadNote: (bucket: string) =>
+    `Files you upload land in ${bucket} and ship with the next build of this version.`,
+  searchInFolder: 'Search in folder',
+  sourceTableLabel: 'Source files',
+  columnSize: 'Size',
+  upOneFolder: 'Up one folder',
+  openFolder: (name: string) => `Open ${name}`,
+  noMatchingSourceFiles: 'No matching source files',
+  noSourceFiles: 'No source files yet',
+  emptyBucket: (bucket: string) =>
+    `${bucket} is empty. Build this version to publish its files here, or upload them directly.`,
+  openBucket: 'Open bucket'
+}
+
+export type VersionCopy = typeof VERSION_COPY
 ```

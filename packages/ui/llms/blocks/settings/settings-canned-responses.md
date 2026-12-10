@@ -195,6 +195,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `canned-responses-copy.ts`; pass `labels` with any key (`{ newResponse: 'Nova resposta' }`) to replace it.
 - **Title:** `Canned responses`; description `Saved replies agents insert into a ticket, with the requester's details filled in.`
 - **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Retry`, `Clear filters`. Verb first, sentence case.
 - **Drawer:** titles `New response`, `Edit response`; one sentence under the title that says where the response is used: `Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.`
@@ -273,6 +274,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './canned-responses-copy'
   import ResponseDrawer from './parts/response-drawer.vue'
   import ResponsesTable, { type CannedResponsesAction } from './parts/responses-table.vue'
   import { sampleNow, samplePlaceholders, sampleResponses } from './sample'
@@ -327,6 +329,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     status: CannedResponsesTicketStatus | null
   }
 
+  export type CannedResponsesLabels = Partial<CannedResponsesCopy>
+
   export interface CannedResponsesProps {
     /** The responses to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     responses?: CannedResponsesResponse[]
@@ -344,6 +348,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     now?: Date
     /** Filter tokens applied on mount, for a link that opens the list already filtered. */
     defaultQuery?: PropertyFilterQuery
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CannedResponsesLabels
   }
 
   const props = withDefaults(defineProps<CannedResponsesProps>(), {
@@ -354,7 +360,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     saving: false,
     saveError: '',
     now: undefined,
-    defaultQuery: undefined
+    defaultQuery: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -368,6 +375,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
   const editorOpen = defineModel<boolean>('editorOpen', { default: false })
   const editingKey = defineModel<string | null>('editingKey', { default: null })
+
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
   const source = computed<CannedResponsesResponse[]>(
     () => props.responses ?? (props.loading || props.error ? [] : sampleResponses)
@@ -390,34 +399,55 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     [...new Set(items.value.map((item) => item.folder).filter(Boolean))].sort()
   )
 
-  const visibilityLabels: Record<CannedResponsesVisibility, string> = {
-    personal: 'Personal',
-    team: 'Team',
-    everyone: 'Everyone'
-  }
+  const visibilityLabels = computed<Record<CannedResponsesVisibility, string>>(() => ({
+    personal: copy.value.visibilityPersonal,
+    team: copy.value.visibilityTeam,
+    everyone: copy.value.visibilityEveryone
+  }))
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'title', header: 'Title', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140, narrow: false },
-    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120, narrow: false },
-    { accessorKey: 'lastUsedAt', header: 'Last used', sortable: true, minWidth: 130 },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'title',
+      header: copy.value.columnTitle,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    {
+      accessorKey: 'folder',
+      header: copy.value.columnFolder,
+      sortable: true,
+      minWidth: 140,
+      narrow: false
+    },
+    {
+      accessorKey: 'visibility',
+      header: copy.value.columnVisibility,
+      minWidth: 120,
+      narrow: false
+    },
+    { accessorKey: 'lastUsedAt', header: copy.value.columnLastUsed, sortable: true, minWidth: 130 },
     {
       accessorKey: 'usageCount',
-      header: 'Uses',
+      header: copy.value.columnUses,
       sortable: true,
       align: 'end',
       minWidth: 88,
       narrow: false
     },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'folder', label: 'Folder', options: folders.value.map((value) => ({ value })) },
+    {
+      key: 'folder',
+      label: copy.value.columnFolder,
+      options: folders.value.map((value) => ({ value }))
+    },
     {
       key: 'visibility',
-      label: 'Visibility',
-      options: Object.entries(visibilityLabels).map(([value, label]) => ({ value, label }))
+      label: copy.value.columnVisibility,
+      options: Object.entries(visibilityLabels.value).map(([value, label]) => ({ value, label }))
     }
   ])
 
@@ -488,15 +518,15 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     <div class="layout-boundary">
       <div class="layout-column flex flex-col">
         <PageHeader
-          title="Canned responses"
-          description="Saved replies agents insert into a ticket, with the requester's details filled in."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template
             v-if="!firstUse"
             #actions
           >
             <Button
-              label="New response"
+              :label="copy.newResponse"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -513,12 +543,12 @@ Each variant is the same screen in another state: `get_block("settings/settings-
             <div class="flex min-w-0 grow basis-(--container-2xs)">
               <PropertyFilter
                 v-bind="propertyFilterProps"
-                placeholder="Search responses"
-                aria-label="Search responses"
+                :placeholder="copy.searchResponses"
+                :aria-label="copy.searchResponses"
               />
             </div>
             <Tooltip
-              content="Refresh"
+              :content="copy.refresh"
               class="shrink-0"
             >
               <IconButton
@@ -526,7 +556,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                 variant="outline"
                 size="medium"
                 :loading="refreshing"
-                aria-label="Refresh"
+                :aria-label="copy.refresh"
                 @click="emit('refresh', $event)"
               />
             </Tooltip>
@@ -536,7 +566,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
             v-if="loadFailed"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
@@ -549,12 +579,12 @@ Each variant is the same screen in another state: `get_block("settings/settings-
               <EmptyState
                 size="medium"
                 icon="az az-reply"
-                title="No canned responses yet"
-                description="Save the replies your team sends again and again. An agent inserts one into a ticket in two clicks, with the requester's name and the ticket number filled in."
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription"
               >
                 <template #actions>
                   <Button
-                    label="New response"
+                    :label="copy.newResponse"
                     icon="az az-plus"
                     variant="primary"
                     size="small"
@@ -572,6 +602,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
             :pagination-props="paginationProps"
             :loading="loading"
             :visibility-labels="visibilityLabels"
+            :labels="labels"
             @action="onAction"
             @clear="clearFilters"
           />
@@ -587,14 +618,15 @@ Each variant is the same screen in another state: `get_block("settings/settings-
         :saving="saving"
         :save-error="saveError"
         :visibility-labels="visibilityLabels"
+        :labels="labels"
         @save="onSave"
       />
 
       <ConfirmDialog
         v-model:open="removeOpen"
-        title="Delete response"
-        :description="`Agents can no longer insert “\u2068${pending?.title ?? ''}\u2069”. Replies already sent keep their text. You cannot undo this.`"
-        confirm-label="Delete response"
+        :title="copy.deleteDialogTitle"
+        :description="copy.deleteDialogDescription(pending?.title ?? '')"
+        :confirm-label="copy.deleteResponse"
         size="small"
         @confirm="remove"
       />
@@ -715,6 +747,80 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
 ]
 ```
 
+## `canned-responses-copy.ts`
+
+```ts
+export const CANNED_RESPONSES_COPY = {
+  title: 'Canned responses',
+  description: "Saved replies agents insert into a ticket, with the requester's details filled in.",
+  newResponse: 'New response',
+  searchResponses: 'Search responses',
+  refresh: 'Refresh',
+  retry: 'Retry',
+
+  emptyTitle: 'No canned responses yet',
+  emptyDescription:
+    "Save the replies your team sends again and again. An agent inserts one into a ticket in two clicks, with the requester's name and the ticket number filled in.",
+
+  columnTitle: 'Title',
+  columnFolder: 'Folder',
+  columnVisibility: 'Visibility',
+  columnLastUsed: 'Last used',
+  columnUses: 'Uses',
+  columnActions: 'Actions',
+  visibilityPersonal: 'Personal',
+  visibilityTeam: 'Team',
+  visibilityEveryone: 'Everyone',
+  noFolder: 'No folder',
+  neverUsed: 'Never used',
+  uses: { one: '{count} use', other: '{count} uses' },
+  edit: 'Edit',
+  duplicate: 'Duplicate',
+  delete: 'Delete',
+  noMatchTitle: 'No matching responses',
+  noMatchDescription: 'No canned response matches this search or these filters.',
+  clearFilters: 'Clear filters',
+
+  deleteDialogTitle: 'Delete response',
+  deleteDialogDescription: (title: string) =>
+    `Agents can no longer insert “⁨${title}⁩”. Replies already sent keep their text. You cannot undo this.`,
+  deleteResponse: 'Delete response',
+
+  editResponse: 'Edit response',
+  drawerDescription:
+    'Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.',
+  titleLabel: 'Title',
+  titleDescription: 'Agents search for it by title, so name what the reply answers.',
+  titleRequired: 'Enter a title.',
+  titleTaken: 'A response with this title already exists. Use another title.',
+  folderLabel: 'Folder',
+  folderDescription:
+    'Pick a folder or type a new name to create one. Leave it empty for no folder.',
+  visibilityLabel: 'Visibility',
+  visibilityPersonalHint: 'Only you can insert it.',
+  visibilityTeamHint: 'Everyone in your team can insert it.',
+  visibilityEveryoneHint: 'Every agent of the account can insert it.',
+  replyLabel: 'Reply',
+  replyRequired: 'Write the reply agents insert.',
+  replyDescription:
+    "Markdown. A placeholder such as the requester's name is written in double braces.",
+  insertPlaceholder: 'Insert placeholder',
+  statusLabel: 'Also set the ticket status to',
+  statusDescription: 'Applied when the agent sends the reply.',
+  statusUnchanged: "Don't change the status",
+  statusNew: 'New',
+  statusOpen: 'Open',
+  statusPending: 'Pending',
+  statusOnHold: 'On hold',
+  statusSolved: 'Solved',
+  cancel: 'Cancel',
+  saveResponse: 'Save response',
+  shortcutGroup: 'Drawer'
+}
+
+export type CannedResponsesCopy = typeof CANNED_RESPONSES_COPY
+```
+
 ## `parts/response-drawer.vue`
 
 ```ts
@@ -744,6 +850,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from '../canned-responses-copy'
   import type {
     CannedResponsesPlaceholder,
     CannedResponsesResponse,
@@ -752,19 +859,26 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
     CannedResponsesVisibility
   } from '../settings-canned-responses.vue'
 
-  const props = defineProps<{
-    response: CannedResponsesResponse | null
-    folders: string[]
-    titles: string[]
-    placeholders: CannedResponsesPlaceholder[]
-    saving: boolean
-    saveError: string
-    visibilityLabels: Record<CannedResponsesVisibility, string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      response: CannedResponsesResponse | null
+      folders: string[]
+      titles: string[]
+      placeholders: CannedResponsesPlaceholder[]
+      saving: boolean
+      saveError: string
+      visibilityLabels: Record<CannedResponsesVisibility, string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<CannedResponsesCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ save: [event: Event, values: CannedResponsesValues] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
   const UNCHANGED = 'unchanged'
   const ids = {
@@ -775,28 +889,29 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
     visibility: useId()
   }
 
-  const statusOptions: { value: CannedResponsesTicketStatus | typeof UNCHANGED; label: string }[] =
-    [
-      { value: UNCHANGED, label: "Don't change the status" },
-      { value: 'New', label: 'New' },
-      { value: 'Open', label: 'Open' },
-      { value: 'Pending', label: 'Pending' },
-      { value: 'On hold', label: 'On hold' },
-      { value: 'Solved', label: 'Solved' }
-    ]
+  const statusOptions = computed<
+    { value: CannedResponsesTicketStatus | typeof UNCHANGED; label: string }[]
+  >(() => [
+    { value: UNCHANGED, label: copy.value.statusUnchanged },
+    { value: 'New', label: copy.value.statusNew },
+    { value: 'Open', label: copy.value.statusOpen },
+    { value: 'Pending', label: copy.value.statusPending },
+    { value: 'On hold', label: copy.value.statusOnHold },
+    { value: 'Solved', label: copy.value.statusSolved }
+  ])
   const statusLabel = (value: string) =>
-    statusOptions.find((option) => option.value === value)?.label ?? ''
+    statusOptions.value.find((option) => option.value === value)?.label ?? ''
 
-  const visibilityHints: Record<CannedResponsesVisibility, string> = {
-    personal: 'Only you can insert it.',
-    team: 'Everyone in your team can insert it.',
-    everyone: 'Every agent of the account can insert it.'
-  }
+  const visibilityHints = computed<Record<CannedResponsesVisibility, string>>(() => ({
+    personal: copy.value.visibilityPersonalHint,
+    team: copy.value.visibilityTeamHint,
+    everyone: copy.value.visibilityEveryoneHint
+  }))
   const visibilityOptions = computed(() =>
-    (Object.keys(visibilityHints) as CannedResponsesVisibility[]).map((value) => ({
+    (Object.keys(visibilityHints.value) as CannedResponsesVisibility[]).map((value) => ({
       value,
       label: props.visibilityLabels[value],
-      description: visibilityHints[value]
+      description: visibilityHints.value[value]
     }))
   )
 
@@ -864,8 +979,8 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save response',
-    group: 'Drawer',
+    label: copy.value.saveResponse,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.saving,
     handler: () => formEl.value?.requestSubmit()
@@ -881,11 +996,11 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   const submit = (event: Event) => {
     if (props.saving) return
     const title = form.title.trim()
-    if (!title) errors.title = 'Enter a title.'
+    if (!title) errors.title = copy.value.titleRequired
     else if (props.titles.some((other) => other.toLowerCase() === title.toLowerCase())) {
-      errors.title = 'A response with this title already exists. Use another title.'
+      errors.title = copy.value.titleTaken
     } else errors.title = ''
-    errors.body = form.body.trim() ? '' : 'Write the reply agents insert.'
+    errors.body = form.body.trim() ? '' : copy.value.replyRequired
     if (errors.title) return focusById(ids.title)
     if (errors.body) return editorEl.value?.focus()
     emit('save', event, {
@@ -910,17 +1025,14 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="editing ? 'Edit response' : 'New response'"
+        :aria-label="editing ? copy.editResponse : copy.newResponse"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ editing ? 'Edit response' : 'New response' }}</DrawerTitle>
-            <p class="text-body-sm text-(--text-muted)">
-              Agents insert it from the reply box of a ticket. Placeholders are filled in for each
-              ticket.
-            </p>
+            <DrawerTitle>{{ editing ? copy.editResponse : copy.newResponse }}</DrawerTitle>
+            <p class="text-body-sm text-(--text-muted)">{{ copy.drawerDescription }}</p>
           </div>
         </PanelHeader>
 
@@ -935,12 +1047,12 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
               class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
               :disabled="saving"
             >
-              <legend class="sr-only">{{ editing ? 'Edit response' : 'New response' }}</legend>
+              <legend class="sr-only">{{ editing ? copy.editResponse : copy.newResponse }}</legend>
               <Field
                 required
                 :invalid="!!errors.title"
               >
-                <Field.Label :for="ids.title">Title</Field.Label>
+                <Field.Label :for="ids.title">{{ copy.titleLabel }}</Field.Label>
                 <Input
                   :id="ids.title"
                   v-model="form.title"
@@ -950,13 +1062,11 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                   @update:model-value="errors.title = ''"
                 />
                 <Field.Error v-if="errors.title">{{ errors.title }}</Field.Error>
-                <Field.Description v-else
-                  >Agents search for it by title, so name what the reply answers.</Field.Description
-                >
+                <Field.Description v-else>{{ copy.titleDescription }}</Field.Description>
               </Field>
 
               <Field>
-                <Field.Label :for="ids.folder">Folder</Field.Label>
+                <Field.Label :for="ids.folder">{{ copy.folderLabel }}</Field.Label>
                 <Combobox
                   :id="ids.folder"
                   v-model="form.folder"
@@ -965,14 +1075,11 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                   size="large"
                   clearable
                 />
-                <Field.Description
-                  >Pick a folder or type a new name to create one. Leave it empty for no
-                  folder.</Field.Description
-                >
+                <Field.Description>{{ copy.folderDescription }}</Field.Description>
               </Field>
 
               <Field.Set>
-                <Field.Legend type="label">Visibility</Field.Legend>
+                <Field.Legend type="label">{{ copy.visibilityLabel }}</Field.Legend>
                 <RadioGroup
                   v-model="form.visibility"
                   :name="ids.visibility"
@@ -984,7 +1091,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                 required
                 :invalid="!!errors.body"
               >
-                <Field.Label :for="ids.body">Reply</Field.Label>
+                <Field.Label :for="ids.body">{{ copy.replyLabel }}</Field.Label>
                 <MarkdownEditor
                   :id="ids.body"
                   dir="auto"
@@ -1000,7 +1107,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                     >
                       <DropdownMenu.Trigger>
                         <Button
-                          label="Insert placeholder"
+                          :label="copy.insertPlaceholder"
                           icon="az az-code"
                           variant="outline"
                           size="small"
@@ -1031,14 +1138,11 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                   </template>
                 </MarkdownEditor>
                 <Field.Error v-if="errors.body">{{ errors.body }}</Field.Error>
-                <Field.Description v-else
-                  >Markdown. A placeholder such as the requester's name is written in double
-                  braces.</Field.Description
-                >
+                <Field.Description v-else>{{ copy.replyDescription }}</Field.Description>
               </Field>
 
               <Field>
-                <Field.Label :for="ids.status">Also set the ticket status to</Field.Label>
+                <Field.Label :for="ids.status">{{ copy.statusLabel }}</Field.Label>
                 <Select
                   :options="statusOptions"
                   v-model="form.status"
@@ -1049,7 +1153,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
                   <Select.Trigger :id="ids.status" />
                   <Select.Content />
                 </Select>
-                <Field.Description>Applied when the agent sends the reply.</Field.Description>
+                <Field.Description>{{ copy.statusDescription }}</Field.Description>
               </Field>
             </fieldset>
           </div>
@@ -1058,7 +1162,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               type="button"
@@ -1072,7 +1176,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
               :loading="saving"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save response
+              {{ copy.saveResponse }}
               <Kbd
                 meta
                 key-name="enter"
@@ -1124,7 +1228,9 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from '../canned-responses-copy'
   import type {
     CannedResponsesResponse,
     CannedResponsesVisibility
@@ -1133,12 +1239,17 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   /** What a row action does to its response. */
   export type CannedResponsesAction = 'edit' | 'duplicate' | 'remove'
 
-  defineProps<{
-    tableProps: CollectionTableProps<CannedResponsesResponse, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    visibilityLabels: Record<CannedResponsesVisibility, string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<CannedResponsesResponse, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      visibilityLabels: Record<CannedResponsesVisibility, string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<CannedResponsesCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     action: [
@@ -1157,7 +1268,9 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
 
   const { formatNumber, plural } = useLocale()
 
-  const usesOf = (count: number) => plural(count, { one: '{count} use', other: '{count} uses' })
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
+
+  const usesOf = (count: number) => plural(count, copy.value.uses)
 
   const plainText = (line: string) =>
     line
@@ -1199,7 +1312,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Canned responses"
+        :aria-label="copy.title"
         @row-click="onRowClick"
         @row-remove="(event, row) => emit('action', event, 'remove', row)"
       >
@@ -1244,7 +1357,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >No folder</span
+            >{{ copy.noFolder }}</span
           >
         </template>
         <template #cell-visibility="{ row }">
@@ -1267,7 +1380,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Never used</span
+            >{{ copy.neverUsed }}</span
           >
         </template>
         <template #cell-usageCount="{ row }">
@@ -1276,7 +1389,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
           }}</span>
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.columnActions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -1286,17 +1399,17 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="edit"
-                label="Edit"
+                :label="copy.edit"
               />
               <DropdownMenu.Item
                 value="duplicate"
-                label="Duplicate"
+                :label="copy.duplicate"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="remove"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -1306,12 +1419,12 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
           <EmptyState
             size="small"
             icon="az az-filter-off"
-            title="No matching responses"
-            description="No canned response matches this search or these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"

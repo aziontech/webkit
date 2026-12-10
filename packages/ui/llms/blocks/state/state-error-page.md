@@ -121,6 +121,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `error-page-copy.ts`; pass `labels` with any key (`{ goHome: 'Ir para o início' }`) to replace it.
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
 - **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
@@ -174,6 +175,12 @@ Each variant is the same screen in another state: `get_block("state/state-error-
   import EmptyState from '@aziontech/ui/empty-state'
   import StatusCode from '@aziontech/ui/status-code'
   import Timestamp from '@aziontech/ui/timestamp'
+  import { computed } from 'vue'
+
+  import { ERROR_PAGE_COPY, type ErrorPageCopy } from './error-page-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type StateErrorPageLabels = Partial<ErrorPageCopy>
 
   export interface StateErrorPageProps {
     /** HTTP status code the page answers with. */
@@ -192,17 +199,20 @@ Each variant is the same screen in another state: `get_block("state/state-error-
     homeHref?: string
     /** Where Docs goes; it opens in a new tab. */
     docsHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: StateErrorPageLabels
   }
 
-  withDefaults(defineProps<StateErrorPageProps>(), {
+  const props = withDefaults(defineProps<StateErrorPageProps>(), {
     code: 404,
     errorCode: 'NOT_FOUND',
-    title: 'Page not found',
-    description: 'There is nothing at this address. Check the URL or head back to the start.',
+    title: '',
+    description: '',
     requestId: 'req_7f3c91ab',
     time: '2026-11-18T14:02:11Z',
     homeHref: '/',
-    docsHref: 'https://example.com/docs'
+    docsHref: 'https://example.com/docs',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -213,17 +223,19 @@ Each variant is the same screen in another state: `get_block("state/state-error-
     /** Replaces Go to home and Docs; two buttons at most. */
     actions(): unknown
   }>()
+
+  const copy = computed<ErrorPageCopy>(() => ({ ...ERROR_PAGE_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     class="flex w-full flex-1 flex-col items-center justify-center px-(--spacing-md) py-(--spacing-xl)"
   >
-    <h1 class="sr-only">Error {{ code }}</h1>
+    <h1 class="sr-only">{{ copy.heading(code) }}</h1>
     <div class="w-full max-w-(--container-md)">
       <EmptyState
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
       >
         <template #icon>
           <StatusCode :code="code" />
@@ -232,7 +244,7 @@ Each variant is the same screen in another state: `get_block("state/state-error-
           <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
             <slot name="actions">
               <Button
-                label="Go to home"
+                :label="copy.goHome"
                 variant="secondary"
                 size="medium"
                 icon="az az-home"
@@ -240,8 +252,8 @@ Each variant is the same screen in another state: `get_block("state/state-error-
                 @click="(event: MouseEvent) => emit('home', event)"
               />
               <Button
-                label="Docs"
-                aria-label="Docs (opens in a new tab)"
+                :label="copy.docs"
+                :aria-label="copy.docsNewTab"
                 variant="outline"
                 icon="az az-book"
                 size="medium"
@@ -258,19 +270,20 @@ Each variant is the same screen in another state: `get_block("state/state-error-
               data-testid="state-error-page__reference"
             >
               <span>
-                Code <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
+                {{ copy.code }}
+                <bdi class="text-label-code-sm text-(--text-default)">{{ errorCode }}</bdi>
               </span>
               <span
                 class="inline-flex max-w-full flex-wrap items-center justify-center gap-(--spacing-2xs)"
               >
-                ID
+                {{ copy.requestId }}
                 <bdi class="text-label-code-sm whitespace-nowrap text-(--text-default)">{{
                   requestId
                 }}</bdi>
                 <CopyButton
                   :value="requestId"
-                  aria-label="Copy the request ID"
-                  copied-label="Request ID copied"
+                  :aria-label="copy.copyRequestId"
+                  :copied-label="copy.requestIdCopied"
                   size="small"
                 />
               </span>
@@ -285,4 +298,24 @@ Each variant is the same screen in another state: `get_block("state/state-error-
     </div>
   </div>
 </template>
+```
+
+## `error-page-copy.ts`
+
+```ts
+export const ERROR_PAGE_COPY = {
+  heading: (code: number) => `Error ${code}`,
+  title: 'Page not found',
+  description: 'There is nothing at this address. Check the URL or head back to the start.',
+  goHome: 'Go to home',
+  docs: 'Docs',
+  docsNewTab: 'Docs (opens in a new tab)',
+
+  code: 'Code',
+  requestId: 'ID',
+  copyRequestId: 'Copy the request ID',
+  requestIdCopied: 'Request ID copied'
+}
+
+export type ErrorPageCopy = typeof ERROR_PAGE_COPY
 ```

@@ -11,6 +11,7 @@
  "fileSources": [
   "sample.ts",
   "lib/connect-paths.ts",
+  "lib/deploy-success-copy.ts",
   "parts/connect-paths.vue",
   "parts/deployment-card.vue",
   "types.ts"

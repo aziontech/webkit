@@ -92,6 +92,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `page-skeleton-copy.ts`; pass `labels` with any key (`{ loadingOverview: 'Carregando a visão geral.' }`) to replace it.
 - **Bands:** no visible text. The wire has nothing to read.
 - **Screen-reader status (session):** states what is happening, as a sentence: `Session expired. Signing you out.`
 - **Screen-reader status (page):** names what is loading: `Loading the overview.` on the Overview wire, `Loading Home.` on the Onboarding wire.
@@ -142,15 +143,26 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { PAGE_SKELETON_COPY, type PageSkeletonCopy } from './page-skeleton-copy'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type PageSkeletonLabels = Partial<PageSkeletonCopy>
 
   export interface PageSkeletonProps {
     /** What is loading, read by screen readers from the status region. */
     label?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: PageSkeletonLabels
   }
 
-  withDefaults(defineProps<PageSkeletonProps>(), {
-    label: 'Loading the overview.'
+  const props = withDefaults(defineProps<PageSkeletonProps>(), {
+    label: '',
+    labels: () => ({})
   })
+
+  const copy = computed<PageSkeletonCopy>(() => ({ ...PAGE_SKELETON_COPY, ...props.labels }))
 
   const panels = [1, 2, 3, 4]
 
@@ -166,7 +178,7 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
     aria-busy="true"
     class="layout-column layout-boundary relative flex min-h-full flex-col justify-center xl:h-full xl:min-h-0 xl:justify-start"
   >
-    <span class="sr-only">{{ label }}</span>
+    <span class="sr-only">{{ label || copy.loadingOverview }}</span>
     <div
       class="flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
       aria-hidden="true"
@@ -420,7 +432,9 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
 
+  import { PAGE_SKELETON_COPY, type PageSkeletonCopy } from '../page-skeleton-copy'
   import StatePageSkeleton from '../state-page-skeleton.vue'
   import SessionFields from './session-fields.vue'
 
@@ -429,9 +443,13 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
   export interface SessionWireProps {
     /** The family of page drawn beside the navigation rail. */
     page: SessionWirePage
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageSkeletonCopy>
   }
 
-  defineProps<SessionWireProps>()
+  const props = withDefaults(defineProps<SessionWireProps>(), {
+    labels: () => ({})
+  })
 
   const navGroups = [
     { id: 'top', labelled: false, items: ['40%', '52%', '58%', '56%'] },
@@ -447,6 +465,8 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
   const tableCells = ['18%', '15%', '9%', '17%', '11%', '8%']
 
   const detailTabs = ['6rem', '3rem', '7.5rem', '8rem', '9rem', '6.5rem']
+
+  const copy = computed<PageSkeletonCopy>(() => ({ ...PAGE_SKELETON_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -599,8 +619,22 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
       v-else
       class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
     >
-      <StatePageSkeleton label="Session expired. Signing you out." />
+      <StatePageSkeleton
+        :label="copy.sessionExpired"
+        :labels="labels"
+      />
     </div>
   </div>
 </template>
+```
+
+## `page-skeleton-copy.ts`
+
+```ts
+export const PAGE_SKELETON_COPY = {
+  loadingOverview: 'Loading the overview.',
+  sessionExpired: 'Session expired. Signing you out.'
+}
+
+export type PageSkeletonCopy = typeof PAGE_SKELETON_COPY
 ```

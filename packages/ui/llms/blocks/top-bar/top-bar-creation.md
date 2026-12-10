@@ -108,6 +108,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `creation-copy.ts`; pass `labels` with any key (`{ backToResources: 'Voltar para recursos' }`) to replace it.
 - **Back label:** `Back to` plus the list name, matching the first crumb: `Back to resources`.
 - **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create resource`, `Create network list`.
 - **Avatar label:** `Account menu`.
@@ -151,7 +152,11 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { CREATION_COPY, type CreationCopy } from './creation-copy'
   import { sampleAccount } from './sample'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreationBarLabels = Partial<CreationCopy>
 
   /** The signed-in user shown on the avatar and in the account menu. */
   export interface CreationBarAccount {
@@ -175,14 +180,17 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
     homeHref?: string
     /** The trail beside the brand; empty hides it. */
     breadcrumb?: CreationBarCrumb[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreationBarLabels
   }
 
   const props = withDefaults(defineProps<CreationBarProps>(), {
     account: undefined,
     backHref: '/resources',
-    backLabel: 'Back to resources',
+    backLabel: '',
     homeHref: '/home',
-    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
+    breadcrumb: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -190,21 +198,33 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
     navigate: [event: MouseEvent, href: string]
   }>()
 
+  const copy = computed<CreationCopy>(() => ({ ...CREATION_COPY, ...props.labels }))
+
   const account = computed(() => props.account ?? sampleAccount)
+
+  const back = computed(() => props.backLabel || copy.value.backToResources)
+
+  const crumbs = computed<CreationBarCrumb[]>(
+    () =>
+      props.breadcrumb ?? [
+        { label: copy.value.resources, href: '/resources' },
+        { label: copy.value.createResource }
+      ]
+  )
 </script>
 
 <template>
   <div class="w-full bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.headerLabel">
       <AppHeader.Start>
         <Tooltip
           v-if="backHref"
-          :content="backLabel"
+          :content="back"
           side="bottom"
         >
           <IconButton
             icon="az az-chevron-left"
-            :aria-label="backLabel"
+            :aria-label="back"
             variant="outline"
             size="small"
             :href="backHref"
@@ -212,7 +232,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
         </Tooltip>
         <AppHeader.Brand
           :href="homeHref"
-          aria-label="Azion home"
+          :aria-label="copy.homeLabel"
         >
           <span class="flex max-sm:hidden">
             <Brand
@@ -228,20 +248,20 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
           </span>
         </AppHeader.Brand>
         <div
-          v-if="breadcrumb.length > 0"
+          v-if="crumbs.length > 0"
           class="min-w-0 max-sm:hidden"
         >
           <Breadcrumb
-            :items="breadcrumb"
+            :items="crumbs"
             @navigate="(event, href) => emit('navigate', event, href)"
           />
         </div>
         <div
-          v-if="breadcrumb.length > 0"
+          v-if="crumbs.length > 0"
           class="min-w-0 sm:hidden"
         >
           <Breadcrumb
-            :items="breadcrumb.slice(-1)"
+            :items="crumbs.slice(-1)"
             @navigate="(event, href) => emit('navigate', event, href)"
           />
         </div>
@@ -256,7 +276,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
           <DropdownMenu.Trigger>
             <AppHeaderAccount
               :name="account.name"
-              aria-label="Account menu"
+              :aria-label="copy.accountMenu"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group>
@@ -268,7 +288,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
             </template>
             <DropdownMenu.Item
               value="settings"
-              label="Account settings"
+              :label="copy.accountSettings"
             >
               <template #trailing>
                 <i
@@ -281,7 +301,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="docs"
-              label="Docs"
+              :label="copy.docs"
             >
               <template #trailing>
                 <i
@@ -292,7 +312,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
             </DropdownMenu.Item>
             <DropdownMenu.Item
               value="logout"
-              label="Log out"
+              :label="copy.logOut"
             >
               <template #trailing>
                 <i
@@ -318,4 +338,23 @@ export const sampleAccount: CreationBarAccount = {
   name: 'Amy Chen',
   email: 'amy.chen@example.com'
 }
+```
+
+## `creation-copy.ts`
+
+```ts
+export const CREATION_COPY = {
+  headerLabel: 'Console',
+  homeLabel: 'Azion home',
+  backToResources: 'Back to resources',
+  resources: 'Resources',
+  createResource: 'Create resource',
+
+  accountMenu: 'Account menu',
+  accountSettings: 'Account settings',
+  docs: 'Docs',
+  logOut: 'Log out'
+}
+
+export type CreationCopy = typeof CREATION_COPY
 ```

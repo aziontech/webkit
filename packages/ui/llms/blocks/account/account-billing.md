@@ -140,6 +140,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabBills: 'Faturas' }`) to replace it.
 - **Title:** `Billing`. **Tabs:** `Bills`, `Payment methods`.
 - **Plan card:** `Subscription plan`, `Current plan`, `Change plan`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
 - **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
@@ -201,6 +202,7 @@ Each variant is the same screen in another state: `get_block("account/account-bi
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { BILLING_COPY, type BillingCopy } from './billing-copy'
   import { methodLabel } from './billing-format'
   import BillingInvoices from './parts/billing-invoices.vue'
   import BillingPaymentDetails from './parts/billing-payment-details.vue'
@@ -287,6 +289,9 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     taxId: string
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type BillingLabels = Partial<BillingCopy>
+
   export interface BillingProps {
     /** The invoices; filtered, sorted and paged in the browser. Left out, the sample renders. */
     invoices?: BillingInvoice[]
@@ -304,6 +309,8 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     loading?: boolean
     /** Why the billing data could not load; a danger alert with Retry replaces the tab. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: BillingLabels
   }
 
   const props = withDefaults(defineProps<BillingProps>(), {
@@ -314,7 +321,8 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     updatedAt: undefined,
     defaultQuery: () => ({ tokens: [], operation: 'and' }),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -325,6 +333,8 @@ Each variant is the same screen in another state: `get_block("account/account-bi
   }>()
 
   const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
 
@@ -354,10 +364,10 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     () => props.paymentMethods ?? (blocked.value ? [] : samplePaymentMethods)
   )
 
-  const tabs: { value: BillingTab; label: string }[] = [
-    { value: 'bills', label: 'Bills' },
-    { value: 'payment-methods', label: 'Payment methods' }
-  ]
+  const tabs = computed<{ value: BillingTab; label: string }[]>(() => [
+    { value: 'bills', label: copy.value.tabBills },
+    { value: 'payment-methods', label: copy.value.tabPaymentMethods }
+  ])
 
   const methodRows = ref<BillingPaymentMethod[]>([])
   watch(
@@ -383,8 +393,8 @@ Each variant is the same screen in another state: `get_block("account/account-bi
         ...item,
         default: item.id === method.id
       }))
-      toast.success(`${methodLabel(method)} is now the default.`, {
-        description: 'The next invoice is charged to this card.'
+      toast.success(copy.value.defaultSet(methodLabel(method)), {
+        description: copy.value.defaultSetDescription
       })
       emit('set-default', event, method)
       return
@@ -404,7 +414,7 @@ Each variant is the same screen in another state: `get_block("account/account-bi
     if (!method) return
     methodRows.value = methodRows.value.filter((item) => item.id !== method.id)
     removeOpen.value = false
-    toast.success(`${methodLabel(method)} removed.`)
+    toast.success(copy.value.methodRemoved(methodLabel(method)))
     emit('remove', event, method)
   }
 </script>
@@ -413,17 +423,17 @@ Each variant is the same screen in another state: `get_block("account/account-bi
   <div class="layout-boundary">
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Billing"
-        description="Your plan, your invoices and the cards they are charged to."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <span
             v-if="!blocked"
             class="text-body-sm text-(--text-muted)"
-            >Updated {{ updatedFormat(updatedAt) }}</span
+            >{{ copy.updatedAt(updatedFormat(updatedAt)) }}</span
           >
           <Tooltip
-            content="Refresh"
+            :content="copy.refresh"
             class="shrink-0"
           >
             <IconButton
@@ -431,13 +441,13 @@ Each variant is the same screen in another state: `get_block("account/account-bi
               variant="outline"
               size="medium"
               :loading="loading"
-              aria-label="Refresh billing data"
+              :aria-label="copy.refreshAriaLabel"
               @click="emit('refresh', $event)"
             />
           </Tooltip>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -470,7 +480,7 @@ Each variant is the same screen in another state: `get_block("account/account-bi
             {{ error }}
             <template #actions>
               <Button
-                label="Retry"
+                :label="copy.retry"
                 variant="secondary"
                 size="small"
                 @click="emit('retry', $event)"
@@ -486,11 +496,13 @@ Each variant is the same screen in another state: `get_block("account/account-bi
               :subscription="subscription"
               :default-method="defaultMethod"
               :loading="loading"
+              :labels="labels"
             />
             <BillingInvoices
               :invoices="invoiceSource"
               :default-query="defaultQuery"
               :loading="loading"
+              :labels="labels"
               @refresh="(event) => emit('refresh', event)"
             />
           </div>
@@ -502,10 +514,12 @@ Each variant is the same screen in another state: `get_block("account/account-bi
             <BillingPaymentDetails
               :payment-information="paymentInformation"
               :loading="loading"
+              :labels="labels"
             />
             <BillingPaymentMethods
               :methods="methodRows"
               :loading="loading"
+              :labels="labels"
               @action="onMethodAction"
               @row-remove="onMethodRemove"
             />
@@ -516,9 +530,9 @@ Each variant is the same screen in another state: `get_block("account/account-bi
 
     <ConfirmDialog
       v-model:open="removeOpen"
-      title="Remove payment method"
-      :description="`${pendingRemoval ? methodLabel(pendingRemoval) : ''} is removed from the account. Paid invoices keep showing it.`"
-      confirm-label="Remove"
+      :title="copy.removeMethodTitle"
+      :description="copy.removeMethodDescription(pendingRemoval ? methodLabel(pendingRemoval) : '')"
+      :confirm-label="copy.removeMethodConfirm"
       size="small"
       @confirm="removeMethod"
     />
@@ -614,6 +628,99 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   (({ Paid: 'success', Refunded: 'neutral', Overdue: 'danger' }) as const)[status] ?? 'neutral'
 ```
 
+## `billing-copy.ts`
+
+```ts
+export const BILLING_COPY = {
+  title: 'Billing',
+  description: 'Your plan, your invoices and the cards they are charged to.',
+  updatedAt: (date: string) => `Updated ${date}`,
+  refresh: 'Refresh',
+  refreshAriaLabel: 'Refresh billing data',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+  tabBills: 'Bills',
+  tabPaymentMethods: 'Payment methods',
+  retry: 'Retry',
+  defaultSet: (method: string) => `${method} is now the default.`,
+  defaultSetDescription: 'The next invoice is charged to this card.',
+  methodRemoved: (method: string) => `${method} removed.`,
+  removeMethodTitle: 'Remove payment method',
+  removeMethodDescription: (method: string) =>
+    `${method} is removed from the account. Paid invoices keep showing it.`,
+  removeMethodConfirm: 'Remove',
+
+  subscriptionPlan: 'Subscription plan',
+  changePlan: 'Change plan',
+  currentPlan: 'Current plan',
+  subscriptionDetailsAriaLabel: 'Subscription details',
+  planStartDate: 'Plan start date',
+  nextChargeDate: 'Next charge date',
+  nextChargeValue: 'Next charge value',
+  paymentMethod: 'Payment method',
+  invoiceUsageNote: 'Each invoice includes all usage up to the last day of the month.',
+  upgradeTitle: 'Upgrade to Enterprise',
+  upgradeDescription:
+    'Higher limits, commitments that lower the price and a support team for workloads that run at scale.',
+  perkOnDemand: 'On-demand pricing',
+  perkCommitments: 'Cut costs with commitments',
+  perkSavingsPlan: 'Savings Plan available',
+  perkSupport: 'Advanced support available',
+  pricingAndPlans: 'Pricing and plans',
+  contactSales: 'Contact sales',
+  contactSalesAriaLabel: 'Contact sales (opens in a new tab)',
+
+  invoicesTitle: 'Invoices',
+  invoicesDescription: 'Every invoice on the account, with what it charged and to which card.',
+  invoiceId: 'Invoice ID',
+  plan: 'Plan',
+  cycle: 'Cycle',
+  status: 'Status',
+  amount: 'Amount',
+  seats: 'Seats',
+  billingDate: 'Billing date',
+  numberShort: 'No.',
+  number: 'Number',
+  filterPlaceholder: 'Filter invoices',
+  filterAriaLabel: 'Filter invoices',
+  refreshInvoices: 'Refresh invoices',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  invoicesEmptyTitle: 'No invoices yet',
+  invoicesEmptyDescription: 'Your first invoice appears here when the first billing cycle closes.',
+  howBillingWorks: 'How billing works',
+  howBillingWorksAriaLabel: 'How billing works (opens in a new tab)',
+  invoicesTableAriaLabel: 'Invoices',
+  actions: 'Actions',
+  downloadInvoice: 'Download invoice',
+  downloadInvoiceAriaLabel: (id: string) => `Download invoice ${id}`,
+  noMatchTitle: 'No matching invoices',
+  noMatchDescription: 'No invoice matches these filters.',
+  clearFilters: 'Clear filters',
+
+  paymentInformation: 'Payment information',
+  paymentInformationDescription: 'Where invoices are sent, and whether the plan renews on its own.',
+  update: 'Update',
+  billingEmail: 'Billing email',
+  autoRenewal: 'Auto-renewal',
+  on: 'On',
+  off: 'Off',
+  billingAddress: 'Billing address',
+  taxId: 'Tax ID',
+
+  paymentMethodsDescription: 'Every card on the account. Invoices are charged to the default one.',
+  addPaymentMethod: 'Add payment method',
+  cardHolder: 'Card holder',
+  card: 'Card',
+  expirationDate: 'Expiration date',
+  default: 'Default',
+  setAsDefault: 'Set as default',
+  remove: 'Remove'
+}
+
+export type BillingCopy = typeof BILLING_COPY
+```
+
 ## `parts/billing-invoices.vue`
 
 ```ts
@@ -638,9 +745,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     useCollection
   } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import type { BillingInvoice } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { formatAmount, statusSeverity } from '../billing-format'
 
   export interface BillingInvoicesProps {
@@ -650,13 +758,19 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     defaultQuery: PropertyFilterQuery
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  const props = defineProps<BillingInvoicesProps>()
+  const props = withDefaults(defineProps<BillingInvoicesProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
   }>()
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
@@ -671,38 +785,53 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     { immediate: true }
   )
 
-  const properties: FilteringProperty[] = [
-    { key: 'id', label: 'Invoice ID' },
-    { key: 'plan', label: 'Plan', options: [{ value: 'Pro' }, { value: 'Free' }] },
-    { key: 'cycle', label: 'Cycle', options: [{ value: 'Monthly' }, { value: 'Yearly' }] },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'id', label: copy.value.invoiceId },
+    { key: 'plan', label: copy.value.plan, options: [{ value: 'Pro' }, { value: 'Free' }] },
+    {
+      key: 'cycle',
+      label: copy.value.cycle,
+      options: [{ value: 'Monthly' }, { value: 'Yearly' }]
+    },
     {
       key: 'status',
-      label: 'Status',
+      label: copy.value.status,
       options: [{ value: 'Paid' }, { value: 'Refunded' }, { value: 'Overdue' }]
     }
-  ]
+  ])
 
   const actionColumn: TableColumn = { id: 'actions', type: 'action', hideable: false }
 
-  const columns: TableColumn[] = [
+  const columns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'id',
-      header: 'Invoice ID',
+      header: copy.value.invoiceId,
       sortable: true,
       principal: true,
       hideable: false,
       minWidth: 140
     },
-    { accessorKey: 'amount', header: 'Amount', sortable: true, minWidth: 110 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 110 },
-    { accessorKey: 'plan', header: 'Plan', sortable: true, minWidth: 96 },
-    { accessorKey: 'cycle', header: 'Cycle', minWidth: 100 },
-    { accessorKey: 'seats', header: 'Seats', sortable: true, minWidth: 80 },
-    { accessorKey: 'billedAt', header: 'Billing date', sortable: true, minWidth: 130 },
-    { accessorKey: 'paymentMethod', header: 'Payment method', grow: 2, minWidth: 200 },
-    { accessorKey: 'number', header: 'No.', label: 'Number', sortable: true, minWidth: 72 },
+    { accessorKey: 'amount', header: copy.value.amount, sortable: true, minWidth: 110 },
+    { accessorKey: 'status', header: copy.value.status, sortable: true, minWidth: 110 },
+    { accessorKey: 'plan', header: copy.value.plan, sortable: true, minWidth: 96 },
+    { accessorKey: 'cycle', header: copy.value.cycle, minWidth: 100 },
+    { accessorKey: 'seats', header: copy.value.seats, sortable: true, minWidth: 80 },
+    { accessorKey: 'billedAt', header: copy.value.billingDate, sortable: true, minWidth: 130 },
+    {
+      accessorKey: 'paymentMethod',
+      header: copy.value.paymentMethod,
+      grow: 2,
+      minWidth: 200
+    },
+    {
+      accessorKey: 'number',
+      header: copy.value.numberShort,
+      label: copy.value.number,
+      sortable: true,
+      minWidth: 72
+    },
     actionColumn
-  ]
+  ])
 
   const {
     paginationProps,
@@ -729,8 +858,8 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Invoices"
-      description="Every invoice on the account, with what it charged and to which card."
+      :title="copy.invoicesTitle"
+      :description="copy.invoicesDescription"
       size="small"
     />
     <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
@@ -738,13 +867,13 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
         <PropertyFilter
           v-bind="propertyFilterProps"
           :show-clear="loading || propertyFilterProps.totalCount > 0"
-          placeholder="Filter invoices"
-          aria-label="Filter invoices"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
         />
       </div>
       <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -752,12 +881,12 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh invoices"
+            :aria-label="copy.refreshInvoices"
             @click="emit('refresh', $event)"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -765,13 +894,13 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
             variant="outline"
             size="medium"
             :disabled="!matchingItems.length"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             @click="exportCsv"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.tablePreferences"
         />
       </div>
     </header>
@@ -786,13 +915,13 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           :heading-level="3"
           size="medium"
           icon="az az-file"
-          title="No invoices yet"
-          description="Your first invoice appears here when the first billing cycle closes."
+          :title="copy.invoicesEmptyTitle"
+          :description="copy.invoicesEmptyDescription"
         >
           <template #actions>
             <Button
-              label="How billing works"
-              aria-label="How billing works (opens in a new tab)"
+              :label="copy.howBillingWorks"
+              :aria-label="copy.howBillingWorksAriaLabel"
               variant="outline"
               size="small"
               icon="az az-external-link"
@@ -816,7 +945,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="Invoices"
+          :aria-label="copy.invoicesTableAriaLabel"
         >
           <template #cell-number="{ value }">
             <span class="tabular-nums text-(--text-muted)">{{ value }}</span>
@@ -870,17 +999,17 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
             />
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <Tooltip content="Download invoice">
+            <Tooltip :content="copy.downloadInvoice">
               <IconButton
                 icon="az az-file-pdf"
                 variant="outline"
                 size="small"
                 :href="`https://example.com/invoices/${row.id}.pdf`"
                 download
-                :aria-label="`Download invoice ${row.id}`"
+                :aria-label="copy.downloadInvoiceAriaLabel(row.id)"
               />
             </Tooltip>
           </template>
@@ -889,12 +1018,12 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               :heading-level="3"
               size="small"
               icon="az az-search"
-              title="No matching invoices"
-              description="No invoice matches these filters."
+              :title="copy.noMatchTitle"
+              :description="copy.noMatchDescription"
             >
               <template #actions>
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"
@@ -927,31 +1056,38 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   import KeyValueList from '@aziontech/ui/key-value-list'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
+  import { computed } from 'vue'
 
   import type { BillingPaymentInformation } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
 
   export interface BillingPaymentDetailsProps {
     /** Where invoices go; left out while loading or after an error. */
     paymentInformation?: BillingPaymentInformation
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  withDefaults(defineProps<BillingPaymentDetailsProps>(), {
-    paymentInformation: undefined
+  const props = withDefaults(defineProps<BillingPaymentDetailsProps>(), {
+    paymentInformation: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Payment information"
-      description="Where invoices are sent, and whether the plan renews on its own."
+      :title="copy.paymentInformation"
+      :description="copy.paymentInformationDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Update"
+          :label="copy.update"
           variant="outline"
           size="medium"
           href="/account/account-billing/payment-information"
@@ -964,26 +1100,26 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
         <KeyValueList
           :columns="4"
           :loading="loading"
-          aria-label="Payment information"
+          :aria-label="copy.paymentInformation"
         >
-          <KeyValueList.Item label="Billing email">
+          <KeyValueList.Item :label="copy.billingEmail">
             <span
               v-if="paymentInformation?.email"
               dir="ltr"
               >{{ paymentInformation.email }}</span
             >
           </KeyValueList.Item>
-          <KeyValueList.Item label="Auto-renewal">
+          <KeyValueList.Item :label="copy.autoRenewal">
             <StatusIndicator
               v-if="paymentInformation"
               :severity="paymentInformation.autoRenewal ? 'success' : 'neutral'"
-              :label="paymentInformation.autoRenewal ? 'On' : 'Off'"
+              :label="paymentInformation.autoRenewal ? copy.on : copy.off"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item label="Billing address">
+          <KeyValueList.Item :label="copy.billingAddress">
             <template v-if="paymentInformation?.address">{{ paymentInformation.address }}</template>
           </KeyValueList.Item>
-          <KeyValueList.Item label="Tax ID">
+          <KeyValueList.Item :label="copy.taxId">
             <template v-if="paymentInformation?.taxId">{{ paymentInformation.taxId }}</template>
           </KeyValueList.Item>
         </KeyValueList>
@@ -1006,8 +1142,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   import { type TableColumn } from '@aziontech/ui/table'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
   import type { BillingPaymentMethod } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { methodLabel } from '../billing-format'
 
   export interface BillingPaymentMethodsProps {
@@ -1015,40 +1153,46 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     methods: BillingPaymentMethod[]
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  defineProps<BillingPaymentMethodsProps>()
+  const props = withDefaults(defineProps<BillingPaymentMethodsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     action: [event: Event, value: DropdownMenuItemValue, method: BillingPaymentMethod]
     'row-remove': [event: KeyboardEvent, method: BillingPaymentMethod]
   }>()
 
-  const methodColumns: TableColumn[] = [
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
+
+  const methodColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'holder',
-      header: 'Card holder',
+      header: copy.value.cardHolder,
       sortable: true,
       principal: true,
       hideable: false,
       grow: 2
     },
-    { accessorKey: 'last4', header: 'Card', grow: 2, minWidth: 200 },
-    { accessorKey: 'expires', header: 'Expiration date', minWidth: 140 },
+    { accessorKey: 'last4', header: copy.value.card, grow: 2, minWidth: 200 },
+    { accessorKey: 'expires', header: copy.value.expirationDate, minWidth: 140 },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
     <Subheader
-      title="Payment methods"
-      description="Every card on the account. Invoices are charged to the default one."
+      :title="copy.tabPaymentMethods"
+      :description="copy.paymentMethodsDescription"
       size="small"
     >
       <template #actions>
         <Button
-          label="Add payment method"
+          :label="copy.addPaymentMethod"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -1066,7 +1210,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="Payment methods"
+          :aria-label="copy.tabPaymentMethods"
           @row-remove="(event, method) => emit('row-remove', event, method)"
         >
           <template #cell-holder="{ row, value }">
@@ -1074,7 +1218,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               <span class="truncate">{{ value }}</span>
               <Tag
                 v-if="row.default"
-                label="Default"
+                :label="copy.default"
                 severity="success"
                 size="small"
                 class="shrink-0"
@@ -1102,7 +1246,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
             >
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
             <TableCellActions
@@ -1112,14 +1256,14 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="default"
-                  label="Set as default"
+                  :label="copy.setAsDefault"
                   :disabled="row.default"
                 />
               </DropdownMenu.Group>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="remove"
-                  label="Remove"
+                  :label="copy.remove"
                   severity="danger"
                   :disabled="row.default"
                 />
@@ -1146,8 +1290,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
   import type { BillingPaymentMethod, BillingSubscription } from '../account-billing.vue'
+  import { BILLING_COPY, type BillingCopy } from '../billing-copy'
   import { formatAmount, methodLabel } from '../billing-format'
 
   export interface BillingPlanCardsProps {
@@ -1157,23 +1303,28 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     defaultMethod?: BillingPaymentMethod
     /** A request is in flight. */
     loading: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<BillingCopy>
   }
 
-  withDefaults(defineProps<BillingPlanCardsProps>(), {
+  const props = withDefaults(defineProps<BillingPlanCardsProps>(), {
     subscription: undefined,
-    defaultMethod: undefined
+    defaultMethod: undefined,
+    labels: () => ({})
   })
+
+  const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
-  const enterprisePerks = [
-    { icon: 'az az-chart-line', label: 'On-demand pricing' },
-    { icon: 'az az-arrow-down', label: 'Cut costs with commitments' },
-    { icon: 'az az-calendar', label: 'Savings Plan available' },
-    { icon: 'az az-headphones', label: 'Advanced support available' }
-  ]
+  const enterprisePerks = computed(() => [
+    { icon: 'az az-chart-line', label: copy.value.perkOnDemand },
+    { icon: 'az az-arrow-down', label: copy.value.perkCommitments },
+    { icon: 'az az-calendar', label: copy.value.perkSavingsPlan },
+    { icon: 'az az-headphones', label: copy.value.perkSupport }
+  ])
 </script>
 
 <template>
@@ -1182,9 +1333,9 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
       <Card class="w-full">
         <template #header>
           <div class="flex w-full min-w-0 items-center justify-between gap-(--spacing-md)">
-            <h2 class="text-title-sm text-(--text-default)">Subscription plan</h2>
+            <h2 class="text-title-sm text-(--text-default)">{{ copy.subscriptionPlan }}</h2>
             <Button
-              label="Change plan"
+              :label="copy.changePlan"
               variant="outline"
               size="medium"
               href="/account/account-billing/plans"
@@ -1205,7 +1356,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
                   subscription?.plan
                 }}</span>
                 <Tag
-                  label="Current plan"
+                  :label="copy.currentPlan"
                   severity="neutral"
                   size="small"
                 />
@@ -1214,22 +1365,22 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
             <KeyValueList
               variant="split"
               :loading="loading"
-              aria-label="Subscription details"
+              :aria-label="copy.subscriptionDetailsAriaLabel"
             >
-              <KeyValueList.Item label="Plan start date">
+              <KeyValueList.Item :label="copy.planStartDate">
                 <template v-if="subscription">{{ formatDate(subscription.startedAt) }}</template>
               </KeyValueList.Item>
-              <KeyValueList.Item label="Next charge date">
+              <KeyValueList.Item :label="copy.nextChargeDate">
                 <template v-if="subscription">{{ formatDate(subscription.nextChargeAt) }}</template>
               </KeyValueList.Item>
-              <KeyValueList.Item label="Next charge value">
+              <KeyValueList.Item :label="copy.nextChargeValue">
                 <CurrencyAmount
                   v-if="subscription"
                   :value="formatAmount(subscription.nextChargeAmount)"
                   size="small"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item label="Payment method">
+              <KeyValueList.Item :label="copy.paymentMethod">
                 <template v-if="defaultMethod">
                   <PaymentBrand
                     :brand="defaultMethod.brand"
@@ -1244,7 +1395,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
         </template>
         <template #footer>
           <p class="text-body-xs text-(--text-muted)">
-            Each invoice includes all usage up to the last day of the month.
+            {{ copy.invoiceUsageNote }}
           </p>
         </template>
       </Card>
@@ -1253,13 +1404,12 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     <div class="@container/plan flex min-w-0 flex-1">
       <Card class="w-full">
         <template #header>
-          <h2 class="text-title-sm text-(--text-default)">Upgrade to Enterprise</h2>
+          <h2 class="text-title-sm text-(--text-default)">{{ copy.upgradeTitle }}</h2>
         </template>
         <template #default>
           <div class="flex min-w-0 flex-col gap-(--spacing-lg)">
             <p class="text-body-sm text-(--text-muted)">
-              Higher limits, commitments that lower the price and a support team for workloads that
-              run at scale.
+              {{ copy.upgradeDescription }}
             </p>
             <ul class="grid min-w-0 grid-cols-1 gap-(--spacing-sm) @md/plan:grid-cols-2">
               <li
@@ -1285,11 +1435,11 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               href="https://example.com/pricing"
               target="_blank"
               size="small"
-              label="Pricing and plans"
+              :label="copy.pricingAndPlans"
             />
             <Button
-              label="Contact sales"
-              aria-label="Contact sales (opens in a new tab)"
+              :label="copy.contactSales"
+              :aria-label="copy.contactSalesAriaLabel"
               variant="primary"
               size="medium"
               href="https://example.com/contact-sales"

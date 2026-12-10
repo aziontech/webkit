@@ -123,7 +123,7 @@ The block takes its figures and records through props and emits every action; it
 | Prop             | Type                          | What it does                                                                                                                                   |
 | ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kpis`           | `AlertsDashboardKpis`         | The value and delta of each summary tile, by metric (`open`, `critical-high`, `raised`, `false-positives`). A metric left out reads as a dash. |
-| `labels`         | `string[]`                    | The day labels of Alerts per day.                                                                                                              |
+| `periods`        | `string[]`                    | The days of Alerts per day, one per point of each series.                                                                                      |
 | `series`         | `ChartSeries[]`               | Alerts per day, one series per severity level, colored from the severity ramp. `[]` shows the chart's empty state.                             |
 | `openByLevel`    | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]` shows No open alerts.                                             |
 | `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
@@ -131,6 +131,7 @@ The block takes its figures and records through props and emits every action; it
 | `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
 | `loading`        | `boolean`                     | The period is loading; every region shows its skeleton.                                                                                        |
 | `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                |
+| `labels`         | `AlertsDashboardLabels`       | Copy that replaces the English defaults, key by key.                                                                                           |
 | `v-model:period` | `string`                      | The selected period (`7d`, `30d`, `90d`); default `30d`. Refetch when it changes.                                                              |
 
 | Event           | Payload   | When                              |
@@ -152,7 +153,7 @@ To go live, render the block from a page that owns the request and pass what it 
   <DashboardAlerts
     v-model:period="period"
     :kpis="data?.kpis ?? {}"
-    :labels="data?.labels ?? []"
+    :periods="data?.periods ?? []"
     :series="data?.series ?? []"
     :open-by-level="data?.openByLevel ?? []"
     :types="data?.types ?? []"
@@ -183,6 +184,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `alerts-copy.ts`; pass `labels` with any key (`{ openBySeverity: 'Abertos por severidade' }`) to replace it.
 - **Title:** `Alerts`.
 - **Description:** one sentence on the page's job. `What is open, how severe it is, what kind it is and who is involved.`
 - **Tile labels:** sentence case, no parentheses. `Critical or high open`, `False positives`.
@@ -238,6 +240,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from './alerts-copy'
   import AlertsCard from './parts/alerts-card.vue'
   import EntityTable from './parts/entity-table.vue'
   import OpenAlertTable from './parts/open-alert-table.vue'
@@ -246,8 +249,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     sampleAlerts,
     sampleEntities,
     sampleKpis,
-    sampleLabels,
     sampleOpenByLevel,
+    samplePeriods,
     sampleSeries,
     sampleTypes
   } from './sample'
@@ -311,11 +314,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     status: AlertsDashboardAlertStatus
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type AlertsDashboardLabels = Partial<AlertsCopy>
+
   export interface AlertsDashboardProps {
     /** The summary tile figures. Left out, the sample renders. */
     kpis?: AlertsDashboardKpis
-    /** The day labels of Alerts per day. Left out, the sample renders. */
-    labels?: string[]
+    /** The days of Alerts per day, one per point of each series. Left out, the sample renders. */
+    periods?: string[]
     /** Alerts per day, one series per severity level. Left out, the sample renders. */
     series?: ChartSeries[]
     /** Open alerts by severity level. Left out, the sample renders. */
@@ -330,18 +336,21 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, after the name of each region in its danger alert. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AlertsDashboardLabels
   }
 
   const props = withDefaults(defineProps<AlertsDashboardProps>(), {
     kpis: undefined,
-    labels: undefined,
+    periods: undefined,
     series: undefined,
     openByLevel: undefined,
     types: undefined,
     entities: undefined,
     alerts: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -352,64 +361,54 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   type FigureFormat = 'count' | 'percentage'
 
-  const comparison = 'vs previous period'
   const activeIndex = ref<number | null>(null)
 
-  const periods = [
-    {
-      value: '7d',
-      label: 'Last 7 days'
-    },
-    {
-      value: '30d',
-      label: 'Last 30 days'
-    },
-    {
-      value: '90d',
-      label: 'Last 90 days'
-    }
-  ]
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
+
+  const periodOptions = computed(() => [
+    { value: '7d', label: copy.value.last7Days },
+    { value: '30d', label: copy.value.last30Days },
+    { value: '90d', label: copy.value.last90Days }
+  ])
 
   const periodPhrase = computed(
     () =>
-      periods.find((option) => option.value === period.value)?.label.toLowerCase() ?? 'this period'
+      periodOptions.value.find((option) => option.value === period.value)?.label.toLowerCase() ??
+      copy.value.thisPeriod
   )
 
-  const tiles: {
-    metric: AlertsDashboardMetric
-    label: string
-    description: string
-    format: FigureFormat
-  }[] = [
+  const tiles = computed<
     {
-      metric: 'open',
-      label: 'Open',
-      description: 'Alerts nobody has closed yet, at any severity.',
-      format: 'count'
-    },
+      metric: AlertsDashboardMetric
+      label: string
+      description: string
+      format: FigureFormat
+    }[]
+  >(() => [
+    { metric: 'open', label: copy.value.open, description: copy.value.openHint, format: 'count' },
     {
       metric: 'critical-high',
-      label: 'Critical or high open',
-      description: 'Open alerts at the two highest severity levels.',
+      label: copy.value.criticalHighOpen,
+      description: copy.value.criticalHighOpenHint,
       format: 'count'
     },
     {
       metric: 'raised',
-      label: 'Alerts in the period',
-      description: 'Every alert raised in the period, open or closed.',
+      label: copy.value.raised,
+      description: copy.value.raisedHint,
       format: 'count'
     },
     {
       metric: 'false-positives',
-      label: 'False positives',
-      description: 'Share of the alerts closed in the period that were marked as false positives.',
+      label: copy.value.falsePositives,
+      description: copy.value.falsePositivesHint,
       format: 'percentage'
     }
-  ]
+  ])
 
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
-  const labels = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
+  const chartPeriods = computed(() => props.periods ?? (blocked.value ? [] : samplePeriods))
   const series = computed(() => props.series ?? (blocked.value ? [] : sampleSeries))
   const openByLevel = computed(() => props.openByLevel ?? (blocked.value ? [] : sampleOpenByLevel))
   const types = computed(() => props.types ?? (blocked.value ? [] : sampleTypes))
@@ -446,21 +445,22 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   <div class="layout-boundary">
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
-        title="Alerts"
-        description="What is open, how severe it is, what kind it is and who is involved."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <div class="shrink-0">
             <Select
-              :options="periods"
+              :options="periodOptions"
               variant="ghost"
               v-model="period"
               size="medium"
               :display-value="
-                (value) => periods.find((option) => option.value === value)?.label ?? String(value)
+                (value) =>
+                  periodOptions.find((option) => option.value === value)?.label ?? String(value)
               "
             >
-              <Select.Trigger aria-label="Period" />
+              <Select.Trigger :aria-label="copy.period" />
               <Select.Content />
             </Select>
           </div>
@@ -469,13 +469,13 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load the alerts. ${error}`"
-        action-label="Retry"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
         data-testid="dashboard-alerts__error"
         @action="retry"
       />
 
-      <section aria-label="Summary">
+      <section :aria-label="copy.summary">
         <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
           <li
             v-for="tile in tiles"
@@ -487,7 +487,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :value="kpis[tile.metric]?.value ?? null"
               :format-value="formatters[tile.format]"
               :delta="kpis[tile.metric]?.delta ?? null"
-              :delta-label="comparison"
+              :delta-label="copy.comparison"
               inverse
               :loading="loading"
               :error="error"
@@ -504,8 +504,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         v-if="nothing"
         bordered
         icon="az az-bell"
-        :title="`No alerts in the ${periodPhrase}`"
-        description="Alerts appear here when a detection rule flags a user, a device or a service account."
+        :title="copy.emptyTitle(periodPhrase)"
+        :description="copy.emptyDescription"
         data-testid="dashboard-alerts__empty"
       >
         <template
@@ -513,7 +513,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           #actions
         >
           <Button
-            label="Show the last 90 days"
+            :label="copy.showLast90Days"
             variant="outline"
             size="medium"
             @click="period = '90d'"
@@ -527,19 +527,19 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       >
         <AlertsCard
           :span="8"
-          title="Alerts per day"
-          hint="Alerts raised each day, stacked by severity level."
-          region="alerts per day"
+          :title="copy.alertsPerDay"
+          :hint="copy.alertsPerDayHint"
+          :region="copy.alertsPerDayRegion"
           :error="error"
         >
           <Chart
             v-model:active-index="activeIndex"
             :series="series"
-            :labels="labels"
+            :labels="chartPeriods"
             :format-value="formatters.count"
             :height="240"
-            empty-title="No alerts in this period"
-            :empty-description="`Nothing was raised in the ${periodPhrase}. Select a longer period.`"
+            :empty-title="copy.noAlertsInPeriod"
+            :empty-description="copy.alertsPerDayEmpty(periodPhrase)"
             :loading="loading"
           >
             <Chart.Grid />
@@ -559,47 +559,50 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :levels="openByLevel"
           :loading="loading"
           :error="error"
+          :labels="labels"
         />
 
         <AlertsCard
           :span="4"
-          title="By type"
-          hint="Alerts raised in the period, by the kind of behavior that raised them."
-          region="alerts by type"
+          :title="copy.byType"
+          :hint="copy.byTypeHint"
+          :region="copy.byTypeRegion"
           :error="error"
         >
           <BarList
             :items="types"
             :format-value="formatters.count"
-            empty-title="No alerts in this period"
+            :empty-title="copy.noAlertsInPeriod"
             :loading="loading"
-            aria-label="Alerts by type"
+            :aria-label="copy.byTypeList"
           />
         </AlertsCard>
 
         <AlertsCard
           :span="8"
-          title="Highest risk"
-          hint="The entities with the highest risk score, from the severity and number of their open alerts."
-          region="highest risk"
+          :title="copy.highestRisk"
+          :hint="copy.highestRiskHint"
+          :region="copy.highestRiskRegion"
           :error="error"
         >
           <EntityTable
             :entities="entities"
             :loading="loading"
+            :labels="labels"
           />
         </AlertsCard>
 
         <AlertsCard
           :span="12"
-          title="Open alerts"
-          hint="Every open alert, most severe first."
-          region="open alerts"
+          :title="copy.openAlerts"
+          :hint="copy.openAlertsHint"
+          :region="copy.openAlertsRegion"
           :error="error"
         >
           <OpenAlertTable
             :alerts="alerts"
             :loading="loading"
+            :labels="labels"
           />
         </AlertsCard>
       </div>
@@ -628,7 +631,7 @@ export const sampleKpis: AlertsDashboardKpis = {
   'false-positives': { value: 6, delta: -14.3 }
 }
 
-export const sampleLabels: string[] = [
+export const samplePeriods: string[] = [
   'Oct 12',
   'Oct 13',
   'Oct 14',
@@ -936,6 +939,78 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
 ]
 ```
 
+## `alerts-copy.ts`
+
+```ts
+export const ALERTS_COPY = {
+  title: 'Alerts',
+  description: 'What is open, how severe it is, what kind it is and who is involved.',
+  period: 'Period',
+  last7Days: 'Last 7 days',
+  last30Days: 'Last 30 days',
+  last90Days: 'Last 90 days',
+  thisPeriod: 'this period',
+  comparison: 'vs previous period',
+  loadError: (error: string) => `Couldn't load the alerts. ${error}`,
+  retry: 'Retry',
+
+  summary: 'Summary',
+  open: 'Open',
+  openHint: 'Alerts nobody has closed yet, at any severity.',
+  criticalHighOpen: 'Critical or high open',
+  criticalHighOpenHint: 'Open alerts at the two highest severity levels.',
+  raised: 'Alerts in the period',
+  raisedHint: 'Every alert raised in the period, open or closed.',
+  falsePositives: 'False positives',
+  falsePositivesHint:
+    'Share of the alerts closed in the period that were marked as false positives.',
+
+  emptyTitle: (period: string) => `No alerts in the ${period}`,
+  emptyDescription:
+    'Alerts appear here when a detection rule flags a user, a device or a service account.',
+  showLast90Days: 'Show the last 90 days',
+
+  alertsPerDay: 'Alerts per day',
+  alertsPerDayHint: 'Alerts raised each day, stacked by severity level.',
+  alertsPerDayRegion: 'alerts per day',
+  noAlertsInPeriod: 'No alerts in this period',
+  alertsPerDayEmpty: (period: string) =>
+    `Nothing was raised in the ${period}. Select a longer period.`,
+
+  byType: 'By type',
+  byTypeHint: 'Alerts raised in the period, by the kind of behavior that raised them.',
+  byTypeRegion: 'alerts by type',
+  byTypeList: 'Alerts by type',
+
+  highestRisk: 'Highest risk',
+  highestRiskHint:
+    'The entities with the highest risk score, from the severity and number of their open alerts.',
+  highestRiskRegion: 'highest risk',
+  entityColumn: 'Entity',
+  typeColumn: 'Type',
+  riskScoreColumn: 'Risk score',
+  openAlertsColumn: 'Open alerts',
+  noEntitiesTitle: 'No entities at risk yet',
+  noEntitiesDescription: 'Entities appear here once an alert names them.',
+
+  openAlerts: 'Open alerts',
+  openAlertsHint: 'Every open alert, most severe first.',
+  openAlertsRegion: 'open alerts',
+  severityColumn: 'Severity',
+  alertColumn: 'Alert',
+  openedColumn: 'Opened',
+  statusColumn: 'Status',
+  noOpenAlertsTitle: 'No open alerts',
+  noOpenAlertsDescription:
+    'Alerts appear here when a detection rule matches. Select a longer period to see closed ones.',
+
+  openBySeverity: 'Open by severity',
+  allClosedDescription: 'Every alert raised in the period has been closed.'
+}
+
+export type AlertsCopy = typeof ALERTS_COPY
+```
+
 ## `parts/alerts-card.vue`
 
 ```ts
@@ -992,6 +1067,7 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardEntity } from '../dashboard-alerts.vue'
 
   export interface EntityTableProps {
@@ -999,11 +1075,18 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     entities: AlertsDashboardEntity[]
     /** The period is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  const props = withDefaults(defineProps<EntityTableProps>(), { loading: false })
+  const props = withDefaults(defineProps<EntityTableProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const TOP_ENTITIES = 6
+
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
 
   const rows = computed<AlertsDashboardEntity[]>(() =>
     props.loading && !props.entities.length
@@ -1018,35 +1101,35 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
       : props.entities.slice(0, TOP_ENTITIES)
   )
 
-  const entityColumns: TableColumn[] = [
+  const entityColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'name',
-      header: 'Entity',
+      header: copy.value.entityColumn,
       align: 'start',
       principal: true,
       grow: 2
     },
     {
       accessorKey: 'type',
-      header: 'Type',
+      header: copy.value.typeColumn,
       align: 'start',
       minWidth: 136
     },
     {
       accessorKey: 'score',
-      header: 'Risk score',
+      header: copy.value.riskScoreColumn,
       align: 'start',
       sortable: true,
       minWidth: 160
     },
     {
       accessorKey: 'alerts',
-      header: 'Open alerts',
+      header: copy.value.openAlertsColumn,
       align: 'end',
       sortable: true,
       minWidth: 104
     }
-  ]
+  ])
 </script>
 
 <template>
@@ -1054,7 +1137,7 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     v-if="loading || entities.length"
     :data="rows"
     :columns="entityColumns"
-    aria-label="Highest risk"
+    :aria-label="copy.highestRisk"
     row-key="id"
     sortable
     density="compact"
@@ -1082,8 +1165,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     v-else
     size="small"
     icon="az az-users"
-    title="No entities at risk yet"
-    description="Entities appear here once an alert names them."
+    :title="copy.noEntitiesTitle"
+    :description="copy.noEntitiesDescription"
   />
 </template>
 ```
@@ -1098,7 +1181,9 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import type { TagSeverity } from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardAlert, AlertsDashboardAlertStatus } from '../dashboard-alerts.vue'
 
   export interface OpenAlertTableProps {
@@ -1106,45 +1191,52 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     alerts: AlertsDashboardAlert[]
     /** The period is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  withDefaults(defineProps<OpenAlertTableProps>(), { loading: false })
+  const props = withDefaults(defineProps<OpenAlertTableProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
-  const alertColumns: TableColumn[] = [
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
+
+  const alertColumns = computed<TableColumn[]>(() => [
     {
       accessorKey: 'rank',
       id: 'severity',
-      header: 'Severity',
+      header: copy.value.severityColumn,
       align: 'start',
       sortable: true,
       minWidth: 120
     },
     {
       accessorKey: 'title',
-      header: 'Alert',
+      header: copy.value.alertColumn,
       align: 'start',
       principal: true,
       grow: 2
     },
     {
       accessorKey: 'entity',
-      header: 'Entity',
+      header: copy.value.entityColumn,
       align: 'start',
       minWidth: 160
     },
     {
       accessorKey: 'opened',
-      header: 'Opened',
+      header: copy.value.openedColumn,
       align: 'start',
       minWidth: 136
     },
     {
       accessorKey: 'status',
-      header: 'Status',
+      header: copy.value.statusColumn,
       align: 'start',
       minWidth: 128
     }
-  ]
+  ])
 
   const statusSeverity: Record<AlertsDashboardAlertStatus, TagSeverity> = {
     Open: 'neutral',
@@ -1187,8 +1279,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     v-else
     size="small"
     icon="az az-bell"
-    title="No open alerts"
-    description="Alerts appear here when a detection rule matches. Select a longer period to see closed ones."
+    :title="copy.noOpenAlertsTitle"
+    :description="copy.noOpenAlertsDescription"
   />
 </template>
 ```
@@ -1203,6 +1295,7 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
+  import { ALERTS_COPY, type AlertsCopy } from '../alerts-copy'
   import type { AlertsDashboardLevelCount } from '../dashboard-alerts.vue'
 
   export interface OpenBySeverityProps {
@@ -1212,16 +1305,24 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     loading?: boolean
     /** Why the period could not load. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AlertsCopy>
   }
 
-  const props = withDefaults(defineProps<OpenBySeverityProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<OpenBySeverityProps>(), {
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
+
+  const copy = computed<AlertsCopy>(() => ({ ...ALERTS_COPY, ...props.labels }))
 
   const openTotal = computed(() => props.levels.reduce((sum, level) => sum + level.count, 0))
 </script>
 
 <template>
   <div class="lg:col-span-4">
-    <Card title="Open by severity">
+    <Card :title="copy.openBySeverity">
       <template #default>
         <div
           v-if="error"
@@ -1271,8 +1372,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
           v-else
           size="small"
           icon="az az-circle-check"
-          title="No open alerts"
-          description="Every alert raised in the period has been closed."
+          :title="copy.noOpenAlertsTitle"
+          :description="copy.allClosedDescription"
         />
       </template>
     </Card>

@@ -25,6 +25,7 @@
  "guidelinesFile": "blocks/dashboard/dashboard-switcher/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "switcher-copy.ts",
   "use-dashboard-switcher.ts",
   "parts/switcher-charts.vue",
   "parts/switcher-controls.vue",

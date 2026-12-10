@@ -80,6 +80,7 @@ A row of headline figures inside a `RegistrationFrame`.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `site-copy.ts`; pass `labels` with any key (`{ startForFree: 'Comece grátis' }`) to replace it.
 - **Hero title:** the outcome in sentence case, under ten words. **Eyebrow:** the product name: `Functions`.
 - **Hero actions:** match the bar's wording and capitalization (`Start for free`, `Talk to sales`).
 - **Figures:** a number and a short noun phrase.
@@ -124,32 +125,41 @@ Each variant is the same screen in another state: `get_block("shell/shell-site",
   import Spacer from '@aziontech/ui/spacer'
   import Stats from '@aziontech/ui/stats'
   import Texture from '@aziontech/ui/texture'
+  import { computed } from 'vue'
 
   import { sampleFigures, sampleFooter, sampleNavigation } from './sample'
+  import { SITE_COPY, type SiteCopy } from './site-copy'
+
+  export type ShellSiteLabels = Partial<SiteCopy>
 
   export interface ShellSiteProps {
     /** The header's menus and actions. Left out, the sample azion.com navigation renders. */
     navigation?: SiteLayoutNavigation
     /** The footer's columns, socials and status line. Left out, the sample footer renders. */
     footer?: SiteLayoutFooter
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ShellSiteLabels
   }
 
-  withDefaults(defineProps<ShellSiteProps>(), {
+  const props = withDefaults(defineProps<ShellSiteProps>(), {
     navigation: () => sampleNavigation,
-    footer: () => sampleFooter
+    footer: () => sampleFooter,
+    labels: () => ({})
   })
 
   defineSlots<{
     /** The page's sections: the route's view; a sample landing page stands in for RouterView. */
     default(): unknown
   }>()
+
+  const copy = computed<SiteCopy>(() => ({ ...SITE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SiteLayout
     :navigation="navigation"
     :footer="footer"
-    search-placeholder="Search azion.com"
+    :search-placeholder="copy.searchPlaceholder"
   >
     <slot>
       <Hero
@@ -159,20 +169,20 @@ Each variant is the same screen in another state: `get_block("shell/shell-site",
       >
         <Hero.Title
           :align="'center'"
-          eyebrow="Functions"
+          :eyebrow="copy.heroEyebrow"
           eyebrow-prefix="//"
-          title="Run serverless code at the edge"
-          description="Functions execute on 100+ data centers worldwide, with no servers to provision and nothing to scale by hand."
+          :title="copy.heroTitle"
+          :description="copy.heroDescription"
         >
           <template #actions>
             <Button
-              label="Start for free"
+              :label="copy.startForFree"
               variant="primary"
               size="large"
               href="https://console.azion.com/signup"
             />
             <Button
-              label="Talk to sales"
+              :label="copy.talkToSales"
               variant="outline"
               size="large"
               href="/en/contact/"
@@ -648,4 +658,21 @@ export const sampleFigures = [
   { value: '24', suffix: '/7', label: 'Support on every plan' },
   { value: '99.99', suffix: '%', label: 'Availability, contractual' }
 ]
+```
+
+## `site-copy.ts`
+
+```ts
+export const SITE_COPY = {
+  searchPlaceholder: 'Search azion.com',
+
+  heroEyebrow: 'Functions',
+  heroTitle: 'Run serverless code at the edge',
+  heroDescription:
+    'Functions execute on 100+ data centers worldwide, with no servers to provision and nothing to scale by hand.',
+  startForFree: 'Start for free',
+  talkToSales: 'Talk to sales'
+}
+
+export type SiteCopy = typeof SITE_COPY
 ```

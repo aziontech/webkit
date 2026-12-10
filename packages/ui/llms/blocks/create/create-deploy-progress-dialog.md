@@ -114,6 +114,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `deploy-progress-dialog-copy.ts`; pass `labels` with any key (`{ retryFailed: 'Tentar de novo as que falharam' }`) to replace it.
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
@@ -174,6 +175,10 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import {
+    DEPLOY_PROGRESS_DIALOG_COPY,
+    type DeployProgressDialogCopy
+  } from './deploy-progress-dialog-copy'
   import { sampleRunningItems } from './sample'
 
   /** Where one Deployment Setting is in the run. */
@@ -193,11 +198,16 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     message?: string
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeployProgressDialogLabels = Partial<DeployProgressDialogCopy>
+
   export interface DeployProgressDialogProps {
     /** The resource being deployed, shown as the page heading. */
     resourceName?: string
     /** Every Deployment Setting of the run with its status. Left out, the sample renders. */
     items?: DeployProgressDialogItem[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployProgressDialogLabels
   }
 
   interface StatusMeta {
@@ -207,7 +217,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
   const props = withDefaults(defineProps<DeployProgressDialogProps>(), {
     resourceName: 'web-app',
-    items: undefined
+    items: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -224,12 +235,17 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
   const RUN_TOAST = 'deploy-progress-dialog-run'
 
-  const STATUS_TAG: Record<DeployProgressDialogStatus, StatusMeta> = {
-    queued: { label: 'Queued', severity: 'neutral' },
-    deploying: { label: 'Deploying', severity: 'info' },
-    done: { label: 'Done', severity: 'success' },
-    failed: { label: 'Failed', severity: 'danger' }
-  }
+  const copy = computed<DeployProgressDialogCopy>(() => ({
+    ...DEPLOY_PROGRESS_DIALOG_COPY,
+    ...props.labels
+  }))
+
+  const STATUS_TAG = computed<Record<DeployProgressDialogStatus, StatusMeta>>(() => ({
+    queued: { label: copy.value.statusQueued, severity: 'neutral' },
+    deploying: { label: copy.value.statusDeploying, severity: 'info' },
+    done: { label: copy.value.statusDone, severity: 'success' },
+    failed: { label: copy.value.statusFailed, severity: 'danger' }
+  }))
 
   const MARK: Partial<Record<DeployProgressDialogStatus, OutcomeIconSeverity>> = {
     done: 'success',
@@ -264,14 +280,18 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   const partial = computed(() => !running.value && counts.value.failed > 0)
 
   const filterOptions = computed(() => [
-    { value: 'all', label: 'All' },
+    { value: 'all', label: copy.value.filterAll },
     {
       value: 'remaining',
-      label: `Remaining ${counts.value.total - counts.value.settled}`,
+      label: copy.value.filterRemaining(counts.value.total - counts.value.settled),
       disabled: counts.value.total === counts.value.settled
     },
-    { value: 'failed', label: `Failed ${counts.value.failed}`, disabled: !counts.value.failed },
-    { value: 'done', label: `Done ${counts.value.done}`, disabled: !counts.value.done }
+    {
+      value: 'failed',
+      label: copy.value.filterFailed(counts.value.failed),
+      disabled: !counts.value.failed
+    },
+    { value: 'done', label: copy.value.filterDone(counts.value.done), disabled: !counts.value.done }
   ])
 
   const visibleItems = computed(() => {
@@ -281,25 +301,25 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     return items.value.filter((item) => item.status === filter.value)
   })
 
-  const noun = (count: number) => (count === 1 ? 'Deployment Setting' : 'Deployment Settings')
+  const noun = (count: number) => copy.value.settingsNoun(count)
 
   const title = computed(() => {
     const { total, done, failed, settled } = counts.value
-    if (running.value) return `Deploying… ${settled} of ${total} done`
-    if (failed) return `Deployed ${done} of ${total} ${noun(total)}`
-    return `Deployed ${total} ${noun(total)}`
+    if (running.value) return copy.value.titleRunning(settled, total)
+    if (failed) return copy.value.titlePartial(done, total, noun(total))
+    return copy.value.titleDeployed(total, noun(total))
   })
 
   const tally = computed(() =>
     counts.value.failed || running.value
-      ? `${counts.value.done} succeeded, ${counts.value.failed} failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live.`
-      : `All ${counts.value.done} succeeded and are live.`
+      ? copy.value.tallyPartial(counts.value.done, counts.value.failed)
+      : copy.value.tallyDeployed(counts.value.done)
   )
 
   const outcomeSeverity = computed(() => (counts.value.failed ? 'warning' : 'success'))
 
   const emptyLabel = computed(() =>
-    filter.value === 'failed' ? 'Nothing failed.' : 'Nothing in this state.'
+    filter.value === 'failed' ? copy.value.emptyFailed : copy.value.emptyState
   )
 
   const edit = () => {
@@ -336,19 +356,19 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     }
     if (running.value) {
       toast.loading(title.value, {
-        description: `${props.resourceName} to every project these settings reach. It keeps running if you leave.`,
+        description: copy.value.toastRunningDescription(props.resourceName),
         id: RUN_TOAST
       })
       return
     }
     if (outcomeSeen.value) return
     const actions = [
-      { label: 'Edit', onClick: edit },
-      { label: 'Redeploy', onClick: redeploy }
+      { label: copy.value.toastEdit, onClick: edit },
+      { label: copy.value.toastRedeploy, onClick: redeploy }
     ]
     if (failed) {
-      toast.error(`Deployed ${done} of ${total} ${noun(total)}.`, {
-        description: `${failed} failed and kept its version. The ones that succeeded stay live.`,
+      toast.error(`${copy.value.titlePartial(done, total, noun(total))}.`, {
+        description: copy.value.toastFailedDescription(failed),
         duration: 0,
         closable: true,
         actions,
@@ -356,8 +376,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       })
       return
     }
-    toast.success(`Deployed ${total} ${noun(total)}.`, {
-      description: `${props.resourceName} serves every project they reach.`,
+    toast.success(`${copy.value.titleDeployed(total, noun(total))}.`, {
+      description: copy.value.toastDeployedDescription(props.resourceName),
       duration: 0,
       closable: true,
       actions,
@@ -391,7 +411,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     <header class="flex min-w-0 flex-col gap-(--spacing-2xs)">
       <h1 class="text-balance text-title-md text-(--text-default)">{{ resourceName }}</h1>
       <p class="text-body-md text-(--text-muted)">
-        Deploys to {{ items.length }} {{ noun(items.length) }}, each going live on its own.
+        {{ copy.pageDescription(items.length, noun(items.length)) }}
       </p>
     </header>
     <div
@@ -400,7 +420,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     >
       <slot name="actions">
         <Button
-          label="Show progress"
+          :label="copy.showProgress"
           variant="outline"
           size="medium"
           icon="az az-list"
@@ -421,7 +441,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
               :severity="outcomeSeverity"
               size="large"
               animated
-              :aria-label="counts.failed ? 'Some failed' : 'Succeeded'"
+              :aria-label="counts.failed ? copy.outcomeSomeFailed : copy.outcomeSucceeded"
               class="shrink-0"
             />
             <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
@@ -442,14 +462,14 @@ Each variant is the same screen in another state: `get_block("create/create-depl
               <Progress
                 :value="percent"
                 data-testid="create-deploy-progress-dialog__progress"
-                aria-label="Deploy progress"
+                :aria-label="copy.progressLabel"
                 size="small"
               />
               <p
                 v-if="activeName"
                 class="truncate text-body-sm text-(--text-muted)"
               >
-                Deploying {{ activeName }}
+                {{ copy.deployingName(activeName) }}
               </p>
             </div>
 
@@ -457,14 +477,14 @@ Each variant is the same screen in another state: `get_block("create/create-depl
               v-if="running || counts.failed"
               v-model="filter"
               :options="filterOptions"
-              aria-label="Filter deploys by status"
+              :aria-label="copy.filterLabel"
               size="small"
               class="self-start"
             />
 
             <Item.List
               v-if="visibleItems.length"
-              aria-label="Deployment Settings"
+              :aria-label="copy.listLabel"
             >
               <Item
                 v-for="item in visibleItems"
@@ -534,7 +554,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             >
               <Button
                 class="w-full"
-                label="Retry failed"
+                :label="copy.retryFailed"
                 variant="secondary"
                 size="medium"
                 icon="az az-refresh"
@@ -544,7 +564,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             <div class="w-full md:w-fit">
               <Button
                 class="w-full"
-                :label="running ? 'Hide' : 'Close'"
+                :label="running ? copy.hide : copy.close"
                 :variant="partial ? 'outline' : 'primary'"
                 size="medium"
                 @click="open = false"
@@ -612,4 +632,64 @@ export const sampleDroppedFiles = [
   { path: 'dist/assets/logo.svg', size: 2_946 },
   { path: 'dist/robots.txt', size: 68 }
 ]
+```
+
+## `deploy-progress-dialog-copy.ts`
+
+```ts
+export const DEPLOY_PROGRESS_DIALOG_COPY = {
+  settingsNoun: (count: number) => (count === 1 ? 'Deployment Setting' : 'Deployment Settings'),
+  pageDescription: (count: number, noun: string) =>
+    `Deploys to ${count} ${noun}, each going live on its own.`,
+  showProgress: 'Show progress',
+
+  statusQueued: 'Queued',
+  statusDeploying: 'Deploying',
+  statusDone: 'Done',
+  statusFailed: 'Failed',
+
+  filterAll: 'All',
+  filterRemaining: (count: number) => `Remaining ${count}`,
+  filterFailed: (count: number) => `Failed ${count}`,
+  filterDone: (count: number) => `Done ${count}`,
+  filterLabel: 'Filter deploys by status',
+
+  titleRunning: (settled: number, total: number) => `Deploying… ${settled} of ${total} done`,
+  titlePartial: (done: number, total: number, noun: string) =>
+    `Deployed ${done} of ${total} ${noun}`,
+  titleDeployed: (total: number, noun: string) => `Deployed ${total} ${noun}`,
+  tallyPartial: (done: number, failed: number) =>
+    `${done} succeeded, ${failed} failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live.`,
+  tallyDeployed: (done: number) => `All ${done} succeeded and are live.`,
+  outcomeSomeFailed: 'Some failed',
+  outcomeSucceeded: 'Succeeded',
+  progressLabel: 'Deploy progress',
+  deployingName: (name: string) => `Deploying ${name}`,
+  listLabel: 'Deployment Settings',
+  emptyFailed: 'Nothing failed.',
+  emptyState: 'Nothing in this state.',
+  retryFailed: 'Retry failed',
+  hide: 'Hide',
+  close: 'Close',
+
+  toastRunningDescription: (resource: string) =>
+    `${resource} to every project these settings reach. It keeps running if you leave.`,
+  toastEdit: 'Edit',
+  toastRedeploy: 'Redeploy',
+  toastFailedDescription: (failed: number) =>
+    `${failed} failed and kept its version. The ones that succeeded stay live.`,
+  toastDeployedDescription: (resource: string) => `${resource} serves every project they reach.`,
+
+  dropTitle: 'New production deployment',
+  dropEnvironment: 'Production',
+  dropDescription: (resource: string, count: number, noun: string) =>
+    `These files ship as the new production version of ${resource}, replacing the one serving now. Production deploys with ${count} ${noun}.`,
+  droppedFiles: 'Dropped files',
+  dropManifest: (count: number, size: string) => `${count} files · ${size}`,
+  dropMoreFiles: (count: number) => `and ${count} more`,
+  cancel: 'Cancel',
+  deployToProduction: 'Deploy to production'
+}
+
+export type DeployProgressDialogCopy = typeof DEPLOY_PROGRESS_DIALOG_COPY
 ```

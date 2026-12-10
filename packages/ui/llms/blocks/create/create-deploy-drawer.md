@@ -157,6 +157,7 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/deploy-drawer-copy.ts`; pass `labels` with any key (`{ projectsImpacted: 'Projetos afetados' }`) to replace it.
 - **Trigger, title, commit:** "Deploy" on all three; "Build and deployment" as the title only while a build runs first.
 - **Section hints:** one sentence on what the section decides, e.g. "The project whose domains serve the service."
 - **Version control:** "Change version", named "Change version of <resource>" for assistive technology; search placeholder and `aria-label` "Search versions"; footer "Load 10 more".
@@ -232,6 +233,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './lib/deploy-drawer-copy'
   import BuildItem from './parts/build-item.vue'
   import DeployDrawerFrame from './parts/deploy-drawer-frame.vue'
   import DeployLoading from './parts/deploy-loading.vue'
@@ -276,6 +278,9 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     DeployDrawerVersion
   } from './types'
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type DeployDrawerLabels = Partial<DeployDrawerCopy>
+
   export interface DeployDrawerProps {
     /** The resources and their dependencies. Left out, the sample renders. */
     resources?: DeployDrawerResource[]
@@ -303,6 +308,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     impactedLoading?: boolean
     /** Why Deploy cannot run, said in the footer; empty leaves Deploy to the other states. */
     blocker?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DeployDrawerLabels
   }
 
   const props = withDefaults(defineProps<DeployDrawerProps>(), {
@@ -318,7 +325,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     dependenciesOpen: false,
     dependenciesLoadingKeys: () => [],
     impactedLoading: false,
-    blocker: ''
+    blocker: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -338,6 +346,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     /** Alerts under the environment choices, for what the chosen environment changes. */
     'environment-alerts'(props: { environment: string; project: DeployDrawerProject }): unknown
   }>()
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const pending = computed(() => props.loading || props.error !== '')
   const resources = computed<DeployDrawerResource[]>(
@@ -393,9 +403,8 @@ Each variant is the same screen in another state: `get_block("create/create-depl
         .filter((row) => row.versions.length && versionOf(row)?.id !== liveVersionId(row)).length
   )
 
-  const changeSummary = computed(
-    () =>
-      `${changeCount.value} ${changeCount.value === 1 ? 'change goes' : 'changes go'} live in ${environment.value}.`
+  const changeSummary = computed(() =>
+    copy.value.changeSummary(changeCount.value, environment.value)
   )
 
   const blockerId = useId()
@@ -421,7 +430,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       props.dependenciesLoadingKeys.length > 0
   )
 
-  const title = computed(() => (props.build ? 'Build and deployment' : 'Deploy'))
+  const title = computed(() => (props.build ? copy.value.buildTitle : copy.value.deploy))
 
   const submit = (event: Event) => {
     if (blocked.value) return
@@ -446,17 +455,21 @@ Each variant is the same screen in another state: `get_block("create/create-depl
     :title="title"
     :blocked="blocked"
     :reason-id="blocker ? blockerId : ''"
+    :labels="labels"
     @submit="submit"
   >
     <Transition
       mode="out-in"
       enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <DeployLoading v-if="loading" />
+      <DeployLoading
+        v-if="loading"
+        :labels="labels"
+      />
 
       <SettingsGroup
         v-else-if="error"
-        label="Deploy targets"
+        :label="copy.deployTargets"
       >
         <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
           <Alert
@@ -464,7 +477,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             :label="error"
           />
           <Button
-            label="Retry"
+            :label="copy.retry"
             variant="outline"
             size="small"
             icon="az az-refresh"
@@ -479,12 +492,13 @@ Each variant is the same screen in another state: `get_block("create/create-depl
       >
         <legend class="sr-only">{{ title }}</legend>
         <SettingsGroup
-          label="Resources"
-          hint="The service version this deployment sends live, and the version of every module and integration it references."
+          :label="copy.resources"
+          :hint="copy.resourcesHint"
         >
           <BuildItem
             v-if="build"
             :build="build"
+            :labels="labels"
           />
           <DeployResourcesCard
             v-else
@@ -492,6 +506,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             :resources="resources"
             :dependencies-open="dependenciesOpen"
             :dependencies-loading-keys="dependenciesLoadingKeys"
+            :labels="labels"
           />
         </SettingsGroup>
 
@@ -501,25 +516,27 @@ Each variant is the same screen in another state: `get_block("create/create-depl
           class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
         >
           <SettingsGroup
-            label="Project"
-            hint="The project whose domains serve the service. Create one to deploy it on a new domain."
+            :label="copy.project"
+            :hint="copy.projectHint"
           >
             <ProjectCard
               v-model:project-mode="projectMode"
               v-model:project-id="projectId"
               :project="project"
               :project-groups="projectGroups"
+              :labels="labels"
             />
           </SettingsGroup>
 
           <SettingsGroup
-            label="Environment"
-            hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+            :label="copy.environment"
+            :hint="copy.environmentHint"
           >
             <EnvironmentChoices
               v-model="environment"
               :environments="environmentChoices"
               name="service-deploy-environment"
+              :labels="labels"
             />
 
             <slot
@@ -531,12 +548,13 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
           <SettingsGroup
             v-if="impacted.length"
-            label="Projects impacted"
-            hint="This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve."
+            :label="copy.projectsImpacted"
+            :hint="copy.projectsImpactedHint"
           >
             <ImpactedProjects
               :impacted="impacted"
               :loading="impactedLoading"
+              :labels="labels"
             />
           </SettingsGroup>
         </div>
@@ -545,7 +563,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
           class="sr-only"
           role="status"
         >
-          {{ impactedLoading ? 'Loading the projects this deployment reaches' : '' }}
+          {{ impactedLoading ? copy.loadingImpacted : '' }}
         </span>
       </fieldset>
     </Transition>
@@ -1400,10 +1418,120 @@ export const sampleServiceEnvironments: DeployDrawerEnvironment[] = [
 ## `lib/list-format.ts`
 
 ```ts
-export function listFormat(names: string[]): string {
+import { DEPLOY_DRAWER_COPY } from './deploy-drawer-copy'
+
+export function listFormat(names: string[], and: string = DEPLOY_DRAWER_COPY.listAnd): string {
   return names.length > 1
-    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    ? `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}`
     : (names[0] ?? '')
+}
+```
+
+## `lib/deploy-drawer-copy.ts`
+
+```ts
+export const DEPLOY_DRAWER_COPY = {
+  deploy: 'Deploy',
+  buildTitle: 'Build and deployment',
+  cancel: 'Cancel',
+  shortcutGroup: 'Drawer',
+  deployTargets: 'Deploy targets',
+  retry: 'Retry',
+  changeSummary: (count: number, environment: string) =>
+    `${count} ${count === 1 ? 'change goes' : 'changes go'} live in ${environment}.`,
+
+  resources: 'Resources',
+  resourcesHint:
+    'The service version this deployment sends live, and the version of every module and integration it references.',
+  project: 'Project',
+  projectHint:
+    'The project whose domains serve the service. Create one to deploy it on a new domain.',
+  environment: 'Environment',
+  environmentHint:
+    'Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project.',
+  projectsImpacted: 'Projects impacted',
+  projectsImpactedHint:
+    'This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve.',
+  loadingImpacted: 'Loading the projects this deployment reaches',
+  loadingTargets: 'Loading the resources and environments for this deployment.',
+  frameResourcesHint:
+    'Everything this project serves, at the version this deployment sends live, with the version of every dependency they reference.',
+  frameEnvironmentHint:
+    'Where the deployment goes live. Each environment goes live with its own Deployment Settings.',
+
+  building: 'Building… Project and environment unlock when the build finishes.',
+
+  ready: 'Ready',
+  noReadyVersion: 'No ready version',
+  dependencies: 'Dependencies',
+  noDependencies: (name: string) => `${name} references no other resources.`,
+  sharedDependency: (name: string, others: string) =>
+    `${name} is shared, so it deploys at one version. Changing it here changes it for ${others} too.`,
+  alsoReferencedBy: (others: string) => `Also referenced by ${others}.`,
+  sharedLabel: (others: string) => `Shared, also referenced by ${others}`,
+  shared: 'Shared',
+  buildToDeploy: 'Build a version to deploy it.',
+  loadingDependencies: 'Loading dependencies',
+  listAnd: 'and',
+
+  buildVersion: 'Build version',
+  buildVersionOf: (name: string) => `Build a version of ${name}`,
+  changeVersion: 'Change version',
+  changeVersionOf: (name: string) => `Change version of ${name}`,
+  versionsShown: (shown: number, total: number) => `${shown} of ${total} Ready versions`,
+  versionsCount: (total: number) => `${total} Ready versions`,
+  searchVersions: 'Search versions',
+  versionLabel: (name: string, active: boolean, author: string, ago: string) =>
+    `${name}${active ? ', active' : ''}, by ${author}, ${ago}`,
+  active: 'Active',
+  loadMore: (count: number) => `Load ${count} more`,
+
+  useExisting: 'Use existing',
+  createNew: 'Create new',
+  newTag: 'New',
+  newProjectDomains: 'Gets its domains on the first deploy.',
+  change: 'Change',
+  lastUsed: 'Last used',
+  projectsServing: (service: string) => `Projects serving ${service}`,
+
+  projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
+  impactedIn: (environment: string, count: number) =>
+    `Projects impacted in ${environment} (${count})`,
+  selected: 'Selected',
+
+  openInNewTab: (domain: string) => `Open ${domain} in a new tab`,
+  moreDomains: (count: number) => `${count} more domains`,
+  searchDomains: 'Search domains',
+
+  toastEdit: 'Edit',
+  toastRedeploy: 'Redeploy'
+}
+
+export type DeployDrawerCopy = typeof DEPLOY_DRAWER_COPY
+```
+
+## `composables/use-project-card-copy.ts`
+
+```ts
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
+
+import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
+import type { DeployDrawerProjectMode } from '../types'
+
+export interface UseProjectCardCopyReturn {
+  copy: ComputedRef<DeployDrawerCopy>
+  projectModes: ComputedRef<{ value: DeployDrawerProjectMode; label: string }[]>
+}
+
+export function useProjectCardCopy(
+  labels: MaybeRefOrGetter<Partial<DeployDrawerCopy> | undefined>
+): UseProjectCardCopyReturn {
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...toValue(labels) }))
+  const projectModes = computed(() => [
+    { value: 'existing' as const, label: copy.value.useExisting },
+    { value: 'new' as const, label: copy.value.createNew }
+  ])
+  return { copy, projectModes }
 }
 ```
 
@@ -1415,15 +1543,21 @@ export function listFormat(names: string[]): string {
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerBuild } from '../types'
 
   export interface BuildItemProps {
     /** The build in progress. */
     build: DeployDrawerBuild
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<BuildItemProps>()
+  const props = withDefaults(defineProps<BuildItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const { formatNumber } = useLocale()
   const seconds = (value: number) =>
@@ -1456,9 +1590,7 @@ export function listFormat(names: string[]): string {
           class="shrink-0"
         />
       </span>
-      <Item.Description
-        >Building… Project and environment unlock when the build finishes.</Item.Description
-      >
+      <Item.Description>{{ copy.building }}</Item.Description>
     </Item.Content>
     <Item.Actions>
       <span
@@ -1480,6 +1612,18 @@ export function listFormat(names: string[]): string {
 <script setup lang="ts">
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
+
+  export interface DeployLoadingProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployLoadingProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1488,8 +1632,8 @@ export function listFormat(names: string[]): string {
     aria-busy="true"
   >
     <SettingsGroup
-      label="Resources"
-      hint="The service version this deployment sends live, and the version of every module and integration it references."
+      :label="copy.resources"
+      :hint="copy.resourcesHint"
     >
       <div aria-hidden="true">
         <Skeleton height="var(--size-40)" />
@@ -1497,8 +1641,8 @@ export function listFormat(names: string[]): string {
     </SettingsGroup>
 
     <SettingsGroup
-      label="Environment"
-      hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+      :label="copy.environment"
+      :hint="copy.environmentHint"
     >
       <div
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -1516,7 +1660,7 @@ export function listFormat(names: string[]): string {
       class="sr-only"
       role="status"
     >
-      Loading the resources and environments for this deployment.
+      {{ copy.loadingTargets }}
     </span>
   </div>
 </template>
@@ -1534,8 +1678,9 @@ export function listFormat(names: string[]): string {
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import { listFormat } from '../lib/list-format'
   import type { DeployDrawerDependency, DeployDrawerResource } from '../types'
   import VersionPicker from './version-picker.vue'
@@ -1547,12 +1692,19 @@ export function listFormat(names: string[]): string {
     dependenciesOpen?: boolean
     /** Keys of the resources whose dependencies are reloading; skeleton rows stand in. */
     dependenciesLoadingKeys?: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
   const props = withDefaults(defineProps<DeployResourcesCardProps>(), {
     dependenciesOpen: false,
-    dependenciesLoadingKeys: () => []
+    dependenciesLoadingKeys: () => [],
+    labels: () => ({})
   })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const others = (names: string[] | undefined) => listFormat(names ?? [], copy.value.listAnd)
 
   /** The picked version id per resource key; a resource with no pick shows its first version. */
   const picks = defineModel<Record<string, string>>('picks', { default: () => ({}) })
@@ -1572,10 +1724,7 @@ export function listFormat(names: string[]): string {
 
   const sharedDependencyLabel = (row: DeployDrawerResource) => {
     const shared = sharedDependency(row)
-    return (
-      `${shared?.name} is shared, so it deploys at one version. ` +
-      `Changing it here changes it for ${listFormat(shared?.sharedWith ?? [])} too.`
-    )
+    return copy.value.sharedDependency(shared?.name ?? '', others(shared?.sharedWith))
   }
 
   const dependenciesLoading = (row: DeployDrawerResource) =>
@@ -1613,7 +1762,7 @@ export function listFormat(names: string[]): string {
               <Item.Title>{{ row.name }}</Item.Title>
               <Tag
                 v-if="!row.note"
-                :label="row.versions.length ? 'Ready' : 'No ready version'"
+                :label="row.versions.length ? copy.ready : copy.noReadyVersion"
                 :severity="row.versions.length ? 'success' : 'warning'"
                 size="small"
                 class="shrink-0"
@@ -1631,6 +1780,7 @@ export function listFormat(names: string[]): string {
               v-model:open="versionOpen[row.key]"
               :row="row"
               :selected-id="versionOf(row)?.id"
+              :labels="labels"
               @pick="(id: string) => pickVersion(row, id)"
             />
           </Item.Actions>
@@ -1645,7 +1795,7 @@ export function listFormat(names: string[]): string {
           >
             <Accordion.Item value="dependencies">
               <Accordion.Trigger>
-                <span class="text-label-sm text-(--text-default)">Dependencies</span>
+                <span class="text-label-sm text-(--text-default)">{{ copy.dependencies }}</span>
               </Accordion.Trigger>
               <Accordion.Content>
                 <div class="min-w-0">
@@ -1685,7 +1835,7 @@ export function listFormat(names: string[]): string {
                     v-else-if="!row.dependencies.length"
                     class="text-body-sm text-(--text-muted)"
                   >
-                    {{ row.name }} references no other resources.
+                    {{ copy.noDependencies(row.name) }}
                   </p>
                   <div
                     v-else
@@ -1721,15 +1871,15 @@ export function listFormat(names: string[]): string {
                             <Item.Title>{{ dependency.name }}</Item.Title>
                             <Tooltip
                               v-if="dependency.sharedWith?.length"
-                              :content="`Also referenced by ${listFormat(dependency.sharedWith ?? [])}.`"
+                              :content="copy.alsoReferencedBy(others(dependency.sharedWith))"
                             >
                               <span
                                 tabindex="0"
                                 class="inline-flex shrink-0 rounded-(--shape-button) focus-ring"
-                                :aria-label="`Shared, also referenced by ${listFormat(dependency.sharedWith ?? [])}`"
+                                :aria-label="copy.sharedLabel(others(dependency.sharedWith))"
                               >
                                 <Tag
-                                  label="Shared"
+                                  :label="copy.shared"
                                   severity="info"
                                   size="small"
                                   icon="az az-link"
@@ -1738,7 +1888,7 @@ export function listFormat(names: string[]): string {
                             </Tooltip>
                             <Tag
                               v-if="!dependency.note"
-                              :label="dependency.versions.length ? 'Ready' : 'No ready version'"
+                              :label="dependency.versions.length ? copy.ready : copy.noReadyVersion"
                               :severity="dependency.versions.length ? 'success' : 'warning'"
                               size="small"
                               class="shrink-0"
@@ -1746,9 +1896,7 @@ export function listFormat(names: string[]): string {
                           </span>
                           <Item.Description>
                             {{
-                              dependency.note ||
-                              versionOf(dependency)?.name ||
-                              'Build a version to deploy it.'
+                              dependency.note || versionOf(dependency)?.name || copy.buildToDeploy
                             }}
                           </Item.Description>
                         </Item.Content>
@@ -1757,6 +1905,7 @@ export function listFormat(names: string[]): string {
                             v-model:open="versionOpen[dependency.key]"
                             :row="dependency"
                             :selected-id="versionOf(dependency)?.id"
+                            :labels="labels"
                             @pick="(id: string) => pickVersion(dependency, id)"
                           />
                         </Item.Actions>
@@ -1767,7 +1916,7 @@ export function listFormat(names: string[]): string {
                     class="sr-only"
                     role="status"
                   >
-                    {{ dependenciesLoading(row) ? 'Loading dependencies' : '' }}
+                    {{ dependenciesLoading(row) ? copy.loadingDependencies : '' }}
                   </span>
                 </div>
               </Accordion.Content>
@@ -1790,15 +1939,21 @@ export function listFormat(names: string[]): string {
   import Popover from '@aziontech/ui/popover'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDomainGroup } from '../types'
 
   export interface DomainGroupItemProps {
     /** The domains of a project in one environment. */
     group: DeployDrawerDomainGroup
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<DomainGroupItemProps>()
+  const props = withDefaults(defineProps<DomainGroupItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1811,7 +1966,7 @@ export function listFormat(names: string[]): string {
     />
     <div class="flex min-w-0">
       <Tooltip
-        :content="`Open ${group.domains[0]} in a new tab`"
+        :content="copy.openInNewTab(group.domains[0])"
         class="w-full"
       >
         <Link
@@ -1837,7 +1992,7 @@ export function listFormat(names: string[]): string {
       align="start"
       size="small"
     >
-      <Popover.Trigger :aria-label="`${group.total - 1} more domains`">
+      <Popover.Trigger :aria-label="copy.moreDomains(group.total - 1)">
         <div class="relative shrink-0 cursor-pointer">
           <span
             aria-hidden="true"
@@ -1861,8 +2016,8 @@ export function listFormat(names: string[]): string {
           <Input
             v-if="group.total > 10"
             size="medium"
-            placeholder="Search domains"
-            aria-label="Search domains"
+            :placeholder="copy.searchDomains"
+            :aria-label="copy.searchDomains"
           >
             <template #leading>
               <i
@@ -1893,7 +2048,7 @@ export function listFormat(names: string[]): string {
           class="border-t border-(--border-default) p-(--spacing-2xs)"
         >
           <Button
-            :label="`Load ${Math.min(10, group.total - group.domains.length)} more`"
+            :label="copy.loadMore(Math.min(10, group.total - group.domains.length))"
             variant="ghost"
             size="small"
             class="w-full"
@@ -1918,7 +2073,9 @@ export function listFormat(names: string[]): string {
 <script setup lang="ts">
   import RadioGroup from '@aziontech/ui/radio-group'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerEnvironment } from '../types'
 
   export interface EnvironmentChoicesProps {
@@ -1926,12 +2083,16 @@ export function listFormat(names: string[]): string {
     environments: DeployDrawerEnvironment[]
     /** The name of the radio group. */
     name: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<EnvironmentChoicesProps>()
+  const props = withDefaults(defineProps<EnvironmentChoicesProps>(), { labels: () => ({}) })
 
   /** The environment it goes live in. */
   const environment = defineModel<string>({ required: true })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -1939,7 +2100,7 @@ export function listFormat(names: string[]): string {
     v-model="environment"
     variant="card"
     :name="name"
-    aria-label="Environment"
+    :aria-label="copy.environment"
   >
     <template
       v-for="entry in environments"
@@ -1988,6 +2149,7 @@ export function listFormat(names: string[]): string {
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerImpact } from '../types'
   import DomainGroupItem from './domain-group-item.vue'
   import ProjectMedia from './project-media.vue'
@@ -1997,15 +2159,20 @@ export function listFormat(names: string[]): string {
     impacted: DeployDrawerImpact[]
     /** The projects are reloading; skeleton rows stand in. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  const props = withDefaults(defineProps<ImpactedProjectsProps>(), { loading: false })
+  const props = withDefaults(defineProps<ImpactedProjectsProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const impactedCount = computed(() =>
     props.impacted.reduce((total, group) => total + group.projects.length, 0)
   )
-
-  const projectsLabel = (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`
 </script>
 
 <template>
@@ -2057,11 +2224,11 @@ export function listFormat(names: string[]): string {
             class="az az-sitemap text-body-xs"
             aria-hidden="true"
           />
-          <span>{{ group.environment }} · {{ projectsLabel(group.projects.length) }}</span>
+          <span>{{ group.environment }} · {{ copy.projectsCount(group.projects.length) }}</span>
         </p>
         <ul
           class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-xs) p-0"
-          :aria-label="`Projects impacted in ${group.environment} (${group.projects.length})`"
+          :aria-label="copy.impactedIn(group.environment, group.projects.length)"
         >
           <li
             v-for="target in group.projects"
@@ -2078,7 +2245,7 @@ export function listFormat(names: string[]): string {
                   <Item.Title>{{ target.name }}</Item.Title>
                   <Tag
                     v-if="target.selected"
-                    label="Selected"
+                    :label="copy.selected"
                     severity="neutral"
                     size="small"
                     class="shrink-0"
@@ -2089,6 +2256,7 @@ export function listFormat(names: string[]): string {
                     v-for="domainGroup in target.domains"
                     :key="domainGroup.environment"
                     :group="domainGroup"
+                    :labels="labels"
                   />
                 </ul>
               </Item.Content>
@@ -2112,6 +2280,8 @@ export function listFormat(names: string[]): string {
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
 
+  import { useProjectCardCopy } from '../composables/use-project-card-copy'
+  import type { DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type {
     DeployDrawerProject,
     DeployDrawerProjectGroup,
@@ -2125,9 +2295,11 @@ export function listFormat(names: string[]): string {
     project: DeployDrawerProject
     /** The projects to pick from, in groups. */
     projectGroups: DeployDrawerProjectGroup[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  defineProps<ProjectCardProps>()
+  const props = withDefaults(defineProps<ProjectCardProps>(), { labels: () => ({}) })
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<DeployDrawerProjectMode>('projectMode', { required: true })
@@ -2135,10 +2307,7 @@ export function listFormat(names: string[]): string {
   /** The existing project picked. */
   const projectId = defineModel<string>('projectId', { required: true })
 
-  const projectModes = [
-    { value: 'existing', label: 'Use existing' },
-    { value: 'new', label: 'Create new' }
-  ]
+  const { copy, projectModes } = useProjectCardCopy(() => props.labels)
 </script>
 
 <template>
@@ -2149,7 +2318,7 @@ export function listFormat(names: string[]): string {
         :options="projectModes"
         size="medium"
         fluid
-        aria-label="Project"
+        :aria-label="copy.project"
         class="w-full"
       />
     </template>
@@ -2165,14 +2334,14 @@ export function listFormat(names: string[]): string {
               <Item.Title>{{ project.name }}</Item.Title>
               <Tag
                 v-if="projectMode === 'new'"
-                label="New"
+                :label="copy.newTag"
                 severity="success"
                 size="small"
                 class="shrink-0"
               />
             </span>
             <Item.Description v-if="projectMode === 'new'">
-              Gets its domains on the first deploy.
+              {{ copy.newProjectDomains }}
             </Item.Description>
             <ul
               v-else
@@ -2182,6 +2351,7 @@ export function listFormat(names: string[]): string {
                 v-for="domainGroup in project.domains"
                 :key="domainGroup.environment"
                 :group="domainGroup"
+                :labels="labels"
               />
             </ul>
           </Item.Content>
@@ -2196,7 +2366,7 @@ export function listFormat(names: string[]): string {
             >
               <DropdownMenu.Trigger>
                 <Button
-                  label="Change"
+                  :label="copy.change"
                   variant="outline"
                   size="small"
                   icon="az az-chevron-down"
@@ -2241,7 +2411,9 @@ export function listFormat(names: string[]): string {
   import Input from '@aziontech/ui/input'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDependency } from '../types'
 
   export interface VersionPickerProps {
@@ -2249,9 +2421,14 @@ export function listFormat(names: string[]): string {
     row: DeployDrawerDependency
     /** The version picked now, marked selected. */
     selectedId?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
-  withDefaults(defineProps<VersionPickerProps>(), { selectedId: '' })
+  const props = withDefaults(defineProps<VersionPickerProps>(), {
+    selectedId: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     pick: [id: string]
@@ -2259,10 +2436,12 @@ export function listFormat(names: string[]): string {
 
   const open = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
   const versionSummary = (row: DeployDrawerDependency) =>
     row.total > row.versions.length
-      ? `${row.versions.length} of ${row.total} Ready versions`
-      : `${row.total} Ready versions`
+      ? copy.value.versionsShown(row.versions.length, row.total)
+      : copy.value.versionsCount(row.total)
 
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
@@ -2272,8 +2451,8 @@ export function listFormat(names: string[]): string {
   <Button
     v-if="!row.versions.length && row.buildHref"
     :href="row.buildHref"
-    label="Build version"
-    :aria-label="`Build a version of ${row.name}`"
+    :label="copy.buildVersion"
+    :aria-label="copy.buildVersionOf(row.name)"
     variant="outline"
     size="small"
     icon="az az-arrow-right"
@@ -2288,8 +2467,8 @@ export function listFormat(names: string[]): string {
   >
     <DropdownMenu.Trigger>
       <Button
-        label="Change version"
-        :aria-label="`Change version of ${row.name}`"
+        :label="copy.changeVersion"
+        :aria-label="copy.changeVersionOf(row.name)"
         variant="outline"
         size="small"
         icon="az az-chevron-down"
@@ -2305,8 +2484,8 @@ export function listFormat(names: string[]): string {
         <Input
           v-if="row.total > row.versions.length"
           size="medium"
-          placeholder="Search versions"
-          aria-label="Search versions"
+          :placeholder="copy.searchVersions"
+          :aria-label="copy.searchVersions"
         >
           <template #leading>
             <i
@@ -2324,7 +2503,9 @@ export function listFormat(names: string[]): string {
         :value="entry.id"
         :label="entry.name"
         :selected="entry.id === selectedId"
-        :aria-label="`${entry.name}${entry.active ? ', active' : ''}, by ${entry.author}, ${ago(entry.createdAt)}`"
+        :aria-label="
+          copy.versionLabel(entry.name, !!entry.active, entry.author, ago(entry.createdAt))
+        "
       >
         <template #leading>
           <Avatar
@@ -2338,7 +2519,7 @@ export function listFormat(names: string[]): string {
           <span class="truncate">{{ entry.name }}</span>
           <Tag
             v-if="entry.active"
-            label="Active"
+            :label="copy.active"
             severity="success"
             size="small"
             class="shrink-0"
@@ -2355,7 +2536,7 @@ export function listFormat(names: string[]): string {
     >
       <div class="border-t border-(--border-default) px-(--spacing-2xs) pt-(--spacing-2xs)">
         <Button
-          :label="`Load ${Math.min(row.versions.length, row.total - row.versions.length)} more`"
+          :label="copy.loadMore(Math.min(row.versions.length, row.total - row.versions.length))"
           variant="ghost"
           size="small"
           class="w-full"
@@ -2537,7 +2718,9 @@ export interface DeployDrawerValues {
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
+
+  import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 
   export interface DeployDrawerFrameProps {
     /** Drawer title and form name. */
@@ -2550,15 +2733,21 @@ export interface DeployDrawerValues {
     blocked?: boolean
     /** The id of the footer text that says why Deploy cannot run. */
     reasonId?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DeployDrawerCopy>
   }
 
   const props = withDefaults(defineProps<DeployDrawerFrameProps>(), {
-    title: 'Deploy',
+    title: '',
     description: '',
     loading: false,
     blocked: false,
-    reasonId: ''
+    reasonId: '',
+    labels: () => ({})
   })
+
+  const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+  const heading = computed(() => props.title || copy.value.deploy)
 
   const emit = defineEmits<{
     submit: [event: Event]
@@ -2584,8 +2773,8 @@ export interface DeployDrawerValues {
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Deploy',
-    group: 'Drawer',
+    label: () => copy.value.deploy,
+    group: () => copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.blocked,
     handler: () => formEl.value?.requestSubmit()
@@ -2600,7 +2789,7 @@ export interface DeployDrawerValues {
   >
     <DrawerTrigger>
       <Button
-        label="Deploy"
+        :label="copy.deploy"
         variant="outline"
         size="medium"
         icon="az az-cloud-upload"
@@ -2611,13 +2800,13 @@ export interface DeployDrawerValues {
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="title"
+        :aria-label="heading"
         novalidate
         @submit.prevent="onSubmit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ title }}</DrawerTitle>
+            <DrawerTitle>{{ heading }}</DrawerTitle>
             <p
               v-if="description"
               class="text-body-sm text-(--text-muted)"
@@ -2634,8 +2823,8 @@ export interface DeployDrawerValues {
             aria-busy="true"
           >
             <SettingsGroup
-              label="Resources"
-              hint="Everything this project serves, at the version this deployment sends live, with the version of every dependency they reference."
+              :label="copy.resources"
+              :hint="copy.frameResourcesHint"
             >
               <div aria-hidden="true">
                 <Skeleton height="var(--size-40)" />
@@ -2643,8 +2832,8 @@ export interface DeployDrawerValues {
             </SettingsGroup>
 
             <SettingsGroup
-              label="Environment"
-              hint="Where the deployment goes live. Each environment goes live with its own Deployment Settings."
+              :label="copy.environment"
+              :hint="copy.frameEnvironmentHint"
             >
               <div
                 class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -2662,7 +2851,7 @@ export interface DeployDrawerValues {
               class="sr-only"
               role="status"
             >
-              Loading the resources and environments for this deployment.
+              {{ copy.loadingTargets }}
             </span>
           </div>
           <slot v-else />
@@ -2676,7 +2865,7 @@ export interface DeployDrawerValues {
             <div class="ms-auto flex items-center gap-(--spacing-sm)">
               <Button
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="open = false"
@@ -2692,7 +2881,7 @@ export interface DeployDrawerValues {
                   shortcutsEnabled && !blocked ? toAriaKeyshortcuts('meta+enter') : undefined
                 "
               >
-                Deploy
+                {{ copy.deploy }}
                 <Kbd
                   v-if="!blocked"
                   meta

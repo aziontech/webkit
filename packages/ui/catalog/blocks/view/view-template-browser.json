@@ -26,6 +26,7 @@
  "fileSources": [
   "sample.ts",
   "lib/template-catalog.ts",
+  "lib/template-browser-copy.ts",
   "parts/template-loading-section.vue",
   "parts/template-preview-drawer.vue",
   "parts/template-section.vue"

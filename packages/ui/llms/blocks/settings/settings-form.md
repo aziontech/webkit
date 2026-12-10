@@ -133,6 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `form-copy.ts`; pass `labels` with any key (`{ fullName: 'Nome completo' }`) to replace it.
 - **Page title:** the page's name, e.g. "Profile"; description: one sentence with a period, e.g. "Define and manage personal account preferences."
 - **Breadcrumb** (the route meta `ConsoleLayout` reads): the parent, then the page title exactly, e.g. "Account settings" › "Profile".
 - **Choices:** sentence case and no parentheses, e.g. "Team default", "Standard protection".
@@ -213,6 +214,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
+  import { FORM_COPY, type FormCopy } from './form-copy'
   import { sampleProfile } from './sample'
 
   /** The saved profile, and the values a save sends. */
@@ -229,6 +231,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     productUpdates: boolean
   }
 
+  export type SettingsFormLabels = Partial<FormCopy>
+
   export interface SettingsFormProps {
     /** The saved profile; the form opens on it and Discard returns to it. Left out, the sample renders. */
     profile?: SettingsFormProfile
@@ -238,13 +242,16 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     loading?: boolean
     /** Why the save failed, shown in the save bar beside Save, which retries; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SettingsFormLabels
   }
 
   const props = withDefaults(defineProps<SettingsFormProps>(), {
     profile: undefined,
     defaultDraft: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -253,13 +260,14 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const timezones = [
-    { label: '(UTC+00:00) UTC', value: 'utc' },
-    { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
-    { label: '(UTC-05:00) New York', value: 'america-new_york' },
-    { label: '(UTC-03:00) São Paulo', value: 'america-sao_paulo' },
-    { label: '(UTC+00:00) London', value: 'europe-london' }
-  ]
+  const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
+  const timezones = computed(() => [
+    { label: copy.value.timezoneUtc, value: 'utc' },
+    { label: copy.value.timezoneLosAngeles, value: 'america-los_angeles' },
+    { label: copy.value.timezoneNewYork, value: 'america-new_york' },
+    { label: copy.value.timezoneSaoPaulo, value: 'america-sao_paulo' },
+    { label: copy.value.timezoneLondon, value: 'europe-london' }
+  ])
   const labelOf = (list: SelectOptionItem[]) => (value: string) =>
     list.find((option) => option.value === value)?.label ?? ''
 
@@ -317,7 +325,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
       if (props.error) return
       commit()
       submitted.value = false
-      toast.success('Profile saved.', { id: SAVE_TOAST })
+      toast.success(copy.value.profileSaved, { id: SAVE_TOAST })
     }
   )
 
@@ -337,8 +345,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   >
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
-        title="Profile"
-        description="Define and manage personal account preferences."
+        :title="copy.title"
+        :description="copy.description"
         size="small"
         title-id="profile-title"
       />
@@ -347,20 +355,20 @@ Each variant is the same screen in another state: `get_block("settings/settings-
         class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
         :disabled="submitting"
       >
-        <legend class="sr-only">Profile settings</legend>
+        <legend class="sr-only">{{ copy.profileSettings }}</legend>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="General"
+            :title="copy.general"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Full name"
+                  :title="copy.fullName"
                   required
-                  description="The name shown across your account."
+                  :description="copy.fullNameDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -370,7 +378,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                         size="large"
                         :disabled="submitting"
                         class="w-full"
-                        aria-label="Full name"
+                        :aria-label="copy.fullName"
                         required
                         :invalid="submitted && nameEmpty"
                         :aria-describedby="submitted && nameEmpty ? 'full-name-error' : undefined"
@@ -378,15 +386,15 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                       <FieldError
                         v-if="submitted && nameEmpty"
                         id="full-name-error"
-                        >This field is required.</FieldError
+                        >{{ copy.fieldRequired }}</FieldError
                       >
                     </div>
                   </div>
                 </SettingsRow>
                 <SettingsRow
-                  title="Email"
+                  :title="copy.email"
                   required
-                  description="Used for sign-in and notifications."
+                  :description="copy.emailDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -397,7 +405,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                         size="large"
                         :disabled="submitting"
                         class="w-full"
-                        aria-label="Email"
+                        :aria-label="copy.email"
                         required
                         :invalid="submitted && (emailEmpty || emailInvalid)"
                         :aria-describedby="submitted && emailInvalid ? 'email-error' : undefined"
@@ -405,9 +413,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                       <FieldError
                         v-if="submitted && emailInvalid"
                         id="email-error"
-                        >{{
-                          emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
-                        }}</FieldError
+                        >{{ emailEmpty ? copy.fieldRequired : copy.emailInvalid }}</FieldError
                       >
                     </div>
                   </div>
@@ -419,15 +425,15 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
         <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="Preferences"
+            :title="copy.preferences"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Timezone"
-                  description="Times across the app are shown in this zone."
+                  :title="copy.timezone"
+                  :description="copy.timezoneDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <Select
@@ -440,15 +446,15 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                     >
                       <Select.Trigger
                         id="profile-timezone"
-                        aria-label="Timezone"
+                        :aria-label="copy.timezone"
                       />
                       <Select.Content />
                     </Select>
                   </div>
                 </SettingsRow>
                 <SettingsRow
-                  title="Language"
-                  description="The interface language."
+                  :title="copy.language"
+                  :description="copy.languageDescription"
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <LanguageSelect
@@ -456,7 +462,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                       v-model="form.language"
                       size="large"
                       :disabled="submitting"
-                      aria-label="Language"
+                      :aria-label="copy.language"
                       class="w-full"
                     />
                   </div>
@@ -468,20 +474,20 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
         <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="Notifications"
+            :title="copy.notifications"
             size="small"
           />
           <Card :padded="false">
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Product updates"
-                  description="Occasional emails about new features and changes."
+                  :title="copy.productUpdates"
+                  :description="copy.productUpdatesDescription"
                   variant="compact"
                 >
                   <Switch
                     v-model="form.productUpdates"
-                    aria-label="Product updates"
+                    :aria-label="copy.productUpdates"
                     :disabled="submitting"
                   />
                 </SettingsRow>
@@ -509,14 +515,14 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           role="alert"
           class="min-w-0 text-body-sm text-(--text-default)"
         >
-          <span class="text-label-sm">The profile wasn't saved.</span>
+          <span class="text-label-sm">{{ copy.profileNotSaved }}</span>
           {{ error }}
         </p>
       </template>
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="submitting || !dirty"
@@ -530,7 +536,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           @click="submit"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <span
             v-if="shortcutsEnabled"
             class="pointer-coarse:hidden"
@@ -704,5 +710,168 @@ export const sampleProfileAccount: ProfileAccountForm = {
   address: '100 Market Street',
   apartment: 'Suite 400',
   allowSocialLogin: true
+}
+```
+
+## `form-copy.ts`
+
+```ts
+export const FORM_COPY = {
+  save: 'Save',
+  discard: 'Discard',
+  retry: 'Retry',
+  fieldRequired: 'This field is required.',
+
+  title: 'Profile',
+  description: 'Define and manage personal account preferences.',
+  profileSettings: 'Profile settings',
+  general: 'General',
+  fullName: 'Full name',
+  fullNameDescription: 'The name shown across your account.',
+  email: 'Email',
+  emailDescription: 'Used for sign-in and notifications.',
+  emailInvalid: 'Enter a valid email address.',
+  preferences: 'Preferences',
+  timezone: 'Timezone',
+  timezoneDescription: 'Times across the app are shown in this zone.',
+  timezoneUtc: '(UTC+00:00) UTC',
+  timezoneLosAngeles: '(UTC-08:00) Los Angeles',
+  timezoneNewYork: '(UTC-05:00) New York',
+  timezoneSaoPaulo: '(UTC-03:00) São Paulo',
+  timezoneLondon: '(UTC+00:00) London',
+  language: 'Language',
+  languageDescription: 'The interface language.',
+  notifications: 'Notifications',
+  productUpdates: 'Product updates',
+  productUpdatesDescription: 'Occasional emails about new features and changes.',
+  securityAlerts: 'Security alerts',
+  securityAlertsDescription: 'Emails when a sign-in or key change is detected.',
+  profileSaved: 'Profile saved.',
+  profileNotSaved: "The profile wasn't saved.",
+
+  generalSaved: 'General settings saved.',
+  generalNotSaved: "The general settings weren't saved.",
+  notificationsSaved: 'Notification settings saved.',
+  notificationsNotSaved: "The notification settings weren't saved.",
+
+  previewToolbar: 'Preview Toolbar',
+  previewToolbarNote:
+    'Enable the Preview Toolbar on your deployments. To use the toolbar in production, team members need the browser extension or must enable the toolbar for that domain in the toolbar menu.',
+  preproductionDeployments: 'Pre-production deployments',
+  productionDeployments: 'Production deployments',
+  toolbarTeamDefault: 'Team default',
+  toolbarEnabled: 'Enabled',
+  toolbarDisabled: 'Disabled',
+  previewToolbarLearnMore: 'Learn more about the Preview Toolbar',
+  previewToolbarSaved: 'Preview Toolbar saved.',
+  previewToolbarNotSaved: "The Preview Toolbar settings weren't saved.",
+
+  deploymentProtection: 'Deployment Protection',
+  deploymentProtectionNote:
+    'Control who can access your deployments. Standard protection challenges every visitor before a deployment loads; shareable links let you grant bypass access with a generated URL.',
+  authentication: 'Authentication',
+  protectionStandard: 'Standard protection',
+  protectionPreview: 'Only preview deployments',
+  protectionAll: 'All deployments',
+  shareableLinks: 'Shareable links',
+  shareableLinksDescription: 'Allow bypassing protection with a generated link.',
+  deploymentProtectionSaved: 'Deployment Protection saved.',
+  deploymentProtectionNotSaved: "The Deployment Protection settings weren't saved.",
+
+  accountTitle: 'Profile',
+  accountDescription: 'Manage your identity, company details, address, and sign-in preferences.',
+  accountLoading: 'Loading the profile',
+  billingEmailsInvalid: 'Enter valid email addresses, separated by semicolons.',
+  unsavedChanges: 'You have unsaved changes.',
+
+  accountGeneralHint: 'How this account is identified on the platform.',
+  accountName: 'Account name',
+  accountNameDescription: 'What this account is called across the console.',
+  clientId: 'Client ID',
+  clientIdDescription:
+    "Can't be changed. Quote it when opening a support ticket about this account.",
+  copyClientId: 'Copy client ID',
+
+  companyInformation: 'Company information',
+  companyInformationHint: 'The company that owns the account, as it appears on every invoice.',
+  companyName: 'Company name',
+  companyNameDescription: 'The legal entity that owns this account.',
+  taxId: 'Tax ID',
+  taxIdDescription: 'The tax ID of the person or company that owns this account.',
+  billingEmails: 'Billing emails',
+  billingEmailsDescription:
+    'Invoices go to every address listed here. Separate addresses with a semicolon.',
+
+  addressInformation: 'Address information',
+  addressInformationHint: 'Where the account owner is registered, for invoices and tax purposes.',
+  postalCode: 'Postal code',
+  address: 'Address',
+  addressLine2: 'Address line 2',
+  addressLine2Description: 'Optional. Apartment, suite or floor.',
+  addressLine2Placeholder: '1st floor',
+
+  loginSettings: 'Login settings',
+  loginSettingsHint: 'How the users linked to this account sign in.',
+  allowSocialLogin: 'Allow social login',
+  allowSocialLoginDescription:
+    'Users linked to the account can log in with their social network credentials.',
+  multiFactor: 'Multi-factor authentication',
+  multiFactorDescription:
+    'Require MFA for everyone in the account, see who has set it up and reset a lost device on the MFA management page.',
+  manageMfa: 'Manage MFA',
+
+  sourceControl: 'Source control',
+  sourceControlHint:
+    'The Git providers this account builds applications from, connected at the provider and outside Save.',
+  providerAction: (action: string, provider: string) => `${action} ${provider}`,
+  providerActionNewTab: (action: string, provider: string) =>
+    `${action} ${provider} (opens in a new tab)`,
+
+  appearance: 'Appearance',
+  appearanceHint:
+    'Preferences for this browser, applied the moment you change them and not part of Save.',
+  fontFamily: 'Font family',
+  fontFamilyDescription: 'The primary sans typeface across the console.',
+  systemAppearance: 'System appearance',
+  systemAppearanceDescription: 'Follow the operating system, or force a light or dark theme.',
+
+  dangerZone: 'Danger zone',
+  dangerZoneHint: 'Actions that cannot be undone.',
+  deletePersonalAccount: 'Delete personal account',
+  deletePersonalAccountDescription:
+    'Permanently deletes this personal account and all its data. It cannot be undone.',
+  deleteAccount: 'Delete account',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteConsequence:
+    'The account, its applications, domains, users and invoices are deleted with all their data.'
+}
+
+export type FormCopy = typeof FORM_COPY
+```
+
+## `composables/use-form-copy.ts`
+
+```ts
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
+
+import { FORM_COPY, type FormCopy } from '../form-copy'
+
+export function useFormCopy(
+  labels: MaybeRefOrGetter<Partial<FormCopy> | undefined>
+): ComputedRef<FormCopy> {
+  return computed<FormCopy>(() => ({ ...FORM_COPY, ...toValue(labels) }))
+}
+```
+
+## `lib/profile-group.ts`
+
+```ts
+import type { FormCopy } from '../form-copy'
+
+export interface ProfileGroupProps {
+  /** Locks the group's controls while the profile saves. */
+  saving: boolean
+  /** Copy that replaces the English defaults, key by key. */
+  labels?: Partial<FormCopy>
 }
 ```

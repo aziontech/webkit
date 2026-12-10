@@ -115,6 +115,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `mfa-settings-copy.ts`; pass `labels` with any key (`{ requireTitle: 'Exigir MFA' }`) to replace it.
 - **Title:** `Multi-factor authentication`. **Setting:** `Require MFA`.
 - **Statuses:** `Enabled`, `Not set up`. **Actions:** `Reset MFA`, `Send setup reminder`.
 - **No match:** `No matching people`, `No person matches these filters.`, `Clear filters`.
@@ -164,6 +165,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   import Switch from '@aziontech/ui/switch'
   import { computed, ref, watch } from 'vue'
 
+  import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from './mfa-settings-copy'
   import MfaMembersPanel from './parts/mfa-members-panel.vue'
   import { sampleMembers } from './sample'
 
@@ -183,6 +185,9 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     since: Date | null
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type MfaSettingsLabels = Partial<MfaSettingsCopy>
+
   export interface MfaSettingsProps {
     /** The people to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     members?: MfaSettingsMember[]
@@ -190,12 +195,15 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     loading?: boolean
     /** Why the MFA status could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: MfaSettingsLabels
   }
 
   const props = withDefaults(defineProps<MfaSettingsProps>(), {
     members: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -206,6 +214,8 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   }>()
 
   const required = defineModel<boolean>('required', { default: false })
+
+  const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
 
   const source = computed<MfaSettingsMember[]>(
     () => props.members ?? (props.loading || props.error ? [] : sampleMembers)
@@ -225,20 +235,16 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 
   const relaxDescription = computed(() => {
     const count = withoutMfa.value.length
-    const after = 'New people and anyone whose MFA is reset can then sign in with a password only.'
-    if (!count) return `Everyone keeps the MFA they set up. ${after}`
-    return `${count} ${count === 1 ? 'person' : 'people'} without MFA can sign in again. ${after}`
+    const after = copy.value.relaxAfter
+    if (!count) return `${copy.value.relaxEveryoneKeeps} ${after}`
+    return `${copy.value.relaxWithout(count)} ${after}`
   })
 
   const requireDescription = computed(() => {
     const count = withoutMfa.value.length
-    if (!count)
-      return 'Everyone in the account already uses MFA. New people set it up at their first sign-in.'
+    if (!count) return copy.value.requireEveryoneUses
     const names = withoutMfa.value.map((member) => member.name).join(', ')
-    return (
-      `${count} ${count === 1 ? 'person does' : 'people do'} not use MFA yet (${names}). ` +
-      'They are asked to set it up at their next sign-in and cannot use the account until they do.'
-    )
+    return copy.value.requireWithout(count, names)
   })
 
   const refreshing = computed(() => props.loading && items.value.length > 0)
@@ -285,13 +291,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Multi-factor authentication"
-        description="Who signs in with a second factor, and whether the account requires one."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -306,13 +312,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Require MFA"
+                :title="copy.requireTitle"
                 variant="compact"
-                description="Everyone in the account must use a second factor to sign in. People without one set it up at their next sign-in."
+                :description="copy.requireRowDescription"
               >
                 <Switch
                   :model-value="required"
-                  aria-label="Require MFA"
+                  :aria-label="copy.requireSwitchAriaLabel"
                   :disabled="loading || loadFailed"
                   @update:model-value="onRequire"
                 />
@@ -325,8 +331,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
           v-if="!required && !loading && !loadFailed && withoutMfa.length"
           severity="warning"
         >
-          {{ withoutMfa.length }} of {{ items.length }} people sign in with a password only. Require
-          MFA, or remind them to set it up.
+          {{ copy.passwordOnlyWarning(withoutMfa.length, items.length) }}
         </Alert>
 
         <MfaMembersPanel
@@ -334,6 +339,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
           :loading="loading"
           :error="error"
           :refreshing="refreshing"
+          :labels="labels"
           @refresh="emit('refresh', $event)"
           @retry="emit('retry', $event)"
           @remind="onRemind"
@@ -345,9 +351,9 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     <ConfirmDialog
       v-model:open="requireOpen"
       variant="primary"
-      title="Require MFA"
+      :title="copy.requireDialogTitle"
       :description="requireDescription"
-      confirm-label="Require MFA"
+      :confirm-label="copy.requireConfirm"
       size="small"
       @confirm="confirmRequire"
     />
@@ -355,18 +361,18 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     <ConfirmDialog
       v-model:open="relaxOpen"
       variant="danger"
-      title="Stop requiring MFA"
+      :title="copy.relaxDialogTitle"
       :description="relaxDescription"
-      confirm-label="Stop requiring MFA"
+      :confirm-label="copy.relaxConfirm"
       size="small"
       @confirm="confirmRelax"
     />
 
     <ConfirmDialog
       v-model:open="resetOpen"
-      title="Reset MFA"
-      :description="`${pending?.name ?? ''} loses the second factor they set up and signs in with their password only until they set one up again. Use it when they lost their device.`"
-      confirm-label="Reset MFA"
+      :title="copy.resetDialogTitle"
+      :description="copy.resetDescription(pending?.name ?? '')"
+      :confirm-label="copy.resetConfirm"
       size="small"
       @confirm="reset"
     />
@@ -398,6 +404,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
   import { computed, ref } from 'vue'
 
   import type { MfaSettingsMember } from '../account-mfa-settings.vue'
+  import { MFA_SETTINGS_COPY, type MfaSettingsCopy } from '../mfa-settings-copy'
 
   export interface MfaMembersPanelProps {
     /** The people the table lists. */
@@ -408,9 +415,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
     error: string
     /** A refresh is in flight over people already listed. */
     refreshing: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<MfaSettingsCopy>
   }
 
-  const props = defineProps<MfaMembersPanelProps>()
+  const props = withDefaults(defineProps<MfaMembersPanelProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -421,31 +432,39 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 
   type MemberRow = MfaSettingsMember & { status: string }
 
+  const copy = computed<MfaSettingsCopy>(() => ({ ...MFA_SETTINGS_COPY, ...props.labels }))
+
   const loadFailed = computed(() => props.error !== '')
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'MFA', minWidth: 120, narrow: false },
-    { accessorKey: 'method', header: 'Method', minWidth: 160, narrow: false },
-    { accessorKey: 'since', header: 'Set up', minWidth: 160, narrow: false },
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'name',
+      header: copy.value.name,
+      sortable: true,
+      principal: true,
+      hideable: false
+    },
+    { accessorKey: 'status', header: copy.value.mfa, minWidth: 120, narrow: false },
+    { accessorKey: 'method', header: copy.value.method, minWidth: 160, narrow: false },
+    { accessorKey: 'since', header: copy.value.setUp, minWidth: 160, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
-  ]
+  ])
   const rows = computed(() =>
     props.items.map((member) => ({
       ...member,
-      status: member.enabled ? 'Enabled' : 'Not set up'
+      status: member.enabled ? copy.value.enabled : copy.value.notSetUp
     }))
   )
-  const properties: FilteringProperty[] = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
+  const properties = computed<FilteringProperty[]>(() => [
+    { key: 'name', label: copy.value.name },
+    { key: 'email', label: copy.value.email },
     {
       key: 'status',
-      label: 'MFA',
-      options: [{ value: 'Enabled' }, { value: 'Not set up' }]
+      label: copy.value.mfa,
+      options: [{ value: copy.value.enabled }, { value: copy.value.notSetUp }]
     },
-    { key: 'method', label: 'Method', options: [{ value: 'Authenticator app' }] }
-  ]
+    { key: 'method', label: copy.value.method, options: [{ value: 'Authenticator app' }] }
+  ])
 
   const {
     paginationProps,
@@ -481,13 +500,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
       <div class="flex min-w-0 grow basis-(--container-2xs)">
         <PropertyFilter
           v-bind="propertyFilterProps"
-          placeholder="Filter people"
-          aria-label="Filter people"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
         />
       </div>
       <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -495,12 +514,12 @@ Each variant is the same screen in another state: `get_block("account/account-mf
             variant="outline"
             size="medium"
             :loading="refreshing"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="emit('refresh', $event)"
           />
         </Tooltip>
         <Tooltip
-          content="Download CSV"
+          :content="copy.downloadCsv"
           class="shrink-0"
         >
           <IconButton
@@ -508,13 +527,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
             variant="outline"
             size="medium"
             :disabled="!matchingItems.length"
-            aria-label="Download CSV"
+            :aria-label="copy.downloadCsv"
             @click="exportCsv"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.tablePreferences"
         />
       </div>
     </header>
@@ -526,7 +545,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
       {{ error }}
       <template #actions>
         <Button
-          label="Retry"
+          :label="copy.retry"
           variant="secondary"
           size="small"
           @click="emit('retry', $event)"
@@ -545,7 +564,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
           :loading="loading"
           sortable
           :bordered="false"
-          aria-label="People and their MFA status"
+          :aria-label="copy.tableAriaLabel"
         >
           <template #cell-name="{ row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
@@ -591,7 +610,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
             >
           </template>
           <template #header-actions>
-            <span class="sr-only">Actions</span>
+            <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
             <TableCellActions
@@ -603,13 +622,13 @@ Each variant is the same screen in another state: `get_block("account/account-mf
                   key="dropdown-menu.option-1"
                   v-if="row.enabled"
                   value="reset"
-                  label="Reset MFA"
+                  :label="copy.resetMfa"
                 />
                 <DropdownMenu.Item
                   key="dropdown-menu.option-2"
                   v-else
                   value="remind"
-                  label="Send setup reminder"
+                  :label="copy.sendReminder"
                 />
               </DropdownMenu.Group>
             </TableCellActions>
@@ -618,12 +637,12 @@ Each variant is the same screen in another state: `get_block("account/account-mf
             <EmptyState
               size="small"
               icon="az az-search"
-              title="No matching people"
-              description="No person matches these filters."
+              :title="copy.noMatchTitle"
+              :description="copy.noMatchDescription"
             >
               <template #actions>
                 <Button
-                  label="Clear filters"
+                  :label="copy.clearFilters"
                   variant="outline"
                   size="small"
                   @click="clearFilters"
@@ -694,4 +713,63 @@ export const sampleMembers: MfaSettingsMember[] = [
     since: null
   }
 ]
+```
+
+## `mfa-settings-copy.ts`
+
+```ts
+export const MFA_SETTINGS_COPY = {
+  title: 'Multi-factor authentication',
+  description: 'Who signs in with a second factor, and whether the account requires one.',
+  documentation: 'Documentation',
+  documentationAriaLabel: 'Documentation (opens in a new tab)',
+
+  requireTitle: 'Require MFA',
+  requireRowDescription:
+    'Everyone in the account must use a second factor to sign in. People without one set it up at their next sign-in.',
+  requireSwitchAriaLabel: 'Require MFA',
+  passwordOnlyWarning: (without: number, total: number) =>
+    `${without} of ${total} people sign in with a password only. Require MFA, or remind them to set it up.`,
+
+  requireDialogTitle: 'Require MFA',
+  requireConfirm: 'Require MFA',
+  requireEveryoneUses:
+    'Everyone in the account already uses MFA. New people set it up at their first sign-in.',
+  requireWithout: (count: number, names: string) =>
+    `${count} ${count === 1 ? 'person does' : 'people do'} not use MFA yet (${names}). ` +
+    'They are asked to set it up at their next sign-in and cannot use the account until they do.',
+  relaxDialogTitle: 'Stop requiring MFA',
+  relaxConfirm: 'Stop requiring MFA',
+  relaxAfter: 'New people and anyone whose MFA is reset can then sign in with a password only.',
+  relaxEveryoneKeeps: 'Everyone keeps the MFA they set up.',
+  relaxWithout: (count: number) =>
+    `${count} ${count === 1 ? 'person' : 'people'} without MFA can sign in again.`,
+  resetDialogTitle: 'Reset MFA',
+  resetDescription: (name: string) =>
+    `${name} loses the second factor they set up and signs in with their password only until they set one up again. Use it when they lost their device.`,
+  resetConfirm: 'Reset MFA',
+
+  name: 'Name',
+  email: 'Email',
+  mfa: 'MFA',
+  method: 'Method',
+  setUp: 'Set up',
+  enabled: 'Enabled',
+  notSetUp: 'Not set up',
+  filterPlaceholder: 'Filter people',
+  filterAriaLabel: 'Filter people',
+  refresh: 'Refresh',
+  downloadCsv: 'Download CSV',
+  tablePreferences: 'Table preferences',
+  retry: 'Retry',
+  tableAriaLabel: 'People and their MFA status',
+  actions: 'Actions',
+  resetMfa: 'Reset MFA',
+  sendReminder: 'Send setup reminder',
+  noMatchTitle: 'No matching people',
+  noMatchDescription: 'No person matches these filters.',
+  clearFilters: 'Clear filters'
+}
+
+export type MfaSettingsCopy = typeof MFA_SETTINGS_COPY
 ```

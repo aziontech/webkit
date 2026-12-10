@@ -52,6 +52,7 @@
   "sample.ts",
   "analytics-cards.ts",
   "analytics-report.ts",
+  "analytics-copy.ts",
   "parts/expanded-dialog.vue",
   "parts/expanded-table.vue",
   "parts/metric-card.vue",

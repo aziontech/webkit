@@ -177,6 +177,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `api-key-copy.ts`; pass `labels` with any key (`{ saveKey: 'Salvar chave' }`) to replace it.
 - **Title:** `Integration keys`; description: `Connect external services and integrations with your own API keys.` (Override per integration or surface.)
 - **Card heading:** `Connection`. **Rows:** `Provider` — `The integration or service the key belongs to.`; `API key` — the storage note, by default `Encrypted and stored for your workspace; sent only with requests to the selected provider.`; `Status` — `Whether a key is saved for this provider and if it works.`
 - **Status:** `No key saved`, `Saved`, `Testing`, `Connected`, `Connection failed`; the masked tail as given, e.g. `••••3f9a`.
@@ -242,6 +243,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
+  import { API_KEY_COPY, type ApiKeyCopy } from './api-key-copy'
   import ApiKeyActions from './parts/api-key-actions.vue'
   import ApiKeyStatusRow from './parts/api-key-status-row.vue'
   import { sampleProviders, sampleSavedKeys } from './sample'
@@ -273,6 +275,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     key: string
   }
 
+  export type SettingsApiKeyLabels = Partial<ApiKeyCopy>
+
   export interface SettingsApiKeyProps {
     /** Heading shown in the page header. */
     title?: string
@@ -290,18 +294,20 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     error?: string
     /** Where the key is kept, shown under the key field. */
     storageNote?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SettingsApiKeyLabels
   }
 
   const props = withDefaults(defineProps<SettingsApiKeyProps>(), {
-    title: 'Integration keys',
-    description: 'Connect external services and integrations with your own API keys.',
+    title: '',
+    description: '',
     providers: undefined,
     savedKeys: undefined,
     status: 'pending',
     loading: false,
     error: '',
-    storageNote:
-      'Encrypted and stored for your workspace; sent only with requests to the selected provider.'
+    storageNote: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -317,6 +323,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   const titleId = useId()
   const noteId = useId()
   const errorId = useId()
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 
   const providerList = computed(() => props.providers ?? sampleProviders)
   const savedList = computed(() => props.savedKeys ?? sampleSavedKeys)
@@ -344,7 +352,9 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   const draftEmpty = computed(() => !draft.value.trim())
   const testFailed = computed(() => props.status === 'error')
 
-  const keyPlaceholder = computed(() => (saved.value ? `Replace ${saved.value.masked}` : ''))
+  const keyPlaceholder = computed(() =>
+    saved.value ? copy.value.keyPlaceholder(saved.value.masked) : ''
+  )
 
   const focusKey = () => nextTick(() => keyInputEl.value?.focus())
 
@@ -398,23 +408,23 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   >
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
         size="small"
         :title-id="titleId"
       />
 
       <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
         <Subheader
-          title="Connection"
+          :title="copy.connection"
           size="small"
         />
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Provider"
-                description="The integration or service the key belongs to."
+                :title="copy.providerTitle"
+                :description="copy.providerDescription"
               >
                 <div class="flex w-full items-center justify-end">
                   <Select
@@ -425,17 +435,17 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                     :disabled="saving || testing"
                     :display-value="labelOf"
                   >
-                    <Select.Trigger aria-label="Provider" />
+                    <Select.Trigger :aria-label="copy.providerTitle" />
                     <Select.Content />
                   </Select>
                 </div>
               </SettingsRow>
               <SettingsRow
-                title="API key"
+                :title="copy.apiKeyTitle"
                 required
               >
                 <template #description>
-                  <span :id="noteId">{{ storageNote }}</span>
+                  <span :id="noteId">{{ storageNote || copy.storageNote }}</span>
                 </template>
                 <div class="flex w-full flex-col gap-(--spacing-xs)">
                   <PasswordInput
@@ -443,7 +453,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                     v-model="draft"
                     monospace
                     autocomplete="off"
-                    aria-label="API key"
+                    :aria-label="copy.apiKeyTitle"
                     required
                     :placeholder="keyPlaceholder"
                     :aria-describedby="submitted && draftEmpty ? `${noteId} ${errorId}` : noteId"
@@ -453,13 +463,14 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                   <FieldError
                     v-if="submitted && draftEmpty"
                     :id="errorId"
-                    >Enter an API key.</FieldError
+                    >{{ copy.keyRequired }}</FieldError
                   >
                 </div>
               </SettingsRow>
               <ApiKeyStatusRow
                 :saved="saved"
                 :status="status"
+                :labels="labels"
               />
             </Item.List>
           </template>
@@ -469,6 +480,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
               :saving="saving"
               :testing="testing"
               :draft-empty="draftEmpty"
+              :labels="labels"
               @remove="removeOpen = true"
               @test="onTest"
             />
@@ -478,8 +490,8 @@ Each variant is the same screen in another state: `get_block("settings/settings-
         <Alert
           v-if="error"
           severity="danger"
-          :title="testFailed ? `The key didn't work.` : `The key wasn't saved.`"
-          :action-label="testFailed && saved ? 'Enter a new key' : ''"
+          :title="testFailed ? copy.testFailedTitle : copy.saveFailedTitle"
+          :action-label="testFailed && saved ? copy.enterNewKey : ''"
           @action="focusKey"
         >
           {{ error }}
@@ -491,9 +503,9 @@ Each variant is the same screen in another state: `get_block("settings/settings-
       v-model:open="removeOpen"
       variant="danger"
       size="small"
-      :title="`Remove the ${pickedLabel} key?`"
-      :description="`Features and integrations that use ${pickedLabel} stop working until you save a new key.`"
-      confirm-label="Remove key"
+      :title="copy.removeDialogTitle(pickedLabel)"
+      :description="copy.removeDialogDescription(pickedLabel)"
+      :confirm-label="copy.removeKey"
       @confirm="onConfirmRemove"
     />
   </form>
@@ -517,11 +529,55 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
 ]
 ```
 
+## `api-key-copy.ts`
+
+```ts
+export const API_KEY_COPY = {
+  title: 'Integration keys',
+  description: 'Connect external services and integrations with your own API keys.',
+
+  connection: 'Connection',
+  providerTitle: 'Provider',
+  providerDescription: 'The integration or service the key belongs to.',
+  apiKeyTitle: 'API key',
+  storageNote:
+    'Encrypted and stored for your workspace; sent only with requests to the selected provider.',
+  keyPlaceholder: (masked: string) => `Replace ${masked}`,
+  keyRequired: 'Enter an API key.',
+
+  statusTitle: 'Status',
+  statusDescription: 'Whether a key is saved for this provider and if it works.',
+  statusNoKey: 'No key saved',
+  statusTesting: 'Testing',
+  statusConnected: 'Connected',
+  statusFailed: 'Connection failed',
+  statusSaved: 'Saved',
+
+  removeKey: 'Remove key',
+  testConnection: 'Test connection',
+  replaceKey: 'Replace key',
+  saveKey: 'Save key',
+
+  testFailedTitle: "The key didn't work.",
+  saveFailedTitle: "The key wasn't saved.",
+  enterNewKey: 'Enter a new key',
+
+  removeDialogTitle: (provider: string) => `Remove the ${provider} key?`,
+  removeDialogDescription: (provider: string) =>
+    `Features and integrations that use ${provider} stop working until you save a new key.`
+}
+
+export type ApiKeyCopy = typeof API_KEY_COPY
+```
+
 ## `parts/api-key-actions.vue`
 
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { API_KEY_COPY, type ApiKeyCopy } from '../api-key-copy'
 
   export interface ApiKeyActionsProps {
     /** A key is saved for the picked provider: Remove key and Test connection show, and submit reads Replace key. */
@@ -532,14 +588,18 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
     testing: boolean
     /** Nothing is typed in the key field, so Replace key is not the main action yet. */
     draftEmpty: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ApiKeyCopy>
   }
 
-  defineProps<ApiKeyActionsProps>()
+  const props = withDefaults(defineProps<ApiKeyActionsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     remove: [event: MouseEvent]
     test: [event: MouseEvent]
   }>()
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -548,7 +608,7 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
       <Button
         type="button"
         class="me-auto"
-        label="Remove key"
+        :label="copy.removeKey"
         variant="outline"
         size="medium"
         :disabled="saving || testing"
@@ -556,7 +616,7 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
       />
       <Button
         type="button"
-        label="Test connection"
+        :label="copy.testConnection"
         variant="outline"
         size="medium"
         :loading="testing"
@@ -566,7 +626,7 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
     </template>
     <Button
       type="submit"
-      :label="saved ? 'Replace key' : 'Save key'"
+      :label="saved ? copy.replaceKey : copy.saveKey"
       :variant="saved && draftEmpty ? 'outline' : 'primary'"
       size="medium"
       :loading="saving"
@@ -583,6 +643,7 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
   import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
+  import { API_KEY_COPY, type ApiKeyCopy } from '../api-key-copy'
   import type { SettingsApiKeySavedKey, SettingsApiKeyStatus } from '../settings-api-key.vue'
 
   export interface ApiKeyStatusRowProps {
@@ -590,25 +651,33 @@ export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
     saved?: SettingsApiKeySavedKey
     /** The test of the saved key. */
     status: SettingsApiKeyStatus
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ApiKeyCopy>
   }
 
-  const props = defineProps<ApiKeyStatusRowProps>()
+  const props = withDefaults(defineProps<ApiKeyStatusRowProps>(), {
+    saved: undefined,
+    labels: () => ({})
+  })
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 
   const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
-    if (!props.saved) return { severity: 'neutral', label: 'No key saved', loading: false }
-    if (props.status === 'running') return { severity: 'info', label: 'Testing', loading: true }
+    if (!props.saved) return { severity: 'neutral', label: copy.value.statusNoKey, loading: false }
+    if (props.status === 'running')
+      return { severity: 'info', label: copy.value.statusTesting, loading: true }
     if (props.status === 'success')
-      return { severity: 'success', label: 'Connected', loading: false }
+      return { severity: 'success', label: copy.value.statusConnected, loading: false }
     if (props.status === 'error')
-      return { severity: 'danger', label: 'Connection failed', loading: false }
-    return { severity: 'info', label: 'Saved', loading: false }
+      return { severity: 'danger', label: copy.value.statusFailed, loading: false }
+    return { severity: 'info', label: copy.value.statusSaved, loading: false }
   })
 </script>
 
 <template>
   <SettingsRow
-    title="Status"
-    description="Whether a key is saved for this provider and if it works."
+    :title="copy.statusTitle"
+    :description="copy.statusDescription"
   >
     <div
       role="status"

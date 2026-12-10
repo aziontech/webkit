@@ -200,6 +200,7 @@ here yet, never a form whose Save goes nowhere.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/resource-copy.ts`; pass `labels` with any key (`{ projectChanged: 'Configurações do projeto alteradas.' }`) to replace it.
 - **Heading:** "Settings", with one sentence ending in a period, e.g. "Core configuration for this project."
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
@@ -295,7 +296,6 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SettingsGroup from '@aziontech/ui/settings-group'
@@ -303,16 +303,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
+  import ProjectSubscriptionGroup from './parts/project-subscription-group.vue'
   import SettingsSaveBar from './parts/settings-save-bar.vue'
-  import {
-    sampleProject,
-    sampleProjectModules,
-    sampleProjectTabs,
-    sampleSubscriptionModules
-  } from './sample'
+  import { sampleProject, sampleProjectModules, sampleProjectTabs } from './sample'
 
   /** The saved project settings, and the values a save sends. */
   export interface EditResourceProject {
@@ -335,14 +331,20 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     loading?: boolean
     /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: EditResourceLabels
   }
+
+  /** The block's own copy, from every settings page; any key replaces the English default. */
+  export type EditResourceLabels = Partial<ResourceCopy>
 
   const props = withDefaults(defineProps<EditResourceProps>(), {
     resource: undefined,
     defaultDraft: () => ({}),
     stale: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -356,6 +358,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
     /** Sections after Subscription modules, inside the form, such as the Danger zone. */
     sections(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const copyOf = (project: EditResourceProject) =>
     JSON.parse(JSON.stringify(project)) as EditResourceProject
@@ -440,10 +444,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
   }
 
   const showFailure = () => {
-    toast.error("The project settings weren't saved.", {
+    toast.error(copy.value.projectSaveFailed, {
       id: SAVE_TOAST,
       description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => save(event) }
+      action: { label: copy.value.retry, onClick: (event: MouseEvent) => save(event) }
     })
   }
 
@@ -493,7 +497,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
         <div class="flex min-h-full flex-col">
           <form
             class="flex min-h-full flex-col"
-            aria-label="Main settings"
+            :aria-label="copy.projectFormLabel"
             novalidate
             @submit.prevent="save"
           >
@@ -501,8 +505,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
               class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
             >
               <PageHeader
-                title="Settings"
-                description="Core configuration for this project."
+                :title="copy.settingsTitle"
+                :description="copy.projectDescription"
                 size="small"
               />
 
@@ -518,13 +522,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                   severity="warning"
                   data-testid="stale-record-notice"
                 >
-                  <strong class="font-medium">Changed elsewhere.</strong>
-                  This project was saved by someone else after you opened it. Reload to see their
-                  values, or keep editing and confirm the overwrite when you save.
+                  <strong class="font-medium">{{ copy.staleTitle }}</strong>
+                  {{ copy.staleBody }}
                   <template #actions>
                     <Button
                       type="button"
-                      label="Reload"
+                      :label="copy.reload"
                       variant="secondary"
                       size="medium"
                       icon="az az-refresh"
@@ -540,12 +543,12 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                   severity="info"
                   data-testid="stale-record-reloaded"
                 >
-                  <strong class="font-medium">Edits discarded.</strong>
-                  The form now shows the values saved elsewhere. Undo brings your edits back.
+                  <strong class="font-medium">{{ copy.reloadedTitle }}</strong>
+                  {{ copy.reloadedBody }}
                   <template #actions>
                     <Button
                       type="button"
-                      label="Undo"
+                      :label="copy.undo"
                       variant="secondary"
                       size="medium"
                       @click="undoReload"
@@ -558,20 +561,20 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                 :data-stale="stale ? '' : null"
                 class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0 data-[stale]:mt-(--spacing-lg)"
               >
-                <legend class="sr-only">Main settings</legend>
+                <legend class="sr-only">{{ copy.projectFormLabel }}</legend>
 
                 <SettingsGroup
-                  label="General"
-                  hint="How this project is identified across the platform, and whether it is serving traffic."
+                  :label="copy.generalLabel"
+                  :hint="copy.projectGeneralHint"
                   anchor="general"
                 >
                   <Card :padded="false">
                     <template #default>
                       <Item.List>
                         <SettingsRow
-                          title="Name"
+                          :title="copy.nameTitle"
                           required
-                          description="A unique and descriptive name to identify the project."
+                          :description="copy.projectNameDescription"
                         >
                           <div class="flex w-full flex-col gap-(--spacing-xs)">
                             <Input
@@ -580,7 +583,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                               size="large"
                               :readonly="saving"
                               class="w-full"
-                              aria-label="Name"
+                              :aria-label="copy.nameTitle"
                               required
                               :invalid="nameError"
                               :aria-describedby="nameError ? 'resource-name-message' : undefined"
@@ -588,18 +591,18 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                             <FieldError
                               v-if="nameError"
                               id="resource-name-message"
-                              >This field is required.</FieldError
+                              >{{ copy.requiredError }}</FieldError
                             >
                           </div>
                         </SettingsRow>
                         <SettingsRow
-                          title="Active"
-                          description="When disabled, the project stops serving traffic."
+                          :title="copy.activeTitle"
+                          :description="copy.projectActiveDescription"
                           variant="compact"
                         >
                           <Switch
                             v-model="form.active"
-                            aria-label="Active"
+                            :aria-label="copy.activeTitle"
                             :readonly="saving"
                           />
                         </SettingsRow>
@@ -609,8 +612,8 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                 </SettingsGroup>
 
                 <SettingsGroup
-                  label="Modules"
-                  hint="The capabilities this project runs with, each of which can be toggled here."
+                  :label="copy.modulesLabel"
+                  :hint="copy.projectModulesHint"
                   anchor="modules"
                 >
                   <Card :padded="false">
@@ -634,57 +637,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                   </Card>
                 </SettingsGroup>
 
-                <SettingsGroup
-                  label="Subscription modules"
-                  hint="Paid add-ons that are activated with sales, not from this page."
-                  anchor="subscription-modules"
-                >
-                  <Card :padded="false">
-                    <template #default>
-                      <Item.List>
-                        <SettingsRow
-                          v-for="mod in sampleSubscriptionModules"
-                          :key="mod.key"
-                          :title="mod.title"
-                          variant="compact"
-                        >
-                          <template #description>
-                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
-                              <span>{{ mod.description }}</span>
-                              <span class="sm:hidden">
-                                <Link
-                                  label="Contact sales"
-                                  href="https://example.com/contact-sales"
-                                  target="_blank"
-                                  size="small"
-                                  :aria-label="`Contact sales about ${mod.title}`"
-                                />
-                              </span>
-                            </span>
-                          </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <span class="max-sm:hidden">
-                              <Link
-                                label="Contact sales"
-                                href="https://example.com/contact-sales"
-                                target="_blank"
-                                size="small"
-                                :aria-label="`Contact sales about ${mod.title}`"
-                              />
-                            </span>
-                            <Tooltip content="Contact sales to activate this module.">
-                              <Switch
-                                v-model="form.modules[mod.key]"
-                                readonly
-                                :aria-label="mod.title"
-                              />
-                            </Tooltip>
-                          </div>
-                        </SettingsRow>
-                      </Item.List>
-                    </template>
-                  </Card>
-                </SettingsGroup>
+                <ProjectSubscriptionGroup
+                  v-model:modules="form.modules"
+                  :labels="labels"
+                />
 
                 <slot name="sections" />
               </fieldset>
@@ -693,30 +649,31 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
             <SettingsSaveBar
               :visible="dirty || saving"
               :saving="saving"
-              :discard-label="freshness === 'conflict' ? 'Discard and reload' : 'Discard'"
+              :discard-label="freshness === 'conflict' ? copy.discardAndReload : copy.discard"
+              :labels="labels"
               @save="save"
               @discard="discard"
             >
-              Project settings changed.
+              {{ copy.projectChanged }}
               <span
                 v-if="freshness === 'conflict'"
                 class="text-(--text-muted)"
-                >Saving overwrites the version saved elsewhere.</span
+                >{{ copy.saveOverwrites }}</span
               >
               <span
                 v-else
                 class="text-(--text-muted)"
-                >Saving publishes them on the next deployment.</span
+                >{{ copy.savePublishes }}</span
               >
             </SettingsSaveBar>
           </form>
 
           <ConfirmDialog
             v-model:open="overwriteOpen"
-            title="Overwrite changes made elsewhere?"
-            description="This project was saved elsewhere after you opened it. Saving replaces that change with your edits, and it can't be recovered afterwards."
-            confirm-label="Overwrite and save"
-            cancel-label="Go back"
+            :title="copy.overwriteTitle"
+            :description="copy.overwriteDescription"
+            :confirm-label="copy.overwriteConfirm"
+            :cancel-label="copy.goBack"
             variant="primary"
             size="small"
             @confirm="overwrite"
@@ -850,6 +807,8 @@ export const samplePolicy: PolicySettingsRecord = {
   debugRules: false,
   modules: ['ddos', 'request-inspection', 'ip-blocking', 'bot-protection']
 }
+
+export const samplePolicyProjectName = 'web-app'
 
 export const sampleCacheBrowserBehaviors = [
   { value: 'honor', label: 'Honor origin cache headers' },
@@ -1346,8 +1305,17 @@ export function useSettingsDraft<T extends object>(
 
 ```ts
 import { toast } from '@aziontech/ui/toast'
-import { type ComputedRef, nextTick, onScopeDispose, reactive, type Ref } from 'vue'
+import {
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  onScopeDispose,
+  reactive,
+  type Ref,
+  toValue
+} from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { useSettingsDraft, type UseSettingsDraftReturn } from './use-settings-draft'
 
 /** What is wrong with one field, shown under it. */
@@ -1382,6 +1350,8 @@ export interface UseDeployOnSaveOptions {
   loading: () => DeployToastText
   /** The toast once the deployment is live. */
   success: () => DeployToastText
+  /** The block copy; the toast actions read their labels from it. */
+  copy: MaybeRefOrGetter<ResourceCopy>
 }
 
 export interface UseDeployOnSaveReturn<T> {
@@ -1444,8 +1414,8 @@ export function useDeployOnSave<T extends object>(
         duration: 0,
         closable: true,
         actions: [
-          { label: 'Edit', onClick: editAgain },
-          { label: 'Redeploy', onClick: draft.commit }
+          { label: toValue(options.copy).edit, onClick: editAgain },
+          { label: toValue(options.copy).redeploy, onClick: draft.commit }
         ]
       })
     }
@@ -1479,7 +1449,9 @@ export function useDeployOnSave<T extends object>(
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import SettingsLeaveDialog, { type SettingsLeaveDialogProps } from './settings-leave-dialog.vue'
 
   export interface SettingsSaveBarProps {
@@ -1491,13 +1463,16 @@ export function useDeployOnSave<T extends object>(
     discardLabel?: string
     /** The leave guard; set, the leave dialog renders with the bar. */
     guard?: SettingsLeaveDialogProps['guard']
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<SettingsSaveBarProps>(), {
     visible: false,
     saving: false,
-    discardLabel: 'Discard',
-    guard: undefined
+    discardLabel: '',
+    guard: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1509,6 +1484,8 @@ export function useDeployOnSave<T extends object>(
     /** The status sentence, such as You have unsaved changes. */
     default(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const onShortcut = (event: KeyboardEvent) => {
@@ -1535,13 +1512,13 @@ export function useDeployOnSave<T extends object>(
       <span
         v-if="saving"
         data-testid="settings-save-bar__saving"
-        >Saving changes…</span
+        >{{ copy.savingChanges }}</span
       >
       <slot v-else />
       <template #actions>
         <Button
           type="button"
-          :label="discardLabel"
+          :label="discardLabel || copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -1554,7 +1531,7 @@ export function useDeployOnSave<T extends object>(
           @click="(event: MouseEvent) => emit('save', event)"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"
@@ -1578,6 +1555,7 @@ export function useDeployOnSave<T extends object>(
   import Tabs from '@aziontech/ui/tabs'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import type { SettingsLeaveDialogProps } from './settings-leave-dialog.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
@@ -1598,13 +1576,16 @@ export function useDeployOnSave<T extends object>(
     dirtyTab?: string
     /** The leave guard; set, a tab change while dirty asks first and the leave dialog renders. */
     guard?: SettingsLeaveDialogProps['guard'] & { confirmLeave: () => Promise<boolean> }
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<SettingsTabPageProps>(), {
     dirty: false,
     saving: false,
     dirtyTab: '',
-    guard: undefined
+    guard: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -1622,6 +1603,8 @@ export function useDeployOnSave<T extends object>(
     /** Dialogs the page opens, after the save bar. */
     dialogs(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -1658,8 +1641,8 @@ export function useDeployOnSave<T extends object>(
             >
               <template #actions>
                 <Button
-                  label="Documentation"
-                  aria-label="Documentation (opens in a new tab)"
+                  :label="copy.documentation"
+                  :aria-label="copy.documentationNewTab"
                   icon="az az-book"
                   variant="outline"
                   :href="docsHref"
@@ -1680,6 +1663,7 @@ export function useDeployOnSave<T extends object>(
             :visible="dirty || saving"
             :guard="guard"
             :saving="saving"
+            :labels="labels"
             @save="(event) => emit('save', event)"
             @discard="(event) => emit('discard', event)"
           >
@@ -1706,6 +1690,10 @@ export function useDeployOnSave<T extends object>(
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
+  import { samplePolicyProjectName } from '../sample'
 
   /** The saved settings of a security policy. */
   export interface PolicySettingsRecord {
@@ -1738,17 +1726,22 @@ export function useDeployOnSave<T extends object>(
     nameInvalid?: boolean
     /** Holds every field read-only while a save is in flight. */
     readonly?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<PolicyGroupsProps>(), {
     nameInvalid: false,
-    readonly: false
+    readonly: false,
+    labels: () => ({})
   })
 
   const name = defineModel<string>('name', { required: true })
   const active = defineModel<boolean>('active', { required: true })
   const debugRules = defineModel<boolean>('debugRules', { required: true })
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const setModule = (key: string, on: boolean) => {
     selectedKeys.value = props.modules
@@ -1758,14 +1751,14 @@ export function useDeployOnSave<T extends object>(
 </script>
 
 <template>
-  <SettingsGroup label="General">
+  <SettingsGroup :label="copy.generalLabel">
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Name"
+            :title="copy.nameTitle"
             required
-            description="Give a unique and descriptive name to identify this policy."
+            :description="copy.policyNameDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <Input
@@ -1774,7 +1767,7 @@ export function useDeployOnSave<T extends object>(
                 size="large"
                 :readonly="readonly"
                 class="w-full"
-                aria-label="Name"
+                :aria-label="copy.nameTitle"
                 autocomplete="off"
                 required
                 :invalid="nameInvalid"
@@ -1783,16 +1776,16 @@ export function useDeployOnSave<T extends object>(
               <FieldError
                 v-if="nameInvalid"
                 id="resource-name-message"
-                >This field is required.</FieldError
+                >{{ copy.requiredError }}</FieldError
               >
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Project"
-            description="The project this policy runs in front of."
+            :title="copy.policyProjectTitle"
+            :description="copy.policyProjectDescription"
             variant="compact"
           >
-            <span class="text-body-md text-(--text-default)">web-app</span>
+            <span class="text-body-md text-(--text-default)">{{ samplePolicyProjectName }}</span>
           </SettingsRow>
         </Item.List>
       </template>
@@ -1800,8 +1793,8 @@ export function useDeployOnSave<T extends object>(
   </SettingsGroup>
 
   <SettingsGroup
-    label="Modules"
-    hint="A module is what makes a rule act: a rule can only apply a capability that is switched on here."
+    :label="copy.modulesLabel"
+    :hint="copy.policyModulesHint"
   >
     <Card :padded="false">
       <template #default>
@@ -1811,13 +1804,13 @@ export function useDeployOnSave<T extends object>(
             :key="field.key"
             :title="field.title"
             :description="
-              field.locked ? field.description + ' Always on for every policy.' : field.description
+              field.locked ? field.description + copy.policyModuleAlwaysOn : field.description
             "
             variant="compact"
           >
             <Tooltip
               v-if="field.locked"
-              content="DDoS Protection is always on, on every policy."
+              :content="copy.policyDdosLocked"
             >
               <span class="flex">
                 <Switch
@@ -1841,21 +1834,21 @@ export function useDeployOnSave<T extends object>(
   </SettingsGroup>
 
   <SettingsGroup
-    label="Debug rules"
-    hint="Query the logged executions from the event log or the logs API."
+    :label="copy.debugRulesLabel"
+    :hint="copy.debugRulesHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Active"
-            description="Logs which rules ran for a request, under the trace field of each logged event."
+            :title="copy.activeTitle"
+            :description="copy.debugRulesDescription"
             variant="compact"
           >
             <Switch
               v-model="debugRules"
               :readonly="readonly"
-              aria-label="Debug rules"
+              :aria-label="copy.debugRulesLabel"
             />
           </SettingsRow>
         </Item.List>
@@ -1863,19 +1856,19 @@ export function useDeployOnSave<T extends object>(
     </Card>
   </SettingsGroup>
 
-  <SettingsGroup label="Status">
+  <SettingsGroup :label="copy.statusLabel">
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Active"
-            description="An inactive policy stops evaluating rules."
+            :title="copy.activeTitle"
+            :description="copy.policyActiveDescription"
             variant="compact"
           >
             <Switch
               v-model="active"
               :readonly="readonly"
-              aria-label="Active"
+              :aria-label="copy.activeTitle"
             />
           </SettingsRow>
         </Item.List>
@@ -1889,8 +1882,9 @@ export function useDeployOnSave<T extends object>(
 
 ```ts
 <script setup lang="ts">
-  import { nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { samplePolicy, samplePolicyModules, samplePolicyTabs } from '../sample'
   import { useSettingsDraft } from '../use-settings-draft'
   import PolicyGroups, { type PolicySettingsRecord } from './policy-groups.vue'
@@ -1901,12 +1895,17 @@ export function useDeployOnSave<T extends object>(
     defaultDraft?: Partial<PolicySettingsRecord>
     /** Opens with the save in flight: the fields turn read-only, Discard locks and Save spins. */
     defaultSaving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<PolicySettingsPageProps>(), {
     defaultDraft: () => ({}),
-    defaultSaving: false
+    defaultSaving: false,
+    labels: () => ({})
   })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const activeTab = ref('main-settings')
   const nameError = ref(false)
@@ -1936,12 +1935,13 @@ export function useDeployOnSave<T extends object>(
   <SettingsTabPage
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
-    title="Settings"
-    description="Core configuration for this policy."
+    :title="copy.settingsTitle"
+    :description="copy.policyDescription"
     docs-href="https://example.com/docs/security-policies"
     :dirty="dirty"
     :saving="saving"
     :guard="leave"
+    :labels="labels"
     @save="save"
     @discard="discard"
   >
@@ -1949,7 +1949,7 @@ export function useDeployOnSave<T extends object>(
       v-if="defaultSaving"
       class="m-0 flex min-w-0 flex-col border-0 p-0"
     >
-      <legend class="sr-only">Settings</legend>
+      <legend class="sr-only">{{ copy.settingsTitle }}</legend>
       <PolicyGroups
         v-model:name="form.name"
         v-model:active="form.active"
@@ -1958,6 +1958,7 @@ export function useDeployOnSave<T extends object>(
         :modules="samplePolicyModules"
         :name-invalid="nameError"
         :readonly="saving"
+        :labels="labels"
       />
     </fieldset>
     <PolicyGroups
@@ -1968,9 +1969,95 @@ export function useDeployOnSave<T extends object>(
       v-model:selected-keys="form.modules"
       :modules="samplePolicyModules"
       :name-invalid="nameError"
+      :labels="labels"
     />
-    <template #message> You have unsaved changes. </template>
+    <template #message> {{ copy.unsavedChanges }} </template>
   </SettingsTabPage>
+</template>
+```
+
+## `parts/project-subscription-group.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Item from '@aziontech/ui/item'
+  import Link from '@aziontech/ui/link'
+  import SettingsGroup from '@aziontech/ui/settings-group'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Switch from '@aziontech/ui/switch'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
+  import { sampleSubscriptionModules } from '../sample'
+
+  export interface ProjectSubscriptionGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProjectSubscriptionGroupProps>(), {
+    labels: () => ({})
+  })
+
+  const modules = defineModel<Record<string, boolean>>('modules', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+</script>
+
+<template>
+  <SettingsGroup
+    :label="copy.subscriptionModulesLabel"
+    :hint="copy.subscriptionModulesHint"
+    anchor="subscription-modules"
+  >
+    <Card :padded="false">
+      <template #default>
+        <Item.List>
+          <SettingsRow
+            v-for="mod in sampleSubscriptionModules"
+            :key="mod.key"
+            :title="mod.title"
+            variant="compact"
+          >
+            <template #description>
+              <span class="flex flex-col items-start gap-(--spacing-2xs)">
+                <span>{{ mod.description }}</span>
+                <span class="sm:hidden">
+                  <Link
+                    :label="copy.contactSales"
+                    href="https://example.com/contact-sales"
+                    target="_blank"
+                    size="small"
+                    :aria-label="copy.contactSalesAbout(mod.title)"
+                  />
+                </span>
+              </span>
+            </template>
+            <div class="flex items-center gap-(--spacing-sm)">
+              <span class="max-sm:hidden">
+                <Link
+                  :label="copy.contactSales"
+                  href="https://example.com/contact-sales"
+                  target="_blank"
+                  size="small"
+                  :aria-label="copy.contactSalesAbout(mod.title)"
+                />
+              </span>
+              <Tooltip :content="copy.contactSalesHint">
+                <Switch
+                  v-model="modules[mod.key]"
+                  readonly
+                  :aria-label="mod.title"
+                />
+              </Tooltip>
+            </div>
+          </SettingsRow>
+        </Item.List>
+      </template>
+    </Card>
+  </SettingsGroup>
 </template>
 ```
 
@@ -1979,10 +2066,11 @@ export function useDeployOnSave<T extends object>(
 ```ts
 import type { sampleDataStream } from '../sample'
 import type { FieldProblem, FieldProblems } from '../use-deploy-on-save'
+import type { ResourceCopy } from './resource-copy'
 
 type DataStreamRecord = typeof sampleDataStream
 type Need = (id: keyof DataStreamRecord) => boolean
-type Check = (form: DataStreamRecord, errors: FieldProblems, need: Need) => void
+type Check = (form: DataStreamRecord, errors: FieldProblems, need: Need, copy: ResourceCopy) => void
 
 const URL_PATTERN = /^https?:\/\/[^\s/$.?#][^\s]*$/
 const HEADER_NAME_PATTERN = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/
@@ -1991,11 +2079,9 @@ const CREDENTIAL_HEADER_PATTERN =
 
 export const isCredentialHeader = (name: string) => CREDENTIAL_HEADER_PATTERN.test(name.trim())
 
-export function headerProblem(header: { name: string; value: string }) {
-  const name = HEADER_NAME_PATTERN.test(header.name.trim())
-    ? undefined
-    : 'Enter a header name of letters, numbers and hyphens.'
-  const value = header.value.trim() ? undefined : 'Enter a value.'
+export function headerProblem(header: { name: string; value: string }, copy: ResourceCopy) {
+  const name = HEADER_NAME_PATTERN.test(header.name.trim()) ? undefined : copy.headerNameInvalid
+  const value = header.value.trim() ? undefined : copy.headerValueRequired
   return name || value ? { name, value } : undefined
 }
 const SERVERS_PATTERN = /^[^\s,]+(,[^\s,]+)*$/
@@ -2003,55 +2089,54 @@ const WORKLOADS_PATTERN = /^[^\n]*\S[^\n]*(\n[^\n]*\S[^\n]*)*$/
 
 const invalid = (message: string): FieldProblem => ({ type: 'invalid', message })
 
-const checkSource: Check = (form, errors, need) => {
+const checkSource: Check = (form, errors, need, copy) => {
   if (need('name') && form.name.trim().length > 250)
-    errors.name = invalid('Use at most 250 characters.')
+    errors.name = invalid(copy.dataStreamNameTooLong)
   if (
     form.scope === 'filtered' &&
     need('workloads') &&
     !WORKLOADS_PATTERN.test(form.workloads.trim())
   )
-    errors.workloads = invalid('Remove the empty lines. Every line holds one workload.')
+    errors.workloads = invalid(copy.workloadsEmptyLines)
   if (form.scope === 'all' && form.sampling) {
     const rate = Number(form.samplingRate)
     if (!Number.isFinite(rate) || rate < 1 || rate > 100)
-      errors.samplingRate = invalid('Enter a rate from 1 to 100.')
+      errors.samplingRate = invalid(copy.samplingRateRange)
   }
 }
 
-const dataSetProblem = (text: string): string => {
+const dataSetProblem = (text: string, copy: ResourceCopy): string => {
   let parsed: unknown = null
   try {
     parsed = JSON.parse(text)
   } catch {
     parsed = null
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-    return 'Write the data set as a JSON object.'
-  if (!Object.keys(parsed).length) return 'Add at least one variable to the data set.'
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return copy.dataSetNotObject
+  if (!Object.keys(parsed).length) return copy.dataSetEmpty
   return ''
 }
 
-const checkTemplate: Check = (form, errors, need) => {
+const checkTemplate: Check = (form, errors, need, copy) => {
   if (form.template !== 'custom') return
   need('templateName')
   if (!need('dataSet')) return
-  const message = dataSetProblem(form.dataSet)
+  const message = dataSetProblem(form.dataSet, copy)
   if (message) errors.dataSet = invalid(message)
 }
 
-const checkStandard: Check = (form, errors, need) => {
+const checkStandard: Check = (form, errors, need, copy) => {
   if (need('url') && !URL_PATTERN.test(form.url.trim()))
-    errors.url = invalid('Enter a valid URL. Example: https://collector.example.com/ingest.')
+    errors.url = invalid(copy.standardUrlInvalid)
   need('payloadFormat')
   need('lineSeparator')
-  if (form.headers.some(headerProblem))
-    errors.headers = invalid('Give every header a name and a value.')
+  if (form.headers.some((header) => headerProblem(header, copy)))
+    errors.headers = invalid(copy.headersInvalid)
 }
 
-const checkKafka: Check = (form, errors, need) => {
+const checkKafka: Check = (form, errors, need, copy) => {
   if (need('bootstrapServers') && !SERVERS_PATTERN.test(form.bootstrapServers.trim()))
-    errors.bootstrapServers = invalid('Separate the servers with a comma and no space.')
+    errors.bootstrapServers = invalid(copy.bootstrapServersInvalid)
   need('topic')
 }
 
@@ -2062,11 +2147,9 @@ const checkStorage: Check = (_form, _errors, need) => {
   need('secretKey')
 }
 
-const checkAnalytics: Check = (form, errors, need) => {
+const checkAnalytics: Check = (form, errors, need, copy) => {
   if (need('analyticsUrl') && !URL_PATTERN.test(form.analyticsUrl.trim()))
-    errors.analyticsUrl = invalid(
-      'Enter a valid URL. Example: https://logs.example.com/api/v2/logs.'
-    )
+    errors.analyticsUrl = invalid(copy.analyticsUrlInvalid)
   need('apiKey')
 }
 
@@ -2077,18 +2160,493 @@ const DESTINATION_CHECKS: Record<string, Check> = {
   analytics: checkAnalytics
 }
 
-export function checkDataStream(form: DataStreamRecord, errors: FieldProblems): boolean {
+export function checkDataStream(
+  form: DataStreamRecord,
+  errors: FieldProblems,
+  copy: ResourceCopy
+): boolean {
   Object.keys(errors).forEach((key) => delete errors[key])
   const need: Need = (id) => {
     if (String(form[id] ?? '').trim()) return true
-    errors[id] = { type: 'required', message: 'This field is required.' }
+    errors[id] = { type: 'required', message: copy.requiredError }
     return false
   }
-  checkSource(form, errors, need)
-  checkTemplate(form, errors, need)
-  DESTINATION_CHECKS[form.connector]?.(form, errors, need)
+  checkSource(form, errors, need, copy)
+  checkTemplate(form, errors, need, copy)
+  DESTINATION_CHECKS[form.connector]?.(form, errors, need, copy)
   return Object.keys(errors).length === 0
 }
+```
+
+## `lib/resource-copy.ts`
+
+```ts
+export const RESOURCE_COPY = {
+  save: 'Save',
+  savingChanges: 'Saving changes…',
+  discard: 'Discard',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+  unsavedChanges: 'You have unsaved changes.',
+  settingsTitle: 'Settings',
+  generalLabel: 'General',
+  modulesLabel: 'Modules',
+  nameTitle: 'Name',
+  activeTitle: 'Active',
+  requiredError: 'This field is required.',
+  retry: 'Retry',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+
+  projectFormLabel: 'Main settings',
+  projectDescription: 'Core configuration for this project.',
+  staleTitle: 'Changed elsewhere.',
+  staleBody:
+    'This project was saved by someone else after you opened it. Reload to see their values, or keep editing and confirm the overwrite when you save.',
+  reload: 'Reload',
+  reloadedTitle: 'Edits discarded.',
+  reloadedBody: 'The form now shows the values saved elsewhere. Undo brings your edits back.',
+  undo: 'Undo',
+  projectGeneralHint:
+    'How this project is identified across the platform, and whether it is serving traffic.',
+  projectNameDescription: 'A unique and descriptive name to identify the project.',
+  projectActiveDescription: 'When disabled, the project stops serving traffic.',
+  projectModulesHint: 'The capabilities this project runs with, each of which can be toggled here.',
+  subscriptionModulesLabel: 'Subscription modules',
+  subscriptionModulesHint: 'Paid add-ons that are activated with sales, not from this page.',
+  contactSales: 'Contact sales',
+  contactSalesAbout: (title: string) => `Contact sales about ${title}`,
+  contactSalesHint: 'Contact sales to activate this module.',
+  discardAndReload: 'Discard and reload',
+  projectChanged: 'Project settings changed.',
+  saveOverwrites: 'Saving overwrites the version saved elsewhere.',
+  savePublishes: 'Saving publishes them on the next deployment.',
+  overwriteTitle: 'Overwrite changes made elsewhere?',
+  overwriteDescription:
+    "This project was saved elsewhere after you opened it. Saving replaces that change with your edits, and it can't be recovered afterwards.",
+  overwriteConfirm: 'Overwrite and save',
+  goBack: 'Go back',
+  projectSaveFailed: "The project settings weren't saved.",
+
+  policyDescription: 'Core configuration for this policy.',
+  policyNameDescription: 'Give a unique and descriptive name to identify this policy.',
+  policyProjectTitle: 'Project',
+  policyProjectDescription: 'The project this policy runs in front of.',
+  policyModulesHint:
+    'A module is what makes a rule act: a rule can only apply a capability that is switched on here.',
+  policyModuleAlwaysOn: ' Always on for every policy.',
+  policyDdosLocked: 'DDoS Protection is always on, on every policy.',
+  debugRulesLabel: 'Debug rules',
+  debugRulesHint: 'Query the logged executions from the event log or the logs API.',
+  debugRulesDescription:
+    'Logs which rules ran for a request, under the trace field of each logged event.',
+  statusLabel: 'Status',
+  policyActiveDescription: 'An inactive policy stops evaluating rules.',
+
+  accessListFormLabel: 'access list settings',
+  accessListDescription:
+    'Group networks once and reference them from policy rules, instead of restating a range per rule.',
+  accessListGeneralHint:
+    'Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules.',
+  accessListNameDescription: 'Give a unique and descriptive name to identify the access list.',
+  accessListSettingsLabel: 'List settings',
+  accessListSettingsHint:
+    'The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it.',
+  accessListTypeTitle: 'Type',
+  accessListTypeAsn: 'ASN',
+  accessListTypeAsnDescription:
+    'Identify networks by Autonomous System Number. Suited to grouping traffic.',
+  accessListTypeIpCidr: 'IP/CIDR',
+  accessListTypeIpCidrDescription:
+    'Specific IP addresses or ranges in CIDR notation, for precise traffic segmentation.',
+  accessListTypeCountries: 'Countries',
+  accessListTypeCountriesDescription: 'Group traffic by country, for location-based rules.',
+  accessListItemsTitle: 'List',
+  accessListAsnDescription:
+    'One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed.',
+  accessListIpCidrHelpStart: 'One address or range per line. Add a comment after',
+  accessListIpCidrHelpMiddle: ', and a date with',
+  accessListIpCidrHelpEnd: '. Duplicate entries are removed.',
+  accessListCountriesTitle: 'Countries',
+  accessListCountriesDescription:
+    'One or more countries, one two-letter ISO 3166-1 code per line, such as BR.',
+  accessListNameTooLong: 'Use at most 250 characters.',
+  accessListCountriesInvalid: 'Enter one two-letter country code per line. Example: BR.',
+  accessListEmptyLines: 'Remove the empty lines. Every line holds one entry.',
+  accessListNamePlaceholder: 'office-ranges',
+  accessListAsnPlaceholder: '13335\n53331',
+  accessListIpCidrPlaceholder: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment',
+  accessListCountriesPlaceholder: 'BR\nUS',
+
+  cacheNameRequired: 'Enter a name for this cache setting.',
+  cacheNameInvalid: 'Use lowercase letters, numbers and hyphens only.',
+  cacheEdgeMaxAgeTooShort: 'The edge keeps an object for at least 60 seconds.',
+  cacheQueryStringFieldsRequired: 'List at least one query string field.',
+  cacheCookieNamesRequired: 'List at least one cookie name.',
+  cacheDeployingTitle: (name: string) => `Deploying ${name}…`,
+  cacheDeployingDescription:
+    'storefront-app keeps serving the current cache rules until it finishes.',
+  cacheLiveTitle: (name: string) => `${name} is live.`,
+  cacheLiveDescription: 'Production caches with the new rules from now on.',
+  cacheKeyLabel: 'Advanced cache key',
+  cacheKeyHint: 'Which parts of a request make two requests two different cached objects.',
+  varyByMethodTitle: 'Cache by HTTP method',
+  varyByMethodDescription:
+    'GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key.',
+  varyByMethodPlaceholder: 'GET and HEAD only',
+  queryStringTitle: 'Cache by query string',
+  queryStringFieldsTitle: 'Query string fields',
+  queryStringFieldsDescription:
+    'Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields.',
+  queryStringFieldsPlaceholder: 'page, sort, lang',
+  cookiesTitle: 'Cache by cookies',
+  cookieNamesTitle: 'Cookie names',
+  cookieNamesDescription:
+    'Comma separated. A name ending in * matches every cookie that starts with it.',
+  cookieNamesPlaceholder: 'session_id, ab_*',
+  cacheFormLabel: 'Cache settings',
+  cacheDescription:
+    'How static-assets is cached at the edge and in browsers. Rules of storefront-app pick it with the Set cache policy behavior.',
+  cacheGeneralHint: 'Names the cache setting in the rules that reference it.',
+  cacheNameDescription: 'What the Set cache policy behavior of a rule picks from its list.',
+  cacheNamePlaceholder: 'static-assets',
+  browserCacheLabel: 'Browser cache',
+  browserCacheHint: "How long the visitor's browser may reuse a response before asking again.",
+  cacheBehaviorTitle: 'Behavior',
+  browserBehaviorDescription:
+    'Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here.',
+  browserBehaviorAria: 'Browser cache behavior',
+  maxTtlTitle: 'Maximum TTL in seconds',
+  browserMaxAgeDescription: 'Up to 1 year (31,536,000 seconds).',
+  browserMaxAgeAria: 'Browser maximum TTL in seconds',
+  edgeCacheLabel: 'Edge cache',
+  edgeCacheHint: 'How long the edge may serve a stored response before it asks the origin again.',
+  edgeBehaviorDescription:
+    'Overriding sets the time the edge keeps each object, from 60 seconds up.',
+  edgeBehaviorAria: 'Edge cache behavior',
+  edgeMaxAgeDescription: 'From 1 minute (60 seconds) to 1 year (31,536,000 seconds).',
+  edgeMaxAgeAria: 'Edge maximum TTL in seconds',
+  staleCacheTitle: 'Stale cache',
+  staleCacheDescription:
+    'Keep serving the expired object while the origin is unreachable, instead of answering with an error.',
+  largeFileTitle: 'Large file optimization',
+  largeFileDescription:
+    'Fetch and cache large objects in fragments, so a partial request does not wait for the whole file.',
+  fragmentSizeTitle: 'Fragment size in kB',
+  fragmentSizeDescription: 'Each fragment requested from the origin. 1024 kB is the default.',
+  fragmentSizeAria: 'Fragment size in kilobytes',
+  tieredCacheTitle: 'Tiered cache',
+  tieredCacheDescription:
+    'Add a second cache layer between the edge and your origin, so an edge miss can still be answered without reaching it.',
+  topologyTitle: 'Topology',
+  topologyDescription:
+    'Where the second layer sits. Pin a region only when the origin is fixed to one.',
+  topologyAria: 'Tiered cache topology',
+  cacheChanged: 'Cache settings changed.',
+  cacheSaveDeploys: 'Saving deploys storefront-app to Production.',
+
+  wafTabMainSettings: 'Main settings',
+  wafTabTuning: 'Tuning',
+  wafTabAllowedRules: 'Allowed rules',
+  wafModeBlocking: 'Blocking',
+  wafModeLearning: 'Learning',
+  wafSensitivityHighest: 'Highest',
+  wafSensitivityHigh: 'High',
+  wafSensitivityMedium: 'Medium',
+  wafSensitivityLow: 'Low',
+  wafSensitivityLowest: 'Lowest',
+  wafThreatSqlInjection: 'SQL injection',
+  wafThreatSqlInjectionHint:
+    'Detects attempts to inject SQL statements through the request to read or change the database behind it.',
+  wafThreatRemoteFileInclusion: 'Remote file inclusion',
+  wafThreatRemoteFileInclusionHint:
+    'Detects attempts to make the application load and run a file hosted somewhere else.',
+  wafThreatDirectoryTraversal: 'Directory traversal',
+  wafThreatDirectoryTraversalHint:
+    'Detects attempts to reach files outside the intended directory by walking the path.',
+  wafThreatCrossSiteScripting: 'Cross-site scripting',
+  wafThreatCrossSiteScriptingHint:
+    'Stops client-side scripts from being injected into the pages visitors see.',
+  wafThreatFileUpload: 'File upload',
+  wafThreatFileUploadHint: 'Detects attempts to upload files.',
+  wafThreatEvadingTricks: 'Evading tricks',
+  wafThreatEvadingTricksHint: 'Stops encoding tricks meant to slip past the other checks.',
+  wafThreatUnwantedAccess: 'Unwanted access',
+  wafThreatUnwantedAccessHint:
+    'Detects requests aimed at administrative pages, vulnerable files or applications that are not meant to be public.',
+  wafThreatIdentifiedAttack: 'Identified attack',
+  wafThreatIdentifiedAttackHint:
+    'Detects requests that carry the signature of known attacks and exploit kits.',
+  wafSavedTitle: 'Rule set saved.',
+  wafSavedDescription: 'The new posture applies to traffic on the next deployment.',
+  wafDescription: 'How this rule set is identified, and what it inspects requests for.',
+  wafGeneralHint: 'How this rule set is identified across the console.',
+  wafNameDescription: 'A unique and descriptive name to identify the rule set.',
+  wafStatusHint: 'Whether the rule set inspects traffic, and what it does with what it matches.',
+  wafActiveDescription: 'When off, the rule set stops inspecting requests entirely.',
+  wafModeTitle: 'Mode',
+  wafModeDescription:
+    'Blocking rejects a matched request. Learning lets it through and records the match on the Tuning tab.',
+  wafModePlaceholder: 'Select a mode',
+  wafThreatsLabel: 'Threats',
+  wafThreatsHint:
+    'The threat families this rule set inspects for, and how strictly each one is applied. Higher sensitivity catches more attacks and more legitimate requests.',
+  wafThreatsListLabel: (on: number, total: number) => `Threats, ${on} of ${total} on`,
+  wafThreatSensitivity: (threat: string) => `${threat} sensitivity`,
+  wafChanged: 'Rule set changed. Saving applies it on the next deployment.',
+
+  httpPortsRequired: 'Select at least one HTTP port.',
+  httpsPortsRequired: 'Select at least one HTTPS port.',
+  http3PortsRequired: 'Select at least one HTTP/3 port.',
+  trustedCaRequired: 'Mutual authentication needs a trusted CA certificate.',
+  protocolsDeployingTitle: 'Deploying storefront…',
+  protocolsDeployingDescription:
+    'Clients keep connecting with the current settings until it finishes.',
+  protocolsLiveTitle: 'storefront is live.',
+  protocolsLiveMtlsDescription: 'Production now asks every client for a certificate.',
+  protocolsLiveDescription: 'Production answers on the new ports and TLS settings.',
+  trustedCaAddedNow: 'Added now',
+  protocolsFormLabel: 'Protocol settings',
+  protocolsTitle: 'Protocols',
+  protocolsDescription:
+    'How clients connect to storefront: ports, TLS, and whether they must present a certificate.',
+  protocolsHint: 'The ports and TLS settings clients connect to this workload with.',
+  httpPortsTitle: 'HTTP ports',
+  httpPortsDescription: 'The ports this workload answers plain HTTP on.',
+  httpPortsPlaceholder: 'Select an HTTP port',
+  httpsSupportTitle: 'HTTPS support',
+  httpsSupportDescription:
+    'Answer on HTTPS as well as HTTP. HTTP/3 and mutual authentication need it.',
+  httpsPortsTitle: 'HTTPS ports',
+  httpsPortsDescription: 'The ports this workload answers TLS traffic on.',
+  httpsPortsPlaceholder: 'Select an HTTPS port',
+  http3SupportTitle: 'HTTP/3 support',
+  http3SupportDescription:
+    'Serve over HTTP/3 where the client supports it. Turns HTTPS support on with it.',
+  http3PortsTitle: 'HTTP/3 ports',
+  http3PortsDescription: 'The ports QUIC is answered on.',
+  http3PortsPlaceholder: 'Select an HTTP/3 port',
+  minimumTlsTitle: 'Minimum TLS version',
+  minimumTlsDescription: 'The oldest TLS version a client may negotiate.',
+  cipherSuiteTitle: 'Cipher suite',
+  cipherSuiteDescription: 'The ciphers offered during the handshake.',
+  protocolsChanged: 'Protocol settings changed.',
+  protocolsSaveDeploys: 'Saving deploys storefront to Production.',
+  mtlsTitle: 'Mutual authentication',
+  mtlsHint:
+    'Ask each client for a certificate the workload can verify, as well as presenting its own.',
+  mtlsDescription:
+    'Clients without a valid certificate are refused or flagged, depending on the mode.',
+  mtlsNeedsHttps: 'Turn on HTTPS support to use mutual authentication.',
+  mtlsModeTitle: 'Mode',
+  mtlsModeDescription: 'What happens when a client certificate cannot be verified.',
+  mtlsModeAria: 'Mutual authentication mode',
+  trustedCaTitle: 'Trusted CA certificate',
+  trustedCaDescription: 'The authority client certificates are verified against.',
+  trustedCaPlaceholder: 'Select a trusted CA certificate',
+  trustedCaNoMatch: (query: string) => `No certificate matches “${query}”.`,
+  searchCertificates: 'Search certificates',
+  trustedCasGroup: 'Trusted CA certificates',
+  uploadCertificate: 'Upload certificate',
+  crlTitle: 'Certificate revocation lists',
+  crlDescription: 'Certificates on these lists are refused during the handshake.',
+  crlPlaceholder: 'No revocation list',
+  uploadNameInvalid: 'Use lowercase letters, numbers and hyphens only.',
+  uploadNameRequired: 'Enter a name for the certificate.',
+  uploadPemInvalid: 'Paste a PEM certificate, starting with BEGIN CERTIFICATE.',
+  uploadPemRequired: 'Paste the CA certificate.',
+  shortcutGroupDrawer: 'Drawer',
+  uploadDescription:
+    'A trusted CA certificate in PEM format. It is added to the account and picked for this workload.',
+  uploadNamePlaceholder: 'partners-ca',
+  uploadCertificateLabel: 'Certificate',
+  uploadPemPlaceholder: '-----BEGIN CERTIFICATE-----',
+  cancel: 'Cancel',
+  upload: 'Upload',
+
+  breadcrumbResources: 'Resources',
+  switchEnvironment: 'Switch environment',
+  environmentNoMatch: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environmentsGroup: 'Environments',
+  addEnvironment: 'Add environment',
+  domainDeletedToast: (domain: string) => `${domain} deleted.`,
+  deploy: 'Deploy',
+  deployableDescription: 'Manage this resource’s configuration.',
+  deployableFormLabel: 'Resource settings',
+  deployableGeneralHint:
+    'How this resource is identified across the platform, and whether it answers at all.',
+  deployableNameDescription: 'A unique and descriptive name to identify the resource.',
+  deployableActiveDescription:
+    'When disabled, the resource stops answering and traffic to its domains is refused. Its deployments are kept.',
+  dangerZoneLabel: 'Danger zone',
+  dangerZoneHint: 'Actions that cannot be undone.',
+  deleteResourceRowTitle: 'Delete this resource',
+  deleteResourceRowDescription:
+    'Once deleted, the resource and its deployments cannot be recovered.',
+  deleteResource: 'Delete resource',
+  deleteWarning: "Once confirmed, this action can't be reversed.",
+  deleteResourceConsequence:
+    'The resource will be deleted, along with its domains and deployments.',
+  deleteDomain: 'Delete domain',
+  deleteDomainConsequence: (domain: string) =>
+    `${domain} is removed from this resource and stops answering for it.`,
+  domainsLabel: 'Domains',
+  domainsHint:
+    'The addresses this resource answers on, the environment each one answers in, and the certificate it is served with.',
+  rowActions: 'Row actions',
+  rowActionsFor: (name: string) => `Actions for ${name}`,
+  delete: 'Delete',
+  domainsCount: (count: number) => (count === 1 ? '1 domain' : `${count} domains`),
+  addDomain: 'Add domain',
+  advancedLabel: 'Advanced settings',
+  advancedHint:
+    'Deployment Settings, protocols and mutual authentication, which most resources never change.',
+  deploymentSettingsLabel: 'Deployment Settings',
+  deploymentSettingsHint:
+    'Which shared configuration each of this resource’s environments publishes with, linked automatically by deployment policy.',
+  manageDeploymentSettings: 'Manage deployment settings',
+  deploymentSettingsInfo:
+    'Deployment Settings centralize the services, policies and error pages that environments share. ' +
+    'Every environment a domain answers in is linked to one automatically, matching that environment’s deployment policy.',
+  linkedAutomatically: 'Linked automatically',
+  deploymentSettingsPolicyOnly: (policy: string) =>
+    `Only ${policy} Deployment Settings can be linked to this environment.`,
+  deploymentSettingPlaceholder: 'Select a deployment setting',
+  deploymentSettingsFor: (environment: string) => `Deployment Settings for ${environment}`,
+  protocolSettingsLabel: 'Protocol settings',
+  deployableProtocolHint:
+    'Which protocols and ports this resource answers on, and the TLS floor it accepts.',
+  deployableHttpPortsDescription: 'The ports this resource answers plain HTTP on.',
+  deployableHttpsSupportDescription:
+    'Answer on both HTTP and HTTPS. Required by HTTP/3 and by mutual authentication.',
+  deployableHttpsPortsDescription: 'The ports this resource answers TLS traffic on.',
+  deployableHttp3SupportDescription:
+    'Serve over HTTP/3 (QUIC) where the client supports it. Turns HTTPS support on with it.',
+  deployableMinimumTlsDescription: 'The oldest TLS version a client may negotiate with.',
+  deployableCipherSuiteDescription: 'The set of ciphers offered during the handshake.',
+  deployableMtlsDescription:
+    'Require the client to present a certificate the resource can verify, as well as presenting its own.',
+  deployableMtlsModeDescription:
+    'What happens when the client certificate cannot be validated against the Trusted CA.',
+  deployableTrustedCaDescription: 'The authority a client certificate is verified against.',
+  deployableTrustedCaPlaceholder: 'Select a Trusted CA certificate',
+  deployableTrustedCaRequired: 'Mutual authentication requires a Trusted CA certificate.',
+  deployableCrlTitle: 'Certificate revocation list',
+  deployableCrlDescription: 'Revoked certificates are rejected during the handshake.',
+  deployableCrlPlaceholder: 'Select a revocation list',
+
+  headerNameInvalid: 'Enter a header name of letters, numbers and hyphens.',
+  headerValueRequired: 'Enter a value.',
+  dataStreamNameTooLong: 'Use at most 250 characters.',
+  workloadsEmptyLines: 'Remove the empty lines. Every line holds one workload.',
+  samplingRateRange: 'Enter a rate from 1 to 100.',
+  dataSetNotObject: 'Write the data set as a JSON object.',
+  dataSetEmpty: 'Add at least one variable to the data set.',
+  standardUrlInvalid: 'Enter a valid URL. Example: https://collector.example.com/ingest.',
+  headersInvalid: 'Give every header a name and a value.',
+  bootstrapServersInvalid: 'Separate the servers with a comma and no space.',
+  analyticsUrlInvalid: 'Enter a valid URL. Example: https://logs.example.com/api/v2/logs.',
+  destinationRefused:
+    'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.',
+  dataStreamFormLabel: 'Data stream settings',
+  dataStreamDescription:
+    'Ship the records of your workloads to your own observability or storage platform. One stream, one destination.',
+  dataStreamGeneralHint: 'How the stream is identified, and whether it is collecting records.',
+  dataStreamNameDescription: 'Give a unique and descriptive name to identify the data stream.',
+  dataStreamNamePlaceholder: 'my-data-stream',
+  dataStreamActiveDescription:
+    'When off, the stream stops collecting records and nothing is sent to the destination.',
+  dataStreamChanged: 'Data stream settings changed.',
+  dataStreamSaveSends: 'Saving sends one test record to the destination.',
+  sourceLabel: 'Source',
+  sourceHint: 'Which records the stream collects, and from which workloads.',
+  dataSourceTitle: 'Data source',
+  dataSourceDescription: 'The product the records are collected from.',
+  workloadsTitle: 'Workloads',
+  selectedWorkloadsTitle: 'Selected workloads',
+  selectedWorkloadsDescription:
+    'One workload per line. Only their records are sent to the destination.',
+  selectedWorkloadsPlaceholder: 'storefront\ncheckout-api',
+  samplingLabel: 'Sampling',
+  samplingHint:
+    'Collect a share of the records instead of all of them. Only available when the stream collects from every workload.',
+  samplingWarning:
+    'Saving a stream with sampling on turns off every other data stream in this account.',
+  samplingDescription: 'Collect a share of the records instead of all of them, to save resources.',
+  samplingRateTitle: 'Sampling rate',
+  samplingRateDescription:
+    'Percentage of records collected, from 1 to 100. The rate is statistical, and when streams differ the lowest one applies.',
+  samplingRateAria: 'Sampling rate, in percent',
+  templateLabel: 'Template',
+  templateHint: 'The structure of each record sent to the destination.',
+  templateDescription:
+    'A preset sends a fixed set of variables for one source. A custom template lets you choose the variables.',
+  templateNameTitle: 'Template name',
+  templateNameDescription: 'Give a unique and descriptive name to identify the custom template.',
+  templateNamePlaceholder: 'my-custom-template',
+  dataSetTitle: 'Data set',
+  dataSetDescription:
+    'The variables sent to the destination, as a JSON object. Each value is a variable such as $host or $status.',
+  presetDataSetDescription:
+    'The variables this template sends. A preset cannot be edited; choose Custom template to pick the variables yourself.',
+  copyDataSet: 'Copy the data set as JSON',
+  headerNameColumn: 'Name',
+  headerNamePlaceholder: 'X-Header-Name',
+  headerValueColumn: 'Value',
+  headerValuePlaceholder: 'value',
+  destinationLabel: 'Destination',
+  destinationHint:
+    'The platform the records are sent to. Every value comes from that platform, and credentials cannot be read back.',
+  sendTestRecord: 'Send test record',
+  connectorTitle: 'Connector',
+  connectorDescription: 'Each platform asks for different values.',
+  urlTitle: 'URL',
+  urlDescription: 'The URL that receives the records.',
+  urlPlaceholder: 'https://collector.example.com/ingest',
+  payloadFormatTitle: 'Payload format',
+  payloadFormatDescription:
+    'The format each payload is sent in. $dataset is replaced by the records, joined by the log line separator.',
+  payloadFormatPlaceholder: '$dataset',
+  lineSeparatorTitle: 'Log line separator',
+  lineSeparatorDescription:
+    'Written at the end of each record. \\n puts one record per line, in NDJSON format.',
+  lineSeparatorPlaceholder: '\\n',
+  customHeadersTitle: 'Custom headers',
+  customHeadersDescription:
+    'Sent with every request, up to 5. A credential such as Authorization or an API key stays masked.',
+  addHeader: 'Add header',
+  removeHeader: 'Remove header',
+  bootstrapServersTitle: 'Bootstrap servers',
+  bootstrapServersDescription:
+    'The hosts and ports of the Kafka cluster, separated by a comma and no space.',
+  bootstrapServersPlaceholder: 'host1:9092,host2:9092',
+  topicTitle: 'Topic',
+  topicDescription: 'The Kafka topic the records are written to.',
+  topicPlaceholder: 'edge-records',
+  bucketTitle: 'Bucket',
+  bucketDescription: 'The bucket the record files are written to.',
+  bucketPlaceholder: 'my-records-bucket',
+  regionTitle: 'Region',
+  regionDescription: 'The region of the bucket, as the storage provider names it.',
+  regionPlaceholder: 'us-east-1',
+  accessKeyTitle: 'Access key',
+  accessKeyDescription: 'The access key of a user allowed to write to the bucket.',
+  accessKeyPlaceholder: 'AKIAEXAMPLE',
+  secretKeyTitle: 'Secret key',
+  secretKeyDescription:
+    'The secret key paired with the access key. It cannot be read back after saving.',
+  secretKeyPlaceholder: 'Enter the secret key',
+  intakeUrlTitle: 'Intake URL',
+  intakeUrlDescription: 'The intake URL of your log analytics account.',
+  intakeUrlPlaceholder: 'https://logs.example.com/api/v2/logs',
+  apiKeyTitle: 'API key',
+  apiKeyDescription:
+    'An API key of your log analytics account. It cannot be read back after saving.',
+  apiKeyPlaceholder: 'Enter the API key'
+}
+
+export type ResourceCopy = typeof RESOURCE_COPY
 ```
 
 ## `lib/option-label.ts`
@@ -2144,24 +2702,37 @@ export const ttlDuration = (
   import Select, { type SelectOptionItem } from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleCacheMethods as methods,
     sampleCacheVaryBehaviors as varyBehaviors
   } from '../sample'
   import { useCacheSettingsContext } from '../use-cache-settings'
 
+  export interface CacheKeyGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheKeyGroupProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? value
   const methodsLabel = (values: unknown[] | undefined) => (values?.length ? values.join(', ') : '')
 
   const { form, saving, errors, clear } = useCacheSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Advanced cache key"
-    hint="Which parts of a request make two requests two different cached objects."
+    :label="copy.cacheKeyLabel"
+    :hint="copy.cacheKeyHint"
     anchor="cache-key"
     collapsible
   >
@@ -2171,25 +2742,25 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="varyByMethod"
-              title="Cache by HTTP method"
-              description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
+              :title="copy.varyByMethodTitle"
+              :description="copy.varyByMethodDescription"
             >
               <MultiSelect
                 :options="methods"
                 v-model="form.varyByMethod"
                 size="large"
                 class="w-full"
-                placeholder="GET and HEAD only"
+                :placeholder="copy.varyByMethodPlaceholder"
                 :display-value="methodsLabel"
                 :readonly="saving"
               >
-                <MultiSelect.Trigger aria-label="Cache by HTTP method" />
+                <MultiSelect.Trigger :aria-label="copy.varyByMethodTitle" />
                 <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
             <SettingsRow
               key="queryStringBehavior"
-              title="Cache by query string"
+              :title="copy.queryStringTitle"
             >
               <Select
                 :options="varyBehaviors"
@@ -2199,16 +2770,16 @@ export const ttlDuration = (
                 :display-value="labelOf(varyBehaviors)"
                 :readonly="saving"
               >
-                <Select.Trigger aria-label="Cache by query string" />
+                <Select.Trigger :aria-label="copy.queryStringTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               v-if="['allowlist', 'denylist'].includes(form.queryStringBehavior)"
               key="queryStringFields"
-              title="Query string fields"
+              :title="copy.queryStringFieldsTitle"
               required
-              description="Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields."
+              :description="copy.queryStringFieldsDescription"
               :depth="1"
             >
               <Input
@@ -2216,8 +2787,8 @@ export const ttlDuration = (
                 v-model="form.queryStringFields"
                 size="large"
                 class="w-full"
-                aria-label="Query string fields"
-                placeholder="page, sort, lang"
+                :aria-label="copy.queryStringFieldsTitle"
+                :placeholder="copy.queryStringFieldsPlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!errors.queryStringFields"
@@ -2235,7 +2806,7 @@ export const ttlDuration = (
             </SettingsRow>
             <SettingsRow
               key="cookieBehavior"
-              title="Cache by cookies"
+              :title="copy.cookiesTitle"
             >
               <Select
                 :options="varyBehaviors"
@@ -2245,16 +2816,16 @@ export const ttlDuration = (
                 :display-value="labelOf(varyBehaviors)"
                 :readonly="saving"
               >
-                <Select.Trigger aria-label="Cache by cookies" />
+                <Select.Trigger :aria-label="copy.cookiesTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               v-if="['allowlist', 'denylist'].includes(form.cookieBehavior)"
               key="cookieNames"
-              title="Cookie names"
+              :title="copy.cookieNamesTitle"
               required
-              description="Comma separated. A name ending in * matches every cookie that starts with it."
+              :description="copy.cookieNamesDescription"
               :depth="1"
             >
               <Input
@@ -2262,8 +2833,8 @@ export const ttlDuration = (
                 v-model="form.cookieNames"
                 size="large"
                 class="w-full"
-                aria-label="Cookie names"
-                placeholder="session_id, ab_*"
+                :aria-label="copy.cookieNamesTitle"
+                :placeholder="copy.cookieNamesPlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!errors.cookieNames"
@@ -2300,7 +2871,9 @@ export const ttlDuration = (
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { ttlDuration } from '../lib/ttl-duration'
   import {
     sampleCacheBrowserBehaviors as browserBehaviors,
@@ -2311,10 +2884,23 @@ export const ttlDuration = (
   import CacheKeyGroup from './cache-key-group.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface CacheSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<CacheSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? value
 
-  const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings()
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings(
+    () => copy.value
+  )
 
   const { formatNumber } = useLocale()
   const duration = (seconds: number | null | undefined) => ttlDuration(seconds, formatNumber)
@@ -2324,23 +2910,23 @@ export const ttlDuration = (
   <div class="flex min-h-0 min-w-0 flex-1 flex-col">
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
-      aria-label="Cache settings"
+      :aria-label="copy.cacheFormLabel"
       novalidate
       @submit.prevent="save"
     >
       <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
         <PageHeader
-          title="Cache settings"
-          description="How static-assets is cached at the edge and in browsers. Rules of storefront-app pick it with the Set cache policy behavior."
+          :title="copy.cacheFormLabel"
+          :description="copy.cacheDescription"
           size="small"
         />
 
         <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-          <legend class="sr-only">Cache settings</legend>
+          <legend class="sr-only">{{ copy.cacheFormLabel }}</legend>
 
           <SettingsGroup
-            label="General"
-            hint="Names the cache setting in the rules that reference it."
+            :label="copy.generalLabel"
+            :hint="copy.cacheGeneralHint"
             anchor="general"
           >
             <Card :padded="false">
@@ -2351,17 +2937,17 @@ export const ttlDuration = (
                   >
                     <SettingsRow
                       key="name"
-                      title="Name"
+                      :title="copy.nameTitle"
                       required
-                      description="What the Set cache policy behavior of a rule picks from its list."
+                      :description="copy.cacheNameDescription"
                     >
                       <Input
                         id="cache-name"
                         v-model="form.name"
                         size="large"
                         class="w-full"
-                        aria-label="Name"
-                        placeholder="static-assets"
+                        :aria-label="copy.nameTitle"
+                        :placeholder="copy.cacheNamePlaceholder"
                         autocomplete="off"
                         required
                         :invalid="!!errors.name"
@@ -2381,8 +2967,8 @@ export const ttlDuration = (
             </Card>
           </SettingsGroup>
           <SettingsGroup
-            label="Browser cache"
-            hint="How long the visitor's browser may reuse a response before asking again."
+            :label="copy.browserCacheLabel"
+            :hint="copy.browserCacheHint"
             anchor="browser-cache"
           >
             <Card :padded="false">
@@ -2393,8 +2979,8 @@ export const ttlDuration = (
                   >
                     <SettingsRow
                       key="browserBehavior"
-                      title="Behavior"
-                      description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
+                      :title="copy.cacheBehaviorTitle"
+                      :description="copy.browserBehaviorDescription"
                     >
                       <Select
                         :options="browserBehaviors"
@@ -2404,15 +2990,15 @@ export const ttlDuration = (
                         :display-value="labelOf(browserBehaviors)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Browser cache behavior" />
+                        <Select.Trigger :aria-label="copy.browserBehaviorAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.browserBehavior === 'override'"
                       key="browserMaxAge"
-                      title="Maximum TTL in seconds"
-                      description="Up to 1 year (31,536,000 seconds)."
+                      :title="copy.maxTtlTitle"
+                      :description="copy.browserMaxAgeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -2422,7 +3008,7 @@ export const ttlDuration = (
                         class="w-full"
                         :min="0"
                         :max="31536000"
-                        aria-label="Browser maximum TTL in seconds"
+                        :aria-label="copy.browserMaxAgeAria"
                         aria-describedby="cache-browserMaxAge-duration"
                         :readonly="saving"
                       />
@@ -2440,8 +3026,8 @@ export const ttlDuration = (
             </Card>
           </SettingsGroup>
           <SettingsGroup
-            label="Edge cache"
-            hint="How long the edge may serve a stored response before it asks the origin again."
+            :label="copy.edgeCacheLabel"
+            :hint="copy.edgeCacheHint"
             anchor="edge-cache"
           >
             <Card :padded="false">
@@ -2452,8 +3038,8 @@ export const ttlDuration = (
                   >
                     <SettingsRow
                       key="edgeBehavior"
-                      title="Behavior"
-                      description="Overriding sets the time the edge keeps each object, from 60 seconds up."
+                      :title="copy.cacheBehaviorTitle"
+                      :description="copy.edgeBehaviorDescription"
                     >
                       <Select
                         :options="edgeBehaviors"
@@ -2463,15 +3049,15 @@ export const ttlDuration = (
                         :display-value="labelOf(edgeBehaviors)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Edge cache behavior" />
+                        <Select.Trigger :aria-label="copy.edgeBehaviorAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.edgeBehavior === 'override'"
                       key="edgeMaxAge"
-                      title="Maximum TTL in seconds"
-                      description="From 1 minute (60 seconds) to 1 year (31,536,000 seconds)."
+                      :title="copy.maxTtlTitle"
+                      :description="copy.edgeMaxAgeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -2481,7 +3067,7 @@ export const ttlDuration = (
                         class="w-full"
                         :min="0"
                         :max="31536000"
-                        aria-label="Edge maximum TTL in seconds"
+                        :aria-label="copy.edgeMaxAgeAria"
                         :readonly="saving"
                         :invalid="Boolean(errors.edgeMaxAge)"
                         :aria-describedby="
@@ -2506,33 +3092,33 @@ export const ttlDuration = (
                     </SettingsRow>
                     <SettingsRow
                       key="staleCache"
-                      title="Stale cache"
-                      description="Keep serving the expired object while the origin is unreachable, instead of answering with an error."
+                      :title="copy.staleCacheTitle"
+                      :description="copy.staleCacheDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.staleCache"
-                        aria-label="Stale cache"
+                        :aria-label="copy.staleCacheTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       key="largeFileCache"
-                      title="Large file optimization"
-                      description="Fetch and cache large objects in fragments, so a partial request does not wait for the whole file."
+                      :title="copy.largeFileTitle"
+                      :description="copy.largeFileDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.largeFileCache"
-                        aria-label="Large file optimization"
+                        :aria-label="copy.largeFileTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.largeFileCache"
                       key="largeFileOffset"
-                      title="Fragment size in kB"
-                      description="Each fragment requested from the origin. 1024 kB is the default."
+                      :title="copy.fragmentSizeTitle"
+                      :description="copy.fragmentSizeDescription"
                       :depth="1"
                     >
                       <NumberInput
@@ -2541,27 +3127,27 @@ export const ttlDuration = (
                         size="large"
                         class="w-full"
                         :min="1"
-                        aria-label="Fragment size in kilobytes"
+                        :aria-label="copy.fragmentSizeAria"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       key="tieredCache"
-                      title="Tiered cache"
-                      description="Add a second cache layer between the edge and your origin, so an edge miss can still be answered without reaching it."
+                      :title="copy.tieredCacheTitle"
+                      :description="copy.tieredCacheDescription"
                       variant="compact"
                     >
                       <Switch
                         v-model="form.tieredCache"
-                        aria-label="Tiered cache"
+                        :aria-label="copy.tieredCacheTitle"
                         :readonly="saving"
                       />
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.tieredCache"
                       key="tieredTopology"
-                      title="Topology"
-                      description="Where the second layer sits. Pin a region only when the origin is fixed to one."
+                      :title="copy.topologyTitle"
+                      :description="copy.topologyDescription"
                       :depth="1"
                     >
                       <Select
@@ -2572,7 +3158,7 @@ export const ttlDuration = (
                         :display-value="labelOf(topologies)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Tiered cache topology" />
+                        <Select.Trigger :aria-label="copy.topologyAria" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
@@ -2581,7 +3167,7 @@ export const ttlDuration = (
               </template>
             </Card>
           </SettingsGroup>
-          <CacheKeyGroup />
+          <CacheKeyGroup :labels="labels" />
         </fieldset>
       </div>
 
@@ -2589,11 +3175,12 @@ export const ttlDuration = (
         :visible="dirty || saving"
         :guard="leave"
         :saving="saving"
+        :labels="labels"
         @save="save"
         @discard="discard"
       >
-        Cache settings changed.
-        <span class="text-(--text-muted)">Saving deploys storefront-app to Production.</span>
+        {{ copy.cacheChanged }}
+        <span class="text-(--text-muted)">{{ copy.cacheSaveDeploys }}</span>
       </SettingsSaveBar>
     </form>
   </div>
@@ -2619,31 +3206,51 @@ export const ttlDuration = (
   import { computed } from 'vue'
 
   import { headerProblem, isCredentialHeader } from '../lib/data-stream-checks'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleDataStreamConnectors as connectorOptions } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
   import DataStreamInputRow from './data-stream-input-row.vue'
 
+  export interface DataStreamDestinationGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamDestinationGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, destinationError, onDestinationChange, save } =
     useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
   const connectorLabel = labelOf(connectorOptions)
 
-  const HEADER_COLUMNS: AttributeEditorColumn[] = [
-    { key: 'name', label: 'Name', placeholder: 'X-Header-Name' },
-    { key: 'value', label: 'Value', placeholder: 'value' }
-  ]
+  const headerColumns = computed<AttributeEditorColumn[]>(() => [
+    {
+      key: 'name',
+      label: copy.value.headerNameColumn,
+      placeholder: copy.value.headerNamePlaceholder
+    },
+    {
+      key: 'value',
+      label: copy.value.headerValueColumn,
+      placeholder: copy.value.headerValuePlaceholder
+    }
+  ])
   const newHeader = () => ({ name: '', value: '' })
   const headerErrors = computed(() =>
-    errors.headers ? form.headers.map((header) => headerProblem(header)) : []
+    errors.headers ? form.headers.map((header) => headerProblem(header, copy.value)) : []
   )
 </script>
 
 <template>
   <SettingsGroup
-    label="Destination"
-    hint="The platform the records are sent to. Every value comes from that platform, and credentials cannot be read back."
+    :label="copy.destinationLabel"
+    :hint="copy.destinationHint"
     anchor="destination"
   >
     <Transition
@@ -2663,7 +3270,7 @@ export const ttlDuration = (
           <template #actions>
             <Button
               type="button"
-              label="Send test record"
+              :label="copy.sendTestRecord"
               variant="secondary"
               size="medium"
               :loading="saving"
@@ -2679,8 +3286,8 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="connector"
-              title="Connector"
-              description="Each platform asks for different values."
+              :title="copy.connectorTitle"
+              :description="copy.connectorDescription"
             >
               <Select
                 :options="connectorOptions"
@@ -2693,7 +3300,7 @@ export const ttlDuration = (
               >
                 <Select.Trigger
                   id="data-stream-connector"
-                  aria-label="Connector"
+                  :aria-label="copy.connectorTitle"
                 />
                 <Select.Content />
               </Select>
@@ -2702,10 +3309,10 @@ export const ttlDuration = (
               v-if="form.connector === 'standard'"
               key="url"
               field="url"
-              title="URL"
-              description="The URL that receives the records."
-              label="URL"
-              placeholder="https://collector.example.com/ingest"
+              :title="copy.urlTitle"
+              :description="copy.urlDescription"
+              :label="copy.urlTitle"
+              :placeholder="copy.urlPlaceholder"
               stackable
               destination
             />
@@ -2713,39 +3320,39 @@ export const ttlDuration = (
               v-if="form.connector === 'standard'"
               key="payloadFormat"
               field="payloadFormat"
-              title="Payload format"
-              description="The format each payload is sent in. $dataset is replaced by the records, joined by the log line separator."
-              label="Payload format"
-              placeholder="$dataset"
+              :title="copy.payloadFormatTitle"
+              :description="copy.payloadFormatDescription"
+              :label="copy.payloadFormatTitle"
+              :placeholder="copy.payloadFormatPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 'standard'"
               key="lineSeparator"
               field="lineSeparator"
-              title="Log line separator"
-              description="Written at the end of each record. \n puts one record per line, in NDJSON format."
-              label="Log line separator"
-              placeholder="\n"
+              :title="copy.lineSeparatorTitle"
+              :description="copy.lineSeparatorDescription"
+              :label="copy.lineSeparatorTitle"
+              :placeholder="copy.lineSeparatorPlaceholder"
               destination
             />
             <SettingsRow
               v-if="form.connector === 'standard'"
               key="headers"
-              title="Custom headers"
-              description="Sent with every request, up to 5. A credential such as Authorization or an API key stays masked."
+              :title="copy.customHeadersTitle"
+              :description="copy.customHeadersDescription"
               variant="stacked"
             >
               <AttributeEditor
                 id="data-stream-headers"
                 v-model:items="form.headers"
-                :definition="HEADER_COLUMNS"
+                :definition="headerColumns"
                 :new-item="newHeader"
                 :limit="5"
                 :disabled="saving"
-                add-button-label="Add header"
-                remove-button-label="Remove header"
-                aria-label="Custom headers"
+                :add-button-label="copy.addHeader"
+                :remove-button-label="copy.removeHeader"
+                :aria-label="copy.customHeadersTitle"
                 :errors="headerErrors"
                 @update:items="onDestinationChange('headers')"
               >
@@ -2774,9 +3381,9 @@ export const ttlDuration = (
             <SettingsRow
               v-if="form.connector === 'kafka'"
               key="bootstrapServers"
-              title="Bootstrap servers"
+              :title="copy.bootstrapServersTitle"
               required
-              description="The hosts and ports of the Kafka cluster, separated by a comma and no space."
+              :description="copy.bootstrapServersDescription"
               variant="stacked"
             >
               <div class="flex w-full">
@@ -2785,8 +3392,8 @@ export const ttlDuration = (
                   v-model="form.bootstrapServers"
                   class="w-full"
                   :rows="2"
-                  aria-label="Bootstrap servers"
-                  placeholder="host1:9092,host2:9092"
+                  :aria-label="copy.bootstrapServersTitle"
+                  :placeholder="copy.bootstrapServersPlaceholder"
                   required
                   :invalid="!!errors.bootstrapServers"
                   :aria-describedby="
@@ -2806,50 +3413,50 @@ export const ttlDuration = (
               v-if="form.connector === 'kafka'"
               key="topic"
               field="topic"
-              title="Topic"
-              description="The Kafka topic the records are written to."
-              label="Topic"
-              placeholder="edge-records"
+              :title="copy.topicTitle"
+              :description="copy.topicDescription"
+              :label="copy.topicTitle"
+              :placeholder="copy.topicPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="bucket"
               field="bucket"
-              title="Bucket"
-              description="The bucket the record files are written to."
-              label="Bucket"
-              placeholder="my-records-bucket"
+              :title="copy.bucketTitle"
+              :description="copy.bucketDescription"
+              :label="copy.bucketTitle"
+              :placeholder="copy.bucketPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="region"
               field="region"
-              title="Region"
-              description="The region of the bucket, as the storage provider names it."
-              label="Region"
-              placeholder="us-east-1"
+              :title="copy.regionTitle"
+              :description="copy.regionDescription"
+              :label="copy.regionTitle"
+              :placeholder="copy.regionPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="accessKey"
               field="accessKey"
-              title="Access key"
-              description="The access key of a user allowed to write to the bucket."
-              label="Access key"
-              placeholder="AKIAEXAMPLE"
+              :title="copy.accessKeyTitle"
+              :description="copy.accessKeyDescription"
+              :label="copy.accessKeyTitle"
+              :placeholder="copy.accessKeyPlaceholder"
               destination
             />
             <DataStreamInputRow
               v-if="form.connector === 's3'"
               key="secretKey"
               field="secretKey"
-              title="Secret key"
-              description="The secret key paired with the access key. It cannot be read back after saving."
-              label="Secret key"
-              placeholder="Enter the secret key"
+              :title="copy.secretKeyTitle"
+              :description="copy.secretKeyDescription"
+              :label="copy.secretKeyTitle"
+              :placeholder="copy.secretKeyPlaceholder"
               secret
               destination
             />
@@ -2857,10 +3464,10 @@ export const ttlDuration = (
               v-if="form.connector === 'analytics'"
               key="analyticsUrl"
               field="analyticsUrl"
-              title="Intake URL"
-              description="The intake URL of your log analytics account."
-              label="Intake URL"
-              placeholder="https://logs.example.com/api/v2/logs"
+              :title="copy.intakeUrlTitle"
+              :description="copy.intakeUrlDescription"
+              :label="copy.intakeUrlTitle"
+              :placeholder="copy.intakeUrlPlaceholder"
               stackable
               destination
             />
@@ -2868,10 +3475,10 @@ export const ttlDuration = (
               v-if="form.connector === 'analytics'"
               key="apiKey"
               field="apiKey"
-              title="API key"
-              description="An API key of your log analytics account. It cannot be read back after saving."
-              label="API key"
-              placeholder="Enter the API key"
+              :title="copy.apiKeyTitle"
+              :description="copy.apiKeyDescription"
+              :label="copy.apiKeyTitle"
+              :placeholder="copy.apiKeyPlaceholder"
               secret
               destination
             />
@@ -2985,7 +3592,9 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { type DataStreamRecord, provideDataStream } from '../use-data-stream'
   import DataStreamDestinationGroup from './data-stream-destination-group.vue'
   import DataStreamInputRow from './data-stream-input-row.vue'
@@ -2999,11 +3608,14 @@ export const ttlDuration = (
     loading?: boolean
     /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<DataStreamPageProps>(), {
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -3011,33 +3623,36 @@ export const ttlDuration = (
     submit: [event: Event, values: DataStreamRecord]
   }>()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const { form, saving, dirty, save, discard, leave } = provideDataStream({
     loading: () => props.loading,
     error: () => props.error,
-    submit: (event, values) => emit('submit', event, values)
+    submit: (event, values) => emit('submit', event, values),
+    copy: () => copy.value
   })
 </script>
 
 <template>
   <form
     class="flex min-h-0 min-w-0 flex-1 flex-col"
-    aria-label="Data stream settings"
+    :aria-label="copy.dataStreamFormLabel"
     novalidate
     @submit.prevent="save"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
-        title="Settings"
-        description="Ship the records of your workloads to your own observability or storage platform. One stream, one destination."
+        :title="copy.settingsTitle"
+        :description="copy.dataStreamDescription"
         size="small"
       />
 
       <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-        <legend class="sr-only">Data stream settings</legend>
+        <legend class="sr-only">{{ copy.dataStreamFormLabel }}</legend>
 
         <SettingsGroup
-          label="General"
-          hint="How the stream is identified, and whether it is collecting records."
+          :label="copy.generalLabel"
+          :hint="copy.dataStreamGeneralHint"
           anchor="general"
         >
           <Card :padded="false">
@@ -3049,20 +3664,20 @@ export const ttlDuration = (
                   <DataStreamInputRow
                     key="name"
                     field="name"
-                    title="Name"
-                    description="Give a unique and descriptive name to identify the data stream."
-                    label="Name"
-                    placeholder="my-data-stream"
+                    :title="copy.nameTitle"
+                    :description="copy.dataStreamNameDescription"
+                    :label="copy.nameTitle"
+                    :placeholder="copy.dataStreamNamePlaceholder"
                   />
                   <SettingsRow
                     key="active"
-                    title="Active"
-                    description="When off, the stream stops collecting records and nothing is sent to the destination."
+                    :title="copy.activeTitle"
+                    :description="copy.dataStreamActiveDescription"
                     variant="compact"
                   >
                     <Switch
                       v-model="form.active"
-                      aria-label="Active"
+                      :aria-label="copy.activeTitle"
                       :readonly="saving"
                     />
                   </SettingsRow>
@@ -3072,13 +3687,13 @@ export const ttlDuration = (
           </Card>
         </SettingsGroup>
 
-        <DataStreamSourceGroup />
+        <DataStreamSourceGroup :labels="labels" />
 
-        <DataStreamSamplingGroup />
+        <DataStreamSamplingGroup :labels="labels" />
 
-        <DataStreamTemplateGroup />
+        <DataStreamTemplateGroup :labels="labels" />
 
-        <DataStreamDestinationGroup />
+        <DataStreamDestinationGroup :labels="labels" />
       </fieldset>
     </div>
 
@@ -3086,11 +3701,12 @@ export const ttlDuration = (
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      Data stream settings changed.
-      <span class="text-(--text-muted)">Saving sends one test record to the destination.</span>
+      {{ copy.dataStreamChanged }}
+      <span class="text-(--text-muted)">{{ copy.dataStreamSaveSends }}</span>
     </SettingsSaveBar>
   </form>
 </template>
@@ -3108,17 +3724,30 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useDataStreamContext } from '../use-data-stream'
 
+  export interface DataStreamSamplingGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamSamplingGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, clear } = useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
     v-if="form.scope === 'all'"
-    label="Sampling"
-    hint="Collect a share of the records instead of all of them. Only available when the stream collects from every workload."
+    :label="copy.samplingLabel"
+    :hint="copy.samplingHint"
     anchor="sampling"
   >
     <div
@@ -3127,7 +3756,7 @@ export const ttlDuration = (
     >
       <Alert
         severity="warning"
-        label="Saving a stream with sampling on turns off every other data stream in this account."
+        :label="copy.samplingWarning"
       />
     </div>
     <Card :padded="false">
@@ -3136,21 +3765,21 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="sampling"
-              title="Sampling"
-              description="Collect a share of the records instead of all of them, to save resources."
+              :title="copy.samplingLabel"
+              :description="copy.samplingDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.sampling"
-                aria-label="Sampling"
+                :aria-label="copy.samplingLabel"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
               v-if="form.sampling"
               key="samplingRate"
-              title="Sampling rate"
-              description="Percentage of records collected, from 1 to 100. The rate is statistical, and when streams differ the lowest one applies."
+              :title="copy.samplingRateTitle"
+              :description="copy.samplingRateDescription"
             >
               <NumberInput
                 id="data-stream-samplingRate"
@@ -3159,7 +3788,7 @@ export const ttlDuration = (
                 class="w-full"
                 :min="1"
                 :max="100"
-                aria-label="Sampling rate, in percent"
+                :aria-label="copy.samplingRateAria"
                 :invalid="!!errors.samplingRate"
                 :aria-describedby="
                   errors.samplingRate ? 'data-stream-samplingRate-message' : undefined
@@ -3195,14 +3824,27 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDataStreamScopes as scopeOptions,
     sampleDataStreamSources as sourceOptions
   } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
 
+  export interface DataStreamSourceGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamSourceGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, errors, saving, clear } = useDataStreamContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
@@ -3211,8 +3853,8 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Source"
-    hint="Which records the stream collects, and from which workloads."
+    :label="copy.sourceLabel"
+    :hint="copy.sourceHint"
     anchor="source"
   >
     <Card :padded="false">
@@ -3221,8 +3863,8 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="source"
-              title="Data source"
-              description="The product the records are collected from."
+              :title="copy.dataSourceTitle"
+              :description="copy.dataSourceDescription"
             >
               <Select
                 :options="sourceOptions"
@@ -3233,20 +3875,20 @@ export const ttlDuration = (
                 :readonly="saving"
                 @update:model-value="clear('source')"
               >
-                <Select.Trigger aria-label="Data source" />
+                <Select.Trigger :aria-label="copy.dataSourceTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
               key="scope"
-              title="Workloads"
+              :title="copy.workloadsTitle"
               variant="stacked"
             >
               <RadioGroup
                 v-model="form.scope"
                 variant="card"
                 name="data-stream-scope"
-                aria-label="Workloads"
+                :aria-label="copy.workloadsTitle"
                 :readonly="saving"
               >
                 <RadioGroup.Item
@@ -3261,9 +3903,9 @@ export const ttlDuration = (
             <SettingsRow
               v-if="form.scope === 'filtered'"
               key="workloads"
-              title="Selected workloads"
+              :title="copy.selectedWorkloadsTitle"
               required
-              description="One workload per line. Only their records are sent to the destination."
+              :description="copy.selectedWorkloadsDescription"
               variant="stacked"
             >
               <Textarea
@@ -3271,8 +3913,8 @@ export const ttlDuration = (
                 v-model="form.workloads"
                 class="w-full"
                 :rows="4"
-                aria-label="Selected workloads"
-                placeholder="storefront&#10;checkout-api"
+                :aria-label="copy.selectedWorkloadsTitle"
+                :placeholder="copy.selectedWorkloadsPlaceholder"
                 required
                 :invalid="!!errors.workloads"
                 :aria-describedby="errors.workloads ? 'data-stream-workloads-message' : undefined"
@@ -3307,12 +3949,22 @@ export const ttlDuration = (
   import SettingsRow from '@aziontech/ui/settings-row'
   import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDataStreamPresets as presetTemplates,
     sampleDataStreamTemplates as templateOptions
   } from '../sample'
   import { useDataStreamContext } from '../use-data-stream'
   import DataStreamInputRow from './data-stream-input-row.vue'
+
+  export interface DataStreamTemplateGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DataStreamTemplateGroupProps>(), {
+    labels: () => ({})
+  })
 
   const loadMonaco = async (): Promise<CodeEditorMonacoModule> => {
     const [{ default: EditorWorker }, { default: JsonWorker }, { default: TsWorker }] =
@@ -3333,6 +3985,8 @@ export const ttlDuration = (
 
   const { form, errors, saving, clear } = useDataStreamContext()
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? ''
   const templateLabel = labelOf(templateOptions)
@@ -3344,7 +3998,7 @@ export const ttlDuration = (
 
   const presetTabs = computed(() => [
     {
-      label: 'Data set',
+      label: copy.value.dataSetTitle,
       value: 'data-set',
       language: 'json',
       code: presetDocument.value
@@ -3354,8 +4008,8 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Template"
-    hint="The structure of each record sent to the destination."
+    :label="copy.templateLabel"
+    :hint="copy.templateHint"
     anchor="template"
   >
     <Card :padded="false">
@@ -3364,8 +4018,8 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="template"
-              title="Template"
-              description="A preset sends a fixed set of variables for one source. A custom template lets you choose the variables."
+              :title="copy.templateLabel"
+              :description="copy.templateDescription"
             >
               <Select
                 :options="templateOptions"
@@ -3376,7 +4030,7 @@ export const ttlDuration = (
                 :readonly="saving"
                 @update:model-value="clear('template')"
               >
-                <Select.Trigger aria-label="Template" />
+                <Select.Trigger :aria-label="copy.templateLabel" />
                 <Select.Content />
               </Select>
             </SettingsRow>
@@ -3384,16 +4038,16 @@ export const ttlDuration = (
               v-if="form.template === 'custom'"
               key="templateName"
               field="templateName"
-              title="Template name"
-              description="Give a unique and descriptive name to identify the custom template."
-              label="Template name"
-              placeholder="my-custom-template"
+              :title="copy.templateNameTitle"
+              :description="copy.templateNameDescription"
+              :label="copy.templateNameTitle"
+              :placeholder="copy.templateNamePlaceholder"
             />
             <SettingsRow
               v-if="form.template === 'custom'"
               key="dataSet"
-              title="Data set"
-              description="The variables sent to the destination, as a JSON object. Each value is a variable such as $host or $status."
+              :title="copy.dataSetTitle"
+              :description="copy.dataSetDescription"
               variant="stacked"
             >
               <div class="flex w-full flex-col">
@@ -3404,7 +4058,7 @@ export const ttlDuration = (
                   language="json"
                   path="data-set.json"
                   height="16rem"
-                  aria-label="Data set"
+                  :aria-label="copy.dataSetTitle"
                   :invalid="!!errors.dataSet"
                   :aria-describedby="errors.dataSet ? 'data-stream-dataSet-message' : undefined"
                   :disabled="saving"
@@ -3420,14 +4074,14 @@ export const ttlDuration = (
             <SettingsRow
               v-else
               key="preset"
-              title="Data set"
-              description="The variables this template sends. A preset cannot be edited; choose Custom template to pick the variables yourself."
+              :title="copy.dataSetTitle"
+              :description="copy.presetDataSetDescription"
               variant="stacked"
             >
               <div class="w-full min-w-0">
                 <CodeBlock
                   :tabs="presetTabs"
-                  copy-aria-label="Copy the data set as JSON"
+                  :copy-aria-label="copy.copyDataSet"
                 />
               </div>
             </SettingsRow>
@@ -3450,15 +4104,27 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tag from '@aziontech/ui/tag'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { optionLabel } from '../lib/option-label'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleLinkedEnvironments as linkedEnvironments } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
   import DeployableMtlsGroup from './deployable-mtls-group.vue'
   import DeployableProtocolGroup from './deployable-protocol-group.vue'
 
+  export interface DeployableAdvancedGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableAdvancedGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, saving } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const advancedOpen = ref(false)
   const settingName = (value: string) =>
@@ -3467,27 +4133,25 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Advanced settings"
-    hint="Deployment Settings, protocols and mutual authentication, which most resources never change."
+    :label="copy.advancedLabel"
+    :hint="copy.advancedHint"
     anchor="advanced-settings"
     v-model:open="advancedOpen"
     collapsible
   >
     <div class="flex min-w-0 flex-col">
       <SettingsGroup
-        label="Deployment Settings"
-        hint="Which shared configuration each of this resource’s environments publishes with, linked automatically by deployment policy."
+        :label="copy.deploymentSettingsLabel"
+        :hint="copy.deploymentSettingsHint"
         anchor="deployment-settings"
       >
         <div class="flex min-w-0 flex-col gap-(--spacing-md)">
           <Alert
             severity="info"
             size="small"
-            action-label="Manage deployment settings"
+            :action-label="copy.manageDeploymentSettings"
           >
-            Deployment Settings centralize the services, policies and error pages that environments
-            share. Every environment a domain answers in is linked to one automatically, matching
-            that environment’s deployment policy.
+            {{ copy.deploymentSettingsInfo }}
           </Alert>
 
           <Card :padded="false">
@@ -3509,12 +4173,11 @@ export const ttlDuration = (
                         v-if="environment.auto && !form.deploymentSettings[environment.name]"
                         severity="neutral"
                         size="small"
-                        label="Linked automatically"
+                        :label="copy.linkedAutomatically"
                       />
-                      <span class="text-body-xs text-(--text-muted)"
-                        >Only {{ environment.policy }} Deployment Settings can be linked to this
-                        environment.</span
-                      >
+                      <span class="text-body-xs text-(--text-muted)">{{
+                        copy.deploymentSettingsPolicyOnly(environment.policy)
+                      }}</span>
                     </span>
                   </template>
                   <Select
@@ -3524,14 +4187,14 @@ export const ttlDuration = (
                     "
                     size="large"
                     class="w-full"
-                    placeholder="Select a deployment setting"
+                    :placeholder="copy.deploymentSettingPlaceholder"
                     :readonly="saving"
                     :display-value="settingName"
                     @update:model-value="form.deploymentSettings[environment.name] = $event"
                   >
                     <Select.Trigger
                       class="w-full"
-                      :aria-label="`Deployment Settings for ${environment.name}`"
+                      :aria-label="copy.deploymentSettingsFor(environment.name)"
                     />
                     <Select.Content />
                   </Select>
@@ -3542,9 +4205,9 @@ export const ttlDuration = (
         </div>
       </SettingsGroup>
 
-      <DeployableProtocolGroup />
+      <DeployableProtocolGroup :labels="labels" />
 
-      <DeployableMtlsGroup />
+      <DeployableMtlsGroup :labels="labels" />
     </div>
   </SettingsGroup>
 </template>
@@ -3562,18 +4225,31 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     type DeployableDomainRow,
     sampleDeployableDomainColumns as domainColumns
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableDomainsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableDomainsGroupProps>(), {
+    labels: () => ({})
+  })
+
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
   }>()
 
   const { saving, domains } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
     if (value === 'delete') emit('remove', event, row)
@@ -3582,8 +4258,8 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Domains"
-    hint="The addresses this resource answers on, the environment each one answers in, and the certificate it is served with."
+    :label="copy.domainsLabel"
+    :hint="copy.domainsHint"
     anchor="domains"
   >
     <Card :padded="false">
@@ -3621,20 +4297,20 @@ export const ttlDuration = (
                 @select="(event, value) => onDomainAction(event, value, row)"
               >
                 <DropdownMenu.Trigger>
-                  <Tooltip content="Row actions">
+                  <Tooltip :content="copy.rowActions">
                     <IconButton
                       icon="az az-ellipsis"
                       variant="outline"
                       size="small"
                       :disabled="saving"
-                      :aria-label="`Actions for ${row.domain}`"
+                      :aria-label="copy.rowActionsFor(row.domain)"
                     />
                   </Tooltip>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="edit"
-                    label="Edit"
+                    :label="copy.edit"
                   >
                     <template #leading
                       ><i
@@ -3646,7 +4322,7 @@ export const ttlDuration = (
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="delete"
-                    label="Delete"
+                    :label="copy.delete"
                     severity="danger"
                   >
                     <template #leading
@@ -3663,12 +4339,12 @@ export const ttlDuration = (
           <div
             class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-sm)"
           >
-            <span class="text-body-xs text-(--text-muted)"
-              >{{ domains.length }} {{ domains.length === 1 ? 'domain' : 'domains' }}</span
-            >
+            <span class="text-body-xs text-(--text-muted)">{{
+              copy.domainsCount(domains.length)
+            }}</span>
             <Button
               type="button"
-              label="Add domain"
+              :label="copy.addDomain"
               variant="outline"
               size="medium"
               icon="az az-plus"
@@ -3692,13 +4368,24 @@ export const ttlDuration = (
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDeployableEnvironments as environments,
     sampleDeployableResource as record
   } from '../sample'
 
+  export interface DeployableEnvironmentSwitcherProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableEnvironmentSwitcherProps>(), {
+    labels: () => ({})
+  })
+
   const environment = ref('Production')
   const environmentQuery = ref('')
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const environmentMatches = computed(() => {
     const needle = environmentQuery.value.trim().toLowerCase()
     if (!needle) return environments
@@ -3709,7 +4396,7 @@ export const ttlDuration = (
 <template>
   <ConsoleLayout.Breadcrumb
     :items="[
-      { label: 'Resources', href: '/resources' },
+      { label: copy.breadcrumbResources, href: '/resources' },
       { label: record.name, href: '/resources/1020655' }
     ]"
   >
@@ -3729,14 +4416,14 @@ export const ttlDuration = (
         }
       "
     >
-      <Select.Trigger aria-label="Switch environment" />
-      <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
+      <Select.Trigger :aria-label="copy.switchEnvironment" />
+      <Select.Content :no-match="copy.environmentNoMatch(environmentQuery)">
         <template #search>
           <Input
             v-model="environmentQuery"
             size="small"
-            placeholder="Search environments"
-            aria-label="Search environments"
+            :placeholder="copy.searchEnvironments"
+            :aria-label="copy.searchEnvironments"
           >
             <template #leading>
               <i
@@ -3748,7 +4435,7 @@ export const ttlDuration = (
         </template>
         <Select.Group
           v-if="environmentMatches.length"
-          label="Environments"
+          :label="copy.environmentsGroup"
         >
           <Select.Item
             v-for="option in environmentMatches"
@@ -3775,7 +4462,7 @@ export const ttlDuration = (
                 class="az az-circle-plus"
                 aria-hidden="true"
               />
-              Add environment
+              {{ copy.addEnvironment }}
             </span>
           </Select.Item>
         </template>
@@ -3798,8 +4485,10 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { optionLabel } from '../lib/option-label'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDeployableMtlsModes as mtlsModeOptions,
     sampleDeployableRevocationLists as revocationListOptions,
@@ -3807,7 +4496,18 @@ export const ttlDuration = (
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableMtlsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableMtlsGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, saving, armed } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const certificateName = (value: string) => (value ? optionLabel(trustedCaOptions)(value) : '')
   const crlLabel = (values: string[]) => values.map(optionLabel(revocationListOptions)).join(', ')
@@ -3815,21 +4515,21 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Mutual authentication"
-    hint="Require the client to present a certificate the resource can verify, as well as presenting its own."
+    :label="copy.mtlsTitle"
+    :hint="copy.deployableMtlsDescription"
     anchor="mutual-authentication"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Mutual authentication"
-            description="Require the client to present a certificate the resource can verify, as well as presenting its own."
+            :title="copy.mtlsTitle"
+            :description="copy.deployableMtlsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.mtls.enabled"
-              aria-label="Mutual authentication"
+              :aria-label="copy.mtlsTitle"
               :readonly="saving"
               :disabled="!form.protocols.useHttps"
             />
@@ -3837,15 +4537,15 @@ export const ttlDuration = (
           <SettingsRow
             v-if="armed"
             key="mtls-mode"
-            title="Mode"
-            description="What happens when the client certificate cannot be validated against the Trusted CA."
+            :title="copy.mtlsModeTitle"
+            :description="copy.deployableMtlsModeDescription"
             variant="stacked"
           >
             <RadioGroup
               v-model="form.mtls.mode"
               variant="card"
               name="mtls-mode"
-              aria-label="Mutual authentication mode"
+              :aria-label="copy.mtlsModeAria"
               :readonly="saving"
             >
               <RadioGroup.Item
@@ -3860,46 +4560,46 @@ export const ttlDuration = (
           <SettingsRow
             v-if="armed"
             key="mtls-certificate"
-            title="Trusted CA certificate"
-            description="The authority a client certificate is verified against."
+            :title="copy.trustedCaTitle"
+            :description="copy.deployableTrustedCaDescription"
           >
             <Select
               :options="trustedCaOptions"
               v-model="form.mtls.certificate"
               size="large"
               class="w-full"
-              placeholder="Select a Trusted CA certificate"
+              :placeholder="copy.deployableTrustedCaPlaceholder"
               :readonly="saving"
               :display-value="certificateName"
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Trusted CA certificate"
+                :aria-label="copy.trustedCaTitle"
               />
               <Select.Content />
             </Select>
             <FieldError
               v-if="!form.mtls.certificate"
               id="mtls-certificate-message"
-              >{{ 'Mutual authentication requires a Trusted CA certificate.' }}</FieldError
+              >{{ copy.deployableTrustedCaRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
             v-if="armed"
             key="mtls-crl"
-            title="Certificate revocation list"
-            description="Revoked certificates are rejected during the handshake."
+            :title="copy.deployableCrlTitle"
+            :description="copy.deployableCrlDescription"
           >
             <MultiSelect
               :options="revocationListOptions"
               v-model="form.mtls.crl"
               size="large"
               class="w-full"
-              placeholder="Select a revocation list"
+              :placeholder="copy.deployableCrlPlaceholder"
               :readonly="saving"
               :display-value="crlLabel"
             >
-              <MultiSelect.Trigger aria-label="Certificate revocation list" />
+              <MultiSelect.Trigger :aria-label="copy.deployableCrlTitle" />
               <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
@@ -3922,8 +4622,10 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import { optionLabel } from '../lib/option-label'
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleDeployableCipherSuites as cipherSuiteOptions,
     sampleDeployableHttp3Ports as http3PortOptions,
@@ -3933,7 +4635,18 @@ export const ttlDuration = (
   } from '../sample'
   import { useDeployableSettingsContext } from '../use-deployable-settings'
 
+  export interface DeployableProtocolGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableProtocolGroupProps>(), {
+    labels: () => ({})
+  })
+
   const { form, saving, secure, setHttps, setHttp3 } = useDeployableSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const portsLabel = (values: number[]) =>
     values.map((value) => optionLabel([...httpPortOptions, ...httpsPortOptions])(value)).join(', ')
@@ -3943,43 +4656,43 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Protocol settings"
-    hint="Which protocols and ports this resource answers on, and the TLS floor it accepts."
+    :label="copy.protocolSettingsLabel"
+    :hint="copy.deployableProtocolHint"
     anchor="protocol-settings"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="HTTP ports"
-            description="The ports this resource answers plain HTTP on."
+            :title="copy.httpPortsTitle"
+            :description="copy.deployableHttpPortsDescription"
           >
             <MultiSelect
               :options="httpPortOptions"
               v-model="form.protocols.httpPorts"
               size="large"
               class="w-full"
-              placeholder="Select an HTTP port"
+              :placeholder="copy.httpPortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTP ports" />
+              <MultiSelect.Trigger :aria-label="copy.httpPortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpPorts.length"
               id="http-ports-message"
-              >{{ 'Select at least one HTTP port.' }}</FieldError
+              >{{ copy.httpPortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
-            title="HTTPS support"
-            description="Answer on both HTTP and HTTPS. Required by HTTP/3 and by mutual authentication."
+            :title="copy.httpsSupportTitle"
+            :description="copy.deployableHttpsSupportDescription"
             variant="compact"
           >
             <Switch
               :model-value="form.protocols.useHttps"
-              aria-label="HTTPS support"
+              :aria-label="copy.httpsSupportTitle"
               :readonly="saving"
               @update:model-value="setHttps"
             />
@@ -3987,35 +4700,35 @@ export const ttlDuration = (
           <SettingsRow
             v-if="form.protocols.useHttps"
             key="https-ports"
-            title="HTTPS ports"
-            description="The ports this resource answers TLS traffic on."
+            :title="copy.httpsPortsTitle"
+            :description="copy.deployableHttpsPortsDescription"
           >
             <MultiSelect
               :options="httpsPortOptions"
               v-model="form.protocols.httpsPorts"
               size="large"
               class="w-full"
-              placeholder="Select an HTTPS port"
+              :placeholder="copy.httpsPortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTPS ports" />
+              <MultiSelect.Trigger :aria-label="copy.httpsPortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpsPorts.length"
               id="https-ports-message"
-              >{{ 'Select at least one HTTPS port.' }}</FieldError
+              >{{ copy.httpsPortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
-            title="HTTP/3 support"
-            description="Serve over HTTP/3 (QUIC) where the client supports it. Turns HTTPS support on with it."
+            :title="copy.http3SupportTitle"
+            :description="copy.deployableHttp3SupportDescription"
             variant="compact"
           >
             <Switch
               :model-value="form.protocols.useHttp3"
-              aria-label="HTTP/3 support"
+              :aria-label="copy.http3SupportTitle"
               :readonly="saving"
               @update:model-value="setHttp3"
             />
@@ -4023,32 +4736,32 @@ export const ttlDuration = (
           <SettingsRow
             v-if="form.protocols.useHttp3"
             key="http3-ports"
-            title="HTTP/3 ports"
-            description="The ports QUIC is answered on."
+            :title="copy.http3PortsTitle"
+            :description="copy.http3PortsDescription"
           >
             <MultiSelect
               :options="http3PortOptions"
               v-model="form.protocols.http3Ports"
               size="large"
               class="w-full"
-              placeholder="Select an HTTP/3 port"
+              :placeholder="copy.http3PortsPlaceholder"
               :readonly="saving"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger aria-label="HTTP/3 ports" />
+              <MultiSelect.Trigger :aria-label="copy.http3PortsTitle" />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.http3Ports.length"
               id="http3-ports-message"
-              >{{ 'Select at least one HTTP/3 port.' }}</FieldError
+              >{{ copy.http3PortsRequired }}</FieldError
             >
           </SettingsRow>
           <SettingsRow
             v-if="secure"
             key="tls-version"
-            title="Minimum TLS version"
-            description="The oldest TLS version a client may negotiate with."
+            :title="copy.minimumTlsTitle"
+            :description="copy.deployableMinimumTlsDescription"
           >
             <Select
               :options="tlsVersionOptions"
@@ -4060,7 +4773,7 @@ export const ttlDuration = (
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Minimum TLS version"
+                :aria-label="copy.minimumTlsTitle"
               />
               <Select.Content />
             </Select>
@@ -4068,8 +4781,8 @@ export const ttlDuration = (
           <SettingsRow
             v-if="secure"
             key="cipher-suite"
-            title="Cipher suite"
-            description="The set of ciphers offered during the handshake."
+            :title="copy.cipherSuiteTitle"
+            :description="copy.deployableCipherSuiteDescription"
           >
             <Select
               :options="cipherSuiteOptions"
@@ -4081,7 +4794,7 @@ export const ttlDuration = (
             >
               <Select.Trigger
                 class="w-full"
-                aria-label="Cipher suite"
+                :aria-label="copy.cipherSuiteTitle"
               />
               <Select.Content />
             </Select>
@@ -4113,6 +4826,7 @@ export const ttlDuration = (
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     type DeployableDomainRow,
     sampleDeployableResource as record,
@@ -4124,10 +4838,21 @@ export const ttlDuration = (
   import DeployableEnvironmentSwitcher from './deployable-environment-switcher.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
+  export interface DeployableSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<DeployableSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
   const activeTab = ref('settings')
 
   const { form, saving, dirty, save, discard, nameError, removeDomain, leave } =
     provideDeployableSettings()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -4163,13 +4888,13 @@ export const ttlDuration = (
     if (!removed) return
     removeDomain(removed.id)
     domainDeleteOpen.value = false
-    toast.success(`${removed.domain} deleted.`)
+    toast.success(copy.value.domainDeletedToast(removed.domain))
   }
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <DeployableEnvironmentSwitcher />
+    <DeployableEnvironmentSwitcher :labels="labels" />
     <div class="sticky top-0 z-1 bg-(--bg-canvas)">
       <PageTabs v-model="shownTab">
         <Tabs.Trigger
@@ -4180,7 +4905,7 @@ export const ttlDuration = (
         />
         <template #actions>
           <Button
-            label="Deploy"
+            :label="copy.deploy"
             variant="outline"
             size="medium"
             icon="az az-cloud-upload"
@@ -4195,32 +4920,32 @@ export const ttlDuration = (
           class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         >
           <PageHeader
-            title="Settings"
-            description="Manage this resource’s configuration."
+            :title="copy.settingsTitle"
+            :description="copy.deployableDescription"
             size="small"
           />
 
           <form
             class="mt-(--layout-section-gap) flex min-w-0 flex-col"
-            aria-label="Resource settings"
+            :aria-label="copy.deployableFormLabel"
             novalidate
             @submit.prevent="save"
           >
             <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
-              <legend class="sr-only">Resource settings</legend>
+              <legend class="sr-only">{{ copy.deployableFormLabel }}</legend>
 
               <SettingsGroup
-                label="General"
-                hint="How this resource is identified across the platform, and whether it answers at all."
+                :label="copy.generalLabel"
+                :hint="copy.deployableGeneralHint"
                 anchor="general"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Name"
+                        :title="copy.nameTitle"
                         required
-                        description="A unique and descriptive name to identify the resource."
+                        :description="copy.deployableNameDescription"
                       >
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
                           <Input
@@ -4228,7 +4953,7 @@ export const ttlDuration = (
                             v-model="form.name"
                             size="large"
                             class="w-full"
-                            aria-label="Name"
+                            :aria-label="copy.nameTitle"
                             :readonly="saving"
                             required
                             :invalid="nameError"
@@ -4237,18 +4962,18 @@ export const ttlDuration = (
                           <FieldError
                             v-if="nameError"
                             id="resource-name-message"
-                            >This field is required.</FieldError
+                            >{{ copy.requiredError }}</FieldError
                           >
                         </div>
                       </SettingsRow>
                       <SettingsRow
-                        title="Active"
-                        description="When disabled, the resource stops answering and traffic to its domains is refused. Its deployments are kept."
+                        :title="copy.activeTitle"
+                        :description="copy.deployableActiveDescription"
                         variant="compact"
                       >
                         <Switch
                           v-model="form.active"
-                          aria-label="Active"
+                          :aria-label="copy.activeTitle"
                           :readonly="saving"
                         />
                       </SettingsRow>
@@ -4257,28 +4982,31 @@ export const ttlDuration = (
                 </Card>
               </SettingsGroup>
 
-              <DeployableDomainsGroup @remove="onDomainRemove" />
+              <DeployableDomainsGroup
+                :labels="labels"
+                @remove="onDomainRemove"
+              />
 
-              <DeployableAdvancedGroup />
+              <DeployableAdvancedGroup :labels="labels" />
 
               <SettingsGroup
-                label="Danger zone"
-                hint="Actions that cannot be undone."
+                :label="copy.dangerZoneLabel"
+                :hint="copy.dangerZoneHint"
                 anchor="danger-zone"
               >
                 <Card :padded="false">
                   <template #default>
                     <Item.List>
                       <SettingsRow
-                        title="Delete this resource"
-                        description="Once deleted, the resource and its deployments cannot be recovered."
+                        :title="copy.deleteResourceRowTitle"
+                        :description="copy.deleteResourceRowDescription"
                         variant="compact"
                       >
                         <ConfirmDialog
                           v-model:open="deleteOpen"
-                          title="Delete resource"
+                          :title="copy.deleteResource"
                           size="medium"
-                          confirm-label="Delete resource"
+                          :confirm-label="copy.deleteResource"
                           :confirmation-phrase="record.name"
                           :loading="deleting"
                           @confirm="confirmDelete"
@@ -4286,7 +5014,7 @@ export const ttlDuration = (
                           <template #trigger>
                             <Button
                               type="button"
-                              label="Delete resource"
+                              :label="copy.deleteResource"
                               variant="danger"
                               size="medium"
                               icon="az az-trash"
@@ -4296,10 +5024,10 @@ export const ttlDuration = (
                           <div class="flex flex-col gap-(--spacing-md)">
                             <Alert
                               severity="warning"
-                              label="Once confirmed, this action can't be reversed."
+                              :label="copy.deleteWarning"
                             />
                             <p class="m-0 text-body-sm text-(--text-muted)">
-                              The resource will be deleted, along with its domains and deployments.
+                              {{ copy.deleteResourceConsequence }}
                             </p>
                           </div>
                         </ConfirmDialog>
@@ -4318,20 +5046,21 @@ export const ttlDuration = (
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      You have unsaved changes.
+      {{ copy.unsavedChanges }}
     </SettingsSaveBar>
     <ConfirmDialog
       v-model:open="domainDeleteOpen"
-      title="Delete domain"
+      :title="copy.deleteDomain"
       size="medium"
-      confirm-label="Delete domain"
+      :confirm-label="copy.deleteDomain"
       @confirm="confirmDomainDelete"
     >
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ pendingDomain?.domain }} is removed from this resource and stops answering for it.
+        {{ copy.deleteDomainConsequence(pendingDomain?.domain ?? '') }}
       </p>
     </ConfirmDialog>
   </div>
@@ -4355,14 +5084,26 @@ export const ttlDuration = (
   import Switch from '@aziontech/ui/switch'
   import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { sampleMtlsModes as mtlsModes, sampleRevocationLists as revocationLists } from '../sample'
   import { useProtocolsSettingsContext } from '../use-protocols-settings'
+
+  export interface ProtocolsMtlsGroupProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsMtlsGroupProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     upload: []
   }>()
 
   const { form, saving, errors, armed, trustedCas, pickCa: choose } = useProtocolsSettingsContext()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const caLabel = (value: string) =>
     trustedCas.value.find((option) => option.value === value)?.label ?? String(value)
@@ -4386,8 +5127,8 @@ export const ttlDuration = (
 
 <template>
   <SettingsGroup
-    label="Mutual authentication"
-    hint="Ask each client for a certificate the workload can verify, as well as presenting its own."
+    :label="copy.mtlsTitle"
+    :hint="copy.mtlsHint"
     anchor="mutual-authentication"
   >
     <Card :padded="false">
@@ -4396,25 +5137,23 @@ export const ttlDuration = (
           <TransitionGroup enter-active-class="animate-content-enter motion-reduce:animate-none">
             <SettingsRow
               key="mtls"
-              title="Mutual authentication"
-              description="Clients without a valid certificate are refused or flagged, depending on the mode."
+              :title="copy.mtlsTitle"
+              :description="copy.mtlsDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.mtls"
-                aria-label="Mutual authentication"
+                :aria-label="copy.mtlsTitle"
                 :readonly="saving"
                 :disabled="!form.useHttps"
               />
-              <FieldDescription v-if="!form.useHttps"
-                >Turn on HTTPS support to use mutual authentication.</FieldDescription
-              >
+              <FieldDescription v-if="!form.useHttps">{{ copy.mtlsNeedsHttps }}</FieldDescription>
             </SettingsRow>
             <SettingsRow
               v-if="armed"
               key="mtlsMode"
-              title="Mode"
-              description="What happens when a client certificate cannot be verified."
+              :title="copy.mtlsModeTitle"
+              :description="copy.mtlsModeDescription"
               variant="stacked"
               :depth="1"
             >
@@ -4422,7 +5161,7 @@ export const ttlDuration = (
                 v-model="form.mtlsMode"
                 variant="card"
                 name="protocols-mtls-mode"
-                aria-label="Mutual authentication mode"
+                :aria-label="copy.mtlsModeAria"
                 :readonly="saving"
               >
                 <RadioGroup.Item
@@ -4437,16 +5176,16 @@ export const ttlDuration = (
             <SettingsRow
               v-if="armed"
               key="trustedCa"
-              title="Trusted CA certificate"
+              :title="copy.trustedCaTitle"
               required
-              description="The authority client certificates are verified against."
+              :description="copy.trustedCaDescription"
               :depth="1"
             >
               <Select
                 :model-value="form.trustedCa"
                 size="large"
                 class="w-full"
-                placeholder="Select a trusted CA certificate"
+                :placeholder="copy.trustedCaPlaceholder"
                 :display-value="caLabel"
                 :readonly="saving"
                 required
@@ -4456,16 +5195,16 @@ export const ttlDuration = (
               >
                 <Select.Trigger
                   id="protocols-trustedCa"
-                  aria-label="Trusted CA certificate"
+                  :aria-label="copy.trustedCaTitle"
                   :aria-describedby="errors.trustedCa ? 'protocols-trustedCa-message' : undefined"
                 />
-                <Select.Content :no-match="`No certificate matches “${caQuery}”.`">
+                <Select.Content :no-match="copy.trustedCaNoMatch(caQuery)">
                   <template #search>
                     <Input
                       v-model="caQuery"
                       size="small"
-                      placeholder="Search certificates"
-                      aria-label="Search certificates"
+                      :placeholder="copy.searchCertificates"
+                      :aria-label="copy.searchCertificates"
                     >
                       <template #leading>
                         <i
@@ -4477,7 +5216,7 @@ export const ttlDuration = (
                   </template>
                   <Select.Group
                     v-if="caMatches.length"
-                    label="Trusted CA certificates"
+                    :label="copy.trustedCasGroup"
                   >
                     <Select.Item
                       v-for="option in caMatches"
@@ -4500,7 +5239,7 @@ export const ttlDuration = (
                           class="az az-upload"
                           aria-hidden="true"
                         />
-                        Upload certificate
+                        {{ copy.uploadCertificate }}
                       </span>
                     </Select.Item>
                   </template>
@@ -4515,8 +5254,8 @@ export const ttlDuration = (
             <SettingsRow
               v-if="armed"
               key="crl"
-              title="Certificate revocation lists"
-              description="Certificates on these lists are refused during the handshake."
+              :title="copy.crlTitle"
+              :description="copy.crlDescription"
               :depth="1"
             >
               <MultiSelect
@@ -4524,13 +5263,13 @@ export const ttlDuration = (
                 v-model="form.crl"
                 size="large"
                 class="w-full"
-                placeholder="No revocation list"
+                :placeholder="copy.crlPlaceholder"
                 :display-value="listLabel"
                 :readonly="saving"
               >
                 <MultiSelect.Trigger
                   id="protocols-crl"
-                  aria-label="Certificate revocation lists"
+                  :aria-label="copy.crlTitle"
                 />
                 <MultiSelect.Content />
               </MultiSelect>
@@ -4556,8 +5295,9 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import {
     sampleCipherSuites as cipherSuites,
     sampleHttp3Ports as http3Ports,
@@ -4572,12 +5312,23 @@ export const ttlDuration = (
 
   type LabeledOption = SelectOptionItem<string | number>
 
+  export interface ProtocolsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsPageProps>(), {
+    labels: () => ({})
+  })
+
   const labelOf = (options: LabeledOption[]) => (value: string | number) =>
     options.find((option) => option.value === value)?.label ?? String(value)
   const portsLabel = (values: unknown[] | undefined) => (values ?? []).join(', ')
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const { form, saving, dirty, errors, clear, save, discard, setHttps, setHttp3, addCa, leave } =
-    provideProtocolsSettings()
+    provideProtocolsSettings(() => copy.value)
 
   const uploadOpen = ref(false)
 </script>
@@ -4586,23 +5337,23 @@ export const ttlDuration = (
   <div class="flex min-h-0 min-w-0 flex-1 flex-col">
     <form
       class="flex min-h-0 min-w-0 flex-1 flex-col"
-      aria-label="Protocol settings"
+      :aria-label="copy.protocolsFormLabel"
       novalidate
       @submit.prevent="save"
     >
       <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
         <PageHeader
-          title="Protocols"
-          description="How clients connect to storefront: ports, TLS, and whether they must present a certificate."
+          :title="copy.protocolsTitle"
+          :description="copy.protocolsDescription"
           size="small"
         />
 
         <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-          <legend class="sr-only">Protocol settings</legend>
+          <legend class="sr-only">{{ copy.protocolsFormLabel }}</legend>
 
           <SettingsGroup
-            label="Protocols"
-            hint="The ports and TLS settings clients connect to this workload with."
+            :label="copy.protocolsTitle"
+            :hint="copy.protocolsHint"
             anchor="protocols"
           >
             <Card :padded="false">
@@ -4613,16 +5364,16 @@ export const ttlDuration = (
                   >
                     <SettingsRow
                       key="httpPorts"
-                      title="HTTP ports"
+                      :title="copy.httpPortsTitle"
                       required
-                      description="The ports this workload answers plain HTTP on."
+                      :description="copy.httpPortsDescription"
                     >
                       <MultiSelect
                         :options="httpPorts"
                         v-model="form.httpPorts"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTP port"
+                        :placeholder="copy.httpPortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -4634,7 +5385,7 @@ export const ttlDuration = (
                       >
                         <MultiSelect.Trigger
                           id="protocols-httpPorts"
-                          aria-label="HTTP ports"
+                          :aria-label="copy.httpPortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -4646,13 +5397,13 @@ export const ttlDuration = (
                     </SettingsRow>
                     <SettingsRow
                       key="useHttps"
-                      title="HTTPS support"
-                      description="Answer on HTTPS as well as HTTP. HTTP/3 and mutual authentication need it."
+                      :title="copy.httpsSupportTitle"
+                      :description="copy.httpsSupportDescription"
                       variant="compact"
                     >
                       <Switch
                         :model-value="form.useHttps"
-                        aria-label="HTTPS support"
+                        :aria-label="copy.httpsSupportTitle"
                         :readonly="saving"
                         @update:model-value="setHttps"
                       />
@@ -4660,9 +5411,9 @@ export const ttlDuration = (
                     <SettingsRow
                       v-if="form.useHttps"
                       key="httpsPorts"
-                      title="HTTPS ports"
+                      :title="copy.httpsPortsTitle"
                       required
-                      description="The ports this workload answers TLS traffic on."
+                      :description="copy.httpsPortsDescription"
                       :depth="1"
                     >
                       <MultiSelect
@@ -4670,7 +5421,7 @@ export const ttlDuration = (
                         v-model="form.httpsPorts"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTPS port"
+                        :placeholder="copy.httpsPortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -4682,7 +5433,7 @@ export const ttlDuration = (
                       >
                         <MultiSelect.Trigger
                           id="protocols-httpsPorts"
-                          aria-label="HTTPS ports"
+                          :aria-label="copy.httpsPortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -4694,13 +5445,13 @@ export const ttlDuration = (
                     </SettingsRow>
                     <SettingsRow
                       key="useHttp3"
-                      title="HTTP/3 support"
-                      description="Serve over HTTP/3 where the client supports it. Turns HTTPS support on with it."
+                      :title="copy.http3SupportTitle"
+                      :description="copy.http3SupportDescription"
                       variant="compact"
                     >
                       <Switch
                         :model-value="form.useHttp3"
-                        aria-label="HTTP/3 support"
+                        :aria-label="copy.http3SupportTitle"
                         :readonly="saving"
                         @update:model-value="setHttp3"
                       />
@@ -4708,9 +5459,9 @@ export const ttlDuration = (
                     <SettingsRow
                       v-if="form.useHttp3"
                       key="http3Ports"
-                      title="HTTP/3 ports"
+                      :title="copy.http3PortsTitle"
                       required
-                      description="The ports QUIC is answered on."
+                      :description="copy.http3PortsDescription"
                       :depth="1"
                     >
                       <MultiSelect
@@ -4718,7 +5469,7 @@ export const ttlDuration = (
                         v-model="form.http3Ports"
                         size="large"
                         class="w-full"
-                        placeholder="Select an HTTP/3 port"
+                        :placeholder="copy.http3PortsPlaceholder"
                         :display-value="portsLabel"
                         :readonly="saving"
                         required
@@ -4730,7 +5481,7 @@ export const ttlDuration = (
                       >
                         <MultiSelect.Trigger
                           id="protocols-http3Ports"
-                          aria-label="HTTP/3 ports"
+                          :aria-label="copy.http3PortsTitle"
                         />
                         <MultiSelect.Content />
                       </MultiSelect>
@@ -4743,8 +5494,8 @@ export const ttlDuration = (
                     <SettingsRow
                       v-if="form.useHttps"
                       key="minimumTls"
-                      title="Minimum TLS version"
-                      description="The oldest TLS version a client may negotiate."
+                      :title="copy.minimumTlsTitle"
+                      :description="copy.minimumTlsDescription"
                     >
                       <Select
                         :options="tlsVersions"
@@ -4754,15 +5505,15 @@ export const ttlDuration = (
                         :display-value="labelOf(tlsVersions)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Minimum TLS version" />
+                        <Select.Trigger :aria-label="copy.minimumTlsTitle" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
                       v-if="form.useHttps"
                       key="cipherSuite"
-                      title="Cipher suite"
-                      description="The ciphers offered during the handshake."
+                      :title="copy.cipherSuiteTitle"
+                      :description="copy.cipherSuiteDescription"
                     >
                       <Select
                         :options="cipherSuites"
@@ -4772,7 +5523,7 @@ export const ttlDuration = (
                         :display-value="labelOf(cipherSuites)"
                         :readonly="saving"
                       >
-                        <Select.Trigger aria-label="Cipher suite" />
+                        <Select.Trigger :aria-label="copy.cipherSuiteTitle" />
                         <Select.Content />
                       </Select>
                     </SettingsRow>
@@ -4781,7 +5532,10 @@ export const ttlDuration = (
               </template>
             </Card>
           </SettingsGroup>
-          <ProtocolsMtlsGroup @upload="uploadOpen = true" />
+          <ProtocolsMtlsGroup
+            :labels="labels"
+            @upload="uploadOpen = true"
+          />
         </fieldset>
       </div>
 
@@ -4789,16 +5543,18 @@ export const ttlDuration = (
         :visible="dirty || saving"
         :guard="leave"
         :saving="saving"
+        :labels="labels"
         @save="save"
         @discard="discard"
       >
-        Protocol settings changed.
-        <span class="text-(--text-muted)">Saving deploys storefront to Production.</span>
+        {{ copy.protocolsChanged }}
+        <span class="text-(--text-muted)">{{ copy.protocolsSaveDeploys }}</span>
       </SettingsSaveBar>
     </form>
 
     <ProtocolsUploadDrawer
       v-model:open="uploadOpen"
+      :labels="labels"
       @added="addCa"
     />
   </div>
@@ -4827,9 +5583,19 @@ export const ttlDuration = (
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { reactive, ref } from 'vue'
+  import { computed, reactive, ref } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import type { FieldProblems } from '../use-deploy-on-save'
+
+  export interface ProtocolsUploadDrawerProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ProtocolsUploadDrawerProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     added: [value: string]
@@ -4837,20 +5603,22 @@ export const ttlDuration = (
 
   const uploadOpen = defineModel<boolean>('open', { default: false })
 
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
   const upload = reactive({ name: '', pem: '' })
   const uploadErrors = reactive<FieldProblems>({})
 
   const nameProblem = (name: string) =>
     name
-      ? { type: 'invalid' as const, message: 'Use lowercase letters, numbers and hyphens only.' }
-      : { type: 'required' as const, message: 'Enter a name for the certificate.' }
+      ? { type: 'invalid' as const, message: copy.value.uploadNameInvalid }
+      : { type: 'required' as const, message: copy.value.uploadNameRequired }
   const pemProblem = (pem: string) =>
     pem
       ? {
           type: 'invalid' as const,
-          message: 'Paste a PEM certificate, starting with BEGIN CERTIFICATE.'
+          message: copy.value.uploadPemInvalid
         }
-      : { type: 'required' as const, message: 'Paste the CA certificate.' }
+      : { type: 'required' as const, message: copy.value.uploadPemRequired }
 
   const submitUpload = () => {
     Object.keys(uploadErrors).forEach((key) => delete uploadErrors[key])
@@ -4869,8 +5637,8 @@ export const ttlDuration = (
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upload certificate',
-    group: 'Drawer',
+    label: copy.value.uploadCertificate,
+    group: copy.value.shortcutGroupDrawer,
     element: formEl,
     when: () => uploadOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -4891,24 +5659,23 @@ export const ttlDuration = (
         @submit.prevent="submitUpload"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upload certificate</DrawerTitle>
+          <DrawerTitle>{{ copy.uploadCertificate }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
             <DrawerDescription>
-              A trusted CA certificate in PEM format. It is added to the account and picked for this
-              workload.
+              {{ copy.uploadDescription }}
             </DrawerDescription>
             <Field>
               <Field.Label for="protocols-upload-name">
-                <span class="text-label-md">Name</span>
+                <span class="text-label-md">{{ copy.nameTitle }}</span>
               </Field.Label>
               <Input
                 id="protocols-upload-name"
                 v-model="upload.name"
                 size="large"
                 class="w-full"
-                placeholder="partners-ca"
+                :placeholder="copy.uploadNamePlaceholder"
                 autocomplete="off"
                 required
                 :invalid="!!uploadErrors.name"
@@ -4922,14 +5689,14 @@ export const ttlDuration = (
             </Field>
             <Field>
               <Field.Label for="protocols-upload-pem">
-                <span class="text-label-md">Certificate</span>
+                <span class="text-label-md">{{ copy.uploadCertificateLabel }}</span>
               </Field.Label>
               <Textarea
                 id="protocols-upload-pem"
                 v-model="upload.pem"
                 class="w-full"
                 :rows="8"
-                placeholder="-----BEGIN CERTIFICATE-----"
+                :placeholder="copy.uploadPemPlaceholder"
                 required
                 :invalid="!!uploadErrors.pem"
                 :aria-describedby="uploadErrors.pem ? 'protocols-upload-pem-message' : undefined"
@@ -4946,7 +5713,7 @@ export const ttlDuration = (
           <div class="flex w-full justify-end gap-(--spacing-xs)">
             <Button
               type="button"
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               @click="uploadOpen = false"
             />
@@ -4955,7 +5722,7 @@ export const ttlDuration = (
               variant="primary"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Upload
+              {{ copy.upload }}
               <Kbd
                 meta
                 key-name="enter"
@@ -4984,37 +5751,48 @@ export const ttlDuration = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
-  import { reactive } from 'vue'
+  import { computed, reactive } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useSettingsDraft } from '../use-settings-draft'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   type FieldProblem = { type: 'helper' | 'invalid' | 'required'; message: string }
 
-  const typeOptions = [
-    {
-      value: 'asn',
-      label: 'ASN',
-      description: 'Identify networks by Autonomous System Number. Suited to grouping traffic.'
-    },
-    {
-      value: 'ip_cidr',
-      label: 'IP/CIDR',
-      description:
-        'Specific IP addresses or ranges in CIDR notation, for precise traffic segmentation.'
-    },
-    {
-      value: 'countries',
-      label: 'Countries',
-      description: 'Group traffic by country, for location-based rules.'
-    }
-  ]
+  export interface ResourceSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<ResourceSettingsPageProps>(), {
+    labels: () => ({})
+  })
 
   const record = {
     name: 'office-ranges',
     type: 'ip_cidr',
     items: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment'
   }
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+
+  const typeOptions = computed(() => [
+    {
+      value: 'asn',
+      label: copy.value.accessListTypeAsn,
+      description: copy.value.accessListTypeAsnDescription
+    },
+    {
+      value: 'ip_cidr',
+      label: copy.value.accessListTypeIpCidr,
+      description: copy.value.accessListTypeIpCidrDescription
+    },
+    {
+      value: 'countries',
+      label: copy.value.accessListTypeCountries,
+      description: copy.value.accessListTypeCountriesDescription
+    }
+  ])
 
   const errors = reactive<Record<string, FieldProblem | undefined>>({})
 
@@ -5029,19 +5807,19 @@ export const ttlDuration = (
     Object.keys(errors).forEach((key) => delete errors[key])
     const name = form.name.trim()
     const items = form.items.trim()
-    if (!name) errors.name = { type: 'required', message: 'This field is required.' }
+    if (!name) errors.name = { type: 'required', message: copy.value.requiredError }
     else if (name.length > 250)
-      errors.name = { type: 'invalid', message: 'Use at most 250 characters.' }
-    if (!items) errors.items = { type: 'required', message: 'This field is required.' }
+      errors.name = { type: 'invalid', message: copy.value.accessListNameTooLong }
+    if (!items) errors.items = { type: 'required', message: copy.value.requiredError }
     else if (form.type === 'countries' && !COUNTRY_PATTERN.test(items))
       errors.items = {
         type: 'invalid',
-        message: 'Enter one two-letter country code per line. Example: BR.'
+        message: copy.value.accessListCountriesInvalid
       }
     else if (form.type !== 'countries' && !LIST_PATTERN.test(items))
       errors.items = {
         type: 'invalid',
-        message: 'Remove the empty lines. Every line holds one entry.'
+        message: copy.value.accessListEmptyLines
       }
     return Object.keys(errors).length === 0
   }
@@ -5052,23 +5830,23 @@ export const ttlDuration = (
 <template>
   <form
     class="flex min-h-0 min-w-0 flex-1 flex-col"
-    aria-label="access list settings"
+    :aria-label="copy.accessListFormLabel"
     novalidate
     @submit.prevent="save"
   >
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
-        title="Settings"
-        description="Group networks once and reference them from policy rules, instead of restating a range per rule."
+        :title="copy.settingsTitle"
+        :description="copy.accessListDescription"
         size="small"
       />
 
       <fieldset class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0">
-        <legend class="sr-only">access list settings</legend>
+        <legend class="sr-only">{{ copy.accessListFormLabel }}</legend>
 
         <SettingsGroup
-          label="General"
-          hint="Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules."
+          :label="copy.generalLabel"
+          :hint="copy.accessListGeneralHint"
           anchor="general"
         >
           <Card :padded="false">
@@ -5079,16 +5857,16 @@ export const ttlDuration = (
                 >
                   <SettingsRow
                     key="name"
-                    title="Name"
+                    :title="copy.nameTitle"
                     required
-                    description="Give a unique and descriptive name to identify the access list."
+                    :description="copy.accessListNameDescription"
                   >
                     <Input
                       v-model="form.name"
                       size="large"
                       class="w-full"
-                      aria-label="Name"
-                      placeholder="office-ranges"
+                      :aria-label="copy.nameTitle"
+                      :placeholder="copy.accessListNamePlaceholder"
                       autocomplete="off"
                       required
                       :invalid="!!errors.name"
@@ -5109,8 +5887,8 @@ export const ttlDuration = (
         </SettingsGroup>
 
         <SettingsGroup
-          label="List settings"
-          hint="The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it."
+          :label="copy.accessListSettingsLabel"
+          :hint="copy.accessListSettingsHint"
           anchor="list-settings"
         >
           <Card :padded="false">
@@ -5121,14 +5899,14 @@ export const ttlDuration = (
                 >
                   <SettingsRow
                     key="type"
-                    title="Type"
+                    :title="copy.accessListTypeTitle"
                     variant="stacked"
                   >
                     <RadioGroup
                       v-model="form.type"
                       variant="card"
                       name="access-lists-type"
-                      aria-label="Type"
+                      :aria-label="copy.accessListTypeTitle"
                       :readonly="saving"
                     >
                       <RadioGroup.Item
@@ -5143,17 +5921,17 @@ export const ttlDuration = (
                   <SettingsRow
                     v-if="form.type === 'asn'"
                     key="items-asn"
-                    title="List"
+                    :title="copy.accessListItemsTitle"
                     required
-                    description="One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed."
+                    :description="copy.accessListAsnDescription"
                     variant="stacked"
                   >
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="List"
-                      placeholder="13335&#10;53331"
+                      :aria-label="copy.accessListItemsTitle"
+                      :placeholder="copy.accessListAsnPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -5170,23 +5948,23 @@ export const ttlDuration = (
                   <SettingsRow
                     v-else-if="form.type === 'ip_cidr'"
                     key="items-ip-cidr"
-                    title="List"
+                    :title="copy.accessListItemsTitle"
                     required
                     variant="stacked"
                   >
                     <template #description>
-                      One address or range per line. Add a comment after
-                      <code class="whitespace-nowrap font-(family-name:--font-code)">#</code>, and a
-                      date with
-                      <code class="whitespace-nowrap font-(family-name:--font-code)">--LT</code>.
-                      Duplicate entries are removed.
+                      {{ copy.accessListIpCidrHelpStart }}
+                      <code class="whitespace-nowrap font-(family-name:--font-code)">#</code
+                      >{{ copy.accessListIpCidrHelpMiddle }}
+                      <code class="whitespace-nowrap font-(family-name:--font-code)">--LT</code
+                      >{{ copy.accessListIpCidrHelpEnd }}
                     </template>
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="List"
-                      placeholder="192.0.2.10&#10;198.51.100.24&#10;203.0.113.7 #comment"
+                      :aria-label="copy.accessListItemsTitle"
+                      :placeholder="copy.accessListIpCidrPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -5203,17 +5981,17 @@ export const ttlDuration = (
                   <SettingsRow
                     v-else
                     key="items-countries"
-                    title="Countries"
+                    :title="copy.accessListCountriesTitle"
                     required
-                    description="One or more countries, one two-letter ISO 3166-1 code per line, such as BR."
+                    :description="copy.accessListCountriesDescription"
                     variant="stacked"
                   >
                     <Textarea
                       v-model="form.items"
                       class="w-full"
                       :rows="5"
-                      aria-label="Countries"
-                      placeholder="BR&#10;US"
+                      :aria-label="copy.accessListCountriesTitle"
+                      :placeholder="copy.accessListCountriesPlaceholder"
                       monospace
                       required
                       :invalid="!!errors.items"
@@ -5239,10 +6017,11 @@ export const ttlDuration = (
       :visible="dirty || saving"
       :guard="leave"
       :saving="saving"
+      :labels="labels"
       @save="save"
       @discard="discard"
     >
-      You have unsaved changes.
+      {{ copy.unsavedChanges }}
     </SettingsSaveBar>
   </form>
 </template>
@@ -5263,6 +6042,7 @@ export const ttlDuration = (
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, ref, watch } from 'vue'
 
+  import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
   import { useSettingsDraft } from '../use-settings-draft'
   import SettingsTabPage from './settings-tab-page.vue'
 
@@ -5270,12 +6050,20 @@ export const ttlDuration = (
   type Sensitivity = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
 
   interface Threat {
-    id: string
-    label: string
-    hint: string
+    id: ThreatId
     enabled: boolean
     sensitivity: Sensitivity
   }
+
+  type ThreatId =
+    | 'sql-injection'
+    | 'remote-file-inclusion'
+    | 'directory-traversal'
+    | 'cross-site-scripting'
+    | 'file-upload'
+    | 'evading-tricks'
+    | 'unwanted-access'
+    | 'identified-attack'
 
   interface RuleSet {
     name: string
@@ -5284,90 +6072,73 @@ export const ttlDuration = (
     threats: Threat[]
   }
 
-  const tabs = [
-    { value: 'main-settings', label: 'Main settings' },
-    { value: 'tuning', label: 'Tuning' },
-    { value: 'allowed-rules', label: 'Allowed rules' }
-  ]
+  export interface WafSettingsPageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
+  }
+
+  const props = withDefaults(defineProps<WafSettingsPageProps>(), {
+    labels: () => ({})
+  })
+
+  const THREAT_KEYS = {
+    'sql-injection': ['wafThreatSqlInjection', 'wafThreatSqlInjectionHint'],
+    'remote-file-inclusion': ['wafThreatRemoteFileInclusion', 'wafThreatRemoteFileInclusionHint'],
+    'directory-traversal': ['wafThreatDirectoryTraversal', 'wafThreatDirectoryTraversalHint'],
+    'cross-site-scripting': ['wafThreatCrossSiteScripting', 'wafThreatCrossSiteScriptingHint'],
+    'file-upload': ['wafThreatFileUpload', 'wafThreatFileUploadHint'],
+    'evading-tricks': ['wafThreatEvadingTricks', 'wafThreatEvadingTricksHint'],
+    'unwanted-access': ['wafThreatUnwantedAccess', 'wafThreatUnwantedAccessHint'],
+    'identified-attack': ['wafThreatIdentifiedAttack', 'wafThreatIdentifiedAttackHint']
+  } as const satisfies Record<ThreatId, readonly [keyof ResourceCopy, keyof ResourceCopy]>
+
   const activeTab = ref('main-settings')
 
-  const MODES: { value: WafMode; label: string }[] = [
-    { value: 'blocking', label: 'Blocking' },
-    { value: 'learning', label: 'Learning' }
-  ]
-  const SENSITIVITIES: { value: Sensitivity; label: string }[] = [
-    { value: 'highest', label: 'Highest' },
-    { value: 'high', label: 'High' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'low', label: 'Low' },
-    { value: 'lowest', label: 'Lowest' }
-  ]
-  const modeLabel = (value: string) => MODES.find((mode) => mode.value === value)?.label ?? ''
-  const sensitivityLabel = (value: string) =>
-    SENSITIVITIES.find((level) => level.value === value)?.label ?? ''
-
-  const threat = (
-    id: string,
-    label: string,
-    hint: string,
-    enabled: boolean,
-    sensitivity: Sensitivity = 'medium'
-  ): Threat => ({ id, label, hint, enabled, sensitivity })
+  const threat = (id: ThreatId, enabled: boolean, sensitivity: Sensitivity = 'medium'): Threat => ({
+    id,
+    enabled,
+    sensitivity
+  })
 
   const record: RuleSet = {
     name: 'Core protection',
     active: true,
     mode: 'blocking',
     threats: [
-      threat(
-        'sql-injection',
-        'SQL injection',
-        'Detects attempts to inject SQL statements through the request to read or change the database behind it.',
-        true,
-        'high'
-      ),
-      threat(
-        'remote-file-inclusion',
-        'Remote file inclusion',
-        'Detects attempts to make the application load and run a file hosted somewhere else.',
-        true,
-        'high'
-      ),
-      threat(
-        'directory-traversal',
-        'Directory traversal',
-        'Detects attempts to reach files outside the intended directory by walking the path.',
-        true,
-        'high'
-      ),
-      threat(
-        'cross-site-scripting',
-        'Cross-site scripting',
-        'Stops client-side scripts from being injected into the pages visitors see.',
-        true,
-        'high'
-      ),
-      threat('file-upload', 'File upload', 'Detects attempts to upload files.', false),
-      threat(
-        'evading-tricks',
-        'Evading tricks',
-        'Stops encoding tricks meant to slip past the other checks.',
-        false
-      ),
-      threat(
-        'unwanted-access',
-        'Unwanted access',
-        'Detects requests aimed at administrative pages, vulnerable files or applications that are not meant to be public.',
-        false
-      ),
-      threat(
-        'identified-attack',
-        'Identified attack',
-        'Detects requests that carry the signature of known attacks and exploit kits.',
-        true,
-        'high'
-      )
+      threat('sql-injection', true, 'high'),
+      threat('remote-file-inclusion', true, 'high'),
+      threat('directory-traversal', true, 'high'),
+      threat('cross-site-scripting', true, 'high'),
+      threat('file-upload', false),
+      threat('evading-tricks', false),
+      threat('unwanted-access', false),
+      threat('identified-attack', true, 'high')
     ]
+  }
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const tabs = computed(() => [
+    { value: 'main-settings', label: copy.value.wafTabMainSettings },
+    { value: 'tuning', label: copy.value.wafTabTuning },
+    { value: 'allowed-rules', label: copy.value.wafTabAllowedRules }
+  ])
+  const modes = computed<{ value: WafMode; label: string }[]>(() => [
+    { value: 'blocking', label: copy.value.wafModeBlocking },
+    { value: 'learning', label: copy.value.wafModeLearning }
+  ])
+  const sensitivities = computed<{ value: Sensitivity; label: string }[]>(() => [
+    { value: 'highest', label: copy.value.wafSensitivityHighest },
+    { value: 'high', label: copy.value.wafSensitivityHigh },
+    { value: 'medium', label: copy.value.wafSensitivityMedium },
+    { value: 'low', label: copy.value.wafSensitivityLow },
+    { value: 'lowest', label: copy.value.wafSensitivityLowest }
+  ])
+  const modeLabel = (value: string) => modes.value.find((mode) => mode.value === value)?.label ?? ''
+  const sensitivityLabel = (value: string) =>
+    sensitivities.value.find((level) => level.value === value)?.label ?? ''
+  const threatCopy = (id: ThreatId) => {
+    const [label, hint] = THREAT_KEYS[id]
+    return { label: copy.value[label] as string, hint: copy.value[hint] as string }
   }
 
   const nameError = ref(false)
@@ -5382,8 +6153,8 @@ export const ttlDuration = (
   const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, {
     validate,
     onSaved: () =>
-      toast.success('Rule set saved.', {
-        description: 'The new posture applies to traffic on the next deployment.'
+      toast.success(copy.value.wafSavedTitle, {
+        description: copy.value.wafSavedDescription
       })
   })
   const enabledCount = computed(() => form.threats.filter((item) => item.enabled).length)
@@ -5400,26 +6171,27 @@ export const ttlDuration = (
   <SettingsTabPage
     v-model:tab="activeTab"
     :tabs="tabs"
-    title="Main settings"
-    description="How this rule set is identified, and what it inspects requests for."
+    :title="copy.wafTabMainSettings"
+    :description="copy.wafDescription"
     docs-href="https://example.com/docs/waf-rule-sets"
     :dirty="dirty"
     :saving="saving"
     :guard="leave"
+    :labels="labels"
     @save="save"
     @discard="discard"
   >
     <SettingsGroup
-      label="General"
-      hint="How this rule set is identified across the console."
+      :label="copy.generalLabel"
+      :hint="copy.wafGeneralHint"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Name"
+              :title="copy.nameTitle"
               required
-              description="A unique and descriptive name to identify the rule set."
+              :description="copy.wafNameDescription"
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <Input
@@ -5427,7 +6199,7 @@ export const ttlDuration = (
                   v-model="form.name"
                   size="large"
                   class="w-full"
-                  aria-label="Name"
+                  :aria-label="copy.nameTitle"
                   autocomplete="off"
                   :readonly="saving"
                   required
@@ -5437,7 +6209,7 @@ export const ttlDuration = (
                 <FieldError
                   v-if="nameError"
                   id="waf-name-message"
-                  >This field is required.</FieldError
+                  >{{ copy.requiredError }}</FieldError
                 >
               </div>
             </SettingsRow>
@@ -5447,37 +6219,37 @@ export const ttlDuration = (
     </SettingsGroup>
 
     <SettingsGroup
-      label="Status"
-      hint="Whether the rule set inspects traffic, and what it does with what it matches."
+      :label="copy.statusLabel"
+      :hint="copy.wafStatusHint"
     >
       <Card :padded="false">
         <template #default>
           <Item.List>
             <SettingsRow
-              title="Active"
-              description="When off, the rule set stops inspecting requests entirely."
+              :title="copy.activeTitle"
+              :description="copy.wafActiveDescription"
               variant="compact"
             >
               <Switch
                 v-model="form.active"
-                aria-label="Active"
+                :aria-label="copy.activeTitle"
                 :readonly="saving"
               />
             </SettingsRow>
             <SettingsRow
-              title="Mode"
-              description="Blocking rejects a matched request. Learning lets it through and records the match on the Tuning tab."
+              :title="copy.wafModeTitle"
+              :description="copy.wafModeDescription"
             >
               <Select
-                :options="MODES"
+                :options="modes"
                 v-model="form.mode"
                 size="large"
                 class="w-full"
-                placeholder="Select a mode"
+                :placeholder="copy.wafModePlaceholder"
                 :readonly="saving"
                 :display-value="modeLabel"
               >
-                <Select.Trigger aria-label="Mode" />
+                <Select.Trigger :aria-label="copy.wafModeTitle" />
                 <Select.Content />
               </Select>
             </SettingsRow>
@@ -5487,22 +6259,22 @@ export const ttlDuration = (
     </SettingsGroup>
 
     <SettingsGroup
-      label="Threats"
-      hint="The threat families this rule set inspects for, and how strictly each one is applied. Higher sensitivity catches more attacks and more legitimate requests."
+      :label="copy.wafThreatsLabel"
+      :hint="copy.wafThreatsHint"
     >
       <Card :padded="false">
         <template #default>
-          <Item.List :aria-label="`Threats, ${enabledCount} of ${form.threats.length} on`">
+          <Item.List :aria-label="copy.wafThreatsListLabel(enabledCount, form.threats.length)">
             <SettingsRow
               v-for="item in form.threats"
               :key="item.id"
-              :title="item.label"
-              :description="item.hint"
+              :title="threatCopy(item.id).label"
+              :description="threatCopy(item.id).hint"
               :data-threat="item.id"
             >
               <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
                 <Select
-                  :options="SENSITIVITIES"
+                  :options="sensitivities"
                   v-model="item.sensitivity"
                   size="medium"
                   class="w-full max-w-(--container-3xs)"
@@ -5510,12 +6282,14 @@ export const ttlDuration = (
                   :disabled="!item.enabled"
                   :display-value="sensitivityLabel"
                 >
-                  <Select.Trigger :aria-label="`${item.label} sensitivity`" />
+                  <Select.Trigger
+                    :aria-label="copy.wafThreatSensitivity(threatCopy(item.id).label)"
+                  />
                   <Select.Content />
                 </Select>
                 <Switch
                   v-model="item.enabled"
-                  :aria-label="item.label"
+                  :aria-label="threatCopy(item.id).label"
                   :readonly="saving"
                 />
               </div>
@@ -5524,7 +6298,7 @@ export const ttlDuration = (
         </template>
       </Card>
     </SettingsGroup>
-    <template #message> Rule set changed. Saving applies it on the next deployment. </template>
+    <template #message> {{ copy.wafChanged }} </template>
   </SettingsTabPage>
 </template>
 ```
@@ -5532,8 +6306,9 @@ export const ttlDuration = (
 ## `use-cache-settings.ts`
 
 ```ts
-import { inject, type InjectionKey, provide } from 'vue'
+import { inject, type InjectionKey, type MaybeRefOrGetter, provide, toValue } from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleCacheSetting } from './sample'
 import {
   type DeployToastText,
@@ -5550,45 +6325,50 @@ const CacheSettingsInjectionKey: InjectionKey<CacheSettingsContext> = Symbol('Ca
 
 const varies = (behavior: string) => ['allowlist', 'denylist'].includes(behavior)
 
-function checkCacheSetting(form: CacheSettingRecord, problems: FieldProblems): void {
+function checkCacheSetting(
+  form: CacheSettingRecord,
+  problems: FieldProblems,
+  copy: ResourceCopy
+): void {
   if (!form.name.trim()) {
-    problems.name = { type: 'required', message: 'Enter a name for this cache setting.' }
+    problems.name = { type: 'required', message: copy.cacheNameRequired }
   } else if (!/^[a-z0-9-]+$/.test(form.name.trim())) {
     problems.name = {
       type: 'invalid',
-      message: 'Use lowercase letters, numbers and hyphens only.'
+      message: copy.cacheNameInvalid
     }
   }
   if (form.edgeBehavior === 'override' && form.edgeMaxAge < 60) {
     problems.edgeMaxAge = {
       type: 'invalid',
-      message: 'The edge keeps an object for at least 60 seconds.'
+      message: copy.cacheEdgeMaxAgeTooShort
     }
   }
   if (varies(form.queryStringBehavior) && !form.queryStringFields.trim()) {
     problems.queryStringFields = {
       type: 'required',
-      message: 'List at least one query string field.'
+      message: copy.cacheQueryStringFieldsRequired
     }
   }
   if (varies(form.cookieBehavior) && !form.cookieNames.trim()) {
-    problems.cookieNames = { type: 'required', message: 'List at least one cookie name.' }
+    problems.cookieNames = { type: 'required', message: copy.cacheCookieNamesRequired }
   }
 }
 
-export function provideCacheSettings(): CacheSettingsContext {
+export function provideCacheSettings(copy: MaybeRefOrGetter<ResourceCopy>): CacheSettingsContext {
   const settings = useDeployOnSave(sampleCacheSetting, {
     toastId: 'cache-settings-deploy',
     fieldPrefix: 'cache',
     fieldOrder: ['name', 'edgeMaxAge', 'queryStringFields', 'cookieNames'],
-    check: (problems) => checkCacheSetting(settings.form, problems),
+    copy,
+    check: (problems) => checkCacheSetting(settings.form, problems, toValue(copy)),
     loading: (): DeployToastText => ({
-      title: `Deploying ${settings.form.name}…`,
-      description: 'storefront-app keeps serving the current cache rules until it finishes.'
+      title: toValue(copy).cacheDeployingTitle(settings.form.name),
+      description: toValue(copy).cacheDeployingDescription
     }),
     success: (): DeployToastText => ({
-      title: `${settings.form.name} is live.`,
-      description: 'Production caches with the new rules from now on.'
+      title: toValue(copy).cacheLiveTitle(settings.form.name),
+      description: toValue(copy).cacheLiveDescription
     })
   })
   provide(CacheSettingsInjectionKey, settings)
@@ -5612,6 +6392,7 @@ import {
   type ComputedRef,
   inject,
   type InjectionKey,
+  type MaybeRefOrGetter,
   nextTick,
   onMounted,
   provide,
@@ -5619,10 +6400,12 @@ import {
   readonly,
   type Ref,
   ref,
+  toValue,
   watch
 } from 'vue'
 
 import { checkDataStream } from './lib/data-stream-checks'
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleDataStream } from './sample'
 import type { FieldProblems } from './use-deploy-on-save'
 
@@ -5659,6 +6442,8 @@ export interface DataStreamOptions {
   error: () => string
   /** Hands a valid stream to the app to send its test record and save. */
   submit: (event: Event, values: DataStreamRecord) => void
+  /** The block copy; validation messages and the refusal notice read from it. */
+  copy: MaybeRefOrGetter<ResourceCopy>
 }
 
 const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
@@ -5694,14 +6479,16 @@ const guardDataStream = (
     }
   })
 
-const REFUSED =
-  'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
-
 const refuseDestination =
-  (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>
+  (
+    form: { connector: string },
+    errors: FieldProblems,
+    destinationError: Ref<string>,
+    copy: MaybeRefOrGetter<ResourceCopy>
+  ) =>
   (reason: string, focus = true) => {
     const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
-    destinationError.value = REFUSED
+    destinationError.value = toValue(copy).destinationRefused
     errors[target] = { type: 'invalid', message: reason }
     if (!focus) return
     nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
@@ -5724,7 +6511,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
     destinationError.value = ''
   }
 
-  const refuse = refuseDestination(form, errors, destinationError)
+  const refuse = refuseDestination(form, errors, destinationError, options.copy)
 
   const land = () => {
     const reason = options.error()
@@ -5735,7 +6522,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
   async function save(event: Event = new Event('submit')) {
     if (saving.value) return
     destinationError.value = ''
-    if (!checkDataStream(form, errors)) {
+    if (!checkDataStream(form, errors, toValue(options.copy))) {
       focusFirstError(errors)
       return
     }
@@ -6021,8 +6808,18 @@ export function useDeployableSettingsContext(): DeployableSettingsContext {
 ## `use-protocols-settings.ts`
 
 ```ts
-import { computed, type ComputedRef, inject, type InjectionKey, provide, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  inject,
+  type InjectionKey,
+  type MaybeRefOrGetter,
+  provide,
+  ref,
+  toValue
+} from 'vue'
 
+import type { ResourceCopy } from './lib/resource-copy'
 import { sampleProtocolSettings, sampleTrustedCas } from './sample'
 import {
   type DeployToastText,
@@ -6061,39 +6858,47 @@ export interface ProtocolsSettingsContext extends UseDeployOnSaveReturn<Protocol
 const ProtocolsSettingsInjectionKey: InjectionKey<ProtocolsSettingsContext> =
   Symbol('ProtocolsSettings')
 
-function checkProtocols(form: ProtocolSettingsRecord, armed: boolean, problems: FieldProblems) {
+function checkProtocols(
+  form: ProtocolSettingsRecord,
+  armed: boolean,
+  problems: FieldProblems,
+  copy: ResourceCopy
+) {
   if (!form.httpPorts.length) {
-    problems.httpPorts = { type: 'required', message: 'Select at least one HTTP port.' }
+    problems.httpPorts = { type: 'required', message: copy.httpPortsRequired }
   }
   if (form.useHttps && !form.httpsPorts.length) {
-    problems.httpsPorts = { type: 'required', message: 'Select at least one HTTPS port.' }
+    problems.httpsPorts = { type: 'required', message: copy.httpsPortsRequired }
   }
   if (form.useHttp3 && !form.http3Ports.length) {
-    problems.http3Ports = { type: 'required', message: 'Select at least one HTTP/3 port.' }
+    problems.http3Ports = { type: 'required', message: copy.http3PortsRequired }
   }
   if (armed && !form.trustedCa) {
     problems.trustedCa = {
       type: 'required',
-      message: 'Mutual authentication needs a trusted CA certificate.'
+      message: copy.trustedCaRequired
     }
   }
 }
 
-export function provideProtocolsSettings(): ProtocolsSettingsContext {
+export function provideProtocolsSettings(
+  copy: MaybeRefOrGetter<ResourceCopy>
+): ProtocolsSettingsContext {
   const draft = useDeployOnSave(sampleProtocolSettings, {
     toastId: 'protocols-deploy',
     fieldPrefix: 'protocols',
     fieldOrder: ['httpPorts', 'httpsPorts', 'http3Ports', 'trustedCa'],
-    check: (problems) => checkProtocols(draft.form, armed.value, problems),
+    copy,
+    check: (problems) => checkProtocols(draft.form, armed.value, problems, toValue(copy)),
     loading: (): DeployToastText => ({
-      title: 'Deploying storefront…',
-      description: 'Clients keep connecting with the current settings until it finishes.'
+      title: toValue(copy).protocolsDeployingTitle,
+      description: toValue(copy).protocolsDeployingDescription
     }),
     success: (): DeployToastText => ({
-      title: 'storefront is live.',
+      title: toValue(copy).protocolsLiveTitle,
       description: armed.value
-        ? 'Production now asks every client for a certificate.'
-        : 'Production answers on the new ports and TLS settings.'
+        ? toValue(copy).protocolsLiveMtlsDescription
+        : toValue(copy).protocolsLiveDescription
     })
   })
   const { form, clear } = draft
@@ -6116,7 +6921,7 @@ export function provideProtocolsSettings(): ProtocolsSettingsContext {
     clear('trustedCa')
   }
   const addCa = (value: string) => {
-    cas.value = [...cas.value, { value, label: value, expires: 'Added now' }]
+    cas.value = [...cas.value, { value, label: value, expires: toValue(copy).trustedCaAddedNow }]
     pickCa(value)
   }
 

@@ -27,6 +27,7 @@
   "sample.ts",
   "parts/repository-list.vue",
   "parts/template-gallery.vue",
-  "types.ts"
+  "types.ts",
+  "hub-copy.ts"
  ]
 }

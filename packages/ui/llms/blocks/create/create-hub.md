@@ -135,6 +135,7 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `hub-copy.ts`; pass `labels` with any key (`{ title: 'Comece um novo projeto' }`) to replace it.
 - **Heading:** a verb phrase for the task, e.g. "Start a new project"; description one sentence with a period, e.g. "Start from a repository or use a framework template."
 - **Column titles:** short fragments, e.g. "Import from GitHub".
 - **Connect state:** title states the task, e.g. "Connect your repository"; description one sentence, e.g. "Select a Git provider to connect your repository and start the deployment process."
@@ -197,6 +198,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed, ref } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from './hub-copy'
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
   import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
@@ -209,6 +211,9 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     CreateHubTemplateSection,
     CreateHubTemplateSectionKind
   } from './types'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type CreateHubLabels = Partial<HubCopy>
 
   export interface CreateHubProps {
     /** The connected GitHub accounts; empty, the connect state shows. */
@@ -225,6 +230,8 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     loading?: boolean
     /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateHubLabels
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
@@ -234,7 +241,8 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
     connecting: false,
     connectError: '',
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -246,7 +254,9 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
 
   const scope = defineModel<string>('scope', { default: '' })
 
-  const breadcrumb = [{ label: 'Creation Center', active: true }]
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
+
+  const breadcrumb = computed(() => [{ label: copy.value.breadcrumb, active: true }])
 
   const search = ref('')
   const filePicker = useFilePicker({ multiple: true })
@@ -285,17 +295,17 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
 <template>
   <ConfigProvider :now="clock">
     <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-      <AppHeader aria-label="Console">
+      <AppHeader :aria-label="copy.headerLabel">
         <AppHeader.Start>
           <IconButton
             icon="az az-chevron-left"
-            aria-label="Back to home"
+            :aria-label="copy.backToHome"
             variant="outline"
             size="small"
           />
           <AppHeader.Brand
             href="/home"
-            aria-label="Azion home"
+            :aria-label="copy.brandHome"
           >
             <Brand
               variant="default"
@@ -308,7 +318,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <AppHeader.End>
           <AppHeaderAccount
             name="name@example.com"
-            aria-label="Account settings"
+            :aria-label="copy.accountSettings"
           />
         </AppHeader.End>
       </AppHeader>
@@ -319,23 +329,22 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
         <div class="flex min-h-0 flex-1 flex-col overflow-auto lg:overflow-hidden">
           <div class="layout-boundary flex flex-col lg:min-h-0 lg:flex-1">
             <PageHeader
-              title="Start a new project"
+              :title="copy.title"
               size="large"
             >
               <template #description>
-                Start from a repository or use a framework template. You can also upload your
-                project: select a
+                {{ copy.uploadIntro }}
                 <Button
                   variant="link"
-                  label="file"
+                  :label="copy.uploadFile"
                   @click="openFilePicker"
                 />
-                or a
+                {{ copy.uploadOr }}
                 <Button
                   variant="link"
-                  label="folder"
+                  :label="copy.uploadFolder"
                   @click="openFolderPicker"
-                />.
+                />{{ copy.uploadEnd }}
               </template>
             </PageHeader>
 
@@ -346,7 +355,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                 class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1"
               >
                 <header class="flex min-h-(--size-8) items-center">
-                  <h2 class="text-title-sm text-(--text-default)">Import from GitHub</h2>
+                  <h2 class="text-title-sm text-(--text-default)">{{ copy.importTitle }}</h2>
                 </header>
 
                 <div class="flex flex-col lg:min-h-0 lg:flex-1">
@@ -358,8 +367,8 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       :heading-level="3"
                       bordered
                       size="medium"
-                      title="Connect your repository"
-                      description="Select a Git provider to connect your repository and start the deployment process."
+                      :title="copy.connectTitle"
+                      :description="copy.connectDescription"
                       class="w-full"
                     >
                       <template #icon>
@@ -384,7 +393,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       </template>
                       <template #actions>
                         <Button
-                          label="Continue with GitHub"
+                          :label="copy.continueWithGithub"
                           icon="az az-github"
                           variant="secondary"
                           size="large"
@@ -404,7 +413,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                           />
                         </div>
                         <Link
-                          label="Manage connected providers"
+                          :label="copy.manageProviders"
                           href="https://example.com/settings/integrations"
                           size="large"
                           class="self-center"
@@ -421,7 +430,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       <div class="shrink-0 sm:w-(--container-3xs)">
                         <Select
                           :model-value="activeScope"
-                          aria-label="Git account scope"
+                          :aria-label="copy.scopeLabel"
                           size="large"
                           :display-value="
                             (value) =>
@@ -450,7 +459,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                               value="__add-account__"
                               icon="az az-circle-plus"
                             >
-                              Add GitHub account
+                              {{ copy.addAccount }}
                             </Select.Item>
                           </Select.Content>
                         </Select>
@@ -460,8 +469,8 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                         <Input
                           v-model="search"
                           size="large"
-                          placeholder="Search repositories or paste a repository URL"
-                          aria-label="Search repositories or paste a repository URL"
+                          :placeholder="copy.searchRepositories"
+                          :aria-label="copy.searchRepositories"
                           class="w-full"
                         >
                           <template #leading>
@@ -477,6 +486,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       :scope="activeScope"
                       :loading="loading"
                       :error="error"
+                      :labels="labels"
                       @import="
                         (event: MouseEvent, repository: CreateHubRepository) =>
                           emit('import', event, repository)
@@ -488,7 +498,10 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                 </div>
               </section>
 
-              <TemplateGallery :sections="sections" />
+              <TemplateGallery
+                :sections="sections"
+                :labels="labels"
+              />
             </div>
           </div>
         </div>
@@ -871,6 +884,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from '../hub-copy'
   import type { CreateHubRepository } from '../types'
 
   export interface RepositoryListProps {
@@ -884,15 +898,23 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
     loading?: boolean
     /** Why the repositories failed to load. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HubCopy>
   }
 
-  const props = withDefaults(defineProps<RepositoryListProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<RepositoryListProps>(), {
+    loading: false,
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     import: [event: MouseEvent, repository: CreateHubRepository]
     retry: [event: MouseEvent]
     'clear-search': []
   }>()
+
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
 
   const REPO_PAGE = 10
   const skeletonRows = 6
@@ -934,7 +956,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
             <Alert
               severity="danger"
               :label="error"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => emit('retry', event)"
             />
           </div>
@@ -947,7 +969,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
               role="status"
               class="sr-only"
             >
-              Loading repositories
+              {{ copy.loadingRepositories }}
             </p>
             <Item.List aria-hidden="true">
               <Item
@@ -987,7 +1009,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
             v-else-if="repositories.length"
             key="repos-list"
           >
-            <Item.List :aria-label="`Repositories in ${scope}`">
+            <Item.List :aria-label="copy.repositoriesIn(scope)">
               <Item
                 v-for="repo in shown"
                 :key="repo.name"
@@ -1018,10 +1040,10 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
                 </Item.Content>
                 <Item.Actions>
                   <Button
-                    label="Import"
+                    :label="copy.import"
                     variant="outline"
                     size="small"
-                    :aria-label="`Import ${repo.name}`"
+                    :aria-label="copy.importRepository(repo.name)"
                     @click="(event: MouseEvent) => emit('import', event, repo)"
                   />
                 </Item.Actions>
@@ -1032,7 +1054,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
               class="flex justify-center border-t border-(--border-muted) p-(--spacing-sm)"
             >
               <Button
-                :label="`Load more (${hidden})`"
+                :label="copy.loadMore(hidden)"
                 variant="ghost"
                 size="small"
                 @click="showMore"
@@ -1043,12 +1065,12 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
             v-else
             size="small"
             icon="az az-search"
-            title="No repositories match"
-            :description="`Nothing in ${scope} is named like “${query}”.`"
+            :title="copy.noRepositories"
+            :description="copy.noRepositoriesDescription(scope, query)"
           >
             <template #actions>
               <Button
-                label="Clear search"
+                :label="copy.clearSearch"
                 variant="outline"
                 size="small"
                 @click="emit('clear-search')"
@@ -1074,14 +1096,19 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
   import ScrollArea from '@aziontech/ui/scroll-area'
   import { computed, ref } from 'vue'
 
+  import { HUB_COPY, type HubCopy } from '../hub-copy'
   import type { CreateHubTemplate, CreateHubTemplateSection } from '../types'
 
   export interface TemplateGalleryProps {
     /** The template sections. */
     sections: CreateHubTemplateSection[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HubCopy>
   }
 
-  const props = defineProps<TemplateGalleryProps>()
+  const props = withDefaults(defineProps<TemplateGalleryProps>(), { labels: () => ({}) })
+
+  const copy = computed<HubCopy>(() => ({ ...HUB_COPY, ...props.labels }))
 
   const templateSearch = ref('')
 
@@ -1118,14 +1145,14 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
   <section class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1">
     <div class="flex flex-col gap-(--spacing-sm)">
       <div class="flex min-h-(--size-8) flex-wrap items-center justify-between gap-(--spacing-md)">
-        <h2 class="text-title-sm text-(--text-default)">Start from template</h2>
+        <h2 class="text-title-sm text-(--text-default)">{{ copy.templatesTitle }}</h2>
 
         <div class="flex w-full shrink-0 items-center sm:w-(--container-3xs)">
           <Input
             v-model="templateSearch"
             size="medium"
-            placeholder="Search templates"
-            aria-label="Search templates"
+            :placeholder="copy.searchTemplates"
+            :aria-label="copy.searchTemplates"
             class="w-full"
           >
             <template #leading>
@@ -1140,7 +1167,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
       <div class="flex lg:min-h-0 lg:flex-1">
         <ScrollArea
           fade
-          aria-label="Start from template results"
+          :aria-label="copy.templateResults"
           class="w-full"
         >
           <div class="pb-(--spacing-2xs) pe-(--spacing-2xs)">
@@ -1148,12 +1175,12 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
               v-if="!filteredSections.length"
               size="small"
               icon="az az-search"
-              title="No templates match"
-              :description="`Nothing is named like “${templateSearch}”.`"
+              :title="copy.noTemplates"
+              :description="copy.noTemplatesDescription(templateSearch)"
             >
               <template #actions>
                 <Button
-                  label="Clear search"
+                  :label="copy.clearSearch"
                   variant="outline"
                   size="small"
                   @click="clear"
@@ -1298,4 +1325,53 @@ export interface CreateHubTemplateSection {
   /** The templates in the section. */
   items: CreateHubTemplate[]
 }
+```
+
+## `hub-copy.ts`
+
+```ts
+export const HUB_COPY = {
+  breadcrumb: 'Creation Center',
+  headerLabel: 'Console',
+  backToHome: 'Back to home',
+  brandHome: 'Azion home',
+  accountSettings: 'Account settings',
+
+  title: 'Start a new project',
+  uploadIntro:
+    'Start from a repository or use a framework template. You can also upload your project: select a',
+  uploadFile: 'file',
+  uploadOr: 'or a',
+  uploadFolder: 'folder',
+  uploadEnd: '.',
+
+  importTitle: 'Import from GitHub',
+  connectTitle: 'Connect your repository',
+  connectDescription:
+    'Select a Git provider to connect your repository and start the deployment process.',
+  continueWithGithub: 'Continue with GitHub',
+  manageProviders: 'Manage connected providers',
+  scopeLabel: 'Git account scope',
+  addAccount: 'Add GitHub account',
+  searchRepositories: 'Search repositories or paste a repository URL',
+
+  retry: 'Retry',
+  loadingRepositories: 'Loading repositories',
+  repositoriesIn: (scope: string) => `Repositories in ${scope}`,
+  import: 'Import',
+  importRepository: (name: string) => `Import ${name}`,
+  loadMore: (count: number) => `Load more (${count})`,
+  noRepositories: 'No repositories match',
+  noRepositoriesDescription: (scope: string, query: string) =>
+    `Nothing in ${scope} is named like “${query}”.`,
+  clearSearch: 'Clear search',
+
+  templatesTitle: 'Start from template',
+  searchTemplates: 'Search templates',
+  templateResults: 'Start from template results',
+  noTemplates: 'No templates match',
+  noTemplatesDescription: (query: string) => `Nothing is named like “${query}”.`
+}
+
+export type HubCopy = typeof HUB_COPY
 ```

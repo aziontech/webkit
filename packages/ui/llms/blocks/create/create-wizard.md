@@ -148,6 +148,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/wizard-copy.ts`; pass `labels` with any key (`{ title: 'Criar lista de acesso' }`) to replace it. `ServiceWizard` (the CreateAndDeploy variant) takes the same `labels`.
 - **Title, breadcrumb and last submit:** the create label with the entity's capitalization, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
@@ -233,7 +234,8 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
   import Wizard from '@aziontech/ui/wizard'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { listFields, types } from './lib/access-list'
+  import { listFieldsFor, typeOptions } from './lib/access-list'
+  import { WIZARD_COPY, type WizardCopy } from './lib/wizard-copy'
   import PolicyPickerStep from './parts/policy-picker-step.vue'
   import ReviewStep from './parts/review-step.vue'
   import WizardFrame from './parts/wizard-frame.vue'
@@ -253,6 +255,9 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     CreateWizardValues
   } from './types'
 
+  /** The wizard's own copy; any key replaces the English default. */
+  export type CreateWizardLabels = Partial<WizardCopy>
+
   export interface CreateWizardProps {
     /** The policies to pick from. Left out, the sample renders. */
     policies?: CreateWizardPolicy[]
@@ -266,6 +271,8 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     loading?: boolean
     /** Why the create request failed, shown in an error toast with Retry. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: CreateWizardLabels
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -288,7 +295,8 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     defaultPolicy: '',
     defaultValues: () => ({}),
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -296,10 +304,12 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const breadcrumb = [
-    { label: 'Access Lists', href: '/access-lists' },
-    { label: 'Create access list' }
-  ]
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const types = computed(() => typeOptions(copy.value))
+  const breadcrumb = computed(() => [
+    { label: copy.value.accessLists, href: '/access-lists' },
+    { label: copy.value.title }
+  ])
   const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
 
   const current = ref<string>(props.defaultStep)
@@ -322,38 +332,36 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
   const definitions = computed((): StepDefinition[] => [
     {
       value: 'where-it-runs',
-      title: 'Where it runs',
-      description: 'Select the policy whose rules match it. It needs IP filtering on.',
+      title: copy.value.whereTitle,
+      description: copy.value.whereDescription,
       fields: []
     },
     ...(moduleMissing.value
       ? [
           {
             value: 'module',
-            title: 'IP filtering',
-            description: 'Off on ' + choice.value + '.',
+            title: copy.value.moduleTitle,
+            description: copy.value.moduleDescription(choice.value),
             fields: []
           }
         ]
       : []),
     {
       value: 'general',
-      title: 'General',
-      description:
-        'Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules.',
+      title: copy.value.generalTitle,
+      description: copy.value.generalDescription,
       fields: ['name']
     },
     {
       value: 'settings',
-      title: 'List settings',
-      description:
-        'The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it.',
+      title: copy.value.settingsTitle,
+      description: copy.value.settingsDescription,
       fields: ['type', 'items']
     },
     {
       value: 'review',
-      title: 'Review',
-      description: 'Check what is created and where it runs. Edit any part, then create the list.',
+      title: copy.value.reviewTitle,
+      description: copy.value.reviewDescription,
       fields: []
     }
   ])
@@ -375,15 +383,15 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
   const byValue = (value: string) =>
     definitions.value.find((entry) => entry.value === value) ?? definitions.value[0]
 
-  const listField = computed(() => listFields[form.type])
+  const listField = computed(() => listFieldsFor(copy.value)[form.type])
 
   const validate = (fields: FieldName[]) => {
     for (const field of fields) delete errors[field]
     if (fields.includes('name') && !form.name.trim()) {
-      errors.name = { type: 'required', message: 'This field is required.' }
+      errors.name = { type: 'required', message: copy.value.required }
     }
     if (fields.includes('items') && !form.items.trim()) {
-      errors.items = { type: 'required', message: 'This field is required.' }
+      errors.items = { type: 'required', message: copy.value.required }
     }
     return fields.every((field) => !errors[field])
   }
@@ -406,7 +414,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
       )
     )
   )
-  const typeLabel = computed(() => types.find((option) => option.value === form.type)?.label)
+  const typeLabel = computed(() => types.value.find((option) => option.value === form.type)?.label)
   const editStep = (value: string) => {
     current.value = value
   }
@@ -448,9 +456,9 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     () => props.error,
     (message) => {
       if (!message) return
-      toast.error(`Could not create ${form.name.trim() || 'the access list'}.`, {
+      toast.error(copy.value.createError(form.name.trim()), {
         description: message,
-        action: { label: 'Retry', onClick: (event: MouseEvent) => commit(event) }
+        action: { label: copy.value.retry, onClick: (event: MouseEvent) => commit(event) }
       })
     },
     { immediate: true }
@@ -460,12 +468,13 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
 <template>
   <WizardFrame
     v-model="stepIndex"
-    back-label="Back to access lists"
+    :back-label="copy.backLabel"
     :breadcrumb="breadcrumb"
-    title="Create access list"
-    description="An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it."
-    submit-label="Create access list"
-    :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
+    :title="copy.title"
+    :description="copy.description"
+    :submit-label="copy.title"
+    :shortcut-label="stepIndex === definitions.length - 1 ? copy.title : copy.nextStep"
+    :labels="labels"
     :loading="loading"
     :guard="guard"
     @next="onNext"
@@ -473,20 +482,21 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
     @cancel="(event: MouseEvent | KeyboardEvent) => emit('cancel', event)"
   >
     <Wizard.Step
-      title="Where it runs"
+      :title="copy.whereTitle"
       :description="byValue('where-it-runs').description"
     >
       <PolicyPickerStep
         :policies="policies"
         :choice="choice"
         :missing="whereMissing"
+        :labels="labels"
         @answer="answer"
       />
     </Wizard.Step>
     <Wizard.Step
       v-if="moduleMissing"
-      title="IP filtering"
-      :description="'Off on ' + choice + '.'"
+      :title="copy.moduleTitle"
+      :description="copy.moduleDescription(choice)"
     >
       <Card :padded="false">
         <template #default>
@@ -494,37 +504,30 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
             <Alert
               severity="warning"
               size="small"
-              :label="
-                'An access list is only read by policy rules, and ' +
-                choice +
-                ' has IP filtering off, so nothing reads this one until the module is on.'
-              "
+              :label="copy.moduleAlert(choice)"
             />
 
             <Field.Label>
               <Field orientation="horizontal">
                 <Switch v-model="enableModule" />
                 <Field.Content>
-                  <Field.Title> Turn on IP filtering </Field.Title>
+                  <Field.Title>{{ copy.moduleSwitchTitle }}</Field.Title>
                   <Field.Description>
-                    {{
-                      'Turns on IP filtering for ' + choice + ' when this access list is created.'
-                    }}
+                    {{ copy.moduleSwitchDescription(choice) }}
                   </Field.Description>
                 </Field.Content>
               </Field>
             </Field.Label>
 
             <p class="text-body-sm text-(--text-muted)">
-              Leaving it off still creates the access list. It is not read until someone turns IP
-              filtering on.
+              {{ copy.moduleNote }}
             </p>
           </div>
         </template>
       </Card>
     </Wizard.Step>
     <Wizard.Step
-      title="General"
+      :title="copy.generalTitle"
       :description="byValue('general').description"
     >
       <section
@@ -536,15 +539,15 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
               <Item.List>
                 <SettingsRow
                   required
-                  title="Name"
-                  description="Give a unique and descriptive name to identify the access list."
+                  :title="copy.nameTitle"
+                  :description="copy.nameDescription"
                 >
                   <Input
                     v-model="form.name"
                     size="large"
                     class="w-full"
-                    aria-label="Name"
-                    placeholder="office-ranges"
+                    :aria-label="copy.nameTitle"
+                    :placeholder="copy.namePlaceholder"
                     autocomplete="off"
                     required
                     :invalid="errors.name?.type === 'required'"
@@ -564,7 +567,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
       </section>
     </Wizard.Step>
     <Wizard.Step
-      title="List settings"
+      :title="copy.settingsTitle"
       :description="byValue('settings').description"
     >
       <section
@@ -575,7 +578,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
             <template #default>
               <Item.List>
                 <SettingsRow
-                  title="Type"
+                  :title="copy.typeTitle"
                   variant="stacked"
                 >
                   <RadioGroup
@@ -583,7 +586,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
                     variant="card"
                     class="w-full"
                     name="access-lists-type"
-                    aria-label="Type"
+                    :aria-label="copy.typeTitle"
                   >
                     <RadioGroup.Item
                       v-for="option in types"
@@ -626,7 +629,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
       </section>
     </Wizard.Step>
     <Wizard.Step
-      title="Review"
+      :title="copy.reviewTitle"
       :description="byValue('review').description"
     >
       <ReviewStep
@@ -637,6 +640,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
         :choice="choice"
         :module-missing="moduleMissing"
         :enable-module="enableModule"
+        :labels="labels"
         @edit="editStep"
       />
     </Wizard.Step>
@@ -1131,6 +1135,7 @@ export const platformDomainSuffix = '.example.com'
 
 ```ts
 import type { CreateWizardListType } from '../types'
+import type { WizardCopy } from './wizard-copy'
 
 export interface ListField {
   label: string
@@ -1138,56 +1143,38 @@ export interface ListField {
   helper: string
 }
 
-export const types = [
-  {
-    value: 'asn',
-    label: 'ASN',
-    description: 'Identify networks by Autonomous System Number. Suited to grouping traffic.'
-  },
-  {
-    value: 'ip_cidr',
-    label: 'IP/CIDR',
-    description:
-      'Specific IP addresses or ranges in CIDR notation, for precise traffic segmentation.'
-  },
-  {
-    value: 'countries',
-    label: 'Countries',
-    description: 'Group traffic by country, for location-based rules.'
-  }
+export const typeOptions = (copy: WizardCopy) => [
+  { value: 'asn', label: copy.typeAsn, description: copy.typeAsnDescription },
+  { value: 'ip_cidr', label: copy.typeIpCidr, description: copy.typeIpCidrDescription },
+  { value: 'countries', label: copy.typeCountries, description: copy.typeCountriesDescription }
 ]
-export const listFields: Record<CreateWizardListType, ListField> = {
-  asn: {
-    label: 'List',
-    placeholder: '13335\n53331',
-    helper:
-      'One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed.'
-  },
+
+export const listFieldsFor = (copy: WizardCopy): Record<CreateWizardListType, ListField> => ({
+  asn: { label: copy.listLabel, placeholder: copy.asnPlaceholder, helper: copy.asnHelper },
   ip_cidr: {
-    label: 'List',
-    placeholder: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment',
-    helper:
-      'One address or range per line. Add a comment after #, and a date with --LT. Duplicate entries are removed.'
+    label: copy.listLabel,
+    placeholder: copy.ipCidrPlaceholder,
+    helper: copy.ipCidrHelper
   },
   countries: {
-    label: 'Countries',
-    placeholder: 'US\nCA',
-    helper: 'One or more countries, one two-letter ISO 3166-1 code per line, such as US.'
+    label: copy.countriesLabel,
+    placeholder: copy.countriesPlaceholder,
+    helper: copy.countriesHelper
   }
-}
+})
 
 export const PREVIEW = 5
 
-export const consumers = [
+export const consumersFor = (copy: WizardCopy) => [
   {
-    by: 'Policy rules',
+    by: copy.consumerPolicyRules,
     path: 'rules[].criteria[].argument',
-    as: 'Network list'
+    as: copy.consumerNetworkList
   },
   {
-    by: 'Rule sets',
+    by: copy.consumerRuleSets,
     path: 'rule_sets[].match.network_list',
-    as: 'Network list'
+    as: copy.consumerNetworkList
   }
 ]
 ```
@@ -1196,6 +1183,8 @@ export const consumers = [
 
 ```ts
 import type { SelectOptionItem } from '@aziontech/ui/select'
+
+import type { WizardCopy } from './wizard-copy'
 
 export interface ServiceWizardOption extends SelectOptionItem {
   description?: string
@@ -1297,12 +1286,12 @@ export interface PickerSummaryInput {
   nextBatch: number
 }
 
-export function pickerSummary(input: PickerSummaryInput): string {
+export function pickerSummary(input: PickerSummaryInput, copy: WizardCopy): string {
   const { noun, total, query, loading, matches, visible, remaining, nextBatch } = input
-  if (loading) return 'Loading ' + nextBatch + ' more ' + noun + 's'
-  if (query.trim() && !matches) return 'No ' + noun + ' matches ' + query
-  if (remaining) return visible + ' of ' + matches + ' ' + noun + 's'
-  return query.trim() ? matches + ' of ' + total + ' ' + noun + 's' : total + ' ' + noun + 's'
+  if (loading) return copy.pickerLoading(nextBatch, noun)
+  if (query.trim() && !matches) return copy.pickerNoMatch(noun, query)
+  if (remaining) return copy.pickerPage(visible, matches, noun)
+  return query.trim() ? copy.pickerPage(matches, total, noun) : copy.pickerTotal(total, noun)
 }
 
 export function filterOptions(
@@ -1319,6 +1308,209 @@ export function filterOptions(
         .includes(text)
   )
 }
+```
+
+## `lib/wizard-copy.ts`
+
+```ts
+export const WIZARD_COPY = {
+  console: 'Console',
+  home: 'Azion home',
+  accountSettings: 'Account settings',
+  shortcutGroup: 'Page',
+  nextStep: 'Next step',
+  required: 'This field is required.',
+  retry: 'Retry',
+  edit: 'Edit',
+  loadMore: (count: number) => `Load ${count} more`,
+
+  accessLists: 'Access Lists',
+  title: 'Create access list',
+  backLabel: 'Back to access lists',
+  description:
+    'An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it.',
+  createError: (name: string) => `Could not create ${name || 'the access list'}.`,
+
+  whereTitle: 'Where it runs',
+  whereDescription: 'Select the policy whose rules match it. It needs IP filtering on.',
+  moduleTitle: 'IP filtering',
+  moduleDescription: (policy: string) => `Off on ${policy}.`,
+  generalTitle: 'General',
+  generalDescription:
+    'Build allowlists, blocklists and greylists from IP addresses, countries or ASNs, and use them in policy rules.',
+  settingsTitle: 'List settings',
+  settingsDescription:
+    'The kind of entry the list holds, and the entries themselves. The type cannot be changed after the list is created, because every entry is validated against it.',
+  reviewTitle: 'Review',
+  reviewDescription:
+    'Check what is created and where it runs. Edit any part, then create the list.',
+
+  moduleAlert: (policy: string) =>
+    `An access list is only read by policy rules, and ${policy} has IP filtering off, so nothing reads this one until the module is on.`,
+  moduleSwitchTitle: 'Turn on IP filtering',
+  moduleSwitchDescription: (policy: string) =>
+    `Turns on IP filtering for ${policy} when this access list is created.`,
+  moduleNote:
+    'Leaving it off still creates the access list. It is not read until someone turns IP filtering on.',
+
+  nameTitle: 'Name',
+  nameDescription: 'Give a unique and descriptive name to identify the access list.',
+  namePlaceholder: 'office-ranges',
+  typeTitle: 'Type',
+  typeAsn: 'ASN',
+  typeAsnDescription: 'Identify networks by Autonomous System Number. Suited to grouping traffic.',
+  typeIpCidr: 'IP/CIDR',
+  typeIpCidrDescription:
+    'Specific IP addresses or ranges in CIDR notation, for precise traffic segmentation.',
+  typeCountries: 'Countries',
+  typeCountriesDescription: 'Group traffic by country, for location-based rules.',
+  listLabel: 'List',
+  asnPlaceholder: '13335\n53331',
+  asnHelper:
+    'One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed.',
+  ipCidrPlaceholder: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment',
+  ipCidrHelper:
+    'One address or range per line. Add a comment after #, and a date with --LT. Duplicate entries are removed.',
+  countriesLabel: 'Countries',
+  countriesPlaceholder: 'US\nCA',
+  countriesHelper: 'One or more countries, one two-letter ISO 3166-1 code per line, such as US.',
+
+  searchPolicies: 'Search policies',
+  policies: 'Policies',
+  moduleOffTag: 'IP filtering off',
+  morePolicies: (count: number) => `${count} more. Type to narrow the list.`,
+  noPolicyMatch: (query: string) => `No policy matches “${query}”.`,
+  policyMissing: 'Select a policy, or continue without one.',
+  createPolicy: 'Create a policy',
+  continueWithoutPolicy: 'Continue without a policy',
+
+  editWhere: 'Edit where it runs',
+  unboundAlert:
+    'Bound to no policy. The list is created, but no rule can match on it until a policy uses it.',
+  moduleOffAlert: (policy: string) =>
+    `IP filtering is off on ${policy}, so no rule reads this list until it is on.`,
+  runsOn: (policy: string) => `Runs on ${policy}.`,
+  reviewGeneralDescription: 'The name the new access list is listed under.',
+  editName: 'Edit name',
+  reviewSettingsDescription: 'What the new access list holds.',
+  editSettings: 'Edit list settings',
+  entriesLabel: (count: number) => `${count} entries`,
+  moreEntries: (count: number) => `and ${count} more`,
+  entriesCount: (count: number) => (count === 1 ? '1 entry' : `${count} entries`),
+  consumersTitle: 'What can reference it',
+  consumersDescription:
+    'Everything that can point at this list once it exists, and the field that carries the reference.',
+  consumerPolicyRules: 'Policy rules',
+  consumerRuleSets: 'Rule sets',
+  consumerNetworkList: 'Network list',
+
+  services: 'Services',
+  serviceTitle: 'Create service',
+  serviceBackLabel: 'Back to services',
+  serviceDescription:
+    'A service is the public entry point: what it serves, and the domain traffic arrives on. The last step provisions both.',
+  createAndDeploy: 'Create and deploy',
+  projectTitle: 'Project',
+  projectDescription: 'What this service serves, an existing project or a new one.',
+  domainStepTitle: 'Domain and deployment',
+  domainStepDescription:
+    'Where traffic arrives, and the deployment the first release is cut against.',
+  noProject: 'No project',
+  change: 'Change',
+  projectSummaryEmpty: 'Not chosen yet. Pick one, or create it with the service.',
+  projectSummaryExisting: 'Serving its latest ready version. The domain answers with this.',
+  projectSummaryNew: 'Created with the service and built before the release is cut.',
+  projectNameMissing: 'Name the project, or select one that already exists.',
+  projectMissing: 'Select the project this service serves, or create a new one.',
+  domainHostMissing: 'Enter the hostname that points at this service.',
+  serviceNameMissing: 'Name the service.',
+  domainPrefixMissing: 'Enter the prefix for the platform domain.',
+  deploymentMissing: 'Select the deployment the first release lands in.',
+
+  projectNoun: 'project',
+  deploymentNoun: 'deployment',
+  pickerLoading: (count: number, noun: string) => `Loading ${count} more ${noun}s`,
+  pickerNoMatch: (noun: string, query: string) => `No ${noun} matches ${query}`,
+  pickerPage: (visible: number, matches: number, noun: string) =>
+    `${visible} of ${matches} ${noun}s`,
+  pickerTotal: (count: number, noun: string) => `${count} ${noun}s`,
+
+  projectIntro:
+    'What this service serves on each environment, so one service can serve different projects on Production and Preview.',
+  projectModeLabel: 'Where the project comes from',
+  projectExistingNote:
+    'The release serves the latest ready version of the selected project, and an older one can be pinned from the deployment.',
+  projectNamePlaceholder: 'my-project',
+  projectNameHint: 'Lowercase letters, numbers, and hyphens.',
+  searchProjects: 'Search projects',
+  projects: 'Projects',
+  noProjectMatch: (query: string) =>
+    `No project matches “${query}”. Create one instead, or clear the search.`,
+
+  deploymentTitle: 'Deployment',
+  deploymentIntro:
+    'The deployment settings the first release is cut against: what it binds, and how versions are promoted into it.',
+  deploymentModeLabel: 'Where the deployment comes from',
+  deploymentFromDomain: 'Named from the domain',
+  deploymentNewNote:
+    'Created with the service, on the default settings. Change them from Deployments once it exists.',
+  searchDeployments: 'Search deployments',
+  deployments: 'Deployments',
+  noDeploymentMatch: (query: string) =>
+    `No deployment matches “${query}”. Create one instead, or clear the search.`,
+
+  cacheSettings: 'Cache Settings',
+  addOrigin: 'Add an origin',
+  addOriginDescription:
+    'Where the project fetches from when the cache does not already hold the answer. Add one now, or bind one later.',
+  originTypeHint:
+    'Decides what the origin is addressed by: a host, a storage location, or a region.',
+  selectPlaceholder: (label: string) => `Select a ${label.toLowerCase()}`,
+
+  advanced: 'Advanced',
+  advancedHint:
+    "Every field here already carries the endpoint's own default, and all of them can be changed once the service exists.",
+  minimumTls: 'Minimum TLS version',
+  minimumTlsHint: 'Connections negotiating below this version are refused.',
+  errorPage: 'Error page',
+  errorPagePlaceholder: 'Not bound',
+  errorPageHint: 'Optional. Without one, the service falls back to the default pages.',
+  behavior: 'Behavior',
+  allowPlatformDomain: 'Allow the platform domain',
+  allowPlatformDomainDescription: (domain: string) =>
+    `Serve traffic on the provisioned ${domain} alongside your own. Turn it off once your own domain answers instead.`,
+  platformDomain: 'platform domain',
+  active: 'Active',
+  activeDescription: 'When disabled, the service is created but does not serve traffic.',
+
+  domainTitle: 'Domain',
+  domainTypeLabel: 'Where the domain comes from',
+  domainPrefix: 'Domain prefix',
+  appPlaceholder: 'my-first-app',
+  domainSuffix: (suffix: string) => `Ends in ${suffix}`,
+  domainPrefixHint:
+    'Lowercase letters, numbers and hyphens. Anything else is folded into a hyphen. It also names the service and its deployment.',
+  domainHostPlaceholder: 'www.example.com',
+  domainHostHint:
+    'A full hostname, like www.example.com. Add its DNS record once the service exists. The run does not wait on it.',
+  serviceNameHint:
+    'Lowercase letters, numbers and hyphens. It also names the deployment created for it.',
+  trafficArrivesOn: 'Traffic arrives on',
+  prefixPreviewEmpty: 'Type a prefix to see the domain.',
+  hostPreviewEmpty: 'Type a hostname to see the address.',
+  serviceCreatedAs: 'The service is created as',
+  serviceCreatedAsEnd: '. Add more domains to it once it exists.',
+  unnamed: 'unnamed',
+
+  environmentCertificate: 'Environment and certificate',
+  environment: 'Environment',
+  environmentHint: 'Which environment this binding lands on.',
+  environmentHelper: 'The domain answers on the environment it is bound to.',
+  certificate: 'Certificate',
+  certificateHint: 'One certificate per service, not per domain on it.'
+}
+
+export type WizardCopy = typeof WIZARD_COPY
 ```
 
 ## `parts/discard-dialog.vue`
@@ -1373,6 +1565,7 @@ export function filterOptions(
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, ref } from 'vue'
 
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import type { CreateWizardPolicy } from '../types'
 
   export interface PolicyPickerStepProps {
@@ -1382,9 +1575,14 @@ export function filterOptions(
     choice: string
     /** Next was pressed with no answer: the step says to pick one. */
     missing?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  const props = withDefaults(defineProps<PolicyPickerStepProps>(), { missing: false })
+  const props = withDefaults(defineProps<PolicyPickerStepProps>(), {
+    missing: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A policy was picked, or Continue without a policy pressed (an empty value). */
@@ -1392,6 +1590,8 @@ export function filterOptions(
   }>()
 
   const VISIBLE = 5
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 
   const query = ref('')
 
@@ -1426,8 +1626,8 @@ export function filterOptions(
         v-model="query"
         size="large"
         class="w-full"
-        placeholder="Search policies"
-        aria-label="Search policies"
+        :placeholder="copy.searchPolicies"
+        :aria-label="copy.searchPolicies"
         autocomplete="off"
         @keydown.enter.prevent="onSearchEnter"
       />
@@ -1435,7 +1635,7 @@ export function filterOptions(
       <div
         class="flex flex-col"
         role="radiogroup"
-        aria-label="Policies"
+        :aria-label="copy.policies"
       >
         <Item
           v-for="option in visible"
@@ -1466,7 +1666,7 @@ export function filterOptions(
           <Item.Actions>
             <Tag
               v-if="!option.ready"
-              label="IP filtering off"
+              :label="copy.moduleOffTag"
               severity="warning"
               size="small"
             />
@@ -1487,28 +1687,28 @@ export function filterOptions(
           v-if="hidden"
           class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          {{ hidden }} more. Type to narrow the list.
+          {{ copy.morePolicies(hidden) }}
         </p>
         <p
           v-else-if="!matches.length"
           class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
         >
-          No policy matches “{{ query.trim() }}”.
+          {{ copy.noPolicyMatch(query.trim()) }}
         </p>
       </div>
-      <FieldError v-if="missing">Select a policy, or continue without one.</FieldError>
+      <FieldError v-if="missing">{{ copy.policyMissing }}</FieldError>
     </div>
 
     <div class="flex flex-col items-start gap-(--spacing-2xs)">
       <Button
         type="button"
-        label="Create a policy"
+        :label="copy.createPolicy"
         variant="ghost"
         size="small"
       />
       <Button
         type="button"
-        label="Continue without a policy"
+        :label="copy.continueWithoutPolicy"
         variant="ghost"
         size="small"
         @click="skip"
@@ -1528,8 +1728,10 @@ export function filterOptions(
   import Item from '@aziontech/ui/item'
   import Subheader from '@aziontech/ui/subheader'
   import Tag from '@aziontech/ui/tag'
+  import { computed } from 'vue'
 
-  import { consumers, PREVIEW } from '../lib/access-list'
+  import { consumersFor, PREVIEW } from '../lib/access-list'
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
 
   export interface ReviewStepProps {
     /** The list name. */
@@ -1546,30 +1748,39 @@ export function filterOptions(
     moduleMissing?: boolean
     /** IP filtering is turned on with the list. */
     enableModule?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  withDefaults(defineProps<ReviewStepProps>(), { moduleMissing: false, enableModule: false })
+  const props = withDefaults(defineProps<ReviewStepProps>(), {
+    moduleMissing: false,
+    enableModule: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** Edit was pressed on a section; carries the step to go back to. */
     edit: [step: string]
   }>()
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
+  const consumers = computed(() => consumersFor(copy.value))
 </script>
 
 <template>
   <section class="flex min-w-0 flex-col gap-(--layout-section-gap)">
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="Where it runs"
+        :title="copy.whereTitle"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit where it runs"
+            :aria-label="copy.editWhere"
             @click="emit('edit', 'where-it-runs')"
           />
         </template>
@@ -1579,36 +1790,36 @@ export function filterOptions(
         v-if="!choice"
         severity="warning"
       >
-        Bound to no policy. The list is created, but no rule can match on it until a policy uses it.
+        {{ copy.unboundAlert }}
       </Alert>
       <Alert
         key="alert-2"
         v-else-if="moduleMissing && !enableModule"
         severity="warning"
       >
-        IP filtering is off on {{ choice }}, so no rule reads this list until it is on.
+        {{ copy.moduleOffAlert(choice) }}
       </Alert>
       <Alert
         key="alert-3"
         severity="success"
       >
-        Runs on {{ choice }}.
+        {{ copy.runsOn(choice) }}
       </Alert>
     </section>
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="General"
-        description="The name the new access list is listed under."
+        :title="copy.generalTitle"
+        :description="copy.reviewGeneralDescription"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit name"
+            :aria-label="copy.editName"
             @click="emit('edit', 'general')"
           />
         </template>
@@ -1618,7 +1829,7 @@ export function filterOptions(
           <Item.List>
             <Item>
               <Item.Content>
-                <Item.Title>Name</Item.Title>
+                <Item.Title>{{ copy.nameTitle }}</Item.Title>
               </Item.Content>
               <Item.Actions>
                 <span class="max-w-80 truncate text-label-sm text-(--text-default)">{{
@@ -1633,17 +1844,17 @@ export function filterOptions(
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="List settings"
-        description="What the new access list holds."
+        :title="copy.settingsTitle"
+        :description="copy.reviewSettingsDescription"
         size="small"
       >
         <template #actions>
           <Button
             type="button"
-            label="Edit"
+            :label="copy.edit"
             variant="outline"
             size="small"
-            aria-label="Edit list settings"
+            :aria-label="copy.editSettings"
             @click="emit('edit', 'settings')"
           />
         </template>
@@ -1653,7 +1864,7 @@ export function filterOptions(
           <Item.List>
             <Item>
               <Item.Content>
-                <Item.Title>Type</Item.Title>
+                <Item.Title>{{ copy.typeTitle }}</Item.Title>
               </Item.Content>
               <Item.Actions>
                 <span class="text-label-sm text-(--text-default)">{{ typeLabel }}</span>
@@ -1664,7 +1875,7 @@ export function filterOptions(
                 <Item.Title>{{ listLabel }}</Item.Title>
                 <ul
                   class="m-0 mt-(--spacing-xs) flex list-none flex-wrap gap-(--spacing-2xs) p-0"
-                  :aria-label="`${entries.length} entries`"
+                  :aria-label="copy.entriesLabel(entries.length)"
                 >
                   <li
                     v-for="entry in entries.slice(0, PREVIEW)"
@@ -1680,14 +1891,14 @@ export function filterOptions(
                     v-if="entries.length > PREVIEW"
                     class="text-label-sm text-(--text-muted)"
                   >
-                    and {{ entries.length - PREVIEW }} more
+                    {{ copy.moreEntries(entries.length - PREVIEW) }}
                   </li>
                 </ul>
               </Item.Content>
               <Item.Actions>
-                <span class="text-label-sm text-(--text-default)"
-                  >{{ entries.length }} {{ entries.length === 1 ? 'entry' : 'entries' }}</span
-                >
+                <span class="text-label-sm text-(--text-default)">{{
+                  copy.entriesCount(entries.length)
+                }}</span>
               </Item.Actions>
             </Item>
           </Item.List>
@@ -1697,8 +1908,8 @@ export function filterOptions(
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="What can reference it"
-        description="Everything that can point at this list once it exists, and the field that carries the reference."
+        :title="copy.consumersTitle"
+        :description="copy.consumersDescription"
         size="small"
       />
       <Card :padded="false">
@@ -1742,8 +1953,9 @@ export function filterOptions(
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
   import Wizard from '@aziontech/ui/wizard-root'
-  import { type ComponentPublicInstance, onMounted, ref } from 'vue'
+  import { type ComponentPublicInstance, computed, onMounted, ref } from 'vue'
 
+  import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import DiscardDialog from './discard-dialog.vue'
 
   export interface WizardFrameProps {
@@ -1766,9 +1978,14 @@ export function filterOptions(
       UseUnsavedChangesReturn<unknown>,
       'confirmLeave' | 'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
     >
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<WizardCopy>
   }
 
-  const props = withDefaults(defineProps<WizardFrameProps>(), { loading: false })
+  const props = withDefaults(defineProps<WizardFrameProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     next: [event: MouseEvent, position: number]
@@ -1783,6 +2000,8 @@ export function filterOptions(
     /** The steps of the wizard. */
     default(): unknown
   }>()
+
+  const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
 
   const onCancel = async (event: MouseEvent | KeyboardEvent) => {
     if (await props.guard.confirmLeave()) emit('cancel', event)
@@ -1810,7 +2029,7 @@ export function filterOptions(
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.shortcutLabel,
-    group: 'Page',
+    group: () => copy.value.shortcutGroup,
     element: wizardRoot,
     when: () => !props.loading,
     handler: () =>
@@ -1822,7 +2041,7 @@ export function filterOptions(
 
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
-    <AppHeader aria-label="Console">
+    <AppHeader :aria-label="copy.console">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
@@ -1833,7 +2052,7 @@ export function filterOptions(
         />
         <AppHeader.Brand
           href="/home"
-          aria-label="Azion home"
+          :aria-label="copy.home"
         >
           <Brand
             variant="default"
@@ -1846,7 +2065,7 @@ export function filterOptions(
       <AppHeader.End>
         <AppHeaderAccount
           name="name@example.com"
-          aria-label="Account settings"
+          :aria-label="copy.accountSettings"
         />
       </AppHeader.End>
     </AppHeader>
