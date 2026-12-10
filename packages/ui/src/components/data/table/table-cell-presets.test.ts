@@ -34,6 +34,16 @@ describe('Table', () => {
       expect(empty.getByText('—')).toBeTruthy()
     })
 
+    it('CellStatus draws a busy placeholder with hidden text while loading', async () => {
+      const view = render(TableCellStatus, { props: { label: 'Active', loading: true } })
+      const cell = view.getByTestId('table-cell-status')
+      expect(cell.hasAttribute('data-loading')).toBe(true)
+      expect(cell.getAttribute('aria-busy')).toBe('true')
+      expect(view.queryByText('Active')).toBeNull()
+      expect(view.getByText('Loading')).toBeTruthy()
+      await expectNoA11yViolations(view.container)
+    })
+
     it('CellStatus isolates the label direction for app data', () => {
       const view = render(TableCellStatus, { props: { label: 'production' } })
       expect(view.getByText('production').getAttribute('dir')).toBe('auto')
@@ -380,7 +390,7 @@ describe('Table', () => {
       const times = [...view.container.querySelectorAll('time')].map(
         (t) => t.firstChild!.textContent
       )
-      expect(times).toEqual(['2 hours ago', 'yesterday', 'last week'])
+      expect(times).toEqual(['2 hours ago', 'yesterday', 'last week', '5 minutes ago'])
     })
 
     it('CellTags shows every tag when there is room, and a dash when empty', async () => {
