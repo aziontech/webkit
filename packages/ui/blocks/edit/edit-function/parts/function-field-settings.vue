@@ -6,9 +6,11 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import { computed } from 'vue'
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import {
     fieldTypeLabel,
     fieldTypes,
@@ -24,30 +26,34 @@
     formId: string
     /** The field list the row belongs to. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionFieldSettingsProps>()
+  const props = withDefaults(defineProps<FunctionFieldSettingsProps>(), { labels: () => ({}) })
 
   const field = defineModel<FunctionEditorField>('field', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
   <Item.List>
     <SettingsRow
       stackable
-      title="Name"
-      description="The key in the arguments object, and what the service reads."
+      :title="copy.fieldName"
+      :description="copy.fieldNameDescription"
     >
       <div class="contents">
         <Input
           :id="formId + '-key-' + field.id"
           v-model="field.key"
           size="medium"
-          placeholder="cookie_name"
+          :placeholder="copy.fieldNamePlaceholder"
           autocomplete="off"
           :spellcheck="false"
           class="w-full"
-          aria-label="Name"
+          :aria-label="copy.fieldName"
           :invalid="!!fields.keyError(field)"
           :aria-describedby="fields.keyError(field) ? formId + '-message-' + field.id : undefined"
           @blur="fields.touch(field.id)"
@@ -61,57 +67,57 @@
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Type"
-      description="What the field accepts, and the control the form renders."
+      :title="copy.fieldType"
+      :description="copy.fieldTypeDescription"
     >
       <Select
-        :options="fieldTypes"
+        :options="fieldTypes(copy)"
         v-model="field.type"
         size="medium"
         class="w-full"
-        :display-value="fieldTypeLabel"
+        :display-value="(type: string) => fieldTypeLabel(copy, type)"
         @update:model-value="resetForType(field)"
       >
-        <Select.Trigger aria-label="Type" />
+        <Select.Trigger :aria-label="copy.fieldType" />
         <Select.Content />
       </Select>
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Label"
-      description="How the field is named in the form. Falls back to the key."
+      :title="copy.fieldLabel"
+      :description="copy.fieldLabelDescription"
     >
       <Input
         v-model="field.title"
         size="medium"
-        :placeholder="field.key || 'Max Age (seconds)'"
+        :placeholder="field.key || copy.fieldLabelPlaceholder"
         autocomplete="off"
         class="w-full"
-        aria-label="Label"
+        :aria-label="copy.fieldLabel"
       />
     </SettingsRow>
     <SettingsRow
       stackable
-      title="Description"
-      description="The guidance under the field."
+      :title="copy.fieldDescription"
+      :description="copy.fieldDescriptionDescription"
     >
       <Input
         v-model="field.description"
         size="medium"
-        placeholder="What this argument does"
+        :placeholder="copy.fieldDescriptionPlaceholder"
         autocomplete="off"
         class="w-full"
-        aria-label="Description"
+        :aria-label="copy.fieldDescription"
       />
     </SettingsRow>
     <SettingsRow
-      title="Required"
-      description="The form refuses to save without it."
+      :title="copy.fieldRequired"
+      :description="copy.fieldRequiredDescription"
       variant="compact"
     >
       <Switch
         v-model="field.required"
-        aria-label="Required"
+        :aria-label="copy.fieldRequired"
       />
     </SettingsRow>
     <Item size="small">
@@ -120,8 +126,8 @@
         :class="field.type === 'array' ? 'flex-col items-stretch' : 'items-center'"
       >
         <Item.Content>
-          <Item.Title>Default</Item.Title>
-          <Item.Description>Seeds the arguments an instance starts from.</Item.Description>
+          <Item.Title>{{ copy.fieldDefault }}</Item.Title>
+          <Item.Description>{{ copy.fieldDefaultDescription }}</Item.Description>
         </Item.Content>
         <div
           class="flex"
@@ -137,7 +143,7 @@
             <Switch
               v-if="field.type === 'boolean'"
               v-model="field.default"
-              aria-label="Default"
+              :aria-label="copy.fieldDefault"
             />
             <div
               v-else
@@ -148,10 +154,10 @@
                 v-model="field.default"
                 size="medium"
                 class="w-full"
-                placeholder="No default"
+                :placeholder="copy.noDefault"
                 :disabled="field.options.length === 0"
               >
-                <Select.Trigger aria-label="Default" />
+                <Select.Trigger :aria-label="copy.fieldDefault" />
                 <Select.Content>
                   <Select.Item
                     v-for="option in field.options"
@@ -169,9 +175,9 @@
                 <Textarea
                   :model-value="listToLines(field.default)"
                   :rows="3"
-                  placeholder="One value per line"
+                  :placeholder="copy.oneValuePerLine"
                   class="w-full"
-                  aria-label="Default"
+                  :aria-label="copy.fieldDefault"
                   @update:model-value="field.default = linesToList($event)"
                 />
               </div>
@@ -185,10 +191,10 @@
                   :inputmode="
                     field.type === 'integer' || field.type === 'number' ? 'numeric' : undefined
                   "
-                  placeholder="No default"
+                  :placeholder="copy.noDefault"
                   autocomplete="off"
                   class="w-full"
-                  aria-label="Default"
+                  :aria-label="copy.fieldDefault"
                 />
               </div>
             </div>
@@ -199,48 +205,48 @@
     <SettingsRow
       stackable
       v-if="field.type === 'string'"
-      title="Minimum length"
+      :title="copy.minimumLength"
     >
       <Input
         v-model="field.minLength"
         size="medium"
         inputmode="numeric"
-        placeholder="No minimum"
+        :placeholder="copy.noMinimum"
         class="w-full"
-        aria-label="Minimum length"
+        :aria-label="copy.minimumLength"
       />
     </SettingsRow>
     <SettingsRow
       stackable
       key="settings-row-2"
       v-if="field.type === 'string'"
-      title="Maximum length"
+      :title="copy.maximumLength"
     >
       <Input
         v-model="field.maxLength"
         size="medium"
         inputmode="numeric"
-        placeholder="No maximum"
+        :placeholder="copy.noMaximum"
         class="w-full"
-        aria-label="Maximum length"
+        :aria-label="copy.maximumLength"
       />
     </SettingsRow>
     <SettingsRow
       key="settings-row-3"
       v-if="field.type === 'string'"
-      title="Pattern"
-      description="A regular expression the value has to match."
+      :title="copy.pattern"
+      :description="copy.patternDescription"
       variant="stacked"
     >
       <div class="contents">
         <Input
           v-model="field.pattern"
           size="medium"
-          placeholder="^[a-z0-9_-]+$"
+          :placeholder="copy.patternPlaceholder"
           autocomplete="off"
           :spellcheck="false"
           class="w-full"
-          aria-label="Pattern"
+          :aria-label="copy.pattern"
         />
       </div>
     </SettingsRow>
@@ -248,46 +254,46 @@
       stackable
       key="settings-row-4"
       v-if="field.type === 'integer' || field.type === 'number'"
-      title="Minimum"
+      :title="copy.minimum"
     >
       <Input
         v-model="field.minimum"
         size="medium"
         inputmode="numeric"
-        placeholder="No minimum"
+        :placeholder="copy.noMinimum"
         class="w-full"
-        aria-label="Minimum"
+        :aria-label="copy.minimum"
       />
     </SettingsRow>
     <SettingsRow
       stackable
       key="settings-row-5"
       v-if="field.type === 'integer' || field.type === 'number'"
-      title="Maximum"
+      :title="copy.maximum"
     >
       <Input
         v-model="field.maximum"
         size="medium"
         inputmode="numeric"
-        placeholder="No maximum"
+        :placeholder="copy.noMaximum"
         class="w-full"
-        aria-label="Maximum"
+        :aria-label="copy.maximum"
       />
     </SettingsRow>
     <SettingsRow
       key="settings-row-6"
       v-if="field.type === 'select'"
-      title="Choices"
-      description="One per line. These are the values the form offers."
+      :title="copy.choices"
+      :description="copy.choicesDescription"
       variant="stacked"
     >
       <div class="contents">
         <Textarea
           :model-value="listToLines(field.options)"
           :rows="3"
-          placeholder="webp&#10;avif&#10;jpeg"
+          :placeholder="copy.choicesPlaceholder"
           class="w-full"
-          aria-label="Choices"
+          :aria-label="copy.choices"
           @update:model-value="field.options = linesToList($event)"
         />
       </div>
@@ -296,17 +302,17 @@
       stackable
       key="settings-row-7"
       v-if="field.type === 'array'"
-      title="List of"
-      description="The type of every value in the list."
+      :title="copy.listOf"
+      :description="copy.listOfDescription"
     >
       <Select
-        :options="itemTypes"
+        :options="itemTypes(copy)"
         v-model="field.itemType"
         size="medium"
         class="w-full"
-        :display-value="itemTypeLabel"
+        :display-value="(type: string) => itemTypeLabel(copy, type)"
       >
-        <Select.Trigger aria-label="List of" />
+        <Select.Trigger :aria-label="copy.listOf" />
         <Select.Content />
       </Select>
     </SettingsRow>

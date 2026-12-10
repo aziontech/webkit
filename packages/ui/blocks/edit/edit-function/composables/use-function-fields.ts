@@ -1,6 +1,15 @@
-import { computed, type ComputedRef, nextTick, type Ref, ref } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  type Ref,
+  ref,
+  toValue
+} from 'vue'
 
 import type { FunctionEditorField } from '../edit-function.vue'
+import type { FunctionCopy } from '../lib/function-copy'
 import { emptyField, fieldName } from '../lib/function-editor'
 
 export interface UseFunctionFieldsReturn {
@@ -37,14 +46,17 @@ function useFieldExpansion(defaultOpenKeys: string[]) {
   return { isExpanded, toggle, open, close }
 }
 
-function useFieldKeys(draftFields: Ref<FunctionEditorField[]>) {
+function useFieldKeys(
+  draftFields: Ref<FunctionEditorField[]>,
+  copy: MaybeRefOrGetter<FunctionCopy>
+) {
   const touched = ref(new Set<string>())
   const keyError = (field: FunctionEditorField) => {
     const key = field.key.trim()
-    if (!key) return touched.value.has(field.id) ? 'Give the field a name.' : ''
-    if (!VALID_KEY.test(key)) return 'Letters, digits and underscore, not starting with a digit.'
+    if (!key) return touched.value.has(field.id) ? toValue(copy).keyMissing : ''
+    if (!VALID_KEY.test(key)) return toValue(copy).keyInvalid
     return draftFields.value.some((other) => other.id !== field.id && other.key.trim() === key)
-      ? 'Another field already uses this name.'
+      ? toValue(copy).keyTaken
       : ''
   }
   const touch = (id: string) => {
@@ -63,10 +75,11 @@ function focusMoved(formId: string, id: string, direction: number) {
 export function useFunctionFields(
   draftFields: Ref<FunctionEditorField[]>,
   formId: string,
-  defaultOpenKeys: string[]
+  defaultOpenKeys: string[],
+  copy: MaybeRefOrGetter<FunctionCopy>
 ): UseFunctionFieldsReturn {
   const { isExpanded, toggle, open, close } = useFieldExpansion(defaultOpenKeys)
-  const { keyError, touch } = useFieldKeys(draftFields)
+  const { keyError, touch } = useFieldKeys(draftFields, copy)
   const status = ref('')
   let sequence = draftFields.value.length
   const nextId = () => 'field-' + (sequence += 1)
@@ -91,7 +104,8 @@ export function useFunctionFields(
     if (to < 0 || to >= draftFields.value.length) return
     const [moved] = draftFields.value.splice(index, 1)
     draftFields.value.splice(to, 0, moved)
-    status.value = `${fieldName(moved)} moved to position ${to + 1} of ${draftFields.value.length}.`
+    const words = toValue(copy)
+    status.value = words.moved(fieldName(words, moved), to + 1, draftFields.value.length)
     nextTick(() => focusMoved(formId, moved.id, direction))
   }
 

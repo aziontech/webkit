@@ -7,9 +7,10 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { computed } from 'vue'
 
   import type { FunctionEditorService } from '../edit-function.vue'
-  import { runtimeLabel } from '../lib/function-editor'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
   export interface FunctionSettingsTabProps {
     /** The save is in flight: the fields lock. */
@@ -18,12 +19,16 @@
     nameMessageId: string
     /** Name of the execution environment radio group. */
     groupName: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionSettingsTabProps>()
+  const props = withDefaults(defineProps<FunctionSettingsTabProps>(), { labels: () => ({}) })
 
   const form = defineModel<FunctionEditorService>('form', { required: true })
   const nameError = defineModel<string>('nameError', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -32,22 +37,22 @@
       class="layout-section-start m-0 flex min-w-0 flex-col border-0 p-0"
       :disabled="saving"
     >
-      <SettingsGroup label="General">
+      <SettingsGroup :label="copy.general">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 stackable
-                title="Name"
+                :title="copy.name"
                 required
-                description="Give a unique and descriptive name to identify your service."
+                :description="copy.nameDescription"
               >
                 <Input
                   id="service-name"
                   v-model="form.name"
                   size="large"
                   class="w-full"
-                  aria-label="Name"
+                  :aria-label="copy.name"
                   autocomplete="off"
                   required
                   :invalid="!!nameError"
@@ -65,20 +70,20 @@
         </Card>
       </SettingsGroup>
 
-      <SettingsGroup label="Runtime">
+      <SettingsGroup :label="copy.runtimeGroup">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
                 stackable
-                title="Runtime"
-                description="The runtime isn't editable after the service is created."
+                :title="copy.runtimeTitle"
+                :description="copy.runtimeDescription"
               >
                 <Input
-                  :model-value="runtimeLabel"
+                  :model-value="copy.runtime"
                   size="large"
                   class="w-full"
-                  aria-label="Runtime"
+                  :aria-label="copy.runtimeTitle"
                   readonly
                   disabled
                 >
@@ -96,31 +101,31 @@
       </SettingsGroup>
 
       <SettingsGroup
-        label="Execution environment"
-        hint="Where in the request path the service runs, each stage handing the code a different request."
+        :label="copy.executionEnvironment"
+        :hint="copy.executionEnvironmentHint"
       >
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Runs on"
+                :title="copy.runsOn"
                 variant="stacked"
               >
                 <RadioGroup
                   v-model="form.executionEnvironment"
                   variant="card"
                   :name="groupName"
-                  aria-label="Execution environment"
+                  :aria-label="copy.executionEnvironment"
                 >
                   <RadioGroup.Item
                     value="request"
-                    description="Runs on each request the service handles, after routing."
-                    >On request</RadioGroup.Item
+                    :description="copy.onRequestDescription"
+                    >{{ copy.onRequest }}</RadioGroup.Item
                   >
                   <RadioGroup.Item
                     value="gateway"
-                    description="Runs at the gateway, before routing, where a request can still be refused."
-                    >At the gateway</RadioGroup.Item
+                    :description="copy.atGatewayDescription"
+                    >{{ copy.atGateway }}</RadioGroup.Item
                   >
                 </RadioGroup>
               </SettingsRow>
@@ -129,18 +134,18 @@
         </Card>
       </SettingsGroup>
 
-      <SettingsGroup label="Status">
+      <SettingsGroup :label="copy.status">
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Active"
-                description="An inactive service keeps its code and stops running."
+                :title="copy.active"
+                :description="copy.activeDescription"
                 variant="compact"
               >
                 <Switch
                   v-model="form.active"
-                  aria-label="Active"
+                  :aria-label="copy.active"
                 />
               </SettingsRow>
             </Item.List>

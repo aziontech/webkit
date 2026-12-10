@@ -4,6 +4,9 @@
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed } from 'vue'
+
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
   export interface FunctionSaveBarProps {
     /** The bar shows: there are unsaved edits or a save is in flight. */
@@ -12,9 +15,11 @@
     saving: boolean
     /** Why the save failed. */
     error: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionSaveBarProps>()
+  const props = withDefaults(defineProps<FunctionSaveBarProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     save: [event: Event]
@@ -22,6 +27,8 @@
     discard: [event: MouseEvent]
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -47,12 +54,12 @@
           data-testid="code-editor-save-error"
         />
       </template>
-      {{ saving ? 'Saving changes…' : 'You have unsaved changes.' }}
+      {{ saving ? copy.saving : copy.unsaved }}
 
       <template #actions>
         <Button
           type="button"
-          label="Discard"
+          :label="copy.discard"
           variant="outline"
           size="medium"
           :disabled="saving"
@@ -65,7 +72,7 @@
           @click="(event: Event) => emit('save', event)"
           :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
-          Save
+          {{ copy.save }}
           <Kbd
             meta
             size="small"

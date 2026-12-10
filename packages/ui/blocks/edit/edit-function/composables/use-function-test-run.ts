@@ -1,8 +1,19 @@
 import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
-import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  onScopeDispose,
+  readonly,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 import type { FunctionEditorDocument, FunctionEditorTab } from '../edit-function.vue'
+import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
 
 const writable = <T>(source: Ref<T>) =>
   computed({
@@ -27,7 +38,7 @@ export interface UseFunctionTestRunReturn {
   clearError: () => void
 }
 
-function useSimulatedSave() {
+function useSimulatedSave(copy: MaybeRefOrGetter<FunctionCopy>) {
   const saving = ref(false)
   const saveError = ref('')
   let saveTimer: ReturnType<typeof setTimeout> | undefined
@@ -37,8 +48,7 @@ function useSimulatedSave() {
     saving.value = true
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
-      if (globalThis.navigator?.onLine === false)
-        saveError.value = 'Not saved. You are offline; check your connection and save again.'
+      if (globalThis.navigator?.onLine === false) saveError.value = toValue(copy).offline
       saving.value = false
     }, 900)
   }
@@ -76,7 +86,9 @@ function useEditorRunShortcut(running: Readonly<Ref<boolean>>, runTest: () => vo
   return onEditorReady
 }
 
-export function useFunctionTestRun(): UseFunctionTestRunReturn {
+export function useFunctionTestRun(
+  copy: MaybeRefOrGetter<FunctionCopy> = FUNCTION_COPY
+): UseFunctionTestRunReturn {
   const activeTab = ref<FunctionEditorTab>('code')
   const activeDocument = ref<FunctionEditorDocument>('code')
   const runStatus = ref('completed')
@@ -101,8 +113,8 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   onScopeDispose(() => clearTimeout(runTimer))
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Run test',
-    group: 'Page',
+    label: toValue(copy).runTest,
+    group: toValue(copy).shortcutGroup,
     when: () => activeTab.value === 'code' && !running.value,
     handler: () => runTest()
   })
@@ -117,6 +129,6 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     running,
     runTest,
     onEditorReady,
-    ...useSimulatedSave()
+    ...useSimulatedSave(copy)
   }
 }

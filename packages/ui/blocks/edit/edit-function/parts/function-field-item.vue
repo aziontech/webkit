@@ -3,9 +3,11 @@
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
 
   import type { UseFunctionFieldsReturn } from '../composables/use-function-fields'
   import type { FunctionEditorField } from '../edit-function.vue'
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import { fieldName, summary } from '../lib/function-editor'
   import FunctionFieldSettings from './function-field-settings.vue'
 
@@ -18,9 +20,13 @@
     formId: string
     /** The field list the item belongs to. */
     fields: UseFunctionFieldsReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionFieldItemProps>()
+  const props = withDefaults(defineProps<FunctionFieldItemProps>(), { labels: () => ({}) })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 
   const field = defineModel<FunctionEditorField>('field', { required: true })
 
@@ -40,7 +46,7 @@
         <div
           class="flex shrink-0 items-center"
           role="group"
-          :aria-label="'Order of ' + fieldName(field)"
+          :aria-label="copy.orderOf(fieldName(copy, field))"
         >
           <IconButton
             :id="`${formId}-up-${field.id}`"
@@ -48,7 +54,7 @@
             variant="ghost"
             size="small"
             :disabled="index === 0"
-            :aria-label="'Move ' + fieldName(field) + ' up'"
+            :aria-label="copy.moveUp(fieldName(copy, field))"
             @click="fields.move(index, -1)"
           />
           <IconButton
@@ -57,7 +63,7 @@
             variant="ghost"
             size="small"
             :disabled="index === count - 1"
-            :aria-label="'Move ' + fieldName(field) + ' down'"
+            :aria-label="copy.moveDown(fieldName(copy, field))"
             @click="fields.move(index, 1)"
           />
         </div>
@@ -68,12 +74,12 @@
                 :data-empty="!field.key || null"
                 class="truncate text-label-code-sm data-empty:text-(--text-muted)"
               >
-                {{ field.key || 'Unnamed field' }}
+                {{ field.key || copy.unnamedField }}
               </span>
             </Item.Title>
             <div class="hidden min-w-0 md:block">
               <Item.Description>
-                <span class="block truncate">{{ summary(field) }}</span>
+                <span class="block truncate">{{ summary(copy, field) }}</span>
               </Item.Description>
             </div>
           </div>
@@ -82,32 +88,32 @@
           <Tag
             v-if="field.required"
             key="required"
-            label="Required"
+            :label="copy.requiredTag"
             severity="info"
             size="small"
           />
           <Tag
             v-if="fields.keyError(field)"
             key="needs-name"
-            label="Needs a name"
+            :label="copy.needsName"
             severity="warning"
             size="small"
           />
-          <Tooltip content="Duplicate this field">
+          <Tooltip :content="copy.duplicateTooltip">
             <IconButton
               icon="az az-copy"
               variant="outline"
               size="small"
-              :aria-label="'Duplicate ' + (field.key || 'this field')"
+              :aria-label="copy.duplicate(fieldName(copy, field))"
               @click="fields.duplicateField(index)"
             />
           </Tooltip>
-          <Tooltip content="Remove this field">
+          <Tooltip :content="copy.removeTooltip">
             <IconButton
               icon="az az-trash"
               variant="outline"
               size="small"
-              :aria-label="'Remove ' + (field.key || 'this field')"
+              :aria-label="copy.remove(fieldName(copy, field))"
               @click="fields.removeField(index)"
             />
           </Tooltip>
@@ -118,9 +124,9 @@
             :aria-expanded="fields.isExpanded(field.id)"
             :aria-controls="formId + '-body-' + field.id"
             :aria-label="
-              (fields.isExpanded(field.id) ? 'Hide' : 'Show') +
-              ' the settings for ' +
-              (field.key || 'this field')
+              fields.isExpanded(field.id)
+                ? copy.hideSettings(fieldName(copy, field))
+                : copy.showSettings(fieldName(copy, field))
             "
             @click="fields.toggle(field.id)"
           />
@@ -137,6 +143,7 @@
               v-model:field="field"
               :form-id="formId"
               :fields="fields"
+              :labels="labels"
             />
           </div>
         </div>

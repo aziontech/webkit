@@ -155,6 +155,16 @@ describe('edit-function data contract', () => {
     const view = render(EditFunction, { props: { document: 'arguments', fields: [] } })
     await waitFor(() => expect(view.container.textContent).toContain('This form has no fields'))
   })
+
+  it('rewords its tabs and empty form through labels', async () => {
+    const labels = { tabSettings: 'Configurações', emptyTitle: 'Este formulário não tem campos' }
+    const view = render(EditFunction, { props: { document: 'arguments', fields: [], labels } })
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('Este formulário não tem campos')
+    )
+    expect(view.container.textContent).toContain('Configurações')
+    expect(view.container.textContent).toContain('Code')
+  })
 })
 
 describe('edit-function#Saving', () => {

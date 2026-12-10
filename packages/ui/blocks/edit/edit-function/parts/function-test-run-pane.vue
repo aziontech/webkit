@@ -6,7 +6,9 @@
   import ResizablePane from '@aziontech/ui/resizable-pane'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Trace from '@aziontech/ui/trace'
+  import { computed } from 'vue'
 
+  import { FUNCTION_COPY, type FunctionCopy } from '../lib/function-copy'
   import {
     sampleRunDetails,
     sampleRunId,
@@ -18,13 +20,17 @@
   export interface FunctionTestRunPaneProps {
     /** The test run is in flight. */
     running: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<FunctionCopy>
   }
 
-  defineProps<FunctionTestRunPaneProps>()
+  const props = withDefaults(defineProps<FunctionTestRunPaneProps>(), { labels: () => ({}) })
 
   const basis = defineModel<number>('basis', { required: true })
   const open = defineModel<boolean>('open', { required: true })
   const selectedSpan = defineModel<string>('selectedKey', { required: true })
+
+  const copy = computed<FunctionCopy>(() => ({ ...FUNCTION_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -34,7 +40,7 @@
     collapsible
     :min="200"
     :max="720"
-    aria-label="Test run"
+    :aria-label="copy.testRun"
   >
     <section
       aria-labelledby="test-run-title"
@@ -45,17 +51,17 @@
           id="test-run-title"
           class="text-label-md text-(--text-default)"
         >
-          Test run
+          {{ copy.testRun }}
         </h2>
         <StatusIndicator
           :severity="running ? 'info' : 'success'"
-          :label="running ? 'Running' : 'Completed'"
+          :label="running ? copy.running : copy.completed"
           :loading="running"
         />
         <span class="truncate text-label-code-sm text-(--text-muted)">{{ sampleRunId }}</span>
         <CopyButton
           :value="sampleRunId"
-          aria-label="Copy the run ID"
+          :aria-label="copy.copyRunId"
           variant="outline"
           size="small"
         />
@@ -70,18 +76,14 @@
           sampleRunRequest
         }}</span>
         <span class="text-body-sm text-(--text-muted)">
-          {{
-            running
-              ? 'Waiting for the function to answer.'
-              : '200, served from the transform and written to cache.'
-          }}
+          {{ running ? copy.waiting : copy.runResult }}
         </span>
       </div>
 
       <KeyValueList
         :columns="4"
         :loading="running"
-        aria-label="Run details"
+        :aria-label="copy.runDetails"
       >
         <KeyValueList.Item
           v-for="detail in sampleRunDetails"
@@ -93,36 +95,35 @@
       </KeyValueList>
 
       <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">Trace</h3>
+        <h3 class="text-label-sm text-(--text-default)">{{ copy.trace }}</h3>
         <p class="text-body-sm text-(--text-muted)">
-          One row per span, placed against the run's own clock. Select a row to read what it
-          measured.
+          {{ copy.traceHint }}
         </p>
         <Trace
           v-if="!running"
           v-model:selected-key="selectedSpan"
           :spans="sampleRunSpans"
-          aria-label="Trace of the test run"
+          :aria-label="copy.traceLabel"
         />
         <p
           v-else
           role="status"
           class="rounded-(--shape-card) border border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
         >
-          The trace appears when the run finishes.
+          {{ copy.tracePending }}
         </p>
       </div>
 
       <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
-        <h3 class="text-label-sm text-(--text-default)">Logs</h3>
+        <h3 class="text-label-sm text-(--text-default)">{{ copy.logs }}</h3>
         <LogViewer
           :lines="sampleRunLines"
           :loading="running"
-          loading-label="Running the test…"
+          :loading-label="copy.runningTest"
           copyable
         >
           <LogViewerContent>
-            <template #empty>No log lines yet.</template>
+            <template #empty>{{ copy.noLogs }}</template>
           </LogViewerContent>
         </LogViewer>
       </div>
