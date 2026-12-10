@@ -50,6 +50,7 @@
  "guidelinesFile": "blocks/view/view-rule-list/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "azion-rules.ts",
   "composables/use-behavior-drag.ts",
   "composables/use-narrow-viewport.ts",
   "composables/use-rule-behaviors.ts",

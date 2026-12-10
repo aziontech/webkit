@@ -9,6 +9,7 @@ import Application from '../../../../blocks/detail/detail-resource/variants/appl
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
 import NoDeployment from '../../../../blocks/detail/detail-resource/variants/no-deployment.vue'
+import ResourceNotFound from '../../../../blocks/detail/detail-resource/variants/not-found.vue'
 import Policy from '../../../../blocks/detail/detail-resource/variants/policy.vue'
 import ResourceBuild from '../../../../blocks/detail/detail-resource/variants/resource-build.vue'
 import ResourceVersions from '../../../../blocks/detail/detail-resource/variants/resource-versions.vue'
@@ -275,5 +276,29 @@ describe('detail-resource drop hint', () => {
       expect(hint.classList.contains('hidden')).toBe(true)
       expect(hint.classList.contains('pointer-fine:inline')).toBe(true)
     }
+  })
+})
+
+describe('detail-resource#Loading, Error and NotFound', () => {
+  it('draws a busy skeleton while the resource loads', () => {
+    const view = render(DetailsPage, { props: { loading: true } })
+    const status = view
+      .getAllByRole('status')
+      .find((region) => region.getAttribute('aria-busy') === 'true')
+    expect(status).toBeTruthy()
+    expect(status?.textContent).toContain('Loading the resource.')
+    expect(view.queryByRole('link', { name: /Visit/ })).toBeNull()
+  })
+
+  it('shows the error with Retry and emits retry', async () => {
+    const view = render(DetailsPage, { props: { error: 'Could not load.' } })
+    expect(view.getByText('Could not load.')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('renders the not-found heading', () => {
+    render(inConsoleLayout(ResourceNotFound))
+    expect(screen.getByRole('heading', { level: 1, name: 'Resource not found' })).toBeTruthy()
   })
 })

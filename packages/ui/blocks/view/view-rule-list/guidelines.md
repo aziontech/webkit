@@ -109,6 +109,49 @@ To go live, render the block from a page that owns the requests and pass what th
 
 Then delete `sample.ts` and its import.
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+API v6 keeps the rules of an application in two lists, request rules and response rules, each
+rule with an `order` field and a `last_editor`; a firewall has request rules only. The block keeps
+its one page with a phase per list: `azion-rules.ts` merges the two lists into `rules` and hands
+the saved order back per list.
+
+| Prop / event | API v6 (per the review)                                        | Method                               |
+| ------------ | -------------------------------------------------------------- | ------------------------------------ |
+| `rules`      | the request rules list and the response rules list, both paged | `GET` twice, paths not pinned yet    |
+| `retry`      | both lists again                                               | `GET`                                |
+| `save`       | each moved rule's `order` on the list it belongs to            | write method and path not pinned yet |
+| `edit`       | opens the rule's route                                         | none                                 |
+| `create`     | opens the create route for the phase                           | none                                 |
+
+| Block field (`RuleListRule`) | v6 field (`AzionRule`)                        | When v6 has no such field                                                             |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `id`, `name`                 | `id`, `name`                                  | always present                                                                        |
+| `phase`                      | which of the two lists the rule came from     | always known                                                                          |
+| run order                    | `order`, lower first, sorted per phase        | always present                                                                        |
+| `author`                     | `last_editor`                                 | always present                                                                        |
+| `description`                | `description`, when the response carries it   | empty; the row shows the name alone                                                   |
+| `modified`                   | `last_modified`, when the response carries it | empty; the time cell renders nothing                                                  |
+| `active`                     | `active`, when the response carries it        | the adapter reads the rule as running; the copied page drops the Status switch column |
+| `locked`                     | none                                          | `false`: no rule is pinned first, so every rule moves                                 |
+
+`toAzionRuleOrder(rules)` returns the rule ids of each phase in run order, so the page writes each
+rule's `order` back to the list it came from. A save that reaches one list and fails on the other
+keeps the draft: pass `saveError` and the review dialog stays open on Save again.
+
+Reduced states the page handles:
+
+- **No `active` on the response.** Without it the list cannot turn a rule off: drop the Status
+  column and the switch from the copied page instead of showing switches that save nothing.
+- **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
+  the request phase because its `order` is lowest.
+- **A parent version that cannot change.** The block has no read-only list yet; the gap is in
+  the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Keep phases separate: a rule moves only within its phase, and drag ignores drops on another phase.

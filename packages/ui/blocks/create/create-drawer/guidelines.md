@@ -35,7 +35,7 @@ An outlined medium `Button` where the list lives: under the section on the resou
 
 ### D. Sections — `PanelBody`, `SettingsGroup` (required)
 
-`PanelBody` holds one `fieldset` disabled while saving, and inside it one `SettingsGroup` per topic, each a title with a `hint` glyph rather than a paragraph. Order them by what the user decides first: here Environment, then Domain.
+`PanelBody` holds one `fieldset` disabled while saving, and inside it one wrapper `div` that holds one `SettingsGroup` per topic (a `SettingsGroup` inserted straight into a `fieldset` while text changes inside a container query can lose its layout box in Chromium, so the fields vanish; the wrapper keeps them), each a title with a `hint` glyph rather than a paragraph. Order them by what the user decides first: here Environment, then Domain.
 
 ### E. Environment select — `Field`, `Select` (required)
 

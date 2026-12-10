@@ -67,14 +67,14 @@
     metrics?: HomeDashboardMetrics
     /** What every usage delta compares against, read beside it. */
     comparison?: string
-    /** Rows of the Projects panel. */
-    projects?: HomeDashboardResource[]
-    /** Rows of the Resources panel. */
-    resources?: HomeDashboardResource[]
-    /** Rows of the Domains panel. */
-    domains?: HomeDashboardResource[]
-    /** Rows of the Recents panel, most recent first. */
-    recents?: HomeDashboardResource[]
+    /** Rows of the Projects panel; null hides the panel when the app has no source for it. */
+    projects?: HomeDashboardResource[] | null
+    /** Rows of the Resources panel; null hides the panel when the app has no source for it. */
+    resources?: HomeDashboardResource[] | null
+    /** Rows of the Domains panel; null hides the panel when the app has no source for it. */
+    domains?: HomeDashboardResource[] | null
+    /** Rows of the Recents panel, most recent first; null hides the panel when the app has no source for it. */
+    recents?: HomeDashboardResource[] | null
     /** Answer to the last check-domain event; the first-access screen shows it once its name matches the field. */
     domainAvailability?: HomeDashboardDomainAvailability
     /** What the app knows about the coding agent's first call; unset hides the status row of the agent setup card. */
@@ -141,20 +141,28 @@
     }))
   )
 
-  const lists = computed<Record<PanelKey, HomeDashboardResource[]>>(() => ({
-    projects: fallback(props.projects, sampleProjects, []),
-    resources: fallback(props.resources, sampleResources, []),
-    domains: fallback(props.domains, sampleDomains, []),
-    recents: fallback(props.recents, sampleRecents, [])
+  const listOf = (
+    value: HomeDashboardResource[] | null | undefined,
+    sample: HomeDashboardResource[]
+  ) => (value === undefined ? fallback(value, sample, []) : value)
+
+  const lists = computed<Record<PanelKey, HomeDashboardResource[] | null>>(() => ({
+    projects: listOf(props.projects, sampleProjects),
+    resources: listOf(props.resources, sampleResources),
+    domains: listOf(props.domains, sampleDomains),
+    recents: listOf(props.recents, sampleRecents)
   }))
   const panels = computed(() =>
-    panelDefinitions.map((definition) => ({
-      ...definition,
-      resources: lists.value[definition.key]
-    }))
+    panelDefinitions.flatMap((definition) => {
+      const resources = lists.value[definition.key]
+      return resources ? [{ ...definition, resources }] : []
+    })
   )
   const firstAccess = computed(
-    () => !blank.value && Object.values(lists.value).every((list) => list.length === 0)
+    () =>
+      !blank.value &&
+      panels.value.length > 0 &&
+      panels.value.every((panel) => panel.resources.length === 0)
   )
 </script>
 

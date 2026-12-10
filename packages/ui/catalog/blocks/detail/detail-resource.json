@@ -54,6 +54,21 @@
    "name": "ApplicationBuild",
    "summary": "An application page body with the Overview, Versions, Build and Deployments tabs and no topology: the Overview summary says every push to the production branch deploys and that a project can be dropped on the page; dragging files over the page raises the dashed state-project-intake drop target, and dropping them (or Deploy on the tab row) opens a deploy `Drawer` that names the source and runs through the state-async-submit toast with Edit and Redeploy. The Build tab edits the connected repository branches and the build commands behind a save bar, and leaving it with unsaved changes asks first in a `ConfirmDialog` (`useUnsavedChanges`).",
    "file": "blocks/detail/detail-resource/variants/application-build.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The first paint of a resource page (`loading` with no `resource`): the tab bar stays and the column draws the summary card and Get started as `Skeleton` wires inside a busy status region; the sample never shows.",
+   "file": "blocks/detail/detail-resource/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "A resource that failed to load (`error`): the tab bar stays and the column holds a danger `Alert` with the message and Retry, which emits `retry`.",
+   "file": "blocks/detail/detail-resource/variants/error.vue"
+  },
+  {
+   "name": "NotFound",
+   "summary": "A resource link that points nowhere: the trail ends on the missing name and the body is a bordered `EmptyState`, Resource not found, saying it may have been deleted, with View resources back to the list.",
+   "file": "blocks/detail/detail-resource/variants/not-found.vue"
   }
  ],
  "sfcFile": "blocks/detail/detail-resource/detail-resource.vue",
@@ -61,9 +76,11 @@
  "fileSources": [
   "sample.ts",
   "use-topology-staging.ts",
+  "azion-application.ts",
   "parts/application-deployments-tab.vue",
   "parts/application-versions-tab.vue",
   "parts/resource-get-started.vue",
+  "parts/resource-load-state.vue",
   "parts/resource-summary-card.vue",
   "parts/resource-tab-bar.vue",
   "parts/summary-fact.vue",

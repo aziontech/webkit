@@ -6,9 +6,11 @@
   export interface CreatingWireProps {
     /** Name of the version being copied. */
     versionName: string
+    /** What the busy status reads; left empty, it names the version being copied. */
+    label?: string
   }
 
-  defineProps<CreatingWireProps>()
+  withDefaults(defineProps<CreatingWireProps>(), { label: '' })
 
   const wireSections = [
     { id: 'general', rows: ['62%', '48%'] },
@@ -30,7 +32,7 @@
         class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         data-testid="version-detail-wire"
       >
-        <span class="sr-only">Creating a new version from {{ versionName }}.</span>
+        <span class="sr-only">{{ label || `Creating a new version from ${versionName}.` }}</span>
         <div
           class="flex flex-col gap-(--spacing-xs)"
           aria-hidden="true"

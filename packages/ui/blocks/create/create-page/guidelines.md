@@ -99,6 +99,34 @@ To go live, render the block from a page that owns the request:
 </template>
 ```
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Each form ends in one create request, sent by the page that renders the block when the form
+submits; the block validates and shows the pending and failed states.
+
+| Variant / event           | API v6 (per the review)                   | Method                      |
+| ------------------------- | ----------------------------------------- | --------------------------- |
+| CreatePurge submit        | the purge endpoint, one request per purge | `POST`, path not pinned yet |
+| CreateService submit      | the resource's create endpoint            | `POST`, path not pinned yet |
+| CreateZone submit         | the zone's create endpoint                | `POST`, path not pinned yet |
+| CreateOrganization submit | the organization's create endpoint        | `POST`, path not pinned yet |
+| Cancel, Back              | leave the route                           | none                        |
+
+CreatePurge maps its form onto the purge request:
+
+| Form field  | v6 field (per the review)                           | Notes                                                                                     |
+| ----------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `layer`     | the purge layer; its enum is `cache` only           | fixed to `cache`, so the form has no Layer control; a second layer brings the choice back |
+| `type`      | the purge type (Cache key, URL, Wildcard)           | value names not pinned yet                                                                |
+| `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet                                                                       |
+
+A create route with no create endpoint, or no form the API can fill, has no guideline or
+`state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Put every required field in the first band; never inside Advanced, so a failed submit always points at something on screen.
@@ -132,7 +160,7 @@ To go live, render the block from a page that owns the request:
 ## Accessibility
 
 - **Escape on the page = Cancel.** `useEscapeToCancel(onCancel)` runs the same path as the Cancel button: a clean form leaves at once, an edited one opens the Unsaved changes dialog. It stays inert while the create request is in flight, while an IME is composing, when another handler already used the key, while a menu, listbox, popover, tooltip or dialog is open (the open Select or DatePicker closes first, and Escape on the Unsaved changes dialog only keeps editing) and when focus is in a control that uses Escape itself (an open combobox, a search field). Edit and settings pages are places, not tasks: Escape stays inert there.
-- **The page opens with the cursor in the first field.** `onMounted` focuses Name (CreatePurge: the chosen Layer card), so a keyboard user types at once.
+- **The page opens with the cursor in the first field.** `onMounted` focuses Name (CreatePurge: the chosen Purge type card), so a keyboard user types at once.
 - **⌘ Enter and ⌘ S submit (`Ctrl` off Apple).** The bar reads as a save bar, so ⌘ S saves too instead of opening the browser's Save page dialog. `useShortcuts` binds `meta+enter` and `meta+s` to the form's `requestSubmit()`, the same path as the bar's submit button, from any field and from the Purge list textarea, where a bare Enter only adds a line. It stays inert while the request is in flight and lists the action (Create domain, Purge…) in the `?` dialog. The submit button carries `aria-keyshortcuts` and an `aria-hidden` `Kbd` that prints the platform's key.
 - One `main` landmark holding one `form`, labelled by the `PageHeader` title through `aria-labelledby`, with `novalidate` so the page's own messages replace the browser's.
 - A `fieldset` with a visually hidden `legend` groups the sections.
@@ -143,10 +171,10 @@ To go live, render the block from a page that owns the request:
 
 ## States
 
-- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` raises the error toast with Retry. Importing a zone file belongs to CreateZone, not to this page.
+- Default: the Create domain page at rest (no `defaultValues`, not `loading`); General holds Name and Domain name, Tags holds a `TagEditor` (key and value tags with key suggestions, checked on submit with `validate()`; never a comma-separated text field), Advanced is collapsed, the bar shows Cancel and Save. `loading` locks the form and spins Save, and `error` shows the danger `Alert` of section H with Retry. Importing a zone file belongs to CreateZone, not to this page.
 - CreateZone: Create zone after a zone file is imported; a Records section lists each imported record (type `Tag`, value, TTL) with a Remove `IconButton` per row and Discard import in the card footer; each removal and the discard confirm in a toast with Undo, which puts the records back. Import in the bar and a paste into Domain name both read a BIND zone file, skip the SOA and nameserver records, fill an empty Name and Domain name from `$ORIGIN`, and confirm in a toast; a file with no records raises an error toast. The list previews the first 50 records with an "and N more" line, and a re-import skips records already listed.
-- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast or an error toast with Retry.
-- CreatePurge: a Target band of radio choice cards for Layer and Purge type, an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
+- CreateOrganization: General with Name and a Mark color chosen from six compact `RadioGroup` cards (`variant="card"`, three per row on a phone and one row of six from the small breakpoint) (each color built from semantic tokens: primary, warning, danger, success, info and the text grays, never palette primitives), each an `Avatar` with `pattern="marble"` seeded by the name in that color's `colors`, above an In the header preview drawn the same way, an Owner `Item` with Owner and Active `Tag`s, First workspace and a collapsed Advanced of `Select`s; a name already in use is invalid on submit, and the request ends in a success toast, or in the danger `Alert` of section H with Retry.
+- CreatePurge: a Target band of radio choice cards for the Purge type (the layer is always the cache, so it has no control), an Arguments textarea that follows the type, a warning alert and a bar with Cancel and Purge.
 - CreateService: a long create with a small `PageHeader` (Create service, breadcrumb Services / Create service) and five groups of rows, each under an `h2`, under the same centred `SaveBar` with Cancel and Save.
 - RequiredFields: Create service after Save on the empty form; Name and Address show "This field is required." until edited.
 

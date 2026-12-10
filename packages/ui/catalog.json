@@ -18563,7 +18563,12 @@
     "primeiro deploy",
     "resource overview tabs",
     "service details",
-    "policy details"
+    "policy details",
+    "resource loading",
+    "resource not found",
+    "load error",
+    "carregando recurso",
+    "recurso não encontrado"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18608,6 +18613,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "StatusIndicator",
     "Subheader",
     "TableCellLink",
@@ -18660,6 +18666,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/subheader",
     "@aziontech/ui/table-cell-link",
@@ -18709,6 +18716,15 @@
     },
     {
      "name": "ApplicationBuild"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NotFound"
     }
    ],
    "file": "catalog/blocks/detail/detail-resource.json"
@@ -18870,7 +18886,11 @@
     "criando versão",
     "versão não encontrada",
     "grupos de dispositivos",
-    "instâncias de função"
+    "instâncias de função",
+    "version loading",
+    "version load error",
+    "carregando versão",
+    "erro ao carregar versão"
    ],
    "skills": [
     "azion-ui-layout",
@@ -18878,6 +18898,7 @@
     "azion-ui-states"
    ],
    "components": [
+    "Alert",
     "Avatar",
     "Breadcrumb",
     "Button",
@@ -18931,6 +18952,7 @@
     "use-shortcuts"
    ],
    "imports": [
+    "@aziontech/ui/alert",
     "@aziontech/ui/avatar",
     "@aziontech/ui/breadcrumb-root",
     "@aziontech/ui/button",
@@ -19003,6 +19025,12 @@
     },
     {
      "name": "NotFound"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
     },
     {
      "name": "Source"

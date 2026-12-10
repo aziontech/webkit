@@ -154,6 +154,44 @@ To go live, render the block from a page that owns the database and the query ru
 
 Then delete `sample.ts` and its import.
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+API v6 has one operation for a database: `POST .../databases/{id}/query`, which runs a statement.
+It has no tables listing, so every table, column and row the block shows comes from a statement
+the page runs through that same endpoint.
+
+| Prop / event                                             | API v6 (per the review)                                                         | Method                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- |
+| `run`                                                    | the statement in the editor                                                     | `POST .../databases/{id}/query` |
+| `result`                                                 | the answer of the last `run`                                                    | from `run`                      |
+| `tables`                                                 | a statement against the schema catalog the database exposes, then one per table | `POST .../databases/{id}/query` |
+| `refresh-tables`                                         | the schema statement again                                                      | `POST`                          |
+| `refresh`, `retry`                                       | the open table's rows statement again                                           | `POST`                          |
+| `delete-table`                                           | a `DROP TABLE` statement                                                        | `POST`                          |
+| `delete-rows`                                            | a `DELETE` statement with the rows' keys                                        | `POST`                          |
+| `insert-row`, `add-column`, `import-csv`, `create-table` | open their forms; the statement they build                                      | `POST`                          |
+| `history`                                                | none: the queries the person ran, kept by the app                               | local only                      |
+| `delete-query`                                           | removes the entry from the app's own history                                    | local only                      |
+| `download-results`                                       | writes the result the page already holds                                        | none                            |
+
+| Block field                                                   | Source                                      | When there is no source                                                   |
+| ------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+| `QueryEditorTable.name`, `id`                                 | the schema catalog statement                | see "Database tables" below                                               |
+| `QueryEditorColumn` (`name`, `type`, `primaryKey`, `notNull`) | the schema catalog statement for the table  | a column the catalog does not describe shows its name with no type or key |
+| `QueryEditorTable.rows`                                       | a `SELECT` on the table, one page at a time | the rows table shows its loading and error states                         |
+| `QueryEditorHistoryEntry`                                     | none in v6                                  | local only: the app keeps it per database and person                      |
+
+**No v6 source: database tables.** v6 lists no tables. When the database answers the schema
+catalog statement, the side panel lists what it returns. When it does not, the Tables tab has no
+honest source: open the page on the Editor tab (`v-model:tab="editor"`) and keep the editor and
+its history working. Do not pass `[]` as if the database were empty, because No tables yet and
+Create table would claim a fact the page does not know. The block has no "tables not available"
+state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Keep both tabs on the same layout: side panel to list, working pane to act.

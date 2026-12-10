@@ -79,7 +79,9 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
 ### F. Loading — `Skeleton` (required)
 
 While Home's data loads (`loading`), each usage tile holds a skeleton figure and each panel keeps its
-heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive.
+heading over three `Skeleton` rows, so the grid does not reflow when the rows arrive. Recents are
+the app's own record of what the person opened, not an API answer, so that panel never takes the
+skeleton or the unavailable band: it shows the `recents` it is given while the rest loads or fails.
 
 ### G. First access — `SearchTrigger`, `Card`, `Illustration`, `Button`, `Input`, `Popover`, `Spinner` (required)
 
@@ -155,6 +157,42 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Home gathers several sources, and per the review only some of them are v6 REST resources: the
+usage figures come from GraphQL, and Projects and Domains are not v6 resources.
+
+| Prop / event      | Source (per the review)                                   | Method                            |
+| ----------------- | --------------------------------------------------------- | --------------------------------- |
+| `metrics`         | the GraphQL metrics API, one query for the period         | GraphQL query, not pinned yet     |
+| `resources`       | the v6 lists of the resources Home shows, first page each | `GET`, paths not pinned yet       |
+| `projects`        | not a v6 resource                                         | none: pass `null`                 |
+| `domains`         | not a v6 resource                                         | none: pass `null`                 |
+| `recents`         | the app's own record of what the person opened            | local only                        |
+| `userName`        | the signed-in account; identity is not a v6 resource      | the app's session, not pinned yet |
+| `check-domain`    | a domain availability check                               | not pinned yet                    |
+| `register-domain` | a domain registration                                     | not pinned yet                    |
+| `retry`           | every request above again                                 | as above                          |
+
+| Block field                          | Source                              | When there is no source                                                                   |
+| ------------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| `metrics[tile].value`, `.delta`      | GraphQL                             | leave the tile out of `metrics`: it reads as a dash, never a zero                         |
+| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row                                                           |
+| `presetIcon`, `presetLabel`          | none in v6                          | left empty: the row shows the name alone                                                  |
+| `typeLabel` (Recents)                | the app's own record                | local only                                                                                |
+| Projects panel, Domains panel        | none in v6                          | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No projects yet |
+
+**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
+stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
+the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
+
+First access reads only the lists that have a source: with `projects` and `domains` passed as
+`null`, an account whose resources and recents are both empty opens the first-access screen.
 
 ## Do
 

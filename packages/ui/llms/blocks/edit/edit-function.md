@@ -224,20 +224,10 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { leavingLink } from '@aziontech/ui/utils/leave-link'
-  import {
-    computed,
-    nextTick,
-    onBeforeUnmount,
-    onMounted,
-    reactive,
-    ref,
-    toRaw,
-    useId,
-    watch
-  } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { useFunctionFields } from './composables/use-function-fields'
-  import { documents, loadMonaco, runtimeLabel, tabs } from './lib/function-editor'
+  import { documents, loadMonaco, plainCopy, runtimeLabel, tabs } from './lib/function-editor'
   import FunctionArguments from './parts/function-arguments.vue'
   import FunctionLeaveDialog from './parts/function-leave-dialog.vue'
   import FunctionSaveBar from './parts/function-save-bar.vue'
@@ -363,7 +353,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     'flex min-h-0 w-full flex-1 flex-col max-md:overflow-y-auto! max-md:*:h-auto! max-md:*:shrink-0! max-md:*:basis-auto! ' +
     'max-md:*:first:h-[60dvh]! max-md:[&>[role=separator]]:hidden'
   const form = reactive<FunctionEditorService>({ ...savedService.value })
-  const draftFields = ref<SchemaField[]>(structuredClone(toRaw(savedFields.value)))
+  const draftFields = ref<SchemaField[]>(plainCopy(savedFields.value))
   const nameError = ref('')
   const codeError = ref('')
   const formId = useId()
@@ -387,7 +377,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
     () => JSON.stringify({ service: savedService.value, fields: savedFields.value }),
     () => {
       Object.assign(form, savedService.value)
-      draftFields.value = structuredClone(toRaw(savedFields.value))
+      draftFields.value = plainCopy(savedFields.value)
       guard.commit()
     }
   )
@@ -402,7 +392,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
   )
 
   const discard = (event: MouseEvent) => {
-    const saved = structuredClone(toRaw(guard.baseline.value))
+    const saved = plainCopy(guard.baseline.value)
     Object.assign(form, saved.form)
     draftFields.value = saved.fields
     emit('discard', event)
@@ -421,7 +411,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
       nextTick(() => document.getElementById(target)?.focus())
       return
     }
-    emit('submit', event, { ...form, fields: structuredClone(toRaw(draftFields.value)) })
+    emit('submit', event, { ...form, fields: plainCopy(draftFields.value) })
   }
   const onSaveShortcut = (event: KeyboardEvent) => {
     if (!dirty.value || saving.value) return
@@ -878,6 +868,8 @@ export const emptyField = (id: string): FunctionEditorField => ({
   options: [],
   itemType: 'string'
 })
+
+export const plainCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 ```
 
 ## `composables/use-function-fields.ts`

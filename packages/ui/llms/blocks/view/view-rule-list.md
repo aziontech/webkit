@@ -121,6 +121,49 @@ To go live, render the block from a page that owns the requests and pass what th
 
 Then delete `sample.ts` and its import.
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+API v6 keeps the rules of an application in two lists, request rules and response rules, each
+rule with an `order` field and a `last_editor`; a firewall has request rules only. The block keeps
+its one page with a phase per list: `azion-rules.ts` merges the two lists into `rules` and hands
+the saved order back per list.
+
+| Prop / event | API v6 (per the review)                                        | Method                               |
+| ------------ | -------------------------------------------------------------- | ------------------------------------ |
+| `rules`      | the request rules list and the response rules list, both paged | `GET` twice, paths not pinned yet    |
+| `retry`      | both lists again                                               | `GET`                                |
+| `save`       | each moved rule's `order` on the list it belongs to            | write method and path not pinned yet |
+| `edit`       | opens the rule's route                                         | none                                 |
+| `create`     | opens the create route for the phase                           | none                                 |
+
+| Block field (`RuleListRule`) | v6 field (`AzionRule`)                        | When v6 has no such field                                                             |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `id`, `name`                 | `id`, `name`                                  | always present                                                                        |
+| `phase`                      | which of the two lists the rule came from     | always known                                                                          |
+| run order                    | `order`, lower first, sorted per phase        | always present                                                                        |
+| `author`                     | `last_editor`                                 | always present                                                                        |
+| `description`                | `description`, when the response carries it   | empty; the row shows the name alone                                                   |
+| `modified`                   | `last_modified`, when the response carries it | empty; the time cell renders nothing                                                  |
+| `active`                     | `active`, when the response carries it        | the adapter reads the rule as running; the copied page drops the Status switch column |
+| `locked`                     | none                                          | `false`: no rule is pinned first, so every rule moves                                 |
+
+`toAzionRuleOrder(rules)` returns the rule ids of each phase in run order, so the page writes each
+rule's `order` back to the list it came from. A save that reaches one list and fails on the other
+keeps the draft: pass `saveError` and the review dialog stays open on Save again.
+
+Reduced states the page handles:
+
+- **No `active` on the response.** Without it the list cannot turn a rule off: drop the Status
+  column and the switch from the copied page instead of showing switches that save nothing.
+- **A locked rule.** v6 names no lock, so nothing is pinned first; the Default rule still leads
+  the request phase because its `order` is lowest.
+- **A parent version that cannot change.** The block has no read-only list yet; the gap is in
+  the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
 ## Do
 
 - Keep phases separate: a rule moves only within its phase, and drag ignores drops on another phase.
@@ -1097,6 +1140,67 @@ export const sampleOperators = [
   { value: 'exists', label: 'exists' },
   { value: 'does-not-exist', label: 'does not exist' }
 ]
+```
+
+## `azion-rules.ts`
+
+```ts
+import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
+
+/** A rule as the API v6 request rules and response rules endpoints return it. */
+export interface AzionRule {
+  /** Rule id. */
+  id: string | number
+  /** Rule name. */
+  name: string
+  /** Where the rule runs in its phase; lower runs first. */
+  order: number
+  /** Who changed the rule last. */
+  last_editor: string
+  /** What the rule does, when the response carries it. */
+  description?: string
+  /** Whether the rule runs, when the response carries it. */
+  active?: boolean
+  /** When the rule changed last, as an ISO time, when the response carries it. */
+  last_modified?: string
+}
+
+/** The two API v6 rule lists of one application or firewall. */
+export interface AzionRuleLists {
+  /** The request rules. */
+  request?: readonly AzionRule[]
+  /** The response rules; a firewall has none. */
+  response?: readonly AzionRule[]
+}
+
+/** The rule ids of each phase in run order, ready to write back as each rule's order. */
+export type AzionRuleOrder = Record<RuleListPhase, string[]>
+
+const toRule =
+  (phase: RuleListPhase) =>
+  (rule: AzionRule): RuleListRule => ({
+    id: String(rule.id),
+    name: rule.name,
+    description: rule.description ?? '',
+    phase,
+    author: rule.last_editor,
+    modified: rule.last_modified ?? '',
+    active: rule.active ?? true,
+    locked: false
+  })
+
+const inOrder = (rules: readonly AzionRule[] = []) =>
+  [...rules].sort((first, second) => first.order - second.order)
+
+export const toRuleListRules = (lists: AzionRuleLists): RuleListRule[] => [
+  ...inOrder(lists.request).map(toRule('request')),
+  ...inOrder(lists.response).map(toRule('response'))
+]
+
+export const toAzionRuleOrder = (rules: readonly RuleListRule[]): AzionRuleOrder => ({
+  request: rules.filter((rule) => rule.phase === 'request').map((rule) => rule.id),
+  response: rules.filter((rule) => rule.phase === 'response').map((rule) => rule.id)
+})
 ```
 
 ## `composables/use-behavior-drag.ts`

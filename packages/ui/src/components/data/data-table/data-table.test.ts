@@ -813,6 +813,14 @@ describe('DataTable', () => {
       { id: 'actions', header: '', type: 'action' as const }
     ]
 
+    it('names the action column header for screen readers when it has no header text', async () => {
+      const { container } = render(DataTable, { props: { data: rows, columns: resizeColumns } })
+      const actionHead = Array.from(container.querySelectorAll('th')).at(-1)!
+      expect(actionHead.textContent?.trim()).toBe('Actions')
+      expect(actionHead.querySelector('.sr-only')).not.toBeNull()
+      await expectNoA11yViolations(container as HTMLElement)
+    })
+
     it('puts a handle on every column but the action column, and none where resizable is false', () => {
       const all = render(DataTable, { props: { data: rows, columns: resizeColumns } })
       expect(handles(all.container)).toHaveLength(2)

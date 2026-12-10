@@ -1,6 +1,20 @@
 import { join } from 'node:path'
 
+import { appLayout, inSrc } from '../app-layout.js'
 import { read } from './project-files.js'
+
+function nuxtEntryAction(layout, icons) {
+  const plugin = inSrc(layout, 'plugins/azion-ui.ts')
+  return {
+    type: 'advise',
+    message:
+      `Nuxt app: no entry file to edit. Load the styles with \`css: ['~/azion-ui.css']\` in ` +
+      `${layout.nuxtConfig}` +
+      (icons
+        ? `, and the icon font from a plugin, ${plugin}:\nimport '@aziontech/icons'\nexport default defineNuxtPlugin(() => {})`
+        : '.')
+  }
+}
 
 function entryAction(projectDir, entry, { icons, wireEntry }) {
   const entryImports = ["import './azion-ui.css'"]
@@ -29,6 +43,10 @@ const THEME_NOTE = {
 }
 
 export function entryActions(projectDir, entry, opts) {
-  const action = entryAction(projectDir, entry, opts)
+  const layout = appLayout(projectDir)
+  const action =
+    layout.framework === 'nuxt'
+      ? nuxtEntryAction(layout, opts.icons)
+      : entryAction(projectDir, entry, opts)
   return [...(action ? [action] : []), { ...THEME_NOTE }]
 }

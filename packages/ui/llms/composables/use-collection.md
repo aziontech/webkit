@@ -23,7 +23,7 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 | `itemKey` | `keyof T & string` | no | Field that identifies an item (selection, row keys). |
 | `columns` | `MaybeRefOrGetter<readonly C[]>` | no | Columns bound to a Table; their order and visibility follow the preferences. |
 | `filtering` | `{ fields?: string[]; defaultText?: string; debounce?: number }` | no | Free-text filtering: fields searched (all scalar fields by default), initial text, server debounce in ms. |
-| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery }` | no | Property filtering: the properties offered and the initial query. |
+| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery /** Offers Match all / Match any; false keeps every token combined with AND (a server that has no OR). Default true. */ showOperations?: boolean /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */ freeText?: boolean }` | no | Property filtering: the properties offered and the initial query. |
 | `sorting` | `{ defaultState?: CollectionSort[] multiple?: boolean comparators?: Record<string, (a: T, b: T) => number> }` | no | Sorting: initial state, several columns at once, custom comparators by column id. |
 | `pagination` | `{ pageSize?: number; pageSizeOptions?: number[] }` | no | Pagination: page size and the sizes offered. Without it every match shows on one page. |
 | `selection` | `{ mode?: CollectionSelectionMode defaultSelectedKeys?: string[] keepSelection?: boolean }` | no | Selection: single or multi, initial keys, keep selected items hidden by a filter. |
@@ -318,6 +318,8 @@ What a server-mode `fetch` resolves to: one page and the total that matches.
 | `query` | `PropertyFilterQuery` | yes |  |
 | `properties` | `FilteringProperty[]` | yes |  |
 | `totalCount` | `number` | yes |  |
+| `showOperations` | `boolean` | yes |  |
+| `freeText` | `boolean` | yes |  |
 | `onUpdate:query` | `(query: PropertyFilterQuery) => void` | yes |  |
 
 ## `CollectionSelectionMode`

@@ -16,6 +16,7 @@
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
+  import VersionLoadState from './parts/version-load-state.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -26,8 +27,8 @@
     sampleVersions
   } from './sample'
 
-  /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
-  export type VersionDetailState = 'draft' | 'deployed' | 'ready'
+  /** Where a version is in its life: an editable draft, the deployed one, an earlier built one, or a state the page does not know (read-only, no action). */
+  export type VersionDetailState = 'draft' | 'deployed' | 'ready' | 'unknown'
 
   /** A tab of the version workspace. */
   export type VersionDetailTab =
@@ -131,6 +132,10 @@
     reverting?: boolean
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
+    /** The versions are loading; with none yet, the page draws its skeleton under the trail. */
+    loading?: boolean
+    /** The message the failed state shows, with Retry; empty when the load did not fail. */
+    error?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -141,7 +146,9 @@
     environments: undefined,
     creating: false,
     reverting: false,
-    now: undefined
+    now: undefined,
+    loading: false,
+    error: ''
   })
 
   const emit = defineEmits<{
@@ -151,6 +158,7 @@
     'add-environment': [event: MouseEvent | KeyboardEvent]
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent, version: VersionDetailVersion]
+    retry: [event: MouseEvent]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -172,7 +180,10 @@
   }>()
 
   const resource = computed(() => props.resource ?? sampleResource)
-  const versions = computed(() => props.versions ?? sampleVersions)
+  const versions = computed(
+    () => props.versions ?? (props.loading || props.error ? [] : sampleVersions)
+  )
+  const blocked = computed(() => props.error !== '' || (props.loading && !versions.value.length))
   const revertDiff = computed(() => props.revertDiff ?? sampleRevertDiff)
   const environments = computed(() => props.environments ?? [])
   const viewed = computed<VersionDetailVersion>(
@@ -272,7 +283,17 @@
       :now="clock"
       class="min-h-0 flex-1"
     >
-      <div class="flex h-full min-h-0 flex-col">
+      <VersionLoadState
+        v-if="blocked"
+        :version-id="versionId"
+        :resource="props.resource"
+        :error="error"
+        @retry="(event) => emit('retry', event)"
+      />
+      <div
+        v-else
+        class="flex h-full min-h-0 flex-col"
+      >
         <ConsoleLayout.Breadcrumb
           :items="[
             { label: 'Resources', href: '/resources' },

@@ -53,8 +53,8 @@
     alert(): unknown
   }>()
 
-  const FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col border-0 p-0'
-  const SPACED_FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col gap-(--layout-section-gap) border-0 p-0'
+  const FIELDS_CLASS = 'flex min-w-0 flex-col'
+  const SPACED_FIELDS_CLASS = 'flex min-w-0 flex-col gap-(--layout-section-gap)'
 
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -98,11 +98,13 @@
 
         <PanelBody>
           <fieldset
-            :class="spaced ? SPACED_FIELDSET_CLASS : FIELDSET_CLASS"
+            class="m-0 min-w-0 border-0 p-0"
             :disabled="busy"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <slot />
+            <div :class="spaced ? SPACED_FIELDS_CLASS : FIELDS_CLASS">
+              <slot />
+            </div>
           </fieldset>
         </PanelBody>
 

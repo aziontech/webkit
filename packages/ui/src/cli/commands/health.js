@@ -1,12 +1,12 @@
 import { runCanary } from '../canary.js'
 import { exitCodeFor, formatCheck, runCheck, withNavigation } from '../check.js'
-import { planSources, SOURCES_FILE, writeSources } from '../css-sources.js'
+import { planSources, writeSources } from '../css-sources.js'
 import { planDoctor } from '../doctor.js'
 import { FAIL_MODES, FORMATS, runReport } from '../report.js'
 import { resolveAzionUi } from '../source.js'
 import { err, json, out } from './output.js'
 
-const DOCTOR_LABEL = { ok: 'OK   ', warn: 'WARN ', fail: 'FAIL ' }
+const DOCTOR_LABEL = { ok: 'OK   ', warn: 'WARN ', fail: 'FAIL ', skip: 'NOT CHECKED' }
 
 export function runDoctor(projectDir) {
   out(`\n@aziontech/ui doctor\nproject: ${projectDir}\n\n`)
@@ -16,9 +16,10 @@ export function runDoctor(projectDir) {
     out(`${DOCTOR_LABEL[status] || status} ${check} — ${head}\n`)
     for (const line of rest) out(`       ${line}\n`)
   }
-  const fails = report.filter((c) => c.status === 'fail').length
-  const warns = report.filter((c) => c.status === 'warn').length
-  out(`\n${fails} fail, ${warns} warn, ${report.length - fails - warns} ok\n`)
+  const count = (status) => report.filter((c) => c.status === status).length
+  const [fails, warns, skipped] = [count('fail'), count('warn'), count('skip')]
+  const notChecked = skipped ? `, ${skipped} not checked` : ''
+  out(`\n${fails} fail, ${warns} warn${notChecked}, ${count('ok')} ok\n`)
   return fails ? 1 : 0
 }
 
@@ -27,20 +28,20 @@ export function runCss(projectDir, parsed) {
   const summary = `${plan.files.length} Azion UI file(s) for ${plan.subpaths.length} import(s)`
   if (!plan.resolved && plan.subpaths.length) {
     err(
-      `@aziontech/ui is not installed here, so ${SOURCES_FILE} cannot list the files of ${plan.subpaths.length} import(s). Install it first.\n`
+      `@aziontech/ui is not installed here, so ${plan.file} cannot list the files of ${plan.subpaths.length} import(s). Install it first.\n`
     )
     return 1
   }
   if (parsed.check) {
-    out(`${SOURCES_FILE}: ${plan.stale ? 'stale' : 'current'} — ${summary}\n`)
+    out(`${plan.file}: ${plan.stale ? 'stale' : 'current'} — ${summary}\n`)
     return plan.stale ? 1 : 0
   }
   if (parsed.dryRun) {
-    out(`${plan.stale ? 'would write' : 'current'} ${SOURCES_FILE} — ${summary}\n`)
+    out(`${plan.stale ? 'would write' : 'current'} ${plan.file} — ${summary}\n`)
     return 0
   }
   const written = writeSources(plan)
-  out(`${written ? 'wrote' : 'current'} ${SOURCES_FILE} — ${summary}\n`)
+  out(`${written ? 'wrote' : 'current'} ${plan.file} — ${summary}\n`)
   return 0
 }
 

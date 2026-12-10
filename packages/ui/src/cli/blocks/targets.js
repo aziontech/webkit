@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
+import { appLayout, inSrc } from '../app-layout.js'
 import { read, toPosix } from './manifest.js'
 
 const ROUTER_CANDIDATES = [
@@ -38,7 +39,18 @@ function vueImportDirs(projectDir, routerRel) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([dir]) => dir)
 }
 
+function nuxtViewsDir(projectDir, layout) {
+  const dir = inSrc(layout, 'views')
+  if (existsSync(join(projectDir, dir))) return { dir, reason: `${dir} exists` }
+  return {
+    dir,
+    reason: `${dir} in this Nuxt app (srcDir: ${layout.srcReason}), outside ${inSrc(layout, 'pages')}/, which Nuxt routes`
+  }
+}
+
 function detectViewsDir(projectDir) {
+  const layout = appLayout(projectDir)
+  if (layout.framework === 'nuxt') return nuxtViewsDir(projectDir, layout)
   const router = firstExisting(projectDir, ROUTER_CANDIDATES)
   if (router) {
     const [top] = vueImportDirs(projectDir, router)
@@ -69,7 +81,22 @@ function kebab(s) {
     .toLowerCase()
 }
 
+function fileRoutedNote(layout, id, file) {
+  const pages = inSrc(layout, 'pages')
+  const slug = id.split('/').pop()
+  return {
+    fileRouted: true,
+    router: null,
+    entry: null,
+    note:
+      `this Nuxt app routes by file location, so the file decides the route. Import ${file} ` +
+      `from a page under ${pages}/ (${pages}/${slug}.vue serves /${slug}).`
+  }
+}
+
 export function suggestRoute(projectDir, { id, name, file }) {
+  const layout = appLayout(projectDir)
+  if (layout.fileRouted) return fileRoutedNote(layout, id, file)
   const router = firstExisting(projectDir, ROUTER_CANDIDATES)
   const abs = join(projectDir, file)
   let spec

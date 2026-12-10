@@ -2,17 +2,18 @@ import { createHash } from 'node:crypto'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { appLayout, inSrc, nuxtConfigText } from '../app-layout.js'
 import {
   exclusionLine,
+  exclusionsFor,
   missingExclusions,
   planSources,
   SOURCE_EXCLUSIONS,
-  SOURCES_FILE,
   SOURCES_IMPORT
 } from '../css-sources.js'
 import { BUILD_OUTPUT_DIRS, firstExisting, read, VITE_CONFIG_CANDIDATES } from './project-files.js'
 
-export function styleEntryContent() {
+export function styleEntryContent(exclusions = SOURCE_EXCLUSIONS) {
   return `/* @aziontech/ui design-system styles. Import this once from your app entry. */
 @import '@aziontech/theme';
 
@@ -29,7 +30,7 @@ export function styleEntryContent() {
 ${SOURCES_IMPORT}
 
 /* The AI guidance files are full of example classes that are not your UI: keep them out of the scan. */
-${SOURCE_EXCLUSIONS.map(exclusionLine).join('\n')}
+${exclusions.map(exclusionLine).join('\n')}
 
 /* Text rendering. The type ladder is drawn at these settings, so they are the design
    system's default — and they live here, in your file, so you can change them. */
@@ -54,7 +55,7 @@ const EARLIER_STYLE_ENTRIES = [
   'c45ab2a0f76cc676'
 ]
 
-const STYLE_ENTRY = 'src/azion-ui.css'
+export const styleEntryPath = (layout) => inSrc(layout, 'azion-ui.css')
 
 function registersAzionUi(css) {
   return (
@@ -64,7 +65,7 @@ function registersAzionUi(css) {
   )
 }
 
-function patchStyleEntry(css) {
+function patchStyleEntry(css, wanted) {
   const lines = css.split('\n')
   const added = []
   const lastImport = () => lines.findLastIndex((line) => /^\s*@import\b/.test(line))
@@ -75,7 +76,7 @@ function patchStyleEntry(css) {
     lines.splice((styles >= 0 ? styles : lastImport()) + 1, 0, SOURCES_IMPORT)
     added.push(SOURCES_IMPORT)
   }
-  const exclusions = missingExclusions(css).map(exclusionLine)
+  const exclusions = missingExclusions(css, wanted).map(exclusionLine)
   if (exclusions.length) {
     const sources = lines.findIndex((line) => line.includes("'./azion-ui.sources.css'"))
     lines.splice((sources >= 0 ? sources : lastImport()) + 1, 0, ...exclusions)
@@ -84,24 +85,26 @@ function patchStyleEntry(css) {
   return { css: lines.join('\n'), added }
 }
 
-function styleEntryAction(projectDir) {
-  const content = styleEntryContent()
-  const current = read(join(projectDir, STYLE_ENTRY))
-  const unchanged = { type: 'write', path: STYLE_ENTRY, content, skipIfExists: true }
+function styleEntryAction(projectDir, layout) {
+  const path = styleEntryPath(layout)
+  const exclusions = exclusionsFor(layout.srcDir)
+  const content = styleEntryContent(exclusions)
+  const current = read(join(projectDir, path))
+  const unchanged = { type: 'write', path, content, skipIfExists: true }
   if (current == null || fingerprint(current) === fingerprint(content)) return unchanged
   if (EARLIER_STYLE_ENTRIES.includes(fingerprint(current))) {
     return {
       type: 'write',
-      path: STYLE_ENTRY,
+      path,
       content,
       note: 'the untouched template of an earlier Azion UI, replaced with the 6.0 one'
     }
   }
-  const { css, added } = patchStyleEntry(current)
+  const { css, added } = patchStyleEntry(current, exclusions)
   if (!added.length) return unchanged
   return {
     type: 'write',
-    path: STYLE_ENTRY,
+    path,
     content: css,
     note: `edited by hand, so only added ${added.join(' ')}`
   }
@@ -125,7 +128,23 @@ export function patchViteConfig(src) {
   return `${withPlugin.slice(0, end)}\n${VITE_PLUGIN_IMPORT}${withPlugin.slice(end)}`
 }
 
-function vitePluginActions(projectDir) {
+function nuxtPluginActions(projectDir, layout, sourcesFile) {
+  const text = nuxtConfigText(projectDir, layout)
+  if (text.includes(VITE_PLUGIN_SPECIFIER) && text.includes('azion-ui.css')) return []
+  return [
+    {
+      type: 'advise',
+      message:
+        `Nuxt app (srcDir: ${layout.srcDir}, ${layout.srcReason}). Wire Azion UI in ` +
+        `${layout.nuxtConfig} so ${styleEntryPath(layout)} loads and ${sourcesFile} follows your imports:\n` +
+        `import tailwindcss from '@tailwindcss/vite'\n${VITE_PLUGIN_IMPORT}\n` +
+        `// css: ['~/azion-ui.css'],\n` +
+        `// vite: { plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })], ssr: { noExternal: ['@aziontech/ui'] } }`
+    }
+  ]
+}
+
+function vitePluginActions(projectDir, sourcesFile) {
   const cfg = firstExisting(projectDir, VITE_CONFIG_CANDIDATES)
   if (!cfg) {
     return [
@@ -133,7 +152,7 @@ function vitePluginActions(projectDir) {
         type: 'advise',
         message:
           `No Vite config found. Run \`npx @aziontech/ui css\` after you add or remove an Azion UI ` +
-          `import: it rewrites ${SOURCES_FILE}, the list of Azion UI files Tailwind compiles (doctor and ` +
+          `import: it rewrites ${sourcesFile}, the list of Azion UI files Tailwind compiles (doctor and ` +
           `check fail when it is stale).`
       }
     ]
@@ -145,7 +164,7 @@ function vitePluginActions(projectDir) {
     return [
       {
         type: 'advise',
-        message: `Add the Azion UI plugin to ${cfg} so ${SOURCES_FILE} follows your imports:\n${VITE_PLUGIN_IMPORT}\n// plugins: [azionUi(), …]`
+        message: `Add the Azion UI plugin to ${cfg} so ${sourcesFile} follows your imports:\n${VITE_PLUGIN_IMPORT}\n// plugins: [azionUi(), …]`
       }
     ]
   }
@@ -160,16 +179,22 @@ function vitePluginActions(projectDir) {
 }
 
 export function styleActions(projectDir) {
+  const layout = appLayout(projectDir)
+  const sources = planSources(projectDir)
   return [
-    styleEntryAction(projectDir),
-    { type: 'write', path: SOURCES_FILE, content: planSources(projectDir).content },
-    ...vitePluginActions(projectDir)
+    styleEntryAction(projectDir, layout),
+    { type: 'write', path: sources.file, content: sources.content },
+    ...(layout.framework === 'nuxt'
+      ? nuxtPluginActions(projectDir, layout, sources.file)
+      : vitePluginActions(projectDir, sources.file))
   ]
 }
 
 const RAW_COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/
 
 export function rawColourStylesheets(projectDir) {
+  const layout = appLayout(projectDir)
+  const styleEntry = styleEntryPath(layout)
   const found = []
   const walk = (rel) => {
     let entries = []
@@ -179,14 +204,14 @@ export function rawColourStylesheets(projectDir) {
       return
     }
     for (const entry of entries) {
-      const child = `${rel}/${entry.name}`
+      const child = rel === '.' ? entry.name : `${rel}/${entry.name}`
       if (entry.name.startsWith('.') || BUILD_OUTPUT_DIRS.includes(entry.name)) continue
       if (entry.isDirectory()) walk(child)
-      else if (/\.(css|scss)$/.test(entry.name) && child !== 'src/azion-ui.css') {
+      else if (/\.(css|scss)$/.test(entry.name) && child !== styleEntry) {
         if (RAW_COLOUR.test(read(join(projectDir, child)) || '')) found.push(child)
       }
     }
   }
-  walk('src')
+  walk(layout.srcDir)
   return found.sort()
 }

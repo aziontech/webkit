@@ -177,6 +177,16 @@ describe('create-page', () => {
     const list = screen.getByRole('textbox', { name: /list$/ })
     expect(list.closest('[data-monospace]')).toBeTruthy()
   })
+
+  it('purges the cache layer only, so it offers no layer choice and every purge type', () => {
+    render(CreatePurge)
+    expect(screen.queryByRole('radiogroup', { name: 'Layer' })).toBeNull()
+    expect(screen.queryByText(/Tiered Cache/)).toBeNull()
+    const types = screen.getByRole('radiogroup', { name: 'Purge type' })
+    const radios = within(types).getAllByRole('radio') as HTMLInputElement[]
+    expect(radios.map((radio) => radio.value)).toEqual(['cachekey', 'url', 'wildcard'])
+    expect(radios.every((radio) => !radio.disabled)).toBe(true)
+  })
 })
 
 describe('create-page#CreateZone', () => {
@@ -395,12 +405,12 @@ describe('create-page keyboard', () => {
     }
   })
 
-  it('opens CreatePurge on the chosen layer; Enter in the list adds a line, the shortcut purges', async () => {
+  it('opens CreatePurge on the chosen purge type; Enter in the list adds a line, the shortcut purges', async () => {
     const unmount = mountAttached(CreatePurge)
     try {
       await waitFor(() => {
         const active = document.activeElement as HTMLInputElement | null
-        expect(active?.name).toBe('purge-layer')
+        expect(active?.name).toBe('purge-type')
         expect(active?.checked).toBe(true)
       }, wait)
       const purge = screen.getByRole('button', { name: 'Purge' })

@@ -125,6 +125,48 @@ To go live, render the block from a page that owns the request:
 
 Then delete `sample.ts` and its import.
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Each settings variant reads one record and saves it back; the page that renders the block sends
+the requests and drives `loading` and `error`.
+
+| Variant / event           | API v6 (per the review)                                      | Method                               |
+| ------------------------- | ------------------------------------------------------------ | ------------------------------------ |
+| every variant, the record | the resource's item endpoint                                 | `GET`, path not pinned yet           |
+| every variant, Save       | the same item                                                | write method and path not pinned yet |
+| DataStream, the record    | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet           |
+| DataStream `submit`       | the same three lists, built by `toAzionDataStream`           | write method and path not pinned yet |
+| WafSettings               | No v6 source for WAF tuning                                  | see below                            |
+
+**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and
+its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
+
+| Form field (`DataStreamRecord`)                            | v6 (`AzionDataStream`)                | Notes                                                                   |
+| ---------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `name`, `active`                                           | the stream                            |                                                                         |
+| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]`                           | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
+| `template`, `templateName`, `dataSet`                      | `transform[0]`                        | `templateName` and `dataSet` only for the custom template               |
+| `connector`                                                | `outputs[0].type`                     | the discriminator; its name is not pinned yet                           |
+| `url`, `payloadFormat`, `lineSeparator`, `headers`         | `outputs[0]` with `type: 'standard'`  |                                                                         |
+| `bootstrapServers`, `topic`                                | `outputs[0]` with `type: 'kafka'`     |                                                                         |
+| `bucket`, `region`, `accessKey`, `secretKey`               | `outputs[0]` with `type: 's3'`        |                                                                         |
+| `analyticsUrl`, `apiKey`                                   | `outputs[0]` with `type: 'analytics'` |                                                                         |
+
+The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename
+them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the
+chosen connector, scope and template, so a hidden row never ships a value. The form edits the
+first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of
+the saved stream as it was, so a stream with two outputs never loses one on Save.
+
+**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps
+its form, because the pattern needs it: while the app has no endpoint, render it with every field
+read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed
+here yet, never a form whose Save goes nowhere.
+
 ## Do
 
 - Show the save bar only while the form differs from the saved record.
@@ -1250,7 +1292,7 @@ export function useSettingsDraft<T extends object>(
   record: T,
   options: UseSettingsDraftOptions<T> = {}
 ): UseSettingsDraftReturn<T> {
-  const form = reactive(structuredClone(record)) as T
+  const form = reactive(JSON.parse(JSON.stringify(record)) as T) as T
   const saving = ref(options.saving ?? false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -1271,7 +1313,7 @@ export function useSettingsDraft<T extends object>(
       return settled()
     }
   })
-  leave.commit(structuredClone(record))
+  leave.commit(JSON.parse(JSON.stringify(record)) as T)
   Object.assign(form, options.draft)
 
   const commit = () => {
@@ -5580,7 +5622,6 @@ import {
   readonly,
   type Ref,
   ref,
-  toRaw,
   watch
 } from 'vue'
 
@@ -5701,7 +5742,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
       focusFirstError(errors)
       return
     }
-    options.submit(event, structuredClone(toRaw(form)))
+    options.submit(event, JSON.parse(JSON.stringify(form)) as DataStreamRecord)
     await nextTick()
     if (!options.loading()) land()
   }
@@ -5741,6 +5782,147 @@ export function useDataStreamContext(): DataStreamContext {
   const context = inject(DataStreamInjectionKey, null)
   if (!context) throw new Error('useDataStreamContext must be used within DataStreamPage.')
   return context
+}
+```
+
+## `azion-data-stream.ts`
+
+```ts
+import type { DataStreamRecord } from './use-data-stream'
+
+/** One input of an API v6 data stream: where its records come from. The names inside an entry are not pinned yet; the form's own names stand in. */
+export type AzionDataStreamInput = Pick<
+  DataStreamRecord,
+  'source' | 'scope' | 'workloads' | 'sampling' | 'samplingRate'
+>
+
+/** One transform of an API v6 data stream: the template that shapes each record. */
+export type AzionDataStreamTransform = Pick<
+  DataStreamRecord,
+  'template' | 'templateName' | 'dataSet'
+>
+
+/** One output of an API v6 data stream, discriminated by its connector type. */
+export type AzionDataStreamOutput =
+  | ({ type: 'standard' } & Pick<
+      DataStreamRecord,
+      'url' | 'payloadFormat' | 'lineSeparator' | 'headers'
+    >)
+  | ({ type: 'kafka' } & Pick<DataStreamRecord, 'bootstrapServers' | 'topic'>)
+  | ({ type: 's3' } & Pick<DataStreamRecord, 'bucket' | 'region' | 'accessKey' | 'secretKey'>)
+  | ({ type: 'analytics' } & Pick<DataStreamRecord, 'analyticsUrl' | 'apiKey'>)
+
+/** An API v6 data stream: three lists instead of the form's one flat record. */
+export interface AzionDataStream {
+  /** Stream name. */
+  name: string
+  /** Whether the stream collects records. */
+  active: boolean
+  /** Where the records come from. */
+  inputs: AzionDataStreamInput[]
+  /** How each record is shaped. */
+  transform: AzionDataStreamTransform[]
+  /** Where the records go. */
+  outputs: AzionDataStreamOutput[]
+}
+
+const blankRecord = (): DataStreamRecord => ({
+  name: '',
+  active: false,
+  source: '',
+  scope: 'all',
+  workloads: '',
+  sampling: false,
+  samplingRate: 0,
+  template: '',
+  templateName: '',
+  dataSet: '',
+  connector: '',
+  url: '',
+  payloadFormat: '',
+  lineSeparator: '',
+  headers: [],
+  bootstrapServers: '',
+  topic: '',
+  bucket: '',
+  region: '',
+  accessKey: '',
+  secretKey: '',
+  analyticsUrl: '',
+  apiKey: ''
+})
+
+const outputOf = (record: DataStreamRecord): AzionDataStreamOutput | null => {
+  switch (record.connector) {
+    case 'standard':
+      return {
+        type: 'standard',
+        url: record.url,
+        payloadFormat: record.payloadFormat,
+        lineSeparator: record.lineSeparator,
+        headers: record.headers.map((header) => ({ ...header }))
+      }
+    case 'kafka':
+      return { type: 'kafka', bootstrapServers: record.bootstrapServers, topic: record.topic }
+    case 's3':
+      return {
+        type: 's3',
+        bucket: record.bucket,
+        region: record.region,
+        accessKey: record.accessKey,
+        secretKey: record.secretKey
+      }
+    case 'analytics':
+      return { type: 'analytics', analyticsUrl: record.analyticsUrl, apiKey: record.apiKey }
+    default:
+      return null
+  }
+}
+
+export const toDataStreamRecord = (stream: AzionDataStream): DataStreamRecord => {
+  const [input] = stream.inputs
+  const [transform] = stream.transform
+  const [output] = stream.outputs
+  const { type, ...destination } = output ?? { type: '' }
+  return {
+    ...blankRecord(),
+    name: stream.name,
+    active: stream.active,
+    ...input,
+    ...transform,
+    ...destination,
+    connector: type
+  }
+}
+
+export const toAzionDataStream = (
+  record: DataStreamRecord,
+  saved?: AzionDataStream
+): AzionDataStream => {
+  const output = outputOf(record)
+  return {
+    name: record.name,
+    active: record.active,
+    inputs: [
+      {
+        source: record.source,
+        scope: record.scope,
+        workloads: record.scope === 'filtered' ? record.workloads : '',
+        sampling: record.scope === 'all' && record.sampling,
+        samplingRate: record.samplingRate
+      },
+      ...(saved?.inputs.slice(1) ?? [])
+    ],
+    transform: [
+      {
+        template: record.template,
+        templateName: record.template === 'custom' ? record.templateName : '',
+        dataSet: record.template === 'custom' ? record.dataSet : ''
+      },
+      ...(saved?.transform.slice(1) ?? [])
+    ],
+    outputs: [...(output ? [output] : []), ...(saved?.outputs.slice(1) ?? [])]
+  }
 }
 ```
 

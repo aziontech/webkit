@@ -6,8 +6,10 @@ import { type Component, defineComponent, h } from 'vue'
 import DetailVersion, {
   type VersionDetailVersion
 } from '../../../../blocks/detail/detail-version/detail-version.vue'
+import { sampleResource } from '../../../../blocks/detail/detail-version/sample'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
+import NotFound from '../../../../blocks/detail/detail-version/variants/not-found.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
 import VersionHistory from '../../../../blocks/detail/detail-version/variants/version-history.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
@@ -235,5 +237,33 @@ describe('detail-version#VersionHistory', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('detail-version#Loading, Error and NotFound', () => {
+  it('draws a busy skeleton while the versions load', () => {
+    const view = render(DetailVersion, {
+      props: { versionId: 'AEO25I38', resource: sampleResource, loading: true }
+    })
+    const status = view
+      .getAllByRole('status')
+      .find((region) => region.getAttribute('aria-busy') === 'true')
+    expect(status).toBeTruthy()
+    expect(status?.textContent).toContain('Loading the version.')
+    expect(view.queryByRole('button', { name: /Save and deploy/ })).toBeNull()
+  })
+
+  it('shows the error with Retry and emits retry', async () => {
+    const view = render(DetailVersion, {
+      props: { versionId: 'AEO25I38', resource: sampleResource, error: 'Could not load.' }
+    })
+    expect(view.getByText('Could not load.')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('renders the not-found heading', () => {
+    render(inConsoleLayout(NotFound))
+    expect(screen.getByRole('heading', { level: 1, name: 'Version not found' })).toBeTruthy()
   })
 })

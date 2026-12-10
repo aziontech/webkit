@@ -1,15 +1,28 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 
+import { appLayout, inSrc } from './app-layout.js'
+
 export const SOURCES_FILE = 'src/azion-ui.sources.css'
 export const SOURCES_IMPORT = "@import './azion-ui.sources.css';"
-export const SOURCE_EXCLUSIONS = ['../.agents', '../AGENTS.md', '../.claude', '../CLAUDE.md']
+const GUIDANCE_FILES = ['.agents', 'AGENTS.md', '.claude', 'CLAUDE.md']
+
+export function exclusionsFor(srcDir) {
+  const prefix = srcDir === '.' ? './' : '../'.repeat(srcDir.split('/').length)
+  return GUIDANCE_FILES.map((file) => `${prefix}${file}`)
+}
+
+export const SOURCE_EXCLUSIONS = exclusionsFor('src')
 export const exclusionLine = (path) => `@source not '${path}';`
+
+export function sourcesFile(projectDir) {
+  return inSrc(appLayout(projectDir), 'azion-ui.sources.css')
+}
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export function missingExclusions(css) {
-  return SOURCE_EXCLUSIONS.filter(
+export function missingExclusions(css, exclusions = SOURCE_EXCLUSIONS) {
+  return exclusions.filter(
     (path) => !new RegExp(`@source\\s+not\\s+['"]${escapeRe(path)}['"]`).test(css)
   )
 }
@@ -138,7 +151,7 @@ function renderSources(cssDir, files) {
 }
 
 export function planSources(projectDir, opts = {}) {
-  const file = opts.file ?? SOURCES_FILE
+  const file = opts.file ?? sourcesFile(projectDir)
   const path = resolve(projectDir, file)
   const subpaths = new Set(
     opts.subpaths ?? appSourceFiles(projectDir).flatMap((f) => azionUiSubpaths(readText(f)))

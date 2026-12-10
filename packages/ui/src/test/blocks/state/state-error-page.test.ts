@@ -73,17 +73,17 @@ describe('state/state-error-page', () => {
   })
 
   it.each([320, 390])(
-    'stacks the Code and ID pairs at %ipx without an orphaned separator',
+    'stacks the Code and ID pairs at %ipx and keeps a UUID request ID whole',
     async (width) => {
       await page.viewport(width, 900)
       await vi.waitFor(() => expect(window.innerWidth).toBe(width))
       await frame()
-      const view = render(SessionExpired)
-      const separator = view.getByTestId('state-error-page__separator')
-      expect(getComputedStyle(separator).display).toBe('none')
-      const [code, id] = [...view.getByTestId('state-error-page__reference').children].filter(
-        (child) => child !== separator
-      )
+      const requestId = '3f2b9c1e-7d4a-4e8b-9a61-0c5d2e7f8b14'
+      const view = render(StateErrorPage, { props: { requestId } })
+      expect(view.queryByTestId('state-error-page__separator')).toBeNull()
+      const [code, id] = [...view.getByTestId('state-error-page__reference').children]
+      const value = view.getByText(requestId)
+      expect(value.getClientRects()).toHaveLength(1)
       expect(id!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
         code!.getBoundingClientRect().bottom - 1
       )

@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import stylelintConfig from '../stylelint-config.js'
+import { lintRoot } from './app-layout.js'
 import { firstExisting, STYLELINT_CONFIG_CANDIDATES } from './plan.js'
 import { resolvePackageBin } from './report.js'
 
@@ -30,12 +31,8 @@ const toPosix = (p) => p.split(sep).join('/')
 
 const STYLELINT_PATTERN = '**/*.{css,scss,vue}'
 
-function stylelintRoot(projectDir) {
-  return existsSync(join(projectDir, 'src')) ? 'src' : '.'
-}
-
 function pattern(projectDir) {
-  const root = stylelintRoot(projectDir)
+  const root = lintRoot(projectDir)
   return root === '.' ? STYLELINT_PATTERN : `${root}/${STYLELINT_PATTERN}`
 }
 
@@ -201,7 +198,7 @@ function declarationFindings(prop, value) {
 }
 
 export function cssScanFindings(projectDir) {
-  const root = stylelintRoot(projectDir)
+  const root = lintRoot(projectDir)
   const files = styleFiles(root === '.' ? projectDir : join(projectDir, root))
   const findings = []
   for (const file of files) {

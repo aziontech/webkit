@@ -85,3 +85,5 @@ export const emptyField = (id: string): FunctionEditorField => ({
   options: [],
   itemType: 'string'
 })
+
+export const plainCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T

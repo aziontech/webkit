@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-10
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -112,10 +112,16 @@ of the whole-page blocks:
 - **A first paint has the page's shape.** `state/state-page-skeleton` draws the real page's grid
   (list, detail, form, Home); five full-width bars are not a detail page.
 
-Two answers are still open in the package, so pick one per app and keep it everywhere: an ended
-session is drawn both as this block's `SessionExpired` and as the notice on the sign-in card
-(`auth/auth-sign-in` `SessionExpired`), and [Calling the Azion API](../azion-ui-azion-api/SKILL.md)
-signs a personal-token app out on a 403 where this block draws `Forbidden`.
+One surface per answer, everywhere (decisions F12-P12-1 and F12-P12-2):
+
+- **A 401 ends the session.** An app that owns its sign-in route sends the person there, and the
+  card draws the notice (`auth/auth-sign-in` `SessionExpired`). This block's `SessionExpired` is for
+  a surface whose sign-in lives on another host (single sign-on), where the page itself has to say
+  the session ended and offer Sign in again. `state/state-page-skeleton` `Session` is only the
+  first paint while the session check runs.
+- **A 403 keeps the session.** The token is valid; it lacks one permission. The page whose own
+  request answers 403 renders `Forbidden` inside the shell; a 403 on one action is an `Alert`
+  beside that action. Only the sign-in check itself turns a 403 into the card's `no-access`.
 
 ## Loading: pick by the direction of the flow
 

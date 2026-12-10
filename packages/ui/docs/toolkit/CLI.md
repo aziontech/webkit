@@ -196,7 +196,7 @@ rewrites the list after it copies a block. An app that renders every component i
 npx @aziontech/ui doctor
 ```
 
-The toolkit is fail-open by design (a missing catalog disables the lint rules rather than crashing), so a half-broken install is otherwise silent. `doctor` reads the project and reports each check as `OK` / `WARN` / `FAIL`:
+The toolkit is fail-open by design (a missing catalog disables the lint rules rather than crashing), so a half-broken install is otherwise silent. `doctor` reads the project and reports each check as `OK` / `WARN` / `FAIL`, or `NOT CHECKED` with the reason when it has nothing it can read (in a Nuxt app with no `<src>/azion-ui.css`, see [Nuxt](#nuxt)):
 
 - **vue / tailwind version** — vue ^3.5 and Tailwind 4.1 or later installed (`WARN` when not installed, `FAIL` on another major);
 - **theme import** — `src/azion-ui.css` imports `@aziontech/theme` (`FAIL` = no tokens);
@@ -296,7 +296,7 @@ files. `<src>` is the app's `srcDir` (`app/` in Nuxt 4, the project root in Nuxt
 | `src/main.*`: `.use(ToastPlugin)`, `@aziontech/icons` | a plugin in `<src>/plugins/`: `nuxtApp.vueApp.use(ToastPlugin)` and `import '@aziontech/icons'`                                                                             |
 | `import './azion-ui.css'` at the entry                | `css: ['~/azion-ui.css']` in `nuxt.config`, the file in `<src>`                                                                                                             |
 | `azionUi()` in `vite.config`                          | `vite: { plugins: [tailwindcss(), azionUi({ file: 'azion-ui.sources.css' })], ssr: { noExternal: ['@aziontech/ui'] } }` in `nuxt.config`; `file` is relative to `<src>`     |
-| `add` into the views folder, plus a route entry       | `add <block-id> --dest <src>/<folder outside pages/>`; the file under `pages/` is the routed page that feeds the block, and there is no route entry to add                  |
+| `add` into the views folder, plus a route entry       | `add <block-id>` copies into `<src>/views`, outside `pages/`; the file under `pages/` is the routed page that feeds the block, and there is no route entry to add           |
 | `<html lang>` and `data-theme` in `index.html`        | `app.head.htmlAttrs` in `nuxt.config`, or `useHead({ htmlAttrs: { lang } })` when the locale can change                                                                     |
 | Focus on the `h1` or the first field after navigation | one handler for every route (a plugin on the `page:finish` hook, or the layout), not an `onMounted` in each page                                                            |
 
@@ -324,19 +324,30 @@ Server rendering:
   read after mount, so the server and the browser render the same first page.
 - `CodeEditor` renders its plain editor on the server and upgrades in the browser.
 
-What the commands do in a Nuxt app today:
+What the commands do in a Nuxt app. A `nuxt.config.ts` (or `.js`, `.mjs`, `.mts`) at the app root
+makes `init`, `add`, `css`, `doctor` and `check` treat the app as Nuxt and resolve `<src>`: the
+`srcDir` of the config when it is a string literal (the config is read as text, never run), else
+`app/` when that folder exists (Nuxt 4), else the project root (Nuxt 3).
 
-- **`init`** writes the Vite paths (`src/azion-ui.css`, `src/azion-ui.sources.css`, the entry
-  import in `src/main.*`). Run `init --dry-run` and apply each step to the file in the table. The
-  steps that do not depend on the framework apply as printed: `eslint.config.mjs`,
-  `.stylelintrc.json`, `.mcp.json`, the pre-commit hook, the `.agents/` files and the `AGENTS.md`
-  block. They are the enforcement, so they are not optional because the app already renders.
-- **`doctor`** reads `src/azion-ui.css` and looks for the Vite config and a `ConfigProvider` under
-  `src/`. In a Nuxt app the theme import, `azion-ui.css`, css sources, Vite plugin and config
-  provider lines report on files that are not there: treat them as not checked and check the table
-  by hand. The lint, Stylelint, MCP, hook and agent-file lines are right.
-- **`add`** defaults to `src/views` and prints a route entry: pass `--dest`, and ignore the route.
-- **`css`** rewrites `src/azion-ui.sources.css`; in Nuxt the Vite plugin keeps the list in `<src>`.
+- **`init`** writes `<src>/azion-ui.css` and `<src>/azion-ui.sources.css` (the `@source not` lines
+  point at the guidance files from `<src>`), lists stylesheets with raw colours under `<src>`, and
+  prints the `nuxt.config` lines (`css: ['~/azion-ui.css']`, the `vite` plugins) and the icons
+  plugin instead of editing an entry. It does not edit `nuxt.config`. The steps that do not depend
+  on the framework apply as before: `eslint.config.mjs`, `.stylelintrc.json`, `.mcp.json`, the
+  pre-commit hook, the `.agents/` files and the `AGENTS.md` block. The pre-commit hook still lints
+  `src/`; point it at `<src>` by hand.
+- **`doctor`** reads `<src>/azion-ui.css`, the Vite plugin and the `css` entry in `nuxt.config`,
+  the icons import and `ToastPlugin` in `<src>/plugins/`, and looks for `ConfigProvider` under
+  `<src>`. When `<src>/azion-ui.css` does not exist (the app loads another stylesheet), the theme
+  import, `@source`, `@source not` and css sources lines print `NOT CHECKED` with the reason instead
+  of `FAIL`: check that stylesheet by hand. `check` lists the same lines as `NOT CHECKED`, counted
+  apart from errors and warnings.
+- **`add`** copies into `<src>/views` (outside `pages/`, which Nuxt routes) unless `--dest` says
+  otherwise, and prints no route entry: the file location decides the route, so it names the page
+  under `<src>/pages/` to import the block from.
+- **`css`** rewrites `<src>/azion-ui.sources.css`, the file the Vite plugin keeps current with
+  `azionUi({ file: 'azion-ui.sources.css' })`.
+- **`check`** lints and scans `<src>`.
 
 ## Project contract
 

@@ -47,7 +47,7 @@ An outlined medium `Button` where the list lives: under the section on the resou
 
 ### D. Sections — `PanelBody`, `SettingsGroup` (required)
 
-`PanelBody` holds one `fieldset` disabled while saving, and inside it one `SettingsGroup` per topic, each a title with a `hint` glyph rather than a paragraph. Order them by what the user decides first: here Environment, then Domain.
+`PanelBody` holds one `fieldset` disabled while saving, and inside it one wrapper `div` that holds one `SettingsGroup` per topic (a `SettingsGroup` inserted straight into a `fieldset` while text changes inside a container query can lose its layout box in Chromium, so the fields vanish; the wrapper keeps them), each a title with a `hint` glyph rather than a paragraph. Order them by what the user decides first: here Environment, then Domain.
 
 ### E. Environment select — `Field`, `Select` (required)
 
@@ -946,8 +946,8 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     alert(): unknown
   }>()
 
-  const FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col border-0 p-0'
-  const SPACED_FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col gap-(--layout-section-gap) border-0 p-0'
+  const FIELDS_CLASS = 'flex min-w-0 flex-col'
+  const SPACED_FIELDS_CLASS = 'flex min-w-0 flex-col gap-(--layout-section-gap)'
 
   const formEl = ref<HTMLFormElement | null>(null)
 
@@ -991,11 +991,13 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
 
         <PanelBody>
           <fieldset
-            :class="spaced ? SPACED_FIELDSET_CLASS : FIELDSET_CLASS"
+            class="m-0 min-w-0 border-0 p-0"
             :disabled="busy"
           >
             <legend class="sr-only">{{ title }}</legend>
-            <slot />
+            <div :class="spaced ? SPACED_FIELDS_CLASS : FIELDS_CLASS">
+              <slot />
+            </div>
           </fieldset>
         </PanelBody>
 

@@ -5,12 +5,12 @@
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
 
-version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão
 
 One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.
 
@@ -73,7 +73,7 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert, and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
 
 | Prop / model           | Type                         | What it does                                                                                                                                                                  |
 | ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,6 +85,8 @@ The block takes its versions and settings through props and emits every action; 
 | `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
 | `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
 | `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `loading`              | `boolean`                    | The versions are loading: with no `versions`, the trail stays and the page draws the Creating skeleton with its own label.                                                    |
+| `error`                | `string`                     | Why the version failed to load: a danger `Alert` with Retry under the trail.                                                                                                  |
 | `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
 | `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
@@ -98,6 +100,7 @@ The block takes its versions and settings through props and emits every action; 
 | `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
 | `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                            |
 | `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
+| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                           |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -121,6 +124,49 @@ To go live, render the block from the version route and pass what the API return
 ```
 
 Then delete `sample.ts` and its import.
+
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+| Prop / event         | API v6 (per the review)                           | Method                                 |
+| -------------------- | ------------------------------------------------- | -------------------------------------- |
+| `versions`           | the resource's versions list, paged on the server | `GET`, path not pinned yet             |
+| `settings`           | the viewed version's settings                     | `GET`, path not pinned yet             |
+| `environments`       | the environments the resource deploys to          | `GET`, path not pinned yet             |
+| `save`               | the draft version, then its build or deploy       | write methods and paths not pinned yet |
+| `save-description`   | the version's description                         | not pinned yet                         |
+| `add-version`        | a new version copied from the viewed one          | `POST`, path not pinned yet            |
+| `redeploy`, `revert` | a deploy of the version                           | not pinned yet                         |
+| `revertDiff`         | No v6 source: v6 has no version diff              | see below                              |
+
+API v6 versions have ten states, none of them named `deployed`, under three lifecycle models.
+The block keeps its four states and `azion-version.ts` maps onto them:
+
+| Block state | v6 (per the review)                                                          | What the page shows                               |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `draft`     | a state the app lists in `states.editable`                                   | the editable page and the Save split button       |
+| `deployed`  | a built state, and the version the open environment serves (`liveVersionId`) | read-only, Redeploy                               |
+| `ready`     | a built state the environment does not serve                                 | read-only, Revert                                 |
+| `unknown`   | any state the app has not listed                                             | read-only, a neutral Unknown state tag, no action |
+
+The ten state names and which lifecycle model a resource follows are not pinned yet, so the app
+passes them (`AzionVersionStates`, one set per lifecycle model). `deployed` is never read from a
+state: it comes from the environment that serves the version (`VersionDetailEnvironment.serves`).
+When the app cannot tell which version is live, it passes no `liveVersionId` and every built
+version reads as `ready`; the page never calls a version deployed on a guess.
+
+| Block field (`VersionDetailVersion`)     | v6 field                                                       | When v6 has no such field               |
+| ---------------------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| `id`                                     | `id`                                                           | always present                          |
+| `state`                                  | `state`, through the adapter                                   | `unknown`                               |
+| `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
+
+**No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and
+v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote`
+that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Do
 
@@ -182,6 +228,8 @@ Then delete `sample.ts` and its import.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
+- Loading: `loading` with no `versions` yet. The trail keeps Resources, the resource (when `resource` is set) and the version id, and the workspace is drawn as the Creating `Skeleton` wires in a busy status region named "Loading the version."; the sample never shows.
+- Error: `error` set to the message. The same trail, then a danger `Alert` with the message and Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
 - Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
 - DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
 - CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
@@ -208,6 +256,8 @@ Then delete `sample.ts` and its import.
 - `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `Tag`.
 - `Creating` — A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with Add version loading and Redeploy disabled.
 - `NotFound` — A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.
+- `Loading` — The first paint of a version page (`loading` with no `versions`): the trail keeps the resource and the version id, and the workspace is drawn as the `Skeleton` wires of Creating inside a busy status region; the sample never shows.
+- `Error` — A version that failed to load (`error`): the same trail, then a danger `Alert` with the message and Retry, which emits `retry`.
 - `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (search in folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
 - `DeviceGroups` — The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.
 - `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.
@@ -236,6 +286,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import SettingsPanel from './parts/settings-panel.vue'
   import VersionBar from './parts/version-bar.vue'
   import VersionHistory from './parts/version-history.vue'
+  import VersionLoadState from './parts/version-load-state.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
   import {
@@ -246,8 +297,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     sampleVersions
   } from './sample'
 
-  /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
-  export type VersionDetailState = 'draft' | 'deployed' | 'ready'
+  /** Where a version is in its life: an editable draft, the deployed one, an earlier built one, or a state the page does not know (read-only, no action). */
+  export type VersionDetailState = 'draft' | 'deployed' | 'ready' | 'unknown'
 
   /** A tab of the version workspace. */
   export type VersionDetailTab =
@@ -351,6 +402,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     reverting?: boolean
     /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
     now?: string | number | Date
+    /** The versions are loading; with none yet, the page draws its skeleton under the trail. */
+    loading?: boolean
+    /** The message the failed state shows, with Retry; empty when the load did not fail. */
+    error?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -361,7 +416,9 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     environments: undefined,
     creating: false,
     reverting: false,
-    now: undefined
+    now: undefined,
+    loading: false,
+    error: ''
   })
 
   const emit = defineEmits<{
@@ -371,6 +428,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     'add-environment': [event: MouseEvent | KeyboardEvent]
     redeploy: [event: MouseEvent]
     revert: [event: MouseEvent, version: VersionDetailVersion]
+    retry: [event: MouseEvent]
   }>()
 
   const versionId = defineModel<string>('versionId', { default: '' })
@@ -392,7 +450,10 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   }>()
 
   const resource = computed(() => props.resource ?? sampleResource)
-  const versions = computed(() => props.versions ?? sampleVersions)
+  const versions = computed(
+    () => props.versions ?? (props.loading || props.error ? [] : sampleVersions)
+  )
+  const blocked = computed(() => props.error !== '' || (props.loading && !versions.value.length))
   const revertDiff = computed(() => props.revertDiff ?? sampleRevertDiff)
   const environments = computed(() => props.environments ?? [])
   const viewed = computed<VersionDetailVersion>(
@@ -492,7 +553,17 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
       :now="clock"
       class="min-h-0 flex-1"
     >
-      <div class="flex h-full min-h-0 flex-col">
+      <VersionLoadState
+        v-if="blocked"
+        :version-id="versionId"
+        :resource="props.resource"
+        :error="error"
+        @retry="(event) => emit('retry', event)"
+      />
+      <div
+        v-else
+        class="flex h-full min-h-0 flex-col"
+      >
         <ConsoleLayout.Breadcrumb
           :items="[
             { label: 'Resources', href: '/resources' },
@@ -1127,7 +1198,8 @@ export interface VersionDetailStateTag {
 const STATE_TAGS: Record<VersionDetailState, VersionDetailStateTag> = {
   draft: { label: 'Draft', severity: 'warning', icon: 'az az-file-pen' },
   deployed: { label: 'Deployed', variant: 'primary', icon: '' },
-  ready: { label: 'Ready', severity: 'success', icon: '' }
+  ready: { label: 'Ready', severity: 'success', icon: '' },
+  unknown: { label: 'Unknown state', severity: 'neutral', icon: '' }
 }
 
 export const CREATING_TAG: VersionDetailStateTag = {
@@ -1152,6 +1224,55 @@ export const ADD_VERSION = '__create-version__'
 export const ADD_ENVIRONMENT = '__create-environment__'
 ```
 
+## `azion-version.ts`
+
+```ts
+import type { VersionDetailState, VersionDetailVersion } from './detail-version.vue'
+
+/** The fields of an API v6 version the state mapping reads. */
+export interface AzionVersionState {
+  /** Version id. */
+  id: string
+  /** One of the API v6 version states; none of them is named deployed. */
+  state: string
+}
+
+/** How the app sorts the API v6 version states it knows into the block's states. */
+export interface AzionVersionStates {
+  /** States of a version that is still open for editing; they read as draft. */
+  editable: readonly string[]
+  /** States of a version that is built; they read as deployed when it serves traffic, ready otherwise. */
+  built: readonly string[]
+}
+
+/** What the mapping needs besides the version itself. */
+export interface AzionVersionMapping {
+  /** The state groups of the lifecycle model the resource follows. */
+  states: AzionVersionStates
+  /** The version the open environment serves; empty when the app cannot tell. */
+  liveVersionId?: string
+}
+
+export const toVersionDetailState = (
+  version: AzionVersionState,
+  { states, liveVersionId = '' }: AzionVersionMapping
+): VersionDetailState => {
+  if (states.editable.includes(version.state)) return 'draft'
+  if (!states.built.includes(version.state)) return 'unknown'
+  return liveVersionId !== '' && version.id === liveVersionId ? 'deployed' : 'ready'
+}
+
+export const toVersionDetailVersions = <T extends AzionVersionState>(
+  versions: readonly T[],
+  details: (version: T) => Omit<VersionDetailVersion, 'state'>,
+  mapping: AzionVersionMapping
+): VersionDetailVersion[] =>
+  versions.map((version) => ({
+    ...details(version),
+    state: toVersionDetailState(version, mapping)
+  }))
+```
+
 ## `parts/creating-wire.vue`
 
 ```ts
@@ -1163,9 +1284,11 @@ export const ADD_ENVIRONMENT = '__create-environment__'
   export interface CreatingWireProps {
     /** Name of the version being copied. */
     versionName: string
+    /** What the busy status reads; left empty, it names the version being copied. */
+    label?: string
   }
 
-  defineProps<CreatingWireProps>()
+  withDefaults(defineProps<CreatingWireProps>(), { label: '' })
 
   const wireSections = [
     { id: 'general', rows: ['62%', '48%'] },
@@ -1187,7 +1310,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
         class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         data-testid="version-detail-wire"
       >
-        <span class="sr-only">Creating a new version from {{ versionName }}.</span>
+        <span class="sr-only">{{ label || `Creating a new version from ${versionName}.` }}</span>
         <div
           class="flex flex-col gap-(--spacing-xs)"
           aria-hidden="true"
@@ -1610,6 +1733,66 @@ export const ADD_ENVIRONMENT = '__create-environment__'
 </template>
 ```
 
+## `parts/version-load-state.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import ConsoleLayout from '@aziontech/ui/console-layout'
+  import { computed } from 'vue'
+
+  import type { VersionDetailResource } from '../detail-version.vue'
+  import CreatingWire from './creating-wire.vue'
+
+  export interface VersionLoadStateProps {
+    /** The version id the route asked for. */
+    versionId: string
+    /** The resource, when the parent already has it. */
+    resource?: VersionDetailResource
+    /** The message the failed state shows; empty while the version loads. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<VersionLoadStateProps>(), {
+    resource: undefined,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+
+  const crumbs = computed(() => [
+    { label: 'Resources', href: '/resources' },
+    ...(props.resource ? [{ label: props.resource.name, href: props.resource.href }] : []),
+    ...(props.versionId ? [{ label: props.versionId }] : [])
+  ])
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <ConsoleLayout.Breadcrumb :items="crumbs" />
+    <h1 class="sr-only">{{ versionId ? `Version ${versionId}` : 'Version' }}</h1>
+    <div
+      v-if="error"
+      class="layout-column-form layout-boundary-inline flex min-w-0 flex-col py-(--layout-section-gap)"
+    >
+      <Alert
+        severity="danger"
+        :label="error"
+        action-label="Retry"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
+    </div>
+    <CreatingWire
+      v-else
+      :version-name="versionId"
+      label="Loading the version."
+    />
+  </div>
+</template>
+```
+
 ## `parts/version-bar.vue`
 
 ```ts
@@ -1660,6 +1843,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     if (props.creating) return 'Creating new version…'
     if (props.reverting) return `Reverting to ${props.viewed.name}…`
     if (isDraft.value) return 'Draft'
+    if (props.viewed.state === 'unknown') return 'Viewing a version in an unknown state'
     return props.viewed.state === 'deployed'
       ? 'Viewing a deployed version'
       : 'Viewing an earlier version'
@@ -1748,7 +1932,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
             @click="(event: MouseEvent) => emit('add-version', event)"
           />
           <Button
-            v-if="viewed.state !== 'ready'"
+            v-if="viewed.state === 'deployed'"
             label="Redeploy"
             variant="outline"
             size="medium"
@@ -1757,7 +1941,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
             @click="(event: MouseEvent) => emit('redeploy', event)"
           />
           <ConfirmDialog
-            v-else
+            v-else-if="viewed.state === 'ready'"
             v-model:open="confirmOpen"
             :title="`Revert to ${viewed.name}?`"
             :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"

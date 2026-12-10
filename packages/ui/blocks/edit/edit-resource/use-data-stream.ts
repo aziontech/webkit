@@ -12,7 +12,6 @@ import {
   readonly,
   type Ref,
   ref,
-  toRaw,
   watch
 } from 'vue'
 
@@ -133,7 +132,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
       focusFirstError(errors)
       return
     }
-    options.submit(event, structuredClone(toRaw(form)))
+    options.submit(event, JSON.parse(JSON.stringify(form)) as DataStreamRecord)
     await nextTick()
     if (!options.loading()) land()
   }

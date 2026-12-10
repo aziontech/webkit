@@ -3,6 +3,7 @@ export const dataTable = {
   loadMore: 'Load more',
   noMoreRows: 'No more rows',
   reorderColumn: 'Order',
+  actionsColumn: 'Actions',
   reorderHandle: 'Reorder {name}, position {position} of {total}',
   reorderHint: 'Drag, or press Arrow Up or Arrow Down to move.',
   reorderLocked: 'Clear the sort to reorder rows.',

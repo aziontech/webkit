@@ -37,7 +37,7 @@ export function useSettingsDraft<T extends object>(
   record: T,
   options: UseSettingsDraftOptions<T> = {}
 ): UseSettingsDraftReturn<T> {
-  const form = reactive(structuredClone(record)) as T
+  const form = reactive(JSON.parse(JSON.stringify(record)) as T) as T
   const saving = ref(options.saving ?? false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -58,7 +58,7 @@ export function useSettingsDraft<T extends object>(
       return settled()
     }
   })
-  leave.commit(structuredClone(record))
+  leave.commit(JSON.parse(JSON.stringify(record)) as T)
   Object.assign(form, options.draft)
 
   const commit = () => {

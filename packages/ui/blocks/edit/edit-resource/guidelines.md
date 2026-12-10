@@ -113,6 +113,48 @@ To go live, render the block from a page that owns the request:
 
 Then delete `sample.ts` and its import.
 
+## Live on API v6
+
+This repository holds no pinned API v6 contract. Every mapping below is per the console review;
+a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
+API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+
+Each settings variant reads one record and saves it back; the page that renders the block sends
+the requests and drives `loading` and `error`.
+
+| Variant / event           | API v6 (per the review)                                      | Method                               |
+| ------------------------- | ------------------------------------------------------------ | ------------------------------------ |
+| every variant, the record | the resource's item endpoint                                 | `GET`, path not pinned yet           |
+| every variant, Save       | the same item                                                | write method and path not pinned yet |
+| DataStream, the record    | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet           |
+| DataStream `submit`       | the same three lists, built by `toAzionDataStream`           | write method and path not pinned yet |
+| WafSettings               | No v6 source for WAF tuning                                  | see below                            |
+
+**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and
+its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
+
+| Form field (`DataStreamRecord`)                            | v6 (`AzionDataStream`)                | Notes                                                                   |
+| ---------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
+| `name`, `active`                                           | the stream                            |                                                                         |
+| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]`                           | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
+| `template`, `templateName`, `dataSet`                      | `transform[0]`                        | `templateName` and `dataSet` only for the custom template               |
+| `connector`                                                | `outputs[0].type`                     | the discriminator; its name is not pinned yet                           |
+| `url`, `payloadFormat`, `lineSeparator`, `headers`         | `outputs[0]` with `type: 'standard'`  |                                                                         |
+| `bootstrapServers`, `topic`                                | `outputs[0]` with `type: 'kafka'`     |                                                                         |
+| `bucket`, `region`, `accessKey`, `secretKey`               | `outputs[0]` with `type: 's3'`        |                                                                         |
+| `analyticsUrl`, `apiKey`                                   | `outputs[0]` with `type: 'analytics'` |                                                                         |
+
+The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename
+them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the
+chosen connector, scope and template, so a hidden row never ships a value. The form edits the
+first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of
+the saved stream as it was, so a stream with two outputs never loses one on Save.
+
+**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps
+its form, because the pattern needs it: while the app has no endpoint, render it with every field
+read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed
+here yet, never a form whose Save goes nowhere.
+
 ## Do
 
 - Show the save bar only while the form differs from the saved record.

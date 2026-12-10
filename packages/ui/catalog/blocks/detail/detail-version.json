@@ -31,6 +31,16 @@
    "file": "blocks/detail/detail-version/variants/not-found.vue"
   },
   {
+   "name": "Loading",
+   "summary": "The first paint of a version page (`loading` with no `versions`): the trail keeps the resource and the version id, and the workspace is drawn as the `Skeleton` wires of Creating inside a busy status region; the sample never shows.",
+   "file": "blocks/detail/detail-version/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "A version that failed to load (`error`): the same trail, then a danger `Alert` with the message and Retry, which emits `retry`.",
+   "file": "blocks/detail/detail-version/variants/error.vue"
+  },
+  {
    "name": "Source",
    "summary": "The draft on its Source tab: a small Source heading with Upload files, the controls row (search in folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.",
    "file": "blocks/detail/detail-version/variants/source.vue"
@@ -57,10 +67,12 @@
   "sample.ts",
   "detail-version-cache.ts",
   "detail-version-states.ts",
+  "azion-version.ts",
   "parts/creating-wire.vue",
   "parts/environment-switcher.vue",
   "parts/revert-diff.vue",
   "parts/settings-panel.vue",
+  "parts/version-load-state.vue",
   "parts/version-bar.vue",
   "parts/version-history.vue",
   "parts/version-switcher.vue",
