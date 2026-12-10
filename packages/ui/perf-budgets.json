@@ -221,6 +221,11 @@
       "update": 30,
       "update_is": "make the middle block active"
     },
+    "navigation-menu-200-hover": {
+      "mount": 160,
+      "update": 25,
+      "update_is": "hover 20 of 200 links, moving the sliding highlight each time"
+    },
     "trace-1k": {
       "mount": 190,
       "update": 30,
@@ -363,6 +368,62 @@
     "listing-table-1k-reveal": {
       "maxUpdates": 3,
       "update_is": "scroll a listing table of 1k rows until its next chunk mounts"
+    },
+    "table-1k-select-one": {
+      "maxUpdates": 5,
+      "update_is": "add one row to the selection of 1k composed Table rows (the app keeps each row with v-memo)"
+    },
+    "item-list-1k-update-one": {
+      "maxUpdates": 4,
+      "update_is": "make one of 1k composed items clickable (the app keeps each item with v-memo)"
+    },
+    "timeline-1k-update-one": {
+      "maxUpdates": 13,
+      "update_is": "change the severity of one of 1k events in 10 groups"
+    },
+    "dropdown-menu-1k-move": {
+      "maxUpdates": 2,
+      "update_is": "move the highlighted row down once in an open menu of 1k composed items"
+    },
+    "dropdown-menu-1k-items-move": {
+      "maxUpdates": 2,
+      "update_is": "move the highlighted row down once in an open menu of 1k items given as data"
+    },
+    "context-menu-1k-move": {
+      "maxUpdates": 2,
+      "update_is": "move the highlighted row down once in an open context menu of 1k items"
+    },
+    "navigation-menu-200-hover": {
+      "maxUpdates": 2,
+      "update_is": "hover another of 200 links, moving the sliding highlight"
+    },
+    "log-viewer-1k-update-one": {
+      "maxUpdates": 7,
+      "update_is": "change the message of one of 1k lines"
+    },
+    "transfer-list-1k-select-one": {
+      "maxUpdates": 5,
+      "update_is": "select one of 1k source items"
+    },
+    "bar-list-1k-update-one": {
+      "maxUpdates": 4,
+      "update_is": "change the value of one of 1k rows"
+    },
+    "spark-chart-100-update-one": {
+      "maxUpdates": 4,
+      "update_is": "change the values of one of 100 spark charts"
+    },
+    "chart-1k-active": {
+      "maxUpdates": 11,
+      "update_is": "move the active index of a 1k-point area and line chart"
+    },
+    "map-chart-1k-active": {
+      "maxUpdates": 6,
+      "update_is": "make another of 1k points active"
+    },
+    "doc-table-of-contents-1k-active": {
+      "maxUpdates": 4,
+      "update_is": "move the active heading among 1k headings"
     }
   }
 }

@@ -67,6 +67,7 @@ import DropdownMenu, {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '../components/navigation/dropdown-menu'
+import NavigationMenu from '../components/navigation/navigation-menu'
 import Command, {
   CommandGroup,
   CommandInput,
@@ -1362,6 +1363,34 @@ function trackerCase(): Case {
   }
 }
 
+function navigationMenuHoverCase(): Case {
+  const links = Array.from({ length: 200 }, (_, i) => `l${i}`)
+  const hover = (index: number) => {
+    const shown = document.querySelectorAll('[data-slot="navigation-menu-link"]')
+    shown[index]?.dispatchEvent(new PointerEvent('pointerenter'))
+  }
+  return {
+    mount: () => ({
+      render: () =>
+        h(NavigationMenu, { ariaLabel: 'Primary', orientation: 'vertical' }, () =>
+          h(NavigationMenu.List, null, () =>
+            links.map((id) =>
+              h(NavigationMenu.Item, { key: id }, () =>
+                h(NavigationMenu.Link, { href: `/${id}`, active: id === 'l0' }, () => id)
+              )
+            )
+          )
+        )
+    }),
+    update: async () => {
+      for (let i = 1; i <= 20; i++) {
+        hover(i * 9)
+        await nextTick()
+      }
+    }
+  }
+}
+
 function traceCase(): Case {
   const spans = Array.from({ length: 1000 }, (_, i) => ({
     id: `s${i}`,
@@ -1684,6 +1713,9 @@ describe('runtime budgets (perf-budgets.json)', { timeout: 60_000 }, () => {
   })
   it('Tracker with 1k items: mount and move', async () => {
     check('tracker-1k', await measure(trackerCase))
+  })
+  it('NavigationMenu with 200 links: hover 20 of them', async () => {
+    check('navigation-menu-200-hover', await measure(navigationMenuHoverCase))
   })
   it('Trace with 1k spans: mount and search', async () => {
     check('trace-1k', await measure(traceCase))
