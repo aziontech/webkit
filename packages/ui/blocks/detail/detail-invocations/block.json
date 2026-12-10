@@ -26,6 +26,7 @@
     "function invocation",
     "invocação de função"
   ],
+  "products": ["Functions"],
   "skills": ["azion-ui-layout", "azion-ui-states", "azion-ui-data-viz"],
   "primary": {
     "name": "Completed",

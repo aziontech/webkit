@@ -1087,7 +1087,11 @@ export function splitCatalog(full) {
       delete part.files
     }
     part.variants = (p.variants || []).map(({ sfc, ...v }) => v)
-    meta.variants = (p.variants || []).map((v) => ({ name: v.name }))
+    meta.variants = (p.variants || []).map(({ name, products, aliases }) => ({
+      name,
+      ...(products ? { products } : {}),
+      ...(aliases ? { aliases } : {})
+    }))
     meta.file = file
     blocks[id] = meta
     files[file] = part

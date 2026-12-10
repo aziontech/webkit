@@ -90,6 +90,46 @@ function readdirSafe(path) {
   }
 }
 
+function namesError(list, what) {
+  if (list === undefined) return null
+  const ok = Array.isArray(list) && list.every((n) => typeof n === 'string' && n.trim())
+  return ok ? null : `${what} must be a list of names`
+}
+
+function variantAliasError(block) {
+  const taken = new Set([block.primary.name, ...(block.variants || []).map((v) => v.name)])
+  for (const v of block.variants || []) {
+    const bad = namesError(v.products, `variant ${v.name} products`)
+    if (bad) return bad
+    const badAliases = namesError(v.aliases, `variant ${v.name} aliases`)
+    if (badAliases) return badAliases
+    for (const alias of v.aliases || []) {
+      if (taken.has(alias)) return `alias "${alias}" of ${v.name} is already a variant or alias`
+      taken.add(alias)
+    }
+  }
+  return null
+}
+
+function blockJsonError(block, expectedId) {
+  if (block.id !== expectedId) return `id "${block.id}" does not match its folder`
+  if (block.stability !== undefined && !BLOCK_STABILITIES.includes(block.stability)) {
+    return `stability "${block.stability}" is not preview or ga`
+  }
+  return namesError(block.products, 'products') || variantAliasError(block)
+}
+
+function variantEntry(block, dir, v) {
+  return {
+    name: v.name,
+    summary: v.summary || '',
+    ...(v.products?.length ? { products: v.products } : {}),
+    ...(v.aliases?.length ? { aliases: v.aliases } : {}),
+    file: `blocks/${block.id}/${v.file}`,
+    sfc: readText(join(dir, v.file))
+  }
+}
+
 export function readBlocks(pkgRoot) {
   const root = join(pkgRoot, 'blocks')
   const blocks = {}
@@ -97,21 +137,13 @@ export function readBlocks(pkgRoot) {
   for (const dir of blockDirs(root)) {
     const block = JSON.parse(readText(join(dir, 'block.json')))
     const expectedId = relative(root, dir).split('\\').join('/')
-    if (block.id !== expectedId) {
-      errors.push(`${expectedId}/block.json: id "${block.id}" does not match its folder`)
-      continue
-    }
-    if (block.stability !== undefined && !BLOCK_STABILITIES.includes(block.stability)) {
-      errors.push(`${expectedId}/block.json: stability "${block.stability}" is not preview or ga`)
+    const invalid = blockJsonError(block, expectedId)
+    if (invalid) {
+      errors.push(`${expectedId}/block.json: ${invalid}`)
       continue
     }
     const primarySfc = readText(join(dir, block.primary.file))
-    const variants = (block.variants || []).map((v) => ({
-      name: v.name,
-      summary: v.summary || '',
-      file: `blocks/${block.id}/${v.file}`,
-      sfc: readText(join(dir, v.file))
-    }))
+    const variants = (block.variants || []).map((v) => variantEntry(block, dir, v))
     const local = localSources(dir, [
       block.primary.file,
       ...(block.variants || []).map((v) => v.file),
@@ -141,6 +173,7 @@ export function readBlocks(pkgRoot) {
       ...(block.stability === 'preview' ? { stability: 'preview' } : {}),
       summary: block.summary || '',
       intents: block.intents || [],
+      ...(block.products?.length ? { products: block.products } : {}),
       skills: block.skills || []
     }
     if (block.steps?.length) entry.steps = block.steps

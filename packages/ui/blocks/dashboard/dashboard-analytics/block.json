@@ -52,6 +52,7 @@
     "painel de uso",
     "traffic and usage dashboard"
   ],
+  "products": ["Real-Time Metrics"],
   "skills": ["azion-ui-data-viz", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Default",

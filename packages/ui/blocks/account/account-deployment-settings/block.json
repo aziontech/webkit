@@ -23,6 +23,7 @@
     "política de deploy",
     "vincular ambiente"
   ],
+  "products": ["Deployments"],
   "skills": [
     "azion-ui-form",
     "azion-ui-tables",

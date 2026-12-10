@@ -46,6 +46,7 @@
     "list of variables",
     "página de variáveis"
   ],
+  "products": ["Variables"],
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-form", "azion-ui-create-surface"],
   "primary": {
     "name": "List",
@@ -83,7 +84,8 @@
     {
       "name": "NetworkList",
       "summary": "A Network lists page header with its drawer already open, so the state shows what it names: Create network list opens a drawer with a Name, a type `ToggleGroup` (IP/CIDR, ASN, Countries) and the entries as an `AttributeEditor` of address and comment rows; Paste list holds a pasted list of nine lines whose report counts 7 entries, names the 2 lines that are not valid addresses and the line already in the list, and Add 7 entries appends them as rows where each invalid line shows its own error. Countries is a `MultiSelect`; Save checks every row and raises a success toast.",
-      "file": "variants/network-list.vue"
+      "file": "variants/network-list.vue",
+      "products": ["Network Lists"]
     }
   ]
 }

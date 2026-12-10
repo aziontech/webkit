@@ -79,7 +79,10 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
 - **`search <query>`** runs the MCP queries (`search_blocks`, `search_components`, plus the
   component examples) in the terminal. **`view <id>`** prints a component's API (props, events,
   slots, parts, the first example or `--example <name>`) or a block's summary, variants, imports,
-  guidelines and SFC (`--variant <name>`). Both take `--json`.
+  guidelines and SFC (`--variant <name>`). Both take `--json`. A block names the Azion
+  `products` it draws in `block.json`, so `search workload` or `search firewall rules` finds the
+  block and the variant that draws that product; a generic variant also answers to a product
+  alias (`--variant Workload` is `Service` of `detail/detail-resource`).
 - **`add <block-id>`** takes a full id, a short name (`create-hub`) or a pre-v6 id (it resolves and
   says so). It copies the block's primary SFC from the installed Azion UI's `blocks/` to
   `<views>/<block>.vue` (kebab-case, `create-hub.vue`), and with `--variant <state>` that state as

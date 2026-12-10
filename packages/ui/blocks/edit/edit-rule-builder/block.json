@@ -20,6 +20,7 @@
     "criar regra",
     "regras condicionais"
   ],
+  "products": ["Applications", "Firewall"],
   "skills": ["azion-ui-form", "azion-ui-errors", "azion-ui-create-surface"],
   "primary": {
     "name": "Default",

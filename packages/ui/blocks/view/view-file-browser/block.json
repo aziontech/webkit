@@ -30,6 +30,7 @@
     "object preview",
     "visualizar arquivo"
   ],
+  "products": ["Object Storage"],
   "skills": ["azion-ui-tables", "azion-ui-lists", "azion-ui-states"],
   "primary": {
     "name": "Default",
