@@ -1,0 +1,342 @@
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import Kbd from '@aziontech/ui/kbd'
+  import PageHeader from '@aziontech/ui/page-header'
+  import SaveBar from '@aziontech/ui/save-bar'
+  import Skeleton from '@aziontech/ui/skeleton'
+  import Tag from '@aziontech/ui/tag'
+  import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
+  import { computed, ref, watch } from 'vue'
+
+  import {
+    blankConnector,
+    cloneConnector,
+    connectorErrors,
+    connectorLabel,
+    connectorResource
+  } from '../lib/connector-resource'
+  import { sampleBuckets, sampleConnector } from '../sample'
+  import type { ViewConnectorsType } from '../view-connectors.vue'
+  import ConnectorConnectionGroup from './connector-connection-group.vue'
+  import ConnectorGeneralGroup from './connector-general-group.vue'
+  import ConnectorOriginGroup from './connector-origin-group.vue'
+
+  /** Which address takes the traffic: primaries share it, a backup takes over when they all fail. */
+  export type ViewConnectorsRole = 'primary' | 'backup'
+
+  /** How a request reaches an HTTP origin. */
+  export type ViewConnectorsTransport = 'preserve' | 'force_https' | 'force_http'
+
+  /** How the load balancer picks the next address. */
+  export type ViewConnectorsBalanceMethod = 'round_robin' | 'least_connections' | 'ip_hash'
+
+  /** One origin address of an HTTP connector. */
+  export interface ViewConnectorsAddress {
+    /** Hostname or IP address. */
+    address: string
+    /** TCP port, from 1 to 65535. */
+    port: number | null
+    /** Primary or backup. */
+    role: ViewConnectorsRole
+    /** Share of the traffic among the primaries, from 1 to 10. */
+    weight: number | null
+  }
+
+  /** Everything the create and settings form edits. */
+  export interface ViewConnectorsFormValues {
+    /** Unique name. */
+    name: string
+    /** What the connector sends requests to. */
+    type: ViewConnectorsType
+    /** Whether applications can route to it. */
+    active: boolean
+    /** The origin addresses of an HTTP connector. */
+    addresses: ViewConnectorsAddress[]
+    /** The bucket of an Object Storage connector. */
+    bucket: string
+    /** The folder inside the bucket. */
+    prefix: string
+    /** The hostname of a Live Ingest connector. */
+    endpoint: string
+    /** Spread requests across the primary addresses. */
+    loadBalancer: boolean
+    /** How the next address is picked. */
+    balanceMethod: ViewConnectorsBalanceMethod
+    /** Other addresses a failed request tries. */
+    maxRetries: number
+    /** How a request reaches the origin. */
+    transport: ViewConnectorsTransport
+    /** The Host header the origin receives; empty sends the visitor's. */
+    hostHeader: string
+    /** Added before every request path. */
+    pathPrefix: string
+    /** Seconds to wait for the connection. */
+    connectionTimeout: number | null
+    /** Seconds to wait for the answer. */
+    readTimeout: number | null
+    /** Follow a redirect from the origin. */
+    followRedirects: boolean
+  }
+
+  export interface ViewConnectorsFormProps {
+    /** Create a connector, or edit the one in `connector`. */
+    mode?: 'create' | 'edit'
+    /** The saved connector in edit mode, the starting values in create mode. Left out, the sample (edit) or a blank form (create) renders. */
+    connector?: ViewConnectorsFormValues
+    /** The ID of the connector being edited, shown beside its title. */
+    connectorId?: string
+    /** The buckets of the account, offered for an Object Storage connector. Left out, the sample renders. */
+    buckets?: string[]
+    /** The connector is loading: the page shows its skeleton. */
+    loading?: boolean
+    /** Why the connector could not load: a danger alert with Retry replaces the form. */
+    error?: string
+    /** The save is in flight: the fields lock and the primary action spins. */
+    saving?: boolean
+    /** Why the last save failed, shown under the title with Retry; the values stay. */
+    saveError?: string
+  }
+
+  const props = withDefaults(defineProps<ViewConnectorsFormProps>(), {
+    mode: 'edit',
+    connector: undefined,
+    connectorId: '1742108',
+    buckets: undefined,
+    loading: false,
+    error: '',
+    saving: false,
+    saveError: ''
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: ViewConnectorsFormValues]
+    cancel: [event: Event]
+    retry: [event: MouseEvent]
+  }>()
+
+  const { noun } = connectorResource
+  const creating = computed(() => props.mode === 'create')
+  const seed = () =>
+    cloneConnector(props.connector ?? (creating.value ? blankConnector() : sampleConnector))
+
+  const form = ref<ViewConnectorsFormValues>(seed())
+  const submitted = ref(false)
+  const connectionOpen = ref(false)
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  const errors = computed(() => (submitted.value ? connectorErrors(form.value) : {}))
+  const title = computed(() =>
+    creating.value ? `Create ${noun.lower}` : props.connector?.name || sampleConnector.name
+  )
+
+  const guard = useUnsavedChanges(() => form.value, { enabled: () => !props.saving })
+
+  watch(
+    () => props.connector,
+    () => {
+      form.value = seed()
+      submitted.value = false
+      guard.commit(cloneConnector(form.value))
+    }
+  )
+
+  const leave = async (event: Event) => {
+    if (await guard.confirmLeave()) emit('cancel', event)
+  }
+
+  useEscapeToCancel((event) => void leave(event), {
+    enabled: () => creating.value && !props.saving
+  })
+
+  const submit = async (event: Event) => {
+    if (props.saving) return
+    submitted.value = true
+    const found = connectorErrors(form.value)
+    if (Object.keys(found).length) {
+      if (found.pathPrefix || found.connectionTimeout || found.readTimeout)
+        connectionOpen.value = true
+      await focusFirstInvalid(formEl.value)
+      return
+    }
+    emit('submit', event, cloneConnector(form.value))
+  }
+
+  const discard = () => {
+    form.value = cloneConnector(guard.discard())
+    submitted.value = false
+  }
+</script>
+
+<template>
+  <form
+    ref="formEl"
+    data-block="view/view-connectors"
+    class="flex min-h-0 min-w-0 flex-1 flex-col"
+    :aria-label="title"
+    novalidate
+    @submit.prevent="submit"
+  >
+    <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
+      <PageHeader
+        :title="title"
+        :description="
+          creating
+            ? 'Point your applications at an origin, a bucket or a stream.'
+            : `${connectorLabel('type', form.type)} ${noun.lower}`
+        "
+        size="small"
+      >
+        <template
+          v-if="!creating && !loading && !error"
+          #meta
+        >
+          <Tag
+            :label="connectorLabel('status', form.active ? 'active' : 'inactive')"
+            :severity="form.active ? 'success' : 'neutral'"
+            size="small"
+          />
+          <span class="text-body-sm text-(--text-muted)">ID {{ connectorId }}</span>
+        </template>
+      </PageHeader>
+      <div
+        v-if="loading"
+        class="layout-section-start flex flex-col gap-(--layout-group-gap)"
+        aria-busy="true"
+        :aria-label="`Loading ${noun.lower}`"
+      >
+        <Skeleton
+          v-for="band in 3"
+          :key="band"
+          height="8rem"
+        />
+      </div>
+      <div
+        v-else-if="error"
+        class="layout-section-start"
+      >
+        <Alert
+          severity="danger"
+          :label="error"
+          action-label="Retry"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+      </div>
+      <template v-else>
+        <div
+          v-if="saveError"
+          class="layout-section-start"
+        >
+          <Alert
+            severity="danger"
+            :title="creating ? `The ${noun.lower} was not created` : 'Your changes were not saved'"
+            :label="saveError"
+            action-label="Retry"
+            @action="submit"
+          />
+        </div>
+        <fieldset
+          :disabled="saving"
+          class="layout-section-start mx-0 flex min-w-0 flex-col gap-(--layout-section-gap) border-0 p-0"
+        >
+          <legend class="sr-only">{{ title }}</legend>
+          <ConnectorGeneralGroup
+            v-model:values="form"
+            :errors="errors"
+            :lock-type="!creating"
+          />
+          <ConnectorOriginGroup
+            v-model:values="form"
+            :errors="errors"
+            :show-address-errors="submitted"
+            :buckets="buckets ?? sampleBuckets"
+          />
+          <ConnectorConnectionGroup
+            v-model:values="form"
+            v-model:open="connectionOpen"
+            :errors="errors"
+          />
+        </fieldset>
+      </template>
+    </div>
+    <SaveBar
+      key="create"
+      v-if="creating"
+      variant="centered"
+    >
+      <template #actions>
+        <Button
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="medium"
+          :disabled="saving"
+          @click="leave"
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="medium"
+          :loading="saving"
+          :disabled="loading || !!error"
+          :label="`Create ${noun.lower}`"
+        />
+      </template>
+    </SaveBar>
+    <SaveBar
+      key="edit"
+      v-else-if="guard.isDirty.value || saving"
+      shortcut="meta+s"
+      @save="submit"
+    >
+      <span>{{ saving ? 'Saving changes…' : 'You have unsaved changes.' }}</span>
+      <template #actions>
+        <Button
+          type="button"
+          label="Discard"
+          variant="outline"
+          size="medium"
+          :disabled="saving"
+          @click="discard"
+        />
+        <Button
+          type="submit"
+          variant="primary"
+          size="medium"
+          :loading="saving"
+        >
+          Save
+          <Kbd
+            meta
+            size="small"
+            aria-hidden="true"
+            >S</Kbd
+          >
+        </Button>
+      </template>
+    </SaveBar>
+    <ConfirmDialog
+      v-bind="guard.dialogProps.value"
+      data-testid="unsaved-changes-dialog"
+    >
+      <template #actions>
+        <Button
+          :label="guard.labels.value.keepEditing"
+          variant="ghost"
+          size="medium"
+          data-autofocus
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="guard.labels.value.discard"
+          variant="danger"
+          size="medium"
+          @click="guard.discardAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
+  </form>
+</template>
