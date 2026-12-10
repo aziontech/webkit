@@ -4,27 +4,42 @@
   import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import IconButton from '@aziontech/ui/icon-button'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
+
+  export interface TicketCreationHeaderProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
+  }
+
+  const props = withDefaults(defineProps<TicketCreationHeaderProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Tickets', href: '/tickets' }, { label: 'Create ticket' }]
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const breadcrumb = computed(() => [
+    { label: copy.value.breadcrumbTickets, href: '/tickets' },
+    { label: copy.value.title }
+  ])
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to tickets"
+        :aria-label="copy.backToTickets"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
         href="/home"
-        aria-label="Azion home"
+        :aria-label="copy.brandHome"
       >
         <Brand
           variant="default"
@@ -39,7 +54,7 @@
     <AppHeader.End>
       <AppHeaderAccount
         name="jane.doe@example.com"
-        aria-label="Account settings"
+        :aria-label="copy.accountSettings"
       />
     </AppHeader.End>
   </AppHeader>

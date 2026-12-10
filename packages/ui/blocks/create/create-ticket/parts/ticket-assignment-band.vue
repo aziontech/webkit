@@ -8,6 +8,7 @@
   import { computed, ref, watch } from 'vue'
 
   import type { CreateTicketAgent, CreateTicketGroup } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketPersonOption from './ticket-person-option.vue'
 
   export interface TicketAssignmentBandProps {
@@ -19,11 +20,16 @@
     tagOptions: string[]
     /** Locks every control while the request runs. */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketAssignmentBandProps>(), {
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const groupId = defineModel<string>('groupId', { default: '' })
   const assigneeId = defineModel<string>('assigneeId', { default: '' })
@@ -62,24 +68,24 @@
 
 <template>
   <SettingsGroup
-    label="Assignment"
-    hint="Who owns the ticket. Leave it unassigned to route it to the group's queue."
+    :label="copy.assignment"
+    :hint="copy.assignmentHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
             stackable
-            title="Group"
-            description="The team whose queue the ticket joins."
+            :title="copy.group"
+            :description="copy.groupDescription"
           >
             <Combobox
               v-model="groupId"
               :options="groupOptions"
               :allow-custom="false"
               size="large"
-              placeholder="Search groups"
-              aria-label="Group"
+              :placeholder="copy.searchGroups"
+              :aria-label="copy.group"
               clearable
               :disabled="disabled"
             >
@@ -93,17 +99,17 @@
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Assignee"
-            description="The agent who answers next. Only agents in the group are listed."
+            :title="copy.assignee"
+            :description="copy.assigneeDescription"
           >
             <Combobox
               v-model="assigneeId"
               :options="assigneeOptions"
               :allow-custom="false"
               size="large"
-              placeholder="Search agents"
-              aria-label="Assignee"
-              no-match="No agent in this group matches."
+              :placeholder="copy.searchAgents"
+              :aria-label="copy.assignee"
+              :no-match="copy.noAgentMatch"
               clearable
               :disabled="disabled"
             >
@@ -118,8 +124,8 @@
           </SettingsRow>
           <SettingsRow
             stackable
-            title="Tags"
-            description="Labels for routing rules and reports. Type a new tag and press Enter."
+            :title="copy.tags"
+            :description="copy.tagsDescription"
           >
             <MultiSelect
               v-model="tags"
@@ -127,8 +133,8 @@
               size="large"
               searchable
               allow-custom
-              placeholder="Add tags"
-              aria-label="Tags"
+              :placeholder="copy.tagsPlaceholder"
+              :aria-label="copy.tags"
               :disabled="disabled"
               @create="addTag"
             >

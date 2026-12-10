@@ -19,7 +19,6 @@
   "create/create-drawer",
   "create/create-page",
   "create/create-release-impact",
-  "create/create-ticket",
   "create/create-wizard",
   "dashboard/dashboard-alerts",
   "dashboard/dashboard-analytics",

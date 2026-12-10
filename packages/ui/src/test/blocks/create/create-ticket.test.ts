@@ -156,4 +156,16 @@ describe('create-ticket', () => {
     expect(screen.getByRole('status', { name: 'Loading contacts and agents' })).toBeTruthy()
     expect((createButton() as HTMLButtonElement).disabled).toBe(true)
   })
+
+  it('renames its heading, bands and actions through labels', () => {
+    render(CreateTicket, {
+      props: {
+        labels: { title: 'Criar ticket', request: 'Solicitação', cancel: 'Cancelar' }
+      }
+    })
+    expect(screen.getByRole('heading', { name: 'Criar ticket' })).toBeTruthy()
+    expect(document.body.textContent).toContain('Solicitação')
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Save and add another' })).toBeTruthy()
+  })
 })

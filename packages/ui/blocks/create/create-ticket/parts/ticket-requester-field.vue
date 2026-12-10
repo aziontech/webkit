@@ -7,6 +7,7 @@
   import { computed, nextTick, ref } from 'vue'
 
   import type { CreateTicketContact } from '../create-ticket.vue'
+  import { TICKET_COPY, type TicketCopy } from '../lib/ticket-copy'
   import TicketPersonOption from './ticket-person-option.vue'
 
   export interface TicketRequesterFieldProps {
@@ -22,6 +23,8 @@
     nameError?: string
     /** Why the new contact's email is missing or wrong; empty when valid. */
     emailError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketRequesterFieldProps>(), {
@@ -29,8 +32,11 @@
     disabled: false,
     requesterError: '',
     nameError: '',
-    emailError: ''
+    emailError: '',
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const requesterEmail = defineModel<string>('requesterEmail', { default: '' })
   const contactName = defineModel<string>('contactName', { default: '' })
@@ -82,8 +88,8 @@
     v-if="!newContact"
     required
     stackable
-    title="Requester"
-    description="The customer who asked. Search by name or email address."
+    :title="copy.requester"
+    :description="copy.requesterDescription"
   >
     <div class="flex w-full flex-col gap-(--spacing-xs)">
       <Combobox
@@ -97,9 +103,9 @@
         :invalid="Boolean(requesterError)"
         :aria-describedby="requesterError ? 'create-ticket-requester-message' : undefined"
         size="large"
-        placeholder="Search contacts"
-        aria-label="Requester"
-        no-match="No contact matches. Add a new contact instead."
+        :placeholder="copy.searchContacts"
+        :aria-label="copy.requester"
+        :no-match="copy.noContactMatch"
         required
         clearable
       >
@@ -117,7 +123,7 @@
       >
       <Button
         type="button"
-        label="Add new contact"
+        :label="copy.addNewContact"
         icon="az az-user-plus"
         variant="ghost"
         size="small"
@@ -131,8 +137,8 @@
     <SettingsRow
       required
       stackable
-      title="Contact name"
-      description="A new contact, saved with the ticket. They get its emails."
+      :title="copy.contactName"
+      :description="copy.contactNameDescription"
     >
       <div class="flex w-full flex-col gap-(--spacing-xs)">
         <Input
@@ -140,7 +146,7 @@
           v-model="contactName"
           size="large"
           class="w-full"
-          aria-label="Contact name"
+          :aria-label="copy.contactName"
           autocomplete="off"
           required
           :disabled="disabled"
@@ -157,8 +163,8 @@
     <SettingsRow
       required
       stackable
-      title="Contact email"
-      description="Where the customer gets replies to this ticket."
+      :title="copy.contactEmail"
+      :description="copy.contactEmailDescription"
     >
       <div class="flex w-full flex-col gap-(--spacing-xs)">
         <Input
@@ -166,7 +172,7 @@
           type="email"
           size="large"
           class="w-full"
-          aria-label="Contact email"
+          :aria-label="copy.contactEmail"
           autocomplete="off"
           required
           :disabled="disabled"
@@ -180,7 +186,7 @@
         >
         <Button
           type="button"
-          label="Search contacts"
+          :label="copy.searchContacts"
           icon="az az-search"
           variant="ghost"
           size="small"
