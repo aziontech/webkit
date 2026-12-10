@@ -51,8 +51,9 @@ Joins the read-only command and its copy button into one control, full width.
 
 ### H. Command — `Input` (CLI method)
 
-`readonly`, `monospace`, `:spellcheck="false"` and `size="large"`, holding the command to run in the
-code face, with an `aria-label` that names it.
+`readonly`, `monospace` and `:spellcheck="false"` at the `InputGroup`'s default `medium` size, the
+height of the small `CopyButton` beside it and of the other methods' actions, holding the command to
+run in the code face, with an `aria-label` that names it.
 
 ### I. Copy — `CopyButton` (CLI method)
 

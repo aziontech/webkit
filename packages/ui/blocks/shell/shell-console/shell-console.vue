@@ -120,6 +120,7 @@
             variant="primary"
             size="medium"
             aria-label="Create"
+            href="/create"
           />
         </Tooltip>
         <Tooltip
@@ -141,6 +142,7 @@
           variant="primary"
           size="medium"
           icon="az az-circle-plus"
+          href="/create"
         />
         <HighlightButton
           label="Agent"
