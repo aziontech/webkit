@@ -39,7 +39,12 @@
     "version loading",
     "version load error",
     "carregando versão",
-    "erro ao carregar versão"
+    "erro ao carregar versão",
+    "live version unknown",
+    "which version is deployed",
+    "no deployed version",
+    "versão em produção desconhecida",
+    "versión desplegada desconocida"
   ],
   "products": ["Applications"],
   "skills": ["azion-ui-layout", "azion-ui-navigation", "azion-ui-states"],
@@ -126,6 +131,11 @@
       "summary": "The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.",
       "file": "variants/functions-instances.vue",
       "products": ["Functions"]
+    },
+    {
+      "name": "LiveUnknown",
+      "summary": "The API cannot say which version serves traffic: the app passes `liveUnknownReason` and no version marked deployed, so the built AEO25I38 reads Viewing a built version with the reason in the version bar, keeps Read-only, and offers Add version and a primary Deploy AEO25I38 behind a ConfirmDialog that says the version serving now stays in history. It never offers Revert against a version it cannot name, never shows a Deployed tag, and the history labels its first entry Selected version.",
+      "file": "variants/live-unknown.vue"
     }
   ]
 }

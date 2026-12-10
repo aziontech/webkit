@@ -136,6 +136,8 @@
     loading?: boolean
     /** The message the failed state shows, with Retry; empty when the load did not fail. */
     error?: string
+    /** Why the page cannot tell which version serves traffic; set, a built version offers Deploy in place of Revert. */
+    liveUnknownReason?: string
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -148,7 +150,8 @@
     reverting: false,
     now: undefined,
     loading: false,
-    error: ''
+    error: '',
+    liveUnknownReason: ''
   })
 
   const emit = defineEmits<{
@@ -433,6 +436,7 @@
                   :revert-diff="revertDiff"
                   :creating="creating"
                   :reverting="reverting"
+                  :live-unknown-reason="liveUnknownReason"
                   @save="save"
                   @add-version="(event) => emit('add-version', event)"
                   @redeploy="(event) => emit('redeploy', event)"

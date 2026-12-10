@@ -114,7 +114,9 @@
                 />
               </span>
             </div>
-            <p class="text-label-sm text-(--text-muted)">Current version</p>
+            <p class="text-label-sm text-(--text-muted)">
+              {{ version.state === 'ready' ? 'Selected version' : 'Current version' }}
+            </p>
 
             <div
               v-if="version.state === 'draft' && editing"
