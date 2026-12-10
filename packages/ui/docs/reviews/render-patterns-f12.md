@@ -1,0 +1,94 @@
+# Slot forwarding and active state in list components (2026-12-10)
+
+Run Fase 1-2, lane perf-slots. ROADMAP "Plan to launch" 2.1 and M2.10 row 87; decisions F12-PF-1 to
+F12-PF-3 in `contributing/docs/DECISIONS.md`.
+
+The final audit of 2026-11-14 fixed two Vue render patterns only where it measured them:
+
+1. **Unstable slots.** A slot forwarded behind `v-if="$slots.x"` makes the child's slots dynamic, so
+   every child re-renders on any parent update (Tree expand 433 → 15 ms, `2f664f38c`).
+2. **Active state beside heavy data.** A hover or active index read in the same render as the
+   scales or rows rebuilds them and re-renders every item (Chart hover 1,367 → 16 ms, `24a6e53bb`;
+   Cards select-all 87 → 26 ms; Command active row, `d9ac2fdf4`).
+
+This review covers every recursive, list, hover or selection component the row names.
+
+## How it is measured
+
+Each component has a `renderUpdates` scenario in `perf-budgets.json`, run by
+`src/test/render-updates.test.ts`: mount about 1,000 items from a template fixture, change one
+item's active, selected, hovered or open state, and count the components that re-render
+(`beforeUpdate`). The count does not depend on the machine, so the budget is the measured count
+plus 2. The new scenarios live in `src/test/render-updates-lists.fixture.vue` and
+`src/test/render-updates-lists-cases.ts`; the 19 older ones stay in the first fixture. Timings for
+the fixed component are in `src/test/performance.test.ts`.
+
+## Pattern 1: slot forwarding
+
+No component forwards a slot behind a slots check inside a list or a recursive part. The search
+covered every `.vue` under `src/components` for `<template #x v-if="$slots…">`, slot spreads in
+render functions (`...(slots.x ? { x: slots.x } : {})`) and `v-for` over `$slots`. The only
+template-level `v-if` on a slot is `FieldSeparator`'s own default slot, which is not rendered in a
+list. `azion-ui/require-stable-slot-forwarding` runs at `error` in the `recommended`, `strict` and
+`performance` presets and in the repository's own lint, with no baseline, and `pnpm lint:ui` passes.
+
+## Pattern 2: active state
+
+| Component                              | Scenario                                               | Updates before | Updates after | Finding                                                                                              |
+| -------------------------------------- | ------------------------------------------------------ | -------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
+| NavigationMenu                         | `navigation-menu-200-hover`                            | 601            | 0             | Fixed (F12-PF-1): the list read its highlight style in its render, beside the items' slot            |
+| Table (composed)                       | `table-1k-select-one`                                  | 3              | 3             | Clean; rows memoized by the app (2,001 without `v-memo`, F12-PF-2)                                   |
+| Item.List                              | `item-list-1k-update-one`                              | 2              | 2             | Clean; rows memoized by the app (1,000 without `v-memo`, F12-PF-2)                                   |
+| Timeline                               | `timeline-1k-update-one`                               | 11             | 11            | Clean: one item and the 10 groups whose slot reads the loop variable                                 |
+| DropdownMenu                           | `dropdown-menu-1k-move`, `dropdown-menu-1k-items-move` | 0, 0           | 0, 0          | Clean: the highlight is DOM focus                                                                    |
+| ContextMenu (Menu)                     | `context-menu-1k-move`                                 | 0              | 0             | Clean: the same items as DropdownMenu                                                                |
+| LogViewer                              | `log-viewer-1k-update-one`                             | 5              | 5             | Clean: the content view and its copy button                                                          |
+| TransferList (PickList)                | `transfer-list-1k-select-one`                          | 3              | 3             | Clean                                                                                                |
+| BarList                                | `bar-list-1k-update-one`                               | 2              | 2             | Clean: one SVG                                                                                       |
+| SparkChart (Sparkline)                 | `spark-chart-100-update-one`                           | 2              | 2             | Clean: only the changed chart                                                                        |
+| Chart                                  | `chart-1k-active`                                      | 9              | 9             | Clean: only the hover parts (frame, series dots, crosshair, tooltip); grid, axes, area and line stay |
+| MapChart                               | `map-chart-1k-active`                                  | 4              | 4             | Clean                                                                                                |
+| DocTableOfContents (DocLayout outline) | `doc-table-of-contents-1k-active`                      | 2              | 2             | Clean                                                                                                |
+
+Already measured before this run, and still passing: Tree (`tree-1k-select`, 4), Tracker
+(`tracker-1k-active`, 2), CardList (`card-list-1k-select-one`, 2), Trace (`trace-1k-select`, 5),
+SidebarMenu (`sidebar-menu-1k-active`, 24: one section of rows each, never every row), Accordion
+(`accordion-200-open`, 10), Tabs (`tabs-200-switch`, 5), Command (`command-1k-move`,
+`command-1k-items-move`, 4 each), Select (`select-1k-move`, 0), Combobox (`combobox-1k-move`, 4),
+MultiSelect (`multi-select-1k-toggle-one`, 4), ConversationHistory (`conversation-history-1k-select`,
+3), DataTable (`data-table-500-select-one` 10, `data-table-500-update-one` 7), FlowDiagram
+(`flow-diagram-200-open` 5, `flow-diagram-200-update-one` 8). The R1 scenarios the brief excluded
+(`select-1k-reveal`, `listing-table-1k-reveal`, `data-table-500-*`, `flow-diagram-200-*`,
+`command-1k`) were not changed.
+
+HeroSection's topology scene (the "Topology" of row 87) has no state: hover is CSS only, so it has
+no scenario.
+
+## The fix: NavigationMenu
+
+`NavigationMenu.List` bound `:style="selectorStyle"` on its sliding highlight in the same template
+as `<slot />`. Hovering a link or moving the active link changes the highlight's position, so the
+list re-rendered, ran its slot again, and every `NavigationMenu.Item`, `Link` and `Trigger` under it
+re-rendered (the items' slots read the loop variable, so Vue forces them). The list now writes the
+highlight's style from a `watchEffect` on the element, outside its render.
+
+| Measure                              | Before   | After  |
+| ------------------------------------ | -------- | ------ |
+| Hover another of 200 links (updates) | 601      | 0      |
+| Hover 20 of 200 links (median of 5)  | 477.5 ms | 1.9 ms |
+| Mount 200 links                      | 104 ms   | 94 ms  |
+
+The compound grows 40 bytes gzip (`navigation-menu` 27.6 → 27.65 KB); a separate part component
+for the highlight cost more.
+
+## What the parts cannot fix
+
+A row the app writes in a `v-for` (`Table.Row`, `Item`, `NavigationMenu.Item`) re-renders each time
+the list's slot renders again, because Vue marks a slot that reads the loop variable as dynamic and
+forces the child to update. A state read anywhere in that slot (a `selected` flag, an `active` link)
+re-runs it. Measured: one selection in a 1,000-row composed Table re-renders 2,001 components,
+and one changed item in Item.List 1,000; with `v-memo` on each row the same changes re-render 3
+and 2. Where the state is read inside the row's own slot, `v-memo` cannot help: moving the active
+link of a 200-link NavigationMenu (`:active` on the `Link` inside each `Item`) re-renders 601
+components after the fix (904 before), because each `Item` runs that slot itself. `rules/azion-ui-performance.md` now
+tells apps to give large lists to the data-driven component or to memoize each row (F12-PF-2).
