@@ -105,6 +105,13 @@ export function readBlocks(pkgRoot) {
       errors.push(`${expectedId}/block.json: stability "${block.stability}" is not preview or ga`)
       continue
     }
+    const badVisual = (block.variants || []).find(
+      (v) => v.visual !== undefined && typeof v.visual !== 'boolean'
+    )
+    if (badVisual) {
+      errors.push(`${expectedId}/block.json: variant "${badVisual.name}" visual is not a boolean`)
+      continue
+    }
     const primarySfc = readText(join(dir, block.primary.file))
     const variants = (block.variants || []).map((v) => ({
       name: v.name,
