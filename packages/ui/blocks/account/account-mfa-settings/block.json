@@ -26,7 +26,7 @@
     "name": "Default",
     "file": "account-mfa-settings.vue"
   },
-  "files": ["parts/mfa-members-panel.vue", "sample.ts"],
+  "files": ["parts/mfa-members-panel.vue", "sample.ts", "mfa-settings-copy.ts"],
   "variants": [
     {
       "name": "Required",

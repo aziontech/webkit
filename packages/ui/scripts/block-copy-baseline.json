@@ -3,7 +3,6 @@
   "account/account-change-plan-drawer",
   "account/account-deployment-settings",
   "account/account-hierarchy",
-  "account/account-mfa-settings",
   "account/account-onboarding-form",
   "account/account-personal-tokens",
   "account/account-team-permissions",
