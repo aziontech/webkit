@@ -1,6 +1,6 @@
 # Vue 3.6 RC and TypeScript 7: compatibility spike (2026-12-10)
 
-Run Fase 1-2, lane test-gates, decision F12-TG-6. Report only: nothing here is adopted, and the
+Run "Phase 1-2", lane test-gates, decision F12-TG-6. Report only: nothing here is adopted, and the
 spike changes stay out of the repository. Both spikes ran on scratch copies of
 `fase12/test-gates` (Vitest 5.1.2, vue-tsc 3.4.1, TypeScript 6.0.3, Vite 8.4.2).
 
