@@ -13,7 +13,8 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-  import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
+  import { cloneResource, resolvedVersion } from './lib/release-impact'
+  import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from './lib/release-impact-copy'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
   import ReleaseResourceCard from './parts/release-resource-card.vue'
@@ -30,6 +31,9 @@
     ReleaseImpactSettings,
     ReleaseImpactVersion
   } from './types'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type ReleaseImpactLabels = Partial<ReleaseImpactCopy>
 
   export interface ReleaseImpactProps {
     /** The resources the release deploys; switches and version picks edit a local copy. Left out, the sample renders. */
@@ -52,6 +56,8 @@
     failedResource?: string
     /** Why that resource was refused, shown under its Version field. */
     failedReason?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ReleaseImpactLabels
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -67,7 +73,8 @@
     deployed: false,
     deployError: '',
     failedResource: '',
-    failedReason: ''
+    failedReason: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -80,6 +87,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
   const RUN_TOAST = 'release-impact-run'
   const runToast = (description: string) => ({ id: RUN_TOAST, description })
 
@@ -134,17 +142,17 @@
     )
   )
 
-  const impactSummary = computed(
-    () =>
-      `This release reaches ${plural(projects.value.length, 'project', 'projects')} ` +
-      `in ${plural(environments.value.length, 'environment', 'environments')} ` +
-      `through ${plural(impactTree.value.length, 'Deployment Setting', 'Deployment Settings')}.`
+  const impactSummary = computed(() =>
+    copy.value.impactSummary(
+      copy.value.projectsCount(projects.value.length),
+      copy.value.environmentsCount(environments.value.length),
+      copy.value.settingsCount(impactTree.value.length)
+    )
   )
 
   const blocker = computed(() => {
-    if (missing.value.length)
-      return `${missing.value[0].name} has no Ready version, so the release cannot be deployed.`
-    if (impactState.value === 'loading') return 'Computing impact…'
+    if (missing.value.length) return copy.value.missingVersion(missing.value[0].name)
+    if (impactState.value === 'loading') return copy.value.computingImpact
     return ''
   })
 
@@ -157,15 +165,16 @@
       .join(', ')
   )
 
-  const confirmBody = computed(
-    () =>
-      `${releaseLine.value} go into traffic on ${plural(projects.value.length, 'project', 'projects')} in ${environments.value.join(' and ')}. Resources left out keep the version they serve now.`
+  const confirmBody = computed(() =>
+    copy.value.confirmBody(
+      releaseLine.value,
+      copy.value.projectsCount(projects.value.length),
+      environments.value.join(copy.value.listJoin)
+    )
   )
 
   const unavailableMessage = computed(() =>
-    impactState.value === 'partial'
-      ? 'The projects list was truncated, so these numbers may be incomplete. You can still deploy.'
-      : props.error
+    impactState.value === 'partial' ? copy.value.truncated : props.error
   )
 
   const edit = async (event: MouseEvent) => {
@@ -191,8 +200,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Deploy release',
-    group: 'Page',
+    label: () => copy.value.deployRelease,
+    group: () => copy.value.shortcutGroup,
     when: () => canDeploy.value && !confirmOpen.value,
     handler: () => {
       confirmOpen.value = true
@@ -211,8 +220,8 @@
     (running) => {
       if (!running) return
       toast.loading(
-        'Deploying release…',
-        runToast(`${releaseLine.value}. It keeps running if you leave.`)
+        copy.value.runToastTitle,
+        runToast(copy.value.runToastDescription(releaseLine.value))
       )
     },
     { immediate: true }
@@ -238,8 +247,8 @@
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
       >
         <PageHeader
-          title="Review and deploy"
-          description="Check the resources this release deploys and everything it reaches, then deploy it."
+          :title="copy.title"
+          :description="copy.description"
           size="large"
         />
 
@@ -247,10 +256,11 @@
           key="alert-1"
           v-if="outcome === 'failed'"
           severity="danger"
-          :label="`The release wasn't deployed. ${deployError} Nothing changed in traffic.`"
+          :label="copy.deployFailed(deployError)"
         >
           <template #actions>
             <OutcomeActions
+              :labels="labels"
               @edit="edit"
               @redeploy="deploy"
             />
@@ -260,10 +270,11 @@
           key="alert-2"
           v-else-if="outcome === 'succeeded'"
           severity="success"
-          :label="`Release deployed. ${releaseLine} serve ${plural(projects.length, 'project', 'projects')} now.`"
+          :label="copy.deploySucceeded(releaseLine, copy.projectsCount(projects.length))"
         >
           <template #actions>
             <OutcomeActions
+              :labels="labels"
               @edit="edit"
               @redeploy="deploy"
             />
@@ -284,7 +295,7 @@
               tabindex="-1"
               class="text-title-sm text-(--text-default) focus-visible:outline-none"
             >
-              Resources
+              {{ copy.resources }}
             </h2>
 
             <ReleaseResourceCard
@@ -293,6 +304,7 @@
               v-model:card="cards[index]"
               :deploying="deploying"
               :failure="refused && card.name === failedResource ? failedReason : ''"
+              :labels="labels"
             />
           </section>
 
@@ -305,6 +317,7 @@
               :projects="projects"
               :environments="environments"
               :unavailable-message="unavailableMessage"
+              :labels="labels"
               @retry="(event: MouseEvent) => emit('retry', event)"
             />
           </div>
@@ -330,7 +343,7 @@
             v-else
             class="text-body-sm text-(--text-muted) max-md:hidden"
           >
-            Deploying puts every included resource into traffic at the version shown.
+            {{ copy.deployHint }}
           </p>
         </template>
         <template #actions>
@@ -340,7 +353,7 @@
             <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
               <Button
                 class="w-full"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 href="/services/web-app"
@@ -349,9 +362,9 @@
             </div>
             <ConfirmDialog
               v-model:open="confirmOpen"
-              title="Deploy this release?"
+              :title="copy.confirmTitle"
               :description="confirmBody"
-              confirm-label="Deploy release"
+              :confirm-label="copy.deployRelease"
               variant="primary"
               size="small"
               :disabled="!canDeploy"
@@ -370,7 +383,7 @@
                       shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
                     "
                   >
-                    {{ deploying ? 'Deploying…' : 'Deploy release' }}
+                    {{ deploying ? copy.deploying : copy.deployRelease }}
                     <span
                       v-if="!deploying && shortcutsEnabled"
                       class="max-lg:hidden"

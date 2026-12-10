@@ -144,4 +144,16 @@ describe('create-release-impact keyboard', () => {
     expect(pressShortcut('Enter').defaultPrevented).toBe(true)
     expect(await screen.findByRole('alertdialog')).toBeTruthy()
   })
+
+  it('renames its heading, impact and actions through labels', () => {
+    render(CreateReleaseImpact, {
+      props: {
+        labels: { title: 'Revisar e implantar', impact: 'Impacto', cancel: 'Cancelar' }
+      }
+    })
+    expect(screen.getByRole('heading', { name: 'Revisar e implantar' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Impacto' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Resources' })).toBeTruthy()
+  })
 })
