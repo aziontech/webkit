@@ -14,7 +14,8 @@ export interface ResourceNoun {
 }
 
 /** The cell recipe of a column, from the Tables pattern. */
-export type ResourceCellRecipe = 'name-link' | 'id' | 'status' | 'time' | 'link' | 'tags' | 'text'
+export type ResourceCellRecipe =
+  'name-link' | 'id' | 'status' | 'time' | 'link' | 'reference' | 'domain' | 'tags' | 'text'
 
 /** One column of the resource's list. */
 export interface ResourceColumn<T extends object> {
