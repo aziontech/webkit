@@ -64,6 +64,7 @@ import { feedbackReasonDialog } from './en/feedback-reason-dialog'
 import { field } from './en/field'
 import { fileDropzone } from './en/file-dropzone'
 import { filePreview } from './en/file-preview'
+import { fileSize } from './en/file-size'
 import { fileTokenGroup } from './en/file-token-group'
 import { filterMenu } from './en/filter-menu'
 import { flowDiagram } from './en/flow-diagram'
@@ -236,6 +237,7 @@ export {
   field,
   fileDropzone,
   filePreview,
+  fileSize,
   fileTokenGroup,
   filterMenu,
   flowDiagram,
@@ -409,6 +411,7 @@ export const en = {
   field,
   fileDropzone,
   filePreview,
+  fileSize,
   fileTokenGroup,
   filterMenu,
   flowDiagram,

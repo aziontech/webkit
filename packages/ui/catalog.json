@@ -13267,6 +13267,18 @@
    "examplesFile": "catalog/examples/file-preview.json",
    "docsFile": "catalog/components/file-preview.json"
   },
+  "file-size": {
+   "import": "@aziontech/ui/file-size",
+   "target": "./src/components/content/file-size/file-size.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/file-size",
+   "category": "content",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/file-size.json",
+   "docsFile": "catalog/components/file-size.json"
+  },
   "audio-player": {
    "import": "@aziontech/ui/audio-player",
    "target": "./src/components/content/audio-player/audio-player.vue",

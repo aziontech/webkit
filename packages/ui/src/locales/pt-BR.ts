@@ -787,6 +787,9 @@ export const ptBR: Messages = {
     transcript: 'Transcrição',
     retry: 'Tentar novamente'
   },
+  fileSize: {
+    unknown: 'Tamanho desconhecido'
+  },
   filePreview: {
     download: 'Baixar',
     loading: 'Carregando pré-visualização',

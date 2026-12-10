@@ -787,6 +787,9 @@ export const es: Messages = {
     transcript: 'Transcripción',
     retry: 'Intentar de nuevo'
   },
+  fileSize: {
+    unknown: 'Tamaño desconocido'
+  },
   filePreview: {
     download: 'Descargar',
     loading: 'Cargando vista previa',
