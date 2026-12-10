@@ -11,6 +11,7 @@ import {
   type RuleListSnapshot,
   snapshotOf
 } from '../lib/rule-list'
+import type { RuleListCopy } from '../lib/rule-list-copy'
 import type { RuleListEdit, RuleListRule } from '../view-rule-list.vue'
 
 /** The saved order of the rules and the edits made since. */
@@ -31,7 +32,8 @@ export function useRuleListDraft(
   draft: RuleListDraft,
   source: MaybeRefOrGetter<RuleListRule[]>,
   phases: MaybeRefOrGetter<RuleListPhaseOption[]>,
-  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>
+  defaultEdits: MaybeRefOrGetter<RuleListEdit[]>,
+  copy: MaybeRefOrGetter<RuleListCopy>
 ): UseRuleListDraftReturn {
   const snapshot = () => snapshotOf(draft, toValue(phases))
   const saved = ref<RuleListSnapshot>(snapshot())
@@ -56,7 +58,7 @@ export function useRuleListDraft(
   )
 
   const dirty = computed(() => JSON.stringify(snapshot()) !== JSON.stringify(saved.value))
-  const changes = computed(() => changesOf(draft, saved.value, toValue(phases)))
+  const changes = computed(() => changesOf(draft, saved.value, toValue(phases), toValue(copy)))
   const changeCount = computed(() =>
     changes.value.reduce((sum, phase) => sum + phase.items.length, 0)
   )

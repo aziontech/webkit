@@ -11,6 +11,7 @@
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
   import type { RuleListPhaseOption } from '../lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
   import type { RuleListRule } from '../view-rule-list.vue'
   import RuleMoveCell from './rule-move-cell.vue'
 
@@ -39,15 +40,19 @@
     reorder: UseRuleListReorderReturn
     /** The typed position and the Move menu. */
     positioning: UseRuleListPositionReturn
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<RuleListCopy>
   }
 
-  const props = defineProps<RulePhaseTableProps>()
+  const props = withDefaults(defineProps<RulePhaseTableProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     edit: [event: MouseEvent, rule: RuleListRule]
     'set-active': [rule: RuleListRule, value: boolean]
     'clear-search': []
   }>()
+
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
 
   const loadingRows = computed<RuleListRule[]>(() =>
     Array.from({ length: props.group.total || 3 }, (_, index) => ({
@@ -76,7 +81,7 @@
     :loading="loading"
     :reorderable="!narrow"
     :row-reorderable="reorderable(group.value)"
-    :aria-label="`${group.label} phase rules, in the order they run`"
+    :aria-label="copy.tableAriaLabel(group.label)"
     @update:data="(next: RuleListRule[]) => reorderRows(group.value, next)"
   >
     <template #cell-move="{ row }">
@@ -88,6 +93,7 @@
         :lock-reason="lockReason(group.value, row)"
         :position="position(group.value, row)"
         :pinned="pinned(group.value)"
+        :labels="labels"
         :can-move-up="canMove(group.value, position(group.value, row), -1)"
         :can-move-down="canMove(group.value, position(group.value, row), 1)"
         :position-value="positionValue(group.value, row)"
@@ -106,13 +112,13 @@
           variant="link"
           :label="row.name"
           data-rule-name
-          :aria-label="`Edit ${row.name}`"
+          :aria-label="copy.editRuleAriaLabel(row.name)"
           class="min-w-0"
           @click="(event: MouseEvent) => emit('edit', event, row)"
         />
         <Tag
           v-if="row.locked"
-          label="Default"
+          :label="copy.defaultTag"
           severity="neutral"
           size="small"
         />
@@ -127,14 +133,14 @@
           <Switch
             :model-value="row.active"
             :disabled="row.locked || saving"
-            :aria-label="`Run ${row.name}`"
+            :aria-label="copy.runRuleAriaLabel(row.name)"
             @update:model-value="(value: boolean) => emit('set-active', row, value)"
           />
           <Field.Label>
             <span
               class="text-body-sm max-md:sr-only"
               aria-hidden="true"
-              >{{ row.active ? 'Active' : 'Inactive' }}</span
+              >{{ row.active ? copy.active : copy.inactive }}</span
             >
           </Field.Label>
         </Field>
@@ -151,11 +157,11 @@
         :heading-level="3"
         size="small"
         icon="az az-search"
-        :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"
+        :title="copy.noMatchTitle(group.label.toLowerCase(), search.trim())"
       >
         <template #actions>
           <Button
-            label="Clear search"
+            :label="copy.clearSearch"
             variant="outline"
             size="small"
             @click="emit('clear-search')"

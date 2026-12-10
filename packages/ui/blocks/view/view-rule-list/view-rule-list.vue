@@ -19,13 +19,15 @@
   import { useRuleListPosition } from './composables/use-rule-list-position'
   import { useRuleListReorder } from './composables/use-rule-list-reorder'
   import {
-    ALL_PHASES,
     matchesSearch,
     pageDescription,
     phaseCount,
+    phasesFor,
     ruleColumns,
-    type RuleListDraft
+    type RuleListDraft,
+    subjectNameOf
   } from './lib/rule-list'
+  import { RULE_LIST_COPY, type RuleListCopy } from './lib/rule-list-copy'
   import RulePhaseTable from './parts/rule-phase-table.vue'
   import RuleReviewDialog from './parts/rule-review-dialog.vue'
   import { sampleApplicationRules, sampleFirewallRules } from './sample'
@@ -67,6 +69,9 @@
     active?: boolean
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type RuleListLabels = Partial<RuleListCopy>
+
   export interface RuleListProps {
     /** What runs the rules; it sets the phases and the copy. */
     subject?: RuleListSubject
@@ -86,6 +91,8 @@
     saving?: boolean
     /** Why the save failed, shown at the top of the review dialog; Save reads Save again. */
     saveError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: RuleListLabels
   }
 
   const props = withDefaults(defineProps<RuleListProps>(), {
@@ -97,7 +104,8 @@
     defaultSearch: '',
     defaultReviewOpen: false,
     saving: false,
-    saveError: ''
+    saveError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -108,11 +116,9 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const SUBJECT = computed(() => props.subject)
-  const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
-  const PHASES = computed(() =>
-    props.subject === 'firewall' ? ALL_PHASES.slice(0, 1) : ALL_PHASES
-  )
+  const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const subjectName = computed(() => subjectNameOf(props.subject, copy.value))
+  const PHASES = computed(() => phasesFor(props.subject, copy.value))
 
   const source = computed<RuleListRule[]>(
     () =>
@@ -132,7 +138,7 @@
     changeCount,
     markSaved,
     discard: discardDraft
-  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits)
+  } = useRuleListDraft(draft, source, PHASES, () => props.defaultEdits, copy)
 
   const loading = computed(() => props.loading)
   const saving = computed(() => props.saving)
@@ -140,7 +146,7 @@
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: 'Focus search',
+    label: () => copy.value.searchShortcut,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     when: () => !props.loading && !loadFailed.value,
     handler: () => searchEl.value?.focus()
@@ -176,11 +182,11 @@
 
   const listEl = ref<HTMLElement | null>(null)
   const { announcement, announce } = useRuleListAnnouncement()
-  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce)
+  const reorder = useRuleListReorder(draft, searching, saving, listEl, announce, copy)
   const positioning = useRuleListPosition(draft, reorder)
 
   const narrow = useNarrowViewport('(width < 48rem)')
-  const columns = computed(() => ruleColumns(narrow.value))
+  const columns = computed(() => ruleColumns(narrow.value, copy.value))
 
   const setActive = (item: RuleListRule, value: boolean) => {
     item.active = value
@@ -188,7 +194,7 @@
 
   const discard = () => {
     discardDraft()
-    announce('Changes discarded. The rules are back in their saved order.')
+    announce(copy.value.changesDiscarded)
   }
 
   const reviewOpen = ref(props.defaultReviewOpen)
@@ -229,8 +235,8 @@
       markSaved()
       reviewOpen.value = false
       setTimeout(() => listEl.value?.focus(), 0)
-      toast.success('Rule order saved.', {
-        description: `The ${SUBJECT.value} runs its rules in the new order.`
+      toast.success(copy.value.savedToast, {
+        description: copy.value.savedToastDescription(subjectName.value)
       })
     }
   )
@@ -240,14 +246,14 @@
   <div class="layout-boundary">
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Rules"
-        :description="PAGE_DESCRIPTION"
+        :title="copy.title"
+        :description="pageDescription(subject, copy)"
         size="small"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -255,7 +261,7 @@
             target="_blank"
           />
           <Button
-            label="Add rule"
+            :label="copy.addRule"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -269,7 +275,7 @@
         ref="listEl"
         tabindex="-1"
         class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
-        aria-label="Rules by phase"
+        :aria-label="copy.listAriaLabel"
       >
         <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
           <div class="min-w-36 grow basis-(--container-2xs)">
@@ -277,9 +283,9 @@
               ref="searchEl"
               v-model="search"
               size="medium"
-              placeholder="Search rules"
+              :placeholder="copy.searchPlaceholder"
               :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
-              aria-label="Search rules"
+              :aria-label="copy.searchAriaLabel"
               class="w-full"
               :disabled="loading || loadFailed"
             >
@@ -298,14 +304,14 @@
           key="load-error"
           severity="danger"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <Alert
           v-else-if="searching"
           key="searching"
           severity="info"
-          label="Reordering is off while a search narrows the list. Clear the search to change the order rules run in."
+          :label="copy.searchingNotice"
         />
 
         <Card
@@ -326,7 +332,7 @@
               >
                 <Accordion.Trigger :heading-level="2">
                   <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate">{{ group.label }} phase</span>
+                    <span class="truncate">{{ copy.phaseTitle(group.label) }}</span>
                     <span
                       class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
                       :data-loading="loading || null"
@@ -338,7 +344,7 @@
                         height="var(--size-3)"
                       />
                       <span class="in-data-[loading]:sr-only">{{
-                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                        phaseCount(group.items.length, group.total, searching, copy, loading)
                       }}</span>
                     </span>
                   </span>
@@ -355,6 +361,7 @@
                       :search="search"
                       :reorder="reorder"
                       :positioning="positioning"
+                      :labels="labels"
                       @edit="(event, rule) => emit('edit', event, rule)"
                       @set-active="setActive"
                       @clear-search="search = ''"
@@ -363,12 +370,12 @@
                       :heading-level="3"
                       v-else
                       size="small"
-                      :title="`No ${group.label.toLowerCase()} rules yet`"
-                      :description="`Add a rule to act on every ${group.label.toLowerCase()} this ${SUBJECT} handles.`"
+                      :title="copy.phaseEmptyTitle(group.label)"
+                      :description="copy.phaseEmptyDescription(group.label, subjectName)"
                     >
                       <template #actions>
                         <Button
-                          label="Add rule"
+                          :label="copy.addRule"
                           icon="az az-plus"
                           variant="outline"
                           size="medium"
@@ -398,12 +405,11 @@
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
-        {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved
-        yet.
+        {{ copy.unsavedChanges(changeCount) }}
         <template #actions>
           <Button
             type="button"
-            label="Discard"
+            :label="copy.discard"
             variant="outline"
             size="medium"
             :disabled="saving"
@@ -417,7 +423,7 @@
             @click="openReview"
             :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
-            Review changes
+            {{ copy.reviewChanges }}
             <span
               v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"
@@ -438,10 +444,11 @@
     <RuleReviewDialog
       v-model:open="reviewOpen"
       :changes="changes"
-      :subject="SUBJECT"
+      :subject="subject"
       :saving="saving"
       :save-failed="saveFailed"
       :save-error="saveError"
+      :labels="labels"
       @save="save"
     />
   </div>

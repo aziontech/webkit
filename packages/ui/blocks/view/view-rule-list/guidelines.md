@@ -176,6 +176,7 @@ Reduced states the page handles:
 - **Disabled reasons:** "The default rule runs first and stays first.", "Clear the search to change the order rules run in.", "There is no other rule in this phase to move it past."
 - **Announcements:** "Docs rewrite moved to position 3 of 5 in the Request phase.", "Changes discarded. The rules are back in their saved order."
 - **Save bar:** "3 changes to the rules, not saved yet." with Discard and Review changes.
+- **Translate or reword through `labels`:** every string lives in `lib/rule-list-copy.ts`; pass `labels` with any key (`{ addRule: 'Adicionar regra' }`) to replace it.
 - **Review lines:** "<Rule> moves from position 5 to 3.", "<Rule> is turned on."
 - **Failure:** "The new order wasn't saved. The rules still run in the saved order; save again to apply it."
 - **Success toast:** "Rule order saved." with "The application runs its rules in the new order."
