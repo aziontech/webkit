@@ -23,6 +23,22 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => labelOf(button) === text
   ) as HTMLButtonElement
 describe('account/tokens', () => {
+  it('rewords the page and the statuses through labels', () => {
+    const view = render(Tokens, {
+      props: {
+        labels: {
+          title: 'Tokens pessoais',
+          createToken: 'Criar token pessoal',
+          statusActive: 'Ativo'
+        }
+      }
+    })
+    expect(view.getByText('Tokens pessoais')).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Criar token pessoal' })).toBeTruthy()
+    expect(view.getAllByText('Ativo').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Revoked').length).toBeGreaterThan(0)
+  })
+
   it('counts the relative times from the sample clock, so a server render matches the browser', () => {
     const view = render(Tokens)
     const lastUsed = [

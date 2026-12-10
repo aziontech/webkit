@@ -14,27 +14,37 @@
     CollectionPaginationProps,
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { PersonalTokensToken } from '../account-personal-tokens.vue'
+  import { PERSONAL_TOKENS_COPY, type PersonalTokensCopy } from '../personal-tokens-copy'
 
   /** One row of the tokens table. */
   export type PersonalTokensRow = PersonalTokensToken & { status: string; expires: string }
 
-  defineProps<{
-    tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<PersonalTokensRow, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      statusOf: (token: PersonalTokensToken) => { label: string; severity: TagSeverity }
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<PersonalTokensCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     action: [value: DropdownMenuItemValue, row: PersonalTokensRow]
     clear: []
   }>()
 
+  const copy = computed<PersonalTokensCopy>(() => ({ ...PERSONAL_TOKENS_COPY, ...props.labels }))
+
+  const ended = (row: PersonalTokensRow) => row.revoked || props.statusOf(row).severity === 'danger'
+
   const removalOf = (row: PersonalTokensRow): DropdownMenuItemValue =>
-    !row.revoked && row.status !== 'Expired' ? 'revoke' : 'delete'
+    ended(row) ? 'delete' : 'revoke'
 
   const tokensTableEl = ref<TableExposed<PersonalTokensRow> | null>(null)
 
@@ -52,7 +62,7 @@
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Personal tokens"
+        :aria-label="copy.tableAriaLabel"
         @row-remove="(_event, row) => emit('action', removalOf(row), row)"
       >
         <template #cell-name="{ row, value }">
@@ -79,7 +89,7 @@
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >No description</span
+            >{{ copy.noDescription }}</span
           >
         </template>
         <template #cell-status="{ row }">
@@ -91,7 +101,7 @@
         <template #cell-expires="{ row, value }">
           <span
             class="text-body-sm text-(--text-default) data-[ended]:text-(--text-muted)"
-            :data-ended="row.revoked || row.status === 'Expired' || null"
+            :data-ended="ended(row) || null"
             >{{ value }}</span
           >
         </template>
@@ -103,7 +113,7 @@
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Never used</span
+            >{{ copy.neverUsed }}</span
           >
         </template>
         <template #cell-createdAt="{ row }">
@@ -113,7 +123,7 @@
           />
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.actions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -122,11 +132,11 @@
           >
             <DropdownMenu.Group
               key="dropdown-menu.group-1"
-              v-if="!row.revoked && row.status !== 'Expired'"
+              v-if="!ended(row)"
             >
               <DropdownMenu.Item
                 value="revoke"
-                label="Revoke"
+                :label="copy.revoke"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -136,7 +146,7 @@
             >
               <DropdownMenu.Item
                 value="delete"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -146,12 +156,12 @@
           <EmptyState
             size="small"
             icon="az az-search"
-            title="No matching tokens"
-            description="No token matches these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"
