@@ -53,6 +53,7 @@
     "parts/change-plan-compare.vue",
     "parts/upgrade-address-card.vue",
     "parts/upgrade-charge-card.vue",
+    "parts/upgrade-footer.vue",
     "parts/upgrade-included.vue",
     "parts/upgrade-payment-card.vue",
     "parts/upgrade-terms-field.vue"

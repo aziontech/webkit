@@ -3,12 +3,10 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { toast } from '@aziontech/ui/toast'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import {
@@ -23,6 +21,7 @@
   import ChangePlanCompare from './parts/change-plan-compare.vue'
   import UpgradeAddressCard from './parts/upgrade-address-card.vue'
   import UpgradeChargeCard from './parts/upgrade-charge-card.vue'
+  import UpgradeFooter from './parts/upgrade-footer.vue'
   import UpgradeIncluded from './parts/upgrade-included.vue'
   import UpgradePaymentCard from './parts/upgrade-payment-card.vue'
   import UpgradeTermsField from './parts/upgrade-terms-field.vue'
@@ -191,7 +190,6 @@
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const upgradeFormEl = ref<HTMLFormElement | null>(null)
 
   const copy = computed<ChangePlanDrawerCopy>(() => ({
@@ -457,41 +455,11 @@
             </div>
           </div>
         </PanelBody>
-        <PanelFooter>
-          <div
-            class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:items-center md:justify-end"
-          >
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                :label="copy.cancel"
-                variant="outline"
-                size="medium"
-                :disabled="submitting"
-                @click="upgradeOpen = false"
-              />
-            </div>
-            <div class="w-full md:w-fit">
-              <Button
-                class="w-full"
-                variant="primary"
-                size="medium"
-                :loading="submitting"
-                type="submit"
-                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
-              >
-                {{ copy.upgrade }}
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
-        </PanelFooter>
+        <UpgradeFooter
+          :submitting="submitting"
+          :labels="labels"
+          @cancel="upgradeOpen = false"
+        />
       </form>
     </DrawerContent>
   </Drawer>
