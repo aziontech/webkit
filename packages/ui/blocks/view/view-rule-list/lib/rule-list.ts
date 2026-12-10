@@ -45,6 +45,11 @@ export const ALL_PHASES: RuleListPhaseOption[] = [
   { value: 'response', label: 'Response' }
 ]
 
+export const PHASE_NOUNS: Record<RuleListPhase, string> = {
+  request: 'request',
+  response: 'response'
+}
+
 export const phaseLabel = (phase: RuleListPhase) =>
   ALL_PHASES.find((item) => item.value === phase)?.label ?? phase
 

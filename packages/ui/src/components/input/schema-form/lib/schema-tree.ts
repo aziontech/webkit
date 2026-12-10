@@ -2,9 +2,12 @@ import type { SchemaFormNode, SchemaFormSchema, SchemaFormTree, SchemaFormUi } f
 import { buildNodes } from './schema-nodes'
 import { getAt, isRecord, parentPath, setAt } from './schema-paths'
 
+const isGroup = (node: SchemaFormNode) =>
+  node.widget === 'fieldset' || node.widget === 'section' || node.widget === 'row'
+
 const valuePaths = (nodes: SchemaFormNode[]): string[] =>
   nodes.flatMap((node) => {
-    if (node.widget === 'fieldset' || node.widget === 'section') return valuePaths(node.children)
+    if (isGroup(node)) return valuePaths(node.children)
     return [node.path, ...node.variants.flatMap((variant) => valuePaths(variant.children))]
   })
 
@@ -37,7 +40,7 @@ export function expand(
       hidden.push(...valuePaths([node]))
       return []
     }
-    if (node.widget === 'fieldset' || node.widget === 'section') {
+    if (isGroup(node)) {
       const children = visit(node.children)
       return children.length || node.widget === 'fieldset' ? [{ ...node, children }] : []
     }
@@ -58,7 +61,7 @@ export function seedDefaults(
   let seeded = false
   const visit = (list: SchemaFormNode[]) => {
     for (const node of list) {
-      if (node.widget === 'fieldset' || node.widget === 'section') {
+      if (isGroup(node)) {
         visit(node.children)
         continue
       }
@@ -73,7 +76,7 @@ export function seedDefaults(
 
 export function leavesOf(nodes: SchemaFormNode[]): SchemaFormNode[] {
   return nodes.flatMap((node) => {
-    if (node.widget === 'fieldset' || node.widget === 'section') return leavesOf(node.children)
+    if (isGroup(node)) return leavesOf(node.children)
     if (node.widget === 'repeat') return [node, ...node.entries.flatMap(leavesOf)]
     return [node]
   })

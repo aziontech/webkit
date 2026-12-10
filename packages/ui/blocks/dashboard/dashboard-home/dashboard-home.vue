@@ -117,14 +117,29 @@
   const panelDefinitions: {
     key: PanelKey
     label: string
+    noun: string
     path: string
     recent: boolean
     marked: boolean
   }[] = [
-    { key: 'projects', label: 'Projects', path: '/projects', recent: false, marked: true },
-    { key: 'resources', label: 'Resources', path: '/resources', recent: false, marked: false },
-    { key: 'domains', label: 'Domains', path: '', recent: false, marked: false },
-    { key: 'recents', label: 'Recents', path: '', recent: true, marked: false }
+    {
+      key: 'projects',
+      label: 'Projects',
+      noun: 'projects',
+      path: '/projects',
+      recent: false,
+      marked: true
+    },
+    {
+      key: 'resources',
+      label: 'Resources',
+      noun: 'resources',
+      path: '/resources',
+      recent: false,
+      marked: false
+    },
+    { key: 'domains', label: 'Domains', noun: 'domains', path: '', recent: false, marked: false },
+    { key: 'recents', label: 'Recents', noun: 'recents', path: '', recent: true, marked: false }
   ]
 
   const failed = computed(() => props.error !== '')

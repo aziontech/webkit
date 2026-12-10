@@ -62,10 +62,12 @@
     () =>
       tables.value.find((table) => table.id === selectedTableId.value) ?? tables.value[0] ?? null
   )
+
   const onDeleteRows = (
     event: Event,
     payload: { table: QueryEditorTable; rows: QueryEditorRow[] }
   ) => emit('delete-rows', event, payload)
+
   const onDeleteTable = (event: Event, table: QueryEditorTable) =>
     emit('delete-table', event, table)
   const importOpen = ref(props.defaultOpen)

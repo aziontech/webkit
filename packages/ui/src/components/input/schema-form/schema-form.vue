@@ -61,7 +61,7 @@
     schema: SchemaFormSchema
     /** Server or external messages by field path; a field shows its message until it is edited. */
     errors?: SchemaFormErrors
-    /** Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options and sections. */
+    /** Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows. */
     ui?: Record<string, SchemaFormUi>
     /** When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. */
     validateOn?: SchemaFormValidateOn

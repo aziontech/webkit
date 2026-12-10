@@ -229,6 +229,36 @@ function sectioned(
   ]
 }
 
+const ROW_WIDGETS = new Set(['fieldset', 'section', 'repeat', 'map'])
+
+const fitsRow = (node: SchemaFormNode | undefined): node is SchemaFormNode =>
+  node !== undefined && !ROW_WIDGETS.has(node.widget) && node.variants.length === 0
+
+function placeRow(nodes: SchemaFormNode[], keys: string[], path: string): SchemaFormNode[] {
+  const members = keys.map((name) => nodes.find((node) => node.key === name)).filter(fitsRow)
+  if (members.length < 2) return nodes
+  const first = nodes.find((node) => members.includes(node))
+  const row: SchemaFormNode = { ...blankNode(path, path, path), widget: 'row', children: members }
+  return nodes.flatMap((node) => {
+    if (node === first) return [row]
+    return members.includes(node) ? [] : [node]
+  })
+}
+
+function rowed(
+  nodes: SchemaFormNode[],
+  rows: string[][] | undefined,
+  base: string
+): SchemaFormNode[] {
+  if (!rows?.length) return nodes
+  return rows.reduce(
+    (list, keys, index) => placeRow(list, keys, joinPath(base, `#row-${index}`)),
+    nodes.map((node) =>
+      node.widget === 'section' ? { ...node, children: rowed(node.children, rows, base) } : node
+    )
+  )
+}
+
 function fieldNode(
   key: string,
   raw: SchemaFormSchema,
@@ -293,5 +323,5 @@ export function buildNodes(
           )
     )
     .filter((node): node is SchemaFormNode => node !== null)
-  return sectioned(nodes, objectUi.sections, base)
+  return rowed(sectioned(nodes, objectUi.sections, base), objectUi.rows, base)
 }

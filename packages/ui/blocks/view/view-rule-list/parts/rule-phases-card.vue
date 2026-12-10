@@ -8,7 +8,7 @@
 
   import type { UseRuleListPositionReturn } from '../composables/use-rule-list-position'
   import type { UseRuleListReorderReturn } from '../composables/use-rule-list-reorder'
-  import { phaseCount } from '../lib/rule-list'
+  import { PHASE_NOUNS, phaseCount } from '../lib/rule-list'
   import type { RuleListPhase, RuleListRule, RuleListSubject } from '../view-rule-list.vue'
   import RulePhaseTable, { type RulePhaseGroup } from './rule-phase-table.vue'
 
@@ -104,11 +104,11 @@
                 v-else
                 :heading-level="3"
                 size="small"
-                :title="`No ${group.label.toLowerCase()} rules ${readonly ? 'in this version' : 'yet'}`"
+                :title="`No ${PHASE_NOUNS[group.value]} rules ${readonly ? 'in this version' : 'yet'}`"
                 :description="
                   readonly
-                    ? `This version runs no rule on a ${group.label.toLowerCase()}, and it can't change.`
-                    : `Add a rule to act on every ${group.label.toLowerCase()} this ${subject} handles.`
+                    ? `This version runs no rule on a ${PHASE_NOUNS[group.value]}, and it can't change.`
+                    : `Add a rule to act on every ${PHASE_NOUNS[group.value]} this ${subject} handles.`
                 "
               >
                 <template

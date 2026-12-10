@@ -154,7 +154,7 @@
                       size="large"
                       class="w-full"
                       :disabled="disabled"
-                      :placeholder="`Select a ${argument.label.toLowerCase()}`"
+                      :placeholder="argument.placeholder"
                       required
                       :invalid="argumentMissing(item, argument.field)"
                       :display-value="(value) => optionLabelIn(argument.source, value)"

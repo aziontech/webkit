@@ -90,10 +90,10 @@
   const range = defineModel<WafTuningRange>('range', { default: '24h' })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const RANGES: { value: WafTuningRange; label: string }[] = [
-    { value: '1h', label: 'Last hour' },
-    { value: '24h', label: 'Last 24 hours' },
-    { value: '7d', label: 'Last 7 days' }
+  const RANGES: { value: WafTuningRange; label: string; noun: string }[] = [
+    { value: '1h', label: 'Last hour', noun: 'last hour' },
+    { value: '24h', label: 'Last 24 hours', noun: 'last 24 hours' },
+    { value: '7d', label: 'Last 7 days', noun: 'last 7 days' }
   ]
   const WIDEST_RANGE: WafTuningRange = '7d'
 
@@ -134,6 +134,7 @@
   const sorting = ref([{ id: 'hits', desc: true }])
 
   const rangeLabel = (value: string) => RANGES.find((item) => item.value === value)?.label ?? ''
+  const rangeNoun = (value: string) => RANGES.find((item) => item.value === value)?.noun ?? ''
   const minimumHits = computed(() => threshold.value)
 
   const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
@@ -295,15 +296,15 @@
             <EmptyState
               v-if="noMatches"
               icon="az az-shield"
-              :title="`No matches in the ${rangeLabel(range).toLowerCase()}`"
-              :description="`This rule set matched no request in the ${rangeLabel(range).toLowerCase()}. Widen the time range, or come back as traffic arrives.`"
+              :title="`No matches in the ${rangeNoun(range)}`"
+              :description="`This rule set matched no request in the ${rangeNoun(range)}. Widen the time range, or come back as traffic arrives.`"
             >
               <template
                 v-if="range !== WIDEST_RANGE"
                 #actions
               >
                 <Button
-                  :label="`Show the ${rangeLabel(WIDEST_RANGE).toLowerCase()}`"
+                  :label="`Show the ${rangeNoun(WIDEST_RANGE)}`"
                   variant="outline"
                   size="small"
                   @click="range = WIDEST_RANGE"
@@ -371,7 +372,7 @@
                   v-else
                   size="small"
                   title="No rule reaches the minimum"
-                  :description="`No rule matched ${formatHits(minimumHits)} times or more in the ${rangeLabel(range).toLowerCase()}. Lower the minimum hits or widen the time range.`"
+                  :description="`No rule matched ${formatHits(minimumHits)} times or more in the ${rangeNoun(range)}. Lower the minimum hits or widen the time range.`"
                 />
               </template>
             </DataTable>

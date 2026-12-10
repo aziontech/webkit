@@ -171,7 +171,7 @@
                       size="large"
                       class="w-full"
                       :disabled="submitting"
-                      :placeholder="`Select a ${selectArgument(behavior.type).label.toLowerCase()}`"
+                      :placeholder="selectArgument(behavior.type).placeholder"
                       required
                       :invalid="argumentMissing(behavior, selectArgument(behavior.type).field)"
                       :display-value="

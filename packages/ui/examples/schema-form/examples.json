@@ -9,7 +9,7 @@
     },
     {
       "name": "WithValidation",
-      "summary": "The default submit timing: nothing turns red until Save calls `validate()`, which shows every message and focuses the first invalid field. A nested object renders as a fieldset with its own legend, and a server message passed in `errors` by path (`origin.host`) stays on its field until the field is edited.",
+      "summary": "The default submit timing: nothing turns red until Save calls `validate()`, which shows every message and focuses the first invalid field. A nested object renders as a fieldset with its own legend, its Host and Port side by side (`ui[path].rows`, one column on a narrow form), and a server message passed in `errors` by path (`origin.host`) stays on its field until the field is edited.",
       "file": "with-validation.vue"
     },
     {

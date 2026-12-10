@@ -5945,3 +5945,5 @@ Budget-raise: page-header 1.1 KB → 1.15 KB (measured 1.14 KB): the `headingLev
 `TableCellStatus` renders a `StatusIndicator` (a severity dot and the word, a spinner while `loading`) instead of a `Tag`, so a status reads the same in a table and on a detail page (F12-CC-7). The cell now carries the indicator, its `Spinner` and its locale fallback.
 
 Budget-raise: table-cell-status 1.42 KB → 2.35 KB (measured 2.31 KB): the cell renders StatusIndicator (dot, spinner for `loading`, the locale fallback label) in place of Tag (F12-CC-7).
+
+Budget-raise: schema-form 74.5 KB → 74.8 KB (measured 74.70 KB): SchemaForm places related fields side by side with `ui[path].rows`, a row grid that stacks below 408 px of form width (DECISIONS F12-SL-1).
