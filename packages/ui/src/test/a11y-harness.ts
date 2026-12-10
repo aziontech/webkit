@@ -106,13 +106,23 @@ function namedFromItsLabel(target: axe.NodeResult['target']): boolean {
 }
 
 function withoutDescriptiveText(violations: axe.Result[]): axe.Result[] {
-  return violations
-    .map((violation) =>
-      violation.id === 'label-content-name-mismatch'
-        ? { ...violation, nodes: violation.nodes.filter((node) => !namedFromItsLabel(node.target)) }
-        : violation
-    )
-    .filter((violation) => violation.nodes.length > 0)
+  if (!violations.some((violation) => violation.id === 'label-content-name-mismatch'))
+    return violations
+  axe.setup(document.body)
+  try {
+    return violations
+      .map((violation) =>
+        violation.id === 'label-content-name-mismatch'
+          ? {
+              ...violation,
+              nodes: violation.nodes.filter((node) => !namedFromItsLabel(node.target))
+            }
+          : violation
+      )
+      .filter((violation) => violation.nodes.length > 0)
+  } finally {
+    axe.teardown()
+  }
 }
 
 const SETTLED_MOTION =
