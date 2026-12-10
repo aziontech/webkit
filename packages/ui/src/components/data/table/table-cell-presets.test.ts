@@ -47,8 +47,8 @@ describe('Table', () => {
       expect(empty.getByText('—')).toBeTruthy()
     })
 
-    it('CellStatus isolates the label direction for app data', () => {
-      const view = render(TableCellStatus, { props: { label: 'production' } })
+    it('CellCategory isolates the label direction for app data', () => {
+      const view = render(TableCellCategory, { props: { label: 'production' } })
       expect(view.getByText('production').getAttribute('dir')).toBe('auto')
     })
 
