@@ -164,13 +164,13 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## Copy
 
-- **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
+- **Trigger, title, commit:** one string, `Add <object>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
 - **Options:** labels name the choice, descriptions one sentence, e.g. "Use your own DNS and point it to this resource."
 - **Helper text:** states the consequence of the current value, e.g. "Production publishes with the Deployment Settings set to Single."
 - **Required:** "This field is required."
-- **Create option:** `Create <Object>` at the foot of the select, e.g. "Create environment".
+- **Create option:** `Create <object>` at the foot of the select, e.g. "Create environment".
 - Follow `skills/azion-ui-microcopy` and `skills/azion-ui-errors`: sentence case, no em dash, no "please", select rather than pick.
 
 ## Accessibility

@@ -204,7 +204,7 @@ state yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI 
 ## Copy
 
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
+- **Create action:** `Create <object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".

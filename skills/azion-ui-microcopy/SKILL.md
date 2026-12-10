@@ -84,13 +84,11 @@ Three exceptions, and only three:
    `Firewall`, `Connectors`, `Network Lists`, `Custom Pages`, `Functions`, `Edge DNS`,
    `Object Storage`, `SQL Database`, `Variables`. The same word lowercases **inside a sentence**,
    where it means the generic thing rather than the entity: `Select a network list` refers to an item,
-   `Network Lists` is the page that holds them. It does **not** lowercase in a create action, where
-   the noun is the entity being brought into existence and the label has to match the page it opens —
-   `Create Network List`, not `Create network list`. See section 5.
+   `Network Lists` is the page that holds them. An action names one item, so it lowercases too:
+   `Create network list`, `Add cache settings`, `Delete workload`. See section 5.
    A label built from data (a generic list, create or delete screen for many resources) keeps this
-   rule by storing each noun in every form the copy needs (`Network List` for the entity,
-   `network list` inside a sentence, `Network Lists` for the page) and picking the form by
-   position. Code never changes the case of a noun: no `.toLowerCase()`, `.toUpperCase()` or
+   rule by storing each noun in every form the copy needs (`network list` for an item, in a sentence
+   or an action, `Network Lists` for the page) and picking the form by position. Code never changes the case of a noun: no `.toLowerCase()`, `.toUpperCase()` or
    title-casing of a key (`Create waf`, `Create crl`, `Tls`). A label is never a humanized API key.
 3. **Acronyms** are uppercase: `API`, `DNS`, `TLS`, `WAF`, `HTTP`, `URL`, `JSON`, `TTL`, `CNAME`.
 
@@ -211,7 +209,7 @@ every future screen.
 
 ## 5. Actions
 
-- **A button names its action, verb first**, in the reader's terms: `Deploy`, `Create Workload`,
+- **A button names its action, verb first**, in the reader's terms: `Deploy`, `Create workload`,
   `Include dependencies`. Never `OK`, `Submit`, `Yes`, `Continue` when a real verb exists.
 - **At most three words.** A button is never a sentence.
 - **A destructive confirmation repeats the verb and names the object.** The title asks, the body
@@ -228,10 +226,10 @@ Every list has one create action, and its label is decided by **where the list s
 whoever built the page. Three shapes were in use across the Console for the same act: `New Workload`,
 `Create bucket`, and a bare `Connector` with a plus icon. Only one is correct.
 
-| The list is…                                                                | Label                  | Examples                                                                        |
-| --------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
-| A **module the sidebar routes to** (Applications, Workloads, Functions, …)  | `Create <Object>`      | `Create Application`, `Create Function`, `Create Network List`, `Create Bucket` |
-| A **tab or section inside a resource** (an application's Cache Settings, …) | `Add <Product Module>` | `Add Cache Settings`, `Add Device Group`, `Add Functions Instance`, `Add Rule`  |
+| The list is…                                                                | Label             | Examples                                                                        |
+| --------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------- |
+| A **module the sidebar routes to** (Applications, Workloads, Functions, …)  | `Create <object>` | `Create application`, `Create function`, `Create network list`, `Create bucket` |
+| A **tab or section inside a resource** (an application's Cache Settings, …) | `Add <object>`    | `Add cache settings`, `Add device group`, `Add function instance`, `Add rule`   |
 
 - **`Create` at module level, `Add` inside a resource.** At module level the reader brings an object
   into existence in the collection they navigated to. Inside a resource they attach a configuration
@@ -240,22 +238,19 @@ whoever built the page. Three shapes were in use across the Console for the same
   rows disagree about.
 - **Never a bare noun.** `Connector` under a plus icon is not a label. The icon is not the verb.
 - **Never `New`.** `New Workload` and `New release` use the banned verb from section 4.
-- **The object keeps its entity capitalization, in both rows.** The noun after the verb names a
-  Console entity — the thing the sidebar, the page title and the breadcrumb already name — so it is
-  written the way that entity is written: `Create Workload`, `Create Network List`,
-  `Add Cache Settings`, `Add Functions Instance`. Acronyms stay uppercase: `Create WAF Rule Set`.
-  This is the **product-name exception in section 2**, not a departure from it; a create label is one
-  of the few places sentence case does not reach, because every word after the verb belongs to an
-  entity's name. It also keeps a module page and a tab inside it reading as one system —
-  `Create Application` over `Add Cache Settings` — instead of splitting on a casing rule the reader
-  has no way to see.
-- **Sentence case still governs everything that is not the entity.** A verb that takes no entity is
-  sentence case like any other button (`Create and deploy`), and a repeater control inside a form
-  adds a row rather than an entity, so it stays lowercase: `Add column`, `Add field`, `Add criteria`,
-  `Add behavior`.
+- **The label is sentence case, in both rows.** The verb takes one item of the module, not the
+  module's name, so the object lowercases like any common noun: `Create workload`,
+  `Create network list`, `Add cache settings`, `Add function instance`, the way Cloudscape, Material,
+  Atlassian and GOV.UK write actions. Only what is always capitalized stays so: `Azion`, an Azion
+  product named as the product (`Configure Object Storage`), and acronyms (`Create WAF rule set`).
+  The module keeps its own name where it names the module (the rail row, the page title
+  `Network Lists`), so the page and its action read as the place and one thing in it.
+- **One casing, every button.** A verb that takes no object (`Create and deploy`) and a repeater
+  control inside a form (`Add column`, `Add field`, `Add criteria`, `Add behavior`) follow the same
+  sentence case as the create button, so no label depends on a casing rule the reader cannot see.
 - **The label does not change on the way in.** The create page's title and breadcrumb, the drawer's
   title, and the confirm button repeat the trigger's string exactly. A button reading
-  `Create Variable` that opens a drawer titled `Add Environment Variable` is two names for one act.
+  `Create variable` that opens a drawer titled `Add environment variable` is two names for one act.
 - **The empty state's action is that same button.** A module's first use call to action carries the
   identical label as the heading's create button, because it starts the identical flow.
 
@@ -314,7 +309,7 @@ let it breathe wider. Never write long and rely on truncation.
 - A repeated per row caveat was consolidated into one `Alert`.
 - One word per concept, checked against the verb and noun tables, including the settled renames.
 - Every button names a real action, verb first, three words or fewer; `Cancel` is `Cancel`.
-- The create button is `Create <Object>` (the entity's own casing, rule 2) at module level, `Add <Product Module>` inside a
+- The create button is `Create <object>` (sentence case) at module level, `Add <object>` inside a
   resource, and the same string appears on the page or drawer it opens.
 - Every error says what happened and what to do next; every success names the object.
 - Nav item, page title, breadcrumb, and document title use one identical name.

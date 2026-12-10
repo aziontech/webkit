@@ -189,7 +189,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
 - **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add function instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
 - **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
 - **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add version".
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."

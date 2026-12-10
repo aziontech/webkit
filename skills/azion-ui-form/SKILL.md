@@ -901,8 +901,8 @@ Canonical pattern:
 A drawer form whose `Select` points at a resource or an item that the user may not have created yet. Rather than sending them away to make it — and losing everything they've typed in the parent —
 a "Create …" affordance in the `Select`'s footer opens a **second, smaller drawer** on top. The child
 creates the item, appends it to the `Select`'s options, selects it back into the parent, and closes; the
-parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add Rule → Origin →
-Create Origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
+parent form is exactly as the user left it. This is the pattern behind _Rules Engine → Add rule → Origin →
+Create origin_ on a resource (`create/create-drawer`, variant `NestedDrawer`): the rule and the
 origin both live inside the storefront resource, so both create in a drawer.
 
 **First-level resources too.** When the missing thing is a first-level resource (a Certificate, a
@@ -1002,7 +1002,7 @@ Canonical pattern:
         <Select.Item
           :value="CREATE_ORIGIN"
           icon="az az-circle-plus"
-          >Create Origin</Select.Item
+          >Create origin</Select.Item
         >
       </template>
     </Select.Content>
@@ -1017,7 +1017,7 @@ Canonical pattern:
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create Origin"
+        aria-label="Create origin"
         novalidate
         @submit.prevent="submitChild"
       >
@@ -1028,7 +1028,7 @@ Canonical pattern:
           <legend class="sr-only">Create origin</legend>
           <!-- Approach A ItemGroup sections here: Name, Address -->
         </fieldset>
-        <!-- PanelFooter: Cancel + Create Origin type="submit" :loading="childSubmitting" -->
+        <!-- PanelFooter: Cancel + Create origin type="submit" :loading="childSubmitting" -->
       </form>
     </DrawerContent>
   </Drawer>

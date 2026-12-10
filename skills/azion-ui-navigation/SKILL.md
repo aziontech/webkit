@@ -423,7 +423,7 @@ A create page uses **your** shell and wires the exit:
   <CreationShell
     :breadcrumb="[
       { label: 'Applications', href: '/applications' },
-      { label: 'Create Application' }
+      { label: 'Create application' }
     ]"
     back-label="Back to Applications"
     account="jane.doe@example.com"
@@ -485,7 +485,7 @@ narrow the list and the table they narrow.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  Applications                                Documentation  + Create App…   │  ← PageHeader (create = medium)
+│  Applications                                Documentation  + Create app…   │  ← PageHeader (create = medium)
 │  Build, deploy, and manage your applications.                               │
 │                                                                              │
 │  [ property filter …                                    ]  ⟳  ⤓  ⚙          │  ← controls row (medium)
@@ -514,7 +514,7 @@ narrow the list and the table they narrow.
             target="_blank"
           />
           <Button
-            label="Create Application"
+            label="Create application"
             variant="primary"
             size="medium"
             icon="az az-plus"
@@ -916,7 +916,7 @@ hidden while the layout is compact (the brand takes its place).
 | **Second level** — a resource you opened           | `[{ label: 'Applications', href: '/applications' }, { label: application.name }]`                        |
 | **Second level** — a sub-page that is not a record | `[{ label: 'Deployments', href: '/deployments' }, { label: 'Async deployment' }]`                        |
 | **Third level** — a typed sub-collection           | `[{ label: 'Edge DNS', href: '/edge-dns' }, { label: 'Zone', href: '/edge-dns' }, { label: zone.name }]` |
-| **Focused creation flow** (the creation bar)       | `[{ label: 'Applications', href: '/applications' }, { label: 'Create Application' }]`                    |
+| **Focused creation flow** (the creation bar)       | `[{ label: 'Applications', href: '/applications' }, { label: 'Create application' }]`                    |
 
 These rules hold across every row:
 

@@ -149,7 +149,7 @@ What the page is _for_ reads first because it is the one primary button, not bec
 **Where each action goes.** The page's create action is the heading's. An action on the **listing** — a
 bulk operation over the selected rows — sits in the controls row beside the preferences. Never move the
 create button onto the controls row. The label reads `Create <object>` for a list the sidebar routes to,
-`Add <Product Module>` for a list that is a tab inside a resource ([Interface text](../azion-ui-microcopy/SKILL.md)).
+`Add <object>` for a list that is a tab inside a resource ([Interface text](../azion-ui-microcopy/SKILL.md)).
 
 **The controls and the table are ONE band**, joined by the group step (`--layout-group-gap`), not the
 section step. Pushing the filter a full section step away from the rows it narrows is the single most
