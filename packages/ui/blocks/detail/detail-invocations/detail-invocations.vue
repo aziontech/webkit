@@ -9,6 +9,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, ref } from 'vue'
 
+  import { INVOCATIONS_COPY, type InvocationsCopy } from './invocations-copy'
   import { formatInvocationDuration, formatInvocationTime } from './invocations-format'
   import InvocationRequestPath, {
     type InvocationPathNode as PathNode
@@ -80,16 +81,21 @@
     originHost: string
   }
 
+  export type InvocationsLabels = Partial<InvocationsCopy>
+
   export interface InvocationsProps {
     /** The function and its request path. Left out, the sample renders. */
     functionDetail?: InvocationsFunction
     /** Recent invocations, newest first; the Recent menu lists them. Left out, the sample renders. */
     invocations?: InvocationsInvocation[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: InvocationsLabels
   }
 
   const props = withDefaults(defineProps<InvocationsProps>(), {
     functionDetail: undefined,
-    invocations: undefined
+    invocations: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -102,6 +108,8 @@
 
   const invocationId = defineModel<string>('invocation', { default: '' })
   const selectedSpan = defineModel<string>('span', { default: '' })
+
+  const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
   const fn = computed<InvocationsFunction>(() => props.functionDetail ?? sampleFunction)
   const runs = computed<InvocationsInvocation[]>(() => props.invocations ?? sampleInvocations)
@@ -124,74 +132,77 @@
   const facts = computed(() =>
     run.value
       ? [
-          { label: 'Started', value: formatTime(run.value.startedAt) },
+          { label: copy.value.factStarted, value: formatTime(run.value.startedAt) },
           {
-            label: 'Completed',
-            value: run.value.completedAt ? formatTime(run.value.completedAt) : 'Not yet'
+            label: copy.value.factCompleted,
+            value: run.value.completedAt ? formatTime(run.value.completedAt) : copy.value.factNotYet
           },
-          { label: 'Duration', value: formatDuration(run.value.duration) },
-          { label: 'Location', value: run.value.location }
+          { label: copy.value.factDuration, value: formatDuration(run.value.duration) },
+          { label: copy.value.factLocation, value: run.value.location }
         ]
       : []
   )
 
   const spanTime = (id: string) => {
     const span = run.value?.spans.find((entry) => entry.id === id)
-    return span ? formatDuration(span.duration) : 'Not reached'
+    return span ? formatDuration(span.duration) : copy.value.notReached
   }
   const path = computed<PathNode[]>(() => {
+    const c = copy.value
     const failed = run.value?.status === 'Failed'
+    const pick = <T,>(onFail: T, onRun: T, onDone: T) =>
+      failed ? onFail : running.value ? onRun : onDone
     return [
       {
         key: 'service',
-        eyebrow: 'Service',
+        eyebrow: c.nodeService,
         icon: 'az az-globe',
         title: fn.value.service,
-        label: 'Live',
+        label: c.stateLive,
         severity: 'success',
         spanId: '',
         fields: [
-          { label: 'Address', value: fn.value.serviceAddress },
-          { label: 'Location', value: run.value?.location ?? '' }
+          { label: c.fieldAddress, value: fn.value.serviceAddress },
+          { label: c.fieldLocation, value: run.value?.location ?? '' }
         ]
       },
       {
         key: 'resource',
-        eyebrow: 'Resource',
+        eyebrow: c.nodeResource,
         icon: 'az az-box',
         title: fn.value.resource,
-        label: 'Active',
+        label: c.stateActive,
         severity: 'success',
         spanId: '',
         fields: [
-          { label: 'Matched rule', value: fn.value.rule },
-          { label: 'Phase', value: fn.value.phase }
+          { label: c.fieldMatchedRule, value: fn.value.rule },
+          { label: c.fieldPhase, value: fn.value.phase }
         ]
       },
       {
         key: 'function',
-        eyebrow: 'Function',
+        eyebrow: c.nodeFunction,
         icon: 'az az-functions',
         title: fn.value.name,
-        label: failed ? 'Failed' : running.value ? 'Running' : 'Active',
-        severity: failed ? 'danger' : running.value ? 'warning' : 'success',
+        label: pick(c.stateFailed, c.stateRunning, c.stateActive),
+        severity: pick('danger', 'warning', 'success'),
         spanId: 'root',
         fields: [
-          { label: 'Runtime', value: fn.value.runtime },
-          { label: 'Time in function', value: spanTime('root') }
+          { label: c.fieldRuntime, value: fn.value.runtime },
+          { label: c.fieldTimeInFunction, value: spanTime('root') }
         ]
       },
       {
         key: 'origin',
-        eyebrow: 'Origin',
+        eyebrow: c.nodeOrigin,
         icon: 'az az-server',
         title: fn.value.origin,
-        label: failed ? 'Timed out' : running.value ? 'Waiting' : 'Answered',
-        severity: failed ? 'danger' : running.value ? 'warning' : 'success',
+        label: pick(c.stateTimedOut, c.stateWaiting, c.stateAnswered),
+        severity: pick('danger', 'warning', 'success'),
         spanId: 'origin',
         fields: [
-          { label: 'Host', value: fn.value.originHost },
-          { label: 'Time at origin', value: spanTime('origin') }
+          { label: c.fieldHost, value: fn.value.originHost },
+          { label: c.fieldTimeAtOrigin, value: spanTime('origin') }
         ]
       }
     ]
@@ -232,8 +243,8 @@
   <div class="layout-boundary flex min-h-0 w-full flex-1 flex-col">
     <div class="layout-column flex min-w-0 flex-col pb-(--layout-section-gap)">
       <PageHeader
-        title="Invocation"
-        description="One run of this function, end to end: the path the request took and what each step cost."
+        :title="copy.title"
+        :description="copy.description"
         size="medium"
       />
 
@@ -246,6 +257,7 @@
           :severity="severity"
           :running="running"
           :facts="facts"
+          :labels="labels"
           @replay="replay"
           @pick="pickRun"
           @invocation-action="(event, value) => emit('invocation-action', event, value)"
@@ -254,36 +266,37 @@
         <InvocationRequestPath
           v-if="run"
           :path="path"
+          :labels="labels"
           @show-span="showSpan"
         />
 
         <section
           v-if="run"
           ref="traceEl"
-          aria-label="Trace"
+          :aria-label="copy.traceTitle"
           class="flex min-w-0 scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
         >
           <Subheader
-            title="Trace"
-            description="One row per span, placed against the run's own clock. Select a row to read what it measured."
+            :title="copy.traceTitle"
+            :description="copy.traceDescription"
             size="small"
           />
           <Trace
             :key="run.id"
             v-model:selected-key="selectedSpan"
             :spans="run.spans"
-            :aria-label="`Trace of ${run.id}`"
+            :aria-label="copy.traceOf(run.id)"
           />
         </section>
 
         <section
           v-if="run"
-          aria-label="Logs"
+          :aria-label="copy.logsTitle"
           class="flex min-w-0 flex-col gap-(--layout-group-gap)"
         >
           <Subheader
-            title="Logs"
-            description="What the function printed while it ran, on the same clock as the trace."
+            :title="copy.logsTitle"
+            :description="copy.logsDescription"
             size="small"
           >
             <template
@@ -293,18 +306,18 @@
               <StatusIndicator
                 severity="warning"
                 live
-                label="Streaming"
+                :label="copy.streaming"
               />
             </template>
           </Subheader>
           <LogViewer
             :lines="lines"
             :loading="running && !lines.length"
-            loading-label="Waiting for the function to finish…"
+            :loading-label="copy.logsLoading"
             copyable
           >
             <LogViewerContent>
-              <template #empty>No log lines yet.</template>
+              <template #empty>{{ copy.logsEmpty }}</template>
             </LogViewerContent>
           </LogViewer>
         </section>

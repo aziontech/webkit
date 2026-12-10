@@ -6,7 +6,6 @@
   "detail/detail-customer",
   "detail/detail-deployment-logs",
   "detail/detail-dns-zone",
-  "detail/detail-invocations",
   "detail/detail-resource",
   "detail/detail-ticket",
   "detail/detail-version",

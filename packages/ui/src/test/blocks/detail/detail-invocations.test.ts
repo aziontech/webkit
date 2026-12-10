@@ -118,4 +118,14 @@ describe('detail/detail-invocations', () => {
       '/functions/40122'
     )
   })
+
+  it('rewords its heading, sections and actions through labels', () => {
+    const view = render(DetailInvocations, {
+      props: { labels: { title: 'Invocação', traceTitle: 'Rastro', replay: 'Repetir' } }
+    })
+    expect(view.container.textContent).toContain('Invocação')
+    expect(view.container.textContent).toContain('Rastro')
+    expect(view.getByRole('button', { name: 'Repetir' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Request path')
+  })
 })
