@@ -7,8 +7,8 @@
   export interface SeriesChartProps {
     /** The series, one value per interval or per bar. */
     series: ChartSeries[]
-    /** One label per interval. */
-    labels: ChartLabel[]
+    /** One category per interval, or per bar of a ranking. */
+    categories: ChartLabel[]
     /** Writes a value in the axis, the tooltip and the legend. */
     formatValue: (value: number) => string
     /** Draws one labeled horizontal bar per label, a ranking. */
@@ -56,7 +56,7 @@
     v-model:active-index="activeIndex"
     v-model:hidden-series="hiddenSeries"
     :series="series"
-    :labels="labels"
+    :labels="categories"
     :orientation="ranking ? 'horizontal' : undefined"
     :format-value="formatValue"
     :height="height"

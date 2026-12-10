@@ -7,15 +7,21 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watchEffect } from 'vue'
 
-  import { type FigureFormat, hostColumns, trafficCards, trafficFigures } from './analytics-cards'
+  import {
+    changeVariation,
+    figureFormatters,
+    hostColumns,
+    trafficCards,
+    trafficFigures,
+    trafficQuery
+  } from './analytics-cards'
+  import { ANALYTICS_COPY, type AnalyticsCopy } from './analytics-copy'
   import {
     chartForms,
     comparedPeriod,
     comparedPeriods,
     fixedFormatter,
     hiddenForStatusForm,
-    metricFormatters,
-    metricQuery,
     periodSlug,
     runCardOption,
     seriesRows,
@@ -23,7 +29,7 @@
   } from './analytics-report'
   import ExpandedDialog from './parts/expanded-dialog.vue'
   import ExpandedTable from './parts/expanded-table.vue'
-  import MetricCard, { type MetricCardVariation } from './parts/metric-card.vue'
+  import MetricCard from './parts/metric-card.vue'
   import PeriodHeader from './parts/period-header.vue'
   import SearchTable from './parts/search-table.vue'
   import SeriesChart from './parts/series-chart.vue'
@@ -96,6 +102,9 @@
   /** A card that opens in the expanded dialog. */
   export type AnalyticsDashboardCardId = 'requests' | 'status-codes' | 'countries' | 'hosts'
 
+  /** The block's copy (titles, hints, column headers, menus, toasts, empty states); any key replaces the English default. */
+  export type AnalyticsDashboardLabels = Partial<AnalyticsCopy>
+
   export interface AnalyticsDashboardProps {
     /** The KPI figures for the period. Left out, the sample renders. */
     kpis?: AnalyticsDashboardKpis
@@ -123,6 +132,8 @@
     refetching?: boolean
     /** The Top hosts search the overview opens with. */
     defaultSearch?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AnalyticsDashboardLabels
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
@@ -138,14 +149,24 @@
     loading: false,
     error: '',
     refetching: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{ retry: [event: MouseEvent] }>()
 
   const period = defineModel<string>('period', { default: '24h' })
 
-  const currentPeriod = computed(() => comparedPeriod(period.value))
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+  const periods = computed(() => comparedPeriods(copy.value))
+  const cards = computed(() => trafficCards(copy.value))
+  const hostTableColumns = computed(() => hostColumns(copy.value))
+  const forms = computed(() => ({
+    requests: chartForms(copy.value),
+    'status-codes': statusForms(copy.value)
+  }))
+
+  const currentPeriod = computed(() => comparedPeriod(periods.value, period.value))
 
   const failed = computed(() => props.error !== '')
   const blank = computed(() => props.loading || failed.value)
@@ -154,13 +175,13 @@
 
   const kpiValues = computed(() => fallback(props.kpis, sampleKpis, {}))
   const figures = computed(() =>
-    trafficFigures.map((definition) => ({
+    trafficFigures(copy.value).map((definition) => ({
       ...definition,
       ...(kpiValues.value[definition.id] ?? { value: null, delta: null, trend: [] })
     }))
   )
 
-  const labels = computed(() => fallback(props.intervals, sampleIntervals, []))
+  const intervalLabels = computed(() => fallback(props.intervals, sampleIntervals, []))
   const requests = computed(() => fallback(props.requestSeries, sampleRequestSeries, []))
   const statusCodes = computed(() => fallback(props.statusSeries, sampleStatusSeries, []))
   const countryRows = computed(() => fallback(props.countries, sampleCountries, []))
@@ -170,7 +191,7 @@
       ? [
           {
             id: 'requests',
-            name: 'Requests by country',
+            name: copy.value.requestsByCountry,
             values: countryRows.value.map((row) => row.requests)
           }
         ]
@@ -182,25 +203,11 @@
   const { formatNumber } = useLocale()
   const fixed = fixedFormatter(formatNumber)
 
-  const variation = (change: number | null): MetricCardVariation | null =>
-    change === null
-      ? null
-      : {
-          label: `${change >= 0 ? '+' : ''}${fixed(change, 2)}%`,
-          severity: change >= 0 ? 'success' : 'danger',
-          icon: change >= 0 ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
-        }
-  const variations = computed(() => {
-    const changes = fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
-    return { requests: variation(changes.requests), statusCodes: variation(changes.statusCodes) }
-  })
+  const changes = computed(() =>
+    fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
+  )
 
-  const metric = metricFormatters(formatNumber)
-  const formatters: Record<FigureFormat, (value: number) => string> = {
-    count: metric.count,
-    bytes: metric.bytes,
-    percentage: (value) => `${fixed(value, 0)}%`
-  }
+  const formatters = figureFormatters(formatNumber)
 
   const requestsForm = ref('line')
   const statusForm = ref('bar')
@@ -212,8 +219,8 @@
   const search = ref(props.defaultSearch)
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
-    requests: () => seriesRows(requests.value, labels.value),
-    'status-codes': () => seriesRows(statusCodes.value, labels.value),
+    requests: () => seriesRows(requests.value, intervalLabels.value),
+    'status-codes': () => seriesRows(statusCodes.value, intervalLabels.value),
     countries: () => countryRows.value,
     hosts: () => hosts.value
   }
@@ -222,26 +229,22 @@
     0
 
   const card = (id: AnalyticsDashboardCardId) => ({
-    title: trafficCards[id].label,
-    hint: trafficCards[id].description,
+    title: cards.value[id].label,
+    hint: cards.value[id].description,
     blank: blank.value,
     exportDisabled: blank.value || cardEmpty(id),
-    error: props.error
+    error: props.error,
+    labels: props.labels
   })
 
-  const empty = {
-    emptyTitle: 'No traffic yet',
-    emptyDescription: 'Metrics appear here once a service serves requests.'
-  }
+  const empty = computed(() => ({
+    emptyTitle: copy.value.emptyTitle,
+    emptyDescription: copy.value.emptyDescription
+  }))
 
   const expanded = ref(props.defaultExpanded !== '')
   const expandedId = ref<AnalyticsDashboardCardId>(props.defaultExpanded || 'requests')
-  const expandedReport = computed(() => trafficCards[expandedId.value])
-  const cardForms: Partial<Record<AnalyticsDashboardCardId, typeof chartForms>> = {
-    requests: chartForms,
-    'status-codes': statusForms
-  }
-  const expandedForms = computed(() => cardForms[expandedId.value] ?? [])
+  const expandedReport = computed(() => cards.value[expandedId.value])
 
   const openExpanded = (id: AnalyticsDashboardCardId) => {
     expandedId.value = id
@@ -249,21 +252,17 @@
   }
 
   const onCardOption = (id: AnalyticsDashboardCardId, value: string | number) => {
-    const report = trafficCards[id]
-    runCardOption(value, {
-      query: metricQuery({
-        dataset: 'workloadMetrics',
-        measure: 'requests',
-        limit: report.limit,
-        groupBy: report.groupBy,
-        orderBy: report.orderBy,
-        begin: range.value.begin,
-        end: range.value.end
-      }),
-      filename: `${id}-${periodSlug(currentPeriod.value)}.csv`,
-      columns: report.columns,
-      rows: cardRows[id]
-    })
+    const report = cards.value[id]
+    runCardOption(
+      value,
+      {
+        query: trafficQuery(report, range.value),
+        filename: `${id}-${periodSlug(currentPeriod.value)}.csv`,
+        columns: report.columns,
+        rows: cardRows[id]
+      },
+      copy.value
+    )
   }
 
   const expandedForm = computed({
@@ -280,16 +279,17 @@
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"
-        title="Analytics"
-        description="Requests, data transferred and errors your services handled in the period."
-        :options="comparedPeriods"
+        :title="copy.title"
+        :description="copy.description"
+        :options="periods"
+        :labels="labels"
         :refetching="refetching"
       />
       <Alert
         v-if="error"
         severity="danger"
-        :label="`Couldn't load analytics. ${error}`"
-        action-label="Retry"
+        :label="`${copy.loadError} ${error}`"
+        :action-label="copy.retry"
         data-testid="dashboard-analytics__error"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
@@ -298,7 +298,7 @@
         class="data-[updating]:[&_[data-testid$=__sparkline]]:opacity-60"
       >
         <StatTileGroup
-          aria-label="Key figures"
+          :aria-label="copy.keyFigures"
           :aria-busy="refetching || undefined"
         >
           <StatTile
@@ -329,8 +329,8 @@
           v-model:form="requestsForm"
           :span="12"
           v-bind="card('requests')"
-          :variation="variations.requests"
-          :forms="chartForms"
+          :variation="changeVariation(changes.requests, fixed)"
+          :forms="forms.requests"
           wide
           @expand="openExpanded('requests')"
           @select="(_event, value) => onCardOption('requests', value)"
@@ -338,7 +338,7 @@
           <SeriesChart
             v-model:active-index="activeIndex"
             :series="requests"
-            :labels="labels"
+            :categories="intervalLabels"
             :format-value="formatters.count"
             :bar="requestsForm === 'bar'"
             shape="area"
@@ -352,8 +352,8 @@
           v-model:form="statusForm"
           :span="6"
           v-bind="card('status-codes')"
-          :variation="variations.statusCodes"
-          :forms="statusForms"
+          :variation="changeVariation(changes.statusCodes, fixed)"
+          :forms="forms['status-codes']"
           @expand="openExpanded('status-codes')"
           @select="(_event, value) => onCardOption('status-codes', value)"
         >
@@ -361,7 +361,7 @@
             v-model:active-index="activeIndex"
             v-model:hidden-series="statusHidden"
             :series="statusCodes"
-            :labels="labels"
+            :categories="intervalLabels"
             :format-value="formatters.count"
             :bar="statusForm !== 'line'"
             stacked
@@ -380,7 +380,7 @@
           <SeriesChart
             ranking
             :series="countryRequests"
-            :labels="countryLabels"
+            :categories="countryLabels"
             :format-value="formatters.count"
             :height="240"
             :loading="loading"
@@ -399,8 +399,9 @@
           <SearchTable
             v-model:search="search"
             :rows="hosts"
-            :columns="hostColumns"
-            search-label="Search hosts or services"
+            :columns="hostTableColumns"
+            :search-label="copy.searchHosts"
+            :labels="labels"
             :format-count="formatters.count"
             :loading="loading"
             :aria-busy="refetching || undefined"
@@ -414,13 +415,14 @@
       v-model:form="expandedForm"
       :title="expandedReport.label"
       :description="expandedReport.description"
-      :forms="expandedForms"
+      :forms="expandedId in forms ? forms[expandedId as keyof typeof forms] : []"
+      :labels="labels"
     >
       <SeriesChart
         key="chart-1"
         v-if="expandedId === 'requests'"
         :series="requests"
-        :labels="labels"
+        :categories="intervalLabels"
         :format-value="formatters.count"
         :bar="requestsForm === 'bar'"
         shape="area"
@@ -434,7 +436,7 @@
         v-else-if="expandedId === 'status-codes'"
         v-model:hidden-series="statusHidden"
         :series="statusCodes"
-        :labels="labels"
+        :categories="intervalLabels"
         :format-value="formatters.count"
         :bar="statusForm !== 'line'"
         stacked
@@ -448,7 +450,7 @@
         v-else-if="expandedId === 'countries'"
         ranking
         :series="countryRequests"
-        :labels="countryLabels"
+        :categories="countryLabels"
         :format-value="formatters.count"
         :height="420"
         :refetching="refetching"
@@ -458,7 +460,7 @@
       <ExpandedTable
         v-else
         :rows="hosts"
-        :columns="hostColumns"
+        :columns="hostTableColumns"
         :format-count="formatters.count"
         v-bind="empty"
       />

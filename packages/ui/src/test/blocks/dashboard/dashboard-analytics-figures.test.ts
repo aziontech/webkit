@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
+import { ANALYTICS_COPY } from '../../../../blocks/dashboard/dashboard-analytics/analytics-copy'
 import {
-  overviewHighlights,
-  overviewSummary,
+  metricPeriods,
+  metricProducts,
+  overviewHighlights as highlightsFor,
+  overviewSummary as summaryFor,
   type PanelSeries,
-  periods,
-  products,
   seededFigure,
   seededSeries
 } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
+
+const periods = metricPeriods(ANALYTICS_COPY)
+const products = metricProducts(ANALYTICS_COPY)
+const overviewHighlights = highlightsFor(ANALYTICS_COPY)
+const overviewSummary = summaryFor(ANALYTICS_COPY)
 
 type Plotted = { series: PanelSeries[]; rate?: boolean }
 type Figure = { id: string; base: number; rate?: boolean }

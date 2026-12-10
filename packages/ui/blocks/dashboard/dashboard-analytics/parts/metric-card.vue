@@ -7,6 +7,9 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
   /** The change tag in a card header. */
   export interface MetricCardVariation {
@@ -50,10 +53,12 @@
     footerLabel?: string
     /** Target of the footer link. */
     footerHref?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
   }
 
-  withDefaults(defineProps<MetricCardProps>(), {
-    aggregation: 'Sum',
+  const props = withDefaults(defineProps<MetricCardProps>(), {
+    aggregation: '',
     variation: null,
     forms: () => [],
     wide: false,
@@ -63,7 +68,8 @@
     exportDisabled: false,
     error: '',
     footerLabel: '',
-    footerHref: ''
+    footerHref: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -74,6 +80,8 @@
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -92,7 +100,7 @@
           <span
             class="text-label-sm text-(--text-muted)"
             data-testid="metric-card__aggregation"
-            >{{ aggregation }}</span
+            >{{ aggregation || copy.sum }}</span
           >
           <Tag
             v-if="variation"
@@ -106,18 +114,18 @@
             v-model="form"
             :options="forms"
             size="small"
-            :aria-label="`Chart form for ${title}`"
+            :aria-label="copy.chartFormFor(title)"
           />
         </span>
         <Tooltip
           v-if="expandable"
-          content="Expand"
+          :content="copy.expand"
         >
           <IconButton
             icon="az az-app-window"
             variant="ghost"
             size="small"
-            :aria-label="`Expand ${title}`"
+            :aria-label="copy.expandCard(title)"
             :disabled="blank"
             @click="(event: MouseEvent) => emit('expand', event)"
           />
@@ -132,17 +140,17 @@
               icon="az az-ellipsis"
               variant="ghost"
               size="small"
-              :aria-label="`More options for ${title}`"
+              :aria-label="copy.moreOptionsFor(title)"
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="query"
-              label="Copy query"
+              :label="copy.copyQuery"
             />
             <DropdownMenu.Item
               value="export"
-              label="Export CSV"
+              :label="copy.exportCsv"
               :disabled="exportDisabled"
             />
           </DropdownMenu.Group>

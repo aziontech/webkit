@@ -3,6 +3,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
+  import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
   import {
     chartForms,
     comparedPeriod,
@@ -30,8 +31,19 @@
 
   type CardId = 'comparison' | 'projects' | 'usage'
 
+  export interface UsagePageProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AnalyticsCopy>
+  }
+
+  const props = withDefaults(defineProps<UsagePageProps>(), { labels: () => ({}) })
+
+  const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+  const periods = computed(() => comparedPeriods(copy.value))
+  const forms = computed(() => chartForms(copy.value))
+
   const period = ref('24h')
-  const current = computed(() => comparedPeriod(period.value))
+  const current = computed(() => comparedPeriod(periods.value, period.value))
 
   const { formatNumber } = useLocale()
   const fixed = fixedFormatter(formatNumber)
@@ -47,10 +59,10 @@
   const comparison = sampleUsageComparison
   const ranking = sampleUsageRanking
   const rows = sampleUsageProjects
-  const empty = {
-    emptyTitle: 'No usage yet',
-    emptyDescription: 'Usage appears here once a project serves requests.'
-  }
+  const empty = computed(() => ({
+    emptyTitle: copy.value.noUsageTitle,
+    emptyDescription: copy.value.noUsageDescription
+  }))
 
   const rise = (comparison.delta ?? 0) > 0
   const variation: MetricCardVariation | null =
@@ -70,11 +82,11 @@
     sortable: true,
     principal: id === 'project'
   })
-  const columns: TableColumn[] = [
-    column('project', 'Project', 'start'),
-    column('requests', 'Requests', 'end'),
-    column('dataTransferred', 'Data transferred', 'end')
-  ]
+  const columns = computed<TableColumn[]>(() => [
+    column('project', copy.value.project, 'start'),
+    column('requests', copy.value.requests, 'end'),
+    column('dataTransferred', copy.value.dataTransferred, 'end')
+  ])
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
@@ -91,26 +103,25 @@
       end: '2026-11-13T23:59:59'
     })
 
-  const reports = {
+  const reports = computed(() => ({
     comparison: {
-      label: 'Data transferred, this period vs previous',
-      description:
-        'Data delivered by every project in the selected period, drawn over the same span of the previous period.',
+      label: copy.value.comparisonReport,
+      description: copy.value.comparisonReportHint,
       query: query('bytesSent', 10000, ['ts'], 'ts_ASC'),
       columns: [
-        { id: 'ts', header: 'Time' },
-        { id: 'current', header: 'This period' },
-        { id: 'previous', header: 'Previous period' }
+        { id: 'ts', header: copy.value.time },
+        { id: 'current', header: copy.value.thisPeriod },
+        { id: 'previous', header: copy.value.previousPeriod }
       ],
       rows: () => seriesRows(comparison.series, comparison.labels)
     },
     projects: {
-      label: 'Data transferred by project',
-      description: 'The projects that delivered the most data in the period.',
+      label: copy.value.projectsReport,
+      description: copy.value.projectsReportHint,
       query: query('bytesSent', 10, ['configurationId'], 'sum_DESC'),
       columns: [
-        { id: 'project', header: 'Project' },
-        { id: 'dataTransferred', header: 'Data transferred' }
+        { id: 'project', header: copy.value.project },
+        { id: 'dataTransferred', header: copy.value.dataTransferred }
       ],
       rows: () =>
         ranking.labels.map((project, index) => ({
@@ -119,21 +130,21 @@
         }))
     },
     usage: {
-      label: 'Usage by project',
-      description: 'Requests and data transferred per project in the period.',
+      label: copy.value.usageReport,
+      description: copy.value.usageReportHint,
       query: query('requests', 1000, ['configurationId'], 'sum_DESC'),
       columns: [
-        { id: 'project', header: 'Project' },
-        { id: 'requests', header: 'Requests' },
-        { id: 'dataTransferred', header: 'Data transferred' }
+        { id: 'project', header: copy.value.project },
+        { id: 'requests', header: copy.value.requests },
+        { id: 'dataTransferred', header: copy.value.dataTransferred }
       ],
       rows: () => rows
     }
-  }
+  }))
 
   const expanded = ref(false)
   const expandedId = ref<CardId>('comparison')
-  const expandedReport = computed(() => reports[expandedId.value])
+  const expandedReport = computed(() => reports.value[expandedId.value])
 
   const openExpanded = (id: CardId) => {
     expandedId.value = id
@@ -141,10 +152,11 @@
   }
 
   const onCardOption = (id: CardId, value: string | number) =>
-    runCardOption(value, {
-      ...reports[id],
-      filename: `${id}-${periodSlug(current.value)}.csv`
-    })
+    runCardOption(
+      value,
+      { ...reports.value[id], filename: `${id}-${periodSlug(current.value)}.csv` },
+      copy.value
+    )
 </script>
 
 <template>
@@ -152,9 +164,10 @@
     <div class="layout-column flex min-w-0 flex-col gap-(--layout-group-gap)">
       <PeriodHeader
         v-model:period="period"
-        title="Data usage"
-        description="What your projects consumed in the period, against the previous period."
-        :options="comparedPeriods"
+        :title="copy.dataUsage"
+        :description="copy.dataUsageDescription"
+        :options="periods"
+        :labels="labels"
       />
       <TileList
         :tiles="tiles"
@@ -171,15 +184,16 @@
           :title="reports.comparison.label"
           :hint="reports.comparison.description"
           :variation="variation"
-          :forms="chartForms"
+          :forms="forms"
           wide
+          :labels="labels"
           @expand="openExpanded('comparison')"
           @select="(_event, value) => onCardOption('comparison', value)"
         >
           <SeriesChart
             v-model:active-index="activeIndex"
             :series="comparison.series"
-            :labels="comparison.labels"
+            :categories="comparison.labels"
             :format-value="formatUsageBytes"
             :bar="form === 'bar'"
             stacked
@@ -191,13 +205,14 @@
           :span="6"
           :title="reports.projects.label"
           :hint="reports.projects.description"
+          :labels="labels"
           @expand="openExpanded('projects')"
           @select="(_event, value) => onCardOption('projects', value)"
         >
           <SeriesChart
             ranking
             :series="ranking.series"
-            :labels="ranking.labels"
+            :categories="ranking.labels"
             :format-value="formatUsageBytes"
             :height="256"
             v-bind="empty"
@@ -208,6 +223,7 @@
           :span="6"
           :title="reports.usage.label"
           :hint="reports.usage.description"
+          :labels="labels"
           @expand="openExpanded('usage')"
           @select="(_event, value) => onCardOption('usage', value)"
         >
@@ -215,7 +231,8 @@
             v-model:search="search"
             :rows="rows"
             :columns="columns"
-            search-label="Search projects"
+            :search-label="copy.searchProjects"
+            :labels="labels"
             :format-count="formatCount"
             v-bind="empty"
           />
@@ -227,13 +244,14 @@
       v-model:form="form"
       :title="expandedReport.label"
       :description="expandedReport.description"
-      :forms="expandedId === 'comparison' ? chartForms : []"
+      :forms="expandedId === 'comparison' ? forms : []"
+      :labels="labels"
     >
       <SeriesChart
         key="chart-1"
         v-if="expandedId === 'comparison'"
         :series="comparison.series"
-        :labels="comparison.labels"
+        :categories="comparison.labels"
         :format-value="formatUsageBytes"
         :bar="form === 'bar'"
         stacked
@@ -246,7 +264,7 @@
         v-else-if="expandedId === 'projects'"
         ranking
         :series="ranking.series"
-        :labels="ranking.labels"
+        :categories="ranking.labels"
         :format-value="formatUsageBytes"
         :height="420"
         :aria-label="expandedReport.label"

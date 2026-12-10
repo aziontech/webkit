@@ -1,7 +1,14 @@
 import type { TableColumn } from '@aziontech/ui/data-table'
 import type { CsvColumn } from '@aziontech/ui/utils/csv'
 
-import type { AnalyticsDashboardCardId, AnalyticsDashboardKpiId } from './dashboard-analytics.vue'
+import type { AnalyticsCopy } from './analytics-copy'
+import { fixedFormatter, type FormatFixed, metricFormatters, metricQuery } from './analytics-report'
+import type {
+  AnalyticsDashboardCardId,
+  AnalyticsDashboardKpiId,
+  AnalyticsDashboardRange
+} from './dashboard-analytics.vue'
+import type { MetricCardVariation } from './parts/metric-card.vue'
 
 export type FigureFormat = 'count' | 'bytes' | 'percentage'
 
@@ -13,32 +20,32 @@ export interface FigureDefinition {
   inverse: boolean
 }
 
-export const trafficFigures: FigureDefinition[] = [
+export const trafficFigures = (copy: AnalyticsCopy): FigureDefinition[] => [
   {
-    label: 'Requests',
+    label: copy.requests,
     id: 'requests',
-    description: 'Sum of requests served by every service in the period.',
+    description: copy.requestsHint,
     format: 'count',
     inverse: false
   },
   {
-    label: 'Data transferred',
+    label: copy.dataTransferred,
     id: 'data-transferred',
-    description: 'Sum of data delivered to users by every service in the period.',
+    description: copy.dataTransferredHint,
     format: 'bytes',
     inverse: false
   },
   {
-    label: 'Success rate',
+    label: copy.successRate,
     id: 'success-rate',
-    description: 'Share of requests that ended in a 2xx or 3xx status.',
+    description: copy.successRateHint,
     format: 'percentage',
     inverse: false
   },
   {
-    label: 'Status 5xx',
+    label: copy.status5xx,
     id: 'status-5xx',
-    description: 'Requests that ended in a server error. A rise is a regression.',
+    description: copy.status5xxHint,
     format: 'count',
     inverse: true
   }
@@ -52,10 +59,10 @@ const hostColumn = (id: string, header: string, align: 'start' | 'end'): TableCo
   sortable: true,
   ...(id === 'host' ? { principal: true } : {})
 })
-export const hostColumns: TableColumn[] = [
-  hostColumn('host', 'Host', 'start'),
-  hostColumn('service', 'Service', 'start'),
-  hostColumn('requests', 'Requests', 'end')
+export const hostColumns = (copy: AnalyticsCopy): TableColumn[] => [
+  hostColumn('host', copy.host, 'start'),
+  hostColumn('service', copy.service, 'start'),
+  hostColumn('requests', copy.requests, 'end')
 ]
 
 export interface TrafficCard {
@@ -67,50 +74,87 @@ export interface TrafficCard {
   columns: CsvColumn[]
 }
 
-const timeColumn: CsvColumn = { header: 'Time', id: 'ts' }
+export const trafficCards = (
+  copy: AnalyticsCopy
+): Record<AnalyticsDashboardCardId, TrafficCard> => {
+  const timeColumn: CsvColumn = { header: copy.time, id: 'ts' }
+  return {
+    requests: {
+      label: copy.requestsOverTime,
+      description: copy.requestsOverTimeHint,
+      limit: 10000,
+      groupBy: ['ts'],
+      orderBy: 'ts_ASC',
+      columns: [timeColumn, { header: copy.requests, id: 'requests' }]
+    },
+    'status-codes': {
+      label: copy.statusCodes,
+      description: copy.statusCodesHint,
+      limit: 10000,
+      groupBy: ['ts', 'status'],
+      orderBy: 'ts_ASC',
+      columns: [
+        timeColumn,
+        ...['2xx', '3xx', '4xx', '5xx'].map((id) => ({ header: copy.statusClass(id), id }))
+      ]
+    },
+    countries: {
+      label: copy.requestsByCountry,
+      description: copy.requestsByCountryHint,
+      limit: 10,
+      groupBy: ['geolocCountryName'],
+      orderBy: 'sum_DESC',
+      columns: [
+        { header: copy.country, id: 'country' },
+        { header: copy.requests, id: 'requests' }
+      ]
+    },
+    hosts: {
+      label: copy.topHosts,
+      description: copy.topHostsHint,
+      limit: 1000,
+      groupBy: ['host', 'configurationId'],
+      orderBy: 'sum_DESC',
+      columns: [
+        { header: copy.host, id: 'host' },
+        { header: copy.service, id: 'service' },
+        { header: copy.requests, id: 'requests' }
+      ]
+    }
+  }
+}
 
-export const trafficCards: Record<AnalyticsDashboardCardId, TrafficCard> = {
-  requests: {
-    label: 'Requests over time',
-    description: 'Sum of requests served by every service, per interval.',
-    limit: 10000,
-    groupBy: ['ts'],
-    orderBy: 'ts_ASC',
-    columns: [timeColumn, { header: 'Requests', id: 'requests' }]
-  },
-  'status-codes': {
-    label: 'Status codes',
-    description:
-      'Sum of requests per status class, stacked as bars so 4xx and 5xx show as their part of every interval. Switch to Line to compare the classes on one scale.',
-    limit: 10000,
-    groupBy: ['ts', 'status'],
-    orderBy: 'ts_ASC',
-    columns: [
-      timeColumn,
-      ...['2xx', '3xx', '4xx', '5xx'].map((id) => ({ header: `Status ${id}`, id }))
-    ]
-  },
-  countries: {
-    label: 'Requests by country',
-    description: 'Sum of requests per country of origin, top countries first.',
-    limit: 10,
-    groupBy: ['geolocCountryName'],
-    orderBy: 'sum_DESC',
-    columns: [
-      { header: 'Country', id: 'country' },
-      { header: 'Requests', id: 'requests' }
-    ]
-  },
-  hosts: {
-    label: 'Top hosts',
-    description: 'Hosts that served the most requests in the period, with their service.',
-    limit: 1000,
-    groupBy: ['host', 'configurationId'],
-    orderBy: 'sum_DESC',
-    columns: [
-      { header: 'Host', id: 'host' },
-      { header: 'Service', id: 'service' },
-      { header: 'Requests', id: 'requests' }
-    ]
+export const trafficQuery = (report: TrafficCard, range: AnalyticsDashboardRange): string =>
+  metricQuery({
+    dataset: 'workloadMetrics',
+    measure: 'requests',
+    limit: report.limit,
+    groupBy: report.groupBy,
+    orderBy: report.orderBy,
+    begin: range.begin,
+    end: range.end
+  })
+
+export const changeVariation = (
+  change: number | null,
+  fixed: FormatFixed
+): MetricCardVariation | null =>
+  change === null
+    ? null
+    : {
+        label: `${change >= 0 ? '+' : ''}${fixed(change, 2)}%`,
+        severity: change >= 0 ? 'success' : 'danger',
+        icon: change >= 0 ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
+      }
+
+export const figureFormatters = (
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
+): Record<FigureFormat, (value: number) => string> => {
+  const metric = metricFormatters(formatNumber)
+  const fixed = fixedFormatter(formatNumber)
+  return {
+    count: metric.count,
+    bytes: metric.bytes,
+    percentage: (value) => `${fixed(value, 0)}%`
   }
 }
