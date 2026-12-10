@@ -35,7 +35,6 @@ export interface SelectArgument {
   source: OptionSource
   placeholder: string
   label: string
-  placeholder: string
 }
 
 export interface GroupField {

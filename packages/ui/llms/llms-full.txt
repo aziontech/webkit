@@ -2032,6 +2032,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | `DataTable` / `DataGrid` | people read rows and act on them (sort, filter, select, open) | people edit many cells of many records in place, like a spreadsheet |
 | `DataTable` / `Table` | the rows come from data (`data` + `columns`), with sort and pages | a small static table composed by hand |
 | `DataTable` / `CardList` | records compare column by column | each record reads as a card (a logo, a title, a few facts) |
+| `CollectionControls` / `TableToolbar` | the filter, Refresh, Download CSV and preferences row sits above a `useCollection` table or card list | the controls sit inside a `DataTable` toolbar slot and read its context (`TableRefreshButton`, `TableExportButton`) |
 | `Wizard` / `Stepper` | an ordered create needs steps, content and Cancel, Previous, Next | only the step rail is needed and the footer and gating are your own |
 | `CodeBlock` / `CodeEditor` | the person reads or copies the code | the person edits the code |
 | `DropdownMenu` / `SplitButton` | a button opens a list of actions | one default action has a few related alternatives |
@@ -5578,7 +5579,7 @@ What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/da
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `labels`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `loading`, `error`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `loading`, `error`, `labels`, `v-model:period`.
 
 Event: `retry`, `update:period`.
 
@@ -5691,7 +5692,7 @@ What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard
 
 ## Data
 
-The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile labels, hints and formats, the card titles and the period options stay in the SFC.
+The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile formats stay in the SFC; every string (tile labels and hints, card titles, period options, column headers, menus, toasts, empty states) is in `analytics-copy.ts`.
 
 Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
 
@@ -5828,7 +5829,7 @@ What each part takes: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `BreakdownDashboardProps` and the record types (`BreakdownDashboardKpis`, `BreakdownDashboardContributor`) are exported from `dashboard-breakdown.vue`, and `sample.ts` holds the sample year the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `labels`, `series`, `split`, `contributors`, `loading`, `error`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `split`, `contributors`, `loading`, `error`, `labels`, `v-model:period`.
 
 Event: `retry`, `export`, `update:period`.
 
@@ -5937,7 +5938,7 @@ What each part takes: [blocks/dashboard/dashboard-configurable.md](blocks/dashbo
 
 The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
 
-Prop: `labels`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `v-model:editing`.
+Prop: `periods`, `series`, `sources`, `loading`, `error`, `v-model:layout`, `labels`, `v-model:editing`.
 
 Event: `retry`, `update:layout`, `update:editing`.
 
@@ -6051,7 +6052,7 @@ What each part takes: [blocks/dashboard/dashboard-executive-summary.md](blocks/d
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`, and `sample.ts` holds the sample quarter the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `goals`, `labels`, `trends`, `notes`, `loading`, `error`, `v-model:quarter`.
+Prop: `kpis`, `goals`, `periods`, `trends`, `notes`, `loading`, `error`, `labels`, `v-model:quarter`.
 
 Event: `retry`, `export`, `update:quarter`.
 
@@ -6162,7 +6163,7 @@ What each part takes: [blocks/dashboard/dashboard-health-score.md](blocks/dashbo
 
 The block takes its records through props and emits every action; it fetches nothing. `HealthScoreOverall`, `HealthScoreHourlyRow`, `HealthScoreIncident`, `HealthScoreBand`, `HealthScorePeriod` and `HealthScoreDashboardProps` are exported from `dashboard-health-score.vue`, and `sample.ts` holds the sample score, rankings, hourly rows and incidents the block renders when a data prop is left out (and never while `loading` or `error` is set). The RealUser variant is a separate page and keeps its own sample figures.
 
-Prop / model: `overall`, `applications`, `locations`, `hourly`, `incidents`, `loading`, `error`, `v-model:period`.
+Prop / model: `overall`, `applications`, `locations`, `hourly`, `incidents`, `loading`, `error`, `v-model:period`, `labels`.
 
 Event: `retry`.
 
@@ -6615,7 +6616,7 @@ What each part takes: [blocks/dashboard/dashboard-service-monitoring.md](blocks/
 
 The block takes its records through props and emits every action; it fetches nothing. `ServiceMonitoringService`, `ServiceMonitoringSeriesData`, `ServiceMonitoringAlert`, `ServiceMonitoringWindow` and `ServiceMonitoringDashboardProps` are exported from `dashboard-service-monitoring.vue`, and `sample.ts` holds the sample services, series and alerts the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop / model: `services`, `latency`, `errorRate`, `alerts`, `loading`, `error`, `v-model:window`.
+Prop / model: `services`, `latency`, `errorRate`, `alerts`, `loading`, `error`, `labels`, `v-model:window`.
 
 Event: `retry`.
 
@@ -6733,7 +6734,7 @@ What each part takes: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/
 
 The block takes its views and the selected view's data through props and emits every action; it fetches nothing. `DashboardSwitcherView`, `DashboardSwitcherFigure`, `DashboardSwitcherData`, `DashboardSwitcherFigureValue`, `DashboardSwitcherPeriod`, `DashboardSwitcherQuarter`, `DashboardSwitcherFormat`, `DashboardSwitcherMarkForm` and `DashboardSwitcherProps` are exported from `dashboard-switcher.vue`, and `sample.ts` holds the sample views and a generator of their figures that the block renders when `views` or `data` is left out (and never while `loading` or `error` is set).
 
-Prop / model: `views`, `data`, `loading`, `error`, `v-model:view`, `v-model:period`, `v-model:quarter`.
+Prop / model: `views`, `data`, `loading`, `error`, `labels`, `v-model:view`, `v-model:period`, `v-model:quarter`.
 
 Event: `refresh`, `retry`.
 
@@ -7920,9 +7921,9 @@ While Add version copies a built version into a new draft (`creating`), the work
 
 ## Data
 
-The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert, and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
+The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert (Deploy when none is known to serve), and `unknown` (a state the app's mapping does not know) is read-only with a neutral tag and no action.
 
-Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `loading`, `error`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `loading`, `error`, `liveUnknownReason`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
 
 Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`, `retry`.
 
@@ -7982,6 +7983,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
 - EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
+- LiveUnknown: `live-unknown-reason` set and no deployed version; Deploy <id> behind a confirmation in place of Revert.
 - NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
 - Loading: `loading` with no `versions` yet.
 - Error: `error` set to the message.
@@ -7996,7 +7998,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 
 ## Variants
 
-`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
+`Draft` (primary) · `Deployed` · `UnknownState` · `VersionHistory` · `Revert` · `EnvironmentCrumb` · `Creating` · `NotFound` · `Loading` · `Error` · `Source` · `DeviceGroups` · `CacheSettings` · `FunctionsInstances` · `LiveUnknown`. Code: [blocks/detail/detail-version.md](blocks/detail/detail-version.md), `get_block("detail/detail-version", { variant })`.
 
 ---
 
@@ -9806,6 +9808,90 @@ On the block page: [blocks/state/state-async-submit.md](blocks/state/state-async
 
 ---
 
+<!-- blocks/state/state-create-unavailable.md -->
+
+# StateCreateUnavailable (`state/state-create-unavailable`)
+
+> What a create route renders when the resource cannot be created there (no form in the app, or no create endpoint in the API): the route's PageHeader, then a flush Card with an EmptyState saying what cannot be done and…
+
+- Surface: app
+- Source: `blocks/state/state-create-unavailable/state-create-unavailable.vue` in `@aziontech/ui`
+- MCP: `get_block("state/state-create-unavailable")`
+- Components: Button, Card, CopyButton, EmptyState, Input, `InputGroupRoot`, Item, PageHeader
+- Skills: `azion-ui-states`, `azion-ui-create-surface`, `azion-ui-microcopy`
+
+## Asked as
+
+create not available; create unavailable; no create form; no create endpoint; cannot create resource; create route without form; read-only resource kind; criação indisponível
+
+What a create route shows when the resource cannot be created there: the app has no form for the kind yet, or the API has no create endpoint. The page keeps the route's heading and says what cannot be done here, why, and what is still possible.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`).
+
+## When to use
+
+- Use state-create-unavailable on a create route for a kind the app has no form for, or the API cannot create.
+
+## When not to use
+
+- An empty list that can create: use `state/state-first-use`.
+- A role that cannot create: the 403 of `state/state-error-page`.
+- A failed submit: keep the form, see `create/create-page`.
+
+## Building blocks
+
+- A. Page heading — `PageHeader` (required)
+- B. Frame — `Card` (required)
+- C. Explanation — `EmptyState` (required)
+- D. Actions — `Button` (required)
+- E. Other way in — `Item`, `InputGroupRoot`, `Input`, `CopyButton` (optional)
+
+What each part takes: [blocks/state/state-create-unavailable.md](blocks/state/state-create-unavailable.md).
+
+## Data
+
+`CreateUnavailableProps` is exported from `state-create-unavailable.vue`; the block fetches nothing.
+
+Prop: `title`, `emptyTitle`, `emptyDescription`, `command`, `backHref`, `backLabel`, `docsHref`.
+
+Event: `back`.
+
+What each prop and event does, and the go-live code: [blocks/state/state-create-unavailable.md](blocks/state/state-create-unavailable.md).
+
+## Do
+
+- Keep the route's heading; say what is missing and why, then what is still possible.
+- Say whether the gap is this console (`here yet`) or the API (`yet`, no surface can add one).
+
+## Don't
+
+- Don't draw the form with a disabled Save, an error page or a danger alert.
+- Don't offer a CLI command or another surface that cannot create it either.
+
+## Copy
+
+On the block page: [blocks/state/state-create-unavailable.md](blocks/state/state-create-unavailable.md).
+
+## Accessibility
+
+- The `PageHeader` title is the `h1`, the `EmptyState` heading an `h2`; glyphs are decorative.
+- Documentation names its new tab; the command `Input` and the copy button have their own labels.
+
+## States
+
+- Default: no form for the kind; Back to Resources, Documentation and the Via CLI row.
+- NoEndpoint: no create endpoint; `Resources can't be created yet`, no CLI row.
+
+## Related
+
+`state/state-first-use`, `create/create-page`, `create/create-hub`, `state/state-error-page`..
+
+## Variants
+
+`Default` (primary) · `NoEndpoint`. Code: [blocks/state/state-create-unavailable.md](blocks/state/state-create-unavailable.md), `get_block("state/state-create-unavailable", { variant })`.
+
+---
+
 <!-- blocks/state/state-edge-error-page.md -->
 
 # StateEdgeErrorPage (`state/state-edge-error-page`)
@@ -10082,7 +10168,7 @@ What each part takes: [blocks/state/state-first-use.md](blocks/state/state-first
 
 The block shows no records and fetches nothing: a real app sets the copy and the links for its resource and listens for the two create methods. `FirstUseProps` is exported from `state-first-use.vue`; every prop defaults to the copy above.
 
-Prop: `loading`, `title`, `description`, `docsHref`, `command`, `agentSetupHref`.
+Prop: `loading`, `title`, `description`, `docsHref`, `command`, `agentSetupHref`, `methods`, `promos`.
 
 Event: `import`, `create`.
 
@@ -10094,6 +10180,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-first-u
 - Show the Catalog template promo only for resource kinds that have a template catalog.
 - Keep one primary action across the whole block, on the method most users take.
 - Keep the documentation link as the only action in the `EmptyState`.
+- List only the `methods` and `promos` that apply; with one way in, the lead names the ways the kind lacks.
 - Hold the block's own footprint while the account reloads (the empty-state band, one row per method and the promo cards, in `Skeleton`s), so it does not jump in.
 
 ## Don't
@@ -10119,7 +10206,8 @@ On the block page: [blocks/state/state-first-use.md](blocks/state/state-first-us
 ## States
 
 - Default: `title` and `description`, three create methods and the two promos.
-- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, three method rows, two promo cards) in a busy status region.
+- Loading: `loading`; while the account reloads, `Skeleton`s draw the block's footprint (empty-state band, one row per method, one card per promo) in a busy status region.
+- SingleMethod: `methods` `['scratch']` and `promos` `[]`; one method row, Create as the primary, no promo row.
 
 ## Related
 
@@ -10127,7 +10215,7 @@ On the block page: [blocks/state/state-first-use.md](blocks/state/state-first-us
 
 ## Variants
 
-`Default` (primary) · `Loading`. Code: [blocks/state/state-first-use.md](blocks/state/state-first-use.md), `get_block("state/state-first-use", { variant })`.
+`Default` (primary) · `Loading` · `SingleMethod`. Code: [blocks/state/state-first-use.md](blocks/state/state-first-use.md), `get_block("state/state-first-use", { variant })`.
 
 ---
 
@@ -10754,7 +10842,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 - MCP: `get_block("view/view-connectors")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
-- Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
+- Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
 
@@ -10791,7 +10879,7 @@ What each part takes: [blocks/view/view-connectors.md](blocks/view/view-connecto
 
 ## Data
 
-The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResource` (the definition), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
+The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
 List prop: `connectors`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
 
@@ -10870,7 +10958,7 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 - MCP: `get_block("view/view-custom-pages")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - Components: Alert, AttributeEditor, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `FieldError`, Input, Item, Kbd, NumberInput, PageHeader, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Switch, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, Tag, `use-collection`, `use-escape-to-cancel`, `use-unsaved-changes`, `utils/focus-invalid`, `utils/resource-definition`
-- Skills: `azion-ui-azion-resources`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
+- Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
 
@@ -10906,7 +10994,7 @@ What each part takes: [blocks/view/view-custom-pages.md](blocks/view/view-custom
 
 ## Data
 
-The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResource`, the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
+The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
 List prop: `customPages`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
 
@@ -11535,7 +11623,7 @@ What each part takes: [blocks/view/view-revocation-lists.md](blocks/view/view-re
 
 The block takes its records through props and emits every action; it calls no API. `RevocationList`, `RevocationListDetail`, `RevokedCertificate`, `RevocationListValues` and `ViewRevocationListsProps` are exported from `view-revocation-lists.vue`; `sample.ts` holds the sample lists, the detail of `devices-crl`, a real PEM for the drawer and the fixed clock `sampleReferenceTime` the sample statuses are computed against. Status is never a field of the record: the page computes it from `nextUpdate` and `now`.
 
-Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`.
+Prop: `revocationLists`, `loading`, `error`, `defaultText`, `now`, `saving`, `saveError`, `deleting`, `deleteError`, `defaultPem`, `fetch`, `labels`.
 
 Model: `v-model:createOpen`, `v-model:replaceKey`.
 
@@ -11776,7 +11864,7 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
+Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -11831,7 +11919,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
-- Server: the same page fed by `fetch` (here an in-memory answer over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, and Refresh, Retry and a finished delete fetch again.
+- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch aga…
+- NoExport: server mode with no `exportAll`; the button reads Download this page as CSV.
+- NoDomainFilter: server mode with `filterableKeys`; Domain leaves the filter and the note names what can filter.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
@@ -11840,7 +11930,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Deployments` · `Server`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
+`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Deployments` · `Server` · `NoExport` · `NoDomainFilter`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
 
 ---
 

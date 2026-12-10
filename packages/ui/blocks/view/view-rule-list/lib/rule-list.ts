@@ -41,7 +41,7 @@ export type RuleListDraft = Record<RuleListPhase, RuleListRule[]>
 /** The control that moved a rule, to focus it again. */
 export type RuleListControl = 'up' | 'down' | 'position' | 'menu'
 
-export const phaseOptions = (copy: RuleListCopy = RULE_LIST_COPY): RuleListPhaseOption[] => [
+const phaseOptions = (copy: RuleListCopy = RULE_LIST_COPY): RuleListPhaseOption[] => [
   { value: 'request', label: copy.phaseRequest },
   { value: 'response', label: copy.phaseResponse }
 ]

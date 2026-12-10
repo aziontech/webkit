@@ -213,7 +213,12 @@
   const periodLabel = (value: string) =>
     periods.value.find((entry) => entry.value === value)?.label ?? ''
   const currentPeriod = computed(
-    () => periods.value.find((entry) => entry.value === period.value) ?? periods.value[1]
+    () =>
+      periods.value.find((entry) => entry.value === period.value) ?? {
+        value: '24h',
+        label: copy.value.last24Hours,
+        comparison: copy.value.last24HoursComparison
+      }
   )
   const periodComparison = computed(() => currentPeriod.value.comparison)
   const periodSlug = computed(() => currentPeriod.value.label.toLowerCase().replaceAll(' ', '-'))

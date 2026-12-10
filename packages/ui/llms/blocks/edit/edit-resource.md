@@ -200,6 +200,7 @@ here yet, never a form whose Save goes nowhere.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/resource-copy.ts`; pass `labels` with any key (`{ projectChanged: 'Configurações do projeto alteradas.' }`) to replace it.
 - **Heading:** "Settings", with one sentence ending in a period, e.g. "Core configuration for this project."
 - **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
 - **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
@@ -293,11 +294,12 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/use-settings-draft.ts`
 - `blocks/edit/edit-resource/use-deploy-on-save.ts`
 - `blocks/edit/edit-resource/parts/settings-save-bar.vue`
-- `blocks/edit/edit-resource/parts/subscription-modules-group.vue`
 - `blocks/edit/edit-resource/parts/settings-tab-page.vue`
 - `blocks/edit/edit-resource/parts/policy-groups.vue`
 - `blocks/edit/edit-resource/parts/policy-settings-page.vue`
+- `blocks/edit/edit-resource/parts/project-subscription-group.vue`
 - `blocks/edit/edit-resource/lib/data-stream-checks.ts`
+- `blocks/edit/edit-resource/lib/resource-copy.ts`
 - `blocks/edit/edit-resource/lib/option-label.ts`
 - `blocks/edit/edit-resource/lib/ttl-duration.ts`
 - `blocks/edit/edit-resource/parts/cache-key-group.vue`

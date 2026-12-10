@@ -80,15 +80,15 @@
 
 ## Internationalization
 
-| Key                                     | English source                                           | Override prop |
-| --------------------------------------- | -------------------------------------------------------- | ------------- |
-| `tableRefreshButton.label` (reused)     | Refresh                                                  | —             |
-| `collectionControls.download`           | Download CSV                                             | —             |
-| `collectionControls.downloadPage`       | Download this page as CSV                                | —             |
-| `collectionControls.downloadUnavailable`| This list cannot be downloaded.                          | —             |
-| `collectionControls.downloadEmpty`      | Nothing to download.                                     | —             |
-| `collectionControls.downloadDisabled`   | Available once the list loads.                           | —             |
-| `collectionControls.filterUnavailable`  | Filtering by {properties} is not available for this list. | —             |
+| Key                                      | English source                                            | Override prop |
+| ---------------------------------------- | --------------------------------------------------------- | ------------- |
+| `tableRefreshButton.label` (reused)      | Refresh                                                   | —             |
+| `collectionControls.download`            | Download CSV                                              | —             |
+| `collectionControls.downloadPage`        | Download this page as CSV                                 | —             |
+| `collectionControls.downloadUnavailable` | This list cannot be downloaded.                           | —             |
+| `collectionControls.downloadEmpty`       | Nothing to download.                                      | —             |
+| `collectionControls.downloadDisabled`    | Available once the list loads.                            | —             |
+| `collectionControls.filterUnavailable`   | Filtering by {properties} is not available for this list. | —             |
 
 - Formatting: the names in `filterUnavailable` join with `Intl.ListFormat` (conjunction, the locale from `useTranslate`) in the active locale; the filter's own strings come from `propertyFilter`, the cog's from `collectionPreferences`.
 

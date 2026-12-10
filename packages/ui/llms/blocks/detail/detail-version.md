@@ -197,6 +197,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `version-copy.ts`; pass `labels` with any key (`{ addVersion: 'Adicionar versão' }`) to replace it.
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
@@ -285,8 +286,10 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-version/parts/revert-diff.vue`
 - `blocks/detail/detail-version/parts/settings-panel.vue`
 - `blocks/detail/detail-version/parts/version-load-state.vue`
+- `blocks/detail/detail-version/parts/version-phone-nav.vue`
 - `blocks/detail/detail-version/parts/version-bar.vue`
 - `blocks/detail/detail-version/parts/version-history.vue`
 - `blocks/detail/detail-version/parts/version-switcher.vue`
 - `blocks/detail/detail-version/parts/version-tab-bar.vue`
 - `blocks/detail/detail-version/composables/use-phone-width.ts`
+- `blocks/detail/detail-version/version-copy.ts`

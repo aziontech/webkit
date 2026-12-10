@@ -93,10 +93,12 @@
   "parts/revert-diff.vue",
   "parts/settings-panel.vue",
   "parts/version-load-state.vue",
+  "parts/version-phone-nav.vue",
   "parts/version-bar.vue",
   "parts/version-history.vue",
   "parts/version-switcher.vue",
   "parts/version-tab-bar.vue",
-  "composables/use-phone-width.ts"
+  "composables/use-phone-width.ts",
+  "version-copy.ts"
  ]
 }

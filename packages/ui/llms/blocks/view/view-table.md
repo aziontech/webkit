@@ -200,6 +200,7 @@ Reduced states the page handles:
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `lib/table-copy.ts`; pass `labels` with any key (`{ createResource: 'Criar recurso' }`) to replace it.
 - **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
 - **Create action:** `Create <object>` in sentence case, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
@@ -266,7 +267,9 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/view/view-table/view-table.vue` (`Default`)
 - `blocks/view/view-table/lib/deployments.ts`
+- `blocks/view/view-table/lib/resource-table.ts`
 - `blocks/view/view-table/lib/sample-fetch.ts`
+- `blocks/view/view-table/lib/table-copy.ts`
 - `blocks/view/view-table/parts/deployments-page.vue`
 - `blocks/view/view-table/parts/deployments-table.vue`
 - `blocks/view/view-table/parts/resource-delete-dialog.vue`

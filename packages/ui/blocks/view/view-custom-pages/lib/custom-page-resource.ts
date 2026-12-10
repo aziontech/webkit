@@ -63,8 +63,6 @@ export const customPageResourceOf = (copy: CustomPagesCopy) =>
     ]
   })
 
-export const customPageResource = customPageResourceOf(CUSTOM_PAGES_COPY)
-
 export const customPageStatusLabel = (copy: CustomPagesCopy, code: string) =>
   resourceCode(customPageResourceOf(copy), 'status', code).label
 

@@ -74,7 +74,7 @@ Fields turn invalid only after a save press: a `FieldError` under each, the addr
 
 ## Data
 
-The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResource` (the definition), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
+The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `ViewConnectorsType`, `ViewConnectorsStatus` and `ViewConnectorsProps`; `parts/connector-form.vue` exports `ViewConnectorsFormValues`, `ViewConnectorsAddress`, `ViewConnectorsRole`, `ViewConnectorsTransport`, `ViewConnectorsBalanceMethod` and `ViewConnectorsFormProps`. `sample.ts` holds the rows, the buckets and the two saved connectors the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/connector-resource.ts` holds `connectorResourceOf(copy)` and `connectorResource` (the definition, built from `lib/connectors-copy.ts`), the checks (`connectorErrors`, `addressErrors`) and `blankConnector`, the values the API applies when a field is left out.
 
 | List prop     | Type                                    | What it does                                                                                        |
 | ------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -160,6 +160,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 - **Types:** HTTP, Object Storage, Live Ingest. **Statuses:** Active, Inactive.
 - **Empty:** No connectors yet, then one sentence on what a connector does.
 - **Errors:** say what to enter: Enter a name., Enter a hostname or an IP address., Use a port from 1 to 65535.
+- **Translate or reword through `labels`:** every string lives in `lib/connectors-copy.ts`; pass `labels` with any key (`{ title: 'Origins' }`) to replace it. The list and the form pass them to their parts, and `connectorResourceOf(copy)` builds the definition and the field messages from the same catalog.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -213,6 +214,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/view/view-connectors/view-connectors.vue` (`List`)
 - `blocks/view/view-connectors/sample.ts`
+- `blocks/view/view-connectors/lib/connectors-copy.ts`
 - `blocks/view/view-connectors/lib/connector-resource.ts`
 - `blocks/view/view-connectors/parts/connector-row-actions.vue`
 - `blocks/view/view-connectors/parts/connector-form.vue`

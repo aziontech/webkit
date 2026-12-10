@@ -135,6 +135,7 @@ To go live, render the block while the list request is pending or returns nothin
 
 ## Copy
 
+- **Translate or reword through `labels`:** every string lives in `first-use-copy.ts`; pass `labels` with any key (`{ githubTitle: 'Do GitHub' }`) to replace it.
 - **Headline:** names the first action and the noun: `Create your first resource`.
 - **Lead:** one sentence on the ways in: `Start from scratch, from a template or by importing your code.`
 - **Method title:** two or three words for how: `From GitHub`, `Via CLI`, `From scratch`.
@@ -182,3 +183,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/state/state-first-use/parts/first-use-loading.vue`
 - `blocks/state/state-first-use/parts/first-use-methods.vue`
 - `blocks/state/state-first-use/parts/first-use-promos.vue`
+- `blocks/state/state-first-use/first-use-copy.ts`

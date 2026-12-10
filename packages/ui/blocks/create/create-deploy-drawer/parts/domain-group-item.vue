@@ -32,7 +32,7 @@
     />
     <div class="flex min-w-0">
       <Tooltip
-        :content="copy.openInNewTab(group.domains[0])"
+        :content="copy.openInNewTab(group.domains[0] ?? '')"
         class="w-full"
       >
         <Link

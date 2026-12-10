@@ -67,6 +67,9 @@ componente = "componente"
 fale = "fale"
 # pt-BR and es "conector" (connector), request phrases of the view-connectors block.
 conector = "conector"
+# pt-BR "informe" (enter), a reworded error in the view-connectors labels test.
+informe = "informe"
+Informe = "Informe"
 # A raw icon name the icons-add command normalizes ("svelt" becomes "svelte"), quoted as input.
 svelt = "svelt"
 # "Look-alikes": the look-alike component check (check:look-alikes) and its reports.

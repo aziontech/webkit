@@ -21,7 +21,7 @@ export interface UseTurnStatusOptions {
 
 export interface UseTurnStatusReturn {
   /** The newest turn. */
-  last: ComputedRef<AiChatMessage>
+  last: ComputedRef<AiChatMessage | undefined>
   /** Why the last response failed, or empty. */
   failure: ComputedRef<string>
   /** The last turn is the reader's and no answer has started. */

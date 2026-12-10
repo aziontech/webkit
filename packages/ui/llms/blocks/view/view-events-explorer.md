@@ -264,6 +264,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-events-explorer/composables/use-events-explorer-log.ts`
 - `blocks/view/view-events-explorer/composables/use-events-explorer-selection.ts`
 - `blocks/view/view-events-explorer/composables/use-events-explorer-volume.ts`
+- `blocks/view/view-events-explorer/composables/use-fields-fold.ts`
 - `blocks/view/view-events-explorer/composables/use-investigation-sessions.ts`
 - `blocks/view/view-events-explorer/composables/use-saved-queries.ts`
 - `blocks/view/view-events-explorer/composables/use-simulated-refresh.ts`

@@ -36,8 +36,7 @@
             href="https://example.com/docs/cli"
             target="_blank"
             inline
-            >{{ copy.cliDocs }}</Link
-          >{{ copy.getStartedEnd }}
+            >{{ copy.cliDocs }}</Link>{{ copy.getStartedEnd }}
         </p>
       </div>
       <ToggleGroup

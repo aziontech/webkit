@@ -54,6 +54,7 @@
   "composables/use-events-explorer-log.ts",
   "composables/use-events-explorer-selection.ts",
   "composables/use-events-explorer-volume.ts",
+  "composables/use-fields-fold.ts",
   "composables/use-investigation-sessions.ts",
   "composables/use-saved-queries.ts",
   "composables/use-simulated-refresh.ts",

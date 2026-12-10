@@ -70,7 +70,7 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 ## Data
 
-The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResource`, the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
+The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
 | List prop     | Type                                    | What it does                                                                       |
 | ------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -153,6 +153,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 - **Statuses:** Active, Inactive.
 - **Empty:** No custom pages yet, then one sentence on what a custom page does.
 - **Errors:** say what to enter: Enter a name., Select a connector., Start the path with a slash, such as /404.html.
+- **Translate or reword through `labels`:** every string lives in `lib/custom-pages-copy.ts`; pass `labels` with any key (`{ title: 'Error pages' }`) to replace it. The page passes them to its parts, and `customPageResourceOf(copy)` builds the definition from the same catalog.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -203,6 +204,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-custom-pages/view-custom-pages.vue` (`List`)
 - `blocks/view/view-custom-pages/sample.ts`
 - `blocks/view/view-custom-pages/lib/custom-page-resource.ts`
+- `blocks/view/view-custom-pages/lib/custom-pages-copy.ts`
 - `blocks/view/view-custom-pages/parts/custom-page-row-actions.vue`
 - `blocks/view/view-custom-pages/parts/custom-page-form.vue`
 - `blocks/view/view-custom-pages/parts/custom-page-entries-group.vue`

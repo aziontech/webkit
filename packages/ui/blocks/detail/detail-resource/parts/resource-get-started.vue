@@ -135,8 +135,7 @@ jobs:
           href="https://example.com/docs/cli"
           target="_blank"
           inline
-          >{{ copy.cliDocs }}</Link
-        >.
+          >{{ copy.cliDocs }}</Link>.
       </template>
       <template #actions>
         <ToggleGroup

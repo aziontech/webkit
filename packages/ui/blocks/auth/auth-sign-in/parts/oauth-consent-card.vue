@@ -98,13 +98,11 @@
         {{ copy.redirectStart }}
         <span class="text-body-code-sm break-words text-(--text-default)">{{
           client.redirect
-        }}</span
-        >. {{ copy.revokeStart }}
+        }}</span>. {{ copy.revokeStart }}
         <Link
           inline
           href="/account/authorized-apps"
-          >{{ copy.authorizedApps }}</Link
-        >.
+          >{{ copy.authorizedApps }}</Link>.
       </p>
 
       <div class="grid grid-cols-2 gap-(--spacing-sm)">
