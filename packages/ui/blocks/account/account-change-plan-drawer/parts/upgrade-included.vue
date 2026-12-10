@@ -2,20 +2,31 @@
   import Link from '@aziontech/ui/link'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
   import Separator from '@aziontech/ui/separator'
+  import { computed } from 'vue'
 
   import type { ChangePlanDrawerFeature } from '../account-change-plan-drawer.vue'
+  import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeIncludedProps {
     /** What the upgrade includes. */
     includedFeatures: ChangePlanDrawerFeature[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ChangePlanDrawerCopy>
   }
 
-  defineProps<UpgradeIncludedProps>()
+  const props = withDefaults(defineProps<UpgradeIncludedProps>(), {
+    labels: () => ({})
+  })
 
-  const pricingLinks = [
-    { label: 'Learn more about pricing', href: 'https://example.com/pricing' },
-    { label: 'Compare plans', href: 'https://example.com/pricing#comparison' }
-  ]
+  const copy = computed<ChangePlanDrawerCopy>(() => ({
+    ...CHANGE_PLAN_DRAWER_COPY,
+    ...props.labels
+  }))
+
+  const pricingLinks = computed(() => [
+    { label: copy.value.learnPricing, href: 'https://example.com/pricing' },
+    { label: copy.value.comparePlans, href: 'https://example.com/pricing#comparison' }
+  ])
 </script>
 
 <template>
@@ -24,7 +35,7 @@
       <h3
         class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) @3xl:py-(--spacing-sm)"
       >
-        What's included
+        {{ copy.included }}
       </h3>
       <div class="px-(--spacing-xs)">
         <PlanFeatureList :items="includedFeatures" />
@@ -34,7 +45,7 @@
       <Separator />
       <div
         v-for="link in pricingLinks"
-        :key="link.label"
+        :key="link.href"
         class="ms-(--spacing-xs) w-fit"
       >
         <Link
