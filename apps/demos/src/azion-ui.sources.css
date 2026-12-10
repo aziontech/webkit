@@ -616,6 +616,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-offsets.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tab-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tracker.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/table-features.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/table-state.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-filters.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-head.vue";
