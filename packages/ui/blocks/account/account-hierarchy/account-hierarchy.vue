@@ -6,13 +6,13 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { HIERARCHY_COPY, type HierarchyCopy } from './hierarchy-copy'
   import {
     buildTree,
     descendantsIn,
-    plural,
     pruneTree,
     type ResourceNode,
-    types
+    typeLabel
   } from './hierarchy-model'
   import HierarchyDetails from './parts/hierarchy-details.vue'
   import HierarchyLabelsDialog from './parts/hierarchy-labels-dialog.vue'
@@ -54,6 +54,9 @@
     members: number
   }
 
+  /** The page's own copy; any key replaces the English default. */
+  export type AccountHierarchyLabels = Partial<HierarchyCopy>
+
   export interface AccountHierarchyProps {
     /** Every resource of the account, flat. Left out, the sample renders. */
     resources?: AccountHierarchyResource[]
@@ -65,6 +68,8 @@
     loading?: boolean
     /** Why the resources could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AccountHierarchyLabels
   }
 
   type Resource = AccountHierarchyResource
@@ -74,7 +79,8 @@
     currentId: undefined,
     roleBindings: undefined,
     loading: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -89,6 +95,7 @@
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
   const uid = useId()
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
   const blank = computed(() => props.loading || props.error !== '')
   const source = computed<Resource[]>(() => props.resources ?? (blank.value ? [] : sampleResources))
   const items = ref<Resource[]>([])
@@ -110,7 +117,7 @@
   const query = ref('')
   const needle = computed(() => query.value.trim().toLowerCase())
   const matchesQuery = (item: Resource) =>
-    [item.name, item.id, types[item.type].label, ...(item.labels ?? [])].some((value) =>
+    [item.name, item.id, typeLabel(copy.value, item.type), ...(item.labels ?? [])].some((value) =>
       value.toLowerCase().includes(needle.value)
     )
   const visibleTree = computed<ResourceNode[]>(() =>
@@ -140,8 +147,8 @@
   const detailsTab = ref('permissions')
   const detailsTitle = computed(() =>
     selectedCount.value === 0
-      ? 'No resource selected'
-      : `${plural(selectedCount.value, 'resource', 'resources')} selected`
+      ? copy.value.noResourceSelected
+      : copy.value.selectedCount(selectedCount.value)
   )
   const moveOpen = ref(false)
   const moving = ref<Resource[]>([])
@@ -164,7 +171,7 @@
   const confirmMove = (event: Event) => {
     const target = items.value.find((item) => item.id === destination.value)
     if (!target) {
-      destinationError.value = 'Choose where to move the resources.'
+      destinationError.value = copy.value.newParentRequired
       return
     }
     const ids = new Set(moving.value.map((item) => item.id))
@@ -176,11 +183,11 @@
     expanded.value = [...new Set([...expanded.value, target.id])]
     moveOpen.value = false
     emit('move', event, { resources: moved, destination: target })
-    toast.success(`${plural(ids.size, 'resource', 'resources')} moved to ${target.name}.`, {
-      description: 'Role bindings inherited from the old parent no longer apply.',
+    toast.success(copy.value.moved(ids.size, target.name), {
+      description: copy.value.movedDescription,
       actions: [
         {
-          label: 'Undo',
+          label: copy.value.undo,
           onClick: (undoEvent) => {
             items.value = before
             emit('undo', undoEvent, { action: 'move', resources: moved })
@@ -221,11 +228,11 @@
     selectedKeys.value = []
     deleteOpen.value = false
     emit('delete', event, removed)
-    toast.success(`${plural(ids.size, 'resource', 'resources')} scheduled for deletion.`, {
-      description: 'They stay in Resources pending deletion for 30 days.',
+    toast.success(copy.value.deleted(ids.size), {
+      description: copy.value.deletedDescription,
       actions: [
         {
-          label: 'Undo',
+          label: copy.value.undo,
           onClick: (undoEvent) => {
             items.value = before
             emit('undo', undoEvent, { action: 'delete', resources: removed })
@@ -266,7 +273,7 @@
       return { ...item, labels: [...next].sort() }
     })
     labelsOpen.value = false
-    toast.success(`Labels updated on ${plural(ids.size, 'resource', 'resources')}.`)
+    toast.success(copy.value.labelsUpdated(ids.size))
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: Resource) => {
@@ -286,12 +293,12 @@
   <div class="layout-boundary">
     <div class="layout-column flex flex-col">
       <PageHeader
-        title="Manage resources"
-        description="Organize workspaces into a hierarchy of organizations and groups. Role bindings set on a parent apply to everything under it."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Create workspace"
+            :label="copy.createWorkspace"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -306,6 +313,7 @@
         :selected-count="selectedCount"
         :refreshing="refreshing"
         :details-available="!error"
+        :labels="labels"
         @move="openMove(selectedResources)"
         @labels="openLabels(selectedResources)"
         @delete="openDelete(selectedResources)"
@@ -325,6 +333,7 @@
           :needle="needle"
           :visible-tree="visibleTree"
           :current-id="currentId"
+          :labels="labels"
           @retry="(event) => emit('retry', event)"
           @row-action="onRowAction"
         />
@@ -337,6 +346,7 @@
           :selected-count="selectedCount"
           :focused="focused"
           :role-bindings="roleBindings"
+          :labels="labels"
           @edit-labels="(resource) => openLabels([resource])"
         />
       </div>
@@ -348,6 +358,7 @@
       v-model:error="destinationError"
       :moving="moving"
       :destination-options="destinationOptions"
+      :labels="labels"
       @confirm="confirmMove"
     />
 
@@ -358,6 +369,7 @@
       :labelling="labelling"
       :known-labels="knownLabels"
       :present-labels="presentLabels"
+      :labels="labels"
       @confirm="confirmLabels"
     />
 
@@ -365,15 +377,13 @@
       v-model:open="deleteOpen"
       :title="
         deleting.length === 1
-          ? `Delete ${deleting[0].name}`
-          : `Delete ${plural(deleting.length, 'resource', 'resources')}`
+          ? copy.deleteTitle(deleting[0].name)
+          : copy.deleteManyTitle(deleting.length)
       "
       :description="
-        deletingInside
-          ? `This also deletes the ${plural(deletingInside, 'resource', 'resources')} inside. Everything stays in Resources pending deletion for 30 days, then is removed with its data.`
-          : 'It stays in Resources pending deletion for 30 days, then is removed with its data.'
+        deletingInside ? copy.deleteInsideDescription(deletingInside) : copy.deleteDescription
       "
-      confirm-label="Delete"
+      :confirm-label="copy.delete"
       size="small"
       @confirm="confirmDelete"
     />

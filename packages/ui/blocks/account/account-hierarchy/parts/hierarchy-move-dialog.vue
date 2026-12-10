@@ -15,22 +15,27 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type {
     AccountHierarchyResource,
     AccountHierarchyResourceType
   } from '../account-hierarchy.vue'
-  import { plural, types } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
+  import { typeLabel } from '../hierarchy-model'
 
   export interface HierarchyMoveDialogProps {
     /** The resources being moved. */
     moving: AccountHierarchyResource[]
     /** Where they can go: organizations and groups outside them. */
     destinationOptions: { value: string; label: string; type: AccountHierarchyResourceType }[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyMoveDialogProps>()
+  const props = withDefaults(defineProps<HierarchyMoveDialogProps>(), {
+    labels: () => ({})
+  })
 
   const moveOpen = defineModel<boolean>('open', { required: true })
   const destination = defineModel<string>('destination', { required: true })
@@ -40,6 +45,8 @@
     confirm: [event: Event]
   }>()
 
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
   const confirmMove = (event: Event) => emit('confirm', event)
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -47,8 +54,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Move',
-    group: 'Dialog',
+    label: copy.value.move,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => moveOpen.value,
     handler: () => formEl.value?.requestSubmit()
@@ -64,13 +71,10 @@
       <PanelHeader class="w-full">
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
-            moving.length === 1
-              ? `Move ${moving[0].name}`
-              : `Move ${plural(moving.length, 'resource', 'resources')}`
+            moving.length === 1 ? copy.moveTitle(moving[0].name) : copy.moveManyTitle(moving.length)
           }}</DialogTitle>
           <DialogDescription>
-            Everything inside moves with it. Role bindings inherited from the old parent stop
-            applying; bindings set on the resource itself stay.
+            {{ copy.moveDescription }}
           </DialogDescription>
         </div>
       </PanelHeader>
@@ -82,11 +86,11 @@
           @submit.prevent="confirmMove"
         >
           <Field :invalid="!!destinationError">
-            <Field.Label>New parent</Field.Label>
+            <Field.Label>{{ copy.newParent }}</Field.Label>
             <Select
               v-model="destination"
               size="large"
-              placeholder="Choose an organization or group"
+              :placeholder="copy.newParentPlaceholder"
               @update:model-value="destinationError = ''"
             >
               <Select.Trigger />
@@ -95,13 +99,11 @@
                   v-for="option in destinationOptions"
                   :key="option.value"
                   :value="option.value"
-                  >{{ option.label }} · {{ types[option.type].label }}</Select.Item
+                  >{{ option.label }} · {{ typeLabel(copy, option.type) }}</Select.Item
                 >
               </Select.Content>
             </Select>
-            <Field.Description
-              >A resource cannot move into itself or into anything inside it.</Field.Description
-            >
+            <Field.Description>{{ copy.newParentHint }}</Field.Description>
             <Field.Error v-if="destinationError">{{ destinationError }}</Field.Error>
           </Field>
         </form>
@@ -109,7 +111,7 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="moveOpen = false"
@@ -120,7 +122,7 @@
             :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
           >
-            Move
+            {{ copy.move }}
             <Kbd
               meta
               key-name="enter"

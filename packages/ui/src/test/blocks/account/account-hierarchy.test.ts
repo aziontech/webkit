@@ -20,6 +20,18 @@ const row = (id: string): HTMLElement =>
 const checkboxOf = (id: string): HTMLElement =>
   row(id).querySelector<HTMLElement>('[role="checkbox"], input[type="checkbox"]') as HTMLElement
 describe('account/account-hierarchy', () => {
+  it('rewords the page through labels', () => {
+    const view = render(ManageResources, {
+      props: {
+        labels: { title: 'Gerenciar recursos', createGroup: 'Criar grupo', typeWorkspace: 'Espaço' }
+      }
+    })
+    expect(view.getByRole('heading', { name: 'Gerenciar recursos' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Criar grupo')
+    expect(view.container.textContent).toContain('Espaço')
+    expect(view.container.textContent).toContain('Create workspace')
+  })
+
   it('drops the details toggle when the resources fail to load', () => {
     const view = render(ManageResources, { props: { error: 'The API answered 503.' } })
     expect(view.queryByRole('button', { name: /details/ })).toBeNull()

@@ -5,11 +5,10 @@ import type {
   AccountHierarchyResourceStatus,
   AccountHierarchyResourceType
 } from './account-hierarchy.vue'
+import type { HierarchyCopy } from './hierarchy-copy'
 
-/** How a resource level reads: its label, glyph and tag colour. */
+/** How a resource level reads: its glyph and tag colour. */
 export interface ResourceTypeMeta {
-  /** The level name. */
-  label: string
   /** The level glyph class. */
   icon: string
   /** The tag severity. */
@@ -25,10 +24,30 @@ export interface ResourceNode extends AccountHierarchyResource {
 }
 
 export const types: Record<AccountHierarchyResourceType, ResourceTypeMeta> = {
-  organization: { label: 'Organization', icon: 'az az-building', variant: 'accent' },
-  group: { label: 'Group', icon: 'az az-users', severity: 'info' },
-  workspace: { label: 'Workspace', icon: 'az az-layout-grid', severity: 'neutral' }
+  organization: { icon: 'az az-building', variant: 'accent' },
+  group: { icon: 'az az-users', severity: 'info' },
+  workspace: { icon: 'az az-layout-grid', severity: 'neutral' }
 }
+
+const typeKeys = {
+  organization: 'typeOrganization',
+  group: 'typeGroup',
+  workspace: 'typeWorkspace'
+} as const satisfies Record<AccountHierarchyResourceType, keyof HierarchyCopy>
+
+export const typeLabel = (copy: HierarchyCopy, type: AccountHierarchyResourceType): string =>
+  copy[typeKeys[type]]
+
+const statusKeys = {
+  Active: 'statusActive',
+  Suspended: 'statusSuspended',
+  Pending: 'statusPending'
+} as const satisfies Record<AccountHierarchyResourceStatus, keyof HierarchyCopy>
+
+export const statusLabel = (
+  copy: HierarchyCopy,
+  status?: AccountHierarchyResourceStatus
+): string => (status ? copy[statusKeys[status]] : '')
 
 const statusSeverities: Record<AccountHierarchyResourceStatus, TagSeverity> = {
   Active: 'success',
@@ -46,9 +65,6 @@ export const initials = (name: string): string =>
     .slice(0, 2)
     .map((word) => word[0].toUpperCase())
     .join('')
-
-export const plural = (count: number, one: string, other: string): string =>
-  `${count} ${count === 1 ? one : other}`
 
 export const buildTree = (items: AccountHierarchyResource[]): ResourceNode[] => {
   const byParent = new Map<string | null, AccountHierarchyResource[]>()

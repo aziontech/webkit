@@ -15,10 +15,10 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
-  import { plural } from '../hierarchy-model'
+  import { HIERARCHY_COPY, type HierarchyCopy } from '../hierarchy-copy'
 
   export interface HierarchyLabelsDialogProps {
     /** The resources whose labels change. */
@@ -27,9 +27,13 @@
     knownLabels: string[]
     /** The labels the resources carry. */
     presentLabels: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<HierarchyCopy>
   }
 
-  defineProps<HierarchyLabelsDialogProps>()
+  const props = withDefaults(defineProps<HierarchyLabelsDialogProps>(), {
+    labels: () => ({})
+  })
 
   const labelsOpen = defineModel<boolean>('open', { required: true })
   const addLabels = defineModel<string[]>('add', { required: true })
@@ -39,6 +43,8 @@
     confirm: [event: Event]
   }>()
 
+  const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
+
   const confirmLabels = (event: Event) => emit('confirm', event)
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -46,8 +52,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save labels',
-    group: 'Dialog',
+    label: copy.value.saveLabels,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => labelsOpen.value && Boolean(addLabels.value.length || removeLabels.value.length),
     handler: () => formEl.value?.requestSubmit()
@@ -64,12 +70,11 @@
         <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
           <DialogTitle>{{
             labelling.length === 1
-              ? `Labels of ${labelling[0].name}`
-              : `Labels of ${plural(labelling.length, 'resource', 'resources')}`
+              ? copy.labelsTitle(labelling[0].name)
+              : copy.labelsManyTitle(labelling.length)
           }}</DialogTitle>
           <DialogDescription>
-            Labels group resources for search, billing reports and policies. Changes apply to every
-            selected resource.
+            {{ copy.labelsDescription }}
           </DialogDescription>
         </div>
       </PanelHeader>
@@ -81,10 +86,10 @@
           @submit.prevent="confirmLabels"
         >
           <Field>
-            <Field.Label>Add labels</Field.Label>
+            <Field.Label>{{ copy.addLabels }}</Field.Label>
             <MultiSelect
               v-model="addLabels"
-              placeholder="Choose labels"
+              :placeholder="copy.chooseLabels"
             >
               <MultiSelect.Trigger />
               <MultiSelect.Content>
@@ -98,10 +103,10 @@
             </MultiSelect>
           </Field>
           <Field v-if="presentLabels.length">
-            <Field.Label>Remove labels</Field.Label>
+            <Field.Label>{{ copy.removeLabels }}</Field.Label>
             <MultiSelect
               v-model="removeLabels"
-              placeholder="Choose labels"
+              :placeholder="copy.chooseLabels"
             >
               <MultiSelect.Trigger />
               <MultiSelect.Content>
@@ -119,7 +124,7 @@
       <PanelFooter>
         <div class="flex w-full justify-end gap-(--spacing-xs)">
           <Button
-            label="Cancel"
+            :label="copy.cancel"
             variant="outline"
             size="medium"
             @click="labelsOpen = false"
@@ -135,7 +140,7 @@
             "
             @click="confirmLabels"
           >
-            Save labels
+            {{ copy.saveLabels }}
             <Kbd
               v-if="addLabels.length || removeLabels.length"
               meta
