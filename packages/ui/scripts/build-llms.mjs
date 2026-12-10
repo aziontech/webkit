@@ -1260,10 +1260,15 @@ export function buildLlms(catalog = loadCatalog()) {
   const patternPages = patterns()
   if (patternPages.length) {
     index.push('## Patterns', '')
-    for (const page of patternPages)
+    for (const page of patternPages) {
       index.push(
         `- [${page.title}](https://github.com/aziontech/webkit/blob/main/skills/${page.skill}/SKILL.md): ${page.summary}`
       )
+      for (const reference of page.references ?? [])
+        index.push(
+          `- [${reference.title}](https://github.com/aziontech/webkit/blob/main/skills/${page.skill}/${reference.file}): ${reference.summary}`
+        )
+    }
     index.push('')
   }
 

@@ -7,7 +7,7 @@ nothing structural. The review asked why an agent that did read the docs would e
 place.
 
 The documentation part of the answer is on the 6.0 branch since 2026-12-08 (the `SchemaForm` scope,
-the product-to-block map in `skills/azion-ui-azion-resources`, "One engine, many resources", "From
+the product-to-block map (now `skills/azion-ui-product-screens/references/console-screens.md`), "One engine, many resources", "From
 an API schema to controls", the Nuxt sections, whole-page states, the server mode contract and the
 contradictions the repo itself settles). This file holds what that branch did not do: code, checks,
 components, block variants, and the decisions only maintainers can take. Nothing here is decided.
@@ -75,7 +75,7 @@ date-time` is an unchecked text field; an array of objects or a free-form object
   API and the rail say Workload, Firewall, Application. Verified here: of the variants a console
   needs, the Workload, Firewall and deploy rows fit only by shape (their summaries never name the
   product).
-- Done in docs: the map in `skills/azion-ui-azion-resources`.
+- Done in docs: the map, now `skills/azion-ui-product-screens/references/console-screens.md`.
 - Proposals:
   - a `products` field in `block.json` (and per variant), indexed by `search` and `search_blocks`,
     so "workload settings" or "firewall page" resolves;
@@ -87,7 +87,7 @@ date-time` is an unchecked text field; an array of objects or a free-form object
 
 ## P0: a shared engine has nothing to import
 
-- Done in docs: "One engine, many resources" (the fragment and `azion-ui-azion-resources`).
+- Done in docs: "One engine, many resources" (the fragment and the console screens map).
 - Proposals:
   - ship the type of the resource definition the section describes (noun forms, column kinds
     `link` / `id` / `status` / `time` / `reference` / `domain` / `tags`, `narrow`, hidden by
@@ -382,10 +382,10 @@ Done (decisions F12-PV-1 to F12-PV-13 in `DECISIONS.md`):
 
 Left:
 
-| Item                                       | Recommendation                                                                                                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Product map as a reference file            | `skills/azion-ui-azion-resources` stays a skill: the docs site renders only `SKILL.md`, so a reference file would drop off its page. Move it once the site renders references. |
-| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                                                 |
-| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
-| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
-| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |
+| Item                                       | Recommendation                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product map as a reference file            | Done in lane SR (F12-SR-1, F12-SR-2): the docs site renders reference files, and the map is `skills/azion-ui-product-screens/references/console-screens.md`. |
+| Lint of literal strings in recorded blocks | Not built: the catalogs come first; lint a block once every block carries one.                                                                               |
+| `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                            |
+| `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                          |
+| Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                         |

@@ -18,7 +18,7 @@ import { tailwindPerSheet } from './plugins/tailwind-per-sheet.ts'
 import { AREA_ROUTES } from './src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from './src/lib/foundations.ts'
 import { localizedRoutes } from './src/lib/locale-path.ts'
-import { PATTERN_SLUGS } from './src/lib/patterns.ts'
+import { PATTERN_REFERENCES, PATTERN_SLUGS } from './src/lib/patterns.ts'
 
 function staticRoutes(): string[] {
   const routes = pageRoutes()
@@ -37,6 +37,7 @@ function pageRoutes(): string[] {
     ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
     '/patterns',
     ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`),
+    ...PATTERN_REFERENCES.map((reference) => reference.path),
     ...components.map((item) => `/components/${item.name}`),
     ...blocks.map((block) => `/blocks/${block.id}`),
     ...blocks.flatMap((block) =>

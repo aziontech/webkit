@@ -14,6 +14,9 @@ export const ptBR: Messages = {
   patterns: 'Padrões',
   patternsLead:
     'Como construir cada tipo de tela: formulários, tabelas, estados, erros, navegação e textos. Cada página é o mesmo arquivo que um agente de IA lê.',
+  referenceFiles: 'Arquivos de referência',
+  referenceFilesLead:
+    'As tabelas e os mapas que este padrão guarda em arquivos próprios. Um agente de IA os lê da mesma pasta que o padrão.',
   patternGroups: {
     screens: 'Telas inteiras',
     forms: 'Formulários e criação',

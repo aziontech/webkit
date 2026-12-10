@@ -305,6 +305,7 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
     ['/assets/icons', '/foundations/icons'],
     ['/foundations/getting-started', '/product-ui'],
     ['/patterns/microcopy', '/brand/interface-text'],
+    ['/patterns/azion-resources', '/patterns/product-screens/console-screens'],
     ['/assets#illustrations', '/marketing/assets/illustrations'],
     ['/brand/illustration', '/brand/imagery'],
     ['/brand/downloads', '/brand/logo'],
@@ -324,6 +325,26 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
       return `${from} landed on ${page.url()}`
   }
 })
+
+await check(
+  'a pattern lists its reference files, and each renders as a page',
+  DESKTOP,
+  async (page, open) => {
+    await open('/patterns/product-screens')
+    const card = page.locator(
+      '[data-pattern-references] a[href="/patterns/product-screens/console-screens"]'
+    )
+    if (!(await card.count())) return 'Building a console screen lists no Console screens to blocks'
+    await open('/patterns/product-screens/console-screens')
+    if ((await page.locator('#main h1').innerText()).trim() !== 'Console screens to blocks')
+      return 'the reference page has no Console screens to blocks heading'
+    if (!(await page.locator('#main table').count())) return 'the reference page renders no table'
+    const current = page.locator('[data-testid="sidebar"] [aria-current="page"]', {
+      hasText: 'Console screens to blocks'
+    })
+    if (!(await current.count())) return 'the reference page is not the current item of its sidebar'
+  }
+)
 
 await check(
   'a page still being written sits in its area sidebar and says Coming soon',

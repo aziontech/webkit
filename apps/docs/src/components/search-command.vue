@@ -20,7 +20,7 @@
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
   import { searchableCards } from '../lib/nav'
-  import { PATTERN_HOMES, PRODUCT_PATTERNS } from '../lib/patterns'
+  import { PATTERN_HOMES, PATTERN_REFERENCES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
   import { settings } from '../lib/settings'
   import type { DocsIndex } from '../lib/types'
@@ -87,6 +87,7 @@
           ...PRODUCT_PATTERNS.filter((item) => !(item.slug in PATTERN_HOMES)).map((item) =>
             page(`/patterns/${item.slug}`, item.title, item.summary)
           ),
+          ...PATTERN_REFERENCES.map((item) => page(item.path, item.title, item.summary)),
           ...components(false),
           ...(index.value?.blocks ?? []).map((block) =>
             page(`/blocks/${block.id}`, block.title, block.summary)

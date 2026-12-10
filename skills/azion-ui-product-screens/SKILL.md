@@ -1,9 +1,9 @@
 ---
 name: azion-ui-product-screens
-description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Holds the routing table that binds each product design problem (component choice, states, forms, create surfaces, errors, tables, lists, navigation, copy, layout, cleanup, style overrides, themes, charts, accessibility, motion, polish, verification, adoption, consumption, a missing component, agents) to the skill or rule that owns it and what enforces it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure from the owning skills, build, copy, polish, verify, report. Use for any product screen task, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
+description: Design, build or review Azion product UI on @aziontech/ui end to end — console screens and flows, signed-out pages (sign in, sign up, password reset, onboarding), settings, lists, create and edit flows, drawers and dialogs, the Marketplace and internal tools. Holds the routing table that binds each product design problem (component choice, states, forms, create surfaces, errors, tables, lists, navigation, copy, layout, cleanup, style overrides, themes, charts, accessibility, motion, polish, verification, adoption, consumption, a missing component, agents) to the skill or rule that owns it and what enforces it, then runs the stages — check the wiring, classify, start each screen from a block, decide structure from the owning skills, build, copy, polish, verify, report. Its reference file references/console-screens.md maps each Azion console screen (Workload, Application, Firewall, WAF, Function, Deployments, Object Storage, SQL Database, DNS, account and the rest) to the block and variant that draws it, with the products no block draws yet and how a console with many similar resources stays on the blocks. Use for any product screen task, when a request names an Azion product, an API resource or a console route, or when a layout, screenshot or Figma frame of product UI has to be built. Azion web pages use azion-ui-site-pages.
 scope: general
 status: active
-last_updated: 2026-12-07
+last_updated: 2026-12-10
 enforced_by:
   [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, ui-verify, review]
 ---
@@ -57,7 +57,7 @@ Read the whole owning file before deciding. **Enforced by** is the owning skill'
 | The Azion API from the browser; a Metrics or Events explorer                    | [Calling the Azion API](../azion-ui-azion-api/SKILL.md), [Query explorer](../azion-ui-query-explorer/SKILL.md) | example-data, component-states, prefer-over-custom, review                    |
 | API data: references by name, remote pickers, fresh lookups, typed records      | [Showing API data](../azion-ui-api-data/SKILL.md), rule [Showing API data](../azion-ui-api-data/SKILL.md)      | api-data, component-states, ui-verify, review                                 |
 | A console's first run: sign-up, organization, first Home with the agent setup   | [First run of a console](#first-run-of-a-console) below                                                        | review, ui-verify                                                             |
-| Which block and variant draws an Azion console screen; many resources at once   | [Console screens to blocks](../azion-ui-azion-resources/SKILL.md)                                              | prefer-over-custom, api-data, review                                          |
+| Which block and variant draws an Azion console screen; many resources at once   | [Console screens to blocks](references/console-screens.md)                                                     | prefer-over-custom, api-data, review                                          |
 
 Which component exists, its API and import: the MCP (`suggest_component`, `get_component`) or
 `catalog.json`. A component that is not there does not exist.
@@ -107,7 +107,7 @@ Run the stages in order; ask the person at every fork the owning files leave ope
    error fix, a copy change, a layout someone sent, or a review. Name the shell: signed in,
    focused creation, or signed out ([Navigation](../azion-ui-navigation/SKILL.md) confirms it).
 2. **Start from a block.** For an Azion console screen, take its block and variant from
-   [Console screens to blocks](../azion-ui-azion-resources/SKILL.md) first; the block names are
+   [Console screens to blocks](references/console-screens.md) first; the block names are
    generic (`Service`, `Policy`) and the map says which Azion product each draws. For any other
    screen, `npx @aziontech/ui search` (or MCP `search_blocks`). Read the block with `view`
    (`get_block`), and copy it with `add`. A detail page is several blocks, one per tab. Search each

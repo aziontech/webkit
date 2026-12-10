@@ -8,7 +8,7 @@ import { previewPair } from '../../../packages/theme/src/tokens/contrast-pairs.j
 import { tokenPurpose } from '../../../packages/theme/src/tokens/token-purpose.js'
 import { AREA_PAGES, PAGE_SOURCES } from '../src/lib/areas.ts'
 import { FOUNDATIONS } from '../src/lib/foundations.ts'
-import { PATTERNS } from '../src/lib/patterns.ts'
+import { PATTERN_REFERENCES, PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
 import {
   AZION_UI,
@@ -58,6 +58,7 @@ const PAGE_OF_FILE = new Map([
     (page) => [page.markdown, `/foundations/${page.slug}`] as [string, string]
   ),
   ...PATTERNS.map((page) => [page.markdown, `/patterns/${page.slug}`] as [string, string]),
+  ...PATTERN_REFERENCES.map((page) => [page.markdown, page.path] as [string, string]),
   ...AREA_PAGES.map((page) => [page.markdown, page.path] as [string, string]),
   ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as [string, string]),
   ['packages/ui/docs/AI.md', '/ai']
@@ -688,7 +689,13 @@ export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: st
     blocks,
     llmsTxt: existsSync(join(LLMS, 'llms.txt')),
     foundationLlms: foundationLlms(llms, foundationSlugs),
-    patternLlms: Object.fromEntries(PATTERNS.map((page) => [page.slug, `/${page.markdown}`])),
+    patternLlms: Object.fromEntries([
+      ...PATTERNS.map((page) => [page.slug, `/${page.markdown}`]),
+      ...PATTERN_REFERENCES.map((page) => [
+        `${page.pattern.slug}/${page.slug}`,
+        `/${page.markdown}`
+      ])
+    ]),
     version: (catalog.azionUiVersion as string) ?? ''
   }
 }
