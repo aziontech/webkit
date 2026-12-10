@@ -24,19 +24,23 @@ describe('view/view-custom-pages block', () => {
     expect(view.container.textContent).toContain('site-assets')
     expect(view.container.querySelector('a[href="/connectors/1742115"]')).not.toBeNull()
     expect(view.container.querySelector('[data-block="view/view-custom-pages"]')).not.toBeNull()
+    await expectNoA11yViolations(view.container as HTMLElement)
   })
 
   it('renders the loading, error and empty states', async () => {
     const loading = render(CustomPagesLoading)
     expect(loading.container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    await expectNoA11yViolations(loading.container as HTMLElement)
     loading.unmount()
     const failed = render(CustomPagesError)
     expect(failed.container.textContent).toContain("Couldn't load the custom pages.")
+    await expectNoA11yViolations(failed.container as HTMLElement)
     await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
     failed.unmount()
     const empty = render(CustomPagesEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No custom pages yet'))
     expect(empty.getAllByRole('button', { name: 'Create custom page' })).toHaveLength(1)
+    await expectNoA11yViolations(empty.container as HTMLElement)
   })
 
   it('emits row-action with the record for Edit', async () => {

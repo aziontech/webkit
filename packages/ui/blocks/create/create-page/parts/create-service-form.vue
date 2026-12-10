@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
-  import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import MultiSelect from '@aziontech/ui/multi-select'
@@ -187,35 +186,22 @@
                       stackable
                       title="HTTP ports"
                     >
-                      <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                        <div class="flex w-full flex-col gap-(--spacing-xs)">
-                          <MultiSelect
-                            :options="httpPortOptions"
-                            v-model="form.httpPorts"
-                            size="large"
-                            class="w-full"
-                            placeholder="Select ports"
-                            required
-                            :invalid="!!errors.httpPorts"
-                            :display-value="portsLabel(httpPortOptions)"
-                            @update:model-value="errors.httpPorts = ''"
-                          >
-                            <MultiSelect.Trigger
-                              id="app-httpPorts"
-                              aria-label="HTTP ports"
-                              :aria-describedby="
-                                errors.httpPorts ? 'app-httpPorts-error' : undefined
-                              "
-                            />
-                            <MultiSelect.Content />
-                          </MultiSelect>
-                          <FieldError
-                            v-if="errors.httpPorts"
-                            id="app-httpPorts-error"
-                            >{{ errors.httpPorts }}</FieldError
-                          >
-                        </div>
-                      </div>
+                      <Field :invalid="!!errors.httpPorts">
+                        <MultiSelect
+                          :options="httpPortOptions"
+                          v-model="form.httpPorts"
+                          size="large"
+                          class="w-full"
+                          placeholder="Select ports"
+                          required
+                          :display-value="portsLabel(httpPortOptions)"
+                          @update:model-value="errors.httpPorts = ''"
+                        >
+                          <MultiSelect.Trigger aria-label="HTTP ports" />
+                          <MultiSelect.Content />
+                        </MultiSelect>
+                        <Field.Error v-if="errors.httpPorts">{{ errors.httpPorts }}</Field.Error>
+                      </Field>
                     </SettingsRow>
                     <SettingsRow
                       stackable

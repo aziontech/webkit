@@ -5839,6 +5839,12 @@ The other two budgets ASSET-10 raised, `locales-console-mockup-pt-BR` and `local
 
 Budget-raise: console-trace-scene 78.8 KB → 78.95 KB (measured 78.90 KB): with one module per component namespace, the `copyButton` and `common` strings that the scene shares with its lazy chunks land in chunks of their own instead of the one shared `en` chunk, and each chunk adds its own gzip overhead (F12-EN-1); the seven ConsoleMockup hosts above lose 2.5 to 9.4 KB each from the same change.
 
+Budget-raise: schema-form 73.5 KB → 74.5 KB (measured 74.35 KB): SchemaForm labels enum values (`x-enum-labels`, `ui[path].labels`, a `oneOf` of consts) and mounts a lazily loaded CodeEditor for JSON fields (DECISIONS F12-P0-2); the CodeEditor itself is a lazy chunk outside the entry.
+
+Budget-raise: unpacked package 38,380,000 → 38,410,000 bytes (measured 38,395,554): the console review P0 lane (F12-P0-1 to F12-P0-4) marks every block root with `data-block` (167 block files and their llms pages), adds `products` and variant `aliases` to blocks, the catalog and llms, the SchemaForm Schema mapping and ui options sections in llms, `utils/resource-definition`, two view-table parts, its Server variant and in-memory fetch, and the route checks and lint rules of the CLI and ESLint plugin.
+
+Budget-raise: unpacked package 38,410,000 → 38,750,000 bytes (measured 38,730,628): lane blocks-net (F12-BN-1) adds two blocks, `view/view-connectors` (about 186 KB: 83 KB of block source, its 82 KB llms page, its catalog entry and its share of `catalog.json` and `llms-full.txt`) and `view/view-custom-pages` (about 148 KB: 64 KB of source, its 64 KB llms page and the same shares). Each is above the 120 KB a new block may take without review (R4-OD-3), so this raise needs review: both blocks hold the list and the full create and settings page of a console product, as `edit/edit-resource` (237 KB of source) does.
+
 ## Lane kit-fixes (2026-12-10)
 
 Budget-raise: brand-globe-scene 15 KB → 18.85 KB (measured 18.76 KB): SpinningGlobe is retired (F12-KF-1), so the brand globe scene draws NetworkMap projection="globe", the one globe the site keeps; its land, city and edge-location data replaces the smaller SpinningGlobe drawing.
