@@ -62,12 +62,12 @@
         type="button"
         :aria-expanded="open"
         :aria-controls="`${uid}-content`"
-        :aria-label="count >= 0 ? `${label} ${count}` : undefined"
         :class="HEADER_CLASS"
         :data-testid="`${testId}__header`"
         @click="(event: MouseEvent) => emit('toggle', event)"
       >
         <span class="min-w-0 truncate">{{ label }}</span>
+        <template v-if="count >= 0">{{ ' ' }}</template>
         <span
           v-if="count >= 0"
           class="shrink-0 tabular-nums"
