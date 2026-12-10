@@ -12,6 +12,7 @@ const canonical = (file) => readFileSync(join(PKG_ROOT, 'blocks', BLOCK, file), 
 const PRIMARY_IMPORTS = {
   './parts/repository-list.vue': './create-hub-repository-list.vue',
   './parts/template-gallery.vue': './create-hub-template-gallery.vue',
+  './hub-copy': './create-hub.hub-copy',
   './sample': './create-hub.sample',
   './types': './create-hub.types'
 }
@@ -57,6 +58,7 @@ test('add copies the primary SFC into src/views and records it in the manifest',
     assert.deepEqual(entry.files.map((f) => f.path).sort(), [
       'src/views/create-hub-repository-list.vue',
       'src/views/create-hub-template-gallery.vue',
+      'src/views/create-hub.hub-copy.ts',
       'src/views/create-hub.sample.ts',
       'src/views/create-hub.types.ts',
       'src/views/create-hub.vue'
@@ -87,6 +89,7 @@ test('add resolves a short name, copies the chosen variant and the guidelines si
       'Data',
       'Data',
       'Data',
+      'Data',
       'Default'
     ])
   } finally {
@@ -111,6 +114,7 @@ test('add --variant after the primary was added keeps the primary copy and adds 
     const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
     assert.deepEqual(manifest.blocks[BLOCK].files.map((f) => f.variant).sort(), [
       'Connected',
+      'Data',
       'Data',
       'Data',
       'Data',
@@ -225,16 +229,27 @@ test('add copies the block data files beside the SFC and points every local impo
       primary,
       shipped('view-table.vue')
         .replace("'./sample'", "'./view-table.sample'")
+        .replace("'./lib/resource-table'", "'./view-table.resource-table'")
+        .replace("'./lib/table-copy'", "'./view-table.table-copy'")
+        .replace(
+          "'./parts/resource-delete-dialog.vue'",
+          "'./view-table-resource-delete-dialog.vue'"
+        )
         .replace("'./parts/resource-row-actions.vue'", "'./view-table-resource-row-actions.vue'")
     )
     assert.equal(
       readFileSync(join(dir, 'src/views/view-table.sample.ts'), 'utf8'),
       shipped('sample.ts').replace("'./lib/deployments'", "'./view-table.deployments'")
     )
+    assert.equal(
+      readFileSync(join(dir, 'src/views/view-table.table-copy.ts'), 'utf8'),
+      shipped('lib/table-copy.ts')
+    )
     const variant = readFileSync(join(dir, 'src/views/view-table-empty.vue'), 'utf8')
     assert.match(variant, /import ViewTable from '\.\/view-table\.vue'/)
     const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
     const files = manifest.blocks['view/view-table'].files
+    const copyImport = { '../lib/table-copy': './view-table.table-copy' }
     assert.deepEqual(
       files.map((f) => [f.path, f.variant, f.imports]),
       [
@@ -243,6 +258,7 @@ test('add copies the block data files beside the SFC and points every local impo
           'Data',
           {
             '../lib/deployments': './view-table.deployments',
+            ...copyImport,
             '../sample': './view-table.sample',
             './deployments-table.vue': './view-table-deployments-table.vue'
           }
@@ -250,11 +266,21 @@ test('add copies the block data files beside the SFC and points every local impo
         [
           'src/views/view-table-deployments-table.vue',
           'Data',
-          { '../lib/deployments': './view-table.deployments' }
+          { '../lib/deployments': './view-table.deployments', ...copyImport }
         ],
         ['src/views/view-table-empty.vue', 'Empty', { '../view-table.vue': './view-table.vue' }],
-        ['src/views/view-table-resource-row-actions.vue', 'Data', undefined],
-        ['src/views/view-table.deployments.ts', 'Data', undefined],
+        ['src/views/view-table-resource-delete-dialog.vue', 'Data', copyImport],
+        ['src/views/view-table-resource-row-actions.vue', 'Data', copyImport],
+        [
+          'src/views/view-table.deployments.ts',
+          'Data',
+          { './table-copy': './view-table.table-copy' }
+        ],
+        [
+          'src/views/view-table.resource-table.ts',
+          'Data',
+          { './table-copy': './view-table.table-copy' }
+        ],
         [
           'src/views/view-table.sample-fetch.ts',
           'Data',
@@ -265,10 +291,14 @@ test('add copies the block data files beside the SFC and points every local impo
           'Data',
           { './lib/deployments': './view-table.deployments' }
         ],
+        ['src/views/view-table.table-copy.ts', 'Data', undefined],
         [
           'src/views/view-table.vue',
           'Default',
           {
+            './lib/resource-table': './view-table.resource-table',
+            './lib/table-copy': './view-table.table-copy',
+            './parts/resource-delete-dialog.vue': './view-table-resource-delete-dialog.vue',
             './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue',
             './sample': './view-table.sample'
           }
@@ -300,14 +330,20 @@ test('add renames the data files after a --dest name', () => {
       [
         'src/screens/Resources.vue',
         'src/screens/Resources.deployments.ts',
+        'src/screens/Resources.resource-table.ts',
         'src/screens/Resources.sample-fetch.ts',
+        'src/screens/Resources.table-copy.ts',
         'src/screens/ResourcesDeploymentsPage.vue',
         'src/screens/ResourcesDeploymentsTable.vue',
+        'src/screens/ResourcesResourceDeleteDialog.vue',
         'src/screens/ResourcesResourceRowActions.vue',
         'src/screens/Resources.sample.ts'
       ]
     )
     assert.deepEqual(r.json.files[0].imports, {
+      './lib/resource-table': './Resources.resource-table',
+      './lib/table-copy': './Resources.table-copy',
+      './parts/resource-delete-dialog.vue': './ResourcesResourceDeleteDialog.vue',
       './parts/resource-row-actions.vue': './ResourcesResourceRowActions.vue',
       './sample': './Resources.sample'
     })
@@ -385,6 +421,9 @@ test('add copies the sibling variant a variant imports and points the import at 
       'Data',
       'Data',
       'Data',
+      'Data',
+      'Data',
+      'Data',
       'SaveAll',
       'SavePerGroup',
       'SavingOneGroup'
@@ -392,7 +431,9 @@ test('add copies the sibling variant a variant imports and points the import at 
     for (const part of [
       'settings-form-general-group-card.vue',
       'settings-form-notifications-group-card.vue',
-      'settings-form.use-card-save.ts'
+      'settings-form.use-card-save.ts',
+      'settings-form.form-copy.ts',
+      'settings-form.use-form-copy.ts'
     ])
       assert.ok(existsSync(join(dir, `src/views/${part}`)), part)
     assert.deepEqual(files.find((f) => f.variant === 'SavingOneGroup').imports, {

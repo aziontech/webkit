@@ -216,13 +216,16 @@ test('check passes a wired project and enforces --max-warnings', () => {
   }
 })
 
+const sfcEntry = (manifest) =>
+  manifest.blocks['top-bar/top-bar-auth'].files.find((f) => f.path === 'src/views/top-bar-auth.vue')
+
 test('check warns when a copied block drifted from the canonical one', () => {
   const dir = initialised({ 'src/main.ts': "import './azion-ui.css'\n" })
   try {
     assert.equal(cli(dir, 'add', 'top-bar/top-bar-auth').code, 0)
     const manifestPath = join(dir, 'azion-ui.blocks.json')
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-    manifest.blocks['top-bar/top-bar-auth'].files[0].checksum = 'sha256:old'
+    sfcEntry(manifest).checksum = 'sha256:old'
     manifest.blocks['top-bar/top-bar-auth'].files.push({
       path: 'src/views/Gone.vue',
       source: 'blocks/top-bar/top-bar-auth/top-bar-auth.vue',
@@ -262,7 +265,7 @@ test('check says nothing of a stale checksum whose copy already matches the cano
     const manifestPath = join(dir, 'azion-ui.blocks.json')
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
     manifest.blocks['top-bar/top-bar-auth'].version = '0.0.1'
-    manifest.blocks['top-bar/top-bar-auth'].files[0].checksum = 'sha256:old'
+    sfcEntry(manifest).checksum = 'sha256:old'
     writeFileSync(manifestPath, JSON.stringify(manifest))
     assert.deepEqual(by(cliJson(dir, 'check', '--no-lint').json, 'blocks'), [])
   } finally {
