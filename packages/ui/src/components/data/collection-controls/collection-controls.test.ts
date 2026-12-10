@@ -25,6 +25,8 @@ const propertyFilterProps = (totalCount = 3) => ({
   },
   properties,
   totalCount,
+  showOperations: true,
+  freeText: true,
   'onUpdate:query': () => undefined
 })
 

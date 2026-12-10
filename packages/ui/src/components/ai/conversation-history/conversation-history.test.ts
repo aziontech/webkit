@@ -892,7 +892,8 @@ describe('ConversationHistory', () => {
 
 describe('visible label inside the name', () => {
   it('reads the group headers as their visible words, with a space before the count', async () => {
-    const { container } = render(StatusGroups)
+    const view = render(StatusGroups)
+    const { container } = view
     const buttons = [...container.querySelectorAll<HTMLElement>('[data-testid$="__header"]')]
     expect(buttons.length).toBeGreaterThan(0)
     for (const button of buttons) {
@@ -902,7 +903,7 @@ describe('visible label inside the name', () => {
       expect(results.violations, button.outerHTML).toEqual([])
     }
     for (const button of buttons) expect(button.textContent).toMatch(/\S\s+\d+\s*$/)
-    expect(within(container).getByRole('button', { name: 'Working 2' })).toBeTruthy()
-    expect(within(container).getByRole('button', { name: 'Settled 3' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Working 2' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Settled 3' })).toBeTruthy()
   })
 })

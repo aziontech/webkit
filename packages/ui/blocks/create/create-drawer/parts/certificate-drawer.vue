@@ -89,11 +89,12 @@
   })
 
   const parsed = computed(() => parsePemCertificate(form.certificate))
+  const readable = computed(() => (parsed.value && !parsed.value.invalid ? parsed.value : null))
   const daysLeft = computed(() =>
-    parsed.value?.notAfter ? Math.floor((parsed.value.notAfter.getTime() - NOW) / DAY) : null
+    readable.value ? Math.floor((readable.value.notAfter.getTime() - NOW) / DAY) : null
   )
   const expiry = computed((): Expiry | null => {
-    const notAfter = parsed.value?.notAfter
+    const notAfter = readable.value?.notAfter
     if (daysLeft.value === null || !notAfter) return null
     if (daysLeft.value < 0) {
       return {
@@ -139,8 +140,8 @@
     const [file] = await certificatePicker.open()
     if (!file) return
     form.certificate = await file.text()
-    uploadStatus.value = parsed.value?.subject
-      ? `${file.name} loaded: ${parsed.value.subject}.`
+    uploadStatus.value = readable.value?.subject
+      ? `${file.name} loaded: ${readable.value.subject}.`
       : `${file.name} loaded.`
   }
 
