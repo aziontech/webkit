@@ -2001,7 +2001,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | --- | --- | --- |
 | A moment in time (created, updated, expires, ran at) | `Timestamp`; in a `DataTable` column, `TableCellTime`; inside a sentence, `useLocale().formatRelativeTime(date)` | a string such as `'Nov 10'` or `'5 minutes ago'` |
 | A monetary amount | `CurrencyAmount` | `'$' + value.toFixed(2)` |
-| A number, a file size, a percentage, a list of words | the `useLocale()` formatters (`formatNumber`, `formatFileSize`, `formatList`) | `toFixed`, `toLocaleString` or a hand-made unit ladder |
+| A number, a file size, a percentage, a list of words | `FileSize` for a size on screen; the `useLocale()` formatters (`formatNumber`, `formatFileSize`, `formatList`) | `toFixed`, `toLocaleString` or a hand-made unit ladder |
 | The state of a resource (Active, Failed, Paused) | `StatusIndicator` | a coloured `Tag`, a coloured dot drawn by hand |
 | How severe a finding is (critical, high, medium, low) | `SeverityTag` | a `Tag` with a hand-picked colour |
 | An HTTP method and status (`GET 200`) | `StatusCode` | a `Tag` |
