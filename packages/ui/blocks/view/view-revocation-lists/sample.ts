@@ -8,6 +8,18 @@ export const sampleReferenceTime = Date.UTC(2026, 10, 10, 12)
 
 const at = (month: number, day: number, hour = 12) => new Date(Date.UTC(2026, month, day, hour))
 
+const devicesList: RevocationList = {
+  id: '7120351',
+  name: 'devices-crl',
+  issuer: 'Acme Devices CA',
+  lastUpdate: at(10, 3),
+  nextUpdate: at(10, 15),
+  revokedCount: 24,
+  usedBy: [{ id: '1020790', name: 'iot-gateway' }],
+  modifiedAt: at(10, 3, 9),
+  modifiedBy: 'Sam Lee'
+}
+
 export const sampleRevocationLists: RevocationList[] = [
   {
     id: '7120334',
@@ -23,17 +35,7 @@ export const sampleRevocationLists: RevocationList[] = [
     modifiedAt: at(9, 25, 14),
     modifiedBy: 'Jane Doe'
   },
-  {
-    id: '7120351',
-    name: 'devices-crl',
-    issuer: 'Acme Devices CA',
-    lastUpdate: at(10, 3),
-    nextUpdate: at(10, 15),
-    revokedCount: 24,
-    usedBy: [{ id: '1020790', name: 'iot-gateway' }],
-    modifiedAt: at(10, 3, 9),
-    modifiedBy: 'Sam Lee'
-  },
+  devicesList,
   {
     id: '7120368',
     name: 'contractors-crl',
@@ -74,11 +76,11 @@ const REASON_CYCLE = [1, 4, 5, 4, 3, 0, 9, 4]
 const revoked = (index: number): RevokedCertificate => ({
   serialNumber: `4F1A${(0x9c20 + index * 37).toString(16).toUpperCase()}E7D2${String(index).padStart(4, '0')}`,
   revokedAt: new Date(Date.UTC(2026, 9, 2 + index, 8 + (index % 9), (index * 7) % 60)),
-  reason: index === 6 ? null : REASON_CYCLE[index % REASON_CYCLE.length]
+  reason: index === 6 ? null : (REASON_CYCLE[index % REASON_CYCLE.length] ?? null)
 })
 
 export const sampleRevocationListDetail: RevocationListDetail = {
-  ...sampleRevocationLists[1],
+  ...devicesList,
   number: '2F',
   revoked: Array.from({ length: 24 }, (_, index) => revoked(index)).reverse()
 }
