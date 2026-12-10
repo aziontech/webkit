@@ -296,7 +296,7 @@ run-time form needs better:
 | `title` missing                                 | the key as the label                                      | a label that names the thing            | a `title` on every property                                               |
 | `description`                                   | printed as the helper text                                | help written for the reader             | a schema whose descriptions are interface text, translated                |
 | Layout                                          | one column of stacked fields, sections as fieldsets       | `SettingsGroup` bands of `SettingsRow`s | none: a screen with that layout is composed by hand                       |
-| When messages show                              | on leaving the field (`validate-on="blur"`)               | on submit                               | `validate-on="submit"`                                                    |
+| When messages show                              | on submit (`validate-on="submit"`, the default)           | on submit                               | none                                                                      |
 | `$ref`, `anyOf`, `allOf`, `if` / `then`         | ignored                                                   |                                         | resolve the schema first; `ui[path].when` for a condition                 |
 
 A form that needs most of these repairs is a designed form: compose it by hand.

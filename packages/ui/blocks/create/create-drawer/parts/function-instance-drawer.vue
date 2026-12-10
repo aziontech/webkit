@@ -288,7 +288,6 @@
             ref="schemaFormEl"
             v-model="form.args"
             :schema="selected.schema"
-            validate-on="submit"
             :disabled="submitting"
           />
         </div>

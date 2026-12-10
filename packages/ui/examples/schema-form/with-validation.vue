@@ -57,7 +57,6 @@
       :schema="schema"
       :errors="serverErrors"
       :disabled="saving"
-      validate-on="submit"
     />
     <div class="flex justify-end">
       <Button

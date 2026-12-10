@@ -116,13 +116,23 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('name')
   })
 
-  it('shows a field message after the field is left, not before', async () => {
+  it('shows no message on leaving a field by default, only after validate()', async () => {
+    const view = render(SchemaForm, { props: { schema, modelValue: {} } })
+    const name = view.getByLabelText(/Name/)
+    await fireEvent.update(name, 'ab')
+    await fireEvent.focusOut(name)
+    expect(view.queryByText('Use at least 3 characters.')).toBeNull()
+    expect(name.getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it('shows a field message after the field is left, not before, with validate-on blur', async () => {
     const model = ref<Record<string, unknown>>({})
     const view = render(
       defineComponent(
         () => () =>
           h(SchemaForm, {
             schema,
+            validateOn: 'blur',
             modelValue: model.value,
             'onUpdate:modelValue': (v: Record<string, unknown>) => (model.value = v)
           })
@@ -140,7 +150,7 @@ describe('SchemaForm', () => {
 
   it('keeps unparsable number text and reports it', async () => {
     const view = render(SchemaForm, {
-      props: { schema, modelValue: { timeout: 3000, debug: false } }
+      props: { schema, validateOn: 'blur', modelValue: { timeout: 3000, debug: false } }
     })
     const timeout = view.getByLabelText(/Timeout/) as HTMLInputElement
     await fireEvent.update(timeout, '12x')
@@ -150,12 +160,10 @@ describe('SchemaForm', () => {
     expect(lastValue(view.emitted())).not.toHaveProperty('timeout')
   })
 
-  it('validate() shows every message in submit mode and focuses the first invalid field', async () => {
+  it('validate() shows every message in the default submit mode and focuses the first invalid field', async () => {
     const form = ref<InstanceType<typeof SchemaForm> | null>(null)
     const view = render(
-      defineComponent(
-        () => () => h(SchemaForm, { ref: form, schema, validateOn: 'submit', modelValue: {} })
-      )
+      defineComponent(() => () => h(SchemaForm, { ref: form, schema, modelValue: {} }))
     )
     await fireEvent.focusOut(view.getByLabelText(/Name/))
     expect(view.queryByText('This field is required.')).toBeNull()
@@ -260,7 +268,7 @@ describe('SchemaForm', () => {
   it('uses the locale catalog for built-in messages', async () => {
     const Wrapper = defineComponent(() => {
       provideLocale({ locale: 'pt-BR', catalogs: { en, ...LOCALES } })
-      return () => h(SchemaForm, { schema, modelValue: {} })
+      return () => h(SchemaForm, { schema, validateOn: 'blur', modelValue: {} })
     })
     const view = render(Wrapper)
     await fireEvent.focusOut(view.getByLabelText(/Name/))
