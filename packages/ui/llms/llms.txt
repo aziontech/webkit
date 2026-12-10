@@ -168,6 +168,8 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 ## Blocks: View
 
 - [ViewCard (view/view-card)](blocks/view/view-card.md): The first-level index of one resource type, in cards.
+- [ViewConnectors (view/view-connectors)](blocks/view/view-connectors.md): Preview. The Connectors screens of the console: the list of connectors and the page that creates or edits one.
+- [ViewCustomPages (view/view-custom-pages)](blocks/view/view-custom-pages.md): Preview. The Custom Pages screens of the console: the list of custom pages and the page that creates or edits one.
 - [ViewEventsExplorer (view/view-events-explorer)](blocks/view/view-events-explorer.md): The events explorer.
 - [ViewFileBrowser (view/view-file-browser)](blocks/view/view-file-browser.md): The contents of one storage resource.
 - [ViewMarketplace (view/view-marketplace)](blocks/view/view-marketplace.md): The page where people find something made by Azion or a partner and add it to what they run.
