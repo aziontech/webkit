@@ -19,20 +19,28 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import type { WafTuningMatch } from '../view-waf-tuning.vue'
+  import { WAF_TUNING_COPY, type WafTuningCopy } from '../waf-tuning-copy'
 
-  const props = defineProps<{
-    selected: WafTuningMatch[]
-    pathCount: number
-    allowing: boolean
-    allowError: string
-    defaultReason: string
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      selected: WafTuningMatch[]
+      pathCount: number
+      allowing: boolean
+      allowError: string
+      defaultReason: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<WafTuningCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     allow: [event: Event, reason: string]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
+
+  const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
 
   const allowFailed = ref(props.allowError !== '')
   const reason = ref(props.defaultReason)
@@ -41,7 +49,9 @@
   const reasonFieldEl = ref<HTMLElement | null>(null)
   const formEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const allowLabel = computed(() => (allowFailed.value ? 'Try again' : 'Allow rules'))
+  const allowLabel = computed(() =>
+    allowFailed.value ? copy.value.tryAgain : copy.value.allowRules
+  )
 
   const allow = (event: Event) => {
     submitted.value = true
@@ -56,8 +66,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Allow rules',
-    group: 'Dialog',
+    label: copy.value.allowRules,
+    group: copy.value.dialogShortcutGroup,
     element: formEl,
     when: () => open.value && !props.allowing,
     handler: () => formEl.value?.requestSubmit()
@@ -102,7 +112,7 @@
       >
         <PanelHeader class="w-full">
           <DialogTitle id="waf-allow-title">
-            Allow {{ selected.length }} {{ selected.length === 1 ? 'rule' : 'rules' }}
+            {{ copy.allowDialogTitle(selected.length) }}
           </DialogTitle>
         </PanelHeader>
         <PanelBody>
@@ -112,11 +122,7 @@
               severity="danger"
               :label="allowError"
             />
-            <DialogDescription>
-              Requests these rules matched on their paths will no longer be blocked. One allowed
-              rule is created for each rule and path:
-              {{ pathCount }} in all.
-            </DialogDescription>
+            <DialogDescription>{{ copy.allowDialogDescription(pathCount) }}</DialogDescription>
             <ul class="m-0 flex list-none flex-col gap-(--spacing-2xs) p-0">
               <li
                 v-for="row in selected"
@@ -124,10 +130,9 @@
                 class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
               >
                 <span class="shrink-0 text-(--text-default)">{{ row.ruleId }}</span>
-                <span class="min-w-0 truncate"
-                  >{{ row.threat }} on {{ row.paths.length }}
-                  {{ row.paths.length === 1 ? 'path' : 'paths' }}</span
-                >
+                <span class="min-w-0 truncate">{{
+                  copy.ruleOnPaths(row.threat, row.paths.length)
+                }}</span>
               </li>
             </ul>
             <div ref="reasonFieldEl">
@@ -136,17 +141,13 @@
                 :invalid="reasonMissing"
                 :disabled="allowing"
               >
-                <Field.Label>Reason</Field.Label>
+                <Field.Label>{{ copy.reason }}</Field.Label>
                 <Textarea
                   v-model="reason"
                   :rows="4"
                 />
-                <Field.Description
-                  >Kept with the allowed rules, so the next person knows why.</Field.Description
-                >
-                <Field.Error v-if="reasonMissing"
-                  >Enter why these requests are legitimate.</Field.Error
-                >
+                <Field.Description>{{ copy.reasonDescription }}</Field.Description>
+                <Field.Error v-if="reasonMissing">{{ copy.reasonRequired }}</Field.Error>
               </Field>
             </div>
           </div>
@@ -157,7 +158,7 @@
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 :disabled="allowing"
                 @click="open = false"

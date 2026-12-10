@@ -5,6 +5,5 @@
   "view/view-query-editor",
   "view/view-rule-list",
   "view/view-table",
-  "view/view-ticket-inbox",
-  "view/view-waf-tuning"
+  "view/view-ticket-inbox"
 ]

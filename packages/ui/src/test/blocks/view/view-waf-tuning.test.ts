@@ -15,6 +15,22 @@ const labelOf = (button: Element) => {
 useToastRegion()
 
 describe('view/view-waf-tuning block', () => {
+  it('renames its heading, search and columns through labels', () => {
+    const view = render(ViewWafTuning, {
+      props: {
+        labels: {
+          title: 'Ajuste',
+          searchAriaLabel: 'Buscar requisições',
+          columnThreat: 'Ameaça'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('Ajuste')
+    expect(view.getByRole('textbox', { name: 'Buscar requisições' })).toBeTruthy()
+    expect(view.container.textContent).toContain('Ameaça')
+    expect(view.container.textContent).toContain('Export to CSV')
+  })
+
   it('says No matching rules with Clear search for a search miss', async () => {
     const view = render(ViewWafTuning)
     await fireEvent.update(

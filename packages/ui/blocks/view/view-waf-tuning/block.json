@@ -28,7 +28,7 @@
     "name": "Default",
     "file": "view-waf-tuning.vue"
   },
-  "files": ["sample.ts", "parts/allow-dialog.vue"],
+  "files": ["sample.ts", "waf-tuning-copy.ts", "parts/allow-dialog.vue"],
   "variants": [
     {
       "name": "Allow",
