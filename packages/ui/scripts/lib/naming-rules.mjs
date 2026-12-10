@@ -234,6 +234,7 @@ const DOMAIN_PARTS = {
     'body',
     'button',
     'caption',
+    'category',
     'cell',
     'export',
     'filter',
