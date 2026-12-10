@@ -5931,3 +5931,7 @@ Budget-raise: sidebar-menu 22.2 KB → 22.3 KB (measured 22.25 KB), sidebar-menu
 ## Run phase 1-2, integration of lanes 13 to 15 (2026-12-10)
 
 Budget-raise: site-layout 95.35 KB → 95.65 KB (measured 95.54 KB), site-header-section 63.8 KB → 64.2 KB (measured 64.08 KB): the header holds two features that grow it, `@vueuse/core` 15's larger `usePreferredReducedMotion` (F12-DEPS-1) and the root `activeKey` that marks `NavigationMenu`'s current page (F12-NV-1).
+
+Budget-raise: data-table 66.75 KB → 67.35 KB (measured 67.27 KB): DataTable runs on `@tanstack/vue-table` 9 (F12-DEPS-2), and its head carries the `Actions` label of the action column from `tableHeadCell.actions` (F12-INT-1); the lane measured 67.05 KB before the label reached it.
+
+Budget-raise: unpacked package 38,610,000 → 38,670,000 bytes (measured 38,660,297): the three block states of lane block-states (`view/view-query-editor` TablesUnavailable, `view/view-rule-list` Readonly, `edit/edit-function` Loading and LoadError, with their parts, variants and guidelines) and their llms pages, chiefly, with lane nav-perf's `activeKey` on NavigationMenu and SidebarMenu's stable slots; about 51 KB, under the 120 KB a lane may add without review (R4-OD-3).
