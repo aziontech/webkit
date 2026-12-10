@@ -87,6 +87,31 @@ describe('PropertyFilter', () => {
     ])
   })
 
+  it('moves a whole typed property name on to its operators on Enter', async () => {
+    const view = render(PropertyFilter, { props: { properties } })
+    const input = view.getByRole('combobox') as HTMLInputElement
+    await fireEvent.focus(input)
+    await fireEvent.update(input, 'status')
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(input.value).toBe('Status ')
+    expect(view.emitted()['update:query']).toBeUndefined()
+    expect(options().some((o) => o.textContent?.includes('Status ='))).toBe(true)
+  })
+
+  it('closes the suggestions once a token is added, and opens them again on typing', async () => {
+    const view = render(PropertyFilter, { props: { properties } })
+    const input = view.getByRole('combobox')
+    await fireEvent.focus(input)
+    await fireEvent.update(input, 'Status = ')
+    await fireEvent.click(options()[0] as HTMLElement)
+    await nextTick()
+    expect(lastQuery(view.emitted())?.tokens).toHaveLength(1)
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(options().every((o) => o.offsetParent === null)).toBe(true)
+    await fireEvent.update(input, 'Sta')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('does not take free text when freeText is off', async () => {
     const view = render(PropertyFilter, { props: { properties, freeText: false } })
     const input = view.getByRole('combobox')

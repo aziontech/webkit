@@ -121,8 +121,11 @@
   const isQuery = computed<boolean>(() => props.mode === 'query')
 
   const inputEl = (): HTMLInputElement | null | undefined => fieldEl.value?.querySelector('input')
-  const focusInput = (): void => {
-    void nextTick(() => inputEl()?.focus())
+  const focusInput = (closed = false): void => {
+    void nextTick(() => {
+      inputEl()?.focus()
+      if (closed) open.value = false
+    })
   }
 
   const tokenState = usePropertyFilterTokens({
@@ -140,6 +143,7 @@
   const addToken = (token: PropertyFilterToken): void => {
     tokenState.addToken(token)
     setDraft('')
+    open.value = false
   }
 
   const draftState = usePropertyFilterDraft({
@@ -155,7 +159,7 @@
   const { editorStage, valueRows, labelOf } = draftState
 
   const applyCustom = (value: string): void => {
-    if (draftState.applyCustom(value)) focusInput()
+    if (draftState.applyCustom(value)) focusInput(true)
   }
 
   const queryState = usePropertyFilterQuery({
