@@ -279,7 +279,7 @@ after them each name the workaround the console carries today.
 | `ConsoleLayout`                                   | Navigation header, footer and account sit outside a landmark (axe `region`, 48 screens)                                           | Open                                                     |
 | `DataTable`                                       | The action column `th` has no accessible name (axe `empty-table-header`); `TableBody` warns "Transition renders non-element root" | Open                                                     |
 | Focused bar account button                        | axe `label-content-name-mismatch`                                                                                                 | Open                                                     |
-| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Open                                                     |
+| Monaco theme                                      | One token fails contrast (axe `color-contrast`)                                                                                   | Done (lane MK, F12-MK-2, F12-MK-3)                       |
 
 ### V2.2 Blocks
 
@@ -389,3 +389,23 @@ Left:
 | `labels` on the other blocks               | Every other block takes a catalog when its copy is next touched (`contributing/rules/blocks.md`).                                                                              |
 | `MultiSelect` Ctrl Enter                   | Covered by the shared trigger composable and the `Select` test; no test of its own.                                                                                            |
 | Visual baselines of the touched screens    | Regenerate with `baselines-regenerate` once the branch is pushed (StatTile empty, the three blocks).                                                                           |
+
+## Status after lane MK (2026-12-10)
+
+Done (decisions F12-MK-1 to F12-MK-3 in `DECISIONS.md`):
+
+- V1.2 "Shortcuts and editors": `edit/edit-rule-builder` runs Save on Ctrl or Cmd Enter pressed
+  inside a Monaco `CodeEditor` placed in its form, once and without a new line, through the press
+  `CodeEditor` hands on (F12-PV-1); the guidelines say not to bind `submit` to Save as well
+  (F12-MK-1). A real Monaco test proves it.
+- V2.1 "Monaco theme": the failing token was Monaco's own `operator.sql` (`#778899`, 3.64:1 on the
+  light editor), inherited from the base theme because it is more specific than our `operator`
+  rule; the theme now overrides it and every other base rule under WCAG AA, and a test checks every
+  token in both themes (F12-MK-2, F12-MK-3).
+
+Left:
+
+| Item                                          | Recommendation                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| APCA of the dark code colours                 | Dark `--code-syntax-function` (brand orange) and `--code-syntax-comment` are Lc 44 to 47, under Lc 60: owner call. |
+| `view/view-query-editor` Ctrl Enter in Monaco | Its own item (FU V1.1), after lanes block-states and console-calls merge.                                          |
