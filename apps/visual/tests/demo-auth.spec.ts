@@ -17,7 +17,7 @@ test.describe('demo sign-in flow', () => {
     await prepare(page, { theme: 'dark', width: 1280 })
   })
 
-  test('sign in → two-step code → resources', async ({ page }) => {
+  test('sign in → two-step code → console home', async ({ page }) => {
     await page.goto(SIGN_IN)
     await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused()
     await signIn(page, 'jane.doe@example.com', 'correct-horse')
@@ -26,7 +26,7 @@ test.describe('demo sign-in flow', () => {
     await expect(code).toBeFocused()
     await expect(page.getByText('shows for jane.doe@example.com.')).toBeVisible()
     await code.fill('123456')
-    await expect(page).toHaveURL(/\/resources$/)
+    await expect(page).toHaveURL(/\/app$/)
   })
 
   test('a wrong password goes on the cleared, focused password field', async ({ page }) => {
@@ -114,10 +114,10 @@ test.describe('demo sign-in flow', () => {
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()
     await expect(page).toHaveURL(/\/app\/auth\/verify\?email=sam\.lee/)
     await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible()
-    await expect(page.getByText('We sent a link to sam.lee@example.com')).toBeVisible()
+    await expect(page.getByText('We sent a verification link to sam.lee@example.com')).toBeVisible()
   })
 
-  test('an invitation → account → resources', async ({ page }) => {
+  test('an invitation → account → console home', async ({ page }) => {
     await page.goto(`${DEMOS}/app/auth/invite/acme-developer`)
     await expect(page.getByRole('heading', { level: 1, name: 'Join Acme on Azion' })).toBeVisible()
     await page.getByRole('button', { name: 'Accept invitation' }).click()
@@ -125,7 +125,7 @@ test.describe('demo sign-in flow', () => {
     await page.getByRole('textbox', { name: 'Full name' }).fill('Sam Lee')
     await page.getByRole('textbox', { name: 'Password' }).fill('Acme-demo-2026')
     await page.getByRole('button', { name: 'Accept invitation' }).click()
-    await expect(page).toHaveURL(/\/resources$/)
+    await expect(page).toHaveURL(/\/app$/)
   })
 
   test('an expired invitation says who to ask and leads back to sign in', async ({ page }) => {

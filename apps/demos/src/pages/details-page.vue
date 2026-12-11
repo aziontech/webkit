@@ -11,11 +11,16 @@
     type ResourceDetailTab
   } from '../blocks/resource-detail.vue'
   import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
+  import { findWorkload } from '../lib/certificates'
   import { findResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
-  const record = computed(() => findResource(route.params.id))
+  const record = computed(
+    () =>
+      findResource(route.params.id) ??
+      (route.name === 'workload-detail' ? findWorkload(route.params.id) : undefined)
+  )
   const TABS: ResourceDetailTab[] = ['overview', 'versions', 'build', 'deployments']
   const tabOf = (value: unknown): ResourceDetailTab => {
     const asked = String(value ?? '') as ResourceDetailTab

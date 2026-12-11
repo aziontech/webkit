@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 
+import { sampleConnectors } from '../blocks/view-connectors.sample'
 import { sampleFolders } from '../blocks/view-file-browser.sample'
 import type { FileBrowserEntry } from '../blocks/view-file-browser.vue'
 
@@ -42,7 +43,15 @@ export const buckets = ref<Bucket[]>([
     modifiedAt: '2026-06-22T16:20:46Z',
     editor: 'Sam Lee',
     folders: rebase('logs/')
-  }
+  },
+  ...sampleConnectors
+    .filter((connector) => connector.type === 'storage')
+    .map((connector) => ({
+      name: connector.target,
+      modifiedAt: connector.modifiedAt.toISOString(),
+      editor: connector.lastEditor,
+      folders: rebase(BUILD)
+    }))
 ])
 
 export function findBucket(name: unknown): Bucket | undefined {

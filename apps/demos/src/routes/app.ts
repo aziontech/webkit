@@ -85,9 +85,19 @@ async function templateTitle(route: RouteLocationNormalized): Promise<string> {
 
 async function projectTitle(route: RouteLocationNormalized): Promise<string> {
   const { findProject } = await import('../lib/create')
-  return [findProject(route.params.id)?.name ?? String(route.params.id ?? ''), 'Projects']
-    .filter(Boolean)
-    .join(' - ')
+  const { findProjectDeployment } = await import('../lib/products')
+  const name =
+    findProject(route.params.id)?.name ??
+    findResource(route.params.id)?.name ??
+    findProjectDeployment(route.params.id)?.project
+  return [name ?? String(route.params.id ?? ''), 'Projects'].filter(Boolean).join(' - ')
+}
+
+async function workloadTitle(route: RouteLocationNormalized): Promise<string> {
+  const { findWorkload } = await import('../lib/certificates')
+  const id = String(route.params.id ?? '')
+  const name = findResource(id)?.name ?? findWorkload(id)?.name ?? id
+  return [name, 'Workloads'].filter(Boolean).join(' - ')
 }
 
 const serviceTitle = (route: RouteLocationNormalized) => {
@@ -542,7 +552,7 @@ const routes: RouteRecordRaw[] = [
         path: 'workloads/:id',
         name: 'workload-detail',
         component: () => import('../pages/details-page.vue'),
-        meta: { title: resourceTitle(''), example: '/app/workloads/1020655' }
+        meta: { title: workloadTitle, example: '/app/workloads/1020655' }
       },
       {
         path: 'domains',

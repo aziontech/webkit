@@ -7,6 +7,17 @@ import {
 import type { DeploymentLogsStep } from '../blocks/detail-deployment-logs.vue'
 import { sampleDomains } from '../blocks/detail-domains-card.sample'
 import type { DomainsCardDomain } from '../blocks/detail-domains-card.vue'
+import {
+  sampleDeployments as environmentDeployments,
+  sampleEnvironment
+} from '../blocks/detail-environment.sample'
+import {
+  application,
+  applicationDeployments,
+  applicationFacts,
+  resourceVersions,
+  sampleResource
+} from '../blocks/resource-detail.sample'
 import type { Deployment } from '../blocks/table-view.deployments'
 import { sampleDeployments } from '../blocks/table-view.sample'
 import { sampleApplications } from '../blocks/view-card.sample'
@@ -24,10 +35,58 @@ import type { ViewCustomPagesFormValues } from '../blocks/view-custom-pages-cust
 import { sampleSolution } from '../blocks/view-marketplace.sample'
 import { account } from './store'
 
-const deployments = ref<Deployment[]>(sampleDeployments.map((row) => ({ ...row })))
+const APPLICATION_STATUS: Record<string, Deployment['status']> = {
+  Live: 'Ready',
+  Failed: 'Failed',
+  Building: 'Building'
+}
+
+const activeVersion = resourceVersions.find((row) => row.state === 'active')
+
+const linkedDeployments: Deployment[] = [
+  {
+    id: sampleResource.deploymentId,
+    version: activeVersion?.name ?? '',
+    current: true,
+    status: 'Ready',
+    duration: '1m 12s',
+    project: sampleResource.name,
+    projectId: '',
+    environment: sampleResource.environment,
+    author: activeVersion?.author ?? sampleResource.createdBy,
+    deployedAt: new Date(activeVersion?.createdAt ?? sampleResource.createdAt)
+  },
+  ...applicationDeployments.map((row, index) => ({
+    id: row.id,
+    version: row.version,
+    current: index === 0,
+    status: APPLICATION_STATUS[row.status] ?? 'Queued',
+    duration: row.status === 'Building' ? '' : '1m 4s',
+    project: application.name,
+    projectId: '',
+    environment: row.environment,
+    author: applicationFacts.flatMap((fact) => ('author' in fact ? [fact.author] : []))[0] ?? '',
+    deployedAt: new Date(row.createdAt)
+  })),
+  ...environmentDeployments.map((row) => ({
+    ...row,
+    project: sampleEnvironment.service.name,
+    projectId: sampleEnvironment.service.id,
+    environment: sampleEnvironment.name.charAt(0).toUpperCase() + sampleEnvironment.name.slice(1)
+  }))
+]
+
+const deployments = ref<Deployment[]>([
+  ...sampleDeployments.map((row) => ({ ...row })),
+  ...linkedDeployments.filter((row) => !sampleDeployments.some((own) => own.id === row.id))
+])
 
 export function findDeployment(id: unknown): Deployment | undefined {
   return deployments.value.find((row) => row.id === String(id))
+}
+
+export function findProjectDeployment(id: unknown): Deployment | undefined {
+  return deployments.value.find((row) => row.projectId === String(id))
 }
 
 export function deploymentSteps(deployment: Deployment): DeploymentLogsStep[] {

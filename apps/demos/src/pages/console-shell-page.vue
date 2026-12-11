@@ -23,7 +23,7 @@
   const CONSOLE_PAGES = [
     { label: 'Resources', icon: 'az az-box', href: '/app/resources' },
     { label: 'Profile', icon: 'az az-user', href: '/app/profile' },
-    { label: 'Preferences', icon: 'az az-settings', href: '/app/settings' }
+    { label: 'Account settings', icon: 'az az-settings', href: '/app/settings' }
   ]
 
   const CREATE_ITEMS: ShellConsoleCreateItem[] = [
@@ -43,7 +43,7 @@
     { value: 'profile', label: 'Your profile', icon: 'az az-user', href: ACCOUNT_ROUTES.profile },
     {
       value: 'settings',
-      label: 'Preferences',
+      label: 'Account settings',
       icon: 'az az-settings',
       href: ACCOUNT_ROUTES.settings
     },

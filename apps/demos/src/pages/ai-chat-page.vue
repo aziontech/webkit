@@ -135,11 +135,14 @@
       sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
     )
   }
+
+  const LABELS = { heading: 'Agent' }
 </script>
 
 <template>
   <AiChat
     :history="false"
+    :labels="LABELS"
     :messages="withSources"
     :follow-ups="followUps"
     :suggestions="suggestions"

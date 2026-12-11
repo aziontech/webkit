@@ -20,11 +20,14 @@
     displayMode: 'inline',
     locale: settings.locale
   }))
+
+  const LABELS = { heading: 'Agent' }
 </script>
 
 <template>
   <AiChat
     :history="false"
+    :labels="LABELS"
     :messages="messages"
     :suggestions="suggestions"
     :loading="isLoading"

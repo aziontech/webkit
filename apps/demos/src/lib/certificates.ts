@@ -9,6 +9,7 @@ import type {
   RevocationListDetail,
   RevocationListValues
 } from '../blocks/view-revocation-lists.vue'
+import type { Resource } from './store'
 
 export const revocationLists = ref<RevocationList[]>(
   sampleRevocationLists.map((list) => ({ ...list, usedBy: [...list.usedBy] }))
@@ -64,4 +65,25 @@ export function replaceRevocationList(id: string, values: RevocationListValues) 
 
 export function deleteRevocationList(id: string) {
   revocationLists.value = revocationLists.value.filter((list) => list.id !== id)
+}
+
+export function findWorkload(id: unknown): Resource | undefined {
+  for (const list of revocationLists.value) {
+    const workload = list.usedBy.find((item) => item.id === String(id))
+    if (!workload) continue
+    const domain = `${workload.name}.example.com`
+    return {
+      id: workload.id,
+      name: workload.name,
+      domain,
+      domains: [domain],
+      status: 'Live',
+      owner: list.modifiedBy,
+      modifiedAt: list.modifiedAt,
+      createdAt: list.modifiedAt,
+      dnssec: false,
+      deployed: true
+    }
+  }
+  return undefined
 }

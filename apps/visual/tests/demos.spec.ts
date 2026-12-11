@@ -110,15 +110,21 @@ test.describe('demo flows', () => {
     await expect(toastTitle(page, 'resource-01-keyboard was saved.')).toBeVisible()
   })
 
-  test('the row menu opens the same delete dialog as the delete route', async ({ page }) => {
+  test('the row menu opens the same delete dialog over the list and deletes', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources`)
     await page.locator('[data-testid="table-cell-actions"]').first().getByRole('button').click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
-    await expect(page).toHaveURL(new RegExp(`/resources/${FIRST}/delete$`))
+    await expect(page).toHaveURL(/\/app\/resources$/)
     const dialog = page.getByRole('alertdialog', { name: 'Delete resource' })
     await expect(
       dialog.getByRole('textbox', { name: 'Type resource-01 to confirm.' })
     ).toBeVisible()
+    await dialog.getByRole('textbox').fill('resource-01')
+    await dialog.getByRole('button', { name: 'Delete resource' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(toastTitle(page, 'resource-01 was deleted.')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'resource-01', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'resource-02', exact: true })).toBeFocused()
   })
 
   test('focus lands on a row after the delete dialog closes', async ({ page }) => {
@@ -143,14 +149,15 @@ test.describe('demo flows', () => {
     await expect(page.getByRole('link', { name: 'resource-01-copy', exact: true })).toBeVisible()
   })
 
-  test('the account menu and the create page avatar lead to Preferences', async ({ page }) => {
+  test('the account menu and the create page avatar lead to Account settings', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources`)
     await page
-      .getByRole('button', { name: /account menu/ })
+      .getByRole('button', { name: /account menu/i })
       .first()
       .click()
-    await page.getByRole('menuitem', { name: 'Preferences' }).click()
-    await expect(page).toHaveURL(/\/settings$/)
+    await page.getByRole('menuitem', { name: 'Account settings' }).click()
+    await expect(page).toHaveURL(/\/app\/settings$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
     await page.goto(`${DEMOS}/app/resources/new`)
     await page.getByRole('button', { name: 'Account settings' }).click()
     await expect(page).toHaveURL(/\/settings$/)
@@ -163,27 +170,31 @@ test.describe('demo flows', () => {
     await expect(page.locator('nav').getByText('Soon', { exact: true })).toHaveCount(0)
   })
 
-  test('leaving Preferences with unsaved edits asks first', async ({ page }) => {
+  test('leaving the account settings with unsaved edits asks first', async ({ page }) => {
     await page.goto(`${DEMOS}/app/settings`)
-    const updates = page.getByRole('switch', { name: 'Product updates' })
-    await updates.click()
+    const socialLogin = page.getByRole('switch', { name: 'Allow social login' })
+    await expect(socialLogin).toBeChecked()
+    await socialLogin.click()
     await page
-      .getByRole('button', { name: /account menu/ })
+      .getByRole('button', { name: /account menu/i })
       .first()
       .click()
-    await page.getByRole('menuitem', { name: 'Integration keys' }).click()
+    await page.getByRole('menuitem', { name: 'Credentials' }).click()
     await expect(page.getByRole('alertdialog', { name: 'Unsaved changes' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep editing' }).click()
-    await expect(updates).not.toBeChecked()
+    await expect(page).toHaveURL(/\/app\/settings$/)
+    await expect(socialLogin).not.toBeChecked()
   })
 
-  test('Preferences holds no name or email: they stay on Profile', async ({ page }) => {
+  test('the account settings hold no personal name or email: they stay on Profile', async ({
+    page
+  }) => {
     await page.goto(`${DEMOS}/app/settings`)
-    await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible()
-    await expect(page).toHaveTitle(/^Preferences/)
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
+    await expect(page).toHaveTitle(/^General - Account settings/)
     await expect(page.locator('#full-name')).toHaveCount(0)
     await expect(page.locator('#email')).toHaveCount(0)
-    await expect(page.getByRole('textbox', { name: 'Email' })).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveCount(0)
   })
 
   test('each plan card prints its description once', async ({ page }) => {
@@ -233,13 +244,37 @@ test.describe('demo flows', () => {
       await page.locator('main').getByRole('switch').first().click()
       const bar = await page.locator('[data-demo-bar]').boundingBox()
       const covered = await page.evaluate((top) => {
+        const painted = (el: Element) => {
+          const box = el.getBoundingClientRect()
+          let { left, right, top: start, bottom } = box
+          for (let node: Element | null = el; node?.parentElement; node = node.parentElement) {
+            if (getComputedStyle(node).position === 'fixed') break
+            const parent = node.parentElement
+            const style = getComputedStyle(parent)
+            if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+            const clip = parent.getBoundingClientRect()
+            left = Math.max(left, clip.left)
+            right = Math.min(right, clip.right)
+            start = Math.max(start, clip.top)
+            bottom = Math.min(bottom, clip.bottom)
+          }
+          return {
+            left: box.left,
+            top: box.top,
+            width: right - left,
+            height: bottom - start,
+            bottom
+          }
+        }
         const controls = [
           ...document.querySelectorAll('main button, main a, main input, nav button')
         ]
         return controls
           .filter((el) => !el.closest('[data-demo-bar]'))
-          .map((el) => el.getBoundingClientRect())
-          .filter((box) => box.width > 0 && box.bottom > top && box.top < innerHeight)
+          .map(painted)
+          .filter(
+            (box) => box.width > 0 && box.height > 0 && box.bottom > top && box.top < innerHeight
+          )
           .map((box) => `${box.left},${box.top}`)
       }, bar?.y ?? 0)
       expect(covered).toEqual([])
@@ -326,7 +361,7 @@ test.describe('demo flows', () => {
 
   test('System stays selected in the account menu', async ({ page }) => {
     await page.goto(`${DEMOS}/app/resources`)
-    const menu = page.getByRole('button', { name: /account menu/ }).first()
+    const menu = page.getByRole('button', { name: /account menu/i }).first()
     await menu.click()
     await page.getByRole('menuitemradio', { name: 'System' }).click()
     await menu.click()
@@ -338,13 +373,16 @@ test.describe('demo flows', () => {
     )
   })
 
-  test('one name per place: Agent, Integration keys, Preferences', async ({ page }) => {
+  test('one name per place: Agent, Credentials, General', async ({ page }) => {
     await page.goto(`${DEMOS}/app/assistant`)
     await expect(page.getByRole('heading', { level: 1, name: 'Agent' })).toBeAttached()
+    await expect(page).toHaveTitle(/^Agent/)
     await page.goto(`${DEMOS}/app/settings/api-keys`)
-    await expect(page.getByRole('heading', { level: 1, name: 'Integration keys' })).toBeVisible()
+    await expect(page).toHaveURL(/\/app\/settings\/credentials$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Credentials' })).toBeVisible()
+    await expect(page).toHaveTitle(/^Credentials/)
     await page.goto(`${DEMOS}/app/settings`)
-    await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'General' })).toBeVisible()
     await page.goto(`${DEMOS}/app/profile`)
     await expect(page).toHaveTitle(/^Profile/)
   })

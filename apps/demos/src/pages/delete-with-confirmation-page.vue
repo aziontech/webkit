@@ -19,7 +19,7 @@
     if (isOpen || route.name !== 'resource-delete') return
     await router.push('/app/resources')
     await nextTick()
-    focusLink(focusAfter ? router.resolve(`/app/resources/${focusAfter}`).href : '')
+    focusLink(focusAfter ? `/resources/${focusAfter}` : '')
   })
 
   onMounted(() => {
