@@ -38,7 +38,7 @@
       <div class="flex flex-col gap-(--spacing-lg)">
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">{{ copy.usageQuestion }}</Field.Legend>
-          <div class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3">
+          <div class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3!">
             <RadioGroup
               v-model="usage"
               variant="card"
@@ -53,7 +53,7 @@
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">{{ copy.roleQuestion }}</Field.Legend>
           <div
-            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-2 sm:[&>[role=radiogroup]]:grid-cols-3"
+            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-2! sm:[&>[role=radiogroup]]:grid-cols-3!"
           >
             <RadioGroup
               v-model="role"

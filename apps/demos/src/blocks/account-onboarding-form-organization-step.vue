@@ -69,7 +69,7 @@
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">{{ copy.organizationMark }}</Field.Legend>
           <div
-            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3 sm:[&>[role=radiogroup]]:grid-cols-4"
+            class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3! sm:[&>[role=radiogroup]]:grid-cols-4!"
           >
             <RadioGroup
               v-model="accent"

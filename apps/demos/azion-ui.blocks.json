@@ -433,7 +433,7 @@
             "../onboarding-form-copy": "./account-onboarding-form.onboarding-form-copy",
             "../onboarding-form-data": "./account-onboarding-form.onboarding-form-data"
           },
-          "checksum": "sha256:0e454657dfe5c726d8dd74fbef96198a566455560ff80abb679475a2513b5384"
+          "checksum": "sha256:4f29b43cfe1e2387824fee240960659ab6adeb485b0f2dd5651b8be8a5998b0f"
         },
         {
           "path": "src/blocks/account-onboarding-form-profile-step.vue",
@@ -443,7 +443,7 @@
             "../onboarding-form-copy": "./account-onboarding-form.onboarding-form-copy",
             "../onboarding-form-data": "./account-onboarding-form.onboarding-form-data"
           },
-          "checksum": "sha256:692f6f1a1c1840f0dcbcbe19c9375b0671374f4b28dbfa722274b8db41e0365a"
+          "checksum": "sha256:b6f7a7b31c9a8d807652133d98bf06daff33c4086bfd6edd666aed5207df3473"
         },
         {
           "path": "src/blocks/account-onboarding-form-upgrade-address-card.vue",
@@ -546,7 +546,7 @@
             "../onboarding-form-copy": "./onboarding-form.onboarding-form-copy",
             "../onboarding-form-data": "./onboarding-form.onboarding-form-data"
           },
-          "checksum": "sha256:0e7e8b3aedf3c199b45b22a3c0cfbf11c92a47f0e72f954462dae2904f25812e"
+          "checksum": "sha256:9ee4eaebb09dc789b47ad0b580f5c0e446c9cf7392a7c4b17eec49b7e7a0734e"
         },
         {
           "path": "src/blocks/onboarding-form-profile-step.vue",
@@ -556,7 +556,7 @@
             "../onboarding-form-copy": "./onboarding-form.onboarding-form-copy",
             "../onboarding-form-data": "./onboarding-form.onboarding-form-data"
           },
-          "checksum": "sha256:712caf5d2def05118612e437d34792ba46a3333ce15b020e338db99abc02af40"
+          "checksum": "sha256:661cdc772362517ca21fdd4fed64ad9a222387414d9191e1a6f88746ceeb2d21"
         },
         {
           "path": "src/blocks/onboarding-form-upgrade-address-card.vue",

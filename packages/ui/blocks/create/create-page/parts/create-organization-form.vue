@@ -266,7 +266,7 @@
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
                 <div
-                  class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3 sm:[&>[role=radiogroup]]:grid-cols-6"
+                  class="w-full [&>[role=radiogroup]]:grid! [&>[role=radiogroup]]:grid-cols-3! sm:[&>[role=radiogroup]]:grid-cols-6!"
                 >
                   <RadioGroup
                     v-model="form.mark"
