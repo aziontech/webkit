@@ -99,10 +99,9 @@
   const setExpanded = (id: string, open: boolean) => {
     const current = pendingKeys ?? expandedModel.value
     if (open === current.includes(id)) return
-    const next = open ? [...current, id] : current.filter((entry) => entry !== id)
     if (!pendingKeys) void nextTick(() => (pendingKeys = null))
-    pendingKeys = next
-    expandedModel.value = next
+    pendingKeys = open ? [...current, id] : current.filter((entry) => entry !== id)
+    expandedModel.value = pendingKeys
   }
 
   provide(SidebarMenuInjectionKey, {

@@ -61,6 +61,33 @@ const cutSlice = (el: HTMLElement, cells: HTMLElement[], edge: number, rtl: bool
   return 0
 }
 
+const columnEdges = (
+  el: HTMLElement | null | undefined,
+  columns: string
+): { end: number; inset: number } => {
+  const fade = el ? hidden(el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft)) : 0
+  const cells = el && fade > 0 ? Array.from(el.querySelectorAll<HTMLElement>(columns)) : []
+  if (!el || cells.length === 0) return { end: fade, inset: 0 }
+  const rtl = getComputedStyle(el).direction === 'rtl'
+  const inner = innerEndOf(el, rtl)
+  const edge = endEdgeOf(inner, cells, rtl)
+  return {
+    end: Math.max(fade, cutSlice(el, cells, edge, rtl)),
+    inset: Math.max(0, Math.round(Math.abs(inner - edge)))
+  }
+}
+
+const frozenStartReach = (el: HTMLElement, columns: string): number => {
+  const box = el.getBoundingClientRect()
+  const rtl = getComputedStyle(el).direction === 'rtl'
+  let reach = 0
+  for (const cell of el.querySelectorAll(`${columns}[data-frozen=start]`)) {
+    const r = cell.getBoundingClientRect()
+    reach = Math.max(reach, rtl ? box.right - r.left : r.right - box.left)
+  }
+  return Math.round(reach)
+}
+
 export function useScrollEdges(
   scroller: MaybeRefOrGetter<HTMLElement | null | undefined>,
   options: UseScrollEdgesOptions = {}
@@ -74,34 +101,15 @@ export function useScrollEdges(
 
   const measureColumns = (): void => {
     frame = 0
-    const el = toValue(scroller)
-    const fade = el ? hidden(el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft)) : 0
-    const cells =
-      el && fade > 0 ? Array.from(el.querySelectorAll<HTMLElement>(options.columns ?? '')) : []
-    if (!el || cells.length === 0) {
-      end.value = fade
-      endInset.value = 0
-      return
-    }
-    const rtl = getComputedStyle(el).direction === 'rtl'
-    const inner = innerEndOf(el, rtl)
-    const edge = endEdgeOf(inner, cells, rtl)
-    endInset.value = Math.max(0, Math.round(Math.abs(inner - edge)))
-    end.value = Math.max(fade, cutSlice(el, cells, edge, rtl))
+    const edges = columnEdges(toValue(scroller), options.columns ?? '')
+    end.value = edges.end
+    endInset.value = edges.inset
   }
 
-  const measureStart = (): void => {
+  const measureAll = (): void => {
+    measure()
     const el = toValue(scroller)
-    let reach = 0
-    if (el && options.columns) {
-      const box = el.getBoundingClientRect()
-      const rtl = getComputedStyle(el).direction === 'rtl'
-      for (const cell of el.querySelectorAll(`${options.columns}[data-frozen=start]`)) {
-        const r = cell.getBoundingClientRect()
-        reach = Math.max(reach, rtl ? box.right - r.left : r.right - box.left)
-      }
-    }
-    startInset.value = Math.round(reach)
+    startInset.value = el && options.columns ? frozenStartReach(el, options.columns) : 0
   }
 
   const measure = (): void => {
@@ -121,14 +129,10 @@ export function useScrollEdges(
 
   onMounted(() => {
     void nextTick(() => {
-      measure()
-      measureStart()
+      measureAll()
       const el = toValue(scroller)
       if (!el || typeof ResizeObserver === 'undefined') return
-      observer = new ResizeObserver(() => {
-        measure()
-        measureStart()
-      })
+      observer = new ResizeObserver(measureAll)
       observer.observe(el)
       if (el.firstElementChild) observer.observe(el.firstElementChild)
     })
