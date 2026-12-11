@@ -80,6 +80,13 @@
       sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
     )
   }
+  const LABELS = {
+    heading: 'Agent',
+    conversation: 'Conversation with the Agent',
+    startDescription:
+      'The Agent reads this workload’s settings and metrics to answer. It cites the documentation it uses.',
+    disclaimer: 'The Agent can make mistakes. Check important information before you act on it.'
+  }
 </script>
 
 <template>
@@ -87,6 +94,7 @@
     v-model:open="open"
     v-model:model-key="modelKey"
     v-model:tool-keys="toolKeys"
+    :labels="LABELS"
     :messages="messages"
     :suggestions="suggestions"
     :loading="isLoading"

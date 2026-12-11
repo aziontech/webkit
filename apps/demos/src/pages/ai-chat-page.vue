@@ -136,7 +136,11 @@
     )
   }
 
-  const LABELS = { heading: 'Agent' }
+  const LABELS = {
+    heading: 'Agent',
+    conversation: 'Conversation with the Agent',
+    disclaimer: 'The Agent can make mistakes. Check important information before you act on it.'
+  }
 </script>
 
 <template>

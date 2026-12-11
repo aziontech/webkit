@@ -179,7 +179,7 @@ for (const mode of DRAWER_MODES) {
       await expect(agent).toHaveAttribute('aria-expanded', 'false')
       await agent.focus()
       await page.keyboard.press('Enter')
-      const drawer = page.getByRole('dialog', { name: /^AI assistant/ })
+      const drawer = page.getByRole('dialog', { name: /^Agent/ })
       await expect(drawer).toBeVisible()
       await expect(drawer).toHaveAttribute('aria-modal', phone ? 'true' : 'false')
       await expect(drawer.getByRole('textbox', { name: 'Prompt' })).toBeFocused()

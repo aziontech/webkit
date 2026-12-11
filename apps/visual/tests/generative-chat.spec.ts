@@ -287,7 +287,7 @@ for (const mode of DRAWER_MODES) {
     const agent = page.getByTestId('page-header').getByRole('button', { name: 'Agent' })
     await agent.focus()
     await page.keyboard.press('Enter')
-    const drawer = page.getByRole('dialog', { name: /^AI assistant/ })
+    const drawer = page.getByRole('dialog', { name: /^Agent/ })
     await expect(drawer).toHaveAttribute('aria-modal', phone ? 'true' : 'false')
     await drawer.getByRole('button', { name: CACHE_PROMPT }).click()
     const view = await expectCacheOverview(drawer)
