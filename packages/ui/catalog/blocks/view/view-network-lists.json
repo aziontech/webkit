@@ -1,0 +1,50 @@
+{
+ "variants": [
+  {
+   "name": "Empty",
+   "summary": "No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.",
+   "file": "blocks/view/view-network-lists/variants/empty.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.",
+   "file": "blocks/view/view-network-lists/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.",
+   "file": "blocks/view/view-network-lists/variants/error.vue"
+  },
+  {
+   "name": "NoMatch",
+   "summary": "A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.",
+   "file": "blocks/view/view-network-lists/variants/no-match.vue"
+  },
+  {
+   "name": "Detail",
+   "summary": "The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.",
+   "file": "blocks/view/view-network-lists/variants/detail.vue"
+  },
+  {
+   "name": "DetailLoading",
+   "summary": "The detail page while the list loads: the facts and the entries show their skeletons.",
+   "file": "blocks/view/view-network-lists/variants/detail-loading.vue"
+  },
+  {
+   "name": "DetailError",
+   "summary": "The list could not load: a danger Alert with Retry takes the page body.",
+   "file": "blocks/view/view-network-lists/variants/detail-error.vue"
+  }
+ ],
+ "sfcFile": "blocks/view/view-network-lists/view-network-lists.vue",
+ "guidelinesFile": "blocks/view/view-network-lists/guidelines.md",
+ "fileSources": [
+  "lib/network-list-table.ts",
+  "lib/network-lists-copy.ts",
+  "parts/delete-network-list-dialog.vue",
+  "parts/network-list-detail.vue",
+  "parts/network-list-row-actions.vue",
+  "parts/network-lists-empty.vue",
+  "sample.ts"
+ ]
+}

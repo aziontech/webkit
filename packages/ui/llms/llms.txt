@@ -175,6 +175,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [ViewEventsExplorer (view/view-events-explorer)](blocks/view/view-events-explorer.md): The events explorer.
 - [ViewFileBrowser (view/view-file-browser)](blocks/view/view-file-browser.md): The contents of one storage resource.
 - [ViewMarketplace (view/view-marketplace)](blocks/view/view-marketplace.md): The page where people find something made by Azion or a partner and add it to what they run.
+- [ViewNetworkLists (view/view-network-lists)](blocks/view/view-network-lists.md): Preview. The network lists an account keeps for its firewall rules, and the page of one list.
 - [ViewQueryEditor (view/view-query-editor)](blocks/view/view-query-editor.md): The workspace of one SQL database.
 - [ViewRevocationLists (view/view-revocation-lists)](blocks/view/view-revocation-lists.md): Preview. The list of certificate revocation lists (CRLs) an account has uploaded, and the page of one list.
 - [ViewRuleList (view/view-rule-list)](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase: the Rules tab of an application (Request and Response phases) or a firewall (Request only).

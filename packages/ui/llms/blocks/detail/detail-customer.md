@@ -44,7 +44,7 @@ While loading the title reads Customer, `Skeleton`s stand in for the avatar and 
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `Link`, `Tag`
 
-A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (an inline `Link` to the organization page, plain text without one), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
+A `Card` titled Details holding a one-column `KeyValueList`: Email and Phone each with a small `CopyButton`, Local time (the time where the customer is, then the zone), Language, Organization (an inline `Link` to the organization's tickets, plain text without one: the sample opens the inbox filtered to the organization, `/tickets?organization=Acme%20Inc.`, which `view/view-ticket-inbox` reads as a default Organization token), Tags and Customer since. A value the customer does not have (no phone, no tags) shows the list's own Not set marker. Tags are a row of small neutral `Tag`s: `TagEditor` has no read-only mode yet, so this row is a display only and not the pattern for editing tags.
 
 ### E. Satisfaction — `Card`, `Rating`
 

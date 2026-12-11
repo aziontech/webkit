@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "SignUp",
-   "summary": "The sign-up screen: create an account with a work email, Google or GitHub.",
+   "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`.",
    "file": "blocks/auth/auth-sign-in/variants/sign-up.vue"
   },
   {
@@ -22,7 +22,7 @@
   },
   {
    "name": "CheckInbox",
-   "summary": "The /signup/verify screen: where the verification link went, the resend prompt, and a secondary Return to sign in action.",
+   "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`), and a secondary Return to sign in action (`signInHref`).",
    "file": "blocks/auth/auth-sign-in/variants/check-inbox.vue"
   },
   {
@@ -67,7 +67,7 @@
   },
   {
    "name": "MfaCode",
-   "summary": "The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account.",
+   "summary": "The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that submits when full, a recovery-code mode (8 characters, grouped), and Sign in with another account (`otherAccountHref`); an accepted code emits `verified`.",
    "file": "blocks/auth/auth-sign-in/variants/mfa-code.vue"
   },
   {

@@ -1847,7 +1847,7 @@ Each rule in full, with Incorrect, Correct, Why and Exceptions: `foundations/sit
 
 The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one parent route component
 around the routes that share it, when sign-in or a focused create renders without it, as the
-`create --template app` starter's `console-shell.vue` does), from the layout of the surface:
+`create --template app` starter's `console-shell-page.vue` does), from the layout of the surface:
 
 ```vue
 <script setup>
@@ -1910,7 +1910,9 @@ confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with
 `npx @aziontech/ui view <block-id>` (or `get_block`), then start the screen with
 `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state): it copies the SFC
 into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the
-route entry. `npx @aziontech/ui diff <block-id>` later shows what you changed against the
+route entry. A set of screens wired together (onboarding, support, sign-in, the resources list to
+delete) is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, block copies and glue
+exactly as the demo runs them (`add flow` lists the flows, `catalog/demos.json` holds them). `npx @aziontech/ui diff <block-id>` later shows what you changed against the
 canonical block (`--accept` records a reviewed upstream change as the new baseline), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you
 no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field
 `get_block` returns): when to use the screen and when another block fits better, what each building block (A,
@@ -3806,7 +3808,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3926,8 +3928,8 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
-- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
-- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
+- ToolViews: the `tool` slot shows a metrics tool's result with `AiChatMetricsView` (four `StatTile`s with trends) under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis with `A…
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); both are read with `generativeTreeOf`, so a partial tree draws while it streams; the button's action passes the allow-list `sampleGenerativeActions` (sample data: the allow-list is the app's) and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).
@@ -3953,7 +3955,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4008,28 +4010,33 @@ The block draws every tool call as a `ToolCall` row with its input and output as
 <AiChatDrawer :messages="messages" :tools="tools">
   <template #tool="{ call, result, status }">
     <StatTileGroup v-if="call.name === 'get_workload_metrics' && status === 'success'" aria-label="Storefront, last hour">
-      <StatTile label="Error rate" :value="metricsOf(result).errorRate" unit="%" inverse />
+      <StatTile label="Error rate" :value="toolOutputOf<{ errorRate: number }>(call, result)?.errorRate" unit="%" inverse />
     </StatTileGroup>
   </template>
-  <template #structured="{ data }">
-    <KeyValueList aria-label="Diagnosis">…</KeyValueList>
+  <template #structured="{ part, data }">
+    <AiChatStructuredFields
+      :data="data"
+      :fields="sampleDiagnosisFields"
+      :streaming="part.status === 'streaming'"
+      aria-label="Diagnosis"
+    />
   </template>
 </AiChatDrawer>
 ```
 
-- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
+- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values with `toolOutputOf(call, result)` (`call.output`, else the JSON of `result.content`), keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: `AiChatStructuredFields` (a part of this block) lists the fields and holds a `Skeleton` for each one that has not arrived, not a spinner.
 - **Don't:** hide or repeat the `ToolCall` row (the row is the record of what the assistant ran, and the view sits under it), or act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
 
 ## A view the model draws
 
-With generative UI the model writes the view as a tree of catalog components, and `GenerativeView` (`@aziontech/ui/generative-view`) draws it in the same slots. The app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws in `#structured`. `streaming` keeps half-written nodes as `Skeleton` placeholders; an unknown component or an invalid prop becomes a warning `Alert` in its place. A generated `Button` with an `action` emits `action (event, action, node)`, and only the app's allow-list decides what runs.
+With generative UI the model writes the view as a tree of catalog components, and `GenerativeView` (`@aziontech/ui/generative-view`) draws it in the same slots. The app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws in `#structured`. `streaming` keeps half-written nodes as `Skeleton` placeholders; an unknown component or an invalid prop becomes a warning `Alert` in its place. `generativeTreeOf(call.input, call.arguments)` reads the tree from the partial arguments while they stream, so the view grows as the model writes it. A generated `Button` with an `action` emits `action (event, action, node)`, and only the app's allow-list decides what runs; the rollback check in the Generative variant is sample data.
 
 ```vue
 <AiChatDrawer :messages="messages" :tools="tools">
   <template #tool="{ call, status }">
     <GenerativeView
       v-if="call.name === 'render_ui'"
-      :tree="call.input?.tree ?? []"
+      :tree="generativeTreeOf(call.input, call.arguments)"
       :streaming="status === 'streaming'"
       aria-label="storefront errors"
       @action="onAction"
@@ -4094,7 +4101,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Streaming: `loading` with a response part-way written about the errors of the workload behind the drawer.
 - Error: `error` set: a failed response with its partial text and Try again.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
-- ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON (`#tool`, `#structured`).
+- ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis with `AiChatStructuredFields` in place of its JSON (`#tool`, `#structured`).
 - Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
@@ -4135,6 +4142,7 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - The OAuth authorize screen (`OauthConsent`): a third-party app asks to act on the signed-in account, and the person allows or denies the scopes it lists.
 - Device and CLI sign-in (`DeviceAuthorization`): a terminal or a device without a browser printed a code, and the person confirms it here.
 - An app with no accounts of its own that calls the Azion API with the person's personal token (PersonalToken): an internal console, a dashboard, a storage browser.
+- The page an invite link opens (Invite): a person someone invited to an account sets their name and password and joins it.
 
 ## When not to use
 
@@ -4143,6 +4151,7 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - Signing out an expired session over a console page: the shell wire is `state/state-page-skeleton` (Session); this block is where it lands.
 - Any signed-in form: use `state/state-form-validation` for the submit states and `settings/settings-form` for settings.
 - Listing or revoking the apps a person already authorized: that is a settings table, not this card.
+- Sending an invitation, or listing pending ones: use `account/account-users` (its invite drawer); this block is only the screen the link opens.
 
 ## Building blocks
 
@@ -4164,12 +4173,13 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - P. Card heading — `PageHeader` (required)
 - Q. Provider placeholder — `Skeleton` (while `providersLoading`)
 - R. Personal token — `PasswordInput` (PersonalToken, RejectedToken and NoAccessToken)
+- S. Invitation — `Input`, `PasswordInput` (Invite and InviteExpired)
 
 What each part takes: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 ## Data
 
-The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records: the variants pass the props of each state. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
+The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records of its own: the variants pass the props of each state, and `sample.ts` holds the account, apps, codes and invitations they show. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
 
 Prop: `step` (`v-model:step`), `defaultValues`, `loading`, `error`, `notice`, `providersLoading`, `lastUsed`, `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref`.
 
@@ -4180,6 +4190,12 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 Prop: `loading`, `error`, `remember` (`v-model:remember`), `homeHref`, `docsHref`.
 
 Event: `sign-in`, `update:remember`.
+
+The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLabels` are exported from it; `AuthInvitation` and `AcceptInviteValues` from `parts/accept-invite-card.vue`). `sample.ts` holds the two invitations the variants show, `sampleInvitation` and `expiredInvitation`:
+
+Prop: `invitation`, `loading`, `error`, `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref`, `labels`.
+
+Event: `accept`.
 
 What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
@@ -4201,6 +4217,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - On the consent screen, name the app, its publisher and site in the heading block, the account it will act on (with Switch account), and every scope as a row with a glyph, a title that starts with a verb and one sentence of what it covers.
 - Say where Allow sends the person (the redirect URL as code text) and where to revoke access later.
 - Put Deny and Allow side by side at the foot of the card, Allow on the inline end; lock both while either answer is in flight, and keep both locked once the notice reports the outcome.
+- On the invite screen, show the invited address read-only with `autocomplete="username"`, so the new password is saved under the address the person signs in with.
+- When an invitation expired, name who sent it and to which address, and offer Return to sign in; never show a form that cannot succeed.
 - On device authorization, show the code the terminal printed in large mono type, grouped `XXXX-XXXX`, with the request details (application, device, IP address, time) so the person can spot a request they did not start.
 
 ## Don't
@@ -4220,6 +4238,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 
 - Don't preselect or let the person untick single scopes on the consent screen; the app asked for a set, and Allow grants that set or Deny grants nothing.
 - Don't hide which account will be authorized; Switch account sits beside it before Allow.
+- Don't let the invited address be edited on the invite screen; the invitation belongs to that address, and a different one is a new invitation.
+- Don't put a Retry on a locked account; say how to unlock it instead.
 - Don't make the device code an input on the confirm step; it is text to compare. Typing it is the fallback, behind the link.
 
 ## Copy
@@ -4245,28 +4265,32 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 ## States
 
 - Login: the default props, the sign-in flow on the email step, with Google and GitHub over the `or` divider; the same file walks through password, reset, sent and new-password.
-- SignUp: create an account with a work email (and a password checked by `PasswordRequirements`), Google or GitHub.
+- SignUp: create an account with a work email (and a password checked by `PasswordRequirements`), Google or GitHub. Driven by props like the sign-in page: Sign up emits `submit` `(event, { email, password })` and `provider-click`; the app answers with `loading`, and when it ends the card says where the link went (or the app routes to its CheckInbox page). `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set the links and words.
 - SessionExpired: `step="password"`, the email in `defaultValues` and `notice="session-expired"`; opens on the password step for the same email, with an info notice that clears on the next action.
 - Submitting: `loading` on the password step; Sign in in flight: the primary `Button` loading, the fieldset disabled, the form `aria-busy`.
 - ProvidersLoading: `providersLoading`; the Login card while the identity providers load; two `Skeleton` bars in a `role="status"` region (`Preparing sign-in providers`) replace Google and GitHub over the `or` divider,…
-- CheckInbox: the `/signup/verify` card: where the link went, the resend prompt and a secondary Return to sign in.
+- CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt and a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; the app answers with `loading`, and when it ends the card confirms the new link.
 - IncorrectCredentials: `error="bad-credentials"`; 401 on Sign in, on the password step of the same two-step card; a danger notice under the heading, no action, the password cleared.
 - ServiceUnavailable: `error="service-unavailable"`; 503 on Sign in; a warning notice with Retry, credentials kept.
 - ServerError: `error="server-error"`; 500 on the request; a danger notice with Retry in the card instead of a toast.
 - Timeout: `error="timeout"`; no response; the same notice as the 500 in warning, with Retry, because the request may have gone through.
 - EmailAlreadyRegistered: 409 on Sign up; the same Check your inbox notice as a new address, so the screen reveals nothing.
 - MfaSetup: turning on multi-factor authentication: three numbered steps, a `QrCode` of the `otpauth://` URI the API returns (issuer, account and secret) with the setup key and its `CopyButton` for people who cannot sca…
-- MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput`…
+- MfaCode: the sign-in challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`), that submits on `complete`, Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with another account. Same outcomes as MfaSetup: field reason for a rejected code, warning notice with Retry when the check does not answer. `account` names the address in the code help, `otherAccountHref` is where Sign in with another account leads, and an accepted code emits `verified` `(code)` so the app can route on.
 - OauthConsent: the authorize screen. The app (square `Avatar` with its initials, name, publisher, site), the signed-in account in an outlined `Item` with Switch account, the scopes in an `Item.List`, the redirect URL and where to revoke, then Deny / Allow. The pressed answer shows its loading state and locks the other; the outcome lands in the notice slot (`success` for Allow, `info` for Deny) and both stay locked.
 - DeviceAuthorization: device or CLI sign-in.
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
 - RejectedToken: `error="rejected"`, the card after a 401: no notice; the cleared field is `invalid` with the reason in its `Field.Error` and focused (section R).
+- Locked: `error="locked"`, the password step after the account was locked: a danger notice that says how to unlock it, no Retry, the credentials kept.
+- RateLimited: `error="rate-limited"`, a 429 on Sign in: a warning notice with Retry, the credentials kept.
+- Invite: the invite screen (section S) on `sampleInvitation`: the heading names the account, the lead the inviter, address and role; the read-only address, Full name and a new password with its requirements; Accept inv…
+- InviteExpired: `expiredInvitation`, no form: the warning notice names who to ask and Return to sign in is the one action; no footer prompt.
 - NoAccessToken: `error="no-access"`, the card after a 403: no notice; the cleared field is `invalid`, its `Field.Error` asks for a token with access, and it is focused (section R).
 
 ## Related
 
-`top-bar/top-bar-auth`, `account/account-onboarding-form`, `dashboard/dashboard-home`, `state/state-page-skeleton`, `state/state-form-validation`, `PasswordRequirements`.
+`top-bar/top-bar-auth`, `account/account-onboarding-form`, `account/account-users`, `dashboard/dashboard-home`, `state/state-page-skeleton`, `state/state-form-validation`, `PasswordRequirements`.
 
 ## Steps
 
@@ -4278,7 +4302,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 ## Variants
 
-`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `Submitting` · `CheckInbox` · `IncorrectCredentials` · `ServiceUnavailable` · `ServerError` · `Timeout` · `EmailAlreadyRegistered` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `RejectedToken` · `NoAccessToken`. Code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md), `get_block("auth/auth-sign-in", { variant })`.
+`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `Submitting` · `CheckInbox` · `IncorrectCredentials` · `ServiceUnavailable` · `ServerError` · `Timeout` · `Locked` · `RateLimited` · `EmailAlreadyRegistered` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `RejectedToken` · `NoAccessToken` · `Invite` · `InviteExpired`. Code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md), `get_block("auth/auth-sign-in", { variant })`.
 
 ---
 
@@ -6934,6 +6958,8 @@ What each part takes: [blocks/detail/detail-deployment-logs.md](blocks/detail/de
 
 A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and progress. Visit stays disabled until the deployment is live. A queued run shows a not-started `EmptyState` in place of the steps, with no switch.
 
+The details card links the service and the resource the deployment belongs to, and its Deployment Settings band links the build and deployment settings page: the page part takes them as `service` and `resource` (`{ label, href }`) and `settingsHref`, and left out they read `sampleDeploymentLinks` from `sample.ts`, console paths (`/workloads/storefront`, `/resources/1020655`, `/settings/build-deployment`) so a copied page never links to nothing.
+
 ## Data
 
 The block takes the run through props; it fetches nothing and has no actions of its own. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and the step tags all follow from the step statuses.
@@ -7737,6 +7763,8 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - Loading: `loading` with no `resource` yet.
 - Error: `error` set to the message.
 - NotFound: a resource link that points nowhere.
+
+  The NotFound screen is the part `ResourceNotFound`, which `azion-ui add` copies with the block, so any page whose route names a record that does not exist (a detail, an edit form, a deploy run) can draw it in place of its body. Pass `name` (the id or name from the link), `resources-href` with the address of your list (default `/resources`, used by the trail and by View resources), and `:show-breadcrumb="false"` when the page already sets its own trail through `ConsoleLayout.Breadcrumb`, so the header does not get two.
 
 ### Service
 
@@ -8750,6 +8778,7 @@ What each part takes: [blocks/page/page-blog.md](blocks/page/page-blog.md).
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 - The newsletter `submit` is re-emitted from `SitePage`: post from the app, then set the newsletter entry's `loading`, `submitted` or `failed` prop.
 
@@ -8822,6 +8851,7 @@ What each part takes: [blocks/page/page-contact.md](blocks/page/page-contact.md)
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 - `submit` is re-emitted from `SitePage`: post the values to the entry's `submission.endpoint` from the app, then set `loading`, `submitted` or `failed`.
 
@@ -8896,6 +8926,7 @@ What each part takes: [blocks/page/page-home.md](blocks/page/page-home.md).
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 
 ## Don't
@@ -8967,6 +8998,7 @@ What each part takes: [blocks/page/page-pricing.md](blocks/page/page-pricing.md)
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 
 ## Don't
@@ -9038,6 +9070,7 @@ What each part takes: [blocks/page/page-product.md](blocks/page/page-product.md)
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 
 ## Don't
@@ -9407,7 +9440,7 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-shortcuts`
+- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-console-layout`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -9440,6 +9473,7 @@ The application shell every signed-in page renders inside. The user browses and 
 - I. System status — `StatusIndicator` (required)
 - J. Page title — `PageHeader` (stand-in body)
 - K. Table frame — `Card` (stand-in body)
+- L. Agent history — `ConversationHistory` (AgentHistory)
 
 What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console.md).
 
@@ -9447,11 +9481,11 @@ What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console
 
 `navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
-Slot: default, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`.
+Slot: default, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`.
 
-`v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits one event:
+`breadcrumbs`, `active-id`, `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits:
 
-Event: `sign-out`.
+Event: `sign-out`, `account-select`, `create-select`, `search-select`.
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -9465,6 +9499,8 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Let a detail page set its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`.
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
+- Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
+- Put an agent page's chats in `sidebar-header` with the `AgentHistory` part and `:navigation="[]"`.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
@@ -9474,6 +9510,8 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
 - Don't render the rail on create, edit or deploy pages.
+- Don't pass `active-id` to fake the active row when the app has a router; leave it empty and the route decides.
+- Don't fork the account menu or the Create action to add an entry; pass `account-items` or `create-items`.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
 - Don't hide the avatar when the rail is collapsed or in the drawer.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
@@ -9500,6 +9538,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region besi…
 - PageHelp: the ListPage through `ConsoleLayout` with page help.
 - AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch…
+- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: `navigation` is `[]`, so the rail holds the `AgentHistory` part in `sidebar-header` (named `Agent chats`): chats grouped by status (running first),…
 - AccountSwitchError: the AccountSwitch dialog when the account list fails to load.
 
 ## Related
@@ -9508,7 +9547,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 
 ## Variants
 
-`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
+`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
 
 ---
 
@@ -9557,16 +9596,19 @@ What each part takes: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 
 ## Data
 
-The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn` and `ShellDocsSocial` are exported from `shell-docs.vue`): `sections`, `navigation`, `outline-groups`, `footer-columns` and `socials`. Left out, the sample docs tree, sections, outline links, footer columns and socials in `sample.ts` render; the app passes its own and deletes `sample.ts` and its import.
+The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn` and `ShellDocsSocial` are exported from `shell-docs.vue`): `sections`, `navigation`, `outline-groups`, `footer-columns` and `socials`. Left out, the sample docs tree, sections, outline links, footer columns and socials in `sample.ts` render; the app passes its own and deletes `sample.ts` and its import. The footer's language picker binds `v-model:language` and offers `languages`; the theme follows `useColorMode`, the same store as the rest of the app. Palette groups of the app (sections, recent searches) go in the `search` slot, listed before the navigation pages, and a choice there comes back as `search-select` with the item's value.
+
+Every page of the tree is a `ShellDocsTopic` record (`href`, `title`, `description`, `icon`, `parent`), and `sampleTopics` lists one for every docs path the samples link to. The Topic page body renders one of them by `href`: an app routes `/docs/:page+` to it after its written pages, looks the path up in the same list, and keeps every docs link on a real page.
 
 ## Do
 
 - Compose `DocLayout` once in the app's root around `RouterView` (the primary); each route renders only its `<article>`.
-- For a real page, start from a variant (Article, Reference, Landing, AgentSetup, AgentGuide): each is a page body built from the `Doc*` parts only, with no layout of its own. `azion-ui add shell/shell-docs --variant Article` copies the shell and the page side by side; keep the shell as `App.vue` and route to the page.
+- For a real page, start from a variant (Article, Reference, Landing, AgentSetup, AgentGuide, Topic): each is a page body built from the `Doc*` parts only, with no layout of its own. `azion-ui add shell/shell-docs --variant Article` copies the shell and the page side by side; keep the shell as `App.vue` and route to the page.
 - Give every section `DocHeading` an `anchor`; the layout lists those headings as the outline.
 - Put everything under `DocPageHeader` in one `DocProse`.
 - Give every navigation row an `id` and an `href` (an in-app path is followed with the router); keep the rail scoped to the current product; the header section links switch products.
 - Build a docs home from the Landing variant: `DocHero` with `CopyPromptButton`, then `DocAgentCard` above the Console / CLI / API cards; its headings carry no `anchor`, so the page shows no outline rail. A section named by its heading points `aria-labelledby` at an `id` on a span inside the `DocHeading`, never at the unanchored heading, which renders no `id`.
+- Route every docs path without a written page to the Topic variant, and check the path against the topics list (a lookup, never a catch-all): a section page lists its children, a leaf its neighbours, and both carry the breadcrumb and the pager.
 - Build an index of peers (agents, SDKs, integrations) from AgentSetup: pick (a `Tabs` filter over a `DocCardGroup`, with `data-doc-block` on `Tabs` inside `DocProse`), compare (a `Table`), understand (glossary `DocCard`s). Give each peer its own page from AgentGuide.
 - Render copy authored as Markdown with MDX tags (a content file, a CMS field, a sentence in data) with `DocMarkdown` inside `DocProse`; the headings it renders are `DocHeading`s with slug ids and join the outline on their own. AgentGuide uses it for its step bodies and accordion answers.
 - Show a comparison of peers or a list of tools as a `DataTable` (`bordered`, imported from `data-table`) inside an element with `data-doc-block data-doc-chrome`, so the prose rules stay off it; a yes/no cell is a check or minus glyph with a visually hidden `Yes` / `No`, a category cell a `Tag` with `severity="neutral"`.
@@ -9602,6 +9644,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 - Reference: a product reference page with a callout, the request-path diagram, a JSON rule and a term list; pager forward only.
 - AgentSetup: an index page; the picker tabs filter the agent cards, the comparison table scrolls inside its frame on a narrow page, the outline indents its three level 3 entries.
 - AgentGuide: one agent's page; steps with code, the tools table, prompts, accordions collapsed by default, pager in both directions.
+- Topic: one record of the tree; In this section cards when it has children, Related pages rows of its neighbours, the pager to the pages beside it, outline from its two headings.
 - Landing: the documentation home page body; navigation rail, no outline rail (unanchored headings), `DocHero` with `CopyPromptButton`, `DocAgentCard`, entry-point grids, pager forward to the first page.
 
 ## Related
@@ -9610,7 +9653,7 @@ On the block page: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 
 ## Variants
 
-`Default` (primary) · `Article` · `Reference` · `Landing` · `AgentSetup` · `AgentGuide`. Code: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md), `get_block("shell/shell-docs", { variant })`.
+`Default` (primary) · `Article` · `Reference` · `Landing` · `AgentSetup` · `AgentGuide` · `Topic`. Code: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md), `get_block("shell/shell-docs", { variant })`.
 
 ---
 
@@ -9661,6 +9704,7 @@ What each part takes: [blocks/shell/shell-site.md](blocks/shell/shell-site.md).
 - Set `data-theme="dark"` on `<html>` (in `index.html`) for the dark site, so the layout, the teleported mega-menus and the palette all resolve the dark tokens.
 - Keep every band on the site measure; one off-measure section breaks the side rules.
 - Give every navigation item an `href`; add extra palette groups (articles, docs results) in the `search` slot.
+- Link every item the app does not serve to its absolute azion.com URL, as `sample.ts` does; an app that serves some pages itself (pricing, blog, contact, a product) passes `navigation` and `footer` with its own paths for those items.
 - Separate sections with `Spacer`, not with spacing utilities.
 - Keep one primary action per band.
 
@@ -9720,7 +9764,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean.
+The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean; a page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toast to the run, which outlives the page.
 
 ## When to use
 
@@ -9751,11 +9795,20 @@ What each part takes: [blocks/state/state-async-submit.md](blocks/state/state-as
 
 The block takes the run through props and emits every action; it fetches nothing and runs no timer. `AsyncSubmitStep`, `AsyncSubmitDeployment` and `AsyncSubmitProps` are exported from `state-async-submit.vue`, and `sample.ts` holds the running and failed steps, the failure reason and the deployment the variants pass.
 
-Prop: `loading`, `error`, `errorSummary`, `deployment`, `steps`.
+Prop: `loading`, `error`, `errorSummary`, `deployment`, `steps`, `labels`, `showToasts`.
 
 With none of them set the block is Idle. `loading` wins over `error`, and `error` over `deployment`, so a redeploy after a failure reads Deploying.
 
 Event: `deploy`, `redeploy`, `edit`, `open-service`.
+
+### The run outside the page — `createAsyncSubmitRun`
+
+Option: `outcome`, `durationMs`, `onEdit`, `onLive`, `errorSummary`, `labels`, `toastId`.
+
+It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
+
+- **Do:** create the run once at module scope and pass `:show-toasts="false"` to every page bound to it, so a page that unmounts never closes the run's toast.
+- **Don't:** create the run inside `setup`, or leave `showToasts` on while a run raises the toasts; two owners close each other's toast.
 
 What each prop and event does, and the go-live code: [blocks/state/state-async-submit.md](blocks/state/state-async-submit.md).
 
@@ -11435,6 +11488,103 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 ## Variants
 
 `Default` (primary) · `Detail` · `Installing` · `Installed` · `InstallError` · `NoMatch` · `Loading` · `SolutionPage` · `Configure`. Code: [blocks/view/view-marketplace.md](blocks/view/view-marketplace.md), `get_block("view/view-marketplace", { variant })`.
+
+---
+
+<!-- blocks/view/view-network-lists.md -->
+
+# ViewNetworkLists (`view/view-network-lists`)
+
+> The Network Lists page and the page of one list.
+
+- Surface: app
+- Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
+- MCP: `get_block("view/view-network-lists")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: Alert, Button, Card, CollectionControls, ConfirmDialog, DataTable, `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Item, KeyValueList, PageHeader, SettingsGroup, SettingsRow, StatusIndicator, Subheader, Table, `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
+- Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
+
+## Asked as
+
+network lists; network list; ip list; ip allowlist; ip blocklist; asn list; country list; geo blocking list
+
+The network lists an account keeps for its firewall rules, and the page of one list. A list holds IP addresses and CIDR ranges, autonomous system numbers or country codes, and a rule allows or blocks the traffic that matches it, so the person here has two jobs: find the list a rule uses and check what it holds. The list page answers the first with a filterable table that shows each list's type, status and entries at a glance; the detail page answers the second with every entry in its own table.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/network-list-detail.vue`, rendered at `/network-lists/:id`.
+
+## When to use
+
+- The Network Lists module the sidebar routes to, under Secure.
+- A page that shows one network list: its type, its status, who changed it last and every entry it holds.
+
+## When not to use
+
+- Creating a network list with its entries: use the `NetworkList` state of `edit/edit-variables`, the drawer with the type toggle and the entries editor.
+- Firewall rules that use a list: use `view/view-rule-list` and `edit/edit-rule-builder`.
+- Certificate revocation lists for mutual TLS: use `view/view-revocation-lists`.
+
+## Building blocks
+
+- A. Page heading — `PageHeader`, `Button` (required)
+- B. Listing controls — `CollectionControls` (required)
+- C. Failed load — `Alert` (required)
+- D. Empty listing — `Card`, `EmptyState` (required)
+- E. Lists table — `DataTable`, `DataTablePagination` (required)
+- F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTags`, `TableCellTime` (required)
+- G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+- H. Delete confirmation — `ConfirmDialog` (required)
+- I. Detail facts — `KeyValueList`, `StatusIndicator` (required)
+- J. Entries — `Subheader`, `Table` (required)
+- K. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
+
+What each part takes: [blocks/view/view-network-lists.md](blocks/view/view-network-lists.md).
+
+## Data
+
+`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`.
+
+## Do
+
+- Show the type and the entries in the row, so a person finds the list a rule uses without opening each one.
+- Count the overflow of entries in the list's own noun: addresses, ASNs or countries.
+- Ask for the list's name before Delete, and keep the row until the API answers.
+
+## Don't
+
+- Don't mix types in one list; a list holds addresses, ASNs or countries.
+- Don't draw a spinner or a "no results" string by hand; the table and the `EmptyState` own those states.
+- Don't link a list by its name; the link carries its ID.
+
+## Copy
+
+On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-lists.md).
+
+## Accessibility
+
+- The layout owns the one `main`; the `PageHeader` title is the page's only `h1`.
+- The filter has an `aria-label` that matches its placeholder; every icon-only button has an `aria-label` and a `Tooltip` with the same words.
+- The rows are one tab stop with arrow keys; Enter opens the focused list and Delete opens its confirmation.
+- The status is text, never colour alone: each `TableCellStatus` and `StatusIndicator` carries its word.
+- The entries table is named "Entries of the network list".
+
+## States
+
+- Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
+- Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
+- Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
+- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- NoMatch: `defaultText="partner gateway"`; the token stays and the table says No matching network lists with Clear filters.
+- Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
+- DetailLoading: the facts and the entries show skeletons.
+- DetailError: a danger `Alert` with Retry in place of the body.
+
+## Related
+
+`edit/edit-variables`, `view/view-rule-list`, `view/view-revocation-lists`, `edit/edit-delete-dialog`.
+
+## Variants
+
+`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Detail` · `DetailLoading` · `DetailError`. Code: [blocks/view/view-network-lists.md](blocks/view/view-network-lists.md), `get_block("view/view-network-lists", { variant })`.
 
 ---
 

@@ -24,6 +24,11 @@
    "name": "AgentGuide",
    "summary": "One agent's setup page as a page body for the docs layout: a masthead with the agent mark, fact Tags and links, Quick start DocSteps with DocCodeGroup commands and DocMarkdown bodies, the MCP tools Table, CLI and CLAUDE.md code, agent-friendly DocItem rows, DocPrompts, tip callouts, FAQ and Troubleshooting DocAccordionGroups and the Other agents grid.",
    "file": "blocks/shell/shell-docs/variants/agent-guide.vue"
+  },
+  {
+   "name": "Topic",
+   "summary": "Any other page of the docs tree as a page body for the docs layout, rendered from one record of `topics` (path, title, description, icon, parent): the masthead with the breadcrumb built from the parent chain, an In this section DocCardGroup of its child pages, Related pages as DocItem rows of the pages beside it in a RegistrationFrame, and DocPreviousNext to its neighbours; an app routes every docs path it has no written page for to it, so no docs link lands on a not-found page.",
+   "file": "blocks/shell/shell-docs/variants/topic.vue"
   }
  ],
  "sfcFile": "blocks/shell/shell-docs/shell-docs.vue",

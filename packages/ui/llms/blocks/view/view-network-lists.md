@@ -1,0 +1,152 @@
+# ViewNetworkLists (`view/view-network-lists`)
+
+> The Network Lists page and the page of one list. The list page is the console list shape: a medium `PageHeader` with Documentation and Create network list, then `CollectionControls` (a filter over Name, Type, Status and Last editor, Refresh, Download CSV and preferences) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus`, then ID, Type (IP/CIDR, ASN or Countries), Entries as `TableCellTags` counted in addresses, ASNs or countries, and Last modified with its author; the row menu holds View details, Clone and Delete. Delete asks in a `ConfirmDialog` that takes the list's name as its confirmation phrase. The detail page (the network-list-detail part) shows the facts in a `KeyValueList` card, the entries in a bordered `Table` and a Danger zone with Delete. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.
+
+- Surface: app
+- Source: `blocks/view/view-network-lists/view-network-lists.vue` in `@aziontech/ui`
+- MCP: `get_block("view/view-network-lists")`
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [PageHeader](../../components/page-header.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-locale`
+- Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`
+
+## Asked as
+
+network lists; network list; ip list; ip allowlist; ip blocklist; asn list; country list; geo blocking list; firewall lists; listas de rede; lista de rede; lista de ips; lista de países; listas de red; lista de red; lista de países bloqueados
+
+The network lists an account keeps for its firewall rules, and the page of one list. A list holds IP addresses and CIDR ranges, autonomous system numbers or country codes, and a rule allows or blocks the traffic that matches it, so the person here has two jobs: find the list a rule uses and check what it holds. The list page answers the first with a filterable table that shows each list's type, status and entries at a glance; the detail page answers the second with every entry in its own table.
+
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/network-list-detail.vue`, rendered at `/network-lists/:id`.
+
+## When to use
+
+- The Network Lists module the sidebar routes to, under Secure.
+- A page that shows one network list: its type, its status, who changed it last and every entry it holds.
+
+## When not to use
+
+- Creating a network list with its entries: use the `NetworkList` state of `edit/edit-variables`, the drawer with the type toggle and the entries editor.
+- Firewall rules that use a list: use `view/view-rule-list` and `edit/edit-rule-builder`.
+- Certificate revocation lists for mutual TLS: use `view/view-revocation-lists`.
+
+## Building blocks
+
+### A. Page heading — `PageHeader`, `Button` (required)
+
+`PageHeader` at its medium size: "Network Lists" and one sentence that says what a list is for. Its actions are the outlined medium Documentation (a new tab) and the primary medium Create network list. While the account has no list, the heading hides Create and the empty card owns it. On the detail page the title is the list's name and the description says its type and how many entries it holds.
+
+### B. Listing controls — `CollectionControls` (required)
+
+One `CollectionControls` bound to the `propertyFilterProps` and `preferencesProps` of `useCollection`: a filter over Name, Type, Status and Last editor, Refresh, Download CSV and the preferences. The filter, Download CSV and the preferences disable while the first load runs or the load failed; Refresh stays live.
+
+### C. Failed load — `Alert` (required)
+
+When `error` is set, a danger `Alert` with the message and Retry takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
+
+### D. Empty listing — `Card`, `EmptyState` (required)
+
+`parts/network-lists-empty.vue`, for no list at all: a flush `Card` holding a medium `EmptyState` with the network lists glyph, "No network lists yet", one sentence on what a list does and the primary Create network list.
+
+### E. Lists table — `DataTable`, `DataTablePagination` (required)
+
+`DataTable :bordered="false"` inside a flush `Card`, bound with `v-bind="tableProps"` from one `useCollection` call that holds the filter, the sort (Last modified, newest first), the page and the saved preferences (`storageKey: 'network-lists-table'`). Columns: Name (principal), Status, ID, Type, Entries and Last modified. `<DataTablePagination v-bind="paginationProps" manual />` is the footer, and a no-match `EmptyState` with Clear filters fills the table when the filter matches nothing.
+
+### F. Cell presets — `TableCellLink`, `TableCellStatus`, `TableCellId`, `TableCellTags`, `TableCellTime` (required)
+
+Name is `TableCellLink` to the list's page. Status is `TableCellStatus`: Active is success, Inactive is neutral. ID is `TableCellId` with a copy button named "Copy network list ID". Entries is `TableCellTags`, its overflow counted in addresses, ASNs or countries. Last modified is `TableCellTime` with the author.
+
+### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
+
+`parts/network-list-row-actions.vue`: an ellipsis `TableCellActions` named after the row, with View details and Clone in one group and Delete alone in the last. Delete opens the confirmation; the others reach the app as `row-action`. Enter on a focused row is View details, and Delete or Backspace is Delete.
+
+### H. Delete confirmation — `ConfirmDialog` (required)
+
+`parts/delete-network-list-dialog.vue`, the `edit/edit-delete-dialog` contract on a medium `ConfirmDialog`: a warning `Alert`, one sentence of consequence, and the list's name as the typed confirmation phrase. Delete spins while `deleting`; the dialog closes when it ends with no `deleteError`, and a refusal shows in a danger `Alert` with the dialog still open.
+
+### I. Detail facts — `KeyValueList`, `StatusIndicator` (required)
+
+On the detail page, a `Card` with a two-column `KeyValueList`: Type, Status as a `StatusIndicator`, ID in monospace and Last modified as a relative time with its author.
+
+### J. Entries — `Subheader`, `Table` (required)
+
+Under a `Subheader`, a bordered `Table` with one row per entry in monospace, in the order the list keeps them.
+
+### K. Danger zone — `SettingsGroup`, `SettingsRow`, `Item` (required)
+
+The last band of the detail page: a "Danger zone" `SettingsGroup` with one `SettingsRow` that explains what deleting does and a danger Delete network list button that opens the same confirmation.
+
+## Data
+
+`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`.
+
+## Do
+
+- Show the type and the entries in the row, so a person finds the list a rule uses without opening each one.
+- Count the overflow of entries in the list's own noun: addresses, ASNs or countries.
+- Ask for the list's name before Delete, and keep the row until the API answers.
+
+## Don't
+
+- Don't mix types in one list; a list holds addresses, ASNs or countries.
+- Don't draw a spinner or a "no results" string by hand; the table and the `EmptyState` own those states.
+- Don't link a list by its name; the link carries its ID.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `lib/network-lists-copy.ts`; pass `labels` with any key (`{ createNetworkList: 'Criar lista' }`) to replace it.
+- **Title:** "Network Lists", the product name. Description: "Lists of IP addresses, ASNs or countries that firewall rules allow or block."
+- **Actions:** "Create network list", "View details", "Clone", "Delete network list".
+- **Types and statuses:** "IP/CIDR", "ASN", "Countries"; "Active", "Inactive".
+- **Empty:** "No network lists yet"; no match "No matching network lists".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## Accessibility
+
+- The layout owns the one `main`; the `PageHeader` title is the page's only `h1`.
+- The filter has an `aria-label` that matches its placeholder; every icon-only button has an `aria-label` and a `Tooltip` with the same words.
+- The rows are one tab stop with arrow keys; Enter opens the focused list and Delete opens its confirmation.
+- The status is text, never colour alone: each `TableCellStatus` and `StatusIndicator` carries its word.
+- The entries table is named "Entries of the network list".
+
+## States
+
+- Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
+- Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
+- Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
+- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- NoMatch: `defaultText="partner gateway"`; the token stays and the table says No matching network lists with Clear filters.
+- Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
+- DetailLoading: the facts and the entries show skeletons.
+- DetailError: a danger `Alert` with Retry in place of the body.
+
+## Related
+
+- `edit/edit-variables` — its `NetworkList` state is the drawer that creates a list.
+- `view/view-rule-list` — the firewall rules that match on these lists.
+- `view/view-revocation-lists` — the same list and detail shape for certificate revocation lists.
+- `edit/edit-delete-dialog` — the confirmation behind Delete.
+
+## Variants
+
+- `Default` — primary (the files below)
+- `Empty` — No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.
+- `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
+- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.
+- `NoMatch` — A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.
+- `Detail` — The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.
+- `DetailLoading` — The detail page while the list loads: the facts and the entries show their skeletons.
+- `DetailError` — The list could not load: a danger Alert with Retry takes the page body.
+
+Each variant is the same screen in another state: `get_block("view/view-network-lists", { variant })`, or the file under `blocks/view/view-network-lists/variants/`.
+
+## Files
+
+The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-network-lists`.
+
+- `blocks/view/view-network-lists/view-network-lists.vue` (`Default`)
+- `blocks/view/view-network-lists/lib/network-list-table.ts`
+- `blocks/view/view-network-lists/lib/network-lists-copy.ts`
+- `blocks/view/view-network-lists/parts/delete-network-list-dialog.vue`
+- `blocks/view/view-network-lists/parts/network-list-detail.vue`
+- `blocks/view/view-network-lists/parts/network-list-row-actions.vue`
+- `blocks/view/view-network-lists/parts/network-lists-empty.vue`
+- `blocks/view/view-network-lists/sample.ts`

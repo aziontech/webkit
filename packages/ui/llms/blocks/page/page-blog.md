@@ -42,6 +42,7 @@ Every entry was seeded verbatim from its section's `examples/<section>/site-*.js
 
 - Keep the page as data: change an entry's `props`, add or remove entries; the renderer does the layout.
 - Keep the section order of the page type (rule `azion-ui-site-pages`).
+- Link a page the app does not serve to its absolute azion.com URL, as `sample.ts` does (`https://www.azion.com/en/...`, sign up `https://console.azion.com/signup/`); point a link at an in-app path only when the app serves that page.
 - Import the logos and illustrations the data shows from `@aziontech/ui/assets/<file>`, as `sample.ts` does.
 - The newsletter `submit` is re-emitted from `SitePage`: post from the app, then set the newsletter entry's `loading`, `submitted` or `failed` prop.
 

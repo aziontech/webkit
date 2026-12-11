@@ -101,7 +101,7 @@ A card titled `Open incidents` under the grid.
 
 ### M. Incident rows — `Item` (required)
 
-One `Item` per incident, with `href` to the incident's page (`/incidents/incident-03`) so the whole row
+One `Item` per incident, with `href` to the page that investigates it (the record's `href`, such as `/real-time-events`) so the whole row
 is a link: what is affected, the cause, how many devices and what share of samples, when it opened,
 and its band.
 
@@ -134,7 +134,7 @@ The block takes its records through props and emits every action; it fetches not
 | `applications`   | `BarListItem[]`              | Score per application, lowest first; the cause goes in the name (`Video calls · packet loss`).                                  |
 | `locations`      | `BarListItem[]`              | Score per location, the same shape.                                                                                             |
 | `hourly`         | `HealthScoreHourlyRow[]`     | One tracker row per application with one block per hour.                                                                        |
-| `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to `/incidents/<id>`. Pass `[]` for `No open incidents`.                                 |
+| `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to its `href`. Pass `[]` for `No open incidents`.                                        |
 | `loading`        | `boolean`                    | The period is loading: every region shows its Skeleton.                                                                         |
 | `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
 | `v-model:period` | `HealthScorePeriod`          | The period every region reads and the empty states name; refetch when it changes. Defaults to `Last 24 hours`.                  |

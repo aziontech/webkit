@@ -13370,6 +13370,7 @@
     "use-ai-chat-versions",
     "use-locale",
     "utils/ai-chat",
+    "utils/generative",
     "VideoPlayer"
    ],
    "imports": [
@@ -13441,6 +13442,7 @@
     "@aziontech/ui/use-ai-chat-versions",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/utils/ai-chat",
+    "@aziontech/ui/utils/generative",
     "@aziontech/ui/video-player"
    ],
    "primary": "Empty",
@@ -13560,6 +13562,7 @@
     "use-ai-chat-versions",
     "use-locale",
     "utils/ai-chat",
+    "utils/generative",
     "VideoPlayer"
    ],
    "imports": [
@@ -13612,6 +13615,7 @@
     "@aziontech/ui/use-ai-chat-versions",
     "@aziontech/ui/use-locale",
     "@aziontech/ui/utils/ai-chat",
+    "@aziontech/ui/utils/generative",
     "@aziontech/ui/video-player"
    ],
    "primary": "Empty",
@@ -13640,7 +13644,7 @@
    "title": "Blocks/Auth/AuthSignIn",
    "source": "blocks/auth/auth-sign-in/auth-sign-in.vue",
    "surface": "app",
-   "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout); and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
+   "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). A person who follows an invite link lands on the Invite screen (`accept-invite.vue`): who invited which address to which account and role, the address read-only for password managers, a full name and a new password checked by `PasswordRequirements`, and an `accept` event the app answers with `loading` and `error`; an expired invitation swaps the form for a warning that names who to ask and Return to sign in. An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout, 429); a locked account says how to unlock it, with no Retry; and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
    "intents": [
     "login",
     "log in",
@@ -13727,7 +13731,23 @@
     "token login",
     "entrar com token",
     "login com token",
-    "token pessoal"
+    "token pessoal",
+    "accept invite",
+    "accept invitation",
+    "invitation",
+    "invite link",
+    "join organization",
+    "join team",
+    "team invite",
+    "aceitar convite",
+    "convite",
+    "entrar na organização",
+    "aceptar invitación",
+    "account locked",
+    "too many attempts",
+    "rate limited",
+    "conta bloqueada",
+    "muitas tentativas"
    ],
    "skills": [
     "azion-ui-form",
@@ -13828,6 +13848,12 @@
      "name": "Timeout"
     },
     {
+     "name": "Locked"
+    },
+    {
+     "name": "RateLimited"
+    },
+    {
      "name": "EmailAlreadyRegistered"
     },
     {
@@ -13850,6 +13876,12 @@
     },
     {
      "name": "NoAccessToken"
+    },
+    {
+     "name": "Invite"
+    },
+    {
+     "name": "InviteExpired"
     }
    ],
    "file": "catalog/blocks/auth/auth-sign-in.json"
@@ -18892,7 +18924,7 @@
    "title": "Blocks/Shell/ShellConsole",
    "source": "blocks/shell/shell-console/shell-console.vue",
    "surface": "app",
-   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `breadcrumbs` (the header trail), `active-id` (empty with its own `navigation`, so the active row follows the route), `create-href` and `agent-href` (plain links its router follows), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (the account menu's first group and Docs; every value but the theme radios and Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value but Switch theme arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
    "intents": [
     "platform shell",
     "console shell",
@@ -18932,7 +18964,12 @@
     "info link",
     "contextual help",
     "ajuda da página",
-    "painel de ajuda"
+    "painel de ajuda",
+    "agent chat history",
+    "agent conversation list",
+    "chat history sidebar",
+    "histórico de conversas",
+    "histórico do agente"
    ],
    "skills": [
     "azion-ui-navigation",
@@ -18947,6 +18984,7 @@
     "Command",
     "ConsoleLayout",
     "ConsoleLayoutRoot",
+    "ConversationHistory",
     "DataTable",
     "DataTablePagination",
     "DialogContent",
@@ -18975,6 +19013,7 @@
     "toast",
     "Tooltip",
     "use-color-mode",
+    "use-console-layout",
     "use-shortcuts"
    ],
    "imports": [
@@ -18986,6 +19025,7 @@
     "@aziontech/ui/command",
     "@aziontech/ui/console-layout",
     "@aziontech/ui/console-layout-root",
+    "@aziontech/ui/conversation-history",
     "@aziontech/ui/data-table",
     "@aziontech/ui/data-table-pagination",
     "@aziontech/ui/dialog-content",
@@ -19014,6 +19054,7 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-color-mode",
+    "@aziontech/ui/use-console-layout",
     "@aziontech/ui/use-shortcuts"
    ],
    "primary": "ListPage",
@@ -19033,6 +19074,9 @@
     },
     {
      "name": "AccountSwitchError"
+    },
+    {
+     "name": "AgentHistory"
     }
    ],
    "file": "catalog/blocks/shell/shell-console.json"
@@ -19042,7 +19086,7 @@
    "title": "Blocks/Shell/ShellDocs",
    "source": "blocks/shell/shell-docs/shell-docs.vue",
    "surface": "docs",
-   "summary": "The documentation shell is `DocLayout`, composed once around the app's router view: this block's primary is the app's `App.vue` and every variant is a page body (an `<article>` only, with no header, rail, outline or footer of its own) that renders inside it. The layout owns the chrome and the DOCUMENT scrolls: a sticky docs header (the Azion Docs mark, the section links from `sections`, the search field that opens the ⌘K palette of every navigation page, and the `actions` slot with the GitHub `IconButton` and the Console `Button`), a sticky navigation rail from `lg` built from the `navigation` data (groups of rows with in-app `href`s followed with the router, inline subsections as `children`, the current row following the route) with the `ThemeSwitcher` in its `navigation-footer` slot and a drawer opened from the header below `lg`, the page in the layout's single main landmark, the sticky On this page rail from `xl` filled by the page itself (every `DocHeading` with an `anchor` at level 2 or 3 registers with the layout, in document order, and is tracked as the reader scrolls), the GitHub and Community `outline-groups` and a `DocCallToAction` in its `aside` slot (both shown only on pages with an outline), and the `Footer` (`variant=\"content\"`) in the `footer` slot under the article, between the two rails; the primary's footer carries the columns, then one bottom bar with the brand and the social links at the start and the status and language at the end, stacked below `md`, in CSS. No page wraps its article in a scroll area, a full-height frame or a layout of its own. The primary's stand-in page, in its default slot, is a short guide (`DocPageHeader`, then `DocProse` with anchored `DocHeading` sections); replace it with `<RouterView />`. Five variants are page bodies built from the documentation parts only: Article is a tutorial (First deploy) with breadcrumb, last updated and meta actions, a `DocCardGroup` chooser of paths, `DocCallout` tips, `DocSteps` with `CodeBlock` commands, a `DocPrompt`, Next steps, Related resources as `DocItem` rows in a `RegistrationFrame`, and `DocPreviousNext`; Reference is a product reference page (an info callout, two actions, the request path as a `Diagram` in a `DocFrame`, a JSON `CodeBlock`, a term list); Landing is the documentation home, whose headings carry no anchor so no outline rail shows: a `DocHero` with `Get started` and the `CopyPromptButton`, a `DocAgentCard` above the Console, CLI and API `DocCard`s, objectives, ready-made templates in their brand colours, Stop attacks, compliance, Follow along and the pager forward; AgentSetup is the index of agent setup pages: a `Tabs` picker filtering `DocCard`s of coding agents by workflow, a comparison `DataTable` with check marks and `Tag`s, a legend `DocCallout` and a glossary of `DocCard` grids; AgentGuide is one agent's setup page: a masthead with the agent mark, fact `Tag`s and links, `DocSteps` with `DocCodeGroup` commands and `DocMarkdown` bodies, the MCP tools `DataTable`, CLI and context-file code, `DocItem` rows, `DocPrompt`s, tip callouts, FAQ and troubleshooting `DocAccordionGroup`s and the other agents grid.",
+   "summary": "The documentation shell is `DocLayout`, composed once around the app's router view: this block's primary is the app's `App.vue` and every variant is a page body (an `<article>` only, with no header, rail, outline or footer of its own) that renders inside it. The layout owns the chrome and the DOCUMENT scrolls: a sticky docs header (the Azion Docs mark, the section links from `sections`, the search field that opens the ⌘K palette of every navigation page, and the `actions` slot with the GitHub `IconButton` and the Console `Button`), a sticky navigation rail from `lg` built from the `navigation` data (groups of rows with in-app `href`s followed with the router, inline subsections as `children`, the current row following the route) with the `ThemeSwitcher` in its `navigation-footer` slot and a drawer opened from the header below `lg`, the page in the layout's single main landmark, the sticky On this page rail from `xl` filled by the page itself (every `DocHeading` with an `anchor` at level 2 or 3 registers with the layout, in document order, and is tracked as the reader scrolls), the GitHub and Community `outline-groups` and a `DocCallToAction` in its `aside` slot (both shown only on pages with an outline), and the `Footer` (`variant=\"content\"`) in the `footer` slot under the article, between the two rails; the primary's footer carries the columns, then one bottom bar with the brand and the social links at the start and the status and language at the end, stacked below `md`, in CSS. No page wraps its article in a scroll area, a full-height frame or a layout of its own. The primary's stand-in page, in its default slot, is a short guide (`DocPageHeader`, then `DocProse` with anchored `DocHeading` sections); replace it with `<RouterView />`. Six variants are page bodies built from the documentation parts only: Article is a tutorial (First deploy) with breadcrumb, last updated and meta actions, a `DocCardGroup` chooser of paths, `DocCallout` tips, `DocSteps` with `CodeBlock` commands, a `DocPrompt`, Next steps, Related resources as `DocItem` rows in a `RegistrationFrame`, and `DocPreviousNext`; Reference is a product reference page (an info callout, two actions, the request path as a `Diagram` in a `DocFrame`, a JSON `CodeBlock`, a term list); Landing is the documentation home, whose headings carry no anchor so no outline rail shows: a `DocHero` with `Get started` and the `CopyPromptButton`, a `DocAgentCard` above the Console, CLI and API `DocCard`s, objectives, ready-made templates in their brand colours, Stop attacks, compliance, Follow along and the pager forward; Topic is any other page of the tree, rendered from one `topics` record (`sampleTopics` in `sample.ts`): the masthead with its parent chain as the breadcrumb, an In this section card grid of its child pages, Related pages and the pager; AgentSetup is the index of agent setup pages: a `Tabs` picker filtering `DocCard`s of coding agents by workflow, a comparison `DataTable` with check marks and `Tag`s, a legend `DocCallout` and a glossary of `DocCard` grids; AgentGuide is one agent's setup page: a masthead with the agent mark, fact `Tag`s and links, `DocSteps` with `DocCodeGroup` commands and `DocMarkdown` bodies, the MCP tools `DataTable`, CLI and context-file code, `DocItem` rows, `DocPrompt`s, tip callouts, FAQ and troubleshooting `DocAccordionGroup`s and the other agents grid.",
    "intents": [
     "docs shell",
     "documentation layout",
@@ -19089,7 +19133,10 @@
     "connect an AI agent to the docs",
     "docs page body",
     "documentation page body",
-    "docs outline from headings"
+    "docs outline from headings",
+    "docs topic page",
+    "docs section index page",
+    "página de seção da documentação"
    ],
    "skills": [
     "azion-ui-layout",
@@ -19204,6 +19251,9 @@
     },
     {
      "name": "AgentGuide"
+    },
+    {
+     "name": "Topic"
     }
    ],
    "file": "catalog/blocks/shell/shell-docs.json"
@@ -19307,7 +19357,7 @@
     "@aziontech/ui/toggle-group"
    ],
    "primary": "Idle",
-   "guidelinesSummary": "The async-action pattern, and the standard for every build and deploy screen. A long-running action the user is free to walk away from: a deploy that runs for about half a minute and asks nothing while it does. The user's job is to start it, go on working anywhere in the console, and learn how it ended without coming back to check. The page that started the run shows its status in the heading, the logs while it runs and an inline outcome when it ends; in a full app the run lives outside the page, so its progress travels with the user as a toast, and its outcome comes back as a toast when the user is not looking at this page, on success and on failure. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region. The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean.",
+   "guidelinesSummary": "The async-action pattern, and the standard for every build and deploy screen. A long-running action the user is free to walk away from: a deploy that runs for about half a minute and asks nothing while it does. The user's job is to start it, go on working anywhere in the console, and learn how it ended without coming back to check. The page that started the run shows its status in the heading, the logs while it runs and an inline outcome when it ends; in a full app the run lives outside the page, so its progress travels with the user as a toast, and its outcome comes back as a toast when the user is not looking at this page, on success and on failure. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region. The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean; a page bound to `createAsyncSubmitRun` passes `:show-toasts=\"false\"` and leaves the toast to the run, which outlives the page.",
    "variants": [
     {
      "name": "Running"
@@ -20756,6 +20806,122 @@
     }
    ],
    "file": "catalog/blocks/view/view-marketplace.json"
+  },
+  "view/view-network-lists": {
+   "name": "ViewNetworkLists",
+   "title": "Blocks/View/ViewNetworkLists",
+   "source": "blocks/view/view-network-lists/view-network-lists.vue",
+   "surface": "app",
+   "stability": "preview",
+   "summary": "The Network Lists page and the page of one list. The list page is the console list shape: a medium `PageHeader` with Documentation and Create network list, then `CollectionControls` (a filter over Name, Type, Status and Last editor, Refresh, Download CSV and preferences) over a `DataTable` run by `useCollection`: Name links to the list's page, Status is a `TableCellStatus`, then ID, Type (IP/CIDR, ASN or Countries), Entries as `TableCellTags` counted in addresses, ASNs or countries, and Last modified with its author; the row menu holds View details, Clone and Delete. Delete asks in a `ConfirmDialog` that takes the list's name as its confirmation phrase. The detail page (the network-list-detail part) shows the facts in a `KeyValueList` card, the entries in a bordered `Table` and a Danger zone with Delete. Laid out with the theme's `layout-boundary`, `layout-column` and `layout-section-start`; a page body for the default slot of ConsoleLayout.",
+   "intents": [
+    "network lists",
+    "network list",
+    "ip list",
+    "ip allowlist",
+    "ip blocklist",
+    "asn list",
+    "country list",
+    "geo blocking list",
+    "firewall lists",
+    "listas de rede",
+    "lista de rede",
+    "lista de ips",
+    "lista de países",
+    "listas de red",
+    "lista de red",
+    "lista de países bloqueados"
+   ],
+   "products": [
+    "Network Lists"
+   ],
+   "skills": [
+    "azion-ui-lists",
+    "azion-ui-tables",
+    "azion-ui-states"
+   ],
+   "components": [
+    "Alert",
+    "Button",
+    "Card",
+    "CollectionControls",
+    "ConfirmDialog",
+    "DataTable",
+    "DataTablePagination",
+    "DropdownMenuGroup",
+    "DropdownMenuItem",
+    "EmptyState",
+    "Item",
+    "KeyValueList",
+    "PageHeader",
+    "SettingsGroup",
+    "SettingsRow",
+    "StatusIndicator",
+    "Subheader",
+    "Table",
+    "TableCellActions",
+    "TableCellId",
+    "TableCellLink",
+    "TableCellStatus",
+    "TableCellTags",
+    "TableCellTime",
+    "use-collection",
+    "use-locale"
+   ],
+   "imports": [
+    "@aziontech/ui/alert",
+    "@aziontech/ui/button",
+    "@aziontech/ui/card",
+    "@aziontech/ui/collection-controls",
+    "@aziontech/ui/confirm-dialog",
+    "@aziontech/ui/data-table",
+    "@aziontech/ui/data-table-pagination",
+    "@aziontech/ui/dropdown-menu-group",
+    "@aziontech/ui/dropdown-menu-item",
+    "@aziontech/ui/empty-state",
+    "@aziontech/ui/item",
+    "@aziontech/ui/key-value-list",
+    "@aziontech/ui/page-header",
+    "@aziontech/ui/settings-group",
+    "@aziontech/ui/settings-row",
+    "@aziontech/ui/status-indicator",
+    "@aziontech/ui/subheader",
+    "@aziontech/ui/table",
+    "@aziontech/ui/table-cell-actions",
+    "@aziontech/ui/table-cell-id",
+    "@aziontech/ui/table-cell-link",
+    "@aziontech/ui/table-cell-status",
+    "@aziontech/ui/table-cell-tags",
+    "@aziontech/ui/table-cell-time",
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-locale"
+   ],
+   "primary": "Default",
+   "guidelinesSummary": "The network lists an account keeps for its firewall rules, and the page of one list. A list holds IP addresses and CIDR ranges, autonomous system numbers or country codes, and a rule allows or blocks the traffic that matches it, so the person here has two jobs: find the list a rule uses and check what it holds. The list page answers the first with a filterable table that shows each list's type, status and entries at a glance; the detail page answers the second with every entry in its own table. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The detail page is the part `parts/network-list-detail.vue`, rendered at `/network-lists/:id`.",
+   "variants": [
+    {
+     "name": "Empty"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "NoMatch"
+    },
+    {
+     "name": "Detail"
+    },
+    {
+     "name": "DetailLoading"
+    },
+    {
+     "name": "DetailError"
+    }
+   ],
+   "file": "catalog/blocks/view/view-network-lists.json"
   },
   "view/view-query-editor": {
    "name": "ViewQueryEditor",
