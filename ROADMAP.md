@@ -1007,10 +1007,11 @@ job and pre-push) blocks: a copy that is not its canonical block (`azion-ui chec
 import of a file not listed in `apps/demos/demos-allowed.json` (glue that renders no UI), a CSS
 variable or import a copy takes from the demos app, a stale `catalog/demos.json` and any link,
 `href` or `router.push` that lands on not-found or on an id no seed has; the Playwright crawl
-`apps/visual/tests/demo-links.spec.ts` visits every in-app link of every demo route. Today's debt
-(11 local files the demos lanes are moving into blocks plus the 2 unrecorded network-lists files,
-127 stale copies pinned by hash, 138 links, nearly all from block samples) is listed in `apps/demos/demos-exceptions-must-reach-zero.json`, which only
-shrinks.
+`apps/visual/tests/demo-links.spec.ts` visits every in-app link of every demo route. The debt is
+cleared (2026-12-11, F12-DG-6): the 13 local files moved into blocks, the 127 stale copies were
+copied again after their demo edits became block options, and the 138 links land on real pages with
+seeded data (the console products, settings, create, docs topics). The gate takes no exception
+list: an `apps/demos/demos-exceptions-must-reach-zero.json` fails it, empty or not.
 
 ## M2.6 — Search quality
 

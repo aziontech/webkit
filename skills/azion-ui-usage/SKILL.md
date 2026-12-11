@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 enforced_by:
   [
     azion-ui-imports,
@@ -25,7 +25,7 @@ enforced_by:
 
 The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one parent route component
 around the routes that share it, when sign-in or a focused create renders without it, as the
-`create --template app` starter's `console-shell.vue` does), from the layout of the surface:
+`create --template app` starter's `console-shell-page.vue` does), from the layout of the surface:
 
 ```vue
 <script setup>

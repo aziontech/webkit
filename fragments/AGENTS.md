@@ -19,7 +19,7 @@ them is optional:
 The chrome of an app is one layout component, composed once — in the app's root (`App.vue`, around
 `RouterView`), or in one parent route component around the routes that share it when other routes
 (sign-in, a focused create) render without it, as the `create --template app` starter does in
-`src/components/console-shell.vue` — never copied into a page:
+`src/pages/console-shell-page.vue` — never copied into a page:
 
 | Surface                     | Layout                                           | What it gives the pages                                                                                                                                                                                                                                                                                                                              |
 | --------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
