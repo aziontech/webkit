@@ -20,7 +20,9 @@
     :data-testid="`${testId}__rail`"
     class="border-b border-(--border-default) lg:col-start-2 lg:row-start-1 lg:border-s lg:border-b-0"
   >
-    <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-xl) lg:sticky lg:top-14">
+    <div
+      class="flex flex-col gap-(--spacing-lg) p-(--spacing-xl) lg:sticky lg:top-(--layout-sticky-top)"
+    >
       <div class="flex flex-col gap-(--spacing-xs)">
         <Eyebrow v-if="area">{{ area }}</Eyebrow>
         <p class="m-0 text-pretty text-heading-sm text-(--text-default)">

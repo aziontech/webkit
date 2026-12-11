@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 9e83c4f6551c51f18d66eb89e9ee0d501fe12bac4afb7bfaaba1d5ee0cb27d88
+checksum: f50f2c1780b49c76a25be23dbd84ee260df1f8930b48d74205caebfa38a66cf1
 created: 2026-06-02
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Copy Button — Component Spec
@@ -44,15 +44,16 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 
 ## Props
 
-| Prop          | Type                                                           | Default        | Required | JSDoc                                                                                                     |
-| ------------- | -------------------------------------------------------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `value`       | `string`                                                       | `—`            | true     | Text copied to the clipboard on activation.                                                               |
-| `ariaLabel`   | `string`                                                       | `''`           | false    | Accessible name while idle. Empty uses the locale catalog (`Copy`).                                       |
-| `copiedLabel` | `string`                                                       | `''`           | false    | Accessible name while the copied state is shown. Empty uses the locale catalog (`Copied`).                |
-| `variant`     | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'`      | false    | Visual variant forwarded to `IconButton`.                                                                 |
-| `size`        | `'small' \| 'medium' \| 'large'`                               | `'large'`      | false    | Size token forwarded to `IconButton`.                                                                     |
-| `disabled`    | `boolean`                                                      | `false`        | false    | Disables interaction and applies disabled tokens.                                                         |
-| `icon`        | `string`                                                       | `'az az-copy'` | false    | Idle glyph; `az az-link` when the value is a link to a section. The check glyph replaces it after a copy. |
+| Prop             | Type                                                           | Default        | Required | JSDoc                                                                                                         |
+| ---------------- | -------------------------------------------------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `value`          | `string`                                                       | `—`            | true     | Text copied to the clipboard on activation.                                                                   |
+| `ariaLabel`      | `string`                                                       | `''`           | false    | Accessible name while idle. Empty uses the locale catalog (`Copy`).                                           |
+| `copiedLabel`    | `string`                                                       | `''`           | false    | Accessible name while the copied state is shown. Empty uses the locale catalog (`Copied`).                    |
+| `variant`        | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'`      | false    | Visual variant forwarded to `IconButton`.                                                                     |
+| `size`           | `'small' \| 'medium' \| 'large'`                               | `'large'`      | false    | Size token forwarded to `IconButton`.                                                                         |
+| `disabled`       | `boolean`                                                      | `false`        | false    | Disables interaction and applies disabled tokens.                                                             |
+| `disabledReason` | `string`                                                       | `''`           | false    | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
+| `icon`           | `string`                                                       | `'az az-copy'` | false    | Idle glyph; `az az-link` when the value is a link to a section. The check glyph replaces it after a copy.     |
 
 ## Events
 
@@ -87,7 +88,7 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 | surface                | `var(--bg-surface)`                                           |
 | text                   | `var(--text-default)`                                         |
 | spacing                | `var(--spacing-3)`                                            |
-| shape                  | `var(--shape-control)`                                        |
+| shape                  | `var(--shape-button)`                                         |
 | ring                   | `var(--ring-color)`                                           |
 | tooltip surface / text | `var(--bg-contrast)` / `var(--text-contrast)` (via `Tooltip`) |
 
@@ -101,7 +102,8 @@ Icon-only control that copies a string to the clipboard and briefly confirms suc
 
 - Visible focus: inherited from `IconButton` (`focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`)
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates copy.
-- ARIA: `aria-label` toggles between `ariaLabel` and `copiedLabel` when copied, and a visually hidden `role="status"` region (`<testId>__status`) announces the copied label for 2 s, since a name change on the focused button is not announced by most screen readers. The root is `relative`, so the hidden region is positioned against the button and never extends the page when the button sits deep in a scrolling pane.
+- Disabled with a reason: with `disabledReason` on a `disabled` button, the `IconButton` carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop and shows the reason as its `title`; nothing is copied and `copy` is not emitted.
+- ARIA: `aria-label` toggles between `ariaLabel` and `copiedLabel` when copied, and the copied label is announced through the shared `useAnnouncer` region (one polite live region per page, `CODE_QUALITY.md` 3.8), since a name change on the focused button is not announced by most screen readers. The button renders no live region of its own.
 - Attributes: consumer `class`, `id`, `aria-describedby` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 - Fallback popover: `role="dialog"` named by its title and described by the key hint; focus moves into the selected read-only field and returns to the button on close.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.

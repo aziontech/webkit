@@ -12,7 +12,6 @@ import {
 import {
   type ArgumentField,
   type Behavior,
-  formIsValid,
   type RuleForm,
   type RuleSeed
 } from '../lib/rule-builder'
@@ -21,7 +20,7 @@ import type { RuleListPhase } from '../view-rule-list.vue'
 
 /** The rule builder form's validation and submit. */
 export interface UseRuleBuilderFormReturn {
-  /** The submit is in flight. */
+  /** The app's save request is in flight. */
   submitting: ComputedRef<boolean>
   /** The name is missing after a submit. */
   nameError: ComputedRef<boolean>
@@ -29,8 +28,8 @@ export interface UseRuleBuilderFormReturn {
   criteriaErrors: ComputedRef<Record<string, string>[][]>
   /** A required behavior argument is empty after a submit. */
   argumentMissing: (behavior: Behavior, field: ArgumentField) => boolean
-  /** Validates, then saves after a short delay. */
-  submit: () => void
+  /** Validates, then hands the form to the app. */
+  submit: (event: Event) => void
 }
 
 /** What the form opens with. */
@@ -45,6 +44,18 @@ export interface RuleBuilderSeed {
   formFor: (seed: RuleSeed | null) => RuleForm
 }
 
+/** The app's save of the form. */
+export interface RuleBuilderSave {
+  /** The save request is in flight. */
+  saving: () => boolean
+  /** Why the last save was refused. */
+  saveError: () => string
+  /** Hands a valid form to the app. */
+  onSubmit: (event: Event) => void
+  /** Whether every required field is filled. */
+  isValid: (form: RuleForm) => boolean
+}
+
 const INVALID_FIELD =
   ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
 
@@ -52,11 +63,10 @@ export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
   formEl: Ref<HTMLElement | null>,
-  onDone: () => void,
+  { saving, saveError, onSubmit, isValid }: RuleBuilderSave,
   copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
 ): UseRuleBuilderFormReturn {
   const submitted = ref(false)
-  const submitting = ref(false)
 
   watch(
     open,
@@ -69,23 +79,24 @@ export function useRuleBuilderForm(
     { immediate: true }
   )
 
-  const submit = () => {
+  watch(saving, (now, before) => {
+    if (before && !now && !saveError()) open.value = false
+  })
+
+  const submit = async (event: Event) => {
     submitted.value = true
-    if (submitting.value) return
-    if (!formIsValid(form)) {
+    if (saving()) return
+    if (!isValid(form)) {
       nextTick(() => formEl.value?.querySelector<HTMLElement>(INVALID_FIELD)?.focus())
       return
     }
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      open.value = false
-      onDone()
-    }, 900)
+    onSubmit(event)
+    await nextTick()
+    if (!saving() && !saveError()) open.value = false
   }
 
   return {
-    submitting: computed(() => submitting.value),
+    submitting: computed(() => saving()),
     nameError: computed(() => submitted.value && !form.name.trim()),
     criteriaErrors: computed(() =>
       submitted.value

@@ -13,6 +13,7 @@
   import { isBackdropScene, resolveScene } from '../../../assets/scene-registry'
   import Container from '../../layout/container/container.vue'
   import Spacer from '../../layout/spacer/spacer.vue'
+  import { safeProps } from './lib/safe-props'
   import { devWarnings, resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
 
   defineOptions({ name: 'SitePage', inheritAttrs: false })
@@ -134,7 +135,7 @@
       const tree = resolveTree(child)
       return tree ? [tree] : []
     })
-    return { component, props: scene.props ?? {}, children, plain }
+    return { component, props: safeProps(scene.props), children, plain }
   }
 
   const SceneTree: FunctionalComponent<{ tree: ResolvedTree; bound?: Record<string, unknown> }> = ({
@@ -157,7 +158,8 @@
   function resolveEntries(entries: SitePageSection[], column = false): ResolvedSection[] {
     const resolved: ResolvedSection[] = []
     entries.forEach((entry, index) => {
-      const { id, props: bound, scenes } = resolveSectionEntry(entry._id, entry.props)
+      const { id, props: entryProps, scenes } = resolveSectionEntry(entry._id, entry.props)
+      const bound = safeProps(entryProps)
       const component = resolveSection(id)
       if (!component) return
       const closing = column && isClosing(entry)

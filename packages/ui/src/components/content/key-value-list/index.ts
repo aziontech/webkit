@@ -2,7 +2,7 @@ import KeyValueList from './key-value-list.vue'
 import KeyValueListGroup from './key-value-list-group/key-value-list-group.vue'
 import KeyValueListItem from './key-value-list-item/key-value-list-item.vue'
 
-type CompoundKeyValuePairs = typeof KeyValueList & {
+type CompoundKeyValueList = typeof KeyValueList & {
   Item: typeof KeyValueListItem
   Group: typeof KeyValueListGroup
 }
@@ -10,7 +10,7 @@ type CompoundKeyValuePairs = typeof KeyValueList & {
 const KeyValueListRoot = Object.assign(KeyValueList, {
   Item: KeyValueListItem,
   Group: KeyValueListGroup
-}) as CompoundKeyValuePairs
+}) as CompoundKeyValueList
 
 export default KeyValueListRoot
 export { KeyValueListGroup, KeyValueListItem }

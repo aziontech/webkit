@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 227b27e227d555e6588922d779daf454d696a2254eafbb0afd4a914d6c3fb482
+checksum: 1b1103467219eaa54cc15ad249b24cf6ce563b8ba45b11d5637c915eb230c2f8
 created: 2026-11-16
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # IntegrationCard — Component Spec
@@ -114,10 +114,10 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## Motion & Animations
 
-| Trigger       | Animation / Transition | Token  | Reduced-motion fallback         |
-| ------------- | ---------------------- | ------ | ------------------------------- |
-| tile hover    | `transition-colors`    | inline | `motion-reduce:transition-none` |
-| featured glow | `transition-opacity`   | inline | `motion-reduce:transition-none` |
+| Trigger       | Animation / Transition | Token                                           | Reduced-motion fallback         |
+| ------------- | ---------------------- | ----------------------------------------------- | ------------------------------- |
+| tile hover    | `transition-colors`    | `duration-fast-02 ease-productive-entrance`     | `motion-reduce:transition-none` |
+| featured glow | `transition-opacity`   | `duration-moderate-01 ease-productive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
 

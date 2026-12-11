@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useAttrs } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, provide, ref, useAttrs } from 'vue'
 
-  import { AccordionInjectionKey, AccordionItemInjectionKey } from '../injection-key'
+  import { useAccordionContext } from '../composables/use-accordion-context'
+  import { AccordionItemInjectionKey } from '../injection-key'
 
   defineOptions({
     name: 'AccordionItem',
@@ -23,10 +24,7 @@
     default(): unknown
   }>()
 
-  const ctx = inject(AccordionInjectionKey)
-  if (!ctx) {
-    throw new Error('AccordionItem must be used inside <Accordion>.')
-  }
+  const ctx = useAccordionContext()
 
   const attrs = useAttrs()
   const rootEl = ref<globalThis.HTMLElement | null>(null)

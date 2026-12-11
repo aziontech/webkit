@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import Button from '../../action/button/button.vue'
   import ThirdPartyLogo, {
     type ThirdPartyLogoArtwork,
     type ThirdPartyLogoTreatment,
@@ -9,9 +8,9 @@
   } from '../../content/third-party-logo/third-party-logo.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import LogoWall from '../../marketing/logo-wall/logo-wall.vue'
-  import Quote from '../../marketing/quote/quote.vue'
-  import { useNewTabName } from '../lib/use-new-tab-name'
+  import { sectionActions } from '../lib/section-actions'
   import SectionBand from '../parts/section-band.vue'
+  import LogoWallSectionTestimonial from './parts/logo-wall-section-testimonial.vue'
 
   defineOptions({
     name: 'LogoWallSection',
@@ -99,7 +98,6 @@
   })
 
   const attrs = useAttrs()
-  const newTabName = useNewTabName()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'logo-wall-section')
 
@@ -109,7 +107,7 @@
 
   const renders = computed(() => props.variant !== 'quote' || isQuoteBand.value)
 
-  const hasActions = computed(() => Boolean(props.primaryAction || props.secondaryAction))
+  const actions = computed(() => sectionActions(props.primaryAction, props.secondaryAction))
 
   const markKind = (logo: LogoWallSectionLogo): ThirdPartyLogoVariant =>
     logo.logoTreatment ?? 'color'
@@ -144,55 +142,11 @@
       :data-variant="quoteVariant"
       class="p-(--spacing-xl) lg:data-[variant=signed]:max-w-(--container-5xl)"
     >
-      <Quote
-        :variant="quoteVariant"
-        :text="quote.text"
-        :name="quote.name"
-        :job-title="quote.jobTitle"
-      >
-        <template
-          v-if="quote.logo"
-          #mark
-        >
-          <ThirdPartyLogo
-            :name="quote.logoAlt"
-            :src="quote.logo"
-            :src-light="quote.logoLight"
-            :artwork="quote.artwork"
-            class="h-8 max-w-(--size-40) group-data-[variant=highlight]:md:h-24 group-data-[variant=highlight]:md:max-w-none"
-          />
-        </template>
-        <template
-          v-if="hasActions"
-          #actions
-        >
-          <Button
-            v-if="primaryAction"
-            :label="primaryAction.label"
-            :href="primaryAction.href"
-            variant="secondary"
-            size="large"
-            :target="primaryAction.target"
-            :aria-label="newTabName(primaryAction)"
-            :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
-            icon-position="trailing"
-            :animated="Boolean(primaryAction.trailing)"
-          />
-          <Button
-            key="button-2"
-            v-if="secondaryAction"
-            :label="secondaryAction.label"
-            :href="secondaryAction.href"
-            variant="outline"
-            size="large"
-            :target="secondaryAction.target"
-            :aria-label="newTabName(secondaryAction)"
-            :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
-            icon-position="trailing"
-            :animated="Boolean(secondaryAction.trailing)"
-          />
-        </template>
-      </Quote>
+      <LogoWallSectionTestimonial
+        :quote="quote"
+        :highlighted="quoteVariant === 'highlight'"
+        :actions="actions"
+      />
     </div>
     <LogoWall
       v-else
@@ -216,52 +170,10 @@
         v-if="quote"
         #aside
       >
-        <Quote
-          variant="signed"
-          :text="quote.text"
-          :name="quote.name"
-          :job-title="quote.jobTitle"
-        >
-          <template #mark>
-            <ThirdPartyLogo
-              :name="quote.logoAlt"
-              :src="quote.logo"
-              :src-light="quote.logoLight"
-              :artwork="quote.artwork"
-              class="h-8 max-w-40"
-            />
-          </template>
-          <template
-            v-if="hasActions"
-            #actions
-          >
-            <Button
-              v-if="primaryAction"
-              :label="primaryAction.label"
-              :href="primaryAction.href"
-              variant="secondary"
-              size="large"
-              :target="primaryAction.target"
-              :aria-label="newTabName(primaryAction)"
-              :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
-              icon-position="trailing"
-              :animated="Boolean(primaryAction.trailing)"
-            />
-            <Button
-              key="button-2"
-              v-if="secondaryAction"
-              :label="secondaryAction.label"
-              :href="secondaryAction.href"
-              variant="outline"
-              size="large"
-              :target="secondaryAction.target"
-              :aria-label="newTabName(secondaryAction)"
-              :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
-              icon-position="trailing"
-              :animated="Boolean(secondaryAction.trailing)"
-            />
-          </template>
-        </Quote>
+        <LogoWallSectionTestimonial
+          :quote="quote"
+          :actions="actions"
+        />
       </template>
     </LogoWall>
   </SectionBand>

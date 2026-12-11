@@ -208,6 +208,7 @@
 
 <template>
   <div
+    data-slot="tabs"
     v-bind="passthroughAttrs"
     :class="
       cn('relative isolate flex w-full flex-col items-start', attrs.class as string | undefined)

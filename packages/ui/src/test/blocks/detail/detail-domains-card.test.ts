@@ -12,6 +12,11 @@ describe('detail/detail-domains-card', () => {
     expect(view.container.textContent).toContain('3 domains')
   })
 
+  it('prints no count while the domains load', () => {
+    const view = render(DetailDomainsCard, { props: { loading: true } })
+    expect(view.container.textContent).not.toMatch(/\d+ domains?/)
+  })
+
   it('pins the row actions on the end edge so cells scroll under them', () => {
     const view = render(DetailDomainsCard)
     const actions = view.getAllByRole('button', { name: /actions/i })[0]?.closest('[data-frozen]')

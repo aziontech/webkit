@@ -22,7 +22,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { BILLING_COPY, type BillingCopy } from './account-billing.billing-copy'
-  import { formatAmount, statusSeverity } from './account-billing.billing-format'
+  import { cycleLabel, formatAmount, statusLabel, statusSeverity } from './account-billing.billing-format'
   import type { BillingInvoice } from './account-billing.vue'
 
   export interface BillingInvoicesProps {
@@ -46,7 +46,7 @@
 
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
-  const { formatDate: formatLocaleDate } = useLocale()
+  const { formatDate: formatLocaleDate, formatNumber } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
@@ -59,18 +59,31 @@
     { immediate: true }
   )
 
+  const planOptions = computed(() =>
+    [...new Set(invoiceRows.value.map((invoice) => invoice.plan))].map((plan) => ({
+      value: plan,
+      label: plan
+    }))
+  )
+
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'id', label: copy.value.invoiceId },
-    { key: 'plan', label: copy.value.plan, options: [{ value: 'Pro' }, { value: 'Free' }] },
+    { key: 'plan', label: copy.value.plan, options: planOptions.value },
     {
       key: 'cycle',
       label: copy.value.cycle,
-      options: [{ value: 'Monthly' }, { value: 'Yearly' }]
+      options: (['monthly', 'yearly'] as const).map((cycle) => ({
+        value: cycle,
+        label: cycleLabel(copy.value, cycle)
+      }))
     },
     {
       key: 'status',
       label: copy.value.status,
-      options: [{ value: 'Paid' }, { value: 'Refunded' }, { value: 'Overdue' }]
+      options: (['paid', 'refunded', 'overdue'] as const).map((status) => ({
+        value: status,
+        label: statusLabel(copy.value, status)
+      }))
     }
   ])
 
@@ -232,17 +245,20 @@
                 >{{ value }}</span
               >
               <div
-                v-if="row.status !== 'Paid'"
+                v-if="row.status !== 'paid'"
                 aria-hidden="true"
                 data-slot="narrow-summary"
                 class="mt-(--spacing-2xs) sm:hidden"
               >
                 <TableCellStatus
-                  :label="row.status"
+                  :label="statusLabel(copy, row.status)"
                   :severity="statusSeverity(row.status)"
                 />
               </div>
             </div>
+          </template>
+          <template #cell-cycle="{ value }">
+            {{ cycleLabel(copy, value) }}
           </template>
           <template #cell-seats="{ value }">
             <span class="tabular-nums">{{ value }}</span>
@@ -252,7 +268,7 @@
           </template>
           <template #cell-amount="{ value }">
             <CurrencyAmount
-              :value="formatAmount(value)"
+              :value="formatAmount(formatNumber, value)"
               size="small"
             />
           </template>
@@ -268,7 +284,7 @@
           </template>
           <template #cell-status="{ value }">
             <TableCellStatus
-              :label="value"
+              :label="statusLabel(copy, value)"
               :severity="statusSeverity(value)"
             />
           </template>
@@ -276,12 +292,15 @@
             <span class="sr-only">{{ copy.actions }}</span>
           </template>
           <template #cell-actions="{ row }">
-            <Tooltip :content="copy.downloadInvoice">
+            <Tooltip
+              v-if="row.pdfHref"
+              :content="copy.downloadInvoice"
+            >
               <IconButton
                 icon="az az-file-pdf"
                 variant="outline"
                 size="small"
-                :href="`https://example.com/invoices/${row.id}.pdf`"
+                :href="row.pdfHref"
                 download
                 :aria-label="copy.downloadInvoiceAriaLabel(row.id)"
               />

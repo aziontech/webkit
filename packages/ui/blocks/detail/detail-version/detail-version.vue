@@ -164,7 +164,7 @@
 
   const emit = defineEmits<{
     save: [event: MouseEvent, payload: VersionDetailSave]
-    'save-description': [event: MouseEvent, description: string]
+    'save-description': [event: MouseEvent | KeyboardEvent, description: string]
     'add-version': [event: MouseEvent | KeyboardEvent]
     'add-environment': [event: MouseEvent | KeyboardEvent]
     redeploy: [event: MouseEvent]
@@ -271,7 +271,7 @@
     if (editing.value) draftText.value = description.value
     historyExpanded.value = true
   }
-  const saveDescription = (event: MouseEvent) => {
+  const saveDescription = (event: MouseEvent | KeyboardEvent) => {
     description.value = draftText.value.trim()
     editing.value = false
     emit('save-description', event, description.value)

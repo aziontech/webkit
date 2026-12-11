@@ -37,19 +37,28 @@ One small `Item` per gate, rendered as a full-width button: the gate's icon, its
 
 A large right-side `Drawer` that the expand button and every row open. `PanelHeader` repeats the title with the progress `Tag` and one sentence on where the service stands, beside the drawer's own close button; `PanelBody` lists every gate as a medium `Item` with its description and either its outlined action `Button` or, once done, a Done `Tag` with what it now serves; `PanelFooter` ends with a primary Done `Button` that closes it.
 
+### F. Load states — `Skeleton`, `Alert` (required)
+
+While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Retry `Button` (it emits `retry`) takes the place of the rows. The sample gates never show in either state.
+
 ## Data
 
-The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the sample gates the block renders when `steps` is left out.
+The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the sample gates the block renders when `steps` is left out (and never while `loading` or `error` is set).
 
-| Prop          | Type                        | What it does                                                                    |
-| ------------- | --------------------------- | ------------------------------------------------------------------------------- |
-| `steps`       | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags. |
-| `defaultOpen` | `boolean`                   | Opens the drawer on mount, as the expand button or a row does.                  |
+| Prop           | Type                        | What it does                                                                                                       |
+| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `steps`        | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags.                                    |
+| `defaultOpen`  | `boolean`                   | Opens the drawer on mount, as the expand button or a row does.                                                     |
+| `v-model:open` | `boolean`                   | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
+| `loading`      | `boolean`                   | The gates are loading: the card holds skeleton rows, without the tag or the expand button.                         |
+| `error`        | `string`                    | Why the gates could not load: a danger `Alert` with Retry in place of the rows.                                    |
 
 | Event         | Payload         | When                                                                             |
 | ------------- | --------------- | -------------------------------------------------------------------------------- |
 | `step-action` | `(event, step)` | A gate's action in the drawer (Add domain, Attach policy...); the drawer closes. |
 | `done`        | `(event)`       | The drawer's Done button; the drawer closes.                                     |
+| `retry`       | `(event)`       | Retry in the load error alert; fetch the gates again.                            |
+| `update:open` | `(open)`        | The drawer opened or closed.                                                     |
 
 To go live, render the block from the Overview tab that knows which gates are done:
 
@@ -114,6 +123,8 @@ Then delete `sample.ts` and its import.
 
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
 - Success: `steps` with every gate done; the tag reads Ready for production and the rows are gone.
+- Loading: `loading`; skeleton rows in the card, no sample, no tag.
+- Error: `error`; a danger `Alert` with Retry in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.
 
 ## Related

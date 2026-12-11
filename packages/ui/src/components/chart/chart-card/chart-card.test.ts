@@ -8,6 +8,9 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import WithControls from '../../../../examples/chart-card/with-controls.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Chart, { ChartLine } from '../chart/index'
+import DonutChart from '../donut-chart/donut-chart.vue'
+import GaugeChart from '../gauge-chart/gauge-chart.vue'
+import Tracker from '../tracker/tracker.vue'
 import ChartCard, {
   ChartCardContent,
   ChartCardControls,
@@ -16,7 +19,8 @@ import ChartCard, {
   ChartCardFooter,
   ChartCardHeader,
   ChartCardResizeHandle,
-  ChartCardTitle
+  ChartCardTitle,
+  useChartCardContext
 } from './index'
 
 const card = (props: Record<string, unknown> = {}, content: () => unknown = () => 'Plot') =>
@@ -56,6 +60,11 @@ describe('ChartCard', () => {
     expect(render(card({ 'data-testid': 'threats-card' })).getByTestId('threats-card')).toBeTruthy()
   })
 
+  it('marks its root with data-slot and exports its context for custom parts', () => {
+    expect(render(card()).getByTestId('chart-card').getAttribute('data-slot')).toBe('chart-card')
+    expect(typeof useChartCardContext).toBe('function')
+  })
+
   it('is named by its title and described by its description', async () => {
     const view = render(card())
     await nextTick()
@@ -86,6 +95,59 @@ describe('ChartCard', () => {
     )
     expect(plot.getAttribute('aria-describedby')).toContain(
       view.getByTestId('chart-card-description').id
+    )
+  })
+
+  it.each([
+    ['donut-chart__ring', () => h(DonutChart, { series: [{ id: 'a', name: 'Web', values: [3] }] })],
+    ['tracker', () => h(Tracker, { items: [{ id: 'd1', label: 'Day 1', severity: 'success' }] })]
+  ])('names the focusable %s after its title and description', (testId, content) => {
+    const view = render(card({}, content))
+    const target = view.getByTestId(testId)
+    expect(target.getAttribute('tabindex')).toBe('0')
+    expect(target.hasAttribute('aria-label')).toBe(false)
+    expect(document.getElementById(target.getAttribute('aria-labelledby') ?? '')?.textContent).toBe(
+      'Threats vs requests'
+    )
+    expect(target.getAttribute('aria-describedby')).toContain(
+      view.getByTestId('chart-card-description').id
+    )
+  })
+
+  it('lets an aria-label on the donut or tracker win over the card title', () => {
+    const view = render(
+      card({}, () => [
+        h(DonutChart, {
+          series: [{ id: 'a', name: 'Web', values: [3] }],
+          'aria-label': 'Requests by source'
+        }),
+        h(Tracker, {
+          items: [{ id: 'd1', label: 'Day 1', severity: 'success' }],
+          'aria-label': 'Uptime'
+        })
+      ])
+    )
+    for (const [testId, name] of [
+      ['donut-chart__ring', 'Requests by source'],
+      ['tracker', 'Uptime']
+    ] as const) {
+      const target = view.getByTestId(testId)
+      expect(target.getAttribute('aria-label')).toBe(name)
+      expect(target.hasAttribute('aria-labelledby')).toBe(false)
+    }
+  })
+
+  it('names a gauge by its label before the card title, and by the title without one', () => {
+    const labelled = render(card({}, () => h(GaugeChart, { value: 40, label: 'CPU' })))
+    const meter = labelled.getByRole('meter')
+    expect(meter.getAttribute('aria-label')).toBe('CPU')
+    expect(meter.hasAttribute('aria-labelledby')).toBe(false)
+    labelled.unmount()
+
+    const plain = render(card({}, () => h(GaugeChart, { value: 40 })))
+    const titled = plain.getByRole('meter')
+    expect(document.getElementById(titled.getAttribute('aria-labelledby') ?? '')?.textContent).toBe(
+      'Threats vs requests'
     )
   })
 

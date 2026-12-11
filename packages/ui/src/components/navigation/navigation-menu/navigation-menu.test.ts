@@ -173,7 +173,7 @@ describe('NavigationMenu', () => {
         const { getByRole } = renderTree(COMPOSED)
 
         const trigger = getByRole('button', { name: /Solutions/ })
-        const chevron = within(trigger).getByTestId('navigation-menu__icon')
+        const chevron = within(trigger).getByTestId('navigation-menu-trigger__icon')
         expect(chevron).toHaveAttribute('aria-hidden', 'true')
         expect(chevron).toHaveAttribute('data-state', 'closed')
         await fireEvent.click(trigger)
@@ -181,7 +181,22 @@ describe('NavigationMenu', () => {
           timeout: OPEN_TIMEOUT
         })
         const link = getByRole('link', { name: /Pricing/ })
-        expect(within(link).queryByTestId('navigation-menu__icon')).toBeNull()
+        expect(within(link).queryByTestId('navigation-menu-trigger__icon')).toBeNull()
+      })
+
+      it('carries a consumer trigger test id to its chevron', () => {
+        const { getByRole } = renderTree(
+          COMPOSED.replace(
+            '<NavigationMenuTrigger>',
+            '<NavigationMenuTrigger data-testid="solutions">'
+          )
+        )
+        const trigger = getByRole('button', { name: /Solutions/ })
+        expect(trigger).toHaveAttribute('data-testid', 'solutions')
+        expect(within(trigger).getByTestId('solutions__icon')).toHaveAttribute(
+          'aria-hidden',
+          'true'
+        )
       })
 
       it('a submenu trigger is a disclosure button with aria-expanded=false and no aria-haspopup when closed', () => {
@@ -960,6 +975,13 @@ describe('NavigationMenu', () => {
         )
       )
       await expectNoA11yViolations(vertical.container)
+    })
+  })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="navigation-menu"', () => {
+      const { container } = render(Default)
+      expect(container.querySelector('[data-slot="navigation-menu"]')).not.toBeNull()
     })
   })
 })

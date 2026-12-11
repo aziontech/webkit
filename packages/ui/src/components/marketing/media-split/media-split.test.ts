@@ -521,6 +521,25 @@ describe('MediaSplit', () => {
     expect(classes.contains('rtl:group-hover/split:translate-x-0')).toBe(true)
   })
 
+  it('nudges the action glyph toward its own end on band hover in both directions', () => {
+    const { getByText } = render(MediaSplit, {
+      props: { title: TITLE, src: SRC, alt: ALT, mediaHref: '/site/docs' },
+      slots: { actions: '<a href="/site/docs">Read the guide</a>' }
+    })
+
+    const classes = getByText('Read the guide').parentElement!.classList
+    expect(
+      classes.contains(
+        'group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:translate-x-0.5'
+      )
+    ).toBe(true)
+    expect(
+      classes.contains(
+        'rtl:group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:-translate-x-0.5'
+      )
+    ).toBe(true)
+  })
+
   it('has no a11y violations with a linked media cell', async () => {
     const { container } = render(MediaSplit, {
       props: { title: TITLE, description: DESCRIPTION, src: SRC, alt: ALT, mediaHref: '/site/docs' }

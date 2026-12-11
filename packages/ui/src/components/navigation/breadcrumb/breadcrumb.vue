@@ -94,6 +94,7 @@
 
 <template>
   <nav
+    data-slot="breadcrumb"
     ref="navEl"
     v-bind="attrs"
     :class="
@@ -165,7 +166,7 @@
                 :class="OVERFLOW_TRIGGER_CLASS"
               >
                 <i
-                  class="az az-ellipsis size-[0.875rem]! shrink-0 text-[0.875rem]! leading-none"
+                  class="az az-ellipsis size-3.5 shrink-0 text-label-md leading-none"
                   aria-hidden="true"
                 />
                 <span
@@ -189,7 +190,7 @@
                   >
                     <i
                       :class="[item.icon, directionalIconClass(item.icon)]"
-                      class="size-[0.875rem]! shrink-0 text-[0.875rem]! leading-none"
+                      class="size-3.5 shrink-0 text-label-md leading-none"
                       aria-hidden="true"
                     />
                   </template>

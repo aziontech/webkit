@@ -144,6 +144,7 @@
   <section
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="hero"
     :data-variant="variant"
     :data-width="maxWidth"
     :data-bordered="props.bordered || null"

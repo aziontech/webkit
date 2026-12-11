@@ -39,7 +39,7 @@ const target = (key: string, row: number, col: number, last: DataGridCell, comma
   if (step) return { row: row + step.row, col: col + step.col }
   if (key === 'Home') return command ? { row: HEADER, col: 0 } : { row, col: 0 }
   if (key === 'End') return command ? last : { row, col: last.col }
-  if (key === 'PageUp') return { row: Math.max(row - PAGE, 0), col }
+  if (key === 'PageUp') return { row: row === HEADER ? HEADER : Math.max(row - PAGE, 0), col }
   return key === 'PageDown' ? { row: row + PAGE, col } : null
 }
 

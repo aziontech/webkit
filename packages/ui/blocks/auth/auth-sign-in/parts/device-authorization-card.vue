@@ -6,24 +6,69 @@
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onScopeDispose, ref } from 'vue'
+  import { computed, nextTick, ref, useId, watch } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
+  import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { deviceRequest as request, deviceScopes as scopes, signedInAccount } from '../sample'
+  import { deviceRequest, deviceScopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
-  import ScopeList from './scope-list.vue'
-  import SignedInAs from './signed-in-as.vue'
+  import ScopeList, { type AuthScope } from './scope-list.vue'
+  import SignedInAs, { type AuthAccount } from './signed-in-as.vue'
 
   const CODE_BOX_CLASS =
     'flex flex-col items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)'
 
+  /** The sign-in request a device or a terminal started. */
+  export interface AuthDeviceRequest {
+    /** The 8-character code the terminal printed. */
+    code: string
+    /** The app that asks, such as a CLI. */
+    client: string
+    /** The device name. */
+    device: string
+    /** The IP address the request came from. */
+    address: string
+    /** When the request was made, formatted for the reader. */
+    requested: string
+    /** How long the code stays valid, formatted for the reader. */
+    expires: string
+  }
+
+  /** The answer the app recorded: the device connected or the request canceled. */
+  export type DeviceAuthorizationResult = '' | 'connected' | 'canceled'
+
   export interface DeviceAuthorizationCardProps {
+    /** The request to confirm; left out, the sample request. A typed code the app accepts comes back here. */
+    request?: AuthDeviceRequest
+    /** The signed-in account; left out, the sample account. */
+    account?: AuthAccount
+    /** The permissions the device asks for; left out, the sample scopes. */
+    scopes?: AuthScope[]
+    /** The app is answering the last action: the pressed button spins and the rest locks. */
+    loading?: boolean
+    /** The app's answer: `rejected` (a typed code, on the field), `unreachable` (a warning with Retry) or a message (a danger notice with Retry). */
+    error?: AuthCodeFailure | (string & {})
+    /** The answer the app recorded; both buttons stay locked once it is set. */
+    result?: DeviceAuthorizationResult
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
 
-  const props = withDefaults(defineProps<DeviceAuthorizationCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DeviceAuthorizationCardProps>(), {
+    request: () => deviceRequest,
+    account: () => signedInAccount,
+    scopes: () => deviceScopes,
+    loading: false,
+    error: '',
+    result: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    confirm: [event: MouseEvent, code: string]
+    cancel: [event: MouseEvent, code: string]
+    verify: [event: Event, code: string]
+  }>()
 
   const { locale } = useLocale()
   const copy = computed<SignInCopy>(() => ({
@@ -31,19 +76,23 @@
     ...props.labels
   }))
 
+  const titleId = useId()
+  const scopesId = useId()
+  const codeId = useId()
+  const codeEl = ref<{ focus: () => void } | null>(null)
   const entering = ref(false)
   const code = ref('')
-  const shownCode = ref(request.code)
-  const pending = ref<'' | 'confirm' | 'cancel'>('')
-  const outcome = ref<'' | 'connected' | 'cancelled'>('')
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const pressed = ref<'' | 'confirm' | 'cancel' | 'verify'>('')
 
-  onScopeDispose(() => clearTimeout(timer))
+  const settled = computed(() => !!props.result)
+  const pending = computed(() => (props.loading ? pressed.value : ''))
+  const grouped = computed(() => `${props.request.code.slice(0, 4)}-${props.request.code.slice(4)}`)
+  const notice = computed(() => {
+    if (props.loading || settled.value || !props.error || props.error === 'rejected') return ''
+    return props.error === 'unreachable' ? copy.value.codeUnreachable : props.error
+  })
 
-  const settled = computed(() => !!outcome.value)
-  const grouped = computed(() => `${shownCode.value.slice(0, 4)}-${shownCode.value.slice(4)}`)
-
-  const focusCode = () => nextTick(() => document.getElementById('device-code')?.focus())
+  const focusCode = () => nextTick(() => codeEl.value?.focus())
 
   const codeCheck = useCodeCheck({
     code,
@@ -54,13 +103,24 @@
       rejected: copy.value.deviceCodeRejected
     }),
     focus: focusCode,
-    blocked: () => !!pending.value,
-    onAccepted: (accepted) => {
-      shownCode.value = accepted
-      entering.value = false
+    loading: () => props.loading,
+    error: () => props.error,
+    onSubmit: (event, entered) => {
+      pressed.value = 'verify'
+      emit('verify', event, entered)
     }
   })
-  const { error: codeError, checking, unreachable, check } = codeCheck
+  const { error: codeError, submit: check } = codeCheck
+  const onComplete = () => check(new Event('complete'))
+
+  watch(
+    () => props.loading,
+    (loading, wasLoading) => {
+      if (wasLoading && !loading && pressed.value === 'verify' && !props.error) {
+        entering.value = false
+      }
+    }
+  )
 
   const enterCode = () => {
     entering.value = true
@@ -68,13 +128,16 @@
     focusCode()
   }
 
-  const respond = (answer: 'confirm' | 'cancel') => {
-    if (pending.value || checking.value || settled.value) return
-    pending.value = answer
-    timer = setTimeout(() => {
-      pending.value = ''
-      outcome.value = answer === 'confirm' ? 'connected' : 'cancelled'
-    }, 600)
+  const respond = (event: MouseEvent, answer: 'confirm' | 'cancel') => {
+    if (props.loading || settled.value) return
+    pressed.value = answer
+    if (answer === 'confirm') emit('confirm', event, props.request.code)
+    else emit('cancel', event, props.request.code)
+  }
+
+  const retry = (event: MouseEvent) => {
+    if (pressed.value === 'verify') check(event)
+    else if (pressed.value) respond(event, pressed.value)
   }
 </script>
 
@@ -82,43 +145,42 @@
   <AuthCard>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
-      aria-labelledby="device-authorization-title"
+      :aria-labelledby="titleId"
     >
       <PageHeader
         size="large"
-        title-id="device-authorization-title"
+        :title-id="titleId"
         :title="copy.deviceTitle(request.client)"
         :description="entering ? copy.deviceEnterDescription : copy.deviceCheckDescription"
       />
 
       <Alert
         key="alert-1"
-        v-if="outcome === 'connected'"
+        v-if="result === 'connected'"
         severity="success"
         size="small"
         :label="copy.deviceConnected"
       />
       <Alert
         key="alert-2"
-        v-else-if="outcome === 'cancelled'"
+        v-else-if="result === 'canceled'"
         severity="info"
         size="small"
         :label="copy.deviceCancelled"
       />
       <Alert
         key="alert-3"
-        v-else-if="unreachable"
-        severity="warning"
+        v-else-if="notice"
+        :severity="error === 'unreachable' ? 'warning' : 'danger'"
         size="small"
       >
-        {{ copy.codeUnreachable }}
+        {{ notice }}
         <template #actions>
           <Button
             :label="copy.retry"
             variant="secondary"
             size="small"
-            :loading="checking"
-            @click="check"
+            @click="retry"
           />
         </template>
       </Alert>
@@ -128,20 +190,22 @@
         class="flex flex-col gap-(--spacing-lg)"
         :aria-label="copy.deviceCodeForm"
         novalidate
+        :aria-busy="loading || undefined"
         @submit.prevent="check"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="device-code">{{ copy.deviceCode }}</Field.Label>
+          <Field.Label :for="codeId">{{ copy.deviceCode }}</Field.Label>
           <OtpInput
-            id="device-code"
+            :id="codeId"
+            ref="codeEl"
             v-model="code"
             name="code"
             :length="8"
             mode="alphanumeric"
             :group="4"
-            :disabled="checking"
+            :disabled="loading"
             @update:model-value="codeCheck.clearError"
-            @complete="check"
+            @complete="onComplete"
           />
           <Field.Description>{{
             codeError || copy.deviceCodeExpires(request.expires)
@@ -153,7 +217,7 @@
           variant="primary"
           size="large"
           class="w-full"
-          :loading="checking"
+          :loading="pending === 'verify'"
         />
       </form>
 
@@ -174,13 +238,13 @@
         </KeyValueList>
 
         <SignedInAs
-          :account="signedInAccount"
+          :account="account"
           :copy="copy"
           :disabled="!!pending || settled"
         />
 
         <ScopeList
-          heading-id="device-authorization-scopes"
+          :heading-id="scopesId"
           :client="request.client"
           :copy="copy"
           :scopes="scopes"
@@ -194,7 +258,7 @@
             class="w-full"
             :loading="pending === 'cancel'"
             :disabled="pending === 'confirm' || settled"
-            @click="respond('cancel')"
+            @click="respond($event, 'cancel')"
           />
           <Button
             :label="copy.confirm"
@@ -203,7 +267,7 @@
             class="w-full"
             :loading="pending === 'confirm'"
             :disabled="pending === 'cancel' || settled"
-            @click="respond('confirm')"
+            @click="respond($event, 'confirm')"
           />
         </div>
 
@@ -215,6 +279,7 @@
           <Button
             variant="link"
             :label="copy.enterTheCode"
+            :disabled="loading"
             @click="enterCode"
           />
         </p>

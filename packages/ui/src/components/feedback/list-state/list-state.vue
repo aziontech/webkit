@@ -184,6 +184,7 @@
         </div>
         <EmptyState
           v-else
+          role="none"
           severity="danger"
           size="small"
           icon="az az-circle-alert"
@@ -219,6 +220,7 @@
         </div>
         <EmptyState
           v-else
+          role="none"
           size="small"
           :title="emptyText"
           :description="emptyDescription"
@@ -241,6 +243,7 @@
       </div>
       <EmptyState
         v-else
+        role="none"
         size="small"
         icon="az az-search"
         :title="noMatchText"

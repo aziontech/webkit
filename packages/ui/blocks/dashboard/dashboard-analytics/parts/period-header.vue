@@ -4,7 +4,8 @@
   import Select from '@aziontech/ui/select'
   import Spinner from '@aziontech/ui/spinner'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
@@ -43,6 +44,15 @@
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
 
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => props.refetching,
+    (now) => {
+      if (now) announce(copy.value.updating)
+    }
+  )
+
   const periodLabel = (value: string) =>
     props.options.find((entry) => entry.value === value)?.label ?? ''
 </script>
@@ -56,7 +66,6 @@
       <span
         v-if="refetching && !refreshable"
         class="inline-flex items-center gap-(--spacing-2xs) text-body-sm text-(--text-muted)"
-        role="status"
         data-testid="period-header__updating"
       >
         <Spinner class="size-4" />

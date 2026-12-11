@@ -96,6 +96,7 @@
 
 <template>
   <footer
+    data-slot="footer"
     v-bind="$attrs"
     :aria-label="ariaLabel || t('footer.label')"
     :data-testid="testId"

@@ -3,6 +3,7 @@ import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, type VNodeChild } from 'vue'
 
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -10,6 +11,8 @@ import Conversation from '../conversation/conversation.vue'
 import StreamingResponse from '../streaming-response/streaming-response.vue'
 import { useChatMessageContext } from './composables/use-chat-message-context'
 import ChatMessage, { ChatMessageActions, ChatMessageFeedback } from './index'
+
+afterEach(() => clearAnnouncer())
 
 describe('ChatMessage', () => {
   it('renders the fallback data-testid and lets a consumer override it', () => {
@@ -211,17 +214,15 @@ describe('ChatMessage', () => {
     await userEvent.click(await menuItem('Bad response'))
     expect(value.value).toBe('down')
     expect(getByTestId('chat-message-feedback')).toHaveAttribute('data-value', 'down')
-    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent('Submitting feedback')
+    expect(announced()).toBe('Submitting feedback')
+    expect(document.querySelector('[data-testid="chat-message-feedback__status"]')).toBeNull()
     expect(getByTestId('chat-message-feedback__trigger')).toHaveAttribute('data-loading')
     loading.value = false
     await nextTick()
     const trigger = getByRole('button', { name: 'Feedback' })
     expect(trigger).toHaveAttribute('data-selected')
     expect(trigger.querySelector('.az-thumbs-down-fill')).not.toBeNull()
-    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent(
-      'Thanks for your feedback'
-    )
-    expect(getByTestId('chat-message-feedback__status')).toHaveClass('sr-only')
+    expect(announced()).toBe('Thanks for your feedback')
     await userEvent.click(trigger)
     const bad = await menuItem('Bad response')
     expect(bad).toHaveAttribute('role', 'menuitemradio')
@@ -231,7 +232,6 @@ describe('ChatMessage', () => {
     loading.value = false
     await nextTick()
     expect(getByRole('button', { name: 'Feedback' })).not.toHaveAttribute('data-selected')
-    expect(getByTestId('chat-message-feedback__status')).toMatchTextContent('')
   })
 
   it('opens with the keyboard, moves with the arrows, chooses with Enter, and returns focus on Escape', async () => {

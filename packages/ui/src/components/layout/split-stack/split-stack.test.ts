@@ -75,6 +75,22 @@ describe('SplitStack', () => {
     expect(getByTestId(TESTID).querySelectorAll(BAND)).toHaveLength(0)
   })
 
+  it('pins each band under the header height token, a step lower per band', () => {
+    const { getByTestId } = renderStack({ sticky: true })
+    const frames = [...getByTestId(TESTID).querySelectorAll<HTMLElement>(BAND)]
+
+    expect(frames.map((frame) => frame.style.getPropertyValue('--split-stack-index'))).toEqual([
+      '0',
+      '1',
+      '2'
+    ])
+    for (const frame of frames) {
+      expect(frame.className).toContain(
+        'lg:top-[calc(var(--layout-header-height)+var(--split-stack-index)*var(--spacing-md))]'
+      )
+    }
+  })
+
   it('sets data-sticky only when sticky is on', async () => {
     const { getByTestId, rerender } = renderStack()
 

@@ -13,7 +13,7 @@
   import Footer from '@aziontech/ui/footer'
   import IconButton from '@aziontech/ui/icon-button'
   import LanguageSelect, { type LanguageSelectOption } from '@aziontech/ui/language-select'
-  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { computed, provide, ref } from 'vue'
@@ -25,15 +25,32 @@
     sampleNavigation,
     sampleOutlineGroups,
     sampleSections,
-    sampleSocials
+    sampleSocials,
+    sampleStatus
   } from './sample'
+
+  /** One link of a footer column. */
+  export interface ShellDocsFooterLink {
+    /** The link text. */
+    label: string
+    /** Where the link leads. */
+    href: string
+  }
 
   /** One column of footer links. */
   export interface ShellDocsFooterColumn {
     /** The column heading. */
     title: string
-    /** The link labels, in reading order. */
-    links: string[]
+    /** The links, in reading order. */
+    links: ShellDocsFooterLink[]
+  }
+
+  /** The system status the footer reports. */
+  export interface ShellDocsStatus {
+    /** The colour meaning of the status dot. */
+    severity: StatusIndicatorSeverity
+    /** The status line, as the status page words it. */
+    label: string
   }
 
   /** One social profile in the footer. */
@@ -73,6 +90,8 @@
     footerColumns?: ShellDocsFooterColumn[]
     /** The footer's social profiles. Left out, the sample profiles render. */
     socials?: ShellDocsSocial[]
+    /** The system status the footer reports, from the app's status source. Left out, the sample status renders; null shows none. */
+    status?: ShellDocsStatus | null
     /** The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. */
     languages?: LanguageSelectOption[]
     /** Copy that replaces the English defaults, key by key. */
@@ -85,6 +104,7 @@
     outlineGroups: () => sampleOutlineGroups,
     footerColumns: () => sampleFooterColumns,
     socials: () => sampleSocials,
+    status: () => sampleStatus,
     languages: () => [],
     labels: () => ({})
   })
@@ -237,9 +257,9 @@
           >
             <Footer.Link
               v-for="link in column.links"
-              :key="link"
-              :href="`https://example.com/docs/${link.toLowerCase().replaceAll(' ', '-')}`"
-              >{{ link }}</Footer.Link
+              :key="link.href"
+              :href="link.href"
+              >{{ link.label }}</Footer.Link
             >
           </Footer.Column>
 
@@ -256,10 +276,13 @@
             />
           </template>
 
-          <template #status>
+          <template
+            v-if="status"
+            #status
+          >
             <StatusIndicator
-              severity="success"
-              :label="copy.systemsOperational"
+              :severity="status.severity"
+              :label="status.label"
             />
           </template>
 

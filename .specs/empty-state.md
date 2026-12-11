@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: a75e69a51694079ff45cf5310cb04c1414aa7565c1aae37dcca9f9c053d11c23
+checksum: 3e7e7f82763b01e1374cadad1b0b2aa0d128a400b562cae87be04ae7a9c5bbb1
 created: 2026-06-25
-last_updated: 2026-11-29
+last_updated: 2026-12-11
 ---
 
 # Empty State — Component Spec
@@ -60,7 +60,7 @@ Centered placeholder shown when a resource list or section has no content yet. S
     bordered
   >
     <template #actions>
-      <div class="flex gap-(--spacing-3)">
+      <div class="flex gap-(--spacing-sm)">
         <Button
           variant="secondary"
           label="Secondary Item"
@@ -144,8 +144,9 @@ Every axis steps up one rung per size on a single harmonic ramp. The title climb
 | title typography       | `.text-heading-2xs` (14px); `.text-title-sm` in the console set | `.text-heading-sm` (14 → 18px); `.text-title-md` in the console set |
 | description typography | `.text-body-xs` (12px)                                          | `.text-body-sm` (14px)                                              |
 | adornment tile         | `size-8` (32px)                                                 | `size-10` (40px)                                                    |
+| adornment glyph        | `.text-label-md` (14px)                                         | `.text-label-lg` (16px)                                             |
 | padding (x · y)        | `var(--spacing-6)` · `var(--spacing-8)`                         | `var(--spacing-8)` · `var(--spacing-12)`                            |
-| stack gap              | `var(--spacing-4)`                                              | `var(--spacing-6)`                                                  |
+| stack gap              | `var(--spacing-md)`                                             | `var(--spacing-6)`                                                  |
 
 ## Theme gaps
 
@@ -155,7 +156,7 @@ _none_ — the title now uses `heading` tokens at every size (`.text-heading-2xs
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses the consumer-supplied controls in the `actions` slot in DOM order; the region itself is non-interactive.
-- ARIA: root uses `role="status"` so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`.
+- ARIA: root uses `role="status"` (`role="alert"` for `danger`) so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`. A `role` attribute the host passes replaces it: a host that already speaks the state through `useAnnouncer` (`ListState`) passes `role="none"`, so the message is spoken once, never by the announcer and a live region together.
 - Heading (owner decision OD-1129-3): the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or card the empty state sits in (`3` under an `h2`). The visual size stays on the `size` ramp whatever the level.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.

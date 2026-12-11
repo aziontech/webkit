@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
@@ -6,6 +7,7 @@
   import EditTeamPage, {
     type EditTeamRecord
   } from '../blocks/account-team-permissions-edit-team-page.vue'
+  import StateErrorPage from '../blocks/state-error-page.vue'
   import { findTeam, removeTeam, saveTeam, teamRecord, teamUsers } from '../lib/account'
 
   const route = useRoute()
@@ -50,4 +52,22 @@
     @submit="onSubmit"
     @delete="onDelete"
   />
+  <StateErrorPage
+    v-else
+    :code="404"
+    error-code="TEAM_NOT_FOUND"
+    :labels="{ heading: () => 'Team not found' }"
+    :title="`No team matches ${id}`"
+    description="It may have been deleted, or the link may be out of date."
+  >
+    <template #actions>
+      <Button
+        label="Back to teams"
+        variant="secondary"
+        size="medium"
+        icon="az az-arrow-left"
+        href="/app/settings/teams"
+      />
+    </template>
+  </StateErrorPage>
 </template>

@@ -57,7 +57,10 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ field: en.field })
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-label')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-label'
+  })
   const htmlFor = computed(() => (attrs['for'] as string | undefined) ?? field?.controlId)
   const labelId = (attrs['id'] as string | undefined) ?? `field-label-${useId()}`
   if (field && !attrs['for']) onBeforeUnmount(field.register('label', labelId))

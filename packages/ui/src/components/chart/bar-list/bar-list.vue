@@ -110,7 +110,7 @@
     return ordered.map(({ item, index }) => {
       const value = magnitude(item.value)
       const share = value > 0 && max > 0 ? Math.max(2, (value / max) * 100) : 0
-      const href = item.href ?? ''
+      const href = safeHref(item.href ?? '') ?? ''
       return {
         key: item.id ?? `${item.name}-${index}`,
         item,
@@ -219,7 +219,7 @@
       >
         <component
           :is="row.tag"
-          :href="safeHref(row.href) ?? undefined"
+          :href="row.href || undefined"
           :type="row.tag === 'button' ? 'button' : undefined"
           :data-interactive="row.interactive || null"
           :data-testid="`${testId}__row`"

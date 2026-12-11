@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
+import DeploymentSettingsDrawer from '../../../../blocks/create/create-drawer/parts/deployment-settings-drawer.vue'
 import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
@@ -524,12 +525,28 @@ describe('create-drawer variant parts are props in, events out (A7-R6-3)', () =>
     await userEvent.type(within(drawer).getByRole('textbox', { name: /^Value/ }), '192.0.2.10')
     await userEvent.click(buttonIn(drawer, 'Add record'))
     await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
-    expect(view.emitted<[{ name: string; type: string }]>('submit')[0]![0]).toMatchObject({
-      name: 'www',
-      type: 'A'
-    })
+    const [event, values] = view.emitted<[Event, { name: string; type: string }]>('submit')[0]!
+    expect(event).toBeInstanceOf(Event)
+    expect(values).toMatchObject({ name: 'www', type: 'A' })
     await new Promise((resolve) => setTimeout(resolve, 1000))
     expect(dialog()).not.toBeNull()
     expect(document.body.textContent).not.toContain('record www added')
+  })
+
+  it('DeploymentSettings emits the submit event first and the values second', async () => {
+    const view = render(DeploymentSettingsDrawer, { props: { open: true } })
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    await userEvent.type(
+      within(drawer).getByRole('textbox', { name: /^Name/ }),
+      'production-settings'
+    )
+    await userEvent.click(buttonIn(drawer, 'Create deployment settings'))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [event, values] = view.emitted<[Event, { name: string }]>('submit')[0]!
+    expect(event).toBeInstanceOf(Event)
+    expect(values).toMatchObject({ name: 'production-settings' })
   })
 })

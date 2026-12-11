@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: d684c29dcaff6b4fd17180e2eb6a0b738fee0d086281677216a66c9c82dcf671
+checksum: 8f9e69179714862a5be80f123cc159e0a9ffd721373d3c01e5d499a8b6d98255
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ConversationHistory — Component Spec
@@ -144,8 +144,8 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 - Project actions: New chat (`az-square-pen`) and More: Pin project, Project settings, then Delete project in danger.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: the row's `title` holds the full title only while it is cut off.
-- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` in a `role="status"` note (`__no-match`). Loading: `aria-busy` and five skeleton rows.
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then no match, then the rows or empty. `loading` draws five skeleton rows of the menu-row height. Empty (no data) is the muted note `No conversations yet.` (`__empty`). A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to a danger line in the look of the row list, `az-circle-alert` and `conversationHistory.errorTitle` in `var(--text-danger)` over the `error` message, in a `role="alert"` region (`__error`) as tall as the five loading rows, with a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: a search that matches no title shows `No conversations match “{query}”.` in a `role="status"` note (`__no-match`), kept apart from the empty note and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
+- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` in a muted note (`__no-match`). Loading: `aria-busy` and five skeleton rows.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then no match, then the rows or empty. `loading` draws five skeleton rows of the menu-row height. Empty (no data) is the muted note `No conversations yet.` (`__empty`). A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to a danger line in the look of the row list, `az-circle-alert` and `conversationHistory.errorTitle` in `var(--text-danger)` over the `error` message, in a region (`__error`) as tall as the five loading rows, with a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: a search that matches no title shows `No conversations match “{query}”.` in a note (`__no-match`), kept apart from the empty note and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
 
 ## Motion & Animations
 
@@ -180,6 +180,7 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 - A chat is a `button` named by its title (`aria-labelledby`), described by its description and end (`aria-describedby`: age, `Locked`, `Working`, `Failed`); the open one is `aria-current="page"`.
 - Section headers and project rows are `button`s with `aria-expanded` and `aria-controls`; the list they open is labelled by them. A header with a count is named `Working 2`.
 - Row actions are `IconButton`s named `Pin <title>` / `Unpin <title>`, `More actions for <title>`, `Delete <title>`, `New chat in <project>`; always in the tab order. More and Organize open a `menu` (arrow keys, `Enter`/`Space`, `ArrowRight` opens Move to project, `Esc` closes and returns focus). After Pin, Lock, Archive or Move to project, focus follows the chat to its new place (the row button, marked `data-key`); a chat that no longer shows hands focus to the nearest row, as Delete does.
+- Announcements go through `useListState` and the page's one polite region (`useAnnouncer`), never a live region of its own: `listState.loading` when loading starts; when it ends, the row count (`listState.count`), `conversationHistory.emptyTitle` with no data, or the `error` message after a failed load; and while a search narrows the list, the count of matching chats (`2 results`) or `conversationHistory.noMatch` on each change.
 - The toolbar Search is a `SearchTrigger` (`aria-keyshortcuts`); the search field is a `searchbox` named `Search conversations`; the rename field is named `Rename <title>`.
 - Focus after a delete: when the removed row took focus with it, focus moves to the row in its place, else the last, else the list (`tabindex="-1"`). A modal that held focus as the row went (the app's delete confirmation) counts the same: the stop it falls back to, since the row it would return to is gone, gives way to the row in its place.
 
@@ -235,6 +236,8 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 | `conversationHistory.projectSettings`   | `Project settings`                                                      | —             |
 | `conversationHistory.removeProject`     | `Delete project`                                                        | —             |
 | `conversationHistory.newChatIn`         | `New chat in {title}`                                                   | —             |
+| `listState.loading`                     | `Loading` (spoken only)                                                 | —             |
+| `listState.count`                       | `{count} result` / `{count} results` (spoken only)                      | —             |
 
 - Groups use calendar days in the browser's time zone; ages use `Intl.NumberFormat` narrow units of the active locale (`10m`, `15h` in English, `10 min` in Portuguese), minutes to years.
 - Search compares with `toLocaleLowerCase`, project names sort with `localeCompare`, both in the active locale.

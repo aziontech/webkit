@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CollectionControls from '@aziontech/ui/collection-controls'
@@ -6,27 +7,51 @@
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
-  import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
-  import { deploymentsReferenceTime, sampleDeployments } from '../sample'
+  import { sampleDeployments } from '../sample'
   import DeploymentsTable from './deployments-table.vue'
 
   export interface DeploymentsPageProps {
+    /** The runs to list, newest first; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    deployments?: Deployment[]
+    /** A request is in flight: with no runs it is the first load, with runs a refresh. */
+    loading?: boolean
+    /** Why the runs could not load; a danger alert with Retry replaces the table. */
+    error?: string
+    /** The promote request is in flight: the dialog stays open and Promote spins; when it ends with no `promoteError`, the dialog closes. */
+    promoting?: boolean
+    /** Why the promotion was refused, shown in a danger alert in the dialog, which stays open. */
+    promoteError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TableCopy>
   }
 
   const props = withDefaults(defineProps<DeploymentsPageProps>(), {
+    deployments: undefined,
+    loading: false,
+    error: '',
+    promoting: false,
+    promoteError: '',
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
+    open: [event: Event, deployment: Deployment]
+    redeploy: [event: Event, deployment: Deployment]
+    promote: [event: MouseEvent, deployment: Deployment]
+  }>()
+
   const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
-  const items = ref<Deployment[]>(sampleDeployments)
+  const items = computed<Deployment[]>(
+    () => props.deployments ?? (props.loading || props.error ? [] : sampleDeployments)
+  )
 
   const {
     paginationProps,
@@ -49,63 +74,34 @@
     url: true
   })
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const firstLoad = computed(() => props.loading && items.value.length === 0)
+  const blocked = computed(() => firstLoad.value || props.error !== '')
 
   const deploymentsTableEl = ref<InstanceType<typeof DeploymentsTable> | null>(null)
   const exportCsv = () => deploymentsTableEl.value?.exportCsv('deployments.csv')
 
-  const openDeployment = (row: Deployment) => {
-    window.location.assign(`/deployments/${row.id}`)
-  }
-
-  let nextDeploymentId = Math.max(...sampleDeployments.map((row) => Number(row.id)))
-
-  const redeploy = (row: Deployment) => {
-    nextDeploymentId += 1
-    items.value = [
-      {
-        ...row,
-        id: String(nextDeploymentId),
-        current: false,
-        status: 'Queued',
-        duration: '',
-        deployedAt: new Date(deploymentsReferenceTime)
-      },
-      ...items.value
-    ]
-    toast.success(copy.value.redeployQueued(row.version), { description: row.project })
-  }
-
   const pendingPromotion = ref<Deployment | null>(null)
   const promoteOpen = ref(false)
 
-  const confirmPromote = () => {
+  const confirmPromote = async (event: MouseEvent) => {
     const promoted = pendingPromotion.value
-    if (!promoted) return
-    items.value = items.value.map((row) => {
-      if (row.id === promoted.id) return { ...row, environment: 'Production', current: true }
-      if (row.project === promoted.project && row.environment === 'Production')
-        return { ...row, current: false }
-      return row
-    })
-    promoteOpen.value = false
-    toast.success(copy.value.promoted(promoted.version), {
-      description: promoted.project
-    })
+    if (!promoted || props.promoting) return
+    emit('promote', event, promoted)
+    await nextTick()
+    if (!props.promoting && !props.promoteError) promoteOpen.value = false
   }
 
-  const onRowAction = (value: DropdownMenuItemValue, row: Deployment) => {
-    if (value === 'view') openDeployment(row)
-    if (value === 'redeploy') redeploy(row)
+  watch(
+    () => props.promoting,
+    (now, before) => {
+      if (!before || now || props.promoteError) return
+      promoteOpen.value = false
+    }
+  )
+
+  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: Deployment) => {
+    if (value === 'view') emit('open', event, row)
+    if (value === 'redeploy') emit('redeploy', event, row)
     if (value === 'promote') {
       pendingPromotion.value = row
       promoteOpen.value = true
@@ -142,13 +138,21 @@
             :preferences-props="preferencesProps"
             :label="copy.filterDeployments"
             :loading="loading || fetching"
-            @refresh="refresh"
+            :disabled="blocked"
+            @refresh="(event: MouseEvent) => emit('refresh', event)"
             @download="exportCsv"
           />
           <section class="flex min-h-0 flex-col">
+            <Alert
+              v-if="error"
+              severity="danger"
+              :label="error"
+              :action-label="copy.retry"
+              @action="(event: MouseEvent) => emit('retry', event)"
+            />
             <Card
               key="card-1"
-              v-if="status === 'empty'"
+              v-else-if="status === 'empty' && !loading"
               :padded="false"
             >
               <template #default>
@@ -182,10 +186,10 @@
                   ref="deploymentsTableEl"
                   :table-props="tableProps"
                   :pagination-props="paginationProps"
-                  :loading="loading || fetching"
+                  :loading="firstLoad || (fetching && items.length === 0)"
                   :labels="labels"
-                  @open="(_event, row) => openDeployment(row)"
-                  @action="(_event, { value, row }) => onRowAction(value, row)"
+                  @open="(event, row) => emit('open', event, row)"
+                  @action="(event, { value, row }) => onRowAction(event, value, row)"
                   @clear-filters="clearFilters"
                 />
               </template>
@@ -200,13 +204,24 @@
       variant="primary"
       size="medium"
       :confirm-label="copy.promote"
+      :loading="promoting"
       @confirm="confirmPromote"
     >
-      <p class="m-0 text-body-sm text-(--text-muted)">
-        {{
-          copy.promoteDescription(pendingPromotion?.version ?? '', pendingPromotion?.project ?? '')
-        }}
-      </p>
+      <div class="flex flex-col gap-(--spacing-md)">
+        <Alert
+          v-if="promoteError"
+          severity="danger"
+          :label="promoteError"
+        />
+        <p class="m-0 text-body-sm text-(--text-muted)">
+          {{
+            copy.promoteDescription(
+              pendingPromotion?.version ?? '',
+              pendingPromotion?.project ?? ''
+            )
+          }}
+        </p>
+      </div>
     </ConfirmDialog>
   </div>
 </template>

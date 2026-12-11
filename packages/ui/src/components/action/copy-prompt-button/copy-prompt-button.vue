@@ -10,6 +10,7 @@
     useId
   } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { copyText } from '../../../utils/clipboard'
@@ -39,6 +40,8 @@
     agents?: CopyPromptButtonAgent[]
     /** Disables the button; `copy` is not emitted. */
     disabled?: boolean
+    /** Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. */
+    disabledReason?: string
     /** Shows a dismiss button beside the chip; activating it removes both from the layout and emits `close`. */
     closable?: boolean
   }
@@ -53,6 +56,7 @@
       { name: 'Cursor', icon: 'az az-cursor' }
     ],
     disabled: false,
+    disabledReason: '',
     closable: false
   })
 
@@ -65,7 +69,8 @@
   const open = defineModel<boolean>('open', { default: true })
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ copyPromptButton: en.copyPromptButton })
+  const { t, locale } = useTranslate({ copyPromptButton: en.copyPromptButton })
+  const { announce } = useAnnouncer()
 
   const CopyButtonFallback = defineAsyncComponent(
     () => import('../copy-button/copy-button-fallback.vue')
@@ -91,7 +96,9 @@
   const worksWith = computed(() =>
     props.agents.length
       ? t('copyPromptButton.worksWith', {
-          agents: props.agents.map((agent) => agent.name).join(', ')
+          agents: new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
+            props.agents.map((agent) => agent.name)
+          )
         })
       : ''
   )
@@ -110,6 +117,7 @@
       return
     }
     copied.value = true
+    announce(doneLabel.value)
     emit('copy', event, props.value)
     if (resetTimer) clearTimeout(resetTimer)
     resetTimer = setTimeout(() => {
@@ -117,6 +125,8 @@
       resetTimer = null
     }, 2000)
   }
+
+  const reasoned = computed(() => props.disabled && !!props.disabledReason)
 
   const frameEl = ref<HTMLElement | null>(null)
 
@@ -145,26 +155,26 @@
   const BUTTON_CLASS =
     'group/copy-prompt relative isolate inline-flex h-10 min-w-0 max-w-full cursor-pointer items-center overflow-hidden rounded-(--shape-button) border ' +
     'border-(length:--border-width-default) border-(--secondary-mask) p-px text-button-lg whitespace-nowrap transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-ring-offset disabled:cursor-not-allowed ' +
-    'disabled:border-transparent disabled:bg-(--bg-disabled) motion-reduce:transition-none pointer-coarse:min-h-11 forced-colors:border-[ButtonBorder]'
+    'focus-ring-offset data-[disabled]:cursor-not-allowed ' +
+    'data-[disabled]:border-transparent data-[disabled]:bg-(--bg-disabled) motion-reduce:transition-none pointer-coarse:min-h-11 forced-colors:border-[ButtonBorder]'
 
   const BORDER_SWEEP_CLASS =
     'pointer-events-none absolute inset-0 animate-spin-settle ' +
     '[background:linear-gradient(90deg,var(--text-default),var(--brand-blue),var(--primary))] [filter:blur(12px)] ' +
-    'motion-reduce:animate-none group-disabled/copy-prompt:hidden'
+    'motion-reduce:animate-none group-data-[disabled]/copy-prompt:hidden'
 
   const GRADIENT_FILL_CLASS =
     'pointer-events-none absolute inset-px rounded-[inherit] ' +
     '[background-image:linear-gradient(120deg,var(--color-brand-accent-900)_17%,var(--color-brand-accent-100)_53%,var(--color-brand-accent-600)_96%)] transition-opacity duration-moderate-02 ' +
-    'ease-productive-entrance motion-reduce:transition-none group-enabled/copy-prompt:group-hover/copy-prompt:opacity-25 group-disabled/copy-prompt:hidden'
+    'ease-productive-entrance motion-reduce:transition-none group-enabled/copy-prompt:group-hover/copy-prompt:opacity-25 group-data-[disabled]/copy-prompt:hidden'
 
   const BACKDROP_FILL_CLASS =
     'pointer-events-none absolute inset-px rounded-[inherit] bg-(--bg-backdrop) transition-opacity duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none group-enabled/copy-prompt:group-hover/copy-prompt:opacity-25 group-disabled/copy-prompt:hidden'
+    'motion-reduce:transition-none group-enabled/copy-prompt:group-hover/copy-prompt:opacity-25 group-data-[disabled]/copy-prompt:hidden'
 
   const CONTENT_CLASS =
     'relative z-1 inline-flex h-full w-full min-w-0 items-center gap-(--spacing-xs) ps-(--spacing-md) pe-(--spacing-sm) text-(--text-default) ' +
-    'sm:gap-(--spacing-sm) group-disabled/copy-prompt:text-(--text-disabled)'
+    'sm:gap-(--spacing-sm) group-data-[disabled]/copy-prompt:text-(--text-disabled)'
 </script>
 
 <template>
@@ -189,7 +199,9 @@
         :data-testid="testId"
         :data-state="copied ? 'copied' : 'idle'"
         :data-disabled="disabled ? '' : undefined"
-        :disabled="disabled"
+        :disabled="disabled && !reasoned"
+        :aria-disabled="reasoned || undefined"
+        :title="reasoned ? disabledReason : undefined"
         :aria-label="copied ? doneLabel : idleLabel"
         :aria-describedby="worksWith ? describedBy : undefined"
         :class="BUTTON_CLASS"
@@ -273,12 +285,6 @@
       :id="describedBy"
       class="sr-only"
       >{{ worksWith }}</span
-    >
-    <span
-      role="status"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-      >{{ copied ? doneLabel : '' }}</span
     >
     <CopyButtonFallback
       v-if="fallbackRequested"

@@ -25,6 +25,8 @@ export interface UseDatePickerGridFocusReturn {
   previewTime: Readonly<Ref<number | null>>
   selectDay: (day: DatePickerDay) => void
   onDayKeydown: (event: globalThis.KeyboardEvent, day: DatePickerDay) => void
+  /** Moves focus to the grid's tab stop after the next render. */
+  focusActiveCell: () => void
 }
 
 const pickActive = (days: DatePickerDay[], focused: number | null): number | null => {
@@ -102,8 +104,9 @@ export function useDatePickerGridFocus(
     } else if (page !== undefined) {
       event.preventDefault()
       const target = sameDayIn(day.date, event.shiftKey ? page * 12 : page)
+      if (outOfBounds(ctx, target)) return
+      focusedTime.value = target.getTime()
       turnPage(page, event.shiftKey)
-      if (!outOfBounds(ctx, target)) focusedTime.value = target.getTime()
       focusActiveCell()
     } else if (key === 'Enter' || key === ' ') {
       event.preventDefault()
@@ -114,5 +117,11 @@ export function useDatePickerGridFocus(
     }
   }
 
-  return { activeTime, previewTime: readonly(previewTime), selectDay, onDayKeydown }
+  return {
+    activeTime,
+    previewTime: readonly(previewTime),
+    selectDay,
+    onDayKeydown,
+    focusActiveCell
+  }
 }

@@ -52,8 +52,6 @@ const openDatePicker = async (
 // Finds the day button whose textContent (the day number) matches `label`
 // AND that is NOT an adjacent-month (outside) cell — the 6x7 grid renders
 // leading/trailing days from neighbouring months with the same number.
-// Day buttons keep the literal `date-picker__day` testid (DatePickerGrid does
-// not derive it from the root testid), so the lookup is scoped to the popover.
 const findDayButton = (popover: HTMLElement, label: number): HTMLButtonElement => {
   const days = Array.from(
     popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')
@@ -123,6 +121,12 @@ describe('DatePicker', () => {
       const popover = await openDatePicker(getByTestId, 'my-date-picker')
       expect(popover.getAttribute('role')).toBe('dialog')
       expect(popover.querySelector('[data-testid="my-date-picker__apply"]')).toBeTruthy()
+      expect(
+        popover.querySelectorAll('[data-testid="my-date-picker__day"]').length
+      ).toBeGreaterThan(0)
+      expect(popover.querySelector('[data-testid="my-date-picker__grid"]')).toBeTruthy()
+      expect(popover.querySelector('[data-testid="my-date-picker__fields"]')).toBeTruthy()
+      expect(popover.querySelector('[data-testid="date-picker__day"]')).toBeNull()
     })
 
     it('Escape closes the popover, emits update:open=false and returns focus to the trigger', async () => {
@@ -183,15 +187,12 @@ describe('DatePicker', () => {
       // 7 weekday column headers + their labels.
       const columnHeaders = grid.querySelectorAll('[role="columnheader"]')
       expect(columnHeaders).toHaveLength(7)
-      expect(Array.from(columnHeaders).map((h) => h.textContent?.trim())).toEqual([
-        'S',
-        'M',
-        'T',
-        'W',
-        'T',
-        'F',
-        'S'
-      ])
+      expect(
+        Array.from(columnHeaders).map((h) => h.querySelector('[aria-hidden="true"]')?.textContent)
+      ).toEqual(['S', 'M', 'T', 'W', 'T', 'F', 'S'])
+      expect(
+        Array.from(columnHeaders).map((h) => h.querySelector('.sr-only')?.textContent)
+      ).toEqual(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])
 
       // 1 weekday row + 6 week rows.
       expect(grid.querySelectorAll('[role="row"]')).toHaveLength(7)
@@ -647,6 +648,67 @@ describe('DatePicker', () => {
       await userEvent.keyboard('{ArrowLeft}')
       await userEvent.keyboard('{ArrowUp}')
       expect(document.activeElement?.textContent?.trim()).toBe('7')
+    })
+
+    it('PageUp at min and the next arrow at max keep the month and focus', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: {
+          modelValue: new Date(2026, 9, 5),
+          min: new Date(2026, 9, 5),
+          max: new Date(2026, 9, 25)
+        }
+      })
+      const popover = await openDatePicker(getByTestId)
+      const label = () => within(popover).getByRole('grid').getAttribute('aria-label')
+      const day = findDayButton(popover, 5)
+      day.focus()
+      await userEvent.keyboard('{PageUp}')
+      await nextTick()
+      expect(label()).toBe(OCT_2026_LABEL)
+      expect(document.activeElement).toBe(day)
+      await userEvent.keyboard('{PageDown}')
+      await nextTick()
+      expect(label()).toBe(OCT_2026_LABEL)
+      expect(document.activeElement).toBe(day)
+
+      const previous = within(popover).getByTestId(
+        'date-picker__previous-month'
+      ) as HTMLButtonElement
+      const next = within(popover).getByTestId('date-picker__next-month') as HTMLButtonElement
+      expect(previous.disabled).toBe(true)
+      expect(next.disabled).toBe(true)
+      await fireEvent.click(next)
+      expect(label()).toBe(OCT_2026_LABEL)
+    })
+
+    it('moves focus to the grid when the arrow it pressed reaches the bound', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: new Date(2026, 9, 5), max: new Date(2026, 10, 20) }
+      })
+      const popover = await openDatePicker(getByTestId)
+      const next = within(popover).getByTestId('date-picker__next-month') as HTMLButtonElement
+      next.focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(next.disabled).toBe(true))
+      await waitFor(() =>
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('date-picker__day')
+      )
+      expect(document.activeElement?.getAttribute('tabindex')).toBe('0')
+    })
+
+    it('refuses a typed date outside min and max', async () => {
+      const { getByTestId, emitted } = render(DatePicker, {
+        props: { modelValue: OCT_8, min: new Date(2026, 9, 5) }
+      })
+      const popover = await openDatePicker(getByTestId)
+      const date = within(popover).getByLabelText('Date') as HTMLInputElement
+      await fireEvent.update(date, '01/15/1990')
+      await fireEvent.change(date)
+      await waitFor(() => expect(date.value).toBe('Oct 8, 2026'))
+      await fireEvent.click(within(popover).getByTestId('date-picker__apply'))
+      const applied = emitted<unknown[]>()['apply'][0][1] as Date
+      expect(applied.getFullYear()).toBe(2026)
+      expect(applied.getDate()).toBe(8)
     })
 
     it('Home and End move to the first and last day of the week (real keyboard)', async () => {

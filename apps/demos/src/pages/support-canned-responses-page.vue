@@ -6,6 +6,7 @@
     type CannedResponsesResponse,
     type CannedResponsesValues
   } from '../blocks/settings-canned-responses.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import {
     createResponse,
     duplicateResponse,
@@ -15,20 +16,11 @@
     updateResponse
   } from '../lib/support'
 
-  const loading = ref(false)
+  const { loading, run: refreshRun } = useMockRequest(700)
   const saving = ref(false)
   const editorOpen = ref(false)
   const editingKey = ref<string | null>(null)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const refresh = () => refreshRun()
 
   const save = (apply: () => string) => {
     saving.value = true

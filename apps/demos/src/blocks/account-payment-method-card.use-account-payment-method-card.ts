@@ -1,5 +1,5 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { type MaybeRefOrGetter, nextTick, reactive, type Ref, toValue, watch } from 'vue'
+import { type MaybeRefOrGetter, nextTick, reactive, type Ref, toValue, useId, watch } from 'vue'
 
 import type { PaymentMethodCardCopy } from './account-payment-method-card.payment-method-card-copy'
 import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
@@ -10,12 +10,19 @@ export type PaymentMethodCardField = 'holder' | 'number' | 'expiry' | 'code'
 /** The message under each checked field; empty while the field is valid. */
 export type PaymentMethodCardErrors = Record<PaymentMethodCardField, string>
 
-export const paymentCardFieldIds: Record<PaymentMethodCardField, string> = {
-  holder: 'card-holder',
-  number: 'card-number',
-  expiry: 'card-expiry',
-  code: 'card-code'
-}
+/** The ids of the card fields and the Change button, unique per card. */
+export type PaymentMethodCardIds = Record<PaymentMethodCardField | 'country' | 'change', string>
+
+const cardFields: PaymentMethodCardField[] = ['holder', 'number', 'expiry', 'code']
+
+const cardIdsOf = (prefix: string): PaymentMethodCardIds => ({
+  holder: `${prefix}-card-holder`,
+  number: `${prefix}-card-number`,
+  expiry: `${prefix}-card-expiry`,
+  code: `${prefix}-card-code`,
+  country: `${prefix}-card-country`,
+  change: `${prefix}-card-change`
+})
 
 const blankCard = (): PaymentMethodCardValues => ({
   holder: '',
@@ -52,6 +59,8 @@ export interface UseAccountPaymentMethodCardReturn {
   form: PaymentMethodCardValues
   /** The message under each checked field. */
   errors: PaymentMethodCardErrors
+  /** The ids of the fields and the Change button. */
+  ids: Readonly<PaymentMethodCardIds>
   /** Opens a blank form and focuses its first field. */
   startEditing: () => void
   /** Closes the form without saving. */
@@ -73,6 +82,7 @@ export function useAccountPaymentMethodCard(
     code: ''
   })
 
+  const ids = cardIdsOf(useId())
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
 
   const clearErrors = () => {
@@ -81,10 +91,8 @@ export function useAccountPaymentMethodCard(
 
   const validate = () => {
     Object.assign(errors, cardErrorsOf(form, toValue(copy)))
-    const first = (Object.keys(paymentCardFieldIds) as PaymentMethodCardField[]).find(
-      (field) => errors[field]
-    )
-    if (first) focusById(paymentCardFieldIds[first])
+    const first = cardFields.find((field) => errors[field])
+    if (first) focusById(ids[first])
     return !first
   }
 
@@ -92,7 +100,7 @@ export function useAccountPaymentMethodCard(
     Object.assign(form, blankCard())
     clearErrors()
     editing.value = true
-    focusById(paymentCardFieldIds.holder)
+    focusById(ids.holder)
   }
 
   const cancelEditing = () => {
@@ -103,7 +111,7 @@ export function useAccountPaymentMethodCard(
   useEscapeToCancel(cancelEditing, { enabled: () => editing.value && !locked() })
 
   watch(editing, (next, previous) => {
-    if (!next && previous) focusById('card-change')
+    if (!next && previous) focusById(ids.change)
   })
 
   const submitValues = () => {
@@ -117,5 +125,5 @@ export function useAccountPaymentMethodCard(
     }
   }
 
-  return { form, errors, startEditing, cancelEditing, submitValues }
+  return { form, errors, ids, startEditing, cancelEditing, submitValues }
 }

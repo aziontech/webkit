@@ -4,6 +4,7 @@
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import UploadProgress, { type UploadProgressItem } from '@aziontech/ui/upload-progress'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { useFocusTrap } from '@aziontech/ui/use-focus-trap'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
@@ -45,9 +46,20 @@
 
   const folderPicker = useFilePicker({ directory: true, multiple: true })
   const filePicker = useFilePicker({ multiple: true })
-  const { formatFileSize } = useLocale()
+  const { formatFileSize, formatNumber } = useLocale()
   const received = ref(0)
   const files = ref<ProjectIntakeUpload[]>([])
+  const overlayEl = ref<HTMLElement | null>(null)
+  const replacedDropTarget = ref(false)
+
+  watch(
+    () => Boolean(props.uploads),
+    (shown, wasShown) => {
+      replacedDropTarget.value = shown && !wasShown
+    }
+  )
+
+  useFocusTrap(overlayEl, () => replacedDropTarget.value && overlayEl.value !== null)
 
   watch(
     () => props.uploads,
@@ -67,10 +79,23 @@
 
   const pausedTitle = computed(() => {
     const uploaded = files.value.filter((file) => file.status === 'success').length
-    return copy.value.pausedTitle(uploaded, files.value.length, failedCount.value)
+    return copy.value.pausedTitle(
+      formatNumber(uploaded),
+      formatNumber(files.value.length),
+      formatNumber(failedCount.value)
+    )
   })
 
-  const failedLabel = computed(() => copy.value.failedFiles(failedCount.value))
+  const failedLabel = computed(() =>
+    copy.value.failedFiles(failedCount.value, formatNumber(failedCount.value))
+  )
+  const summary = computed(() =>
+    copy.value.filesSummary(
+      files.value.length,
+      formatFileSize(totalSize.value),
+      formatNumber(files.value.length)
+    )
+  )
 
   const choose = async (event: MouseEvent, picker: typeof folderPicker) => {
     const chosen = await picker.open()
@@ -114,10 +139,15 @@
       class="relative h-dvh [contain:layout]"
     >
       <div
+        ref="overlayEl"
         class="animate-fade-in motion-reduce:animate-none fixed inset-0 z-(--z-control-overlay) flex flex-col items-center justify-center gap-(--spacing-lg) bg-(--bg-canvas) p-(--spacing-xl)"
       >
         <header class="flex flex-col items-center gap-(--spacing-2xs) text-center">
-          <h1 class="text-title-md text-(--text-default)">
+          <h1
+            data-autofocus
+            tabindex="-1"
+            class="text-title-md text-(--text-default) focus-visible:outline-none"
+          >
             {{ failedCount ? copy.uploadPaused : copy.initializing }}
           </h1>
           <p
@@ -148,7 +178,7 @@
         />
 
         <p class="text-body-xs text-(--text-muted)">
-          {{ copy.filesSummary(files.length, formatFileSize(totalSize)) }}
+          {{ summary }}
         </p>
       </div>
     </div>
@@ -186,7 +216,7 @@
         class="sr-only"
         role="status"
       >
-        {{ received ? copy.filesReceived(received) : '' }}
+        {{ received ? copy.filesReceived(received, formatNumber(received)) : '' }}
       </p>
     </div>
   </Transition>

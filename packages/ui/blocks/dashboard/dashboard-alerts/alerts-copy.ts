@@ -28,20 +28,17 @@ export const ALERTS_COPY = {
 
   alertsPerDay: 'Alerts per day',
   alertsPerDayHint: 'Alerts raised each day, stacked by severity level.',
-  alertsPerDayRegion: 'alerts per day',
   noAlertsInPeriod: 'No alerts in this period',
   alertsPerDayEmpty: (period: string) =>
     `Nothing was raised in the ${period}. Select a longer period.`,
 
   byType: 'By type',
   byTypeHint: 'Alerts raised in the period, by the kind of behavior that raised them.',
-  byTypeRegion: 'alerts by type',
   byTypeList: 'Alerts by type',
 
   highestRisk: 'Highest risk',
   highestRiskHint:
     'The entities with the highest risk score, from the severity and number of their open alerts.',
-  highestRiskRegion: 'highest risk',
   entityColumn: 'Entity',
   typeColumn: 'Type',
   riskScoreColumn: 'Risk score',
@@ -51,11 +48,12 @@ export const ALERTS_COPY = {
 
   openAlerts: 'Open alerts',
   openAlertsHint: 'Every open alert, most severe first.',
-  openAlertsRegion: 'open alerts',
   severityColumn: 'Severity',
   alertColumn: 'Alert',
   openedColumn: 'Opened',
   statusColumn: 'Status',
+  statusOpen: 'Open',
+  statusInvestigating: 'Investigating',
   noOpenAlertsTitle: 'No open alerts',
   noOpenAlertsDescription:
     'Alerts appear here when a detection rule matches. Select a longer period to see closed ones.',

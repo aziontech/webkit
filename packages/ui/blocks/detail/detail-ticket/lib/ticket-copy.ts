@@ -51,6 +51,9 @@ export const TICKET_COPY = {
   sendAndSetPending: 'Send and set Pending',
   sendAndSetSolved: 'Send and set Solved',
   addNote: 'Add note',
+  sendShortcut: 'Send the reply',
+  noteShortcut: 'Add the internal note',
+  shortcutGroup: 'Ticket',
   addingNote: 'Adding the note',
   noteMissing: 'Write the note first.',
 

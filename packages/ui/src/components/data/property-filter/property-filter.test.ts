@@ -145,6 +145,25 @@ describe('PropertyFilter', () => {
     expect(lastQuery(view.emitted())?.tokens).toEqual([])
   })
 
+  it('speaks a new match count through the page announcer, not a live region of its own', async () => {
+    clearAnnouncer()
+    const view = render(PropertyFilter, {
+      props: {
+        properties,
+        totalCount: 3,
+        query: {
+          tokens: [{ propertyKey: 'status', operator: '=', value: 'Active' }],
+          operation: 'and'
+        }
+      }
+    })
+    expect(view.getByTestId('property-filter__count').getAttribute('role')).toBeNull()
+    expect(view.container.querySelector('[role="status"], [aria-live]')).toBeNull()
+    await view.rerender({ totalCount: 1 })
+    expect(announced()).toBe('1 match')
+    clearAnnouncer()
+  })
+
   it('hides its Clear filters and count with showClear false, keeping the tokens', () => {
     const view = render(PropertyFilter, {
       props: {

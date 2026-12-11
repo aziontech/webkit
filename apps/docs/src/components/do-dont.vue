@@ -121,6 +121,7 @@
       </DocProse>
       <ul
         v-else
+        :lang="bodyLang"
         class="flex list-disc flex-col gap-(--spacing-xs) ps-(--spacing-md) text-body-sm"
       >
         <RawHtml

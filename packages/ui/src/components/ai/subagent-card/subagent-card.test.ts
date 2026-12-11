@@ -63,6 +63,30 @@ describe('SubagentCard', () => {
     expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1h 2m')
   })
 
+  it('reuses its unit formatters as the time ticks instead of building new ones', async () => {
+    const Original = Intl.NumberFormat
+    let built = 0
+    Intl.NumberFormat = new Proxy(Original, {
+      construct(target, args: ConstructorParameters<typeof Intl.NumberFormat>) {
+        built += 1
+        return new target(...args)
+      }
+    })
+    try {
+      const { getByTestId, rerender } = render(SubagentCard, {
+        props: { name: 'reviewer', status: 'success', duration: 95 }
+      })
+      expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1m 35s')
+      const first = built
+      await rerender({ name: 'reviewer', status: 'success', duration: 96 })
+      await rerender({ name: 'reviewer', status: 'success', duration: 97 })
+      expect(getByTestId('subagent-card__elapsed')).toMatchTextContent('1m 37s')
+      expect(built).toBe(first)
+    } finally {
+      Intl.NumberFormat = Original
+    }
+  })
+
   it('hides the elapsed time when it is unknown', () => {
     const { queryByTestId } = render(SubagentCard, {
       props: { name: 'reviewer', status: 'success' }

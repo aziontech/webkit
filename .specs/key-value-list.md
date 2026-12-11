@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 117607078e3bbd4a6b2bffa1655985aa1278ef123eb97c134974377ade689b9f
+checksum: 0c4d05aaa1a0aef5934d02f3dd8102380eeaaab6f1880c7a6b4d990c988c6148
 spec_version: 7
 created: 2026-11-10
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # KeyValueList — Component Spec
@@ -217,18 +217,18 @@ The loading shimmer belongs to the composed `Skeleton`, which already suppresses
 
 ## Tokens
 
-| Region                                        | Token (TOKENS.md)                                    |
-| --------------------------------------------- | ---------------------------------------------------- |
-| key (`<dt>`)                                  | `.text-label-sm`, `font-medium`, `var(--text-muted)` |
-| value (`<dd>`)                                | `.text-body-sm`, `var(--text-default)`               |
-| empty-value marker                            | `.text-body-sm`, `var(--text-muted)`                 |
-| group title                                   | `.text-heading-2xs`, `var(--text-default)`           |
-| grid gap (column / row)                       | `var(--spacing-lg)` / `var(--spacing-md)`            |
-| key → value gap                               | `var(--spacing-2xs)`                                 |
-| inline value components gap                   | `var(--spacing-xs)`                                  |
-| group title → items gap; items inside a group | `var(--spacing-sm)`                                  |
-| info slot gap after label                     | `var(--spacing-2xs)`                                 |
-| `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`             |
+| Region                                        | Token (TOKENS.md)                          |
+| --------------------------------------------- | ------------------------------------------ |
+| key (`<dt>`)                                  | `.text-label-sm`, `var(--text-muted)`      |
+| value (`<dd>`)                                | `.text-body-sm`, `var(--text-default)`     |
+| empty-value marker                            | `.text-body-sm`, `var(--text-muted)`       |
+| group title                                   | `.text-heading-2xs`, `var(--text-default)` |
+| grid gap (column / row)                       | `var(--spacing-lg)` / `var(--spacing-md)`  |
+| key → value gap                               | `var(--spacing-2xs)`                       |
+| inline value components gap                   | `var(--spacing-xs)`                        |
+| group title → items gap; items inside a group | `var(--spacing-sm)`                        |
+| info slot gap after label                     | `var(--spacing-2xs)`                       |
+| `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`   |
 
 Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. No surface, border or shape tokens — the container (`card`, a page band) supplies them.
 
@@ -270,7 +270,6 @@ Decisions taken while drafting (non-interactive run):
 - **Loading shape.** Labels stay visible and only values become `Skeleton`s, because the labels are known before the data arrives and keeping them avoids a layout jump. Open: should labels also skeleton (the brief said "Skeleton label/value pairs")?
 - **Empty value.** Fallback inside the default slot: `—` hidden from assistive tech plus a `sr-only` "Not set". The announced text is a fixed English string; open: expose it for localisation (an `emptyLabel` prop would need a spec revision).
 - **Key typography.** Keys use `.text-body-sm` muted per the brief; the `ResourceSummary` template this replaces uses `.text-label-sm` muted. Open: confirm which one, since migrating the templates will shift the key style otherwise.
-- **Responsive columns use viewport breakpoints** (`md`, `lg`) per the brief. Open: a KeyValueList inside a drawer or a narrow card on a wide screen would keep 3–4 columns; container queries would need a wrapper element around the `<dl>`.
 - **Repeated test ids.** Every Item shares `${rootTestId}__item` (as table rows share theirs); tests target one by text or by a consumer-supplied `data-testid`.
 - **`aria-label` on `<dl>`.** Verify in the axe test that naming a `<dl>` passes; if axe flags it, fall back to `aria-labelledby` from a visible heading.
 

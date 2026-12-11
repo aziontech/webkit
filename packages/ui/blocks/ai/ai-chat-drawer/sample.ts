@@ -4,6 +4,7 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
+import type { AiChatDrawerWorkload } from './chat-drawer-workload'
 import type { AiChatStructuredField } from './parts/ai-chat-structured-fields.vue'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
@@ -281,6 +282,8 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
   }
 ]
 
+export const favoriteModels = ['gemini-4-neon', 'claude-opus-4-5']
+
 export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
@@ -462,10 +465,11 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
   }
 ]
 
-export const sampleWorkload = {
+export const sampleWorkload: AiChatDrawerWorkload = {
   name: 'storefront',
   description: 'Workload · Production',
   status: 'Errors above 30%',
+  severity: 'danger',
   domains: 'www.example.com, shop.example.com',
   origin: 'api.example.com',
   cacheHitRatio: '91%',

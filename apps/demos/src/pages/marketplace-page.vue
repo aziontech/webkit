@@ -6,11 +6,13 @@
     type MarketplaceInstall,
     type MarketplaceIntegration
   } from '../blocks/view-marketplace.vue'
+  import { findSolution } from '../lib/products'
 
   const integrations = ref<MarketplaceIntegration[]>(
     sampleIntegrations.map((integration) => ({
       ...integration,
-      installedOn: [...integration.installedOn]
+      installedOn: [...integration.installedOn],
+      configurable: Boolean(findSolution(integration.id))
     }))
   )
   const installing = ref(false)

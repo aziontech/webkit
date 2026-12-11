@@ -215,6 +215,8 @@ export const sampleAccountTypes: Record<ShellConsoleAccountType, ShellConsoleAcc
   workspace: { label: 'Workspace', icon: 'az az-layout-grid', severity: 'neutral' }
 }
 
+export const sampleActiveAccountKey = '2201'
+
 export const sampleSwitchAccounts: ShellConsoleSwitchAccount[] = [
   {
     id: '1001',

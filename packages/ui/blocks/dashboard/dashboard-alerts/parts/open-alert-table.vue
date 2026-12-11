@@ -4,6 +4,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import SeverityTag from '@aziontech/ui/severity-tag'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -63,9 +64,14 @@
   ])
 
   const statusSeverity: Record<AlertsDashboardAlertStatus, TagSeverity> = {
-    Open: 'neutral',
-    Investigating: 'info'
+    open: 'neutral',
+    investigating: 'info'
   }
+
+  const statusLabel = computed<Record<AlertsDashboardAlertStatus, string>>(() => ({
+    open: copy.value.statusOpen,
+    investigating: copy.value.statusInvestigating
+  }))
 </script>
 
 <template>
@@ -86,9 +92,12 @@
         size="small"
       />
     </template>
+    <template #cell-opened="{ row }">
+      <TableCellTime :value="row.opened" />
+    </template>
     <template #cell-status="{ row }">
       <TableCellStatus
-        :label="row.status"
+        :label="statusLabel[row.status]"
         :severity="statusSeverity[row.status]"
       />
     </template>

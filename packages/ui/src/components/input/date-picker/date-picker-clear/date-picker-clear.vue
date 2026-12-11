@@ -16,9 +16,10 @@
   const attrs = useAttrs()
   const ctx = inject(DatePickerInjectionKey, null)
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'date-picker-clear'
-  )
+  const testId = computed<string>(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'date-picker-clear'
+  })
 
   const disabled = computed<boolean>(
     () => (ctx?.disabled.value ?? false) || !(ctx?.hasSelection.value ?? false)

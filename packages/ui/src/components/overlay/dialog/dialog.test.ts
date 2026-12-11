@@ -761,6 +761,76 @@ describe('Dialog', () => {
     })
   })
 
+  describe('attribute forwarding (root-element rule)', () => {
+    it('lands id, aria, data and click listeners on every part and keeps the context ids', async () => {
+      const PanelBody = (await import('../panel/panel-body.vue')).default
+      const PanelFooter = (await import('../panel/panel-footer.vue')).default
+      const onCloseClick = vi.fn()
+      const onTriggerClick = vi.fn()
+      const Tree = defineComponent({
+        components: {
+          Dialog,
+          DialogTrigger,
+          DialogContent,
+          DialogTitle,
+          DialogDescription,
+          DialogClose,
+          PanelHeader,
+          PanelBody,
+          PanelFooter
+        },
+        setup: () => ({ onCloseClick, onTriggerClick }),
+        template: `
+          <Dialog id="root-id" :closable="false">
+            <DialogTrigger id="trigger-id" data-track="open" @click="onTriggerClick">
+              <button type="button">Open</button>
+            </DialogTrigger>
+            <DialogContent>
+              <PanelHeader id="header-id" data-track="header">
+                <DialogTitle id="ignored" data-track="title" class="title-extra">Rename</DialogTitle>
+                <DialogClose id="close-id" aria-describedby="close-hint" @click="onCloseClick" />
+              </PanelHeader>
+              <PanelBody id="body-id" data-track="body">
+                <DialogDescription id="ignored-too" data-track="description">Pick a name.</DialogDescription>
+              </PanelBody>
+              <PanelFooter id="footer-id" data-track="footer" />
+            </DialogContent>
+          </Dialog>
+        `
+      })
+      const view = render(Tree)
+      await settle()
+      expect(view.getByTestId('dialog')).toHaveAttribute('data-slot', 'dialog')
+      expect(view.getByTestId('dialog').id).toBe('root-id')
+      const trigger = view.getByTestId('dialog-trigger')
+      expect(trigger.id).toBe('trigger-id')
+      expect(trigger).toHaveAttribute('data-track', 'open')
+
+      await fireEvent.click(view.getByRole('button', { name: 'Open' }))
+      await settle()
+      expect(onTriggerClick).toHaveBeenCalledTimes(1)
+
+      expect(byTestId('panel-header')?.id).toBe('header-id')
+      expect(byTestId('panel-body')?.id).toBe('body-id')
+      expect(byTestId('panel-footer')?.id).toBe('footer-id')
+      expect(byTestId('panel-footer')).toHaveAttribute('data-track', 'footer')
+      const title = byTestId('dialog-title')
+      expect(title).toHaveAttribute('data-track', 'title')
+      expect(title?.classList.contains('title-extra')).toBe(true)
+      expect(title?.id).not.toBe('ignored')
+      expect(byTestId('dialog-description')).toHaveAttribute('data-track', 'description')
+      expect(byTestId('dialog-description')?.id).not.toBe('ignored-too')
+
+      const close = byTestId('dialog-close') as HTMLElement
+      expect(close.id).toBe('close-id')
+      expect(close).toHaveAttribute('aria-describedby', 'close-hint')
+      await fireEvent.click(close)
+      await settle()
+      expect(onCloseClick).toHaveBeenCalledTimes(1)
+      expect(view.getByTestId('dialog')).toHaveAttribute('data-state', 'closed')
+    })
+  })
+
   describe('compound API (index.ts)', () => {
     it('attaches every part and the Panel regions for dot-notation', async () => {
       const { default: Compound } = await import('./index')

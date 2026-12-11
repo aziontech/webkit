@@ -9,8 +9,6 @@
     title: string
     /** One sentence on what the card shows. */
     hint: string
-    /** The region name the danger alert reads. */
-    region: string
     /** Why the period could not load; empty shows the content. */
     error?: string
   }

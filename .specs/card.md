@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=562-6473
   node_id: 562:6473
-checksum: ed9481f1e87e0ccae98167ac3a0dd35dbe9fd1dda86eb95527abadd0e1ddee53
+checksum: f93f925031834a67f213a981d6d6a472b877cc509dea7bfdb4d5c63a7960a95c
 created: 2026-05-22
-last_updated: 2026-11-21
+last_updated: 2026-12-11
 ---
 
 # Card Box — Component Spec
@@ -48,7 +48,7 @@ A bordered surface that groups related content under a title, with a header, a b
 ## Best practices
 
 - Put the body in the default slot.
-- Use `title` for a plain heading (rendered as an `h2`). Use the `header` slot only when the header needs another layout: it replaces both the title and `header-actions`.
+- Use `title` for a plain heading (rendered as an `h2`; set `heading-level` to `3` or deeper when the card sits under a section's `h2` or inside another card, so the page outline stays in order). Use the `header` slot only when the header needs another layout: it replaces both the title and `header-actions`.
 - `header-actions` content stays hidden until the header is hovered or focused, so keep it to secondary actions and never make it the only way to reach a control.
 - Set `:padded="false"` only when the content draws its own inset or needs flush dividers.
 - The footer renders only when the `footer` slot has content; don't pass an empty template to reserve space.
@@ -90,6 +90,7 @@ A bordered surface that groups related content under a title, with a header, a b
 | Prop     | Type      | Default | Required | JSDoc                                                                                                                                 |
 | -------- | --------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`  | `string`  | `''`    | false    | Heading rendered in the header when the `header` slot is empty.                                                                       |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the title, so a card under a section heading keeps the page outline. |
 | `padded` | `boolean` | `true`  | false    | Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers.                  |
 | `href`   | `string`  | `''`    | false    | When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. |
 

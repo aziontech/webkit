@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 755bc46e3d6f349d29ca4fb026a70428e35eab87115a75f0a2da5b0d1aa1d035
+checksum: f492c7bbc1fd9b83b9fb21a637f86e94a92fa94a6aca5ba6b3b6501c58eb36cc
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ButtonGroup — Component Spec
@@ -160,7 +160,6 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 | Key                       | English source | Override prop   |
 | ------------------------- | -------------- | --------------- |
 | `buttonGroup.moreActions` | `More actions` | `overflowLabel` |
-| `buttonGroup.pressed`     | `On`           | —               |
 
 - Item labels are consumer copy.
 

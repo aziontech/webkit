@@ -1,10 +1,11 @@
 import { userEvent } from '@testing-library/user-event'
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { sampleFetch } from '../../../../blocks/view/view-table/lib/sample-fetch'
-import { sampleResources } from '../../../../blocks/view/view-table/sample'
+import DeploymentsPage from '../../../../blocks/view/view-table/parts/deployments-page.vue'
+import { sampleDeployments, sampleResources } from '../../../../blocks/view/view-table/sample'
 import TableViewDeployments from '../../../../blocks/view/view-table/variants/deployments.vue'
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
@@ -236,6 +237,118 @@ describe('view/view-table#Deployments', () => {
     await waitFor(() =>
       expect(document.body.textContent).toContain('AY3MQWWR queued for redeploy.')
     )
+  })
+})
+
+describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
+  const openMenuItem = async (version: string, label: string) => {
+    await fireEvent.click(
+      document.body.querySelector<HTMLElement>(`button[aria-label="Actions for ${version}"]`)!
+    )
+    return waitFor(() => {
+      const item = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+        (el) => el.textContent?.includes(label)
+      )
+      expect(item).toBeDefined()
+      return item!
+    })
+  }
+  const runs = () =>
+    Array.from(document.body.querySelectorAll('[data-focus-row]')).filter((row) =>
+      row.textContent?.includes('AY3MQWWR')
+    )
+
+  it('emits redeploy, event first, and adds no row or toast of its own', async () => {
+    const view = render(DeploymentsPage, { props: { deployments: sampleDeployments } })
+    await waitFor(() => expect(runs()).toHaveLength(1))
+    await fireEvent.click(await openMenuItem('AY3MQWWR', 'Redeploy'))
+    const [[event, row]] = view.emitted<[Event, { version: string }]>('redeploy')
+    expect(event).toBeInstanceOf(Event)
+    expect(row.version).toBe('AY3MQWWR')
+    await nextTick()
+    expect(runs()).toHaveLength(1)
+    expect(document.body.textContent).not.toContain('queued for redeploy')
+  })
+
+  it('emits open from View details instead of navigating', async () => {
+    const view = render(DeploymentsPage, { props: { deployments: sampleDeployments } })
+    await waitFor(() => expect(runs()).toHaveLength(1))
+    await fireEvent.click(await openMenuItem('AY3MQWWR', 'View details'))
+    expect(view.emitted('open')).toHaveLength(1)
+  })
+
+  it('refresh and retry emit; a load error shows the danger alert in place of the table', async () => {
+    const view = render(DeploymentsPage, { props: { error: 'The deployments could not load.' } })
+    const alert = within(view.container as HTMLElement).getByRole('alert')
+    expect(alert.textContent).toContain('The deployments could not load.')
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+    await view.rerender({ error: '', deployments: sampleDeployments })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+  })
+
+  it('keeps the promote dialog open while promoting, shows a refusal, and closes when it ends', async () => {
+    const deployments = sampleDeployments.map((row) =>
+      row.environment === 'Staging' ? { ...row, status: 'Ready' as const } : row
+    )
+    const ready = deployments.find((row) => row.environment === 'Staging')!
+    const view = render(DeploymentsPage, {
+      props: {
+        deployments,
+        onPromote: () => void view.rerender({ deployments, promoting: true })
+      }
+    })
+    await waitFor(() => expect(document.body.querySelector('[data-focus-row]')).not.toBeNull())
+    await fireEvent.click(await openMenuItem(ready.version, 'Promote to production'))
+    const dialog = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    await fireEvent.click(dialog.querySelector<HTMLElement>('[data-testid$="__confirm"]')!)
+    expect(view.emitted<[MouseEvent, { id: string }]>('promote')![0]![1].id).toBe(ready.id)
+    await nextTick()
+    await nextTick()
+    expect(document.body.querySelector('[role=alertdialog]')).not.toBeNull()
+    await view.rerender({ deployments, promoting: false, promoteError: 'Production is locked.' })
+    await nextTick()
+    expect(document.body.querySelector('[role=alertdialog]')?.textContent).toContain(
+      'Production is locked.'
+    )
+    await view.rerender({ deployments, promoting: true, promoteError: '' })
+    await view.rerender({ deployments, promoting: false })
+    await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+  })
+
+  it('closes the promote dialog at once when the app sets no promoting', async () => {
+    const deployments = sampleDeployments.map((row) =>
+      row.environment === 'Staging' ? { ...row, status: 'Ready' as const } : row
+    )
+    const ready = deployments.find((row) => row.environment === 'Staging')!
+    const view = render(DeploymentsPage, { props: { deployments } })
+    await waitFor(() => expect(document.body.querySelector('[data-focus-row]')).not.toBeNull())
+    await fireEvent.click(await openMenuItem(ready.version, 'Promote to production'))
+    const dialog = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    await fireEvent.click(dialog.querySelector<HTMLElement>('[data-testid$="__confirm"]')!)
+    expect(view.emitted('promote')).toHaveLength(1)
+    await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+  })
+
+  it('says why Promote to production is unavailable, and labels statuses from the copy', async () => {
+    const production = sampleDeployments.find((row) => row.environment === 'Production')!
+    render(DeploymentsPage, {
+      props: { deployments: sampleDeployments, labels: { deploymentReady: 'Pronto' } }
+    })
+    await waitFor(() => expect(document.body.querySelector('[data-focus-row]')).not.toBeNull())
+    expect(document.body.textContent).toContain('Pronto')
+    const item = await openMenuItem(production.version, 'Promote to production')
+    expect(item.getAttribute('aria-disabled')).toBe('true')
+    expect(item.getAttribute('title')).toBe('This deployment already runs in production.')
   })
 })
 

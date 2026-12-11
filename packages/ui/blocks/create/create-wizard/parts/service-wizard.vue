@@ -2,19 +2,27 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
+  import { toast } from '@aziontech/ui/toast'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import Wizard from '@aziontech/ui/wizard'
-  import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, type Ref, ref, toRaw, watch } from 'vue'
 
   import {
     filterOptions,
     pickerSummary,
     type ServiceWizardOption,
     type ServiceWizardPickerInitial,
-    type ServiceWizardScratch
+    type ServiceWizardPickerList,
+    type ServiceWizardScratch,
+    type ServiceWizardValues
   } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
-  import { deployments, originFieldsByType, platformDomainSuffix, projects } from '../sample'
+  import {
+    deployments as sampleDeployments,
+    originFieldsByType,
+    platformDomainSuffix,
+    projects as sampleProjects
+  } from '../sample'
   import DeploymentPicker from './deployment-picker.vue'
   import ProjectPickerCard from './project-picker-card.vue'
   import ProjectSettings from './project-settings.vue'
@@ -24,41 +32,79 @@
   import WizardFrame from './wizard-frame.vue'
 
   export interface ServiceWizardProps {
+    /** The projects the service can serve. Left out, the sample renders. */
+    projects?: ServiceWizardOption[]
+    /** The deployments the first release can be cut against. Left out, the sample renders. */
+    deployments?: ServiceWizardOption[]
+    /** The next page of a list is loading: its Load more spins and placeholder rows show. */
+    loadingMore?: ServiceWizardPickerList | ''
+    /** The create request is in flight: the wizard locks and Create and deploy spins. */
+    loading?: boolean
+    /** Why the create request failed, shown in an error toast with Retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>
+    /** Where the list breadcrumb links. */
+    listHref?: string
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
-  const props = withDefaults(defineProps<ServiceWizardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceWizardProps>(), {
+    projects: undefined,
+    deployments: undefined,
+    loadingMore: '',
+    loading: false,
+    error: '',
+    listHref: '/services',
+    homeHref: '/home',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
+    submit: [event: MouseEvent, values: ServiceWizardValues]
+    'load-more': [event: MouseEvent, list: ServiceWizardPickerList]
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
-    { label: copy.value.services, href: '/services' },
+    { label: copy.value.services, href: props.listHref },
     { label: copy.value.serviceTitle }
   ])
   const PAGE_SIZE = 5
 
+  const afterLoad = async (loading: Readonly<Ref<boolean>>) => {
+    await nextTick()
+    if (!loading.value) return
+    await new Promise<void>((resolve) => {
+      const stop = watch(loading, (now) => {
+        if (now) return
+        stop()
+        resolve()
+      })
+    })
+  }
+
   const usePicker = (
-    options: ServiceWizardOption[],
+    list: ServiceWizardPickerList,
     noun: 'projectNoun' | 'deploymentNoun',
     initial: ServiceWizardPickerInitial = {}
   ) => {
+    const options = computed<ServiceWizardOption[]>(
+      () => props[list] ?? (list === 'projects' ? sampleProjects : sampleDeployments)
+    )
     const query = ref('')
     const chosen = ref(initial.chosen ?? '')
     const message = ref(initial.message ?? '')
     const shown = ref(PAGE_SIZE)
-    const loading = ref(initial.loading ?? false)
-    let timer: ReturnType<typeof setTimeout> | undefined
-    onBeforeUnmount(() => clearTimeout(timer))
+    const loading = computed(() => (initial.loading ?? false) || props.loadingMore === list)
 
-    const chosenIndex = options.findIndex((option) => option.value === chosen.value)
+    const chosenIndex = options.value.findIndex((option) => option.value === chosen.value)
     if (chosenIndex >= PAGE_SIZE) shown.value = Math.ceil((chosenIndex + 1) / PAGE_SIZE) * PAGE_SIZE
 
-    const paged = computed(() => options.length > PAGE_SIZE)
-    const matches = computed(() => filterOptions(options, query.value))
+    const paged = computed(() => options.value.length > PAGE_SIZE)
+    const matches = computed(() => filterOptions(options.value, query.value))
     const visible = computed(() => matches.value.slice(0, shown.value))
     const remaining = computed(() => Math.max(0, matches.value.length - visible.value.length))
     const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
@@ -67,7 +113,7 @@
       pickerSummary(
         {
           noun: copy.value[noun],
-          total: options.length,
+          total: options.value.length,
           query: query.value,
           loading: loading.value,
           matches: matches.value.length,
@@ -79,14 +125,11 @@
       )
     )
 
-    const loadMore = () => {
+    const loadMore = async (event: MouseEvent) => {
       if (loading.value || !remaining.value) return
-      loading.value = true
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        shown.value += PAGE_SIZE
-        loading.value = false
-      }, 420)
+      emit('load-more', event, list)
+      await afterLoad(loading)
+      shown.value += PAGE_SIZE
     }
 
     return reactive({
@@ -108,8 +151,8 @@
 
   const projectMode = ref('existing')
   const projectName = ref('')
-  const projectPicker = usePicker(projects, 'projectNoun', { chosen: '' })
-  const deploymentPicker = usePicker(deployments, 'deploymentNoun')
+  const projectPicker = usePicker('projects', 'projectNoun', { chosen: '' })
+  const deploymentPicker = usePicker('deployments', 'deploymentNoun')
   const scratch = reactive<ServiceWizardScratch>({
     cache: {
       images: {
@@ -211,21 +254,35 @@
     return stepIndex.value === 0 ? validateProject() : validateDomain()
   }
 
-  const submitting = ref(false)
-  let submitTimer: ReturnType<typeof setTimeout> | undefined
-  onBeforeUnmount(() => clearTimeout(submitTimer))
-
   const onNext = (event: MouseEvent) => {
     if (!validate()) event.preventDefault()
   }
 
-  const submit = () => {
-    if (submitting.value || !validate()) return
-    submitting.value = true
-    submitTimer = setTimeout(() => {
-      submitting.value = false
-    }, 1200)
+  const values = (): ServiceWizardValues => ({
+    ...form,
+    projectMode: projectMode.value,
+    project: boundName.value,
+    scratch: projectMode.value === 'new' ? structuredClone(toRaw(scratch)) : null,
+    deployment: form.deploymentMode === 'existing' ? deploymentPicker.chosen : '',
+    names: names.value
+  })
+
+  const submit = (event: MouseEvent) => {
+    if (props.loading || !validate()) return
+    emit('submit', event, values())
   }
+
+  watch(
+    () => props.error,
+    (message) => {
+      if (!message) return
+      toast.error(copy.value.serviceCreateError(names.value.service), {
+        description: message,
+        action: { label: copy.value.retry, onClick: (event: MouseEvent) => submit(event) }
+      })
+    },
+    { immediate: true }
+  )
 
   const guard = useUnsavedChanges(
     () => ({
@@ -236,7 +293,7 @@
       scratch,
       form
     }),
-    { enabled: () => !submitting.value }
+    { enabled: () => !props.loading }
   )
 </script>
 
@@ -244,6 +301,7 @@
   <WizardFrame
     data-block="create/create-wizard"
     v-model="stepIndex"
+    :home-href="homeHref"
     :back-label="copy.serviceBackLabel"
     :breadcrumb="breadcrumb"
     :title="copy.serviceTitle"
@@ -251,7 +309,7 @@
     :submit-label="copy.createAndDeploy"
     :shortcut-label="stepIndex === 1 ? copy.createAndDeploy : copy.nextStep"
     :labels="labels"
-    :loading="submitting"
+    :loading="loading"
     :guard="guard"
     @next="onNext"
     @submit="submit"

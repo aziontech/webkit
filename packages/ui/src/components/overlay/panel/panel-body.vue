@@ -5,6 +5,7 @@
   import { cn } from '../../../utils/cn'
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import { DrawerPanelScrollInjectionKey } from '../drawer/injection-key'
+  import { attrsWithoutClass } from '../parts/attrs-without-class'
 
   defineOptions({
     name: 'PanelBody',
@@ -43,6 +44,7 @@
   <ScrollArea
     data-slot="panel-body"
     v-if="drawerScrollHost"
+    v-bind="attrsWithoutClass(attrs)"
     :class="cn('min-h-0 min-w-0 flex-1', attrs.class as string | undefined)"
     :data-testid="testId"
   >
@@ -56,6 +58,7 @@
   <div
     data-slot="panel-body"
     v-else
+    v-bind="attrsWithoutClass(attrs)"
     ref="contentEl"
     :tabindex="needsFocus ? 0 : undefined"
     :class="cn(SCROLL_CONTENT_CLASS, attrs.class as string | undefined)"

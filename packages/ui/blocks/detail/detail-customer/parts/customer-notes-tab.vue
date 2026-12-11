@@ -1,8 +1,14 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import MessageThread from '@aziontech/ui/message-thread'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
   import { CUSTOMER_COPY, type CustomerCopy } from '../customer-copy'
@@ -29,7 +35,7 @@
   })
 
   const emit = defineEmits<{
-    'add-note': [event: MouseEvent, text: string]
+    'add-note': [event: MouseEvent | KeyboardEvent, text: string]
   }>()
 
   const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
@@ -39,12 +45,28 @@
   const tried = ref(false)
   const missing = computed(() => tried.value && draft.value.trim() === '')
 
-  const onAdd = (event: MouseEvent) => {
+  const onAdd = (event: MouseEvent | KeyboardEvent) => {
     tried.value = true
     if (draft.value.trim() === '' || props.saving) return
     tried.value = false
     emit('add-note', event, draft.value.trim())
   }
+
+  const formEl = ref<HTMLElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const canAdd = computed(() => !props.loading && !props.saving && draft.value.trim() !== '')
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => copy.value.addNoteShortcut,
+    group: () => copy.value.shortcutGroup,
+    element: formEl,
+    when: () =>
+      canAdd.value &&
+      typeof document !== 'undefined' &&
+      !!formEl.value?.contains(document.activeElement),
+    handler: onAdd
+  })
 </script>
 
 <template>
@@ -72,7 +94,10 @@
       </MessageThread.Item>
     </MessageThread>
 
-    <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
+    <div
+      ref="formEl"
+      class="flex min-w-0 flex-col items-start gap-(--spacing-sm)"
+    >
       <Field
         class="w-full"
         :invalid="missing"
@@ -95,8 +120,20 @@
         :loading="saving"
         :loading-label="copy.savingNote"
         :disabled="loading"
+        :aria-keyshortcuts="
+          canAdd && shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
+        "
         @click="onAdd"
-      />
+      >
+        {{ copy.addNote }}
+        <Kbd
+          v-if="canAdd"
+          meta
+          key-name="enter"
+          size="small"
+          aria-hidden="true"
+        />
+      </Button>
     </div>
   </div>
 </template>

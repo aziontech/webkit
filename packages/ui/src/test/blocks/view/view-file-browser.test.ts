@@ -5,6 +5,7 @@ import {
   type AzionStorageObjectsResponse,
   toFileBrowserEntries
 } from '../../../../blocks/view/view-file-browser/azion-storage'
+import SelectionBar from '../../../../blocks/view/view-file-browser/parts/selection-bar.vue'
 import EmptyFolder from '../../../../blocks/view/view-file-browser/variants/empty.vue'
 import InsideAFolder from '../../../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
 import ViewFileBrowser from '../../../../blocks/view/view-file-browser/view-file-browser.vue'
@@ -245,5 +246,14 @@ describe('view/view-file-browser block', () => {
     await waitFor(() => expect(document.activeElement).toBe(files))
     const field = files.closest<HTMLElement>('[role="dialog"]')!.querySelector('[role="combobox"]')!
     expect(field.getAttribute('aria-expanded')).not.toBe('true')
+  })
+})
+
+describe('view/view-file-browser selection bar (A8-B04-9)', () => {
+  it('says why Move is unavailable when the selection holds no file', () => {
+    const view = render(SelectionBar, { props: { selectedCount: 2, movableSelection: false } })
+    const move = view.getByRole('button', { name: /Move/ })
+    expect(move.getAttribute('aria-disabled')).toBe('true')
+    expect(move.getAttribute('title')).toBe("Folders can't be moved. Select one or more files.")
   })
 })

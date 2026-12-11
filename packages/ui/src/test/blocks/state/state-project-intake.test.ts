@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   sampleFailedUploads,
@@ -101,7 +102,7 @@ describe('state/state-project-intake', () => {
     const selected = view.emitted('select') as [Event, File[]][]
     expect(selected).toHaveLength(1)
     expect(selected[0][1].map((f) => f.name)).toEqual(['package.json'])
-    await waitFor(() => expect(view.container.textContent).toContain('1 files received.'))
+    await waitFor(() => expect(view.container.textContent).toContain('1 file received.'))
   })
 
   it('rewords its drop target and overlay through labels', () => {
@@ -117,5 +118,43 @@ describe('state/state-project-intake', () => {
     })
     expect(busy.container.textContent).toContain('Inicializando')
     expect(busy.container.textContent).toContain('Setting up your deployment.')
+  })
+
+  it('says one file in the singular', () => {
+    const view = render(StateProjectIntake, {
+      props: {
+        uploads: [{ id: 'index.html', name: 'index.html', size: 2000, status: 'pending' as const }]
+      }
+    })
+    expect(view.container.textContent).toContain('1 file, 2 kB')
+    expect(view.container.textContent).not.toContain('1 files')
+  })
+
+  it('moves focus into the overlay when it replaces the drop target, and keeps Tab inside it', async () => {
+    const shell = document.createElement('a')
+    shell.href = '/home'
+    shell.textContent = 'Home'
+    document.body.prepend(shell)
+    const view = render(StateProjectIntake)
+    buttonByText('Choose files')!.focus()
+    await view.rerender({ uploads: sampleFailedUploads })
+    const heading = await waitFor(() => {
+      const h1 = view.getByRole('heading', { level: 1 })
+      expect(document.activeElement).toBe(h1)
+      return h1
+    })
+    const overlay = heading.closest('.fixed') as HTMLElement
+    const tabbables = Array.from(overlay.querySelectorAll<HTMLElement>('button'))
+    tabbables[tabbables.length - 1].focus()
+    await userEvent.tab()
+    expect(overlay.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).not.toBe(shell)
+    shell.remove()
+  })
+
+  it('takes no focus when it first renders with uploads already set', async () => {
+    render(StateProjectIntake, { props: { uploads: sampleUploads } })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(document.activeElement).toBe(document.body)
   })
 })

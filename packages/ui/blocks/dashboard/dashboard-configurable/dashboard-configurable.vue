@@ -37,7 +37,7 @@
     sources?: BarListItem[]
     /** The period is loading: every card shows its skeleton. */
     loading?: boolean
-    /** Why the period could not load, after the name of each card in its danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ConfigurableDashboardLabels
@@ -67,7 +67,6 @@
     sources,
     nothing,
     customized,
-    announcement,
     cardOf,
     seriesOf,
     formatterOf,
@@ -160,13 +159,6 @@
           />
         </DashboardGrid.Item>
       </DashboardGrid>
-
-      <p
-        class="sr-only"
-        aria-live="polite"
-      >
-        {{ announcement }}
-      </p>
     </div>
   </div>
 </template>

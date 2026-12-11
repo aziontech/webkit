@@ -39,9 +39,10 @@
     return false
   })
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'multi-select-group'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'multi-select-group'
+  })
 </script>
 
 <template>

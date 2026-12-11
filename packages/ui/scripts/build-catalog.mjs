@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { parseSpecFile, getSection } from '../../../contributing/hooks/lib/spec.mjs'
+import { parseSpecFile, getSection, parseVueSfc } from '../../../contributing/hooks/lib/spec.mjs'
 import { specAriaPatterns } from './lib/aria-patterns.mjs'
 import { vocabularySnapshot } from '../../../contributing/hooks/lib/prop-vocabulary.mjs'
 import { missingComponentDocs } from './lib/component-docs.mjs'
@@ -210,15 +210,20 @@ function bullets(section) {
     .filter((l) => l && l !== '_none_')
 }
 
-export function modelProps(target) {
-  if (typeof target !== 'string') return []
+function targetSfc(target) {
+  if (typeof target !== 'string') return null
   let file = resolve(PKG_ROOT, target)
   if (/[\\/]index\.(ts|js)$/.test(file)) {
     file = file.replace(/index\.(ts|js)$/, `${file.split(/[\\/]/).at(-2)}.vue`)
   }
   if (!existsSync(file) && file.endsWith('.vue')) file = file.replace(/\.vue$/, '-root.vue')
-  if (!file.endsWith('.vue') || !existsSync(file)) return []
-  const src = readFileSync(file, 'utf-8')
+  if (!file.endsWith('.vue') || !existsSync(file)) return null
+  return { file, text: readFileSync(file, 'utf-8') }
+}
+
+export function modelProps(target) {
+  const src = targetSfc(target)?.text
+  if (!src) return []
   const models = []
   const re = /defineModel<((?:[^<>]|<[^<>]*>)*)>\(\s*(?:'([^']+)')?/g
   for (const match of src.matchAll(re)) {
@@ -242,6 +247,140 @@ export function modelProps(target) {
     })
   }
   return models
+}
+
+const BRACKET_DEPTH = { '{': 1, '[': 1, '(': 1, '<': 1, '}': -1, ']': -1, ')': -1, '>': -1 }
+
+const depthOf = (text) =>
+  [...text.replace(/=>/g, '')].reduce((depth, ch) => depth + (BRACKET_DEPTH[ch] ?? 0), 0)
+
+function bracedBody(source, open) {
+  let depth = 0
+  for (let at = open; at < source.length; at++) {
+    if (source[at] === '{') depth++
+    else if (source[at] === '}' && --depth === 0) return source.slice(open + 1, at)
+  }
+  return ''
+}
+
+function importedSource(source, name, dir) {
+  for (const match of source.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*'(\.[^']+)'/g)) {
+    const names = match[1].split(',').map((part) => part.replace(/^\s*type\s+/, '').trim())
+    const found = names.find((part) => part.split(/\s+as\s+/).at(-1) === name)
+    if (!found) continue
+    const original = found.split(/\s+as\s+/)[0]
+    for (const candidate of [`${match[2]}.ts`, `${match[2]}/index.ts`, match[2]]) {
+      const file = resolve(dir, candidate)
+      if (existsSync(file) && /\.(ts|vue)$/.test(file))
+        return { name: original, text: readFileSync(file, 'utf-8'), dir: dirname(file) }
+    }
+  }
+  return null
+}
+
+function declaredBody(source, name, dir, kind, hops = 3) {
+  const own =
+    kind === 'interface'
+      ? new RegExp(`interface\\s+${name}\\b[^{]*\\{`).exec(source)
+      : new RegExp(`const\\s+${name}\\b[^=]*=\\s*\\{`).exec(source)
+  if (own) return bracedBody(source, own.index + own[0].length - 1)
+  if (!hops) return ''
+  const alias =
+    kind === 'interface' &&
+    new RegExp(`type\\s+${name}\\s*=\\s*([A-Z][\\w$]*)\\s*$`, 'm').exec(source)
+  if (alias) return declaredBody(source, alias[1], dir, kind, hops - 1)
+  const imported = importedSource(source, name, dir)
+  return imported ? declaredBody(imported.text, imported.name, imported.dir, kind, hops - 1) : ''
+}
+
+function propsBody(script, dir) {
+  const named = script.match(/defineProps<\s*([A-Z][\w$]*)/)
+  if (named) return declaredBody(script, named[1], dir, 'interface')
+  const inline = /defineProps<\s*\{/.exec(script)
+  return inline ? bracedBody(script, inline.index + inline[0].length - 1) : ''
+}
+
+function propDefaults(script, dir) {
+  const call = /withDefaults\(\s*defineProps<[^(]*\(\)\s*,\s*([A-Za-z_$][\w$]*|\{)/.exec(script)
+  if (!call) return {}
+  const body =
+    call[1] === '{'
+      ? bracedBody(script, call.index + call[0].length - 1)
+      : declaredBody(script, call[1], dir, 'const')
+  return parseVueSfc(`<script setup>withDefaults(defineProps(), {${body}})</script>`).defaults ?? {}
+}
+
+const jsdocText = (lines) =>
+  lines
+    .join(' ')
+    .replace(/\/\*\*|\*\//g, ' ')
+    .replace(/(^|\s)\*(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+function sourceDefault(raw, required) {
+  if (raw === undefined) return required ? '—' : 'undefined'
+  return raw
+    .replace(/^\(\)\s*=>\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function sourceProps(target) {
+  const sfc = targetSfc(target)
+  const script = sfc?.text.match(/<script\s+setup[^>]*>([\s\S]*?)<\/script>/)?.[1]
+  if (!script) return []
+  const dir = dirname(sfc.file)
+  const defaults = propDefaults(script, dir)
+  const props = []
+  const finish = ({ name, type, required, doc }) => {
+    props.push({
+      name,
+      type: type
+        .replace(/\/\*\*[\s\S]*?\*\//g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/[;,]\s*$/, '')
+        .trim(),
+      default: sourceDefault(defaults[name], required),
+      required: String(required),
+      doc
+    })
+  }
+  let doc = []
+  let open = null
+  for (const raw of propsBody(script, dir).split('\n')) {
+    const line = raw.trim()
+    if (open) {
+      open.type += ` ${line}`
+      open.depth += depthOf(line)
+      if (open.depth <= 0) {
+        finish(open)
+        open = null
+      }
+      continue
+    }
+    if (!line) continue
+    if (/^(\/\*\*|\*)/.test(line)) {
+      doc.push(line)
+      continue
+    }
+    const member = line.match(/^(?:readonly\s+)?([A-Za-z_$][\w$]*)(\?)?\s*:\s*(.*)$/)
+    if (!member) {
+      doc = []
+      continue
+    }
+    const entry = {
+      name: member[1],
+      type: member[3],
+      required: !member[2],
+      doc: jsdocText(doc),
+      depth: depthOf(member[3])
+    }
+    doc = []
+    if (entry.depth <= 0) finish(entry)
+    else open = entry
+  }
+  return props
 }
 
 export function sourceDeprecation(source) {
@@ -481,14 +620,18 @@ export async function build() {
         ? null
         : loadSpec(subpath) || (entry.kind === 'root' ? loadSpec(entry.rootOf) : null)
     if (['component', 'root', 'subcomponent'].includes(entry.kind)) {
-      const modelNames = modelProps(target).map((m) => m.name)
-      if (modelNames.length) entry.models = modelNames
+      const models = modelProps(target)
+      if (models.length) entry.models = models.map((m) => m.name)
+      const documented = new Set(spec?.props.map((p) => p.name) ?? [])
+      const fromSource = [...sourceProps(target), ...models].filter(
+        (p) => !documented.has(p.name) && documented.add(p.name)
+      )
+      const props = [...(spec?.props ?? []), ...fromSource]
+      if (props.length) entry.props = props
     }
     if (spec) {
       entry.category = spec.category ?? categoryFromTarget(target)
       entry.structure = spec.structure
-      const models = modelProps(target).filter((m) => !spec.props.some((p) => p.name === m.name))
-      if (spec.props.length || models.length) entry.props = [...spec.props, ...models]
       if (spec.events.length) entry.events = spec.events
       if (spec.slots.length) entry.slots = spec.slots
       if (spec.purpose) entry.purpose = spec.purpose

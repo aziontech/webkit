@@ -64,7 +64,10 @@
     register: (kind, id) => parentField?.register(kind, id) ?? (() => {})
   })
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'input-group')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'input-group'
+  })
 
   const ROOT_CLASS =
     'relative inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +

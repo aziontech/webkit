@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, type PropType, ref } from 'vue'
 
 import Default from '../../../../examples/feedback-reason-dialog/default.vue'
+import { useShortcutList } from '../../../composables/use-shortcuts'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -150,6 +151,23 @@ describe('FeedbackReasonDialog', () => {
       slots: { default: () => h(Harness) }
     })
     await waitFor(() => expect(dialog()).toHaveAccessibleName('O que deu errado?'))
+  })
+
+  it('files its shortcut under a translated Feedback heading in the shortcuts list', async () => {
+    let groups: ReturnType<typeof useShortcutList>['groups'] | undefined
+    const Probe = defineComponent({
+      setup() {
+        groups = useShortcutList().groups
+        return () => h(Harness)
+      }
+    })
+    render(ConfigProvider, {
+      props: { locale: 'pt-BR', catalogs: LOCALES },
+      slots: { default: () => h(Probe) }
+    })
+    await waitFor(() => expect(dialog()).toBeTruthy())
+    await waitFor(() => expect(groups?.value.map((group) => group.group)).toEqual(['Avaliação']))
+    expect(groups?.value[0]?.items[0]?.label).toBe('Enviar feedback')
   })
 
   it('opens from a thumbs-down in the example and closes after sending', async () => {

@@ -27,8 +27,6 @@
     title: string
     /** One sentence on what the card counts. */
     hint: string
-    /** What did not load, written after Couldn't load in the alert. */
-    subject: string
     /** The change tag; null hides it. */
     change: SecurityCardChange | null
     /** The chart forms of the toggle; empty hides it. */
@@ -37,7 +35,7 @@
     wide?: boolean
     /** The period is loading or failed; Expand and the menu are disabled. */
     blocked: boolean
-    /** Why the period could not load; shows a danger alert with Retry. */
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SecurityCopy>

@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 6
 created: 2026-11-10
-last_updated: 2026-11-27
-checksum: 24dee4de2479314aace62c48ccfd3c8a4c8a6bb9ba96c45d64e2f76085efba01
+last_updated: 2026-12-11
+checksum: 8d561390b6c006b2d46e725d880ff9216d4ac3592c2739106eb09e5b078e57bc
 ---
 
 # BarList — Component Spec
@@ -77,19 +77,19 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Props
 
-| Prop               | Type                                    | Default         | Required | JSDoc                                                                                                                            |
-| ------------------ | --------------------------------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `items`            | `BarListItem[]`                         | `[]`            | false    | Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with `href` renders as a link. |
-| `sort`             | `'descending' \| 'ascending' \| 'none'` | `'descending'`  | false    | Row order; `none` keeps the order of `items`.                                                                                    |
-| `color`            | `ChartColor`                            | `1`             | false    | Hue of the bars: a categorical slot (1–8), `other`, or a status. The fill is that hue tinted over the surface.                   |
-| `clickable`        | `boolean`                               | `false`         | false    | Renders rows without an `href` as buttons that emit `item-click`.                                                                |
-| `formatValue`      | `(value: number) => string`             | `formatCompact` | false    | Formats the value column.                                                                                                        |
-| `loading`          | `boolean`                               | `false`         | false    | Renders Skeleton rows in place of the list.                                                                                      |
-| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows at reduced opacity while new data loads (the same as `chart`).                                           |
-| `error`            | `string`                                | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows.                            |
-| `emptyTitle`       | `string`                                | `''`            | false    | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`).                       |
-| `emptyDescription` | `string`                                | `''`            | false    | Supporting line under the empty title: why the list is empty, or what to do next.                                                |
-| `ariaLabel`        | `string`                                | `''`            | false    | Accessible name of the list.                                                                                                     |
+| Prop               | Type                                    | Default         | Required | JSDoc                                                                                                                                                                                       |
+| ------------------ | --------------------------------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `items`            | `BarListItem[]`                         | `[]`            | false    | Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with a safe `href` renders as a link; a rejected one (`javascript:`) counts as no `href`. |
+| `sort`             | `'descending' \| 'ascending' \| 'none'` | `'descending'`  | false    | Row order; `none` keeps the order of `items`.                                                                                                                                               |
+| `color`            | `ChartColor`                            | `1`             | false    | Hue of the bars: a categorical slot (1–8), `other`, or a status. The fill is that hue tinted over the surface.                                                                              |
+| `clickable`        | `boolean`                               | `false`         | false    | Renders rows without an `href` as buttons that emit `item-click`.                                                                                                                           |
+| `formatValue`      | `(value: number) => string`             | `formatCompact` | false    | Formats the value column.                                                                                                                                                                   |
+| `loading`          | `boolean`                               | `false`         | false    | Renders Skeleton rows in place of the list.                                                                                                                                                 |
+| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows at reduced opacity while new data loads (the same as `chart`).                                                                                                      |
+| `error`            | `string`                                | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows.                                                                                       |
+| `emptyTitle`       | `string`                                | `''`            | false    | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`).                                                                                  |
+| `emptyDescription` | `string`                                | `''`            | false    | Supporting line under the empty title: why the list is empty, or what to do next.                                                                                                           |
+| `ariaLabel`        | `string`                                | `''`            | false    | Accessible name of the list.                                                                                                                                                                |
 
 ## Events
 
@@ -120,11 +120,11 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 ## Motion & Animations
 
-| Trigger                   | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| Trigger                   | Animation / Transition                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | entrance and value change | bar `transition-[scale] duration-slow-01 ease-productive-entrance`, from `scale: 0 1` at the inline start | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`      | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetching                | list `transition-opacity duration-moderate-01`                     | `moderate-01`                                          | `motion-reduce:transition-none` |
+| row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| refetching                | list `transition-opacity duration-moderate-01`                                                            | `moderate-01`                                          | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -16,7 +16,10 @@
   const attrs = useAttrs()
   const generatedId = `field-title-${useId()}`
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-title')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-title'
+  })
   const id = computed(() => (attrs['id'] as string | undefined) ?? generatedId)
 
   if (field) onBeforeUnmount(field.register('title', id.value))

@@ -111,7 +111,9 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast.
+
+Once every prop above comes from the app, `sample.ts` only feeds the defaults of the props left out.
 
 ## Live on API v6
 

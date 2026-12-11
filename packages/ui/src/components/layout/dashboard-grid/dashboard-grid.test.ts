@@ -2,7 +2,7 @@ import '../../../test/reflow.css'
 
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/dashboard-grid/default.vue'
 import Editing from '../../../../examples/dashboard-grid/editing.vue'
@@ -15,7 +15,11 @@ import ChartCard, {
   ChartCardTitle
 } from '../../chart/chart-card/index'
 import ConfigProvider from '../config-provider/config-provider.vue'
-import DashboardGrid, { DashboardGridItem, type DashboardGridLayoutItem } from './index'
+import DashboardGrid, {
+  DashboardGridItem,
+  type DashboardGridLayoutItem,
+  useDashboardGridContext
+} from './index'
 
 const titles: Record<string, string> = {
   requests: 'Requests',
@@ -98,6 +102,7 @@ describe('DashboardGrid', () => {
     expect(grid.getAttribute('aria-label')).toBe('Dashboard')
     expect(view.getAllByTestId('dashboard-grid-item')).toHaveLength(3)
     expect(view.getByTestId('dashboard-grid').className).toContain('@container/dashboard-grid')
+    expect(view.getByTestId('dashboard-grid').getAttribute('data-slot')).toBe('dashboard-grid')
   })
 
   it('hides the handles until editing', async () => {
@@ -236,9 +241,23 @@ describe('DashboardGrid', () => {
     expect(getComputedStyle(grid).gridTemplateColumns.split(' ')).toHaveLength(1)
   })
 
+  it('exports its context so an app can write its own part', () => {
+    const EditingBadge = defineComponent({
+      setup() {
+        const board = useDashboardGridContext()
+        return () => h('span', { 'data-testid': 'editing-badge' }, String(board.editing.value))
+      }
+    })
+    expect(DashboardGrid.Item).toBe(DashboardGridItem)
+    const view = render(() =>
+      h(DashboardGrid, { layout: [], editing: true }, { default: () => h(EditingBadge) })
+    )
+    expect(view.getByTestId('editing-badge').textContent).toBe('true')
+  })
+
   it('throws when an item renders outside a board', () => {
     expect(() => render(DashboardGridItem, { props: { itemId: 'x' } })).toThrow(
-      'Board.* sub-components must be used inside <DashboardGrid>.'
+      'useDashboardGridContext must be used within <DashboardGrid>.'
     )
   })
 

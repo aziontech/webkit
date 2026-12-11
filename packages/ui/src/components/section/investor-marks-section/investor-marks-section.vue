@@ -55,6 +55,9 @@
 
   const hasItems = computed(() => props.items.length > 0)
 
+  const linkName = (item: InvestorMarksSectionItem): string =>
+    `${[props.linkLabel, item.name].filter(Boolean).join(', ')} ${t('common.newTab')}`
+
   const INVESTOR_MARK_CLASS =
     'flex items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +
     'group-hover/investor:-translate-y-(--spacing-sm) group-focus-visible/investor:-translate-y-(--spacing-sm) motion-reduce:transition-none'
@@ -90,7 +93,7 @@
       >
         <a
           v-bind="linkedCell({ href: item.href, target: '_blank' })"
-          :aria-label="`${linkLabel}, ${item.name} ${t('common.newTab')}`"
+          :aria-label="linkName(item)"
           class="group/investor flex h-48 w-full items-center justify-center p-(--spacing-xl)"
         >
           <span :class="INVESTOR_MARK_CLASS">

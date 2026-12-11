@@ -3,10 +3,10 @@ name: help-panel
 category: content
 structure: composition
 status: implemented
-checksum: 4dd1a92d1d04d7825a3b8b4727df06513e14ccddd1f6e75d8ff709906f74d643
+checksum: e467c1ba6386c1a67c36562807b2528eb4e5a40b807dd927e28181a4ea6655ec
 spec_version: 6
 created: 2026-11-10
-last_updated: 2026-11-23
+last_updated: 2026-12-11
 ---
 
 # HelpPanel — Component Spec
@@ -173,6 +173,7 @@ _No events — the panel is content; opening and closing belong to the host and 
 
 - Visual states: `default`, `loading`
 - `data-loading` on the root mirrors the `loading` prop
+- `data-slot="help-panel"` on the root (each part carries its own name), so an app can style any part from outside
 - No `data-state` — the panel has no open/closed state (the host owns it)
 - No `data-disabled` — nothing in the panel is interactive on its own; interactive content (`Link`, `Button`) is composed by the consumer and carries its own states
 

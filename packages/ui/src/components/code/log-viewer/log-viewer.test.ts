@@ -694,7 +694,7 @@ describe('LogViewer', () => {
           props: { lines: LINES, loading: true, loadingLabel: 'Fetching logs' },
           slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
         })
-        const status = view.getByRole('status')
+        const status = within(view.getByTestId('log-viewer-content')).getByRole('status')
         expect(status.textContent).toContain('Fetching logs')
         expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
         expect(view.queryByTestId('log-viewer__copy')).toBeNull()
@@ -780,7 +780,7 @@ describe('LogViewer', () => {
               ])
           })
         )
-        expect(view.getByTestId('deploy-log')).toBeTruthy()
+        expect(view.getByTestId('deploy-log').getAttribute('data-slot')).toBe('log-viewer')
         expect(view.queryByTestId('log-viewer')).toBeNull()
         expect(view.getByTestId('log-viewer-header')).toBeTruthy()
         testid.value = 'build-log'

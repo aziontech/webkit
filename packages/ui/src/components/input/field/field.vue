@@ -34,7 +34,10 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field'
+  })
   const requiredId = `field-required-${useId()}`
 
   const descriptions = ref<string[]>([])

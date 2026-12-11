@@ -32,13 +32,21 @@ function imageMimeType(item: ImageGalleryItem): string {
   return match?.[1] ?? 'image/png'
 }
 
+function decodedSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
 export function imageFileName(item: ImageGalleryItem, position: number): string {
   if (item.fileName) return item.fileName
   const named =
     item.src && !item.src.startsWith('data:')
       ? /([^/?#]+\.[a-z0-9]+)(?:[?#]|$)/i.exec(item.src)
       : null
-  if (named?.[1]) return decodeURIComponent(named[1])
+  if (named?.[1]) return decodedSegment(named[1])
   const type = imageMimeType(item)
   const extension = EXTENSIONS[type] ?? (type.split('/')[1] || 'png')
   return `image-${position}.${extension}`

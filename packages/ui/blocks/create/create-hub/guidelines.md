@@ -124,6 +124,7 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `hub-copy.ts`; pass `labels` with any key (`{ title: 'Comece um novo projeto' }`) to replace it.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb, and a template's `href` where its tile opens (left out, `/create/templates/` and its `slug`).
 - **Heading:** a verb phrase for the task, e.g. "Start a new project"; description one sentence with a period, e.g. "Start from a repository or use a framework template."
 - **Column titles:** short fragments, e.g. "Import from GitHub".
 - **Connect state:** title states the task, e.g. "Connect your repository"; description one sentence, e.g. "Select a Git provider to connect your repository and start the deployment process."

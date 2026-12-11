@@ -96,6 +96,16 @@ describe('Embed', () => {
     expect(sandbox).not.toContain('allow-top-navigation-by-user-activation')
   })
 
+  it('lets an embedded player go full screen', async () => {
+    const { container } = await renderFramed({ props })
+    const allow = (container.querySelector('iframe')?.getAttribute('allow') ?? '')
+      .split(';')
+      .map((feature) => feature.trim())
+
+    expect(allow).toContain('fullscreen')
+    expect(allow).toContain('picture-in-picture')
+  })
+
   it('frames a foreign page with allow-same-origin once mounted', async () => {
     const { container } = await renderFramed({ props })
     expect(container.querySelector('iframe')?.getAttribute('sandbox')?.split(' ')).toContain(

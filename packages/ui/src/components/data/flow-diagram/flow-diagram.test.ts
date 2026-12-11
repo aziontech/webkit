@@ -10,10 +10,13 @@ import AttackPathExample from '../../../../examples/flow-diagram/attack-path.vue
 import Composed from '../../../../examples/flow-diagram/composed.vue'
 import Default from '../../../../examples/flow-diagram/default.vue'
 import EditArchitecture from '../../../../examples/flow-diagram/edit-architecture.vue'
+import EmptyExample from '../../../../examples/flow-diagram/empty.vue'
 import ErrorExample from '../../../../examples/flow-diagram/error.vue'
 import HighlightExample from '../../../../examples/flow-diagram/highlight.vue'
+import LoadingExample from '../../../../examples/flow-diagram/loading.vue'
 import RequestPath from '../../../../examples/flow-diagram/request-path.vue'
 import Topology from '../../../../examples/flow-diagram/topology.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FlowDiagramRoot from './flow-diagram.vue'
 import FlowDiagramBind from './flow-diagram-bind/flow-diagram-bind.vue'
@@ -78,6 +81,32 @@ describe('FlowDiagram', () => {
       ['d']
     ])
     expect(rankColumns([{ id: 'a' }, { id: 'b' }], []).length).toBe(2)
+  })
+
+  it('says a field link opens a new tab, and marks no same-tab title link as external', async () => {
+    const { container } = render(FlowDiagramRoot, {
+      props: {
+        nodes: [
+          {
+            id: 'app',
+            title: 'acme-store',
+            href: '#application',
+            fields: [{ label: 'Docs', value: 'example.com/docs', href: 'https://example.com/docs' }]
+          }
+        ],
+        edges: []
+      }
+    })
+    await waitFor(() => expect(cards(container).length).toBe(1))
+    const title = container.querySelector('[data-testid="flow-diagram__link"]') as HTMLElement
+    expect(title.hasAttribute('target')).toBe(false)
+    expect(title.querySelector('.az-external-link')).toBeNull()
+    const field = container.querySelector('a[target="_blank"]') as HTMLAnchorElement
+    expect(field.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(field.textContent).toContain('example.com/docs')
+    expect(field.textContent).toContain('(opens in a new tab)')
+    expect(field.querySelector('.az-external-link')).not.toBeNull()
+    await expectNoA11yViolations(container)
   })
 
   it('renders the rich default from data, with labelled edges', async () => {
@@ -300,7 +329,8 @@ describe('FlowDiagram', () => {
     })
     const root = loading.container.querySelector('[data-testid="topology"]') as HTMLElement
     expect(root.getAttribute('aria-busy')).toBe('true')
-    expect(within(root).getByRole('status').textContent).toBe('Loading the diagram')
+    expect(within(root).queryByRole('status')).toBeNull()
+    expect(announced()).toBe('Loading the diagram')
   })
 
   it('shows a failed load as a danger alert in the empty state box, never as empty', async () => {
@@ -313,6 +343,16 @@ describe('FlowDiagram', () => {
     expect(view.getByTestId('flow-diagram').dataset.error).toBe('true')
     expect(view.queryByTestId('flow-diagram__empty')).toBeNull()
     expect(view.queryByTestId('flow-diagram__viewport')).toBeNull()
+  })
+
+  it('renders the Loading and Empty examples in the shared state box', async () => {
+    const loading = render(LoadingExample)
+    expect(loading.getByTestId('flow-diagram').getAttribute('aria-busy')).toBe('true')
+    expect(await loading.findAllByTestId('skeleton')).not.toHaveLength(0)
+    loading.unmount()
+    const empty = render(EmptyExample)
+    expect(await empty.findByText('Nothing is connected yet.')).toBeTruthy()
+    await expectNoA11yViolations(empty.container)
   })
 
   it('keeps loading over error', () => {
@@ -566,7 +606,7 @@ describe('FlowDiagram', () => {
       expect(view.getByRole('button', { name: 'Add a resource inside Google Cloud' })).toBeTruthy()
       await user.click(view.getByRole('button', { name: 'Remove New cache' }))
       expect(view.queryByRole('button', { name: /^New cache/ })).toBeNull()
-      expect(view.getByRole('status').textContent).toContain('New cache removed.')
+      expect(within(view.container).getByRole('status').textContent).toContain('New cache removed.')
       await expectNoA11yViolations(view.container)
     })
 

@@ -244,7 +244,7 @@ describe('DocMarkdown', () => {
     const { getByRole } = mount('Read the [guide](https://example.com/docs).')
     const link = getByRole('link', { name: /guide/ })
     expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noreferrer')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
     expect(link.textContent).toContain('(opens in a new tab)')
   })
 

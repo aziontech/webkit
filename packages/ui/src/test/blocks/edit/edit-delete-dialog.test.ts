@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import DeleteWithConfirmation from '../../../../blocks/edit/edit-delete-dialog/edit-delete-dialog.vue'
 import DeleteFailed from '../../../../blocks/edit/edit-delete-dialog/variants/error.vue'
+import SettingsRow from '../../../../blocks/edit/edit-delete-dialog/variants/settings-row.vue'
 
 afterEach(() => cleanup())
 describe('edit/edit-delete-dialog', () => {
@@ -96,5 +97,35 @@ describe('edit/edit-delete-dialog', () => {
     expect(panel.textContent).toContain('Excluir recurso')
     expect(panel.textContent).toContain('Esta ação é permanente.')
     expect(panel.textContent).toContain('Help Center')
+  })
+
+  it('places the Help Center link where the translated sentence puts it, at help-href', async () => {
+    const labels = {
+      consequence: 'Veja a {link} antes de excluir.',
+      helpCenter: 'Central de Ajuda'
+    }
+    render(DeleteWithConfirmation, {
+      props: { open: true, labels, helpHref: 'https://example.com/help/delete' }
+    })
+    const panel = await confirmPanel()
+    const link = Array.from(panel.querySelectorAll('a')).find(
+      (a) => a.textContent?.trim() === 'Central de Ajuda'
+    ) as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('https://example.com/help/delete')
+    expect(link.parentElement?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Veja a Central de Ajuda antes de excluir.'
+    )
+  })
+
+  it('SettingsRow renders the block with its own trigger and closes after the delete', async () => {
+    const view = render(SettingsRow)
+    const trigger = view.getByRole('button', { name: 'Delete resource' })
+    expect(trigger.querySelector('.az-trash')).toBeTruthy()
+    await userEvent.click(trigger)
+    const panel = await confirmPanel()
+    expect(panel.textContent).toContain('Help Center')
+    await fireEvent.update(panel.querySelector('input') as HTMLInputElement, 'resource-01')
+    await fireEvent.click(deleteButton(panel))
+    await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
   })
 })

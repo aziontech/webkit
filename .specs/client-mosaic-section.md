@@ -6,8 +6,8 @@ status: implemented
 spec_version: 6
 template: 2
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: d6c79ffd85c2a9116f5a25ff908e7bbc6288a6afd9541aa7c2cfce8c1bf849cf
+last_updated: 2026-12-11
+checksum: bafeff5bafb00805e97c25eb089b4a630eda522b41f307c279feba2b9a11f71f
 ---
 
 # ClientMosaicSection — Component Spec
@@ -94,32 +94,32 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link); a story cell has only `default`, its `link` carrying its own states
+- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link, the shared `linkedCell` of R1-N2-5: a `var(--bg-hover)` wash over its fill on hover and keyboard focus, and the inset ring; the `primary` tile darkens with `brightness-90` instead of the wash); a story cell has only `default`, its `link` carrying its own states
 - `data-cell` (`story` or `logo`), `data-span` and `data-rows` on every grid cell; `data-fill` on every cell face drives its fill; every mark is a `ThirdPartyLogo` with `data-treatment` and `data-variant` for its ink and `data-stacked` for a stacked lockup; `data-lead` sets the larger text of the first story (from `stories`) or of a story spanning two columns (from `cells`)
 - Empty: when `cells`, `stories` and `logos` are all empty the band renders nothing
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
 
 ## Motion & Animations
 
-| Trigger                          | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover fill change on a mark cell | `transition-colors duration-fast-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                           | Animation / Transition                                                                   | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| --------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| hover / focus wash on a mark cell | `before:transition-opacity duration-moderate-01 ease-productive-entrance` (`linkedCell`) | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
 
 ## Tokens
 
-| Region                  | Token (TOKENS.md)          |
-| ----------------------- | -------------------------- |
-| typography (lead story) | `.text-heading-md`         |
-| typography (story)      | `.text-body-lg`            |
-| story text              | `var(--text-default)`      |
-| canvas fill             | `var(--bg-canvas)`         |
-| canvas hover fill       | `var(--bg-surface-raised)` |
-| surface fill            | `var(--bg-surface)`        |
-| primary fill            | `var(--primary)`           |
-| focus ring              | `var(--ring-color)`        |
-| cell inset              | `var(--spacing-xl)`        |
-| story rhythm            | `var(--spacing-md)`        |
-| frame rules and marks   | `var(--border-default)`    |
+| Region                       | Token (TOKENS.md)       |
+| ---------------------------- | ----------------------- |
+| typography (lead story)      | `.text-heading-md`      |
+| typography (story)           | `.text-body-lg`         |
+| story text                   | `var(--text-default)`   |
+| canvas fill                  | `var(--bg-canvas)`      |
+| mark cell hover / focus wash | `var(--bg-hover)`       |
+| surface fill                 | `var(--bg-surface)`     |
+| primary fill                 | `var(--primary)`        |
+| focus ring                   | `var(--ring-color)`     |
+| cell inset                   | `var(--spacing-xl)`     |
+| story rhythm                 | `var(--spacing-md)`     |
+| frame rules and marks        | `var(--border-default)` |
 
 ## Theme gaps
 
@@ -129,7 +129,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: every mark cell is a link with `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`; the story link is a `link` with its own ring.
+- Visible focus: every mark cell is a link with the inset focus ring (`focus-ring-inset`, `var(--ring-color)`) and the hover wash while focused; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.

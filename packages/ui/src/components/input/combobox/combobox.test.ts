@@ -317,6 +317,19 @@ describe('Combobox', () => {
     view.unmount()
   })
 
+  it('reserves room for the clear button through data-clearable, not a class toggle', async () => {
+    const view = render(Combobox, {
+      props: { options: [], ariaLabel: 'Region', clearable: true, modelValue: 'x' }
+    })
+    const anchor = view.getByTestId('combobox').firstElementChild as HTMLElement
+    expect(anchor.hasAttribute('data-clearable')).toBe(true)
+    expect(anchor.querySelector(':scope > [data-slot="input"]')).not.toBeNull()
+    expect(anchor.querySelector('.pe-9')).toBeNull()
+    await view.rerender({ modelValue: '' })
+    expect(anchor.hasAttribute('data-clearable')).toBe(false)
+    view.unmount()
+  })
+
   it('takes id, describedby, invalid and required from Field', async () => {
     const Host = defineComponent({
       components: { Combobox, Field, FieldLabel: Field.Label, FieldError: Field.Error },

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import Default from '../../../../examples/file-preview/default.vue'
+import Empty from '../../../../examples/file-preview/empty.vue'
 import ErrorExample from '../../../../examples/file-preview/error.vue'
 import Image from '../../../../examples/file-preview/image.vue'
 import Loading from '../../../../examples/file-preview/loading.vue'
@@ -175,6 +176,12 @@ describe('FilePreview', () => {
     expect(view.getByTestId(TEST_ID).getAttribute('data-type')).toBe('unknown')
     expect(view.getByText('Download the file to open it.')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Copy link' })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('renders the Empty example as the empty text state', async () => {
+    const view = render(Empty)
+    expect(view.getByTestId(`${TEST_ID}__empty`).textContent).toContain('This file is empty.')
     await expectNoA11yViolations(view.container)
   })
 

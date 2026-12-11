@@ -8,19 +8,46 @@
   import PageHeader from '@aziontech/ui/page-header'
   import QrCode from '@aziontech/ui/qr-code'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, ref } from 'vue'
+  import { computed, nextTick, onMounted, ref, useId } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
+  import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { mfaAccount as account, mfaSetupKey as setupKey, recoveryCodes } from '../sample'
+  import { mfaAccount, mfaSetupKey, recoveryCodes as sampleRecoveryCodes } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaSetupCardProps {
+    /** The account the authenticator entry is for; empty, the sample account. */
+    account?: string
+    /** The setup key the API issued, in groups of four; empty, the sample key. */
+    setupKey?: string
+    /** The recovery codes the API issues once the code is accepted; left out, the sample codes. */
+    recoveryCodes?: string[]
+    /** The app is checking the code: the field locks and Verify code spins. */
+    loading?: boolean
+    /** The app's answer: `rejected` (on the field), `unreachable` (a warning with Retry) or a message (a danger notice with Retry). */
+    error?: AuthCodeFailure | (string & {})
+    /** The app accepted the code: the card shows the recovery codes. */
+    verified?: boolean
+    /** Where Continue to Console leads once the codes are saved. */
+    continueHref?: string
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
 
-  const props = withDefaults(defineProps<MfaSetupCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<MfaSetupCardProps>(), {
+    account: '',
+    setupKey: '',
+    recoveryCodes: () => sampleRecoveryCodes,
+    loading: false,
+    error: '',
+    verified: false,
+    continueHref: '/home',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    verify: [event: Event, code: string]
+  }>()
 
   const { locale } = useLocale()
   const copy = computed<SignInCopy>(() => ({
@@ -28,14 +55,19 @@
     ...props.labels
   }))
 
-  const otpauthUri = `otpauth://totp/Azion:${encodeURIComponent(account)}?secret=${setupKey.replaceAll(' ', '')}&issuer=Azion`
+  const account = computed(() => props.account || mfaAccount)
+  const setupKey = computed(() => props.setupKey || mfaSetupKey)
+  const otpauthUri = computed(
+    () =>
+      `otpauth://totp/Azion:${encodeURIComponent(account.value)}?secret=${setupKey.value.replaceAll(' ', '')}&issuer=Azion`
+  )
 
-  const recoveryText = recoveryCodes.join('\n')
+  const recoveryText = computed(() => props.recoveryCodes.join('\n'))
   const codesSaved = ref(false)
   const continueHint = computed(() => (codesSaved.value ? '' : copy.value.confirmCodesSaved))
 
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`${recoveryText}\n`], { type: 'text/plain' }))
+    const url = URL.createObjectURL(new Blob([`${recoveryText.value}\n`], { type: 'text/plain' }))
     const link = document.createElement('a')
     link.href = url
     link.download = 'azion-recovery-codes.txt'
@@ -43,10 +75,14 @@
     URL.revokeObjectURL(url)
   }
 
+  const codeId = useId()
+  const recoveryTitleId = useId()
+  const savedId = useId()
+  const continueHintId = useId()
+  const codeEl = ref<{ focus: () => void } | null>(null)
   const code = ref('')
-  const enabled = ref(false)
 
-  const focusCode = () => nextTick(() => document.getElementById('mfa-setup-code')?.focus())
+  const focusCode = () => nextTick(() => codeEl.value?.focus())
 
   onMounted(() => {
     if (window.matchMedia('(pointer: fine)').matches) focusCode()
@@ -61,11 +97,18 @@
       rejected: copy.value.appCodeRejected
     }),
     focus: focusCode,
-    onAccepted: () => {
-      enabled.value = true
-    }
+    loading: () => props.loading,
+    error: () => props.error,
+    blocked: () => props.verified,
+    onSubmit: (event, entered) => emit('verify', event, entered)
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, submit: verify } = codeCheck
+  const onComplete = () => verify(new Event('complete'))
+
+  const notice = computed(() => {
+    if (props.loading || props.verified || !props.error || props.error === 'rejected') return ''
+    return props.error === 'unreachable' ? copy.value.mfaUnreachable : props.error
+  })
 
   const SETUP_KEY_CLASS =
     'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
@@ -83,30 +126,29 @@
 
       <Alert
         key="alert-1"
-        v-if="enabled"
+        v-if="verified"
         severity="success"
         size="small"
         :label="copy.mfaEnabled"
       />
       <Alert
         key="alert-2"
-        v-else-if="unreachable"
-        severity="warning"
+        v-else-if="notice"
+        :severity="error === 'unreachable' ? 'warning' : 'danger'"
         size="small"
       >
-        {{ copy.mfaUnreachable }}
+        {{ notice }}
         <template #actions>
           <Button
             :label="copy.retry"
             variant="secondary"
             size="small"
-            :loading="verifying"
             @click="verify"
           />
         </template>
       </Alert>
 
-      <template v-if="!enabled">
+      <template v-if="!verified">
         <ol
           class="flex list-decimal flex-col gap-(--spacing-xs) ps-(--spacing-lg) text-body-sm text-(--text-default)"
         >
@@ -149,17 +191,19 @@
           class="flex flex-col gap-(--spacing-lg)"
           :aria-label="copy.verifyAppForm"
           novalidate
+          :aria-busy="loading || undefined"
           @submit.prevent="verify"
         >
           <Field :invalid="!!codeError">
-            <Field.Label for="mfa-setup-code">{{ copy.authenticationCode }}</Field.Label>
+            <Field.Label :for="codeId">{{ copy.authenticationCode }}</Field.Label>
             <OtpInput
-              id="mfa-setup-code"
+              :id="codeId"
+              ref="codeEl"
               v-model="code"
               name="code"
-              :disabled="verifying"
+              :disabled="loading"
               @update:model-value="codeCheck.clearError"
-              @complete="verify"
+              @complete="onComplete"
             />
             <Field.Description>{{ codeError || copy.setupCodeDescription }}</Field.Description>
           </Field>
@@ -170,7 +214,7 @@
             variant="primary"
             size="large"
             class="w-full"
-            :loading="verifying"
+            :loading="loading"
           />
         </form>
       </template>
@@ -178,11 +222,11 @@
       <template v-else>
         <section
           class="flex flex-col gap-(--spacing-sm)"
-          aria-labelledby="mfa-setup-recovery-title"
+          :aria-labelledby="recoveryTitleId"
         >
           <div class="flex flex-col gap-(--spacing-2xs)">
             <h2
-              id="mfa-setup-recovery-title"
+              :id="recoveryTitleId"
               class="text-label-md text-(--text-default)"
             >
               {{ copy.saveRecoveryCodes }}
@@ -224,12 +268,12 @@
 
         <Field orientation="horizontal">
           <Checkbox
-            id="mfa-setup-codes-saved"
+            :id="savedId"
             v-model="codesSaved"
             name="codesSaved"
           />
           <Field.Content>
-            <Field.Label for="mfa-setup-codes-saved">{{ copy.codesSaved }}</Field.Label>
+            <Field.Label :for="savedId">{{ copy.codesSaved }}</Field.Label>
           </Field.Content>
         </Field>
 
@@ -240,11 +284,11 @@
             size="large"
             class="w-full"
             :disabled="!codesSaved"
-            :href="codesSaved ? '/home' : ''"
-            aria-describedby="mfa-setup-continue-hint"
+            :href="codesSaved ? continueHref : ''"
+            :aria-describedby="continueHintId"
           />
           <p
-            id="mfa-setup-continue-hint"
+            :id="continueHintId"
             class="text-body-sm text-(--text-muted)"
           >
             {{ continueHint }}

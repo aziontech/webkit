@@ -8,6 +8,9 @@ import type {
   AlertsDashboardLevelCount
 } from './dashboard-alerts.vue'
 
+const at = (month: number, day: number, hour: number, minute: number) =>
+  new Date(Date.UTC(2026, month, day, hour, minute))
+
 export const sampleKpis: AlertsDashboardKpis = {
   open: { value: 42, delta: 10.5 },
   'critical-high': { value: 9, delta: 28.6 },
@@ -218,8 +221,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 5,
     title: 'Data sent to a new destination',
     entity: 'ava.wilson',
-    opened: 'Nov 10, 09:42',
-    status: 'Open'
+    opened: at(10, 10, 9, 42),
+    status: 'open'
   },
   {
     id: 'alert-02',
@@ -227,8 +230,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 5,
     title: 'Impossible travel',
     entity: 'ava.wilson',
-    opened: 'Nov 10, 07:15',
-    status: 'Investigating'
+    opened: at(10, 10, 7, 15),
+    status: 'investigating'
   },
   {
     id: 'alert-03',
@@ -236,8 +239,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 5,
     title: 'Privilege change',
     entity: 'build-runner-07',
-    opened: 'Nov 9, 22:08',
-    status: 'Open'
+    opened: at(10, 9, 22, 8),
+    status: 'open'
   },
   {
     id: 'alert-04',
@@ -245,8 +248,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 4,
     title: 'Mass download',
     entity: 'laptop-0418',
-    opened: 'Nov 9, 18:31',
-    status: 'Investigating'
+    opened: at(10, 9, 18, 31),
+    status: 'investigating'
   },
   {
     id: 'alert-05',
@@ -254,8 +257,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 4,
     title: 'Repeated failed sign-ins',
     entity: 'build-runner-07',
-    opened: 'Nov 9, 16:02',
-    status: 'Open'
+    opened: at(10, 9, 16, 2),
+    status: 'open'
   },
   {
     id: 'alert-06',
@@ -263,8 +266,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 4,
     title: 'Sign-in from a new device',
     entity: 'mark.chen',
-    opened: 'Nov 9, 11:47',
-    status: 'Open'
+    opened: at(10, 9, 11, 47),
+    status: 'open'
   },
   {
     id: 'alert-07',
@@ -272,8 +275,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 3,
     title: 'Access outside working hours',
     entity: 'reporting-api',
-    opened: 'Nov 9, 03:20',
-    status: 'Open'
+    opened: at(10, 9, 3, 20),
+    status: 'open'
   },
   {
     id: 'alert-08',
@@ -281,8 +284,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 3,
     title: 'Sign-in from an unusual location',
     entity: 'mark.chen',
-    opened: 'Nov 8, 21:55',
-    status: 'Open'
+    opened: at(10, 8, 21, 55),
+    status: 'open'
   },
   {
     id: 'alert-09',
@@ -290,8 +293,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 3,
     title: 'Repeated failed sign-ins',
     entity: 'lisa.martin',
-    opened: 'Nov 8, 14:09',
-    status: 'Investigating'
+    opened: at(10, 8, 14, 9),
+    status: 'investigating'
   },
   {
     id: 'alert-10',
@@ -299,8 +302,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 2,
     title: 'Sign-in from a new device',
     entity: 'lisa.martin',
-    opened: 'Nov 8, 09:36',
-    status: 'Open'
+    opened: at(10, 8, 9, 36),
+    status: 'open'
   },
   {
     id: 'alert-11',
@@ -308,8 +311,8 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 2,
     title: 'Access outside working hours',
     entity: 'laptop-0418',
-    opened: 'Nov 7, 23:12',
-    status: 'Open'
+    opened: at(10, 7, 23, 12),
+    status: 'open'
   },
   {
     id: 'alert-12',
@@ -317,7 +320,7 @@ export const sampleAlerts: AlertsDashboardAlert[] = [
     rank: 1,
     title: 'Sign-in from an unusual location',
     entity: 'mark.chen',
-    opened: 'Nov 7, 10:48',
-    status: 'Open'
+    opened: at(10, 7, 10, 48),
+    status: 'open'
   }
 ]

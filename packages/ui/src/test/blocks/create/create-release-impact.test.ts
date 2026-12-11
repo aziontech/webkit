@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { ReleaseImpactResource } from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
 import CreateReleaseImpact from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
+import ChooseSettingsPage from '../../../../blocks/create/create-release-impact/parts/choose-settings-page.vue'
+import { sampleResources } from '../../../../blocks/create/create-release-impact/sample'
 import ReleaseImpactSettings from '../../../../blocks/create/create-release-impact/variants/choose-settings.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
@@ -136,6 +138,41 @@ const pressShortcut = (key: string, target: Element = document.body) => {
   return event
 }
 
+describe('create-release-impact links and cancel', () => {
+  it('links Build a version to each resource buildHref and hides it without one', () => {
+    const missing = (
+      resource: ReleaseImpactResource,
+      buildHref?: string
+    ): ReleaseImpactResource => ({
+      ...resource,
+      versionId: '',
+      versions: [],
+      buildHref
+    })
+    const [service, policy] = sampleResources
+    const view = render(CreateReleaseImpact, {
+      props: {
+        resources: [missing(service, '/services/web-app/versions'), missing(policy, undefined)]
+      }
+    })
+    const links = view.getAllByRole('link', { name: /Build a version/ })
+    expect(links).toHaveLength(1)
+    expect(links[0].getAttribute('href')).toBe('/services/web-app/versions')
+  })
+
+  it('emits cancel from the review and the settings steps instead of linking away', async () => {
+    const view = render(CreateReleaseImpact)
+    const cancel = view.getByRole('button', { name: 'Cancel' })
+    expect(cancel.getAttribute('href')).toBeNull()
+    await fireEvent.click(cancel)
+    expect(view.emitted('cancel')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    view.unmount()
+    const settings = render(ChooseSettingsPage)
+    await fireEvent.click(settings.getByRole('button', { name: 'Cancel' }))
+    expect(settings.emitted('cancel')).toHaveLength(1)
+  })
+})
+
 describe('create-release-impact keyboard', () => {
   it('opens the deploy confirmation on Command Enter', async () => {
     render(CreateReleaseImpact)
@@ -153,7 +190,7 @@ describe('create-release-impact keyboard', () => {
     })
     expect(screen.getByRole('heading', { name: 'Revisar e implantar' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Impacto' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Cancelar' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Resources' })).toBeTruthy()
   })
 })

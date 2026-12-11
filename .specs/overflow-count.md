@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 2558ce7bab3f96ceedba82a54dc15621ce26490793378a675678a63a1241946c
+checksum: 436e3ae28e3a40143dc85dc25f1337b8fbcf5f07b33e5cffb504fcffab4c7809
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # OverflowCount — Component Spec
@@ -16,7 +16,7 @@ last_updated: 2026-12-04
 
 Use OverflowCount for the '+N' that opens the hidden items of a truncated list; a plain number attached to something else is a Badge.
 
-A small `+N` chip that stands for the items a slot cannot show, and opens a popover with the whole list. It replaces the design sample's `DomainOverflowPopover`, the overflow badge of `TagListCell` and `WorkloadCell`, and the Console Kit's `OverflowCountButton`. The popover follows the overflow rule of `azion-ui-ux-heuristics`: a summary line (`12 domains`, `10 of 34 domains` while paged), a search box once the list holds more than 7 items, a scrolling list, a **Load N more** footer while items remain, a no-match line quoting the query, and a polite status region that announces the summary. Closing it clears the query and the paging.
+A small `+N` chip that stands for the items a slot cannot show, and opens a popover with the whole list. It replaces the design sample's `DomainOverflowPopover`, the overflow badge of `TagListCell` and `WorkloadCell`, and the Console Kit's `OverflowCountButton`. The popover follows the overflow rule of `azion-ui-ux-heuristics`: a summary line (`12 domains`, `10 of 34 domains` while paged), a search box once the list holds more than 7 items, a scrolling list, a **Load N more** footer while items remain, a no-match line quoting the query, and the summary announced through `useAnnouncer` after a search or Load more. Closing it clears the query and the paging.
 
 ## When to use
 
@@ -111,7 +111,7 @@ _none_
 - The trigger is a button named `Show all <count> <noun>` (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
 - On a coarse pointer the trigger answers a tap across 44px (an invisible `data-slot="touch-target"` layer, as `Button` has), while the chip keeps its drawn size.
 - Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more.
-- A polite `role="status"` region announces the summary after a search or Load more.
+- The summary is announced through `useAnnouncer` (the page's one polite live region) after a search or Load more; the popover renders no live region of its own.
 - A link that opens a new tab carries a visually hidden `(opens in a new tab)`.
 - The trigger stops its click from bubbling, so opening the list inside a clickable table row does not fire the row's `row-click`; the wrapper itself is not interactive and lets other clicks through.
 - Contrast: the secondary `Tag` and the muted summary meet 4.5:1 in both themes.

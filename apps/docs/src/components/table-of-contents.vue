@@ -69,7 +69,7 @@
             >
               <a
                 :href="`#${item.id}`"
-                class="text-body-sm text-(--text-muted) hover:text-(--text-default) focus-visible:outline-2 focus-visible:outline-(--ring-color)"
+                class="text-body-sm text-(--text-muted) rounded-(--shape-control) hover:text-(--text-default) focus-ring"
                 @click="onSelect($event, item)"
                 >{{ item.text }}</a
               >

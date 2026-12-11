@@ -4,9 +4,12 @@
   import Link from '@aziontech/ui/link'
   import { computed } from 'vue'
 
+  import type { CardFormIds } from '../change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradeTermsFieldProps {
+    /** The ids of the drawer's fields; the checkbox takes `terms`. */
+    ids: CardFormIds
     /** The upgrade request is in flight. */
     submitting: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -33,13 +36,13 @@
   >
     <Checkbox
       v-model="termsAccepted"
-      id="checkout-terms"
+      :id="ids.terms"
       name="terms"
       :disabled="submitting"
       @update:model-value="termsError = ''"
     />
     <Field.Content>
-      <Field.Label for="checkout-terms">
+      <Field.Label :for="ids.terms">
         {{ copy.termsAccept }}
         <Link
           href="https://example.com/terms"

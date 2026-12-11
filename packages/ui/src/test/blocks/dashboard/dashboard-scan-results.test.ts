@@ -17,7 +17,7 @@ const submission: ScanResultsSubmission = {
   size: 120000,
   source: 'upload',
   submitter: 'jane.doe',
-  lastSeen: '2026-11-10 14:00'
+  lastSeen: '2026-11-10T14:00:00Z'
 }
 
 describe('dashboard/dashboard-scan-results', () => {
@@ -31,6 +31,17 @@ describe('dashboard/dashboard-scan-results', () => {
     const view = render(ScanResults, { props: { submissions: [submission] } })
     expect(view.container.textContent).toContain('acme-contract.pdf')
     expect(view.container.textContent).not.toContain('quarterly-report.pdf')
+  })
+
+  it('formats the last-seen time for the locale instead of printing the raw string', async () => {
+    const view = render(ScanResults, { props: { submissions: [submission] } })
+    const time = await waitFor(() => {
+      const found = view.container.querySelector('[data-testid="table-cell-time__time"]')
+      if (!found) throw new Error('no time')
+      return found
+    })
+    expect(time.getAttribute('datetime')).toBe('2026-11-10T14:00:00.000Z')
+    expect(view.container.textContent).not.toContain('2026-11-10T14:00:00Z')
   })
 
   it('shows each size through FileSize, with the byte count as its machine value', () => {

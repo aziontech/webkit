@@ -27,13 +27,16 @@
     collapsible?: boolean
     /** Disables the button and its shortcut; `open` is not emitted. */
     disabled?: boolean
+    /** Why search is unavailable. While `disabled`, the button stays focusable and carries this text as its title. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<SearchTriggerProps>(), {
     label: '',
     shortcut: 'K',
     collapsible: false,
-    disabled: false
+    disabled: false,
+    disabledReason: ''
   })
 
   const emit = defineEmits<{
@@ -47,6 +50,8 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'search-trigger')
 
   const resolvedLabel = computed(() => props.label || t('searchTrigger.label'))
+
+  const reasoned = computed(() => props.disabled && !!props.disabledReason)
 
   const buttonEl = ref<HTMLButtonElement | null>(null)
   const labelEl = ref<HTMLElement | null>(null)
@@ -82,13 +87,13 @@
   const ROOT_CLASS =
     'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
     'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none enabled:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring ' +
-    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) disabled:cursor-not-allowed disabled:bg-(--bg-disabled) ' +
+    'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring ' +
+    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
     'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'
 
   const LABEL_CLASS =
-    'min-w-0 flex-1 truncate text-label-sm text-(--text-muted) group-disabled/search-trigger:text-(--text-disabled) ' +
+    'min-w-0 flex-1 truncate text-label-sm text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled) ' +
     'group-data-[collapsible=true]/search-trigger:hidden group-data-[collapsible=true]/search-trigger:@2xl:inline'
 </script>
 
@@ -114,13 +119,15 @@
       :data-testid="testId"
       :data-collapsible="collapsible ? 'true' : 'false'"
       :data-disabled="disabled ? '' : undefined"
-      :disabled="disabled"
+      :disabled="disabled && !reasoned"
+      :aria-disabled="reasoned || undefined"
+      :title="reasoned ? disabledReason : undefined"
       :aria-keyshortcuts="keyShortcuts"
       :class="ROOT_CLASS"
       @click="onClick"
     >
       <span
-        class="inline-flex shrink-0 items-center justify-center text-(--text-muted) group-disabled/search-trigger:text-(--text-disabled)"
+        class="inline-flex shrink-0 items-center justify-center text-(--text-muted) group-data-[disabled]/search-trigger:text-(--text-disabled)"
         aria-hidden="true"
         :data-testid="`${testId}__icon`"
       >

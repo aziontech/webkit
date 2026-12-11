@@ -4,6 +4,8 @@ export const PRODUCTION_CHECKLIST_COPY = {
   progress: (done: number, total: number) => `${done} of ${total}`,
   expand: 'Expand',
   expandLabel: 'Expand the production checklist',
+  loadError: (error: string) => `Couldn't load the checklist. ${error}`,
+  retry: 'Retry',
 
   stepDone: 'Done',
   stepNext: 'Next step',

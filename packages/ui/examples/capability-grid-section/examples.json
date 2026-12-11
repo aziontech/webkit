@@ -19,7 +19,7 @@
     },
     {
       "name": "Links",
-      "summary": "Six use cases with no points, each `item.href` linking its whole cell to the use case's page; the title sits at the start edge.",
+      "summary": "Six use cases with no points, each `item.href` linking its heading block to the use case's page; the title sits at the start edge.",
       "file": "links.vue"
     }
   ],

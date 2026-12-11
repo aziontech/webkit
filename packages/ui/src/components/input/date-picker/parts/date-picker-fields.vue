@@ -24,6 +24,7 @@
   const { t, locale } = useTranslate({ datePicker: en.datePicker })
 
   const ctx = inject(DatePickerInjectionKey, null)
+  const testId = ctx?.testId ?? 'date-picker'
 
   const mode = computed(() => ctx?.mode.value ?? 'single')
   const showTime = computed(() => ctx?.showTime.value ?? false)
@@ -107,6 +108,7 @@
       which,
       new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), hours, minutes)
     )
+    nextTick(syncFromDraft)
   }
 
   const commitTime = (which: 'start' | 'end', text: string) => {
@@ -134,7 +136,7 @@
   <div
     :data-inline-labels="inlineLabels || null"
     :class="ROOT_CLASS"
-    data-testid="date-picker__fields"
+    :data-testid="`${testId}__fields`"
   >
     <div class="flex flex-col gap-(--spacing-2xs) group-data-[inline-labels]/fields:contents">
       <label
@@ -167,7 +169,7 @@
             :disabled="disabled"
             :aria-label="startTimeLabel"
             :placeholder="t('datePicker.timePlaceholder')"
-            data-testid="date-picker__start-time"
+            :data-testid="`${testId}__start-time`"
             @update:model-value="commitTime('start', $event)"
           />
         </div>
@@ -208,7 +210,7 @@
             :disabled="disabled"
             :aria-label="t('datePicker.endTime')"
             :placeholder="t('datePicker.timePlaceholder')"
-            data-testid="date-picker__end-time"
+            :data-testid="`${testId}__end-time`"
             @update:model-value="commitTime('end', $event)"
           />
         </div>

@@ -18,6 +18,7 @@ export const FILE_BROWSER_COPY = {
   selectedCount: (count: number) => `${count} selected`,
   clearSelection: 'Clear selection',
   move: 'Move',
+  moveFoldersOnly: "Folders can't be moved. Select one or more files.",
 
   open: 'Open',
   download: 'Download',

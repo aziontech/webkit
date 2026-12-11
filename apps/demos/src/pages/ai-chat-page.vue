@@ -5,14 +5,13 @@
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
-  import { computed, ref, watch } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { computed, onBeforeUnmount, ref, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
 
   import {
     sampleAgentTools,
     sampleDiagnosisFields,
     sampleGenerativeActions,
-    sampleLongThread,
     sampleSuggestions
   } from '../blocks/ai-chat.sample'
   import AiChat from '../blocks/ai-chat.vue'
@@ -27,6 +26,7 @@
     purgeCache,
     renderUiClient
   } from '../lib/assistant-model'
+  import { chatThread, saveChatThread, startChat } from '../lib/copilot-chats'
 
   const {
     messages,
@@ -76,11 +76,51 @@
   }
 
   const route = useRoute()
+  const router = useRouter()
+  const chatIdOf = (value: unknown) => (typeof value === 'string' ? value : '')
+  const saveThread = (id: string) => {
+    if (id) saveChatThread(id, messages.value as unknown as AiChatMessage[])
+  }
+  const adopted = ref('')
+
   watch(
-    () => route.params.chatId,
-    (chatId) => setMessages(chatId ? toChat(sampleLongThread) : []),
+    () => chatIdOf(route.params.chatId),
+    (chatId, previous) => {
+      if (previous) saveThread(previous)
+      if (chatId && chatId === adopted.value) return
+      adopted.value = ''
+      setMessages(toChat(chatId ? chatThread(chatId) : []))
+    },
     { immediate: true }
   )
+
+  watch(
+    () => messages.value.length,
+    () => {
+      if (chatIdOf(route.params.chatId) || adopted.value) return
+      const first = messages.value.find((message) => message.role === 'user')
+      if (!first) return
+      const title = first.parts.map((part) => (part.type === 'text' ? part.content : '')).join('')
+      adopted.value = startChat(title || LABELS.heading)
+    }
+  )
+
+  watch(
+    () => Boolean(adopted.value) && !isLoading.value && !chatIdOf(route.params.chatId),
+    (ready) => {
+      if (ready) void router.replace(`/app/assistant/c/${adopted.value}`)
+    }
+  )
+
+  onBeforeUnmount(() => saveThread(chatIdOf(route.params.chatId)))
+
+  const newChat = () => {
+    if (!chatIdOf(route.params.chatId)) {
+      clear()
+      return
+    }
+    void router.push('/app/assistant')
+  }
   const modelKey = ref('auto')
   const toolKeys = ref<string[]>([])
 
@@ -176,7 +216,7 @@
     @retry="reload()"
     @edit="(_event, message, text) => edit(message, text)"
     @version-change="(next) => setMessages(toChat(next))"
-    @new-chat="clear()"
+    @new-chat="newChat"
   >
     <template #tool="{ call, result, status }">
       <GenerativeView

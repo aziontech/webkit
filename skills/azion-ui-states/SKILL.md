@@ -2,7 +2,7 @@
 name: azion-ui-states
 description: Every data-backed view in a @aziontech/ui app declares its full state surface — loading, empty, partial, error, success — not just the happy path, AND behaves correctly while an async action is in flight and when it fails. Use when building or reviewing any screen that fetches, filters, submits, or paginates. Maps each state to the shipped component (Skeleton, EmptyState, Alert), locks the scope off one flag while an action runs (trigger :loading + every field :disabled, released in finally), and reports request errors via toast.
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -408,15 +408,15 @@ Rules:
 ### The toast-vs-inline-field boundary (do not cross it)
 
 `toast` is for **request / system** errors. **Field validation is not.** A bad email, a missing
-required value, an out-of-range number stays **next to the field** with the field/message components
+required value, an out-of-range number stays **next to the field** with `Field` and `Field.Error`
 ([Forms](../azion-ui-form/SKILL.md), and `/azion-ui-ux-heuristics` for error placement) — validating before submit is error
 prevention, and it never fires a global toast.
 
-| Failure                                                  | Where it goes                                 |
-| -------------------------------------------------------- | --------------------------------------------- |
-| Field is invalid / required / malformed                  | inline `Field` + `message`, next to the field |
-| Request failed (network, 5xx, 4xx not tied to one field) | `toast.error` / `toast.promise`               |
-| Long request succeeded / started                         | `toast.success` (optional)                    |
+| Failure                                                  | Where it goes                                     |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| Field is invalid / required / malformed                  | inline `Field` + `Field.Error`, next to the field |
+| Request failed (network, 5xx, 4xx not tied to one field) | `toast.error` / `toast.promise`                   |
+| Long request succeeded / started                         | `toast.success` (optional)                        |
 
 Two more rows exist, and both are places a toast is **wrong**: a server rejection **scoped to one
 field** (→ a `Alert` in that field's own section + the field's `invalid` state) and anything on a
@@ -461,7 +461,7 @@ if you leave.' })`, not closable, no action. The failure is `toast.error` with `
   `<Toaster>` is mounted once, at the app root, never in a page. Never a silent `console.error`.
 - Hand-rolled "Nothing here" strings or bespoke spinners are forbidden when `EmptyState` / `Skeleton`
   / `Spinner` exist — resolve them via the MCP/catalog.
-- Field validation is inline (`Field` + `message`), never in this matrix and never a toast.
+- Field validation is inline (`Field` + `Field.Error`), never in this matrix and never a toast.
 - A page whose subject is missing (unknown route, missing record, 403, 429, 5xx) renders
   `state/state-error-page` inside the shell, never an `Alert` over an empty frame and never the
   framework's default error screen; every app ships the catch-all and the error boundary for it.
@@ -501,5 +501,5 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 - Every async action locks its scope off **one** flag: trigger `:loading`, every field `:disabled`.
 - The handler guards on the flag and releases it in `finally` (success **and** failure).
 - `<Toaster>` is mounted once, at the app root, and no page or view renders one; request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover (Retry where it applies).
-- Field validation stays inline (`Field` + `message`) — never a toast.
+- Field validation stays inline (`Field` + `Field.Error`) — never a toast.
 - Every state component came from the MCP/catalog, not a guessed or borrowed path.

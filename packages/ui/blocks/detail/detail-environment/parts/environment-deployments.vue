@@ -15,7 +15,7 @@
     EnvironmentDeploymentStatus
   } from '../detail-environment.vue'
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
-  import { DEPLOYMENT_STATUS } from '../lib/environment-vocabulary'
+  import { DEPLOYMENT_STATUS, deploymentStatusLabel } from '../lib/environment-vocabulary'
 
   export interface EnvironmentDeploymentsProps {
     /** The latest runs to this environment, newest first. */
@@ -123,7 +123,7 @@
               <StatusIndicator
                 :severity="DEPLOYMENT_STATUS[row.status as EnvironmentDeploymentStatus].severity"
                 :loading="DEPLOYMENT_STATUS[row.status as EnvironmentDeploymentStatus].loading"
-                :label="row.status"
+                :label="deploymentStatusLabel(copy, row.status as EnvironmentDeploymentStatus)"
               />
               <bdi
                 v-if="row.duration"

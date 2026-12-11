@@ -5,7 +5,9 @@
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Brand from '../../content/brand/brand.vue'
-  import StatusIndicator from '../../feedback/status-indicator/status-indicator.vue'
+  import StatusIndicator, {
+    type StatusIndicatorSeverity
+  } from '../../feedback/status-indicator/status-indicator.vue'
   import LanguageSelect from '../../input/language-select/language-select.vue'
   import Footer from '../../layout/footer/footer.vue'
   import FooterColumn from '../../layout/footer/footer-column/footer-column.vue'
@@ -62,6 +64,8 @@
     socials?: SiteFooterSectionSocial[]
     /** Line of the system status indicator; the indicator is not rendered when empty. */
     statusLabel?: string
+    /** The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. */
+    statusSeverity?: StatusIndicatorSeverity
     /**
      * BCP 47 tags of the languages offered, such as EN, PT-BR, ES; each shows its round flag and
      * its name in its own language, and the first one is selected until `v-model:language` holds
@@ -80,6 +84,7 @@
     columns: () => [],
     socials: () => [],
     statusLabel: '',
+    statusSeverity: undefined,
     languages: () => [],
     languageAriaLabel: ''
   })
@@ -172,9 +177,21 @@
         #status
       >
         <StatusIndicator
-          severity="success"
+          v-if="statusSeverity"
+          :severity="statusSeverity"
           :label="statusLabel"
         />
+        <span
+          v-else
+          :data-testid="`${testId}__status`"
+          class="inline-flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-default)"
+        >
+          <i
+            class="az az-wave-pulse text-(--text-muted)"
+            aria-hidden="true"
+          />
+          {{ statusLabel }}
+        </span>
       </template>
 
       <template

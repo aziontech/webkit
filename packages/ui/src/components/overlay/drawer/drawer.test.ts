@@ -831,6 +831,76 @@ describe('Drawer', () => {
       expect(panel()).not.toBeNull()
     })
   })
+
+  describe('attribute forwarding (root-element rule)', () => {
+    it('lands id, aria, data and click listeners on every part and keeps the context ids', async () => {
+      const PanelBody = (await import('../panel/panel-body.vue')).default
+      const PanelFooter = (await import('../panel/panel-footer.vue')).default
+      const onCloseClick = vi.fn()
+      const onTriggerClick = vi.fn()
+      const Tree = defineComponent({
+        components: {
+          Drawer,
+          DrawerTrigger,
+          DrawerContent,
+          DrawerTitle,
+          DrawerDescription,
+          DrawerClose,
+          PanelHeader,
+          PanelBody,
+          PanelFooter
+        },
+        setup: () => ({ onCloseClick, onTriggerClick }),
+        template: `
+          <Drawer id="root-id" :closable="false">
+            <DrawerTrigger id="trigger-id" data-track="open" @click="onTriggerClick">
+              <button type="button">Open</button>
+            </DrawerTrigger>
+            <DrawerContent>
+              <PanelHeader id="header-id" data-track="header">
+                <DrawerTitle id="ignored" data-track="title" class="title-extra">Rename</DrawerTitle>
+                <DrawerClose id="close-id" aria-describedby="close-hint" @click="onCloseClick" />
+              </PanelHeader>
+              <PanelBody id="body-id" data-track="body">
+                <DrawerDescription id="ignored-too" data-track="description">Pick a name.</DrawerDescription>
+              </PanelBody>
+              <PanelFooter id="footer-id" data-track="footer" />
+            </DrawerContent>
+          </Drawer>
+        `
+      })
+      const view = render(Tree)
+      await settle()
+      expect(view.getByTestId('drawer')).toHaveAttribute('data-slot', 'drawer')
+      expect(view.getByTestId('drawer').id).toBe('root-id')
+      const trigger = view.getByTestId('drawer-trigger')
+      expect(trigger.id).toBe('trigger-id')
+      expect(trigger).toHaveAttribute('data-track', 'open')
+
+      await fireEvent.click(view.getByRole('button', { name: 'Open' }))
+      await settle()
+      expect(onTriggerClick).toHaveBeenCalledTimes(1)
+
+      expect(byTestId('panel-header')?.id).toBe('header-id')
+      expect(byTestId('panel-body')?.id).toBe('body-id')
+      expect(byTestId('panel-footer')?.id).toBe('footer-id')
+      expect(byTestId('panel-footer')).toHaveAttribute('data-track', 'footer')
+      const title = byTestId('drawer-title')
+      expect(title).toHaveAttribute('data-track', 'title')
+      expect(title?.classList.contains('title-extra')).toBe(true)
+      expect(title?.id).not.toBe('ignored')
+      expect(byTestId('drawer-description')).toHaveAttribute('data-track', 'description')
+      expect(byTestId('drawer-description')?.id).not.toBe('ignored-too')
+
+      const close = byTestId('drawer-close') as HTMLElement
+      expect(close.id).toBe('close-id')
+      expect(close).toHaveAttribute('aria-describedby', 'close-hint')
+      await fireEvent.click(close)
+      await settle()
+      expect(onCloseClick).toHaveBeenCalledTimes(1)
+      expect(view.getByTestId('drawer')).toHaveAttribute('data-state', 'closed')
+    })
+  })
 })
 
 describeDialogPattern(Default)

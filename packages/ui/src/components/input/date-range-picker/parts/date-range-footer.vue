@@ -50,7 +50,7 @@
       :id="`${uid}-error`"
       role="alert"
       :data-testid="`${testId}__error`"
-      class="text-body-sm m-0 text-(--danger-foreground)"
+      class="text-body-sm m-0 text-(--text-danger)"
     >
       {{ error }}
     </p>

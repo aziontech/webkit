@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
   import IntegrationCard from '@aziontech/ui/integration-card'
@@ -41,6 +42,8 @@
     featured: boolean
     /** The applications it already runs on. */
     installedOn: string[]
+    /** Has a settings page at the Configure link; false hides Configure in the drawer. Defaults to true. */
+    configurable?: boolean
   }
 
   /** What an install sends. */
@@ -61,6 +64,8 @@
     applications?: string[]
     /** The catalog is loading: the search disables and skeleton tiles hold the grid. */
     loading?: boolean
+    /** Why the catalog could not load; a danger alert with Retry replaces the catalog. */
+    loadError?: string
     /** The install request is in flight: Install spins, the field locks and the progress toast shows. */
     installing?: boolean
     /** Why the last install failed, shown in the danger alert and the failure toast with Reinstall. */
@@ -81,6 +86,7 @@
     integrations: undefined,
     applications: undefined,
     loading: false,
+    loadError: '',
     installing: false,
     error: '',
     installedApplication: '',
@@ -93,6 +99,8 @@
   const emit = defineEmits<{
     select: [event: MouseEvent, integration: MarketplaceIntegration]
     install: [event: Event, payload: MarketplaceInstall]
+    'open-application': [event: MouseEvent, payload: MarketplaceInstall]
+    retry: [event: MouseEvent]
   }>()
 
   const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
@@ -103,7 +111,7 @@
   }))
 
   const source = computed<MarketplaceIntegration[]>(
-    () => props.integrations ?? (props.loading ? [] : sampleIntegrations)
+    () => props.integrations ?? (props.loading || props.loadError ? [] : sampleIntegrations)
   )
   const catalog = ref<MarketplaceIntegration[]>([])
   watch(
@@ -181,6 +189,7 @@
     error: () => props.error,
     installedApplication: () => props.installedApplication,
     onInstall: (event, payload) => emit('install', event, payload),
+    onOpenApplication: (event, payload) => emit('open-application', event, payload),
     copy
   })
 
@@ -232,6 +241,37 @@
             />
             <IntegrationTilesLoading />
           </section>
+          <div
+            v-else-if="loadError"
+            class="pt-(--layout-group-gap)"
+          >
+            <Alert
+              severity="danger"
+              :label="loadError"
+              :action-label="copy.retry"
+              @action="(event: MouseEvent) => emit('retry', event)"
+            />
+          </div>
+          <EmptyState
+            v-else-if="catalog.length === 0"
+            class="mt-(--layout-group-gap)"
+            size="medium"
+            icon="az az-marketplace"
+            :title="copy.emptyTitle"
+            :description="copy.emptyDescription"
+          >
+            <template #actions>
+              <Button
+                :label="copy.documentation"
+                :aria-label="copy.documentationAriaLabel"
+                icon="az az-book"
+                variant="outline"
+                size="small"
+                href="https://example.com/docs/marketplace"
+                target="_blank"
+              />
+            </template>
+          </EmptyState>
           <div
             v-else
             class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"

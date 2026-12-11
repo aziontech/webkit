@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TItem extends object = Record<string, unknown>">
-  import { computed, useAttrs, useId } from 'vue'
+  import { computed, type FunctionalComponent, useAttrs, useId } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
@@ -81,10 +81,6 @@
 
   const toggle = (item: TItem, value: boolean): void => {
     const key = keyOf(item)
-    if (props.selectionMode === 'single') {
-      setSelected(value ? [key] : [])
-      return
-    }
     const rest = selected.value.filter((k) => k !== key)
     setSelected(value ? [...rest, key] : rest)
   }
@@ -108,6 +104,19 @@
   )
 
   const headerId = (index: number): string => `${uid}-card-${index}`
+
+  const Passthrough: FunctionalComponent = (_, { slots }) => slots['default']?.()
+  const singleGroup = computed(() =>
+    props.selectionMode === 'single'
+      ? {
+          modelValue: selected.value[0] ?? '',
+          name: `${uid}-selection`,
+          'aria-label': props.ariaLabel || t('cardList.label'),
+          'data-testid': `${testId.value}__select`,
+          'onUpdate:modelValue': (key: unknown) => setSelected([String(key)])
+        }
+      : null
+  )
   const SKELETONS = 6
   const SKELETON_CARD_CLASS =
     'flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) ' +
@@ -200,81 +209,79 @@
       </template>
     </EmptyState>
 
-    <ul
+    <component
+      :is="singleGroup ? RadioGroup : Passthrough"
       v-else-if="items.length > 0"
-      :aria-label="ariaLabel || t('cardList.label')"
-      :data-testid="`${testId}__list`"
-      class="grid grid-cols-1 gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
+      v-bind="singleGroup ?? {}"
     >
-      <template
-        v-for="chunk in chunks"
-        :key="chunk.index"
+      <ul
+        :aria-label="ariaLabel || t('cardList.label')"
+        :data-testid="`${testId}__list`"
+        class="grid grid-cols-1 gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
       >
-        <li
-          v-if="!chunk.mounted"
-          :ref="(el) => observe(el, chunk.index)"
-          :data-chunk="chunk.index"
-          aria-hidden="true"
-          class="col-span-full"
-          :style="{ height: `${chunk.estimatedHeight}px` }"
-        />
-        <template v-else>
+        <template
+          v-for="chunk in chunks"
+          :key="chunk.index"
+        >
           <li
-            v-for="{ item, index, key, on } in chunk.items.map((entry) => ({
-              ...entry,
-              on: selectedSet.has(entry.key)
-            }))"
-            :key="key"
-            :data-testid="`${testId}__card`"
-            :data-selected="on || null"
-            :data-state="on ? 'selected' : 'unselected'"
-            :class="CARD_CLASS"
-          >
-            <div class="flex min-w-0 items-start gap-(--spacing-sm)">
+            v-if="!chunk.mounted"
+            :ref="(el) => observe(el, chunk.index)"
+            :data-chunk="chunk.index"
+            aria-hidden="true"
+            class="col-span-full"
+            :style="{ height: `${chunk.estimatedHeight}px` }"
+          />
+          <template v-else>
+            <li
+              v-for="{ item, index, key, on } in chunk.items.map((entry) => ({
+                ...entry,
+                on: selectedSet.has(entry.key)
+              }))"
+              :key="key"
+              :data-testid="`${testId}__card`"
+              :data-selected="on || null"
+              :data-state="on ? 'selected' : 'unselected'"
+              :class="CARD_CLASS"
+            >
+              <div class="flex min-w-0 items-start gap-(--spacing-sm)">
+                <div
+                  :id="headerId(index)"
+                  class="min-w-0 flex-1 text-label-md text-(--text-default)"
+                >
+                  <slot
+                    name="header"
+                    :item="item"
+                    :index="index"
+                    :selected="on"
+                  />
+                </div>
+                <Checkbox
+                  v-if="selectionMode === 'multiple'"
+                  :model-value="on"
+                  :aria-labelledby="headerId(index)"
+                  :data-testid="`${testId}__select`"
+                  @update:model-value="(value: unknown) => toggle(item, !!value)"
+                />
+                <RadioGroupItem
+                  v-else-if="selectionMode === 'single'"
+                  :value="key"
+                  :aria-labelledby="headerId(index)"
+                />
+              </div>
               <div
-                :id="headerId(index)"
-                class="min-w-0 flex-1 text-label-md text-(--text-default)"
+                class="flex min-w-0 flex-col gap-(--spacing-xs) text-body-sm text-(--text-default)"
               >
                 <slot
-                  name="header"
                   :item="item"
                   :index="index"
                   :selected="on"
                 />
               </div>
-              <Checkbox
-                v-if="selectionMode === 'multiple'"
-                :model-value="on"
-                :aria-labelledby="headerId(index)"
-                :data-testid="`${testId}__select`"
-                @update:model-value="(value: unknown) => toggle(item, !!value)"
-              />
-              <RadioGroup
-                v-else-if="selectionMode === 'single'"
-                :model-value="selected[0] ?? ''"
-                :name="`${uid}-selection`"
-                :data-testid="`${testId}__select`"
-                @update:model-value="toggle(item, true)"
-              >
-                <RadioGroupItem
-                  :value="key"
-                  :aria-labelledby="headerId(index)"
-                />
-              </RadioGroup>
-            </div>
-            <div
-              class="flex min-w-0 flex-col gap-(--spacing-xs) text-body-sm text-(--text-default)"
-            >
-              <slot
-                :item="item"
-                :index="index"
-                :selected="on"
-              />
-            </div>
-          </li>
+            </li>
+          </template>
         </template>
-      </template>
-    </ul>
+      </ul>
+    </component>
 
     <div
       v-else

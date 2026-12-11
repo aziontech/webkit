@@ -87,10 +87,24 @@ describe('account/account-payment-method-card', () => {
   it('cancels the edit on Escape and returns focus to Change', async () => {
     const view = render(AccountPaymentMethodCard)
     await userEvent.click(view.getByRole('button', { name: 'Change' }))
-    await waitFor(() => expect(document.activeElement?.id).toBe('card-holder'))
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Cardholder name/)))
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(view.getByText('Ending in 8888')).toBeTruthy())
     expect(view.queryByRole('form', { name: 'Change payment method' })).toBeNull()
-    await waitFor(() => expect(document.activeElement?.id).toBe('card-change'))
+    await waitFor(() =>
+      expect(document.activeElement).toBe(view.getByRole('button', { name: 'Change' }))
+    )
+  })
+
+  it('gives each card its own ids, so two cards on a page focus their own fields', async () => {
+    const first = render(AccountPaymentMethodCard)
+    const second = render(AccountPaymentMethodCard)
+    await userEvent.click(second.getAllByRole('button', { name: 'Change' })[1])
+    const holders = second.getAllByLabelText(/Cardholder name/)
+    expect(holders).toHaveLength(1)
+    await waitFor(() => expect(document.activeElement).toBe(holders[0]))
+    const ids = [...document.querySelectorAll('[id]')].map((node) => node.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    first.unmount()
   })
 })

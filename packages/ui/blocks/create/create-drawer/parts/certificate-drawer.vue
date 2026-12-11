@@ -46,7 +46,7 @@
 
   const emit = defineEmits<{
     /** A valid Create certificate, with the parsed expiry: run the request, then close the drawer and confirm it. */
-    submit: [values: CertificateForm & { name: string; notAfter: Date }]
+    submit: [event: Event, values: CertificateForm & { name: string; notAfter: Date }]
   }>()
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
@@ -155,7 +155,7 @@
       formEl?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return
     }
-    emit('submit', { ...form, name: form.name.trim(), notAfter: certificate.notAfter })
+    emit('submit', event, { ...form, name: form.name.trim(), notAfter: certificate.notAfter })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({

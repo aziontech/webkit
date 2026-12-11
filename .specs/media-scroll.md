@@ -4,9 +4,9 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 25ed44349206a11059d2bbbb5eb534f218b3d10af3d4af7b4dafbc5e7bbba450
+checksum: 1f2c36f5f87b2924b69086cc962a28dcecb6be9c849571fdf167072e2c3c1b0c
 created: 2026-09-25
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # MediaScroll — Component Spec
@@ -122,7 +122,7 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 - Visual states: `default`, `hover`, `focus-visible` on each claim's title control
 - `data-active` marks the open claim; it holds the plain text tone and shows its description
-- `data-completed` marks every claim already read; they collapse to their title and rest at a muted tone, further dimmed so the read part of the run is legible at a glance, stacked above the open one
+- `data-completed` marks every claim already read; they collapse to their title and rest at the muted text tone (`--text-muted`, never faded with opacity, so the title keeps its contrast), stacked above the open one
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
 - The media frame shows exactly one medium: the outgoing one leaves as the incoming one mounts
@@ -137,7 +137,7 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 | Trigger                                                | Animation / Transition                                                                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | a claim opens or collapses as the scroll moves         | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| a claim dims as it is read past                        | `transition-[color,opacity] duration-moderate-01 ease-out`                                                                          | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| a claim dims as it is read past                        | `transition-colors duration-moderate-01 ease-out`                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | the open claim's description arrives, after its title  | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 | the open claim's actions arrive, after its description | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
 | the medium for the newly open claim arrives            | `animate-fade-in`                                                                                                                   | semantic (fade-in)                                     | `motion-reduce:animate-none`    |

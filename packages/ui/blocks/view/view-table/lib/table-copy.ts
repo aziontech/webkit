@@ -58,6 +58,13 @@ export const TABLE_COPY = {
   redeploy: 'Redeploy',
   promoteToProduction: 'Promote to production',
   promote: 'Promote',
+  promoteAlreadyProduction: 'This deployment already runs in production.',
+  promoteNotReady: 'Only a ready deployment can be promoted.',
+  deploymentReady: 'Ready',
+  deploymentBuilding: 'Building',
+  deploymentFailed: 'Failed',
+  deploymentQueued: 'Queued',
+  deploymentCanceled: 'Canceled',
   promoteDescription: (version: string, project: string) =>
     `${version} becomes the current production deployment of ${project}, in place of the one serving traffic now.`,
   redeployQueued: (version: string) => `${version} queued for redeploy.`,

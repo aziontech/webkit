@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: d2570162b914e153023ca6e61119ed067bd96fc2eea72351494950369d91e188
+checksum: 3e13e3437395ce7f3cea3f86701b4ffcca07c37e6541d64a7c47e38467d52be3
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-12-11
 ---
 
 # DocCard — Component Spec
@@ -121,7 +121,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 - Visible focus: a linked card takes `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the anchor root.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it. A card with no `href` is not focusable and not announced as interactive.
 - ARIA: the accessible name is the card's own title text — the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
-- A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
+- A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noopener noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - Touch target: the whole tile is the hit area, comfortably over 40×40 px.
 - A link that opens a new tab (`target="_blank"`) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.

@@ -34,12 +34,12 @@
   <IconButton
     data-slot="drawer-close"
     v-if="ctx"
+    v-bind="attrs"
     icon="az az-x"
     variant="outline"
     size="small"
     :ariaLabel="props.ariaLabel || t('drawer.close')"
     :data-testid="testId"
-    :class="attrs.class"
     @click="onClick"
   />
 </template>

@@ -28,6 +28,7 @@ describe('CardGrid', () => {
       const root = getByTestId(TESTID)
 
       expect(root).toBeInTheDocument()
+      expect(root).toHaveAttribute('data-slot', 'card-grid')
       expect(root).toHaveAttribute('data-variant', 'gap')
       expect(root).toHaveAttribute('data-columns', '3')
       expect(root).toHaveAttribute('data-mobile-columns', '1')

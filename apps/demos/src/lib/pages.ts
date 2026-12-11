@@ -88,7 +88,10 @@ function focusPage(): boolean {
 
 export function focusLink(href: string) {
   globalThis.requestAnimationFrame(() => {
-    const link = href ? document.querySelector<HTMLElement>(`main a[href="${href}"]`) : null
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+    const link = href
+      ? document.querySelector<HTMLElement>(`main a[href="${href}"], main a[href="${base}${href}"]`)
+      : null
     if (link) link.focus({ preventScroll: false })
     else focusPage()
   })

@@ -2,6 +2,7 @@
   import { computed, provide, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
+  import { attrsWithoutClass } from '../parts/attrs-without-class'
   import { PanelInjectionKey, type PanelSize } from './injection-key'
 
   defineOptions({
@@ -48,6 +49,8 @@
 
 <template>
   <div
+    data-slot="panel"
+    v-bind="attrsWithoutClass(attrs)"
     :data-width="width"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

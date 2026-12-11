@@ -1,12 +1,15 @@
-import type { InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey } from 'vue'
 
 export type ItemVariant = 'default' | 'outline' | 'muted' | 'inline' | 'option'
 export type ItemSize = 'small' | 'medium'
 
 export interface ItemContext {
-  testId: string
-  variant: ItemVariant
-  size: ItemSize
+  /** The Item's test id; a custom part derives its own from it. */
+  testId: ComputedRef<string>
+  /** The Item's resolved variant, after a list container forces one. */
+  variant: ComputedRef<ItemVariant>
+  /** The Item's density. */
+  size: ComputedRef<ItemSize>
 }
 
 export const ItemInjectionKey: InjectionKey<ItemContext> = Symbol('Item')

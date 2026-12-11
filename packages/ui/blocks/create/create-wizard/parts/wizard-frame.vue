@@ -36,10 +36,13 @@
     >
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   const props = withDefaults(defineProps<WizardFrameProps>(), {
     loading: false,
+    homeHref: '/home',
     labels: () => ({})
   })
 
@@ -107,7 +110,7 @@
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           :aria-label="copy.home"
         >
           <Brand

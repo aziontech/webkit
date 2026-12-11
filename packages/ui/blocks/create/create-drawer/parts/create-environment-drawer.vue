@@ -59,7 +59,7 @@
     /** A valid Add domain: run the request, then close the drawer and confirm it. */
     submit: [event: Event, values: CreateDrawerSubmission]
     /** A valid Create environment: run the request, then add it to `environments`. */
-    'create-environment': [values: CreateEnvironmentValues]
+    'create-environment': [event: Event, values: CreateEnvironmentValues]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -142,9 +142,9 @@
     return !environmentErrors.name && !environmentErrors.cidrs && !environmentErrors.branchMatch
   }
 
-  const submitEnvironment = () => {
+  const submitEnvironment = (event: Event) => {
     if (environmentSubmitting.value || !validateEnvironment()) return
-    emit('create-environment', { ...environment, name: environment.name.trim() })
+    emit('create-environment', event, { ...environment, name: environment.name.trim() })
   }
 
   const { guard: environmentGuard, onOpenChange: onEnvironmentOpenChange } = useDrawerGuard({

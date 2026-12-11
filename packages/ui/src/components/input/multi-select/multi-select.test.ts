@@ -1080,6 +1080,18 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
+    it('outlines the chips trigger with the field outline token, like the summary trigger', async () => {
+      const { container } = render(FieldHarness)
+      await nextTick()
+      const trigger = container.querySelector('[data-testid="multi-select-trigger"]')
+      expect(trigger?.classList.contains('border-(--border-input)')).toBe(true)
+      expect(trigger?.classList.contains('border-(--border-default)')).toBe(false)
+      expect(trigger?.classList.contains('data-[disabled]:hover:border-(--border-input)')).toBe(
+        true
+      )
+      cleanupTeleported()
+    })
+
     it('removing a chip updates the model without opening the panel', async () => {
       const { container, getByRole } = render(FieldHarness)
       await nextTick()

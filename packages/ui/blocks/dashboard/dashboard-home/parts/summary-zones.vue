@@ -9,13 +9,17 @@
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import { sampleSummaryZones, type SummaryZone } from '../sample'
+  import type { SummaryZone, SummaryZoneStatus } from '../sample'
+
+  /** An action picked from a zone row's menu. */
+  export type SummaryZoneAction = 'view' | 'edit' | 'delete'
 
   export interface SummaryZonesProps {
+    /** The resources changed last. */
+    zones: SummaryZone[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
@@ -24,9 +28,18 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    'row-action': [event: Event, payload: { value: SummaryZoneAction; zone: SummaryZone }]
+  }>()
+
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
-  const zones = sampleSummaryZones
+  const headingId = useId()
+
+  const statusLabel = computed<Record<SummaryZoneStatus, string>>(() => ({
+    active: copy.value.zoneActive,
+    inactive: copy.value.zoneInactive
+  }))
 
   const zoneColumns = computed<TableColumn[]>(() => [
     {
@@ -47,25 +60,18 @@
     { id: 'actions', type: 'action', hideable: false }
   ])
 
-  const onZoneAction = (value: string | number, row: SummaryZone) => {
-    const messages: Record<string, (name: string) => string> = {
-      view: copy.value.zoneOpening,
-      edit: copy.value.zoneEditing,
-      delete: copy.value.zoneDeleting
-    }
-    const message = messages[String(value)] ?? copy.value.zoneOpening
-    toast.info(message(row.name), { description: copy.value.zoneIdDescription(row.id) })
-  }
+  const onZoneAction = (event: Event, value: string | number, zone: SummaryZone) =>
+    emit('row-action', event, { value: String(value) as SummaryZoneAction, zone })
 </script>
 
 <template>
   <section
-    aria-labelledby="summary-resources"
+    :aria-labelledby="headingId"
     class="flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <div class="flex items-center gap-(--spacing-xs)">
       <h2
-        id="summary-resources"
+        :id="headingId"
         class="text-title-sm text-(--text-default)"
       >
         {{ copy.summaryResources }}
@@ -92,8 +98,8 @@
           </template>
           <template #cell-status="{ value }">
             <Tag
-              :label="value"
-              :severity="value === 'Active' ? 'success' : 'neutral'"
+              :label="statusLabel[value as SummaryZoneStatus]"
+              :severity="value === 'active' ? 'success' : 'neutral'"
               size="small"
             />
           </template>
@@ -106,7 +112,7 @@
           <template #cell-actions="{ row }">
             <TableCellActions
               :name="row.name"
-              @select="(_event, value) => onZoneAction(value, row)"
+              @select="(event, value) => onZoneAction(event, value, row)"
             >
               <DropdownMenuGroup>
                 <DropdownMenuItem

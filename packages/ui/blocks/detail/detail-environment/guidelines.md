@@ -33,11 +33,11 @@ When `error` is set, a danger `Alert` with the message and Retry takes the body 
 
 ### D. Deployments — `Subheader`, `DataTable`, `TableCellLink`, `Tag`, `TableCellTime`, `EmptyState`, `Button` (required)
 
-`parts/environment-deployments.vue`: a `Subheader` "Deployments" with an outlined View all that opens the deployments list filtered by this environment's ID, over a flush card holding a `DataTable` of the latest runs: Version as a `TableCellLink` with a Current `Tag` on the run that serves, Status as a `StatusIndicator` (a spinner while Building) with the duration, and Deployed as `TableCellTime` with the author. Clicking a row, or Enter on it, emits `deployment-click`. With no run, the card holds a medium `EmptyState`, "Nothing deployed to staging yet", with the primary Deploy.
+`parts/environment-deployments.vue`: a `Subheader` "Deployments" with an outlined View all that opens the deployments list filtered by this environment's ID, over a flush card holding a `DataTable` of the latest runs: Version as a `TableCellLink` with a Current `Tag` on the run that serves, Status as a `StatusIndicator` (a spinner while `running`) with the duration, its word read from the catalog by `deploymentStatusLabel` (the keys `success`, `running`, `pending`, `error`, `canceled` read Ready, Building, Queued, Failed, Canceled), and Deployed as `TableCellTime` with the author. Clicking a row, or Enter on it, emits `deployment-click`. With no run, the card holds a medium `EmptyState`, "Nothing deployed to staging yet", with the primary Deploy.
 
 ### E. Domains — `TableCellStatus` (required)
 
-`parts/environment-domains.vue`: a `Subheader` "Domains" with an outlined Add domain (the `add-domain` event; the app opens the create-drawer's Add domain), over a `DataTable`: Domain as an external `TableCellLink` with copy, Certificate, and Status as `TableCellStatus` (Active, Pending validation, Failed). With none, an `EmptyState` with the primary Add domain.
+`parts/environment-domains.vue`: a `Subheader` "Domains" with an outlined Add domain (the `add-domain` event; the app opens the create-drawer's Add domain), over a `DataTable`: Domain as an external `TableCellLink` with copy, Certificate, and Status as `TableCellStatus` (the keys `active`, `pending`, `error`, read Active, Pending validation, Failed from the catalog by `domainStatusLabel`, so `labels` translates them). With none, an `EmptyState` with the primary Add domain.
 
 ### F. Settings form — `SettingsGroup`, `SettingsRow`, `Item`, `Input`, `Textarea`, `Select`, `Switch`, `FieldError` (required)
 

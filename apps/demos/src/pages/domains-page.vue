@@ -13,7 +13,7 @@
     _event: Event,
     { value, domain }: { value: DropdownMenuItemValue; domain: DomainsCardDomain }
   ) => {
-    if (value === 'edit') router.push('/app/workloads')
+    if (value === 'edit') router.push('/app/workloads/storefront')
     if (value === 'delete') {
       removeDomain(domain.id)
       toast.success(`${domain.domain} was removed.`, { closable: true })

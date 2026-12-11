@@ -79,12 +79,19 @@ describe('OverflowCount', () => {
     expect(loadMore.textContent).toContain('Load 10 more')
     await fireEvent.click(loadMore)
     expect(allByTestId('overflow-count__item')).toHaveLength(20)
+    await waitFor(() =>
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('20 of 33 tags')
+    )
 
     const search = byTestId('overflow-count__search') as HTMLInputElement
     await userEvent.fill(search, 'tag-3')
     await waitFor(() => expect(allByTestId('overflow-count__item')).toHaveLength(5))
     expect(byTestId('overflow-count__summary')!.textContent).toContain('5 of 33 tags')
     expect(byTestId('overflow-count__load-more')).toBeNull()
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('5 of 33 tags')
+    expect(
+      document.body.querySelector('[data-testid="overflow-count__popover__panel"] [role="status"]')
+    ).toBeNull()
 
     await userEvent.fill(search, 'nothing')
     await waitFor(() => expect(byTestId('overflow-count__no-match')).not.toBeNull())

@@ -27,6 +27,13 @@
 
   const props = withDefaults(defineProps<DeviceGroupsTabProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    /** Refresh was pressed above the list. */
+    refresh: [event: MouseEvent]
+    /** Columns was pressed above the list. */
+    columns: [event: MouseEvent]
+  }>()
+
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const groupColumns = computed<TableColumn[]>(() => [
@@ -137,6 +144,8 @@
             :table="tableEl"
             csv-filename="web-app-device-groups.csv"
             :labels="labels"
+            @refresh="(event) => emit('refresh', event)"
+            @columns="(event) => emit('columns', event)"
           />
           <Card :padded="false">
             <template #default>

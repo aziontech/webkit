@@ -17,7 +17,7 @@
     blocked: boolean
     /** The period is loading. */
     loading: boolean
-    /** Why the period could not load; shows a danger alert with Retry. */
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<SecurityCopy>

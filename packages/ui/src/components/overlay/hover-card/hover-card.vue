@@ -176,6 +176,7 @@
 
 <template>
   <span
+    data-slot="hover-card"
     v-bind="attrs"
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"

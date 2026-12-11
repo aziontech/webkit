@@ -45,6 +45,14 @@ describe('EmptyState', () => {
     expect(getByTestId('empty-state').getAttribute('role')).toBe('status')
   })
 
+  it('lets a host that announces the state itself replace the live role', () => {
+    const view = render(EmptyState, {
+      props: { title: 'Could not load', severity: 'danger' },
+      attrs: { role: 'none' }
+    })
+    expect(view.getByTestId('empty-state').getAttribute('role')).toBe('none')
+  })
+
   it('honours a consumer-supplied data-testid across the whole subtree', () => {
     const { getByTestId } = within(
       render(EmptyState, {

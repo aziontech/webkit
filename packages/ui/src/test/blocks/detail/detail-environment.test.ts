@@ -36,6 +36,17 @@ describe('detail/detail-environment block', () => {
     expect(text()).toContain('qa.example.com')
   })
 
+  it('reads the deployment and domain status words from the catalog', async () => {
+    const view = render(DetailEnvironment, {
+      props: {
+        labels: { deploymentReady: 'Pronto', domainPendingValidation: 'Validação pendente' }
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('Pronto'))
+    expect(view.container.textContent).toContain('Validação pendente')
+    expect(view.container.textContent).not.toContain('Pending validation')
+  })
+
   it('shows the empty deployments and domains and emits their actions', async () => {
     const view = render(DetailEnvironment, {
       props: {

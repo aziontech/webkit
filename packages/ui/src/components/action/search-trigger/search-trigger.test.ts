@@ -156,6 +156,23 @@ describe('SearchTrigger', () => {
       expect(emitted('open')).toBeUndefined()
     })
 
+    it('stays in the tab order with a disabled reason, shows it as the title and does not emit open', async () => {
+      const user = userEvent.setup()
+      const { getByTestId, emitted } = render(SearchTrigger, {
+        props: { disabled: true, disabledReason: 'Search is indexing' }
+      })
+      const root = getByTestId('search-trigger')
+      expect(root.hasAttribute('disabled')).toBe(false)
+      expect(root).toHaveAttribute('aria-disabled', 'true')
+      expect(root).toHaveAttribute('title', 'Search is indexing')
+      expect(root).toHaveAttribute('data-disabled')
+      await user.tab()
+      expect(document.activeElement).toBe(root)
+      await user.keyboard('{Enter}')
+      await user.click(root)
+      expect(emitted('open')).toBeUndefined()
+    })
+
     const press = (init: globalThis.KeyboardEventInit) => {
       const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
       document.body.dispatchEvent(event)

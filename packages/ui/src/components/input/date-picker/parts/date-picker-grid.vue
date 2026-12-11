@@ -45,15 +45,17 @@
     new Intl.DateTimeFormat(intlLocale(locale.value), { year: 'numeric' }).format(
       new Date(year, 0, 1)
     )
-  const weekdayLabels = computed(() =>
-    Array.from({ length: 7 }, (_, day) =>
-      new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'narrow' }).format(
-        new Date(2023, 0, day + 1)
-      )
-    )
-  )
+  const weekdayLabels = computed(() => {
+    const narrow = new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'narrow' })
+    const long = new Intl.DateTimeFormat(intlLocale(locale.value), { weekday: 'long' })
+    return Array.from({ length: 7 }, (_, day) => {
+      const date = new Date(2023, 0, day + 1)
+      return { narrow: narrow.format(date), long: long.format(date) }
+    })
+  })
 
   const ctx = inject(DatePickerInjectionKey, null)
+  const testId = ctx?.testId ?? 'date-picker'
   const now = (): Date => ctx?.now?.() ?? new Date(localeContext?.now?.value ?? Date.now())
 
   const size = computed(() => ctx?.size.value ?? 'medium')
@@ -119,8 +121,16 @@
     goToMonth(year, clampMonth(year, viewMonth.value, min(), max()))
   }
 
+  const pageOutOfBounds = (step: number, byYear = false): boolean =>
+    byYear
+      ? monthOutOfBounds(viewYear.value + step, viewMonth.value, min(), max())
+      : monthOutOfBounds(viewYear.value, viewMonth.value + step, min(), max())
+
+  const previousDisabled = computed(() => disabledAll.value || pageOutOfBounds(-1))
+  const nextDisabled = computed(() => disabledAll.value || pageOutOfBounds(1))
+
   const turnPage = (step: number, byYear = false) => {
-    if (disabledAll.value) return
+    if (disabledAll.value || pageOutOfBounds(step, byYear)) return
     if (byYear) goToMonth(viewYear.value + step, viewMonth.value)
     else goToMonth(viewYear.value, viewMonth.value + step)
   }
@@ -174,13 +184,13 @@
 
   const gridEl = ref<globalThis.HTMLElement | null>(null)
 
-  const { activeTime, previewTime, selectDay, onDayKeydown } = useDatePickerGridFocus(
-    ctx,
-    inMonthDays,
-    gridEl,
-    showMonthOf,
-    turnPage
-  )
+  const { activeTime, previewTime, selectDay, onDayKeydown, focusActiveCell } =
+    useDatePickerGridFocus(ctx, inMonthDays, gridEl, showMonthOf, turnPage)
+
+  const onArrowClick = (step: number) => {
+    turnPage(step)
+    if (step < 0 ? previousDisabled.value : nextDisabled.value) focusActiveCell()
+  }
   const DAY_CLASS =
     'flex items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-surface-raised) ' +
@@ -197,21 +207,21 @@
 <template>
   <div
     ref="gridEl"
-    data-testid="date-picker__grid"
+    :data-testid="`${testId}__grid`"
     class="flex flex-col items-start gap-(--spacing-md)"
   >
     <div
       class="flex w-full items-center justify-between gap-(--spacing-2xs)"
-      data-testid="date-picker__caption"
+      :data-testid="`${testId}__caption`"
     >
       <IconButton
         icon="az az-chevron-left"
         variant="ghost"
         size="small"
-        data-testid="date-picker__previous-month"
-        :disabled="disabledAll"
+        :data-testid="`${testId}__previous-month`"
+        :disabled="previousDisabled"
         :aria-label="t('datePicker.previousMonth')"
-        @click="turnPage(-1)"
+        @click="onArrowClick(-1)"
       />
 
       <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center">
@@ -221,11 +231,11 @@
           size="small"
           :disabled="disabledAll"
           :aria-label="t('datePicker.month')"
-          data-testid="date-picker__month"
+          :data-testid="`${testId}__month`"
           @update:model-value="pickMonth"
         >
-          <SelectTrigger data-testid="date-picker__month-trigger" />
-          <SelectContent data-testid="date-picker__month-list">
+          <SelectTrigger :data-testid="`${testId}__month-trigger`" />
+          <SelectContent :data-testid="`${testId}__month-list`">
             <SelectItem
               v-for="(name, month) in monthNames"
               :key="month"
@@ -241,11 +251,11 @@
           size="small"
           :disabled="disabledAll"
           :aria-label="t('datePicker.year')"
-          data-testid="date-picker__year"
+          :data-testid="`${testId}__year`"
           @update:model-value="pickYear"
         >
-          <SelectTrigger data-testid="date-picker__year-trigger" />
-          <SelectContent data-testid="date-picker__year-list">
+          <SelectTrigger :data-testid="`${testId}__year-trigger`" />
+          <SelectContent :data-testid="`${testId}__year-list`">
             <SelectItem
               v-for="year in yearOptions"
               :key="year"
@@ -260,10 +270,10 @@
         icon="az az-chevron-right"
         variant="ghost"
         size="small"
-        data-testid="date-picker__next-month"
-        :disabled="disabledAll"
+        :data-testid="`${testId}__next-month`"
+        :disabled="nextDisabled"
         :aria-label="t('datePicker.nextMonth')"
-        @click="turnPage(1)"
+        @click="onArrowClick(1)"
       />
     </div>
 
@@ -299,7 +309,8 @@
                 :data-size="size"
                 class="text-label-sm flex items-start justify-center text-(--text-muted) data-[size=small]:w-8 data-[size=medium]:w-9 data-[size=large]:w-10"
               >
-                {{ weekday }}
+                <span aria-hidden="true">{{ weekday.narrow }}</span>
+                <span class="sr-only">{{ weekday.long }}</span>
               </span>
             </div>
 
@@ -327,7 +338,7 @@
                     :data-today="day.today || null"
                     :data-outside="day.outside || null"
                     :data-disabled="day.disabled || null"
-                    data-testid="date-picker__day"
+                    :data-testid="`${testId}__day`"
                     :tabindex="!day.outside && day.time === activeTime ? 0 : -1"
                     :data-autofocus="(!day.outside && day.time === activeTime) || null"
                     :class="DAY_CLASS"

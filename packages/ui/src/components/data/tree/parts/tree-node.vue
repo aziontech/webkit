@@ -11,6 +11,7 @@
     watch
   } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer'
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
   import { TreeInjectionKey } from '../injection-key'
   import type { TreeItem } from '../tree.vue'
@@ -47,6 +48,8 @@
   const ctx = context
 
   const labelId = useId()
+  const { announce } = useAnnouncer()
+  const onLoadingMounted = (): void => announce(ctx.loadingLabel.value)
 
   const INDENT_CLASS =
     'ms-(--spacing-md) border-s border-(--border-muted) group-data-[size=small]/tree:ms-(--spacing-sm) group-data-[size=large]/tree:ms-[calc(var(--spacing-sm)+0.5rem)]'
@@ -279,6 +282,7 @@
           role="none"
           :data-testid="`${ctx.testId.value}__loading`"
           :class="LOADING_CLASS"
+          @vue:mounted="onLoadingMounted"
         >
           <span
             :role="grid ? 'row' : undefined"
@@ -296,11 +300,7 @@
                 height="1rem"
                 aria-hidden="true"
               />
-              <span
-                role="status"
-                class="sr-only"
-                >{{ ctx.loadingLabel.value }}</span
-              >
+              <span class="sr-only">{{ ctx.loadingLabel.value }}</span>
             </span>
           </span>
         </li>

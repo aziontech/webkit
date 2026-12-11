@@ -4,6 +4,8 @@
   import { useRouter } from 'vue-router'
 
   import ViewConnectors, { type ViewConnectorsRecord } from '../blocks/view-connectors.vue'
+  import { uniqueCopyName } from '../lib/copy-name'
+  import { useMockRequest } from '../lib/mock-request'
   import {
     connectorFormValues,
     connectors,
@@ -13,25 +15,19 @@
   } from '../lib/products'
 
   const router = useRouter()
-  const loading = ref(false)
+  const { loading, run: refreshRun } = useMockRequest(700)
   const deleting = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const refresh = () => refreshRun()
 
   const clone = (connector: ViewConnectorsRecord) => {
     const values = connectorFormValues(connector.id)
     if (!values) return
-    const taken = new Set(connectors.value.map((row) => row.name))
-    let name = `${connector.name}-copy`
-    for (let n = 2; taken.has(name); n += 1) name = `${connector.name}-copy-${n}`
+    const name = uniqueCopyName(
+      connector.name,
+      connectors.value.map((row) => row.name)
+    )
     const id = saveConnector(null, { ...values, name, active: false })
     toast.success(`${findConnector(id)?.name} was created from ${connector.name}.`, {
       closable: true

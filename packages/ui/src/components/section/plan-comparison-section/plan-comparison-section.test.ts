@@ -260,9 +260,14 @@ describe('PlanComparisonSection', () => {
 
     await fireEvent.update(search, 'zzz')
     expect(optionNames()).toEqual([])
-    expect(document.body.querySelector('[role="status"]')?.textContent?.trim()).toBe(
-      'No results found.'
-    )
+    const state = await waitFor(() => {
+      const node = document.body.querySelector('[data-testid="select-content__list-state"]')
+      expect(node?.textContent).toContain('No results found.')
+      return node as HTMLElement
+    })
+    expect(state.closest('[role="listbox"]')).toBeNull()
+    expect(document.body.querySelector('[role="listbox"] [role="status"]')).toBeNull()
+    await expectNoA11yViolations(document.body.querySelector('[data-testid="select-content"]')!)
   })
 
   it('closes a band with its action, and ignores the removed link key', () => {

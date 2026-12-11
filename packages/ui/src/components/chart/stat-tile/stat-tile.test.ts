@@ -2,6 +2,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import ErrorExample from '../../../../examples/stat-tile/error.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ChartCard from '../chart-card/index'
 import StatTile from './stat-tile.vue'
@@ -250,6 +251,21 @@ describe('StatTile', () => {
     expect(run?.contains(view.getByTestId('stat-tile__unit'))).toBe(true)
     const signed = view.getByTestId('stat-tile__delta-tag').querySelector('[dir="ltr"]')
     expect(signed?.textContent).toMatch(/^\+10\.5/)
+  })
+
+  it('shows the failed load of the Error example with and without a trend', async () => {
+    const view = render(ErrorExample)
+    const [plain, charted] = view.getAllByTestId('stat-tile')
+    for (const tile of [plain, charted]) {
+      expect(tile?.textContent).toContain("Couldn't load. The metrics service timed out.")
+      expect(tile?.textContent).not.toContain('No data')
+    }
+    expect(plain?.querySelector('[data-testid="stat-tile__error-label"]')).not.toBeNull()
+    expect(charted?.querySelector('[data-testid="stat-tile__sparkline"]')).toBeNull()
+    expect(charted?.querySelector('[data-testid="stat-tile__empty"]')?.textContent).toContain(
+      "Couldn't load"
+    )
+    await expectNoA11yViolations(view.container)
   })
 
   describe('StatTile misplaced inside a ChartCard', () => {

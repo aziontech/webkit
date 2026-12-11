@@ -63,6 +63,20 @@
     labels?: DeployTemplateLabels
   }
 
+  /** What Deploy submits once every required value is filled. */
+  export interface DeployFormValues {
+    /** The scope the repository is created in. */
+    scope: string
+    /** The new repository's name. */
+    repoName: string
+    /** Whether the new repository is public. */
+    public: boolean
+    /** The build preset picked, empty when the select is hidden. */
+    preset: string
+    /** The template settings, build settings and variables, by name. */
+    values: Record<string, string>
+  }
+
   const props = withDefaults(defineProps<DeployFormProps>(), {
     crumb: undefined,
     template: undefined,
@@ -77,6 +91,15 @@
     loading: false,
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** Back to Creation Center was pressed and the person agreed to leave an edited form. */
+    back: [event: MouseEvent | KeyboardEvent]
+    /** Browse templates was pressed. */
+    browse: [event: MouseEvent]
+    /** Deploy was pressed with every required value filled. */
+    deploy: [event: MouseEvent | KeyboardEvent, values: DeployFormValues]
+  }>()
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
@@ -106,7 +129,9 @@
     values
   }))
 
-  const onLeave = () => guard.confirmLeave()
+  const onLeave = async (event: MouseEvent | KeyboardEvent) => {
+    if (await guard.confirmLeave()) emit('back', event)
+  }
 
   const isMissing = (field: { name: string; required: boolean }) =>
     field.required && !(values[field.name] || '').trim()
@@ -127,11 +152,29 @@
     submitted.value && !repoName.value.trim() ? copy.value.repoNameRequired : ''
   )
 
-  const deploy = () => {
+  const deploy = (event: MouseEvent | KeyboardEvent) => {
     submitted.value = true
-    if (sampleBuildSettings.some(isMissing)) buildOpen.value = 'build'
-    if (variables.value.some(isMissing)) variablesOpen.value = 'variables'
-    focusFirstInvalid(panelEl.value)
+    const buildMissing = sampleBuildSettings.some(isMissing)
+    const variablesMissing = variables.value.some(isMissing)
+    if (buildMissing) buildOpen.value = 'build'
+    if (variablesMissing) variablesOpen.value = 'variables'
+    if (
+      buildMissing ||
+      variablesMissing ||
+      settings.value.some(isMissing) ||
+      !repoName.value.trim()
+    ) {
+      focusFirstInvalid(panelEl.value)
+      return
+    }
+    guard.commit()
+    emit('deploy', event, {
+      scope: scope.value,
+      repoName: repoName.value.trim(),
+      public: isPublic.value,
+      preset: preset.value,
+      values: { ...values }
+    })
   }
 
   useShortcuts({
@@ -412,6 +455,7 @@
         :label="copy.browseTemplates"
         variant="outline"
         size="medium"
+        @click="(event: MouseEvent) => emit('browse', event)"
       />
     </div>
   </CreateDeployTemplate>

@@ -2,7 +2,6 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -13,20 +12,17 @@
     savedDefaultsDescription,
     servicesBoundTo,
     settingNameIn,
-    type SettingsRowData,
     withBindingPolicy,
-    withEnvironmentBound,
-    withSettingUnbound
+    withEnvironmentBound
   } from './deployment-policies'
   import { DEPLOYMENT_SETTINGS_COPY, type DeploymentSettingsCopy } from './deployment-settings-copy'
   import DeploymentDefaultsGroup from './parts/deployment-defaults-group.vue'
   import DeploymentSaveBar from './parts/deployment-save-bar.vue'
   import DeploymentServicesGroup from './parts/deployment-services-group.vue'
-  import DeploymentSettingDrawer, {
-    type DeploymentSettingDraftValues
-  } from './parts/deployment-setting-drawer.vue'
+  import DeploymentSettingDrawer from './parts/deployment-setting-drawer.vue'
   import DeploymentSettingsTable from './parts/deployment-settings-table.vue'
   import { sampleCurrentUser, sampleDefaults, sampleServices, sampleSettings } from './sample'
+  import { type DeploymentSettingAction, useSettingActions } from './use-setting-actions'
 
   /** Whether a version locks the resource IDs it shipped with. */
   export type DeploymentSettingsBindingPolicy = 'STRICT' | 'FLEXIBLE'
@@ -119,10 +115,16 @@
     currentUser?: string
     /** The page data is loading: with no settings it is the first load, with settings a refresh. */
     loading?: boolean
+    /** Why the page data failed to load; set, a danger alert with Retry replaces the groups. */
+    loadError?: string
     /** The defaults save is in flight: Save spins and Discard locks. */
     saving?: boolean
     /** Why the defaults save failed, shown in a danger toast; the edits are kept. */
     error?: string
+    /** The app is carrying out the last create, edit, clone or delete; its toast waits for it. */
+    pending?: boolean
+    /** Why the last create, edit, clone or delete failed, shown in a danger toast with Retry. */
+    actionError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeploymentSettingsLabels
   }
@@ -134,8 +136,11 @@
     defaultDraft: () => ({}),
     currentUser: undefined,
     loading: false,
+    loadError: '',
     saving: false,
     error: '',
+    pending: false,
+    actionError: '',
     labels: () => ({})
   })
 
@@ -143,6 +148,7 @@
     save: [event: MouseEvent | KeyboardEvent, values: DeploymentSettingsDefaultsValues]
     discard: [event: MouseEvent]
     refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
     bind: [binding: DeploymentSettingsBinding]
     create: [event: Event, setting: DeploymentSettingsSetting]
     update: [event: Event, setting: DeploymentSettingsSetting]
@@ -161,10 +167,10 @@
   }))
 
   const settingsSource = computed<DeploymentSettingsSetting[]>(
-    () => props.settings ?? (props.loading ? [] : sampleSettings)
+    () => props.settings ?? (props.loading || props.loadError ? [] : sampleSettings)
   )
   const servicesSource = computed<DeploymentSettingsService[]>(
-    () => props.services ?? (props.loading ? [] : sampleServices)
+    () => props.services ?? (props.loading || props.loadError ? [] : sampleServices)
   )
   const settingList = ref<DeploymentSettingsSetting[]>([])
   const serviceList = ref<DeploymentSettingsService[]>([])
@@ -259,8 +265,6 @@
     }
   )
 
-  const systemId = computed(() => settingList.value.find((setting) => setting.system)?.id ?? '')
-  const settingById = (id: string) => settingList.value.find((setting) => setting.id === id)
   const settingName = (id: unknown): string => settingNameIn(settingList.value, id)
   const boundTo = (id: string) => servicesBoundTo(serviceList.value, id)
 
@@ -287,81 +291,23 @@
   const drawerEl = ref<InstanceType<typeof DeploymentSettingDrawer> | null>(null)
   const openCreate = () => drawerEl.value?.openCreate()
 
-  const commitDraft = (event: Event, editingId: string, draft: DeploymentSettingDraftValues) => {
-    const values = { ...draft, updatedAt: new Date(), updatedBy: author.value }
-    const name = draft.name
-    const current = settingById(editingId)
-    if (current) {
-      const next = { ...current, ...values }
-      settingList.value = settingList.value.map((setting) =>
-        setting.id === current.id ? next : setting
-      )
-      emit('update', event, next)
-      toast.success(copy.value.settingSaved(name), {
-        description: copy.value.settingSavedDescription
-      })
-    } else {
-      const created: DeploymentSettingsSetting = {
-        ...values,
-        id: `ds-${settingList.value.length + 1}-${name}`,
-        system: false
-      }
-      settingList.value = [...settingList.value, created]
-      emit('create', event, created)
-      toast.success(copy.value.settingCreated(name), {
-        description: copy.value.settingCreatedDescription
-      })
-    }
+  const sendAction = (event: Event, action: DeploymentSettingAction) => {
+    if (action.type === 'clone')
+      emit('clone', event, { source: action.source, copy: action.setting })
+    else if (action.type === 'create') emit('create', event, action.setting)
+    else if (action.type === 'update') emit('update', event, action.setting)
+    else emit('delete', event, action.setting)
   }
 
-  const pending = ref<SettingsRowData | null>(null)
-  const deleteOpen = ref(false)
-  const deleteDescription = computed(() => {
-    const count = pending.value?.services.length ?? 0
-    const name = pending.value?.name ?? ''
-    return count === 0
-      ? copy.value.deleteUnusedDescription(name)
-      : copy.value.deleteBoundDescription(name, count)
+  const { deleteOpen, deleteDescription, commitDraft, remove, onAction } = useSettingActions({
+    settings: settingList,
+    author,
+    copy,
+    pending: () => props.pending,
+    error: () => props.actionError,
+    send: sendAction,
+    edit: (setting) => drawerEl.value?.openEdit(setting)
   })
-  const remove = (event: Event) => {
-    const row = pending.value
-    if (!row) return
-    serviceList.value = withSettingUnbound(serviceList.value, row.id, systemId.value)
-    const setting = settingById(row.id)
-    settingList.value = settingList.value.filter((item) => item.id !== row.id)
-    deleteOpen.value = false
-    if (setting) emit('delete', event, setting)
-    toast.success(copy.value.settingDeleted(row.name))
-  }
-
-  const onAction = (event: Event, value: DropdownMenuItemValue, row: SettingsRowData) => {
-    const source = settingById(row.id)
-    if (!source) return
-    if (value === 'edit') {
-      drawerEl.value?.openEdit(source)
-      return
-    }
-    if (value === 'clone') {
-      const cloned: DeploymentSettingsSetting = {
-        ...source,
-        id: `ds-${settingList.value.length + 1}-${row.id}-copy`,
-        name: `${row.name}-copy`,
-        system: false,
-        updatedAt: new Date(),
-        updatedBy: author.value
-      }
-      settingList.value = [...settingList.value, cloned]
-      emit('clone', event, { source, copy: cloned })
-      toast.success(copy.value.settingCloned(cloned.name, row.name), {
-        description: copy.value.settingClonedDescription
-      })
-      return
-    }
-    if (value === 'delete') {
-      pending.value = row
-      deleteOpen.value = true
-    }
-  }
 </script>
 
 <template>
@@ -404,7 +350,26 @@
           @close="infoOpen = false"
         />
 
-        <div class="flex min-w-0 flex-col">
+        <Alert
+          v-if="loadError"
+          key="load-error"
+          severity="danger"
+          :title="copy.loadFailed"
+        >
+          {{ loadError }}
+          <template #actions>
+            <Button
+              :label="copy.retry"
+              variant="secondary"
+              size="small"
+              @click="emit('retry', $event)"
+            />
+          </template>
+        </Alert>
+        <div
+          v-else
+          class="flex min-w-0 flex-col"
+        >
           <DeploymentDefaultsGroup
             :form="form"
             :first-load="firstLoad"

@@ -5,7 +5,7 @@
   import Item from '@aziontech/ui/item'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import type { CacheSettingForm } from '../detail-version-cache'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
@@ -22,6 +22,7 @@
   const form = defineModel<CacheSettingForm>('form', { required: true })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const nameMessageId = useId()
 </script>
 
 <template>
@@ -46,11 +47,11 @@
               autocomplete="off"
               required
               :invalid="!!nameError"
-              :aria-describedby="nameError ? 'cache-setting-name-message' : undefined"
+              :aria-describedby="nameError ? nameMessageId : undefined"
             />
             <FieldError
               v-if="nameError"
-              id="cache-setting-name-message"
+              :id="nameMessageId"
               >{{ nameError }}</FieldError
             >
           </SettingsRow>

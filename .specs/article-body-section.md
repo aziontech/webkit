@@ -6,8 +6,8 @@ status: implemented
 spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 5bc267426789523aa83779030285fe4442f63564f9185baa9a10b3747f24b2e0
+last_updated: 2026-12-11
+checksum: 4c61bb1545c8d3edf8e1cc1860be8a66c2b4df7f8fb47c92dbfc6f1b85a312d5
 ---
 
 # ArticleBodySection — Component Spec
@@ -103,6 +103,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 - An assistant template that resolves to an unsafe URL (`javascript:`, `data:`, any non-web scheme, `//host`) opens nothing.
 - Byline: with `authors`, overlapping large avatars (photo, or initials without one) lead the byline; with `author`, the names sit above the date and read time
 - Prose: fenced code blocks render as `pre`/`code`; numbered lists as `ol`; a full `http` link opens in a new tab
+- New tabs: a full `http(s)` link in the prose or the community group opens a new tab with `rel="noopener noreferrer"` and the locale's `common.newTab` words; a path, `#hash` or `mailto:` community link stays in the tab
 - The eyebrow is plain text with no `//` prefix: that prefix belongs to the hero and the pricing sections only.
 
 ## Motion & Animations

@@ -17,10 +17,12 @@
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
+  import { bodyLang } from '../lib/areas'
   import { blockMarkdown, copyText } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
-  import { messages, pageTitle } from '../lib/i18n'
+  import { format, messages, pageTitle } from '../lib/i18n'
   import { groupLabel } from '../lib/nav'
+  import { settings } from '../lib/settings'
   import type { GuidelinesDoc, Highlighted } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
@@ -194,7 +196,11 @@
                 size="small"
               />
               <Tag
-                :label="`${block.states.length} ${t.states.toLowerCase()}`"
+                :label="
+                  format(block.states.length === 1 ? t.stateCountOne : t.stateCount, {
+                    count: block.states.length
+                  })
+                "
                 severity="neutral"
                 size="small"
               />
@@ -264,6 +270,7 @@
           v-if="stateSummary"
           tag="p"
           :html="stateSummary"
+          :lang="bodyLang(settings.locale)"
           class="text-body-sm text-(--text-muted)"
         />
         <BlockFrame
@@ -278,7 +285,10 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
       >
         <h2 class="text-heading-md">{{ t.usage }}</h2>
-        <DocProse v-if="guidelines?.intro">
+        <DocProse
+          v-if="guidelines?.intro"
+          :lang="bodyLang(settings.locale)"
+        >
           <RawHtml :html="guidelines.intro" />
         </DocProse>
         <DoDont
@@ -288,13 +298,14 @@
           dont-id="usage-dont"
           :do-html="useWhen"
           :dont-html="avoidWhen"
+          :body-lang="bodyLang(settings.locale)"
         />
         <div
           v-if="related"
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <DocProse>
+          <DocProse :lang="bodyLang(settings.locale)">
             <RawHtml :html="related" />
           </DocProse>
         </div>
@@ -341,7 +352,10 @@
             </li>
           </ul>
         </template>
-        <DocProse v-if="anatomy">
+        <DocProse
+          v-if="anatomy"
+          :lang="bodyLang(settings.locale)"
+        >
           <RawHtml :html="anatomy" />
         </DocProse>
       </section>
@@ -368,6 +382,7 @@
           dont-id="do-dont-dont"
           :do-html="doList"
           :dont-html="dontList"
+          :body-lang="bodyLang(settings.locale)"
         />
       </section>
 
@@ -377,7 +392,7 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.writing }}</h2>
-        <DocProse>
+        <DocProse :lang="bodyLang(settings.locale)">
           <RawHtml :html="writing" />
         </DocProse>
       </section>
@@ -388,7 +403,7 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.states }}</h2>
-        <DocProse>
+        <DocProse :lang="bodyLang(settings.locale)">
           <RawHtml :html="statesGuide" />
         </DocProse>
       </section>
@@ -399,7 +414,7 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.accessibility }}</h2>
-        <DocProse>
+        <DocProse :lang="bodyLang(settings.locale)">
           <RawHtml :html="accessibility" />
         </DocProse>
       </section>

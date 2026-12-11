@@ -22,7 +22,6 @@
 
 <template>
   <div
-    role="alert"
     :data-testid="`${testId}__error`"
     class="flex min-h-40 flex-col items-start gap-(--spacing-xs) px-(--spacing-sm) pointer-coarse:min-h-55"
   >

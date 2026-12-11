@@ -9,7 +9,7 @@
     },
     {
       "name": "Thresholds",
-      "summary": "Three plan quotas with the same bands: under 75% brand, from 75% warning, from 90% danger, and one reading over its limit that keeps its real value.",
+      "summary": "Three plan quotas with the same bands: under 75% the default blue fill, from 75% warning, from 90% danger, and one reading over its limit that keeps its real value.",
       "file": "thresholds.vue"
     },
     {

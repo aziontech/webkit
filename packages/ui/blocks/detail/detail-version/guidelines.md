@@ -81,15 +81,15 @@ The block takes its versions and settings through props and emits every action; 
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
 | `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
-| Event              | Payload                         | When                                                                       |
-| ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
-| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`. |
-| `save-description` | `(event, description)`          | Save under the description editor in the history.                          |
-| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                       |
-| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
-| `redeploy`         | `(event)`                       | Redeploy, or the confirmed Deploy of LiveUnknown.                          |
-| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
-| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                           |
+| Event              | Payload                         | When                                                                         |
+| ------------------ | ------------------------------- | ---------------------------------------------------------------------------- |
+| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`.   |
+| `save-description` | `(event, description)`          | Save under the description editor in the history, or `⌘ Enter` in its field. |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                         |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                            |
+| `redeploy`         | `(event)`                       | Redeploy, or the confirmed Deploy of LiveUnknown.                            |
+| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                             |
+| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                             |
 
 To go live, render the block from the version route and pass what the API returns:
 

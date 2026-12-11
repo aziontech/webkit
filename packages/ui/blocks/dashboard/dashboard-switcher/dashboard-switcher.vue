@@ -91,7 +91,7 @@
     data?: DashboardSwitcherData
     /** A request is in flight: with no data it is the first load, with data a refresh. */
     loading?: boolean
-    /** Why the view could not load, shown after what did not load in each danger alert. */
+    /** Why the view could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DashboardSwitcherLabels

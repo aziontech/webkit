@@ -111,6 +111,7 @@
 
 <template>
   <nav
+    data-slot="navigation-menu"
     ref="navEl"
     v-bind="passthroughAttrs"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"

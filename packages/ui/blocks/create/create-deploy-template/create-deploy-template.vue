@@ -49,6 +49,8 @@
     service?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployTemplateLabels
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
@@ -57,6 +59,7 @@
     providersHref: 'https://example.com/settings/integrations',
     crumb: '',
     service: '',
+    homeHref: '/home',
     labels: () => ({})
   })
 
@@ -111,7 +114,7 @@
           @click="(event: MouseEvent) => emit('back', event)"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           :aria-label="copy.home"
         >
           <Brand

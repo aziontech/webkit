@@ -22,7 +22,12 @@
   } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
-  import { type Deployment, DEPLOYMENT_STATUS } from '../lib/deployments'
+  import {
+    type Deployment,
+    DEPLOYMENT_STATUS,
+    deploymentStatusLabel,
+    promoteBlockedReason
+  } from '../lib/deployments'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
 
   const props = withDefaults(
@@ -89,7 +94,7 @@
         <StatusIndicator
           :severity="DEPLOYMENT_STATUS[row.status].severity"
           :loading="DEPLOYMENT_STATUS[row.status].loading"
-          :label="row.status"
+          :label="deploymentStatusLabel(copy, row.status)"
         />
         <span
           v-if="row.duration"
@@ -145,7 +150,8 @@
           <DropdownMenuItem
             value="promote"
             :label="copy.promoteToProduction"
-            :disabled="row.environment === 'Production' || row.status !== 'Ready'"
+            :disabled="promoteBlockedReason(copy, row) !== ''"
+            :disabled-reason="promoteBlockedReason(copy, row)"
           >
             <template #leading
               ><i

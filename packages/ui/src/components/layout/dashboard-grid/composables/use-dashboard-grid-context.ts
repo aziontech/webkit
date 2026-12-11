@@ -4,6 +4,6 @@ import { type DashboardGridContext, DashboardGridInjectionKey } from '../injecti
 
 export function useDashboardGridContext(): DashboardGridContext {
   const context = inject(DashboardGridInjectionKey, null)
-  if (!context) throw new Error('Board.* sub-components must be used inside <DashboardGrid>.')
+  if (!context) throw new Error('useDashboardGridContext must be used within <DashboardGrid>.')
   return context
 }

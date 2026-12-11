@@ -71,7 +71,10 @@
   }>()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ feedbackReasonDialog: en.feedbackReasonDialog })
+  const { t } = useTranslate({
+    feedbackReasonDialog: en.feedbackReasonDialog,
+    chatMessage: en.chatMessage
+  })
   const uid = useId()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
@@ -80,7 +83,7 @@
   useShortcuts({
     keys: 'meta+enter',
     label: () => t('feedbackReasonDialog.send'),
-    group: 'Dialog',
+    group: () => t('chatMessage.feedback'),
     element: formEl,
     when: () => open.value && !props.loading,
     handler: () => formEl.value?.requestSubmit()

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: b0750276e63d564a28fd670ecb8f13cd698763c524e57525dae1d7d125701d63
+checksum: 3ee31fd930ebea68a164b379de4b525161669e2a40721f5f729458bcfddff60a
 created: 2026-11-11
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # TagEditor — Component Spec
@@ -103,7 +103,7 @@ Types: `TagEditorTag = { key: string; value: string; existing?: boolean; markedF
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, Undo), `disabled`
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note, Undo), `disabled`
 - Saved tags (`existing`) render the key read-only.
 
 ## Motion & Animations

@@ -63,7 +63,7 @@
     'hover:bg-(--bg-hover) focus-visible:z-10 focus-ring-inset motion-reduce:transition-none'
 
   const ICON_CLASS =
-    'mb-(--spacing-md) size-6 text-[1.5rem] leading-none text-(--text-muted) ' +
+    'mb-(--spacing-md) size-6 text-(length:--size-6) leading-none text-(--text-muted) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance group-hover:text-(--primary) motion-reduce:transition-none'
 
   const LINK_GLYPH_CLASS =
@@ -80,7 +80,7 @@
     data-doc-chrome
     :href="isLink ? href : undefined"
     :target="isLink ? target : undefined"
-    :rel="isLink && target === '_blank' ? 'noreferrer' : undefined"
+    :rel="isLink && target === '_blank' ? 'noopener noreferrer' : undefined"
     :class="ROOT_CLASS"
   >
     <span

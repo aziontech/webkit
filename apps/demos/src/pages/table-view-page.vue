@@ -4,22 +4,14 @@
   import { useRouter } from 'vue-router'
 
   import TableView, { type TableViewResource } from '../blocks/table-view.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import { focusLink } from '../lib/pages'
   import { cloneResource, deleteResource, resources } from '../lib/store'
 
   const router = useRouter()
-  const loading = ref(false)
+  const { loading, run: refreshRun } = useMockRequest(700)
   const deleting = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const refresh = () => refreshRun()
 
   const onRowAction = (
     _event: Event,

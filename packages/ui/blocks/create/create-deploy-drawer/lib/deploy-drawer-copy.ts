@@ -40,7 +40,6 @@ export const DEPLOY_DRAWER_COPY = {
   shared: 'Shared',
   buildToDeploy: 'Build a version to deploy it.',
   loadingDependencies: 'Loading dependencies',
-  listAnd: 'and',
 
   buildVersion: 'Build version',
   buildVersionOf: (name: string) => `Build a version of ${name}`,

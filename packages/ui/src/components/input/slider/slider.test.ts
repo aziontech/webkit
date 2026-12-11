@@ -8,7 +8,9 @@ import Disabled from '../../../../examples/slider/disabled.vue'
 import Invalid from '../../../../examples/slider/invalid.vue'
 import ReferenceValues from '../../../../examples/slider/reference-values.vue'
 import Ticks from '../../../../examples/slider/ticks.vue'
+import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
 import { describeSliderPattern } from '../../../test/patterns'
 import Slider from './slider.vue'
 
@@ -314,6 +316,27 @@ describe('Slider', () => {
 
       await press(input, 'ArrowRight')
       expect(input.getAttribute('aria-valuetext')).toBe('41%')
+    })
+
+    it('formats the announced value and the reference labels for the active locale', () => {
+      const Wrapper = defineComponent(() => {
+        provideLocale({ locale: 'pt-BR', catalogs: { en, ...LOCALES } })
+        return () =>
+          h(Slider, {
+            ...LABEL,
+            min: 0,
+            max: 2000,
+            step: 0.5,
+            modelValue: 1000.5,
+            referenceValues: [0, 1000, 2000],
+            unit: ' GB'
+          })
+      })
+      const { getByTestId, queryAllByTestId } = render(Wrapper)
+      expect(inputOf(getByTestId).getAttribute('aria-valuetext')).toBe('1.000,5 GB')
+      expect(
+        queryAllByTestId('slider__reference').map((label) => label.textContent?.trim())
+      ).toEqual(['0 GB', '1.000 GB', '2.000 GB'])
     })
 
     it('omits aria-valuetext when no unit is set', () => {

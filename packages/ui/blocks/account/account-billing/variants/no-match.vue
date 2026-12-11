@@ -5,7 +5,7 @@
 <template>
   <AccountBilling
     :default-query="{
-      tokens: [{ propertyKey: 'status', operator: '=', value: 'Overdue' }],
+      tokens: [{ propertyKey: 'status', operator: '=', value: 'overdue' }],
       operation: 'and'
     }"
   />

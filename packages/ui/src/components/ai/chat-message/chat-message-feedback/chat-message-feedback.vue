@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, h, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -15,7 +16,7 @@
   })
 
   export interface ChatMessageFeedbackProps {
-    /** The choice is being sent: the Feedback button shows a spinner and the hidden status line reads `Submitting feedback`. */
+    /** The choice is being sent: the Feedback button shows a spinner and the page announcer says `Submitting feedback`. */
     loading?: boolean
   }
 
@@ -36,6 +37,8 @@
     if (model.value !== null) return t('chatMessage.feedbackThanks')
     return ''
   })
+  const { announce } = useAnnouncer()
+  watch(statusText, (text) => announce(text))
 
   const ChatMessageFeedbackMenu = defineAsyncComponent({
     loader: () => import('../parts/chat-message-feedback-menu.vue'),
@@ -76,12 +79,5 @@
         (_event: MouseEvent | KeyboardEvent, value: ChatMessageFeedbackValue) => choose(value)
       "
     />
-    <span
-      role="status"
-      :data-testid="`${testId}__status`"
-      class="sr-only"
-    >
-      {{ statusText }}
-    </span>
   </div>
 </template>

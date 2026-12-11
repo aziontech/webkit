@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 55ee9a4b55a01826b0974a31b854809fee3f093c734dd195f460dddd0dd44de7
+checksum: 42e681f1b44ff768839a9a3115d8f09aa545621c388ba86c27f14c62297b96da
 spec_version: 14
 created: 2026-10-20
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # StatTile — Component Spec
@@ -167,6 +167,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 - CountUp — a value that changes on a button press; excluded from visual regression because the count-up is timer driven, Default is its static sibling.
 - Loading — `loading`.
 - Empty — `value` null with no delta: with no `trend` a dash alone, announced as No value, at the height of a chartless tile; with a `trend` (a row of nulls) the dash sits over the gray placeholder curve marked No data. Composite, justified because the two empty shapes differ only by `trend`.
+- Error — `error` set: a dash announced as Couldn't load with the reason; with no `trend` a neutral Couldn't load tag, with a `trend` the gray placeholder curve marked Couldn't load. Composite, justified because the two failed shapes differ only by `trend`.
 - NotEnoughData — a trend with one point: the gray placeholder curve marked Not enough data.
 - Variants — composite: the same figures with `variant="mono"` and `variant="sans"`; justified because the figure face is the prop and only a side-by-side row shows both.
 - Markdown — the same data as a `<StatTile>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).

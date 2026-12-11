@@ -5,6 +5,7 @@ import { h } from 'vue'
 
 import Base64 from '../../../../examples/image-gallery/base64.vue'
 import Default from '../../../../examples/image-gallery/default.vue'
+import Empty from '../../../../examples/image-gallery/empty.vue'
 import ErrorExample from '../../../../examples/image-gallery/error.vue'
 import Loading from '../../../../examples/image-gallery/loading.vue'
 import Single from '../../../../examples/image-gallery/single.vue'
@@ -242,6 +243,26 @@ describe('ImageGallery', () => {
     expect(view.getByText('No images')).toBeTruthy()
   })
 
+  it('renders the Empty example as the empty state', async () => {
+    const view = render(Empty)
+    expect(view.getByTestId(TEST_ID).hasAttribute('data-empty')).toBe(true)
+    expect(view.getByText('No images')).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('still renders every image when a URL holds a malformed percent sign', () => {
+    const view = render(ImageGallery, {
+      props: {
+        items: [
+          { src: 'https://example.com/sale-100%.png', alt: 'Sale banner' },
+          { src: 'https://example.com/a%zz.png', alt: 'Archive cover' }
+        ]
+      }
+    })
+    expect(view.getByRole('button', { name: 'Sale banner' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Archive cover' })).toBeTruthy()
+  })
+
   it('marks an image that fails to load and keeps its name', async () => {
     const view = render(ImageGallery, {
       props: { items: [{ key: 'gone', src: 'data:image/png;base64,broken', alt: 'Lost image' }] }
@@ -289,6 +310,14 @@ describe('ImageGallery', () => {
       )
       expect(imageFileName({ data: 'AAAA', mimeType: 'image/jpeg' }, 3)).toBe('image-3.jpg')
       expect(imageFileName({ data: 'data:image/webp;base64,AAAA' }, 4)).toBe('image-4.webp')
+      expect(imageFileName({ src: 'https://example.com/sale%20banner.png' }, 5)).toBe(
+        'sale banner.png'
+      )
+    })
+
+    it('keeps a segment with a malformed percent sign as written instead of throwing', () => {
+      expect(imageFileName({ src: 'https://example.com/sale-100%.png' }, 1)).toBe('sale-100%.png')
+      expect(imageFileName({ src: 'https://example.com/a%zz.png' }, 2)).toBe('a%zz.png')
     })
   })
 })

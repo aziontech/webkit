@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 8
 template: 2
-checksum: 47776d5748b8a17b8b69e92297414c1999e5848ef76b49bcc9d8c8da0bfe678b
+checksum: 1b643a7b63984a1f833032405f8a6812c5fdc99688f54f6d9aeeeb6e80a675e7
 created: 2026-09-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Carousel — Component Spec
@@ -111,6 +111,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control
+- `data-slot="carousel"` on the root (each part carries its own name), so an app can style any part from outside
 - `data-variant` (`strip` | `cards`) is on the root, the track and every item; under `cards` the track gaps its items by `var(--spacing-md)` and each item is rounded
 - The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the start
 - `data-scrollable` is present on the root while the track overflows its row; a track that fits renders no controls to press

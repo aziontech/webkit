@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -102,7 +102,6 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ codeBlock: en.codeBlock })
-  const internalValue = ref('')
   const contentEl = ref<HTMLElement | null>(null)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'code-block')
@@ -118,12 +117,13 @@
     return props.tabs.filter((tab): tab is CodeBlockTab => Boolean(tab && tab.value && tab.code))
   })
 
-  const isControlled = computed(() => valueModel.value !== undefined)
+  const hasTab = (value: string | undefined) =>
+    Boolean(value) && normalizedTabs.value.some((tab) => tab.value === value)
 
   const activeValue = computed({
-    get: () => (isControlled.value ? (valueModel.value ?? '') : internalValue.value),
+    get: () =>
+      [valueModel.value, props.defaultValue].find(hasTab) ?? normalizedTabs.value[0]?.value ?? '',
     set: (next: string) => {
-      if (!isControlled.value) internalValue.value = next
       valueModel.value = next
     }
   })
@@ -209,22 +209,6 @@
   )
 
   const isSingleLine = computed(() => displayLines.value.length === 1)
-
-  onMounted(() => {
-    if (normalizedTabs.value.length && !activeValue.value)
-      internalValue.value = props.defaultValue ?? normalizedTabs.value[0]?.value ?? ''
-  })
-
-  watch(
-    normalizedTabs,
-    (tabs) => {
-      if (!tabs.length || tabs.some((tab) => tab.value === activeValue.value)) return
-      const next = props.defaultValue ?? tabs[0]?.value ?? ''
-      internalValue.value = next
-      valueModel.value = next
-    },
-    { immediate: true }
-  )
 
   const indexOf = (value: string) => normalizedTabs.value.findIndex((tab) => tab.value === value)
   const motion = useCodeBlockMotion({

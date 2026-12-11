@@ -262,6 +262,7 @@
         :data-position="region.position"
         :data-state="isExpanded(region) ? 'open' : 'closed'"
         data-toast-region
+        data-slot="toast"
         :role="region.all.length ? 'region' : undefined"
         :aria-label="region.all.length ? regionLabel : undefined"
         :ref="(el) => setRegionEl(region.position, el)"

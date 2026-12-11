@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { defaultWindow, useEventListener } from '@vueuse/core'
-  import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Alert from '../../feedback/alert/alert.vue'
@@ -89,6 +90,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ mcpAppFrame: en.mcpAppFrame })
+  const { announce, prepare } = useAnnouncer()
 
   const iframeEl = ref<HTMLIFrameElement | null>(null)
   const phase = ref<McpAppFramePhase>('loading')
@@ -100,6 +102,7 @@
   let canPost = false
   let runToken = 0
   let disposed = false
+  let mounted = false
 
   const testId = computed<string>(() => String(attrs['data-testid'] ?? 'mcp-app-frame'))
 
@@ -135,6 +138,11 @@
 
   useEventListener(defaultWindow, 'message', onMessage)
 
+  onMounted(() => {
+    mounted = true
+    prepare()
+  })
+
   onScopeDispose(() => {
     disposed = true
     runToken += 1
@@ -165,6 +173,7 @@
     runToken += 1
     const token = runToken
     reset()
+    if (mounted) announce(t('mcpAppFrame.loading', { title: props.title }))
     const resource = props.resource
 
     if (isInlineHtml(resource)) {
@@ -306,11 +315,5 @@
         />
       </div>
     </template>
-    <span
-      role="status"
-      class="sr-only"
-    >
-      {{ phase === 'loading' ? t('mcpAppFrame.loading', { title }) : '' }}
-    </span>
   </div>
 </template>

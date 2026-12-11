@@ -123,11 +123,6 @@
         :class="COPY_LINK_CLASS"
         @click="copyLink"
       >
-        <span
-          aria-hidden="true"
-          data-slot="touch-target"
-          class="absolute inset-0 pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
-        />
         <i
           :class="copied ? 'az az-check' : 'az az-link'"
           class="text-body-xs"

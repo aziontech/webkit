@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
@@ -9,9 +10,10 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref } from 'vue'
+  import { computed } from 'vue'
 
   import {
     PRODUCTION_CHECKLIST_COPY,
@@ -42,8 +44,12 @@
   export interface ProductionChecklistProps {
     /** The gates, in order. Left out, the sample renders. */
     steps?: ProductionChecklistStep[]
-    /** Opens the drawer on mount. */
+    /** Opens the drawer on mount when v-model:open is not bound. */
     defaultOpen?: boolean
+    /** The gates are loading: the card holds skeleton rows and the sample never shows. */
+    loading?: boolean
+    /** Why the gates could not load, shown in a danger alert with Retry in place of the rows. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ProductionChecklistLabels
   }
@@ -51,6 +57,8 @@
   const props = withDefaults(defineProps<ProductionChecklistProps>(), {
     steps: undefined,
     defaultOpen: false,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
 
@@ -59,16 +67,21 @@
     'step-action': [event: MouseEvent, step: ProductionChecklistStep]
     /** The drawer Done button was pressed. */
     done: [event: MouseEvent]
+    /** Retry in the load error alert was pressed. */
+    retry: [event: MouseEvent]
   }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+
+  if (props.defaultOpen) open.value = true
 
   const copy = computed<ProductionChecklistCopy>(() => ({
     ...PRODUCTION_CHECKLIST_COPY,
     ...props.labels
   }))
 
-  const open = ref(props.defaultOpen)
-
-  const steps = computed(() => props.steps ?? sampleSteps)
+  const blocked = computed(() => props.loading || props.error !== '')
+  const steps = computed(() => props.steps ?? (blocked.value ? [] : sampleSteps))
 
   const onStepAction = (event: MouseEvent, step: ProductionChecklistStep) => {
     open.value = false
@@ -111,6 +124,7 @@
         <h2 class="truncate text-label-md text-(--text-default)">{{ copy.title }}</h2>
 
         <Tag
+          v-if="!blocked"
           :label="progressLabel"
           :severity="complete ? 'success' : 'neutral'"
           size="small"
@@ -119,6 +133,7 @@
       </div>
 
       <Tooltip
+        v-if="!blocked"
         :content="copy.expand"
         class="shrink-0"
       >
@@ -134,7 +149,33 @@
 
     <template #default>
       <div
-        v-if="!complete"
+        v-if="error"
+        class="p-(--spacing-md)"
+      >
+        <Alert
+          severity="danger"
+          size="small"
+          :label="copy.loadError(error)"
+          :action-label="copy.retry"
+          data-testid="detail-production-checklist__error"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+      </div>
+      <div
+        v-else-if="loading"
+        class="flex flex-col gap-(--spacing-sm) p-(--spacing-md)"
+        aria-busy="true"
+        data-testid="detail-production-checklist__loading"
+      >
+        <Skeleton
+          v-for="row in 4"
+          :key="row"
+          width="100%"
+          height="1.5rem"
+        />
+      </div>
+      <div
+        v-else-if="!complete"
         class="flex flex-col"
       >
         <div

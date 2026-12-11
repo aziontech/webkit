@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vu
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
+import AccountSwitchPage from '../../../../blocks/shell/shell-console/parts/account-switch-page.vue'
 import AgentHistoryPart from '../../../../blocks/shell/shell-console/parts/agent-history.vue'
 import { sampleAgentChats } from '../../../../blocks/shell/shell-console/sample'
 import ConsoleShell from '../../../../blocks/shell/shell-console/shell-console.vue'
@@ -88,7 +89,6 @@ describe('shell/shell-console#AccountSwitch', () => {
       expect(dialog()?.textContent).toContain('Switch account')
       return dialog() as HTMLElement
     })
-    expect(panel.querySelector('[aria-busy="true"]')).not.toBeNull()
     await waitFor(() => expect(panel.textContent).toContain('Acme Inc.'))
     expect(buttonByText('Storefront EU', panel)).toHaveAttribute('aria-current', 'true')
     await expectNoA11yViolations(panel)
@@ -99,6 +99,37 @@ describe('shell/shell-console#AccountSwitch', () => {
     await waitFor(() =>
       expect(view.getByRole('button', { name: /Account: Research/ })).toBeTruthy()
     )
+  })
+
+  it('lists the accounts it is given, shows loading rows and reports the choice without claiming a switch', async () => {
+    const accounts = [
+      {
+        id: '10',
+        clientId: 'c10',
+        name: 'Acme Inc.',
+        type: 'organization' as const,
+        parentId: null
+      },
+      { id: '11', clientId: 'c11', name: 'Docs site', type: 'workspace' as const, parentId: '10' }
+    ]
+    const view = render(AccountSwitchPage, {
+      props: { accounts, activeKey: '10', open: true, loading: true }
+    })
+    const panel = await waitFor(() => dialog() as HTMLElement)
+    expect(panel.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(panel.textContent).not.toContain('Docs site')
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(panel.querySelector('[aria-busy="true"]')).not.toBeNull()
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(panel.textContent).toContain('Docs site'))
+    expect(panel.textContent).not.toContain('Storefront EU')
+    await fireEvent.click(buttonByText('Docs site', panel))
+    const [event, chosen] = view.emitted<[MouseEvent, { id: string }]>('choose')[0]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(chosen).toEqual(accounts[1])
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(document.body.textContent).not.toContain('Switched to')
+    expect(view.getAllByRole('button', { name: /Account: Acme Inc\./ }).length).toBeGreaterThan(0)
   })
 
   it('collapses a branch of the tree', async () => {
@@ -138,6 +169,14 @@ describe('shell/shell-console', () => {
     expect(view.getByRole('heading', { name: 'Aplicações' })).toBeTruthy()
     expect(view.container.textContent).toContain('Documentação')
     expect(view.container.textContent).toContain('Create application')
+  })
+
+  it('the stand-in Create application action leads to createHref', () => {
+    const view = render(ConsoleShell, { props: { createHref: '/applications/new' } })
+    expect(view.getByRole('link', { name: 'Create application' })).toHaveAttribute(
+      'href',
+      '/applications/new'
+    )
   })
 
   it('the header Agent goes to the assistant page as a link, not a button', () => {

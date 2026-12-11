@@ -10,7 +10,7 @@
   import ResourceSummaryCard from './parts/resource-summary-card.vue'
   import ResourceTabBar from './parts/resource-tab-bar.vue'
   import TabRouteEmpty from './parts/tab-route-empty.vue'
-  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
+  import { hintSegments, RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-copy'
   import { sampleResource } from './sample'
 
   /** A tab of the resource page. */
@@ -152,11 +152,22 @@
                   <p
                     class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
                   >
-                    {{ copy.deployHintLead }}
-                    <span class="hidden pointer-fine:inline">{{ copy.deployHintDrop }} </span>
-                    {{ copy.deployHintRun }}
-                    <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-                    {{ copy.viaCli }}
+                    <template
+                      v-for="(segment, index) in hintSegments(copy.deployHint)"
+                      :key="index"
+                    >
+                      <span
+                        v-if="segment.slot === 'drop'"
+                        class="hidden pointer-fine:inline"
+                        >{{ copy.deployHintDrop }}</span
+                      >
+                      <code
+                        v-else-if="segment.slot === 'command'"
+                        class="text-body-code-sm text-(--text-default)"
+                        >platform deploy</code
+                      >
+                      <template v-else>{{ segment.text }}</template>
+                    </template>
                   </p>
                 </ResourceSummaryCard>
 

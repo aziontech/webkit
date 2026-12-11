@@ -12,12 +12,17 @@
   import {
     createRevocationList,
     deleteRevocationList,
+    downloadRevocationList,
     replaceRevocationList,
     revocationLists
   } from '../lib/certificates'
 
   const router = useRouter()
   const now = new Date(sampleReferenceTime)
+
+  const downloadPem = (list: RevocationList) =>
+    toast.success(`${downloadRevocationList(list)} was downloaded.`, { closable: true })
+
   const loading = ref(false)
   const saving = ref(false)
   const deleting = ref(false)
@@ -61,7 +66,7 @@
     { value, list }: { value: DropdownMenuItemValue; list: RevocationList }
   ) => {
     if (value === 'view') void router.push(`/app/certificate-revocation-lists/${list.id}`)
-    if (value === 'download') toast.info(`${list.name}.pem was downloaded.`)
+    if (value === 'download') downloadPem(list)
   }
 </script>
 

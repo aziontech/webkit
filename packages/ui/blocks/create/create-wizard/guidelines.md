@@ -62,7 +62,8 @@ Two steps, Project then Domain and deployment, with the last action reading "Cre
 
 - **Project.** The `create/create-resource-picker` band, copied from that block (the source of truth for the paged picker; change it there first): a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a Load more `Button`, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
 - **Domain and deployment.** A read-back `Item` of the bound project with a transparent Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
-- **After submit.** Create and deploy shows its loading state; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
+- **After submit.** `ServiceWizard` sends no request: it emits `submit` (`event`, `ServiceWizardValues`) and takes `loading` and `error` (an error toast with Retry), as the access-list page does. Create and deploy shows its loading state while `loading` is on; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
+- **Paged lists.** `projects` and `deployments` replace the sample lists. Load more emits `load-more` (`event`, `'projects' | 'deployments'`); while `loadingMore` names that list its placeholder rows show, and the next five rows appear when it clears.
 
 ### K. Leaving with typed work — `useUnsavedChanges`, `ConfirmDialog` (required)
 
@@ -137,6 +138,7 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `lib/wizard-copy.ts`; pass `labels` with any key (`{ title: 'Criar lista de acesso' }`) to replace it. `ServiceWizard` (the CreateAndDeploy variant) takes the same `labels`.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb, and `list-href` the list crumb (`/access-lists`, or `/services` on `ServiceWizard`).
 - **Title, breadcrumb and last submit:** the create label in sentence case, e.g. "Create access list"; "Create and deploy" when the last step also deploys.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."

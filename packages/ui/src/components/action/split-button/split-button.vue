@@ -4,7 +4,10 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { directionalIconClass } from '../../../utils/directional-icons'
-  import DropdownMenu from '../../navigation/dropdown-menu'
+  import DropdownMenu from '../../navigation/dropdown-menu/dropdown-menu.vue'
+  import DropdownMenuGroup from '../../navigation/dropdown-menu/dropdown-menu-group/dropdown-menu-group.vue'
+  import DropdownMenuItem from '../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
+  import DropdownMenuTrigger from '../../navigation/dropdown-menu/dropdown-menu-trigger/dropdown-menu-trigger.vue'
   import Button from '../button/button.vue'
   import IconButton from '../icon-button/icon-button.vue'
 
@@ -160,7 +163,7 @@
           @click="onPrimaryClick"
         />
 
-        <DropdownMenu.Trigger :data-testid="`${testId}__toggle`">
+        <DropdownMenuTrigger :data-testid="`${testId}__toggle`">
           <IconButton
             icon="az az-chevron-down"
             :ariaLabel="toggleAriaLabel"
@@ -172,11 +175,11 @@
             :data-testid="`${testId}__toggle-button`"
             class="rounded-s-none! -ms-px border-s border-(--border-default) focus-visible:z-1 pointer-coarse:min-w-11"
           />
-        </DropdownMenu.Trigger>
+        </DropdownMenuTrigger>
       </div>
 
-      <DropdownMenu.Group>
-        <DropdownMenu.Item
+      <DropdownMenuGroup>
+        <DropdownMenuItem
           v-for="(item, index) in actions"
           :key="`${optionValue(item)}-${index}`"
           :value="optionValue(item)"
@@ -195,8 +198,8 @@
               aria-hidden="true"
             />
           </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
     </DropdownMenu>
   </div>
 </template>

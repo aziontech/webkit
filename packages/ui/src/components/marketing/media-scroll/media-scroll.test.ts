@@ -139,6 +139,14 @@ describe('MediaScroll', () => {
     expect(current[0].textContent?.trim()).toBe(ITEMS[0].title)
   })
 
+  it('rests a read claim at the muted text tone, never faded with opacity', () => {
+    const { container } = render(MediaScroll, { props: { items: ITEMS } })
+    for (const title of container.querySelectorAll('h3')) {
+      expect(title.classList.contains('lg:text-(--text-muted)')).toBe(true)
+      expect([...title.classList].some((name) => name.includes('opacity-'))).toBe(false)
+    }
+  })
+
   it('marks data-progress only while showProgress is on', () => {
     const on = render(MediaScroll, { props: { items: ITEMS } })
     expect(

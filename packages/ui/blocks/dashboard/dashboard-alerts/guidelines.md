@@ -97,8 +97,8 @@ label and value lines, so the deciding figure never sits off-screen.
 
 ### M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 
-The status of an alert in the Open alerts table (`Open`, `Investigating`). It is a state,
-so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
+The status of an alert in the Open alerts table (the keys `open` and `investigating`, read as `statusOpen` and `statusInvestigating` from the copy catalog, so `labels` translates them). It is a state,
+so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The Opened column takes an ISO 8601 string or a `Date` and draws a `TableCellTime`, so the time follows the reader's locale. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 

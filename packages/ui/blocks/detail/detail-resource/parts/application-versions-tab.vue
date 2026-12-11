@@ -12,6 +12,9 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
+  /** Where a version stands. */
+  export type ApplicationVersionState = 'active' | 'ready' | 'draft'
+
   /** One version row of the Versions tab. */
   export interface ApplicationVersionRow {
     /** Stable key. */
@@ -20,8 +23,8 @@
     name: string
     /** What the version changed. */
     description: string
-    /** Active, Ready or Draft. */
-    state: string
+    /** Where the version stands: active serves Production, ready can be deployed, draft is still being edited. */
+    state: ApplicationVersionState
     /** When it was created, as ISO 8601. */
     createdAt: string
   }
@@ -37,6 +40,11 @@
 
   const props = withDefaults(defineProps<ApplicationVersionsTabProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    /** Add version was pressed. */
+    'add-version': [event: MouseEvent]
+  }>()
+
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const versionColumns = computed<TableColumn[]>(() => [
@@ -45,11 +53,13 @@
     { accessorKey: 'state', header: copy.value.status, minWidth: 104 },
     { accessorKey: 'createdAt', header: copy.value.created, minWidth: 96 }
   ])
-  const versionSeverity: Record<string, TagSeverity> = {
-    Active: 'success',
-    Ready: 'neutral',
-    Draft: 'warning'
+  const versionSeverity: Record<ApplicationVersionState, TagSeverity> = {
+    active: 'success',
+    ready: 'neutral',
+    draft: 'warning'
   }
+  const versionLabel = (state: ApplicationVersionState): string =>
+    ({ active: copy.value.active, ready: copy.value.ready, draft: copy.value.draft })[state]
 </script>
 
 <template>
@@ -66,6 +76,7 @@
           variant="outline"
           size="medium"
           icon="az az-plus"
+          @click="(event: MouseEvent) => emit('add-version', event)"
         />
       </template>
     </Subheader>
@@ -93,8 +104,8 @@
           </template>
           <template #cell-state="{ value }">
             <Tag
-              :label="value"
-              :severity="versionSeverity[value]"
+              :label="versionLabel(value as ApplicationVersionState)"
+              :severity="versionSeverity[value as ApplicationVersionState]"
               size="small"
             />
           </template>

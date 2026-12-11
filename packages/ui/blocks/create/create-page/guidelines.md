@@ -108,7 +108,11 @@ a path written as not pinned yet waits on the roadmap item "pin the API v6 contr
 API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
 Each form ends in one create request, sent by the page that renders the block when the form
-submits; the block validates and shows the pending and failed states.
+submits; the block validates and shows the pending and failed states. The variant parts
+(`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same
+`loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
+`CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
+`cancel`; the variant files stand in for the request and its toast.
 
 | Variant / event           | API v6 (per the review)                   | Method                      |
 | ------------------------- | ----------------------------------------- | --------------------------- |
@@ -151,6 +155,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb of every form, and `list-href` the module crumb of CreateZone (`/edge-dns`) and CreateService (`/services`); the block links nowhere else.
 - **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".

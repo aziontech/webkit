@@ -1,12 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { type Component, defineComponent, h } from 'vue'
+import { type Component, defineComponent, effectScope, h } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
 import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
+import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
+import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
+import { useTopologyStaging } from '../../../../blocks/detail/detail-resource/use-topology-staging'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
@@ -207,6 +211,28 @@ describe('detail-resource#Application', () => {
   })
 })
 
+describe('detail-resource#Application data', () => {
+  it('shows the application it is given in the heading, overview, topology and deploy drawer', async () => {
+    render(Application, {
+      props: {
+        application: {
+          name: 'checkout-app',
+          host: 'checkout.example.com',
+          deployment: '5100200300',
+          version: 'QW3E4RTY'
+        }
+      }
+    })
+    expect(screen.getByRole('heading', { name: 'checkout-app' })).toBeTruthy()
+    expect(screen.getAllByText('checkout.example.com').length).toBeGreaterThan(0)
+    expect(screen.getByText('5100200300')).toBeTruthy()
+    expect(screen.getByText('QW3E4RTY')).toBeTruthy()
+    expect(screen.queryByText('storefront-app')).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    expect(await screen.findByRole('dialog', { name: 'Deploy checkout-app' })).toBeTruthy()
+  })
+})
+
 describe('detail-resource#ServiceOverview', () => {
   it('keeps the summary card environment in step with the breadcrumb switch', async () => {
     render(inConsoleLayout(ServiceOverview))
@@ -370,5 +396,156 @@ describe('detail-resource labels', () => {
     expect(view.container.textContent).toContain('Implantação')
     expect(view.getByRole('button', { name: 'Conectar repositório Git' })).toBeTruthy()
     expect(view.container.textContent).toContain('Versions')
+  })
+})
+
+describe('useTopologyStaging deploy', () => {
+  const stage = (request: () => Promise<void>) => {
+    const scope = effectScope()
+    const staging = scope.run(() =>
+      useTopologyStaging({
+        targets: { firewall: { kind: 'Firewall', icon: 'az az-shield', options: [] } },
+        bound: {},
+        name: 'acme-store',
+        toastId: 'staging-test',
+        dismissOnLeave: true,
+        onEdit: () => undefined,
+        request
+      })
+    )
+    if (!staging) throw new Error('no staging')
+    return { scope, staging }
+  }
+
+  it('applies the staged bindings only once the request resolves', async () => {
+    let resolve: () => void = () => undefined
+    const request = vi.fn(() => new Promise<void>((done) => (resolve = done)))
+    const { scope, staging } = stage(request)
+    staging.bind('firewall', 'edge-waf')
+    const pending = staging.deploy()
+    expect(request).toHaveBeenCalledWith([
+      { key: 'firewall', kind: 'Firewall', from: 'Not bound', to: 'edge-waf' }
+    ])
+    expect(staging.deploying.value).toBe(true)
+    expect(staging.stagedCount.value).toBe(1)
+    resolve()
+    await pending
+    expect(staging.deploying.value).toBe(false)
+    expect(staging.stagedCount.value).toBe(0)
+    scope.stop()
+  })
+
+  it('keeps the changes staged and offers Retry when the request fails', async () => {
+    const { scope, staging } = stage(() => Promise.reject(new Error('Quota reached')))
+    staging.bind('firewall', 'edge-waf')
+    await staging.deploy()
+    expect(staging.deploying.value).toBe(false)
+    expect(staging.stagedCount.value).toBe(1)
+    expect(await screen.findByText("Couldn't deploy acme-store.", {}, wait)).toBeTruthy()
+    expect(screen.getByText('Quota reached')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    scope.stop()
+  })
+})
+
+describe('detail-resource controls report to the parent', () => {
+  it('reads the version states from the catalog and reports Add version', async () => {
+    const view = render(ApplicationVersionsTab, {
+      props: {
+        versions: [
+          {
+            id: 'a',
+            name: 'A1',
+            description: 'One',
+            state: 'active',
+            createdAt: '2026-11-10T09:00:00Z'
+          },
+          {
+            id: 'b',
+            name: 'B2',
+            description: 'Two',
+            state: 'draft',
+            createdAt: '2026-11-09T09:00:00Z'
+          }
+        ],
+        latest: 'A1',
+        labels: { active: 'Live now', draft: 'Unsaved' }
+      }
+    })
+    expect(view.getByText('Live now')).toBeTruthy()
+    expect(view.getByText('Unsaved')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Add version' }))
+    expect(view.emitted<unknown[]>('add-version')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('reports Filter, Refresh, Columns and the row actions of the versions table', async () => {
+    const view = render(ResourceVersionsTable)
+    await fireEvent.click(view.getByRole('button', { name: 'Filter' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    expect(view.emitted('filter')).toHaveLength(1)
+    expect(view.emitted('refresh')).toHaveLength(1)
+    expect(view.emitted('columns')).toHaveLength(1)
+    await fireEvent.click(
+      view.getAllByRole('button', { name: 'Version actions' })[0] as HTMLElement
+    )
+    await fireEvent.click(await screen.findByRole('menuitem', { name: 'Open configuration' }))
+    const action = view.emitted<unknown[]>('row-action')?.[0]
+    expect(action?.[1]).toMatchObject({ value: 'open', version: { id: 'ANWDC7RA' } })
+  })
+
+  it('emits Save with the settings and keeps the save bar until the parent finishes saving', async () => {
+    const view = render(ResourceBuildPage)
+    const command = view.getByRole('textbox', { name: 'Build command' })
+    await fireEvent.update(command, 'npm run build')
+    await fireEvent.click(await view.findByRole('button', { name: /^Save/ }))
+    const saved = view.emitted<unknown[]>('save')?.[0]
+    expect(saved?.[1]).toMatchObject({ buildCommand: 'npm run build' })
+    await view.rerender({ saving: true })
+    await view.rerender({ saving: false })
+    await waitFor(() => expect(view.queryByRole('button', { name: /^Save/ })).toBeNull())
+    await fireEvent.click(view.getByRole('button', { name: 'Deploy' }))
+    expect(view.emitted('deploy')).toHaveLength(1)
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    expect(view.emitted('connect')).toHaveLength(1)
+  })
+
+  it('shows the service it is given and reports Add custom domain and Add environment', async () => {
+    const view = render(ServiceSummaryCard, {
+      props: {
+        environment: 'Production',
+        service: {
+          id: '777',
+          domains: ['shop.example.com', 'shop-alias.example.com'],
+          customDomains: ['www.example.com'],
+          environments: ['Production', 'Staging'],
+          author: 'Jane Doe',
+          createdAt: '2026-09-22T14:00:00Z'
+        }
+      }
+    })
+    expect(view.getByText('777')).toBeTruthy()
+    expect(view.getByText('www.example.com')).toBeTruthy()
+    expect(view.getByText(/by Jane Doe/)).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Add a custom domain' }))
+    expect(view.emitted<unknown[]>('add-domain')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('builds the deploy hint from one translatable sentence', () => {
+    const view = render(DetailsPage, {
+      props: {
+        labels: {
+          deployHint: 'Run {command} from the CLI, {drop}or connect Git.',
+          deployHintDrop: 'drop a folder here, '
+        }
+      }
+    })
+    const hint = view.getByText(
+      (_, element) =>
+        element?.tagName === 'P' &&
+        /^Run platform deploy from the CLI/.test(element.textContent ?? '')
+    )
+    expect(hint.querySelector('code')?.textContent).toBe('platform deploy')
+    expect(hint.textContent).toContain('drop a folder here, or connect Git.')
   })
 })

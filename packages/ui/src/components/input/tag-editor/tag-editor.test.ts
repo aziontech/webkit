@@ -165,6 +165,21 @@ describe('TagEditor', () => {
     )
   })
 
+  it('keeps Undo focusable with the reason when the limit is reached', () => {
+    const view = render(
+      Harness(
+        [
+          { key: 'a', value: '1', existing: true, markedForRemoval: true },
+          { key: 'b', value: '2' }
+        ],
+        { limit: 1 }
+      )
+    )
+    const undo = view.getByRole('button', { name: 'Undo removal of tag a' }) as HTMLButtonElement
+    expect(undo.getAttribute('aria-disabled')).toBe('true')
+    expect(undo.getAttribute('title')).toBe('You have reached the limit of 1 tags.')
+  })
+
   it('adds a tag and shows the server error passed through errors', async () => {
     const view = render(Harness([{ key: 'a', value: '1' }], { errors: [{ value: 'Rejected.' }] }))
     await nextTick()

@@ -17,20 +17,35 @@
   import {
     sampleCacheBrowserBehaviors as browserBehaviors,
     sampleCacheEdgeBehaviors as edgeBehaviors,
+    sampleCacheSetting,
     sampleCacheTopologies as topologies
   } from '../sample'
-  import { provideCacheSettings } from '../use-cache-settings'
+  import { type CacheSettingRecord, provideCacheSettings } from '../use-cache-settings'
   import CacheKeyGroup from './cache-key-group.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   export interface CacheSettingsPageProps {
+    /** The saved cache setting the form opens on. Left out, the sample renders. */
+    record?: CacheSettingRecord
+    /** The save and deploy is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<CacheSettingsPageProps>(), {
+    record: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** A valid cache setting to save and deploy. */
+    submit: [event: Event, values: CacheSettingRecord]
+  }>()
 
   const labelOf = (options: SelectOptionItem[]) => (value: string) =>
     options.find((option) => option.value === value)?.label ?? value
@@ -38,7 +53,13 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings(
-    () => copy.value
+    () => copy.value,
+    {
+      record: props.record ?? sampleCacheSetting,
+      loading: () => props.loading,
+      error: () => props.error,
+      submit: (event, values) => emit('submit', event, values)
+    }
   )
 
   const { formatNumber } = useLocale()

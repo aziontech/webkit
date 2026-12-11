@@ -57,7 +57,7 @@ Description. Optionality is said in the description (`Optional. Up to 200 charac
 
 ### G. Actions — `Button` (required)
 
-`Cancel` (`variant="outline"`, a link back to the Variables list; it never clears the form in place) then `Create` (`variant="primary"`, `type="submit"`) at the end of the column. Create shows `loading` while submitting and is `disabled` while loading; Cancel is disabled while busy. Below `md` both stack at full width.
+`Cancel` (`variant="outline"`, emits `cancel` so the page routes back to the Variables list, behind its own unsaved-changes guard; it never clears the form in place) then `Create` (`variant="primary"`, `type="submit"`) at the end of the column. Create shows `loading` while submitting and is `disabled` while loading; Cancel is disabled while busy. Below `md` both stack at full width.
 
 ### H. Section notice — `Alert` (conflict and rejection only)
 
@@ -92,6 +92,7 @@ The block fetches nothing and fakes no request: Create validates the draft, then
 | Event    | Payload           | When                                                         |
 | -------- | ----------------- | ------------------------------------------------------------ |
 | `submit` | `(event, values)` | Create, or Retry in the error toast, with every field valid. |
+| `cancel` | `(event)`         | Cancel, or `Esc` on the page while it is not busy.           |
 
 The Section form takes `origins`, `originError`, `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
 
@@ -157,6 +158,7 @@ Then delete `sample.ts` and its imports in the variants.
 - The `<form>` is labelled by the heading (`aria-labelledby`), uses `novalidate`, and sets `aria-busy` while loading or submitting.
 - Every control has a `Field.Label` bound by `for`; the description and the `Field.Error` are wired to the control by `Field` (`aria-describedby`), and `invalid` sets `aria-invalid`.
 - The loading region is `role="status"` with an accessible name (`Loading the form`).
+- On opening, focus lands in Key once the form has loaded (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does nothing while the form loads or submits.
 - Focus moves to the first field in error, only after the lock is released, since a disabled control cannot take focus.
 - Toasts are announced by the app's `Toaster` region; the error toast keeps its Retry reachable by keyboard.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.

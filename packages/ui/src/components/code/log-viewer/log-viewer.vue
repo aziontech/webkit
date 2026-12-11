@@ -210,6 +210,7 @@
 <template>
   <div
     v-bind="passthroughAttrs"
+    data-slot="log-viewer"
     :data-testid="testId"
     :data-bordered="bordered || null"
     :data-disabled="disabled || null"

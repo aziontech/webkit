@@ -53,11 +53,17 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'empty-state')
 
+  const role = computed(() => {
+    const own = attrs['role']
+    if (typeof own === 'string' && own) return own
+    return props.severity === 'danger' ? 'alert' : 'status'
+  })
+
   const ROOT_CLASS =
     'flex w-full flex-col items-center justify-center text-center ' +
     'data-[bordered]:rounded-(--shape-button) data-[bordered]:border data-[bordered]:border-dashed data-[bordered]:border-[length:var(--border-width-default,1px)] ' +
     'data-[bordered]:border-(--border-default) data-[bordered]:bg-(--bg-surface) ' +
-    'data-[size=small]:gap-(--spacing-4) data-[size=small]:px-(--spacing-6) data-[size=small]:py-(--spacing-8) data-[size=medium]:gap-(--spacing-6) data-[size=medium]:px-(--spacing-8) ' +
+    'data-[size=small]:gap-(--spacing-md) data-[size=small]:px-(--spacing-6) data-[size=small]:py-(--spacing-8) data-[size=medium]:gap-(--spacing-6) data-[size=medium]:px-(--spacing-8) ' +
     'data-[size=medium]:py-(--spacing-12)'
 
   const ICON_HALO_OUTER_CLASS =
@@ -81,7 +87,7 @@
   <div
     data-slot="empty-state"
     v-bind="$attrs"
-    :role="props.severity === 'danger' ? 'alert' : 'status'"
+    :role="role"
     :data-testid="testId"
     :data-size="size"
     :data-severity="severity"
@@ -105,7 +111,7 @@
           <span :class="ICON_TILE_CLASS">
             <i
               :class="icon"
-              class="leading-none text-(--text-default) group-data-[severity=danger]:text-(--danger-mark) group-data-[size=small]:text-[length:0.875rem] group-data-[size=medium]:text-[length:1rem]"
+              class="leading-none text-(--text-default) group-data-[severity=danger]:text-(--danger-mark) group-data-[size=small]:text-label-md group-data-[size=medium]:text-label-lg"
             />
           </span>
         </span>

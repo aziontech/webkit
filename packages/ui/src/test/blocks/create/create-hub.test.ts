@@ -114,3 +114,32 @@ describe('create-hub', () => {
     expect(screen.getByRole('heading', { name: 'Start from template' })).toBeTruthy()
   })
 })
+
+describe('create-hub links', () => {
+  it('links Home and each template where the app says', () => {
+    const view = render(CreateHub, {
+      props: {
+        homeHref: '/app',
+        templates: [
+          {
+            id: 'recommended',
+            label: 'Recommended',
+            kind: 'cards',
+            items: [
+              {
+                slug: 'next-boilerplate',
+                title: 'Next.js Boilerplate',
+                description: 'Deploy a full-stack Next.js application in a few steps.',
+                icon: 'az-color az-nextjs',
+                href: '/app/templates/next'
+              }
+            ]
+          }
+        ]
+      }
+    })
+    expect(view.container.querySelector('a[href="/app"]')).toBeTruthy()
+    expect(view.container.querySelector('a[href="/app/templates/next"]')).toBeTruthy()
+    expect(view.container.querySelector('a[href="/home"]')).toBeNull()
+  })
+})

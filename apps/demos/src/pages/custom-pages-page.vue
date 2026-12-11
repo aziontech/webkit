@@ -4,6 +4,8 @@
   import { useRouter } from 'vue-router'
 
   import ViewCustomPages, { type ViewCustomPagesRecord } from '../blocks/view-custom-pages.vue'
+  import { uniqueCopyName } from '../lib/copy-name'
+  import { useMockRequest } from '../lib/mock-request'
   import {
     customPageFormValues,
     customPages,
@@ -13,25 +15,19 @@
   } from '../lib/products'
 
   const router = useRouter()
-  const loading = ref(false)
+  const { loading, run: refreshRun } = useMockRequest(700)
   const deleting = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const refresh = () => refreshRun()
 
   const clone = (customPage: ViewCustomPagesRecord) => {
     const values = customPageFormValues(customPage.id)
     if (!values) return
-    const taken = new Set(customPages.value.map((row) => row.name))
-    let name = `${customPage.name}-copy`
-    for (let n = 2; taken.has(name); n += 1) name = `${customPage.name}-copy-${n}`
+    const name = uniqueCopyName(
+      customPage.name,
+      customPages.value.map((row) => row.name)
+    )
     const id = saveCustomPage(null, { ...values, name, active: false })
     toast.success(`${findCustomPage(id)?.name} was created from ${customPage.name}.`, {
       closable: true

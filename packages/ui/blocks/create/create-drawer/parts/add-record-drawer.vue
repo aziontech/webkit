@@ -10,7 +10,7 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
-  import { computed, nextTick, reactive, watch } from 'vue'
+  import { computed, nextTick, reactive, useId, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
@@ -40,10 +40,11 @@
 
   const emit = defineEmits<{
     /** A valid Add record: run the request, then close the drawer and confirm it. */
-    submit: [values: AddRecordValues]
+    submit: [event: Event, values: AddRecordValues]
   }>()
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
+  const uid = useId()
 
   const zoneSuffix = '.example.com'
 
@@ -132,10 +133,10 @@
     return !errors.name && !errors.value
   }
 
-  const submit = () => {
+  const submit = (event: Event) => {
     if (submitting.value) return
     if (!validate()) return
-    emit('submit', { ...form, name: form.name.trim() })
+    emit('submit', event, { ...form, name: form.name.trim() })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({
@@ -199,7 +200,7 @@
 
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-type">{{ copy.recordType }}</Field.Label>
+            <Field.Label :for="`${uid}-type`">{{ copy.recordType }}</Field.Label>
           </div>
           <Select
             :options="recordTypes"
@@ -210,12 +211,12 @@
             :display-value="typeLabel"
           >
             <Select.Trigger
-              id="record-type"
+              :id="`${uid}-type`"
               :aria-label="copy.recordType"
             />
             <Select.Content />
           </Select>
-          <FieldDescription id="record-type-helper">
+          <FieldDescription :id="`${uid}-type-helper`">
             <Link
               :label="copy.recordTypesLink"
               size="medium"
@@ -227,10 +228,10 @@
 
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-ttl">{{ copy.ttlSeconds }}</Field.Label>
+            <Field.Label :for="`${uid}-ttl`">{{ copy.ttlSeconds }}</Field.Label>
           </div>
           <NumberInput
-            id="record-ttl"
+            :id="`${uid}-ttl`"
             v-model="form.ttl"
             size="large"
             class="w-full"
@@ -238,7 +239,7 @@
             :disabled="submitting"
             :aria-label="copy.ttlSeconds"
           />
-          <FieldDescription id="record-ttl-helper">{{ copy.ttlHint }}</FieldDescription>
+          <FieldDescription :id="`${uid}-ttl-helper`">{{ copy.ttlHint }}</FieldDescription>
         </Field>
 
         <Field
@@ -277,7 +278,7 @@
       <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
         <Field>
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-policy">{{ copy.policyType }}</Field.Label>
+            <Field.Label :for="`${uid}-policy`">{{ copy.policyType }}</Field.Label>
           </div>
           <Select
             :options="policyTypes"
@@ -288,20 +289,22 @@
             :display-value="policyLabelOf"
           >
             <Select.Trigger
-              id="record-policy"
+              :id="`${uid}-policy`"
               :aria-label="copy.policyType"
             />
             <Select.Content />
           </Select>
-          <FieldDescription id="record-policy-helper">{{ copy.policyTypeHint }}</FieldDescription>
+          <FieldDescription :id="`${uid}-policy-helper`">{{
+            copy.policyTypeHint
+          }}</FieldDescription>
         </Field>
 
         <Field v-if="isWeighted">
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
-            <Field.Label for="record-weight">{{ copy.weight }}</Field.Label>
+            <Field.Label :for="`${uid}-weight`">{{ copy.weight }}</Field.Label>
           </div>
           <NumberInput
-            id="record-weight"
+            :id="`${uid}-weight`"
             v-model="form.weight"
             size="large"
             class="w-full"
@@ -310,7 +313,7 @@
             :disabled="submitting"
             :aria-label="copy.weight"
           />
-          <FieldDescription id="record-weight-helper">{{ copy.weightHint }}</FieldDescription>
+          <FieldDescription :id="`${uid}-weight-helper`">{{ copy.weightHint }}</FieldDescription>
         </Field>
       </div>
     </SettingsGroup>

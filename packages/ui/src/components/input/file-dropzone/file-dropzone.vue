@@ -80,9 +80,10 @@
   const depth = ref(0)
   const coarse = useMediaQuery('(pointer: coarse)')
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'file-dropzone'
-  )
+  const testId = computed<string>(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'file-dropzone'
+  })
   const isInline = computed(() => props.variant === 'inline')
   const isOverlayLive = computed(() => props.variant === 'overlay' && !isDisabled.value)
   const isActive = computed(() => !isDisabled.value && depth.value > 0)

@@ -23,7 +23,7 @@
     }, 600)
   }
 
-  const onCreateEnvironment = (values: CreateEnvironmentValues) => {
+  const onCreateEnvironment = (_event: Event, values: CreateEnvironmentValues) => {
     environmentLoading.value = true
     setTimeout(() => {
       environments.value = [

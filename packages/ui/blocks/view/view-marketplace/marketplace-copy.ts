@@ -13,6 +13,10 @@ export const MARKETPLACE_COPY = {
   noMatchTitle: 'No matching integrations',
   noMatchDescription: 'No integration matches this search. Remove a filter to widen the results.',
   clearFilters: 'Clear filters',
+  retry: 'Retry',
+  emptyTitle: 'No integrations yet',
+  emptyDescription:
+    'Integrations published for your account show up here, ready to install on your applications.',
   configure: 'Configure',
   install: 'Install',
   tileActionAriaLabel: (action: string, name: string) => `${action} ${name}`,
@@ -32,6 +36,10 @@ export const MARKETPLACE_COPY = {
   installedToast: (name: string, application: string) => `${name} is installed on ${application}.`,
   installedToastDescription: 'It runs from the next request to the application.',
   openApplication: 'Open application',
+  updatingToast: (name: string, application: string, version: string) =>
+    `Updating ${name} on ${application} to ${version}…`,
+  updatedToast: (name: string, application: string, version: string) =>
+    `${application} runs ${name} ${version}.`,
   failedToast: (name: string, application: string) => `${name} wasn't installed on ${application}.`,
   edit: 'Edit',
   reinstall: 'Reinstall',

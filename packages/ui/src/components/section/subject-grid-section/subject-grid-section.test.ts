@@ -148,6 +148,18 @@ describe('SubjectGridSection', () => {
     expect(grid).toHaveAttribute('data-columns', '3')
   })
 
+  it('renders no closing button for an action without a label or a link', () => {
+    const { container } = band({
+      closing: {
+        ...closing,
+        primaryAction: { label: '', href: '' },
+        secondaryAction: { label: 'Talk to sales', href: '' }
+      }
+    })
+
+    expect(container.querySelectorAll('[data-testid="button"]')).toHaveLength(0)
+  })
+
   it('renders no closing cell when closing is omitted', () => {
     const { queryByRole } = band({ closing: undefined })
 

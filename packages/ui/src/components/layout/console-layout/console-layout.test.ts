@@ -95,7 +95,7 @@ describe('ConsoleLayout', () => {
 
     it('renders the chrome around one main landmark holding the page body', () => {
       const { getByTestId, getAllByRole, getByText } = mount()
-      expect(getByTestId('console-layout')).toBeTruthy()
+      expect(getByTestId('console-layout').getAttribute('data-slot')).toBe('console-layout')
       const mains = getAllByRole('main')
       expect(mains).toHaveLength(1)
       expect(within(mains[0]!).getByText('Workloads page')).toBeTruthy()

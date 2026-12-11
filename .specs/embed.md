@@ -4,16 +4,16 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: f984d4940b7ffa91ba5092a096ec1842e3fbfdba6c07d9a83006f9d72e41490a
+checksum: da941f850617ae665dad7cc64bcc7921d582c3c184176a0fe0f05cb6611beab8
 created: 2026-09-22
-last_updated: 2026-11-24
+last_updated: 2026-12-11
 ---
 
 # Embed — Component Spec
 
 ## Purpose
 
-A responsive `iframe` for third-party content — a demo, a player, a status page, a form — that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional.
+A responsive `iframe` for third-party content — a demo, a player, a status page, a form — that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional, the full-screen permission a player needs among them.
 
 ## When to use
 
@@ -108,6 +108,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the embedded document carries its own contrast; the frame contributes only its border.
 - `motion-reduce:transition-none motion-reduce:transform-none` — not applicable, the frame is static.
 - Touch target ≥40×40 px — not applicable; any control belongs to the embedded document.
+- The frame grants `allow="fullscreen; picture-in-picture; encrypted-media"`, so an embedded player can go full screen (which low-vision readers rely on), float in picture-in-picture and play protected video; the permissions widen no `sandbox` flag.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
 - The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.
 

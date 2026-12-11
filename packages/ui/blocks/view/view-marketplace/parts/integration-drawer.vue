@@ -261,7 +261,7 @@
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
-              v-if="integration.installedOn.length"
+              v-if="integration.installedOn.length && integration.configurable !== false"
               :label="copy.configure"
               icon="az az-settings"
               variant="outline"

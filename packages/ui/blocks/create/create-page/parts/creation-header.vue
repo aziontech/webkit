@@ -17,10 +17,13 @@
     accountLabel?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   const props = withDefaults(defineProps<CreationHeaderProps>(), {
     accountLabel: '',
+    homeHref: '/home',
     labels: () => ({})
   })
 
@@ -42,7 +45,7 @@
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         :aria-label="copy.home"
       >
         <Brand

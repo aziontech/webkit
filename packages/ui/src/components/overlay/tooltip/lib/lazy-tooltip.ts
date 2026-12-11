@@ -52,6 +52,7 @@ export const LazyTooltip = defineComponent(
         sideOffset: props.sideOffset ?? 8,
         delay: props.delay ?? 200,
         disabled: props.disabled ?? false,
+        lang: props.lang ?? '',
         onState: (next: TooltipContentState) => {
           state.value = next
         }
@@ -61,6 +62,6 @@ export const LazyTooltip = defineComponent(
   {
     name: 'LazyTooltip',
     inheritAttrs: false,
-    props: ['content', 'side', 'align', 'sideOffset', 'delay', 'disabled']
+    props: ['content', 'side', 'align', 'sideOffset', 'delay', 'disabled', 'lang']
   }
 )

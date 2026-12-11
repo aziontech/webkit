@@ -88,7 +88,11 @@
   )
 
   const status = computed<'running' | 'success' | 'error'>(() =>
-    finished.value < total.value ? 'running' : failed.value > 0 ? 'error' : 'success'
+    total.value === 0 || finished.value < total.value
+      ? 'running'
+      : failed.value > 0
+        ? 'error'
+        : 'success'
   )
 
   const percent = computed<number>(() => {
@@ -262,10 +266,10 @@
                 >
                 <span
                   v-if="item.error"
-                  class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--danger-foreground)"
+                  class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-danger)"
                 >
                   <i
-                    class="az az-circle-x shrink-0"
+                    class="az az-circle-x shrink-0 text-(--danger-mark)"
                     aria-hidden="true"
                   />
                   <span class="min-w-0">{{ item.error }}</span>

@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: 863399e80c70acb48778f71d1e41f146522aa99b94f18cf1f7a6d181d2a00e0e
+checksum: 9b1ea80cc1dd155f6dee43a995c6f64155cb8149af5250fb95430e539bcfdd53
 created: 2026-11-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # PhoneInput — Component Spec
@@ -40,7 +40,7 @@ International phone-number control: an `InputGroup` with a searchable country `S
 - `v-model` holds the national digits only; read `number` from the `phone-change` payload when you need the E.164 value.
 - Use `complete` from `phone-change` to decide `invalid` and the `Field.Error` on submit; the control shows no incomplete-number message of its own.
 - The field starts on the United States. Set `default-country` to start on another country (an ISO 3166-1 alpha-2 code from `countries`), or bind `v-model:country` when the form owns the country.
-- `searchPlaceholder` and `noMatch` default to English; pass translated copy in localized UIs.
+- `searchPlaceholder` and `noMatch` default to the locale catalog (`phoneInput.search`, `phoneInput.noMatch`); pass your own copy only to reword them.
 
 ## Usage
 
@@ -72,9 +72,9 @@ International phone-number control: an `InputGroup` with a searchable country `S
 
 | Prop                | Type                             | Default                     | Required | JSDoc                                                                                                                                                                                                                                                       |
 | ------------------- | -------------------------------- | --------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `countries`         | `PhoneInputCountry[]`            | (built-in list — see Notes) | false    | Countries offered by the dial-code Select. When omitted, uses the built-in list of every region, in alphabetical order.                                                                                                                                                                    |
-| `defaultCountry`    | `string`                         | `'US'`                      | false    | ISO 3166-1 alpha-2 code of the country selected at first, while `v-model:country` is empty. A code missing from `countries` falls back to US, then to the first country of the list.                                                                                    |
-| `placeholder`       | `string`                         | `''`                        | false    | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule).                                                                                                                                                     |
+| `countries`         | `PhoneInputCountry[]`            | (built-in list — see Notes) | false    | Countries offered by the dial-code Select. When omitted, uses the built-in list of every region, in alphabetical order.                                                                                                                                     |
+| `defaultCountry`    | `string`                         | `'US'`                      | false    | ISO 3166-1 alpha-2 code of the country selected at first, while `v-model:country` is empty. A code missing from `countries` falls back to US, then to the first country of the list.                                                                        |
+| `placeholder`       | `string`                         | `''`                        | false    | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule).                                                                                                                                                        |
 | `size`              | `'small' \| 'medium' \| 'large'` | `'medium'`                  | false    | Size forwarded to the InputGroup and the dial-code Select trigger. Heights: small=28px, medium=32px, large=40px.                                                                                                                                            |
 | `disabled`          | `boolean`                        | `false`                     | false    | Disables both the dial-code Select and the internal input.                                                                                                                                                                                                  |
 | `readonly`          | `boolean`                        | `false`                     | false    | Marks the internal input read-only; dial-code Select is also disabled while readonly.                                                                                                                                                                       |
@@ -114,8 +114,8 @@ Masks: `#` is a digit slot and every other character is a literal. Digits are al
 - The closed trigger mirrors a row of the list: the country's flag in the trigger's `#leading` slot, its name as the value (truncated with an ellipsis when the trigger is narrow), and its dial code in muted text in the trigger's `#trailing` slot at the inline end, which never shrinks. The country part sizes to its content and takes at most 60% of the field, so the number keeps at least 40%.
 - Narrow fields: the root is a size container (`@container/phone-input`); below 21rem (336px) the trigger hides the country name (`data-slot="value"`) and shows only the flag and the dial code, so phones from 320 to 430px keep room to type the number. The open list always shows the full names, and the trigger keeps its accessible name.
 - Completeness is reported through `phone-change`, never rendered.
-- Searching the dial-code list announces the outcome through the shared polite live region (`useAnnouncer`): the number of countries that match (`phoneInput.results`), or the `noMatch` text when none does. The no-match line in the list is plain text; it is not a live region of its own.
-- Parts carry `data-slot`: `input` (the tel input), `flag` and `dial-code` (the closed trigger), `no-match` (the empty line of the list).
+- Searching the dial-code list announces the outcome through the shared polite live region (`useAnnouncer`): the number of countries that match (`phoneInput.results`). When none does, the list hands `noMatch` to `SelectContent`, whose shared `ListState` shows the no-match line outside the `listbox` and announces it once; the control draws no no-match row of its own.
+- Parts carry `data-slot`: `input` (the tel input), `flag` and `dial-code` (the closed trigger); the no-match line is the `ListState` of the list (`select-content__list-state`).
 - The value logic (selected country, mask, E.164 snapshot, digit cap) lives in `composables/use-phone-input-value.ts`, the country list in `lib/country-data.ts` and the mask functions in `lib/phone-mask.ts`; `PhoneInputValue` and `PhoneInputCountry` are still exported from the component.
 - The flag sprite (`country-flags.png`, about 80 KB) loads with a dynamic `import()` after the field mounts in the browser (never on the server), so the closed trigger can show the selected flag; until it arrives the flag boxes stay blank. It is one shared request for every PhoneInput on the page.
 
@@ -142,7 +142,7 @@ _none_ — motion is owned by `InputGroup` (colour transitions) and `Select` (dr
 
 - Visible focus: the `InputGroup` focus-within ring.
 - Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it.
-- ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="PhoneInputCountry dial code"`. The control provides an empty Field context below it so the inner search input never takes the field id.
+- ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="Country dial code"` (`phoneInput.dialCode`). The control provides an empty Field context below it so the inner search input never takes the field id.
 - Contrast ≥4.5:1 for input and dial-code text.
 - Touch target: the field is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer the number field carries an invisible `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends its hit area to at least 44 px tall past the `InputGroup` frame, and a press on it focuses the field (not when disabled). The dial-code trigger carries the `Select` trigger's own touch target.
 - Direction: the tel input, each option's dial code and the closed trigger's dial code (a `dir="ltr"` span in the trigger's `#trailing` slot) render left-to-right, so a number and its `+` keep their order on a right-to-left page; the typed number still aligns to the inline start of the page (`rtl:text-end`, which resolves against the input's own `ltr` direction).

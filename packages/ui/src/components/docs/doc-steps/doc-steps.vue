@@ -37,6 +37,7 @@
     v-bind="$attrs"
     data-doc-block
     :data-testid="testId"
+    data-slot="doc-steps"
     class="m-0 flex w-full list-none! flex-col items-start p-0!"
   >
     <slot />

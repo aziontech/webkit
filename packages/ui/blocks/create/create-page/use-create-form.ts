@@ -7,10 +7,10 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   nextTick,
-  readonly,
   type Ref,
   ref,
-  toValue
+  toValue,
+  watch
 } from 'vue'
 
 import type { PageCopy } from './lib/page-copy'
@@ -23,12 +23,18 @@ export interface UseCreateFormOptions<T> {
   formEl: Ref<HTMLFormElement | null>
   /** The name of the submit shortcut in the shortcuts list. */
   shortcutLabel: MaybeRefOrGetter<string>
-  /** The block's copy: the shortcut group and the fallback failure message. */
+  /** The block's copy: the shortcut group. */
   copy: MaybeRefOrGetter<PageCopy>
   /** Checks the draft and flags its fields; false stops the submit. */
   validate: () => boolean
-  /** Runs once the request succeeds, to confirm it in a toast. */
-  onCreated: () => void
+  /** The app's create request is in flight: the form locks and the submit spins. */
+  loading: MaybeRefOrGetter<boolean>
+  /** Why the app's create request failed, shown inline under the page title. */
+  error: MaybeRefOrGetter<string>
+  /** Runs with a valid draft: the part emits its submit for the app to send. */
+  onSubmit: (event: Event) => void
+  /** Runs once the person agreed to leave: the part emits its cancel. */
+  onCancel: (event: MouseEvent | KeyboardEvent) => void
 }
 
 /** What `useCreateForm` returns. */
@@ -36,47 +42,35 @@ export interface UseCreateFormReturn<T> {
   /** The unsaved-changes guard, for the discard dialog. */
   guard: UseUnsavedChangesReturn<T>
   /** Why the last request failed, shown inline under the page title; empty when it did not. */
-  failure: Readonly<Ref<string>>
+  failure: ComputedRef<string>
   /** True while the request runs. */
-  submitting: Readonly<Ref<boolean>>
+  submitting: ComputedRef<boolean>
   /** What makes a Button this form's submit: its type, its loading state and the shortcut it answers to. Bind it with `v-bind`. */
   submitButton: ComputedRef<{
     type: 'submit'
     loading: boolean
     'aria-keyshortcuts': string | undefined
   }>
-  /** Asks before leaving a changed draft; Cancel, Back and Escape run it. */
-  leave: () => Promise<boolean>
-  /** Validates the draft, sends the request, and confirms it in a toast or reports it inline. */
-  submit: () => Promise<void>
+  /** Asks before leaving a changed draft, then cancels; Cancel, Back and Escape run it. */
+  leave: (event: MouseEvent | KeyboardEvent) => Promise<void>
+  /** Validates the draft and hands it to the app, or focuses the first invalid field. */
+  submit: (event: Event) => Promise<void>
 }
 
-const SAVE_FAILURES = 0
 const SUBMIT_KEYS = 'meta+enter'
 const SAVE_KEYS = 'meta+s'
 
-const sendRequest = (request: { failuresLeft: number }, message: string) =>
-  new Promise<void>((resolve, reject) => {
-    setTimeout(() => {
-      if (request.failuresLeft > 0) {
-        request.failuresLeft -= 1
-        reject(new Error(message))
-        return
-      }
-      resolve()
-    }, 900)
-  })
-
 export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFormReturn<T> {
-  const submitting = ref(false)
-  const failure = ref('')
-  const request = { failuresLeft: SAVE_FAILURES }
+  const submitting = computed(() => toValue(options.loading))
+  const failure = computed(() => toValue(options.error))
 
   const guard = useUnsavedChanges(options.source, {
     enabled: () => !submitting.value
   })
 
-  const leave = () => guard.confirmLeave()
+  const leave = async (event: MouseEvent | KeyboardEvent) => {
+    if (await guard.confirmLeave()) options.onCancel(event)
+  }
 
   useEscapeToCancel(leave, { enabled: () => !submitting.value })
 
@@ -101,32 +95,26 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
       : undefined
   }))
 
-  const submit = async () => {
+  const submit = async (event: Event) => {
     if (submitting.value) return
     if (!options.validate()) {
       await focusFirstInvalid(options.formEl.value)
       return
     }
-    submitting.value = true
-    failure.value = ''
-    try {
-      await sendRequest(request, toValue(options.copy).requestFailed)
-      options.onCreated()
-    } catch (error) {
-      failure.value = error instanceof Error ? error.message : toValue(options.copy).tryAgain
-      await nextTick()
-      options.formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
-    } finally {
-      submitting.value = false
-    }
+    options.onSubmit(event)
   }
 
-  return {
-    guard,
-    failure: readonly(failure),
-    submitting: readonly(submitting),
-    submitButton,
-    leave,
-    submit
-  }
+  const attempt = ref(0)
+
+  watch(submitting, (now, before) => {
+    if (before && !now) attempt.value += 1
+  })
+
+  watch([failure, attempt], async ([next]) => {
+    if (!next) return
+    await nextTick()
+    options.formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
+  })
+
+  return { guard, failure, submitting, submitButton, leave, submit }
 }

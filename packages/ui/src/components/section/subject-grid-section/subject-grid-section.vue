@@ -2,12 +2,12 @@
   import { computed, useAttrs } from 'vue'
 
   import { safeHref } from '../../../utils/safe-href'
-  import Button from '../../action/button/button.vue'
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import CallToAction from '../../marketing/call-to-action/call-to-action.vue'
-  import { useNewTabName } from '../lib/use-new-tab-name'
+  import { sectionActions } from '../lib/section-actions'
+  import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -76,7 +76,6 @@
   })
 
   const attrs = useAttrs()
-  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'subject-grid-section'
@@ -96,6 +95,10 @@
   const hasSubjects = computed(() => library.value.length > 0)
 
   const hasClosing = computed(() => Boolean(props.closing?.title))
+
+  const closingActions = computed(() =>
+    sectionActions(props.closing?.primaryAction, props.closing?.secondaryAction)
+  )
 
   const closingColumns = computed(() => {
     const count = library.value.length
@@ -182,35 +185,10 @@
           :description="closing.description ?? ''"
         >
           <template
-            v-if="closing.primaryAction || closing.secondaryAction"
+            v-if="closingActions.length > 0"
             #actions
           >
-            <Button
-              key="primaryAction"
-              v-if="closing.primaryAction"
-              :label="closing.primaryAction.label"
-              :href="closing.primaryAction.href"
-              :target="closing.primaryAction.target"
-              :aria-label="newTabName(closing.primaryAction)"
-              variant="secondary"
-              size="large"
-              :icon="closing.primaryAction.trailing ? 'az az-chevron-right' : ''"
-              icon-position="trailing"
-              :animated="Boolean(closing.primaryAction.trailing)"
-            />
-            <Button
-              key="secondaryAction"
-              v-if="closing.secondaryAction"
-              :label="closing.secondaryAction.label"
-              :href="closing.secondaryAction.href"
-              :target="closing.secondaryAction.target"
-              :aria-label="newTabName(closing.secondaryAction)"
-              variant="outline"
-              size="large"
-              :icon="closing.secondaryAction.trailing ? 'az az-chevron-right' : ''"
-              icon-position="trailing"
-              :animated="Boolean(closing.secondaryAction.trailing)"
-            />
+            <SectionActions :actions="closingActions" />
           </template>
         </CallToAction>
       </RegistrationFrame>

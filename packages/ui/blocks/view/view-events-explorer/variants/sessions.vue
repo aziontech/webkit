@@ -2,10 +2,13 @@
   import { useInvestigationSessions } from '../composables/use-investigation-sessions'
   import { useSimulatedRefresh } from '../composables/use-simulated-refresh'
   import InvestigationTabs from '../parts/investigation-tabs.vue'
-  import { sampleEvents } from '../sample'
+  import { sampleEvents, sampleInvestigations } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
 
-  const investigations = useInvestigationSessions()
+  const investigations = useInvestigationSessions({
+    sessions: sampleInvestigations,
+    active: 's2'
+  })
   const { activeSession, filters, search } = investigations
   const { loading, refresh } = useSimulatedRefresh()
 </script>

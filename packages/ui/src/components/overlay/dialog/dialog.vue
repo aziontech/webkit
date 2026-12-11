@@ -61,6 +61,7 @@
 
 <template>
   <div
+    data-slot="dialog"
     v-bind="$attrs"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-testid="testId"

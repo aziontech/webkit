@@ -679,6 +679,26 @@ describe('Toast', () => {
       expect('type' in useToastStore().toasts[0]!).toBe(false)
     })
 
+    it.each(['success', 'info', 'warning', 'danger'] as const)(
+      'colours the %s icon with its -mark token, never the -foreground meant for the fill',
+      (severity) => {
+        const { container } = render(ToastItem, { props: { severity } })
+        const icon = container.querySelector<HTMLElement>(`i[data-severity="${severity}"]`)!
+        expect(icon.className).toContain(`data-[severity=${severity}]:text-(--${severity}-mark)`)
+        expect(icon.className).not.toContain('-foreground')
+      }
+    )
+
+    it('marks every corner region with data-slot="toast"', async () => {
+      await mountToaster({ position: 'bottom-end', duration: 0 })
+      toast('Saved')
+      const region = await regionFor('bottom-end')
+      expect(region!.getAttribute('data-slot')).toBe('toast')
+      const regions = document.querySelectorAll('[data-toast-region]')
+      expect(regions.length).toBeGreaterThan(0)
+      for (const each of regions) expect(each.getAttribute('data-slot')).toBe('toast')
+    })
+
     it('a store entry added without a severity is neutral', () => {
       useToastStore().add({ id: 'plain', message: 'Plain', duration: 0 })
       expect(useToastStore().toasts.find((t) => t.id === 'plain')!.severity).toBe('neutral')

@@ -1,9 +1,15 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { useRuleEditing } from '../../../../blocks/view/view-rule-list/composables/use-rule-editing'
-import { sampleFirewallRules } from '../../../../blocks/view/view-rule-list/sample'
+import type { RuleSeed } from '../../../../blocks/view/view-rule-list/lib/rule-builder'
+import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
+import {
+  sampleFirewallRules,
+  sampleRuleCatalog
+} from '../../../../blocks/view/view-rule-list/sample'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
@@ -53,7 +59,7 @@ describe('view/view-rule-list block', () => {
     grip.focus()
     await fireEvent.keyDown(grip, { key: 'ArrowUp' })
     await waitFor(() =>
-      expect(view.container.textContent).toContain('Moved Docs rewrite to position 4 of 5.')
+      expect(document.body.textContent).toContain('Moved Docs rewrite to position 4 of 5.')
     )
     expect(requestNames(view.container as HTMLElement).slice(0, 5)).toEqual([
       'Default rule',
@@ -551,5 +557,92 @@ describe('view/view-rule-list block', () => {
     const empty = render(RulesList, { props: { readonly: true, subject: 'firewall', rules: [] } })
     expect(empty.getByText('No request rules in this version')).toBeTruthy()
     expect(empty.queryByRole('button', { name: 'Add rule' })).toBeNull()
+  })
+})
+
+describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)', () => {
+  const seed: RuleSeed = {
+    name: 'Docs rewrite',
+    description: '',
+    phase: 'request',
+    criteria: [
+      { conditions: [{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/' }] }
+    ],
+    behaviors: [{ type: 'deliver' }],
+    status: 'Active'
+  }
+  const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
+  const save = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll('button')).find(
+      (button) => labelOf(button) === 'Save'
+    ) as HTMLButtonElement
+
+  it('emits apply with the event and the form at once, and closes when the app sets no saving', async () => {
+    const view = render(RuleBuilderDrawer, { props: { open: true, seed } })
+    const drawer = await waitFor(() => dialog()!)
+    await fireEvent.click(save(drawer))
+    const [[event, form]] = view.emitted<[Event, { name: string }]>('apply')!
+    expect(event).toBeInstanceOf(Event)
+    expect(form.name).toBe('Docs rewrite')
+    expect(view.emitted<[boolean]>('update:open')?.at(-1)).toEqual([false])
+  })
+
+  it('stays open while the app saves, shows the refusal, and closes when saving ends', async () => {
+    const open = ref(true)
+    const saving = ref(false)
+    const saveError = ref('')
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(RuleBuilderDrawer, {
+            open: open.value,
+            'onUpdate:open': (value: boolean) => (open.value = value),
+            seed,
+            saving: saving.value,
+            saveError: saveError.value,
+            onApply: () => {
+              saving.value = true
+            }
+          })
+      })
+    )
+    const drawer = await waitFor(() => dialog()!)
+    await fireEvent.click(save(drawer))
+    await nextTick()
+    await nextTick()
+    expect(open.value).toBe(true)
+    expect(drawer.querySelector('fieldset')!.disabled).toBe(true)
+    saveError.value = 'The rule name is taken.'
+    saving.value = false
+    await waitFor(() => expect(drawer.textContent).toContain('The rule name is taken.'))
+    expect(open.value).toBe(true)
+    saveError.value = ''
+    await fireEvent.click(save(drawer))
+    await nextTick()
+    expect(saving.value).toBe(true)
+    saving.value = false
+    await waitFor(() => expect(open.value).toBe(false))
+  })
+
+  it('reads the phases and operators from labels and the behaviors from the catalog', async () => {
+    render(RuleBuilderDrawer, {
+      props: {
+        open: true,
+        labels: {
+          phaseRequest: 'Requisição',
+          phaseTitle: (phase: string) => `Fase de ${phase}`,
+          operatorIsEqual: 'é igual a'
+        },
+        catalog: {
+          ...sampleRuleCatalog,
+          behaviors: [{ value: 'deliver', label: 'Entregar', phases: ['request'], argument: null }]
+        }
+      }
+    })
+    const drawer = await waitFor(() => dialog()!)
+    expect(drawer.textContent).toContain('Fase de Requisição')
+    expect(drawer.textContent).toContain('é igual a')
+    expect(drawer.textContent).toContain('Entregar')
+    expect(drawer.textContent).not.toContain('Request phase')
   })
 })

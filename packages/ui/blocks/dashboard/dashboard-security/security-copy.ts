@@ -43,19 +43,15 @@ export const SECURITY_COPY = {
 
   matchedTitle: 'Matched requests over time',
   matchedDescription: 'Requests that matched a rule: blocked, or logged and allowed through.',
-  matchedSubject: 'matched requests over time',
   matchedEmptyTitle: 'No matched requests in this period',
   nothingRecorded: 'Nothing was recorded in this period.',
   categoriesTitle: 'Blocked requests by attack category',
   categoriesDescription:
     'Blocked requests, broken down by the attack category of the rule they matched.',
-  categoriesSubject: 'blocked requests by attack category',
   countriesTitle: 'Blocked requests by country',
   countriesDescription: 'Blocked requests, broken down by the country they came from.',
-  countriesSubject: 'blocked requests by country',
   ipsTitle: 'Top source IPs by blocked requests',
   ipsDescription: 'The addresses blocked most often, with their network and main attack.',
-  ipsSubject: 'top source IPs by blocked requests',
   noBlockedRequests: 'No blocked requests in this period',
 
   columnTime: 'Time',

@@ -9,6 +9,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
+  import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -75,6 +76,7 @@
 
   const emit = defineEmits<{
     submit: [event: Event, values: FormValidationValues]
+    cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/
@@ -125,6 +127,25 @@
     await nextTick()
     document.getElementById(fieldIds[field])?.focus()
   }
+
+  const keyEl = ref<InstanceType<typeof Input> | null>(null)
+  const openingFocus = ref(true)
+
+  watch(
+    keyEl,
+    (el) => {
+      if (!el || !openingFocus.value) return
+      openingFocus.value = false
+      const firstError = submitted.value ? fields.find((field) => errors.value[field]) : undefined
+      if (firstError && firstError !== 'key') focusField(firstError)
+      else el.focus()
+    },
+    { flush: 'post' }
+  )
+
+  const onCancel = (event: MouseEvent | KeyboardEvent) => emit('cancel', event)
+
+  useEscapeToCancel(onCancel, { enabled: () => !busy.value })
 
   const submit = (event: Event) => {
     if (busy.value) return
@@ -251,6 +272,7 @@
               <Field.Label :for="fieldIds.key">{{ copy.keyLabel }}</Field.Label>
               <Input
                 :id="fieldIds.key"
+                ref="keyEl"
                 v-model="form.key"
                 name="key"
               />
@@ -313,7 +335,7 @@
             variant="outline"
             size="medium"
             :disabled="busy"
-            href="/variables"
+            @click="onCancel"
           />
         </div>
         <div class="w-full md:w-fit">

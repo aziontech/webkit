@@ -9,21 +9,42 @@
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
-  import { application as APP, applicationFacts as facts } from './resource-detail.sample'
+  import { application as sampleApplication, applicationFacts } from './resource-detail.sample'
   import SummarySubjectBand from './resource-detail-summary-subject-band.vue'
 
+  /** The application the page shows. */
+  export interface ApplicationOverviewApplication {
+    /** The application name, the page heading. */
+    name: string
+    /** The host it answers on. */
+    host: string
+    /** The id of the deployment serving it in Production. */
+    deployment: string
+    /** The active version. */
+    version: string
+  }
+
   export interface ApplicationOverviewProps {
+    /** The application to show. Left out, the sample renders. */
+    application?: ApplicationOverviewApplication
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ApplicationOverviewProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ApplicationOverviewProps>(), {
+    application: undefined,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'open-version': [event: MouseEvent]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
+  const current = computed(() => props.application ?? sampleApplication)
+  const facts = computed(() =>
+    applicationFacts.map((fact) => (fact.code ? { ...fact, value: current.value.version } : fact))
+  )
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
@@ -42,9 +63,9 @@
       <template #default>
         <SummarySubjectBand
           icon="az az-box"
-          :label="APP.host"
-          :href="`https://${APP.host}`"
-          :visit="`https://${APP.host}`"
+          :label="current.host"
+          :href="`https://${current.host}`"
+          :visit="`https://${current.host}`"
           :actions-label="copy.applicationActions"
           :menu="menu"
           :labels="labels"
@@ -59,8 +80,8 @@
             <dt class="text-label-sm text-(--text-muted)">{{ copy.deployment }}</dt>
             <dd class="m-0 flex min-h-7 min-w-0 items-center gap-(--spacing-xs)">
               <Link
-                :label="APP.deployment"
-                :href="`/deployments/${APP.deployment}`"
+                :label="current.deployment"
+                :href="`/deployments/${current.deployment}`"
                 size="small"
               />
               <Tag

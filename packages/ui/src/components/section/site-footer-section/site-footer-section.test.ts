@@ -174,6 +174,20 @@ describe('SiteFooterSection', () => {
     expect(queryByText('All systems operational')).toBeNull()
   })
 
+  it('draws the status dot only with a statusSeverity, and claims no status without one', () => {
+    const { getByTestId, queryByTestId, unmount } = footer({ statusLabel: 'Partial outage' })
+
+    expect(queryByTestId('status-indicator')).toBeNull()
+    const neutral = getByTestId('site-footer-section__status')
+    expect(neutral.textContent?.trim()).toBe('Partial outage')
+    expect(neutral.querySelector('i.az-wave-pulse')).toHaveAttribute('aria-hidden', 'true')
+    unmount()
+
+    const live = footer({ statusLabel: 'Partial outage', statusSeverity: 'warning' })
+    expect(live.getByTestId('status-indicator')).toHaveAttribute('data-severity', 'warning')
+    expect(live.queryByTestId('site-footer-section__status')).toBeNull()
+  })
+
   it('selects the first language and switches to another one', async () => {
     const { getByRole, getByTestId } = footer()
 

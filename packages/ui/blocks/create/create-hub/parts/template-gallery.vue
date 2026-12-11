@@ -41,7 +41,7 @@
     templateSearch.value = ''
   }
 
-  const templateHref = (item: CreateHubTemplate) => `/create/templates/${item.slug}`
+  const templateHref = (item: CreateHubTemplate) => item.href || `/create/templates/${item.slug}`
 
   const TEMPLATE_GLOW_CLASS =
     'pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-(--shape-card) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +

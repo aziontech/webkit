@@ -38,6 +38,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="doc-steps-step"
     class="flex w-full items-stretch gap-(--spacing-md) pt-0! last:[&_[data-step-body]]:pb-0 last:[&_[data-step-connector]]:hidden"
   >
     <div class="flex w-8 shrink-0 flex-col items-center">

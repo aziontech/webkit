@@ -2,7 +2,7 @@
 name: azion-ui-ux-heuristics
 description: Component-map discovery pass — for each UX moment (loading→Skeleton, destructive→Dialog confirm, field error→Field/Alert inline, overlay→shipped focus-trap, empty→one action) name the @aziontech/ui component that already serves it, so the flow is sound before polish. Also owns three usability rules every surface follows — an external resource link opens in a new tab and says so (trailing az-external-link + new-tab hint), every long list (a "+N" Tag opening a Popover, an inline picker of existing resources in a create flow, a Select of existing resources) carries a count, search and Load more, and any list of options longer than 7 turns search on. State rendering + async behavior lives in /azion-ui-states.
 status: active
-last_updated: 2026-11-21
+last_updated: 2026-12-11
 scope: general
 # prettier-ignore
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-accessibility, azion-ui-keyboard, ui-verify, review]
@@ -203,7 +203,7 @@ one renders, and how the async sequence behaves, lives in `/azion-ui-states`.
 - Same action → same component, in the same place, with the same label, everywhere. Never two
   components for one job.
 - Destructive / irreversible → `dialog` confirm; never a silent immediate action.
-- Field errors sit next to the field (`Field` + `message`); never a global toast for a field-level
+- Field errors sit next to the field (`Field` + `Field.Error`); never a global toast for a field-level
   error.
 - Overlays trap and restore focus via the shipped focus-trap composable; never hand-roll focus/escape.
 - Every console screen answers the keys of rule `azion-ui-keyboard`: focus in the first field of a

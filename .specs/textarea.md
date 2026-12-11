@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4722-6730
   node_id: 4722:6730
-checksum: 56e60b2b7708b4aa86934ef56d2fe62825c53eeee3de57071c486afcf97058c3
+checksum: 79ea2a1ab96b207d7bf333cfb730cff659e59640df675b1650a766e70886148a
 created: 2026-06-23
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Textarea — Component Spec
@@ -122,7 +122,7 @@ _No slots._
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors the `invalid` prop
 - `data-required` mirrors the `required` prop
-- `data-readonly` mirrors the `readonly` prop: a read-only textarea keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-default)` border, as `Input` does and the design sample draws it; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` and the textarea stays focusable. Why the value cannot change is said by the field's description, not by a different chrome.
+- `data-readonly` mirrors the `readonly` prop: a read-only textarea keeps the editable field's fill (`var(--bg-surface)`) and solid `var(--border-input)` border, as `Input` does and the design sample draws it; it only drops the hover border and takes a default cursor. The value keeps `var(--text-default)` and the textarea stays focusable. Why the value cannot change is said by the field's description, not by a different chrome.
 - `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-body-code-sm` instead of `.text-body-xs`.
 - `data-filled` mirrors whether `modelValue` is non-empty
 - `data-resize` on the native `<textarea>` mirrors the `resize` prop and drives the `resize-*` Tailwind variant; with `autoResize` it is `none`, since the content sets the height
@@ -142,12 +142,11 @@ _No slots._
 | typography               | `.text-body-xs`               |
 | typography (`monospace`) | `.text-body-code-sm`          |
 | surface                  | `var(--bg-surface)`           |
-| surface (hover, empty)   | `var(--bg-surface-raised)`    |
 | surface (disabled)       | `var(--bg-disabled)`          |
 | text                     | `var(--text-default)`         |
 | text (placeholder)       | `var(--text-muted)`           |
 | text (disabled)          | `var(--text-disabled)`        |
-| border                   | `var(--border-default)`       |
+| border                   | `var(--border-input)`         |
 | border (hover)           | `var(--border-strong)`        |
 | border (focus)           | `var(--ring-color)`           |
 | border (invalid)         | `var(--danger-border)`        |

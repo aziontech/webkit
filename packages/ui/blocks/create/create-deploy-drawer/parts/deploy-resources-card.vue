@@ -7,10 +7,10 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, reactive } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
-  import { listFormat } from '../lib/list-format'
   import type { DeployDrawerDependency, DeployDrawerResource } from '../types'
   import VersionPicker from './version-picker.vue'
 
@@ -33,7 +33,8 @@
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
-  const others = (names: string[] | undefined) => listFormat(names ?? [], copy.value.listAnd)
+  const { formatList } = useLocale()
+  const others = (names: string[] | undefined) => formatList(names ?? [])
 
   /** The picked version id per resource key; a resource with no pick shows its first version. */
   const picks = defineModel<Record<string, string>>('picks', { default: () => ({}) })

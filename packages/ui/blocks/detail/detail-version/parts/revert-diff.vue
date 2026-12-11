@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import type { VersionDetailRevertDiff } from '../detail-version.vue'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
@@ -16,16 +16,17 @@
   const props = withDefaults(defineProps<RevertDiffProps>(), { labels: () => ({}) })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const settingsTitleId = useId()
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--spacing-md) pt-(--spacing-md)">
     <section
-      aria-labelledby="revert-settings-title"
+      :aria-labelledby="settingsTitleId"
       class="flex min-w-0 flex-col gap-(--spacing-xs)"
     >
       <h3
-        id="revert-settings-title"
+        :id="settingsTitleId"
         class="text-label-md text-(--text-default)"
       >
         {{ copy.revertChangesTitle(deployedName) }}

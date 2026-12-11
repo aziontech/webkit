@@ -193,8 +193,8 @@
     'motion-reduce:transition-none'
 
   const ITEM_TITLE_CLASS =
-    'm-0 text-heading-md text-(--text-default) transition-[color,opacity] duration-moderate-01 ease-out ' +
-    'motion-reduce:transition-none lg:text-(--text-muted) lg:group-data-[active]:text-(--text-default) lg:group-data-[completed]:opacity-55'
+    'm-0 text-heading-md text-(--text-default) transition-colors duration-moderate-01 ease-out ' +
+    'motion-reduce:transition-none lg:text-(--text-muted) lg:group-data-[active]:text-(--text-default)'
 
   const ITEM_BUTTON_CLASS =
     "m-0 cursor-default p-0 text-start lg:cursor-pointer lg:after:absolute lg:after:inset-0 lg:after:content-[''] focus-visible:ring-2 focus-visible:ring-(--ring-color) " +

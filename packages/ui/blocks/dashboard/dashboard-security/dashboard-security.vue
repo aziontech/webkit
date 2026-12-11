@@ -130,7 +130,7 @@
     range?: SecurityPeriodRange
     /** The period is loading. */
     loading?: boolean
-    /** Why the period could not load, shown after what did not load in each danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** The Source IP search the dashboard opens with. */
     defaultSearch?: string
@@ -264,7 +264,6 @@
   const card = (id: SecurityCardId) => ({
     title: cards.value[id].label,
     hint: cards.value[id].description,
-    subject: cards.value[id].subject,
     change: changeTag(id),
     blocked: blocked.value,
     error: props.error

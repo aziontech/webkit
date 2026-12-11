@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs, useSlots } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
   import { cn } from '../../../../utils/cn'
   import { directionalIconClass } from '../../../../utils/directional-icons'
   import { safeHref } from '../../../../utils/safe-href'
@@ -66,6 +68,7 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
+  const { t } = useTranslate({ common: en.common })
   const { rail, tip } = useSidebarMenuTip(
     () => props.label,
     () => props.lang
@@ -82,6 +85,7 @@
 
   const isAnchor = computed(() => safeHref(props.href) !== null && !props.disabled)
   const showTag = () => !rail.value && (Boolean(props.tagValue) || Boolean(slots['tag']))
+  const newTab = computed(() => isAnchor.value && props.target === '_blank')
 
   const INTERACTIVE_CLASS =
     'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
@@ -169,6 +173,12 @@
         >
           <slot>{{ label }}</slot>
         </span>
+        <i
+          v-if="newTab && !rail && !showTag()"
+          :data-testid="`${testId}__external`"
+          class="az az-external-link shrink-0 text-body-xs text-(--text-muted)"
+          aria-hidden="true"
+        />
         <span
           v-if="showTag()"
           class="shrink-0"
@@ -182,6 +192,12 @@
             />
           </slot>
         </span>
+        <span
+          v-if="newTab"
+          class="sr-only"
+          :data-testid="`${testId}__new-tab`"
+          >{{ ' ' }}{{ t('common.newTab') }}</span
+        >
       </component>
     </component>
   </li>

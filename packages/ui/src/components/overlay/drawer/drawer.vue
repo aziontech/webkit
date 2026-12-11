@@ -79,6 +79,7 @@
 
 <template>
   <div
+    data-slot="drawer"
     v-bind="$attrs"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-testid="testId"

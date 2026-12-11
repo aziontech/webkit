@@ -175,6 +175,7 @@
     :columns="columns"
     :socials="socials"
     status-label="All systems operational"
+    status-severity="success"
     :languages="languages"
     language-aria-label="Language"
   />

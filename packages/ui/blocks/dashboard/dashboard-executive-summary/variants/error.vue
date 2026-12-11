@@ -3,7 +3,7 @@
 
   import DashboardExecutiveSummary from '../dashboard-executive-summary.vue'
 
-  const quarter = ref('Q3 2025')
+  const quarter = ref('2025-q3')
 </script>
 
 <template>

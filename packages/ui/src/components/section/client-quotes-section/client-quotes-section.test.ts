@@ -159,4 +159,12 @@ describe('ClientQuotesSection', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('opens a new-tab action in a new tab and says so', () => {
+    const { getByRole } = band({ primaryAction: { ...primaryAction, target: '_blank' } })
+
+    const link = getByRole('link', { name: 'Read the stories (opens in a new tab)' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
 })

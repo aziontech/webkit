@@ -48,7 +48,7 @@
         variant="ghost"
         size="small"
         icon="az az-github"
-        aria-label="Azion on GitHub"
+        aria-label="Azion on GitHub (opens in a new tab)"
         href="https://github.com/aziontech"
         target="_blank"
       />
@@ -56,7 +56,7 @@
         variant="ghost"
         size="small"
         icon="az az-linkedin"
-        aria-label="Azion on LinkedIn"
+        aria-label="Azion on LinkedIn (opens in a new tab)"
         href="https://www.linkedin.com/company/aziontech"
         target="_blank"
       />
@@ -64,7 +64,7 @@
         variant="ghost"
         size="small"
         icon="az az-youtube"
-        aria-label="Azion on YouTube"
+        aria-label="Azion on YouTube (opens in a new tab)"
         href="https://www.youtube.com/aziontech"
         target="_blank"
       />
@@ -72,7 +72,7 @@
         variant="ghost"
         size="small"
         icon="az az-x-brand"
-        aria-label="Azion on X"
+        aria-label="Azion on X (opens in a new tab)"
         href="https://x.com/aziontech"
         target="_blank"
       />
@@ -80,7 +80,7 @@
         variant="ghost"
         size="small"
         icon="az az-instagram"
-        aria-label="Azion on Instagram"
+        aria-label="Azion on Instagram (opens in a new tab)"
         href="https://www.instagram.com/aziontech"
         target="_blank"
       />
@@ -88,7 +88,7 @@
         variant="ghost"
         size="small"
         icon="az az-discord"
-        aria-label="Azion on Discord"
+        aria-label="Azion on Discord (opens in a new tab)"
         href="https://discord.gg/azion"
         target="_blank"
       />
@@ -96,7 +96,7 @@
         variant="ghost"
         size="small"
         icon="az az-reddit"
-        aria-label="Azion on Reddit"
+        aria-label="Azion on Reddit (opens in a new tab)"
         href="https://www.reddit.com/r/aziontech"
         target="_blank"
       />

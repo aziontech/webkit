@@ -11,6 +11,7 @@
   import RevocationListDetailPage from '../blocks/view-revocation-lists-revocation-list-detail.vue'
   import {
     deleteRevocationList,
+    downloadRevocationList,
     findRevocationList,
     replaceRevocationList,
     revocationListDetail
@@ -19,6 +20,10 @@
   const route = useRoute()
   const router = useRouter()
   const now = new Date(sampleReferenceTime)
+
+  const downloadPem = (list: RevocationList) =>
+    toast.success(`${downloadRevocationList(list)} was downloaded.`, { closable: true })
+
   const saving = ref(false)
   const deleting = ref(false)
 
@@ -64,7 +69,7 @@
     :deleting="deleting"
     @replace="onReplace"
     @delete="onDelete"
-    @download="(_event, item) => toast.info(`${item.name}.pem was downloaded.`)"
+    @download="(_event, item) => downloadPem(item)"
   />
   <StateErrorPage
     v-else

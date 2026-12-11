@@ -7,9 +7,8 @@ export const DELETE_DIALOG_COPY = {
 
   warning: "Once confirmed, this action can't be reversed.",
   consequence:
-    'The selected resource will be deleted, along with all associated settings or instances. Check the',
-  helpCenter: 'Help Center',
-  moreDetails: 'for more details.'
+    'The selected resource will be deleted, along with all associated settings or instances. Check the {link} for more details.',
+  helpCenter: 'Help Center'
 }
 
 export type DeleteDialogCopy = typeof DELETE_DIALOG_COPY

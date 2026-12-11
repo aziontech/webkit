@@ -3,7 +3,7 @@
   import { computed } from 'vue'
 
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import MfaCodeCard, { type MfaCodeCardProps } from '../parts/mfa-code-card.vue'
+  import MfaCodeCard, { type MfaCodeCardProps, type MfaCodeValue } from '../parts/mfa-code-card.vue'
   import SignInFrame from '../parts/sign-in-frame.vue'
 
   export interface MfaCodeProps extends MfaCodeCardProps {
@@ -16,13 +16,16 @@
   const props = withDefaults(defineProps<MfaCodeProps>(), {
     account: '',
     otherAccountHref: '/login',
+    loading: false,
+    error: '',
+    verified: false,
     labels: () => ({}),
     homeHref: '/home',
     docsHref: '/docs'
   })
 
   const emit = defineEmits<{
-    verified: [code: string]
+    verify: [event: Event, value: MfaCodeValue]
   }>()
 
   const { locale } = useLocale()
@@ -42,8 +45,11 @@
     <MfaCodeCard
       :account="account"
       :other-account-href="otherAccountHref"
+      :loading="loading"
+      :error="error"
+      :verified="verified"
       :labels="labels"
-      @verified="(code) => emit('verified', code)"
+      @verify="(event, value) => emit('verify', event, value)"
     />
   </SignInFrame>
 </template>

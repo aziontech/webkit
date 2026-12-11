@@ -34,7 +34,7 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   retry: 'Retry',
   defaultsSaved: 'Deployment defaults saved.',
   defaultsAppliedDescription: (count: number, binding: string) =>
-    `${count} settings now use the ${binding} binding policy. Default is never changed.`,
+    `${count} ${count === 1 ? 'setting now uses' : 'settings now use'} the ${binding} binding policy. Default is never changed.`,
   defaultsSavedDescription: 'The next service is created with them. Existing settings keep theirs.',
   rebound: (service: string, environment: string, setting: string) =>
     `${service} · ${environment} now publishes with ${setting}.`,
@@ -49,6 +49,8 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   settingCloned: (name: string, source: string) => `${name} created from ${source}.`,
   settingClonedDescription: 'The copy has the same policies and no environment yet.',
   settingDeleted: (name: string) => `${name} deleted.`,
+  actionFailed: (name: string) => `The change to ${name} wasn't saved.`,
+  loadFailed: "The deployment settings couldn't be loaded.",
   deleteTitle: 'Delete deployment setting',
   deleteUnusedDescription: (name: string) =>
     `${name} is deleted. No environment publishes with it.`,

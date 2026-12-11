@@ -107,7 +107,8 @@
     if (!key) return checkEmpty.value || tag.value.trim() ? t('tagEditor.keyRequired') : undefined
     if (props.reservedPrefix && key.toLowerCase().startsWith(props.reservedPrefix.toLowerCase()))
       return t('tagEditor.keyReserved', { prefix: props.reservedPrefix })
-    if (key.length > props.keyMaxLength) return t('tagEditor.tooLong', { max: props.keyMaxLength })
+    if (key.length > props.keyMaxLength)
+      return t('tagEditor.tooLong', { max: props.keyMaxLength, count: props.keyMaxLength })
     if (!KEY_PATTERN.test(key)) return t('tagEditor.keyInvalid')
     if ((keyCounts.value.get(key) ?? 0) > 1) return t('tagEditor.keyDuplicate')
     return undefined
@@ -116,7 +117,7 @@
   const valueError = (tag: TagEditorTag) => {
     if (tag.markedForRemoval) return undefined
     if (tag.value.length > props.valueMaxLength)
-      return t('tagEditor.tooLong', { max: props.valueMaxLength })
+      return t('tagEditor.tooLong', { max: props.valueMaxLength, count: props.valueMaxLength })
     return undefined
   }
 
@@ -264,6 +265,7 @@
           variant="ghost"
           size="medium"
           :disabled="isDisabled || left === 0"
+          :disabled-reason="!isDisabled && left === 0 ? t('tagEditor.limitReached', { limit }) : ''"
           :data-testid="`${testId}__undo`"
           @click="setRemoval(index, false, $event)"
         />

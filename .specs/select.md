@@ -7,9 +7,9 @@ spec_version: 22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: cb3cc8a9b961987157b56addd3b4dd37f03fd457cb91c368f0748db95eb28302
+checksum: a0f83e438ff5e514b28f8cb18e778db89f0b8fe444ba499dc0f55da29ee9ff06
 created: 2026-06-15
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # Select — Component Spec
@@ -186,7 +186,7 @@ _none_
 | text                                 | `var(--text-default)`                                                                                                           |
 | text (placeholder, group heading)    | `var(--text-muted)`                                                                                                             |
 | text (disabled)                      | `var(--text-disabled)`                                                                                                          |
-| border (default)                     | `var(--border-default)`                                                                                                         |
+| border (default)                     | `var(--border-input)`                                                                                                           |
 | border (hover)                       | `var(--border-strong)`                                                                                                          |
 | border (invalid)                     | `var(--danger-border)`                                                                                                          |
 | ring (focus)                         | `var(--ring-color)`                                                                                                             |

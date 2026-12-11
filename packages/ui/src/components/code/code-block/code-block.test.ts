@@ -208,6 +208,25 @@ describe('CodeBlock', () => {
       expect((emitted()['update:modelValue'] ?? []).length).toBe(before)
     })
 
+    it('starts at defaultValue without emitting update:modelValue', async () => {
+      const { getAllByRole, emitted } = render(CodeBlock, {
+        props: { tabs: twoTabs, defaultValue: 'second' }
+      })
+
+      await waitFor(() =>
+        expect(getAllByRole('tab')[1]?.getAttribute('aria-selected')).toBe('true')
+      )
+      expect(emitted()['update:modelValue']).toBeUndefined()
+    })
+
+    it('falls back to the first tab when the bound value names no tab', () => {
+      const { getAllByRole } = render(CodeBlock, {
+        props: { tabs: twoTabs, modelValue: 'missing' }
+      })
+
+      expect(getAllByRole('tab')[0]?.getAttribute('aria-selected')).toBe('true')
+    })
+
     it('honors the controlled modelValue prop and updates the active tab when it changes', async () => {
       const { getAllByRole, rerender } = render(CodeBlock, {
         props: { tabs: twoTabs, modelValue: 'first' }
@@ -558,25 +577,82 @@ describe('CodeBlock', () => {
   })
 
   describe('line entrance', () => {
-    it('transitions the translate property the offset utility sets', () => {
+    const reduceMotion = (query: string) => ({
+      matches: query.includes('prefers-reduced-motion: reduce'),
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false
+    })
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it('staggers the lines with a delay and leaves the transition to the classes', async () => {
       const { getAllByTestId } = render(CodeBlock, {
         props: { tabs: singleTab, animateLines: true }
       })
 
-      for (const line of getAllByTestId('code-block__line')) {
-        const properties = line.style.transitionProperty.split(',').map((name) => name.trim())
-
-        expect(properties).toContain('translate')
-        expect(properties).not.toContain('transform')
-      }
+      await waitFor(() =>
+        expect(getAllByTestId('code-block__line')[0]?.getAttribute('data-motion')).toBe('shown')
+      )
+      getAllByTestId('code-block__line').forEach((line, index) => {
+        expect(line.style.transitionProperty).toBe('')
+        const delay = Number.parseFloat(getComputedStyle(line).transitionDelay) * 1000
+        expect(delay).toBeCloseTo(index * 40, 0)
+      })
     })
 
-    it('leaves lines without an entrance transition when animateLines is off', () => {
+    it('leaves lines without an entrance when animateLines is off', () => {
       const { getAllByTestId } = render(CodeBlock, { props: { tabs: singleTab } })
 
       for (const line of getAllByTestId('code-block__line')) {
-        expect(line.style.transitionProperty).toBe('')
+        expect(line.getAttribute('data-motion')).toBeNull()
+        expect(line.style.transitionDelay).toBe('')
       }
+    })
+
+    it('shows every line at once under reduced motion', async () => {
+      vi.stubGlobal('matchMedia', reduceMotion)
+      const { getAllByTestId } = render(CodeBlock, {
+        props: { tabs: twoTabs, defaultValue: 'first', animateLines: true }
+      })
+
+      await waitFor(() => {
+        for (const line of getAllByTestId('code-block__line')) {
+          expect(line.getAttribute('data-motion')).toBeNull()
+          expect(line.style.transitionDelay).toBe('')
+        }
+      })
+    })
+
+    it('swaps the panel without a line slide under reduced motion', async () => {
+      vi.stubGlobal('matchMedia', reduceMotion)
+      const { getAllByTestId, getByRole } = render(CodeBlock, {
+        props: { tabs: twoTabs, defaultValue: 'first' }
+      })
+
+      await fireEvent.click(getByRole('tab', { name: 'Second' }))
+
+      await waitFor(() => expect(getAllByTestId('code-block__line')).toHaveLength(2))
+      for (const line of getAllByTestId('code-block__line')) {
+        expect(line.getAttribute('data-motion')).toBeNull()
+        expect(line.style.transitionDelay).toBe('')
+      }
+    })
+
+    it('keeps the tab indicator transition off its inline style', () => {
+      const { getByTestId } = render(CodeBlock, {
+        props: { tabs: twoTabs, defaultValue: 'first' }
+      })
+      const indicator = getByTestId('code-block__indicator')
+
+      expect(indicator.style.transitionProperty).toBe('')
+      expect(indicator.className).toContain('motion-reduce:transition-none')
     })
   })
 

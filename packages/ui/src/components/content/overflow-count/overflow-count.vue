@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
@@ -48,6 +49,7 @@
 
   const attrs = useAttrs()
   const { t, locale } = useTranslate({ overflowCount: en.overflowCount, common: en.common })
+  const { announce, prepare } = useAnnouncer()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'overflow-count'
@@ -105,6 +107,12 @@
   })
   watch(query, () => {
     shown.value = BATCH
+  })
+  watch(open, (isOpen) => {
+    if (isOpen) prepare()
+  })
+  watch(summary, (next) => {
+    if (open.value) announce(next)
   })
 
   let openedByTouch = false
@@ -259,12 +267,6 @@
             @click="loadMore"
           />
         </div>
-
-        <span
-          class="sr-only"
-          role="status"
-          >{{ summary }}</span
-        >
       </PopoverContent>
     </Popover>
   </span>

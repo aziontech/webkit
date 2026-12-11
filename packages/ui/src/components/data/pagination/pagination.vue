@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, provide, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -48,6 +49,7 @@
   const attrs = useAttrs()
   const dir = useDirection()
   const { t } = useTranslate({ pagination: en.pagination })
+  const { announce } = useAnnouncer()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'pagination'
@@ -119,10 +121,22 @@
     ]
   })
 
+  const announceRange = () =>
+    void nextTick(() =>
+      announce(
+        t('pagination.info', {
+          start: rangeStart.value,
+          end: rangeEnd.value,
+          total: props.total ?? 0
+        })
+      )
+    )
+
   const goToPage = (next: number) => {
     const clamped = Math.min(Math.max(1, next), pageCount.value)
     if (clamped === currentPage.value) return
     page.value = clamped
+    announceRange()
   }
 
   const onPrevious = () => goToPage(currentPage.value - 1)
@@ -153,6 +167,7 @@
     if (page.value !== 1) {
       page.value = 1
     }
+    announceRange()
   }
 </script>
 

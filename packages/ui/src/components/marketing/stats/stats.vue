@@ -17,7 +17,7 @@
     value: string
     /** Caption naming what the figure measures, set at overline scale. */
     label: string
-    /** Qualifier set before the figure, painted in the brand accent. */
+    /** Qualifier set before the figure, in the figure's own ink. */
     prefix?: string
     /** Unit set after the figure, in muted text. */
     suffix?: string

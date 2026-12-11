@@ -11,6 +11,7 @@
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
+  import { LINKED_SURFACE_CLASS, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -180,12 +181,10 @@
     'lg:aspect-4/3 lg:group-data-[fill]/highlight:aspect-auto lg:border-e lg:border-b-0'
 
   const ARTICLE_COPY_CLASS =
-    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) p-(--spacing-xl) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'group-hover/article:bg-(--bg-surface-raised) motion-reduce:transition-none lg:p-(--spacing-2xl) lg:[@media(max-height:50rem)]:group-data-[fill]/highlight:py-(--spacing-lg)'
+    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) p-(--spacing-xl) lg:p-(--spacing-2xl) lg:[@media(max-height:50rem)]:group-data-[fill]/highlight:py-(--spacing-lg) ' +
+    LINKED_SURFACE_CLASS
 
-  const ARTICLE_TITLE_LINK_CLASS =
-    "text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset " +
-    'focus-visible:after:ring-(--ring-color)'
+  const ARTICLE_TITLE_LINK_CLASS = `text-inherit no-underline ${STRETCHED_LINK_CLASS}`
 
   const TAB_CLASS =
     'relative isolate flex h-full w-full cursor-pointer flex-col items-start gap-(--spacing-xs) p-(--spacing-lg) text-start transition-colors duration-moderate-01 ease-out ' +

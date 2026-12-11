@@ -29,6 +29,13 @@
 
   const props = withDefaults(defineProps<SourceFilesProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    /** Refresh was pressed above the list. */
+    refresh: [event: MouseEvent]
+    /** Columns was pressed above the list. */
+    columns: [event: MouseEvent]
+  }>()
+
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   type FileRow = {
@@ -170,6 +177,8 @@
             csv-filename="web-app-source.csv"
             :storage-href="`/object-storage/${bucket}`"
             :labels="labels"
+            @refresh="(event) => emit('refresh', event)"
+            @columns="(event) => emit('columns', event)"
           />
           <Breadcrumb
             :items="pathCrumbs"

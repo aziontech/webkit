@@ -4,6 +4,7 @@ export const sampleResources: ReleaseImpactResource[] = [
   {
     type: 'service',
     name: 'web-app',
+    buildHref: '/services/web-app/versions',
     required: true,
     enabled: true,
     versionId: 'AG1VVDJP',
@@ -47,6 +48,7 @@ export const sampleResources: ReleaseImpactResource[] = [
   {
     type: 'policy',
     name: 'edge-policy',
+    buildHref: '/policies/edge-policy/versions',
     canToggle: true,
     enabled: true,
     versionId: 'latest',
@@ -59,6 +61,7 @@ export const sampleResources: ReleaseImpactResource[] = [
   {
     type: 'storage',
     name: 'web-app-assets',
+    buildHref: '/storage/web-app-assets/versions',
     readonly: true,
     enabled: true,
     versionId: 'AJ2B4D6F',
@@ -68,6 +71,7 @@ export const sampleResources: ReleaseImpactResource[] = [
   {
     type: 'errorPage',
     name: 'web-app-errors',
+    buildHref: '/error-pages/web-app-errors/versions',
     canToggle: true,
     enabled: false,
     note: 'Left out of this release. The error page serving now keeps serving.',

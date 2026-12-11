@@ -2,6 +2,7 @@
   import { computed, inject, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
+  import { attrsWithoutClass } from '../parts/attrs-without-class'
   import { DialogInjectionKey } from './injection-key'
 
   defineOptions({
@@ -21,6 +22,7 @@
 <template>
   <h2
     data-slot="dialog-title"
+    v-bind="attrsWithoutClass(attrs)"
     :id="ctx?.titleId"
     :class="
       cn(

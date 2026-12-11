@@ -2,7 +2,9 @@
   import { computed, ref } from 'vue'
 
   import ApplicationDeploymentsTab from '../parts/application-deployments-tab.vue'
-  import ApplicationOverview from '../parts/application-overview.vue'
+  import ApplicationOverview, {
+    type ApplicationOverviewApplication
+  } from '../parts/application-overview.vue'
   import ApplicationVersionsTab from '../parts/application-versions-tab.vue'
   import DeployAction from '../parts/deploy-action.vue'
   import DeployDrawer from '../parts/deploy-drawer.vue'
@@ -10,7 +12,7 @@
   import TopologyChanges from '../parts/topology-changes.vue'
   import TopologyPanel from '../parts/topology-panel.vue'
   import {
-    application as APP,
+    application as sampleApplication,
     applicationDeployments,
     applicationDeploymentSeverity,
     applicationEdges,
@@ -19,6 +21,17 @@
     applicationVersions
   } from '../sample'
   import { useTopologyStaging } from '../use-topology-staging'
+
+  export interface DetailResourceApplicationProps {
+    /** The application to show; read once, so key the variant by the application. Left out, the sample renders. */
+    application?: ApplicationOverviewApplication
+  }
+
+  const props = withDefaults(defineProps<DetailResourceApplicationProps>(), {
+    application: undefined
+  })
+
+  const current = computed(() => props.application ?? sampleApplication)
 
   const tabs = [
     { value: 'overview', label: 'Overview' },
@@ -33,12 +46,13 @@
   const staging = useTopologyStaging({
     targets: applicationTargets,
     bound: { firewall: 'edge-guard', function: '' },
-    name: APP.name,
+    name: current.value.name,
     toastId: 'application-deploy',
     dismissOnLeave: true,
     onEdit: () => {
       activeTab.value = 'topology'
-    }
+    },
+    request: () => new Promise((resolve) => setTimeout(resolve, 1500))
   })
   const { stagedCount, stagedChanges, stagedNote, deploying, slotNode } = staging
 
@@ -46,13 +60,13 @@
     applicationTopology.domain,
     applicationTopology.workload,
     slotNode('firewall'),
-    applicationTopology.application,
+    { ...applicationTopology.application, title: current.value.name },
     slotNode('function')
   ])
 
   const runDeploy = () => {
     deployOpen.value = false
-    staging.deploy()
+    void staging.deploy()
   }
 </script>
 
@@ -63,7 +77,7 @@
   >
     <ResourceTabBar
       v-model="activeTab"
-      :heading="APP.name"
+      :heading="current.name"
       :tabs="tabs"
     >
       <template #actions>
@@ -79,12 +93,13 @@
       <div class="layout-column layout-boundary flex min-w-0 flex-col">
         <ApplicationOverview
           v-if="activeTab === 'overview'"
+          :application="current"
           @open-version="activeTab = 'versions'"
         />
         <ApplicationVersionsTab
           v-else-if="activeTab === 'versions'"
           :versions="applicationVersions"
-          :latest="APP.version"
+          :latest="current.version"
         />
         <ApplicationDeploymentsTab
           v-else-if="activeTab === 'deployments'"
@@ -109,12 +124,12 @@
 
     <DeployDrawer
       v-model:open="deployOpen"
-      :title="`Deploy ${APP.name}`"
+      :title="`Deploy ${current.name}`"
       @deploy="runDeploy"
     >
       <template #description>
-        Version {{ APP.version }} goes to Production. The version that is live keeps serving until
-        the new one is ready.
+        Version {{ current.version }} goes to Production. The version that is live keeps serving
+        until the new one is ready.
       </template>
       <TopologyChanges
         heading-id="application-deploy-changes"

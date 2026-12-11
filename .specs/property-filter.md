@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: c0b548f3b7ee5088d9cc464f0eb098907dcd984e0436cdde3f2449eec9429a25
+checksum: 56f8d6b90bd6bd1997c014f8c8095d19262788d6a3c8ea59f700a97fe6b4979d
 created: 2026-11-11
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # PropertyFilter — Component Spec
@@ -218,7 +218,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
-- ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is a `status` region.
+- ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is plain text, and each new count is spoken through the page's one live region (`useAnnouncer`, `propertyFilter.matches`) instead of a `status` region of its own (`CODE_QUALITY.md` § 3.8).
 - Option targets are 32 px high (44 px on `pointer: coarse`).
 - Contrast ≥4.5:1 from the semantic text tokens.
 - WAI-ARIA patterns: `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

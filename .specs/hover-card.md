@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: 280fe1e884bb8d2e5062b51d21f81b828556663b96e90eaa519754ff2cdb283f
+checksum: 963e1284bfa7dfe75c057922aa898cf97babcc6ea276c89d220edb96708ff13b
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # HoverCard — Component Spec
@@ -149,6 +149,7 @@ _none_ — the card uses the same surface tokens as `popover`.
 - Keyboard map: `Tab` onto the trigger's link opens the card after `openDelay`; while it is open, `Tab` moves into the card when the card holds a link (or any focusable element), walks its links, and the `Tab` after the last one continues to the element after the trigger; `Shift+Tab` from the first returns to the trigger. A card with nothing focusable is skipped and `Tab` away closes it after `closeDelay`. `Esc` closes it; from inside the card focus returns to the trigger. The card joins the shared overlay layer stack as a transient layer, so inside a `Dialog` or `Popover` the first `Esc` closes only the card. Tests: `hover-card.test.ts` › keyboard.
 - ARIA: while open, the trigger's focusable element carries `aria-describedby` pointing at the card; the card has no role and no `aria-modal`. The trigger wrapper adds no role or tab stop.
 - Visible focus: the focus ring belongs to the consumer's link or button.
+- The root wrapper carries `data-slot="hover-card"`.
 - Contrast ≥4.5:1 for card text on `--bg-surface-raised`.
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported card: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).

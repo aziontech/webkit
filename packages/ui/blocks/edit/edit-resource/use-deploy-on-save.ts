@@ -5,7 +5,6 @@ import {
   nextTick,
   onScopeDispose,
   reactive,
-  type Ref,
   toValue
 } from 'vue'
 
@@ -31,6 +30,18 @@ export interface DeployToastText {
   description: string
 }
 
+/** The app's side of a settings page: its record, its save request and where to send the form. */
+export interface SettingsRequest<T> {
+  /** The saved record the form opens on. */
+  record: T
+  /** The app's save request is in flight. */
+  loading: () => boolean
+  /** Why the app's save failed; the edits are kept. */
+  error: () => string
+  /** Hands a valid form to the app, which sends the save. */
+  submit: (event: Event, values: T) => void
+}
+
 export interface UseDeployOnSaveOptions {
   /** The id of the toast that follows the deployment. */
   toastId: string
@@ -52,23 +63,41 @@ export interface UseDeployOnSaveReturn<T> {
   /** The editable copy of the record. */
   form: T
   /** The deployment is in flight. */
-  saving: Readonly<Ref<boolean>>
+  saving: ComputedRef<boolean>
   /** The form differs from the deployed record. */
   dirty: ComputedRef<boolean>
   /** The problems the last save found, by field key. */
   errors: FieldProblems
   /** Drops the problem of one field once it is edited. */
   clear: (key: string) => void
-  /** Validates, then deploys. */
-  save: () => void
+  /** Validates, then hands the form to the app to deploy. */
+  save: (event?: Event) => void
   /** Puts the deployed record back and drops every problem. */
   discard: () => void
   /** The leave guard of the form. */
   leave: UseSettingsDraftReturn<T>['leave']
 }
 
+function showLive(
+  options: UseDeployOnSaveOptions,
+  edit: () => void,
+  redeploy: (event: MouseEvent) => void
+): void {
+  const { title, description } = options.success()
+  toast.success(title, {
+    id: options.toastId,
+    description,
+    duration: 0,
+    closable: true,
+    actions: [
+      { label: toValue(options.copy).edit, onClick: edit },
+      { label: toValue(options.copy).redeploy, onClick: redeploy }
+    ]
+  })
+}
+
 export function useDeployOnSave<T extends object>(
-  record: T,
+  request: SettingsRequest<T>,
   options: UseDeployOnSaveOptions
 ): UseDeployOnSaveReturn<T> {
   const errors = reactive<FieldProblems>({})
@@ -94,26 +123,17 @@ export function useDeployOnSave<T extends object>(
     if (firstField) focusField(firstField)
   }
 
-  const draft = useSettingsDraft(record, {
-    delay: 1200,
+  const draft = useSettingsDraft(request.record, {
+    loading: request.loading,
+    error: request.error,
+    submit: request.submit,
     validate,
+    onFailed: () => toast.dismiss(options.toastId),
     onStart: () => {
       const { title, description } = options.loading()
       toast.loading(title, { id: options.toastId, description })
     },
-    onSaved: () => {
-      const { title, description } = options.success()
-      toast.success(title, {
-        id: options.toastId,
-        description,
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: toValue(options.copy).edit, onClick: editAgain },
-          { label: toValue(options.copy).redeploy, onClick: draft.commit }
-        ]
-      })
-    }
+    onSaved: () => showLive(options, editAgain, (event) => draft.commit(event))
   })
 
   const discard = () => {

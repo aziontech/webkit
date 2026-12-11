@@ -10,6 +10,7 @@
     columns: Column[]
     rows: Row[]
     caption: string
+    textLang?: string
   }>()
 
   const nameColumn = computed(() => props.columns[0])
@@ -46,6 +47,7 @@
       </dd>
       <dd
         v-if="textColumn"
+        :lang="textLang"
         class="min-w-0 text-body-sm text-(--text-default) md:col-start-2 md:row-span-3 md:row-start-1"
       >
         <RawHtml :html="value(row, textColumn.key)" />

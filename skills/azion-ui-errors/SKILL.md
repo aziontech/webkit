@@ -1,8 +1,8 @@
 ---
 name: azion-ui-errors
-description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Retry, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/message, /toast, /field.
+description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Retry, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/alert, /toast, /field.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-11
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-accessibility, ui-verify]
 ---
@@ -48,7 +48,7 @@ Never guess an import path — files move. Resolve every primitive the same way:
 - Or read **`node_modules/@aziontech/ui/catalog.json`** — every key under `imports` is a real
   published subpath. If a subpath is not a key there, it does not exist.
 
-The surfaces this pattern uses — `message`, `toast`, `field` (with its `Field.Description` / `Field.Error`), `field-error` — all resolve
+The surfaces this pattern uses — `alert`, `toast`, `field` (with its `Field.Description` / `Field.Error`), `field-error` — all resolve
 this way. Use **@aziontech/theme tokens** for spacing and color, never raw px or hex.
 
 ## The one question

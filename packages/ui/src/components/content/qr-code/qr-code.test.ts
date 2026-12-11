@@ -82,12 +82,18 @@ describe('QrCode', () => {
     render(QrCode, { props: { value: '' } })
     expect(root()).not.toHaveAttribute('data-version')
     expect(root().querySelector('path')).toBeNull()
+    expect(root()).toHaveAttribute('data-empty')
+    expect(root()).not.toHaveAttribute('role')
+    expect(root()).not.toHaveAttribute('aria-label')
+    expect(root()).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('warns once and draws nothing for a value too long to encode', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     render(QrCode, { props: { value: 'z'.repeat(1300), errorCorrection: 'H' } })
     expect(root().querySelector('path')).toBeNull()
+    expect(root()).toHaveAttribute('data-empty')
+    expect(root()).not.toHaveAttribute('role')
     expect(warn).toHaveBeenCalledTimes(1)
   })
 

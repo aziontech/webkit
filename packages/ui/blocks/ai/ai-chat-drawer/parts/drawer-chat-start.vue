@@ -5,12 +5,13 @@
   import { computed } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
-  import { sampleWorkload } from '../sample'
 
   const props = withDefaults(
     defineProps<{
       hydrating: boolean
       starters: SuggestionGroupItem[]
+      /** The empty state's heading, naming what the conversation is about. */
+      title: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ChatDrawerCopy>
     }>(),
@@ -52,7 +53,7 @@
   >
     <EmptyState
       :heading-level="3"
-      :title="copy.askAbout(sampleWorkload.name)"
+      :title="title"
       :description="copy.startDescription"
       icon="az az-ask-azion"
       size="small"

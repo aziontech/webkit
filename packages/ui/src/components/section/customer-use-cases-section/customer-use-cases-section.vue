@@ -7,6 +7,7 @@
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import FeatureItem from '../../marketing/feature-item/feature-item.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -51,6 +52,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
   const headingId = useId()
 
   const testId = computed(
@@ -109,6 +111,8 @@
             v-if="primaryAction"
             :label="primaryAction.label"
             :href="primaryAction.href"
+            :target="primaryAction.target"
+            :aria-label="newTabName(primaryAction)"
             variant="secondary"
             size="large"
             :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"

@@ -1,3 +1,4 @@
+import { usePreferredReducedMotion } from '@vueuse/core'
 import {
   computed,
   type ComputedRef,
@@ -38,9 +39,11 @@ export function useCodeBlockMotion(options: UseCodeBlockMotionOptions): UseCodeB
   const revealed = ref(Number.POSITIVE_INFINITY)
   const mode = ref<CodeBlockLineMotionMode>(options.animateLines() ? 'enter' : null)
   const version = ref(0)
+  const reducedMotion = usePreferredReducedMotion()
   const flush = (): void => void contentEl.value?.offsetHeight
 
-  function run(next: CodeBlockLineMotionMode): void {
+  function run(requested: CodeBlockLineMotionMode): void {
+    const next = reducedMotion.value === 'reduce' ? null : requested
     mode.value = next
     ready.value = !next
     if (next)
@@ -51,7 +54,12 @@ export function useCodeBlockMotion(options: UseCodeBlockMotionOptions): UseCodeB
   }
 
   onMounted(() => {
-    if (options.hasTabs() && options.animateLines()) run('enter')
+    if (reducedMotion.value === 'reduce') run(null)
+    else if (options.hasTabs() && options.animateLines()) run('enter')
+  })
+
+  watch(reducedMotion, (preference) => {
+    if (preference === 'reduce') run(null)
   })
 
   watch([options.value, options.code], ([value, code], [previous, previousCode]) => {

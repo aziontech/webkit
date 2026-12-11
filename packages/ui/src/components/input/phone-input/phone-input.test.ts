@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
@@ -655,9 +655,11 @@ describe('PhoneInput', () => {
       await fireEvent.update(getSearch() as HTMLInputElement, 'zzz')
 
       expect(getOptions()).toHaveLength(0)
-      expect(
-        document.body.querySelector('[data-testid="phone-input__search-empty"]')?.textContent
-      ).toContain('Nenhum país')
+      const listState = document.body.querySelector('[data-testid="select-content__list-state"]')
+      expect(listState?.textContent).toContain('Nenhum país')
+      expect(listState?.closest('[role="listbox"]')).toBeNull()
+      const listbox = document.body.querySelector('[role="listbox"]')
+      expect(listbox?.textContent ?? '').not.toContain('Nenhum país')
     })
 
     it('announces how many countries match, and the no-match text when none does', async () => {
@@ -672,10 +674,8 @@ describe('PhoneInput', () => {
       expect(spoken()).toMatch(/^\d+ countries$/)
 
       await fireEvent.update(getSearch() as HTMLInputElement, 'zzz')
-      expect(spoken()).toBe('Nothing here')
-      expect(document.body.querySelector('[data-slot="no-match"]')?.hasAttribute('role')).toBe(
-        false
-      )
+      await waitFor(() => expect(spoken()).toBe('Nothing here'))
+      expect(document.body.querySelector('[data-slot="no-match"]')).toBeNull()
       document.querySelector('[data-azion-announcer]')?.remove()
     })
 

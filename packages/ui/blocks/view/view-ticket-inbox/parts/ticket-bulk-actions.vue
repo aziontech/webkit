@@ -9,6 +9,7 @@
   import RadioGroup from '@aziontech/ui/radio-group'
   import { computed, ref, watch } from 'vue'
 
+  import { statusLabel } from '../lib/ticket-fields'
   import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type {
     TicketInboxAgent,
@@ -144,7 +145,7 @@
           v-for="status in statuses"
           :key="status"
           :value="status"
-          :label="status"
+          :label="statusLabel(copy, status)"
         />
       </DropdownMenuRoot>
       <ConfirmDialog

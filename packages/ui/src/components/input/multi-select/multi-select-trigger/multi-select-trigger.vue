@@ -27,9 +27,10 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'multi-select-trigger'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'multi-select-trigger'
+  })
 
   const { t } = useTranslate({ multiSelect: en.multiSelect })
 
@@ -122,14 +123,14 @@
   const { onKeydown } = useListboxTrigger(ctx)
 
   const FIELD_ROOT_CLASS =
-    'group relative flex w-full cursor-pointer flex-wrap items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) py-px ' +
+    'group relative flex w-full cursor-pointer flex-wrap items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) py-px ' +
     'ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
     'has-[[data-control]:focus-visible]:ring-offset-(--bg-canvas) ' +
     'data-[size=small]:min-h-7 data-[size=medium]:min-h-8 data-[size=large]:min-h-10 ' +
     'data-[invalid]:border-(--danger-border) data-[invalid]:has-[[data-control]:focus-visible]:ring-(--danger) ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:hover:border-(--border-default) ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:hover:border-(--border-input) ' +
     'data-[readonly]:cursor-default'
 
   const SEARCH_INPUT_CLASS =

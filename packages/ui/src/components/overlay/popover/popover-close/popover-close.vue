@@ -11,6 +11,15 @@
     inheritAttrs: false
   })
 
+  export interface PopoverCloseProps {
+    /** Accessible label for the close control. Empty uses the locale catalog (`Close`). */
+    ariaLabel?: string
+  }
+
+  const props = withDefaults(defineProps<PopoverCloseProps>(), {
+    ariaLabel: ''
+  })
+
   const attrs = useAttrs()
   const { t } = useTranslate({ popover: en.popover })
   const ctx = usePopoverContext()
@@ -28,7 +37,7 @@
     data-slot="popover-close"
     v-bind="attrs"
     icon="az az-x"
-    :ariaLabel="t('popover.close')"
+    :ariaLabel="props.ariaLabel || t('popover.close')"
     variant="outline"
     size="small"
     :data-testid="testId"

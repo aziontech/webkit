@@ -30,11 +30,11 @@
   /** The page's tabs. */
   export type BillingTab = 'bills' | 'payment-methods'
 
-  /** How an invoice was settled. */
-  export type BillingInvoiceStatus = 'Paid' | 'Refunded' | 'Overdue'
+  /** How an invoice was settled; the table shows it in the reader's language. */
+  export type BillingInvoiceStatus = 'paid' | 'refunded' | 'overdue'
 
-  /** How often the plan bills. */
-  export type BillingCycle = 'Monthly' | 'Yearly'
+  /** How often the plan bills; the table shows it in the reader's language. */
+  export type BillingCycle = 'monthly' | 'yearly'
 
   /** One row of the invoices table. */
   export interface BillingInvoice {
@@ -58,6 +58,8 @@
     paymentMethod: string
     /** How it was settled. */
     status: BillingInvoiceStatus
+    /** Where the invoice PDF downloads from; empty shows no download button. */
+    pdfHref?: string
   }
 
   /** One card on file. */
@@ -120,6 +122,10 @@
     loading?: boolean
     /** Why the billing data could not load; a danger alert with Retry replaces the tab. */
     error?: string
+    /** The app is carrying out the last Set as default or Remove; its toast waits for it. */
+    pending?: boolean
+    /** Why that change failed, shown in a danger toast with Retry. */
+    actionError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: BillingLabels
   }
@@ -133,6 +139,8 @@
     defaultQuery: () => ({ tokens: [], operation: 'and' }),
     loading: false,
     error: '',
+    pending: false,
+    actionError: '',
     labels: () => ({})
   })
 
@@ -182,19 +190,44 @@
     { value: 'payment-methods', label: copy.value.tabPaymentMethods }
   ])
 
-  const methodRows = ref<BillingPaymentMethod[]>([])
-  watch(
-    methodSource,
-    (next) => {
-      methodRows.value = [...next]
-    },
-    { immediate: true }
-  )
-
-  const defaultMethod = computed(() => methodRows.value.find((method) => method.default))
+  const defaultMethod = computed(() => methodSource.value.find((method) => method.default))
 
   const pendingRemoval = ref<BillingPaymentMethod | null>(null)
   const removeOpen = ref(false)
+
+  type MethodAction = { type: 'set-default' | 'remove'; method: BillingPaymentMethod }
+  const lastAction = ref<MethodAction | null>(null)
+
+  const sendAction = (event: Event, action: MethodAction) => {
+    lastAction.value = action
+    if (action.type === 'set-default') emit('set-default', event, action.method)
+    else emit('remove', event, action.method)
+  }
+
+  watch(
+    () => props.pending,
+    (now, before) => {
+      const action = lastAction.value
+      if (!before || now || !action) return
+      const label = methodLabel(action.method)
+      if (props.actionError) {
+        toast.error(copy.value.methodActionFailed(label), {
+          description: props.actionError,
+          action: {
+            label: copy.value.retry,
+            onClick: (event: MouseEvent) => sendAction(event, action)
+          }
+        })
+        return
+      }
+      lastAction.value = null
+      if (action.type === 'set-default')
+        toast.success(copy.value.defaultSet(label), {
+          description: copy.value.defaultSetDescription
+        })
+      else toast.success(copy.value.methodRemoved(label))
+    }
+  )
 
   const onMethodAction = (
     event: Event,
@@ -202,14 +235,7 @@
     method: BillingPaymentMethod
   ) => {
     if (value === 'default') {
-      methodRows.value = methodRows.value.map((item) => ({
-        ...item,
-        default: item.id === method.id
-      }))
-      toast.success(copy.value.defaultSet(methodLabel(method)), {
-        description: copy.value.defaultSetDescription
-      })
-      emit('set-default', event, method)
+      sendAction(event, { type: 'set-default', method })
       return
     }
     if (value === 'remove') {
@@ -225,10 +251,8 @@
   const removeMethod = (event: Event) => {
     const method = pendingRemoval.value
     if (!method) return
-    methodRows.value = methodRows.value.filter((item) => item.id !== method.id)
     removeOpen.value = false
-    toast.success(copy.value.methodRemoved(methodLabel(method)))
-    emit('remove', event, method)
+    sendAction(event, { type: 'remove', method })
   }
 </script>
 
@@ -334,7 +358,7 @@
               :labels="labels"
             />
             <BillingPaymentMethods
-              :methods="methodRows"
+              :methods="methodSource"
               :loading="loading"
               :labels="labels"
               @action="onMethodAction"

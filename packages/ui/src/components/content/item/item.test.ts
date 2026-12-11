@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/item/default.vue'
 import Groups from '../../../../examples/item/groups.vue'
@@ -13,6 +14,7 @@ import WithLink from '../../../../examples/item/with-link.vue'
 import WithList from '../../../../examples/item/with-list.vue'
 import WithListLinks from '../../../../examples/item/with-list-links.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { useItemContext } from './composables/use-item-context'
 import Item from './index'
 
 describe('Item', () => {
@@ -441,5 +443,43 @@ describe('Item', () => {
     })
     const description = getByTestId('item-description')
     expect([...description.classList].some((name) => name.startsWith('line-clamp'))).toBe(false)
+  })
+
+  it('gives a custom part the live size, variant and test id through useItemContext', async () => {
+    const Probe = defineComponent({
+      setup() {
+        const context = useItemContext()
+        return () =>
+          h(
+            'span',
+            { 'data-testid': 'probe' },
+            [context.size.value, context.variant.value, context.testId.value].join(' ')
+          )
+      }
+    })
+    const size = ref<'small' | 'medium'>('medium')
+    const variant = ref<'default' | 'outline'>('default')
+    const Host = defineComponent({
+      setup: () => () =>
+        h(Item, { size: size.value, variant: variant.value, 'data-testid': 'row' }, () => h(Probe))
+    })
+    const { getByTestId } = render(Host)
+    expect(getByTestId('probe').textContent).toBe('medium default row')
+    size.value = 'small'
+    variant.value = 'outline'
+    await nextTick()
+    expect(getByTestId('probe').textContent).toBe('small outline row')
+  })
+
+  it('insets the fill of a chooser row inside its border, so two filled rows never touch', () => {
+    const { container } = render(Option)
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-variant="option"]'))
+    expect(rows.length).toBeGreaterThan(1)
+    for (const row of rows) {
+      expect(row.classList.contains('[&:not([data-variant=outline])]:bg-clip-padding')).toBe(true)
+      expect(row.classList.contains('[&:not([data-variant=outline])]:forced-colors:border-0')).toBe(
+        true
+      )
+    }
   })
 })

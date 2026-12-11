@@ -6,6 +6,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 
 import DataDriven from '../../../../examples/pagination/data-driven.vue'
 import Default from '../../../../examples/pagination/default.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describePaginationPattern } from '../../../test/patterns'
 import Pagination from './index'
@@ -110,6 +111,17 @@ describe('Pagination', () => {
         expect(buttons).toHaveLength(5)
       })
 
+      it('draws the button strip and the rows-per-page box at one outer height', () => {
+        const { getByTestId, getByRole } = render(Pagination, {
+          props: { total: 30, pageSize: 10, page: 1 }
+        })
+        const strip = getByRole('button', { name: 'Next page' }).parentElement as HTMLElement
+        const size = getByTestId('pagination-page-size')
+        const stripHeight = strip.getBoundingClientRect().height
+        expect(stripHeight).toBeGreaterThan(0)
+        expect(size.getBoundingClientRect().height).toBe(stripHeight)
+      })
+
       it('disables Previous on the first page and enables Next', () => {
         const { getByRole } = render(Pagination, { props: { total: 30, pageSize: 10, page: 1 } })
         const prev = getByRole('button', { name: /Previous/i })
@@ -187,6 +199,21 @@ describe('Pagination', () => {
     })
 
     describe('events (grounded in the root emits: update:page / update:pageSize)', () => {
+      it('announces the new range through the page announcer on a page or page-size change', async () => {
+        clearAnnouncer()
+        const { getByRole } = render(Pagination, {
+          props: { total: 30, pageSize: 10, page: 1 }
+        })
+        expect(announced()).toBe('')
+        await fireEvent.click(getByRole('button', { name: /Next/i }))
+        await nextTick()
+        expect(announced()).toBe('Showing 11 to 20 of 30 entries')
+        await fireEvent.update(getByRole('combobox', { name: 'Rows per page' }), '25')
+        await nextTick()
+        expect(announced()).toBe('Showing 1 to 25 of 30 entries')
+        clearAnnouncer()
+      })
+
       it('clicking Next emits update:page with the next page', async () => {
         const { getByRole, emitted } = render(Pagination, {
           props: { total: 30, pageSize: 10, page: 1 }

@@ -6,8 +6,8 @@ template: 2
 status: implemented
 spec_version: 10
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: 3b8a0149f5be7d52774252cbeb06ce546165e7bc4bcb2bbd0e6461bd0c15edaa
+last_updated: 2026-12-11
+checksum: 8a5c7a5c986ae1474b7cc17772742169896c95386f9dc669e7687502ae53320e
 ---
 
 # CustomerUseCasesSection — Component Spec
@@ -71,14 +71,14 @@ The "what teams use it for" band of a product page: a three-column frame whose f
 
 ## Props
 
-| Prop            | Type                            | Default     | Required | JSDoc                                                                                                                             |
-| --------------- | ------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `eyebrow`       | `string`                        | `''`        | false    | Eyebrow above the headline in the title cell, closed by the blinking cursor.                                                      |
-| `title`         | `string`                        | `''`        | false    | Headline of the band, rendered as its `h2` in the title cell.                                                                     |
-| `description`   | `string`                        | `''`        | false    | One-line lead under the headline.                                                                                                 |
-| `primaryAction` | `ModuleHeaderAction`            | `undefined` | false    | Button pinned to the foot of the title cell; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent. |
-| `items`         | `CustomerUseCasesSectionItem[]` | `[]`        | false    | The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`.                                     |
-| `anchor`        | `string`                        | `''`        | false    | In-page id set on the band so a hash link can target it.                                                                          |
+| Prop            | Type                            | Default     | Required | JSDoc                                                                                                                                      |
+| --------------- | ------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `eyebrow`       | `string`                        | `''`        | false    | Eyebrow above the headline in the title cell, closed by the blinking cursor.                                                               |
+| `title`         | `string`                        | `''`        | false    | Headline of the band, rendered as its `h2` in the title cell.                                                                              |
+| `description`   | `string`                        | `''`        | false    | One-line lead under the headline.                                                                                                          |
+| `primaryAction` | `ModuleHeaderAction`            | `undefined` | false    | Button pinned to the foot of the title cell; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
+| `items`         | `CustomerUseCasesSectionItem[]` | `[]`        | false    | The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`.                                              |
+| `anchor`        | `string`                        | `''`        | false    | In-page id set on the band so a hash link can target it.                                                                                   |
 
 ## Events
 
@@ -122,7 +122,7 @@ _none_
 
 - Visible focus: owned by the composed `button`, whose anchor carries the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: `Tab` reaches the action link; `Enter` follows it. Nothing else in the band is interactive.
-- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases. The overline is decorative text.
+- ARIA: the band is a `<section>` labelled by its `h2` (`aria-labelledby`); each use case is a `feature-item` with an `h3`, so the outline reads band → use cases. The overline is decorative text. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline `var(--text-default)`, lead `var(--text-muted)`; icon colours are `feature-item`'s.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the overline cursor and the button's hover belong to `eyebrow` and `button`, which carry their own reduced-motion fallback; this band adds no motion.
 - Touch target ≥40×40 px — the action is a large `button`.

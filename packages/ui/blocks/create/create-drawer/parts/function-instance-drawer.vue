@@ -60,7 +60,7 @@
 
   const emit = defineEmits<{
     /** A valid Add or Save; `id` is empty for a new instance. Run the request, update `instances`, then close the drawer. */
-    submit: [record: FunctionInstanceRecord]
+    submit: [event: Event, record: FunctionInstanceRecord]
     /** Edit opened the drawer on an instance; fetch it when the list holds only a summary, with `instance-loading` set. */
     edit: [event: MouseEvent, instance: FunctionInstanceRecord]
     /** Retry on a failed instance load. */
@@ -180,13 +180,13 @@
     return (await schemaFormEl.value?.validate())?.valid ?? true
   }
 
-  const submit = async () => {
+  const submit = async (event: Event) => {
     if (submitting.value || instanceBlocked.value) return
     errors.name = form.name.trim() ? '' : copy.value.required
     errors.functionId = form.functionId ? '' : copy.value.functionRequired
     const argsValid = await validateArgs()
     if (errors.name || errors.functionId || !argsValid) return
-    emit('submit', {
+    emit('submit', event, {
       id: editingId.value,
       name: form.name.trim(),
       functionId: form.functionId,

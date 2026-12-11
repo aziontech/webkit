@@ -248,6 +248,39 @@ describe('SitePage', () => {
     expect(await findByTestId('illustration')).toBeInTheDocument()
   })
 
+  it('drops code-running DOM properties from the props of a section and of a scene', async () => {
+    const injected = {
+      innerHTML: '<img data-injected src="x">',
+      onclick: 'window.injected = true',
+      srcdoc: '<p data-injected>frame</p>'
+    }
+    const { container, findByRole, findByTestId } = page({
+      hero: [],
+      sections: [
+        { ...faq, props: { ...faq.props, ...injected } },
+        {
+          _id: 'console-showcase-section',
+          props: { variant: 'diagram', title: 'Requests take the shortest path' },
+          scenes: {
+            scene: {
+              component: 'Illustration',
+              props: {
+                name: 'global-network',
+                ariaLabel: 'Requests routed to the nearest location',
+                ...injected
+              }
+            }
+          }
+        }
+      ]
+    })
+
+    expect(await findByRole('heading', { level: 2, name: FAQ_TITLE })).toBeInTheDocument()
+    expect(await findByTestId('illustration')).toBeInTheDocument()
+    expect(container.querySelector('[data-injected]')).toBeNull()
+    expect(container.querySelector('[onclick], [srcdoc]')).toBeNull()
+  })
+
   it.each([
     ['ConsoleApplicationScene', 'console-application-scene'],
     ['ConsoleTraceScene', 'console-trace-scene'],

@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import InfiniteLoading from '../../../../examples/data-table/infinite-loading.vue'
 import LiveTail from '../../../../examples/data-table/live-tail.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import Table from '../table/index'
@@ -61,6 +62,7 @@ describe('DataTable', () => {
       expect(host.events[0]?.type).toBe('load-more')
       await nextTick()
       expect(getByTestId('data-table-load-more__loading')).toMatchTextContent('Loading more rows')
+      expect(announced()).toBe('Loading more rows')
       expect(getByTestId('data-table__table')).toHaveAttribute('aria-busy', 'true')
       expect(queryByTestId('data-table-load-more__sentinel')).toBeNull()
 
@@ -79,7 +81,7 @@ describe('DataTable', () => {
       await nextTick()
       expect(queryByTestId('data-table-load-more__load')).toBeNull()
       expect(getByTestId('data-table-load-more__end')).toMatchTextContent('No more rows')
-      expect(getByTestId('data-table-load-more').querySelector('[role="status"]')).not.toBeNull()
+      expect(getByTestId('data-table-load-more').querySelector('[role="status"]')).toBeNull()
 
       host.moreRows.value = true
       await nextTick()

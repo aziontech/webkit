@@ -81,7 +81,7 @@
     contributors?: BreakdownDashboardContributor[]
     /** The period is loading: every tile, chart and the table show their skeleton. */
     loading?: boolean
-    /** Why the period could not load, after the name of each card in its danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: BreakdownDashboardLabels

@@ -87,6 +87,32 @@ describe('view/view-query-editor Import data from CSV', () => {
     )
   })
 
+  it('offers the templates it is given and puts the picked one in the editor (A8-B04-8)', async () => {
+    const view = render(ViewQueryEditor, {
+      props: {
+        defaultTemplatesOpen: true,
+        templates: [
+          {
+            title: 'Contar clientes',
+            description: 'Conta as linhas da tabela de clientes.',
+            icon: 'az az-table',
+            sql: 'SELECT COUNT(*) FROM customers;'
+          }
+        ]
+      }
+    })
+    const panel = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    expect(panel.textContent).toContain('Contar clientes')
+    expect(panel.textContent).not.toContain('Create table')
+    const card = Array.from(panel.querySelectorAll<HTMLElement>('button')).find((button) =>
+      button.textContent?.includes('Contar clientes')
+    )!
+    await fireEvent.click(card)
+    expect(view.emitted<[string]>('update:sql')?.at(-1)?.[0]).toBe(
+      'SELECT COUNT(*) FROM customers;'
+    )
+  })
+
   it('focuses Filter rows on / with nothing focused', async () => {
     const view = render(TableData)
     const field = await waitFor(() => view.getByRole('textbox', { name: 'Filter rows' }))

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 4e186bd1aa106e78e45f8cc6f529596b83822a5e5ad9e7d4207b2a70e8a47e81
+checksum: 181fb4a02a103c86eb9b299a221602172c0539a48016d79546acb0f00b8ee8b2
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # JobPostingSection — Component Spec
@@ -140,7 +140,7 @@ The body of a careers posting page, under the posting's title band: the descript
 - `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
 - File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
 - Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
-- Rail: beside the description and sticky under the site header from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
+- Rail: beside the description and sticky under the site header (`var(--layout-sticky-top)`) from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
 - Disabled, readonly: not states of the band; `loading` is the only lock
 - Empty: when `title` is empty the band renders nothing but its root; with no `sections` the description column is empty and the rail still renders; with no `facets` the facet list is left out
 

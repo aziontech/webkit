@@ -2,6 +2,7 @@
   import { computed, inject, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
+  import { attrsWithoutClass } from '../parts/attrs-without-class'
   import { PanelHeaderEndInjectionKey, PanelInjectionKey } from './injection-key'
 
   defineOptions({
@@ -29,6 +30,7 @@
 <template>
   <header
     data-slot="panel-header"
+    v-bind="attrsWithoutClass(attrs)"
     role="none"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

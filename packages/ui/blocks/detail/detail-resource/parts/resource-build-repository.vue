@@ -31,7 +31,10 @@
   const props = withDefaults(defineProps<ResourceBuildRepositoryProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
+    /** Disconnect was pressed on the connected repository. */
     disconnect: [event: MouseEvent]
+    /** Continue with GitHub was pressed on the connect card. */
+    connect: [event: MouseEvent]
   }>()
 
   const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
@@ -166,6 +169,7 @@
                 icon="az az-github"
                 variant="secondary"
                 size="large"
+                @click="(event: MouseEvent) => emit('connect', event)"
               />
               <Link
                 :label="copy.manageProviders"

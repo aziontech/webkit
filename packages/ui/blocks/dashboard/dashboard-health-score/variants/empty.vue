@@ -3,7 +3,7 @@
 
   import DashboardHealthScore, { type HealthScorePeriod } from '../dashboard-health-score.vue'
 
-  const period = ref<HealthScorePeriod>('Last hour')
+  const period = ref<HealthScorePeriod>('1h')
 </script>
 
 <template>

@@ -57,3 +57,15 @@ export interface QueryEditorHistoryEntry {
   /** The statement that ran. */
   sql: string
 }
+
+/** One SQL quick template. */
+export interface QueryEditorTemplate {
+  /** The name on the template card. */
+  title: string
+  /** One sentence on what the SQL does. */
+  description: string
+  /** Icon classes of the card glyph. */
+  icon: string
+  /** The statement the template puts in the editor. */
+  sql: string
+}

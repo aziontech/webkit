@@ -73,10 +73,6 @@ export const AI_CHAT_COPY = {
   responseSpeed: 'Response speed',
   ultracode: 'Ultracode',
   chooseProject: 'Choose project',
-  liveVoice: 'Live voice conversation',
-  listening: 'Listening',
-  trySampleQuestion: 'Try sample question',
-  sampleQuestion: 'Why is storefront answering with 502 errors?',
 
   reconnecting: 'Reconnecting',
   connectionLost: 'Connection lost',

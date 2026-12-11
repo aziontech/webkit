@@ -34,7 +34,7 @@ The reporting period, labelled `Quarter`. It scopes every region, including goal
 
 ### C. Export — `Button` (optional)
 
-`Export` downloads the scorecard and the goals of the chosen quarter as CSV (`executive-summary-q3-2026.csv`) for sharing outside the product, and confirms with a success toast naming the file (an error toast when it fails). Disabled while loading, and when the quarter failed or has no data.
+`Export` downloads the scorecard and the goals of the chosen quarter as CSV (`executive-summary-2026-q3.csv`, named by the quarter key) for sharing outside the product, and confirms with a success toast naming the file (an error toast when it fails). Disabled while loading, and when the quarter failed or has no data.
 
 ### D. Scorecard — `StatTile` (required)
 
@@ -101,17 +101,18 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`, and `sample.ts` holds the sample quarter the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop              | Type                              | What it does                                                                                                                                                            |
-| ----------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kpis`            | `ExecutiveSummaryDashboardKpis`   | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash. |
-| `goals`           | `ExecutiveSummaryDashboardGoal[]` | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                             |
-| `periods`         | `string[]`                        | The month periods on the x axis of the trend charts.                                                                                                                    |
-| `trends`          | `ExecutiveSummaryDashboardTrends` | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                             |
-| `notes`           | `ExecutiveSummaryDashboardNote[]` | The notes from the leads, newest first. `[]` shows No notes.                                                                                                            |
-| `loading`         | `boolean`                         | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                 |
-| `error`           | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                         |
-| `labels`          | `ExecutiveSummaryDashboardLabels` | Copy that replaces the English defaults, key by key (see Copy).                                                                                                         |
-| `v-model:quarter` | `string`                          | The selected quarter (`Q3 2026` down to `Q3 2025`); default `Q3 2026`. Refetch when it changes.                                                                         |
+| Prop              | Type                                 | What it does                                                                                                                                                              |
+| ----------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kpis`            | `ExecutiveSummaryDashboardKpis`      | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash.   |
+| `goals`           | `ExecutiveSummaryDashboardGoal[]`    | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                               |
+| `periods`         | `string[]`                           | The month periods on the x axis of the trend charts.                                                                                                                      |
+| `trends`          | `ExecutiveSummaryDashboardTrends`    | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                               |
+| `notes`           | `ExecutiveSummaryDashboardNote[]`    | The notes from the leads, newest first. `[]` shows No notes.                                                                                                              |
+| `loading`         | `boolean`                            | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                   |
+| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                           |
+| `labels`          | `ExecutiveSummaryDashboardLabels`    | Copy that replaces the English defaults, key by key (see Copy).                                                                                                           |
+| `v-model:quarter` | `string`                             | The key of the selected quarter (`2026-q3` down to `2025-q3`); default `2026-q3`. Refetch when it changes.                                                                |
+| `quarters`        | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out, the sample quarters show. |
 
 | Event            | Payload   | When                                                                      |
 | ---------------- | --------- | ------------------------------------------------------------------------- |
@@ -125,7 +126,7 @@ To go live, render the block from a page that owns the request and pass what it 
 <script setup lang="ts">
   import DashboardExecutiveSummary from './dashboard-executive-summary.vue'
 
-  const quarter = ref('Q3 2026')
+  const quarter = ref('2026-q3')
   const { data, pending, error, refresh } = useExecutiveSummary(quarter)
 </script>
 

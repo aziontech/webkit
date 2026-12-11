@@ -3,10 +3,10 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 597535127301736ad9668c82b67fee3c1c197fdc3136a214c9307ab9eb1a413f
+checksum: 83808d7192e3691becaec80b9884f2218b63100a1b731df025c481472f223756
 spec_version: 5
 created: 2026-10-20
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # DonutChart — Component Spec
@@ -157,7 +157,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Root is a `<figure>`; the ring is one tab stop, `role="group"` with `aria-roledescription="chart"`, named by `ariaLabel`.
+- Root is a `<figure>`; the ring is one tab stop, `role="group"` with `aria-roledescription="chart"`, named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`); inside a ChartCard with a description it is also described by that description, before its own summary.
 - Keyboard map: Left / Right (or Up / Down) move between slices, with Left and Right swapped under `dir="rtl"` (`logicalArrowKey`, as `chart`, `tracker` and `map-chart`), Home / End jump, Enter / Space fire `slice-click`, Escape clears.
 - Legend entries draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since stacked rows would overlap a hit area (TT01).
 - The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).

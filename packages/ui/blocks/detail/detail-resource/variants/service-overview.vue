@@ -28,13 +28,14 @@
     bound: { policy: '', errorPage: '', origin: 'web-app-storage' },
     name: 'service-01',
     toastId: 'service-deploy',
-    onEdit: () => overviewEl.value?.reveal()
+    onEdit: () => overviewEl.value?.reveal(),
+    request: () => new Promise((resolve) => setTimeout(resolve, 1500))
   })
   const { stagedCount, stagedChanges, deploying } = staging
 
   const runDeploy = () => {
     deployOpen.value = false
-    staging.deploy()
+    void staging.deploy()
   }
 </script>
 

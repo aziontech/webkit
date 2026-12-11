@@ -7,7 +7,7 @@
   const open = ref(false)
   const loading = ref(false)
 
-  const onSubmit = (values: AddRecordValues) => {
+  const onSubmit = (_event: Event, values: AddRecordValues) => {
     loading.value = true
     setTimeout(() => {
       loading.value = false

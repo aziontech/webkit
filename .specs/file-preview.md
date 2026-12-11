@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 031e7f4dee909ced76c18544f83e7ae7080afdc8242d97fd1604d46cfd6232da
+checksum: 37bf696e3a78f71145dd042da936ae894897f69e2f0dc35233a543045dab950f
 created: 2026-11-16
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # FilePreview — Component Spec
@@ -190,7 +190,7 @@ _none_
 
 ## Examples
 
-The component has no `variant` or `size`; its axis is the file type it is given, so one example per type (Image, PDF, Text, Unknown) stands in for the composite Variants example, plus the Loading and Error states.
+The component has no `variant` or `size`; its axis is the file type it is given, so one example per type (Image, PDF, Text, Unknown) stands in for the composite Variants example, plus the Loading, Empty and Error states.
 
 - Default — a JSON file, pretty-printed.
 - Image — an image file drawn from `src`.
@@ -198,6 +198,7 @@ The component has no `variant` or `size`; its axis is the file type it is given,
 - Text — a long text file cut at `maxLength`, with the truncation note.
 - Unknown — a binary file with the no-preview state and Download.
 - Loading — the placeholder while the file loads.
+- Empty — a text file with no content, the body saying the file is empty.
 - Remote — an image from another site held behind Load preview (`deferRemote`).
 - Error — the error state with the app's message (a preview failure that Download does not share, such as a timed-out preview service).
 

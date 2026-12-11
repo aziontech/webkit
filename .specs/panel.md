@@ -4,9 +4,9 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 8
-checksum: bf34da1ba0a1b251398933029df115e1ffe9d2895c5c58e299c5e17e69cd78e8
+checksum: 60104de61f91abced31b62bc0ccc18f92fe9130f6b780789ab803e17fb5dde28
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Panel — Component Spec
@@ -141,6 +141,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px where the control is interactive.
+- Attributes: `Panel`, `PanelHeader`, `PanelBody` and `PanelFooter` forward every consumer attribute (`id`, `aria-*`, `data-*`, listeners) to their own root; `class` is merged into the part's classes. The root carries `data-slot="panel"`.
 - Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes, and keeps the tab stop until the first measurement (the server markup, before hydration).
 
 ## Examples

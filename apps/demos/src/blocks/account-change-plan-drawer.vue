@@ -7,7 +7,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
   import {
     addressOptionsOf,
@@ -15,7 +15,8 @@
     blankAddress,
     blankCard,
     cardErrorsOf,
-    cardFieldIds
+    cardFields,
+    cardFormIdsOf
   } from './account-change-plan-drawer.change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from './account-change-plan-drawer.change-plan-drawer-copy'
   import {
@@ -232,6 +233,7 @@
   const cardErrors = reactive({ holder: '', number: '', expiry: '', code: '' })
   const cardDeclined = ref(false)
 
+  const ids = cardFormIdsOf(useId())
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
 
   const clearCardErrors = () => {
@@ -241,10 +243,8 @@
 
   const validateCard = () => {
     Object.assign(cardErrors, cardErrorsOf(cardForm, copy.value))
-    const first = (Object.keys(cardFieldIds) as (keyof typeof cardFieldIds)[]).find(
-      (field) => cardErrors[field]
-    )
-    if (first) focusById(cardFieldIds[first])
+    const first = cardFields.find((field) => cardErrors[field])
+    if (first) focusById(ids[first])
     return !first
   }
 
@@ -252,19 +252,19 @@
     Object.assign(cardForm, blankCard())
     clearCardErrors()
     editingCard.value = true
-    focusById(cardFieldIds.holder)
+    focusById(ids.holder)
   }
 
   const cancelEditingCard = () => {
     clearCardErrors()
     editingCard.value = false
-    focusById('card-change')
+    focusById(ids.change)
   }
 
   const declineCard = () => {
     cardDeclined.value = true
     cardErrors.number = copy.value.cardDeclined
-    focusById(cardFieldIds.number)
+    focusById(ids.number)
   }
 
   const updateCard = () => {
@@ -273,7 +273,7 @@
     const digits = cardForm.number.replace(/\D/g, '')
     cardOnFile.value = digits.slice(-4)
     editingCard.value = false
-    focusById('card-change')
+    focusById(ids.change)
   }
 
   const address = reactive({ useAccountInformation: true, ...startAddress.value })
@@ -298,7 +298,7 @@
     if (editingCard.value && !validateCard()) return
     if (props.terms && !termsAccepted.value) {
       termsError.value = copy.value.termsRequired
-      nextTick(() => document.getElementById('checkout-terms')?.focus())
+      focusById(ids.terms)
       return
     }
     toast.dismiss('upgrade-result')
@@ -421,6 +421,7 @@
                   :labels="labels"
                 />
                 <UpgradePaymentCard
+                  :ids="ids"
                   :country-options="addressOptions.countries"
                   :labels="labels"
                   :form="cardForm"
@@ -445,6 +446,7 @@
                   v-if="terms"
                   v-model:accepted="termsAccepted"
                   v-model:error="termsError"
+                  :ids="ids"
                   :submitting="submitting"
                   :labels="labels"
                 />

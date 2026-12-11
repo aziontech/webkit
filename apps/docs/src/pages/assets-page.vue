@@ -29,10 +29,13 @@
     ASSET_LIBRARY_LEAD,
     type AssetKind,
     assetKindPath,
+    bodyLang,
+    pathLang,
     VISUAL_CATEGORIES,
     visualCategoryPath
   } from '../lib/areas'
-  import { messages, pageTitle } from '../lib/i18n'
+  import { format, messages, pageTitle } from '../lib/i18n'
+  import { settings } from '../lib/settings'
   import type { DocsNamedAsset } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
@@ -130,10 +133,12 @@
     shownCategory.value && 'planned' in shownCategory.value ? shownCategory.value.planned : []
   )
 
-  const MOTION_OPTIONS = [
-    { label: 'Motion on', value: 'on' },
-    { label: 'Motion off', value: 'off' }
-  ]
+  const motionOptions = computed(() => [
+    { label: t.value.motionOn, value: 'on' },
+    { label: t.value.motionOff, value: 'off' }
+  ])
+
+  const VISUAL_LANGUAGE = '/foundations/visual-language'
 
   const motion = ref(route.query.motion === 'off' ? 'off' : 'on')
   watch(
@@ -214,6 +219,7 @@
       <section
         class="flex max-w-3xl flex-col gap-(--spacing-sm)"
         aria-labelledby="assets-standard"
+        :lang="bodyLang(settings.locale)"
       >
         <h2
           id="assets-standard"
@@ -272,7 +278,7 @@
         v-if="RENDERER_PAGES[kind]"
         class="text-body-sm text-(--text-muted)"
       >
-        Rendered by
+        {{ t.assetsRenderedBy }}
         <template
           v-for="(page, at) in RENDERER_PAGES[kind]"
           :key="page.to"
@@ -280,20 +286,32 @@
           <template v-if="at > 0">, </template>
           <Link :href="page.to">{{ page.label }}</Link>
         </template>
-        · {{ counts[kind] }} names · built to
-        <Link href="/foundations/visual-language">Visual language</Link>
+        ·
+        {{
+          format(counts[kind] === 1 ? t.assetsNameCountOne : t.assetsNameCount, {
+            count: counts[kind]
+          })
+        }}
+        · {{ t.assetsBuiltTo }}
+        <Link
+          :href="VISUAL_LANGUAGE"
+          :lang="pathLang(VISUAL_LANGUAGE, settings.locale)"
+          >Visual language</Link
+        >
       </p>
 
       <!-- Illustrations -->
       <Alert
         v-if="kind === 'illustrations'"
         severity="warning"
-        title="Illustrations are deprecated"
+        :title="t.illustrationsDeprecated"
       >
-        Do not add illustrations or put them on new pages. Show a screen with a
-        <Link :href="assetKindPath('product-visuals')">product visual</Link> and a concept with a
-        <Link :href="assetKindPath('diagrams')">diagram</Link>. These names still render so live
-        pages keep working, and each one moves to a product visual as it is built.
+        <span :lang="bodyLang(settings.locale)"
+          >Do not add illustrations or put them on new pages. Show a screen with a
+          <Link :href="assetKindPath('product-visuals')">product visual</Link> and a concept with a
+          <Link :href="assetKindPath('diagrams')">diagram</Link>. These names still render so live
+          pages keep working, and each one moves to a product visual as it is built.</span
+        >
       </Alert>
       <ul
         v-if="kind === 'illustrations'"
@@ -328,7 +346,7 @@
                   size="small"
                 />
                 <template v-if="replacedBy">
-                  <span class="text-(--text-muted)">Use</span>
+                  <span class="text-(--text-muted)">{{ t.assetsUse }}</span>
                   <Link :href="replacementPath(replacedBy)">{{ replacedBy }}</Link>
                 </template>
               </p>
@@ -368,7 +386,10 @@
       <!-- Product visuals of one category -->
       <template v-else-if="kind === 'product-visuals'">
         <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
-          <p class="max-w-2xl text-body-sm text-(--text-muted)">
+          <p
+            class="max-w-2xl text-body-sm text-(--text-muted)"
+            :lang="bodyLang(settings.locale)"
+          >
             Motion on is the default: every visual plays its beat on its own while it is in view, on
             touch screens too. Motion off holds each one on its last beat, the picture for PDF and
             slides (<code class="text-code-sm">motion="still"</code>, or
@@ -376,8 +397,8 @@
           </p>
           <ToggleGroup
             v-model="motion"
-            :options="MOTION_OPTIONS"
-            aria-label="Motion"
+            :options="motionOptions"
+            :aria-label="t.motion"
             size="small"
           />
         </div>

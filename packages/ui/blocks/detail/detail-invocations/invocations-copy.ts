@@ -5,6 +5,11 @@ export const INVOCATIONS_COPY = {
   description:
     'One run of this function, end to end: the path the request took and what each step cost.',
 
+  loadError: (error: string) => `Couldn't load the invocations. ${error}`,
+  retry: 'Retry',
+  emptyTitle: 'No invocations yet',
+  emptyDescription: 'Invocations appear here once a request runs this function.',
+
   statusCompleted: 'Completed',
   statusFailed: 'Failed',
   statusRunning: 'Running',

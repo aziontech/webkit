@@ -99,6 +99,16 @@
         "layout": "fullscreen",
         "background": "dark"
       }
+    },
+    {
+      "name": "Loading",
+      "summary": "The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "LoadError",
+      "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.",
+      "file": "variants/load-error.vue"
     }
   ]
 }

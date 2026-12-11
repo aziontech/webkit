@@ -4,16 +4,16 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 4a393fc2da1e7a29677e1799513b77d59dd03de76a17ab9a82befd23fd7dd51e
+checksum: af6dcfef32ec91214b531d131c98d2c79dec3092114ccf17bc9bc91e2f133036
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-12-11
 ---
 
 # PasswordRequirements — Component Spec
 
 ## Purpose
 
-Live checklist of password rules shown under a `PasswordInput`: a caption followed by one chip per rule, each chip turning to the success tone with a check as the typed value satisfies it. Put it in the same `Field` as the `PasswordInput`, under it; the entry also exports `DEFAULT_PASSWORD_REQUIREMENTS` and the `PasswordRequirementsRule` type so a form validates with the same rules it shows. `DEFAULT_PASSWORD_REQUIREMENTS` is typed `PasswordPatternRequirement[]` (exported too): every built-in rule has a `key` and a `RegExp` `test`, so `rule.test.test(value)` type-checks without narrowing; a custom rule list stays `PasswordRequirementsRule[]`, whose `test` may be a predicate. `@aziontech/ui/password-requirements-root` points straight at the component, for an app that only renders the checklist; the rules and types stay on `@aziontech/ui/password-requirements`.
+Live checklist of password rules shown under a `PasswordInput`: a caption followed by one chip per rule, each chip turning to the success tone with a check as the typed value satisfies it. Put it in the same `Field` as the `PasswordInput`, under it; the entry also exports `DEFAULT_PASSWORD_REQUIREMENTS` and the `PasswordRequirementsRule` type so a form validates with the same rules it shows. `DEFAULT_PASSWORD_REQUIREMENTS` is typed `PasswordRequirementsPatternRule[]` (exported too): every built-in rule has a `key` and a `RegExp` `test`, so `rule.test.test(value)` type-checks without narrowing; a custom rule list stays `PasswordRequirementsRule[]`, whose `test` may be a predicate. `@aziontech/ui/password-requirements-root` points straight at the component, for an app that only renders the checklist; the rules and types stay on `@aziontech/ui/password-requirements`.
 
 ## When to use
 
@@ -88,23 +88,25 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 
 ## Motion & Animations
 
-| Trigger           | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| chip validated    | `transition-colors duration-fast-02 ease-productive-entrance`                           | semantic (`fast-02` · `productive-entrance`)      | `motion-reduce:transition-none` |
-| check icon reveal | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance`               | semantic (`fast-02` · `productive-entrance`)      | `motion-reduce:transition-none` |
+| Trigger           | Animation / Transition                                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| chip validated    | `transition-colors duration-fast-02 ease-productive-entrance`              | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
+| check icon reveal | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance` | semantic (`fast-02` · `productive-entrance`)           | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                 | Token (TOKENS.md)       |
-| ---------------------- | ----------------------- |
-| chip gap               | `var(--spacing-xs)`     |
-| chip padding           | `var(--spacing-2xs)`    |
-| chip shape             | `var(--shape-control)`  |
-| chip surface           | `var(--bg-placeholder)` |
-| chip validated surface | `var(--success)`        |
-| chip text              | `var(--text-muted)`     |
-| caption text           | `var(--text-default)`   |
-| typography             | `.text-label-sm`        |
+| Region                 | Token (TOKENS.md)           |
+| ---------------------- | --------------------------- |
+| chip gap               | `var(--spacing-xs)`         |
+| chip padding           | `var(--spacing-2xs)`        |
+| chip shape             | `var(--shape-control)`      |
+| chip surface           | `var(--bg-surface-raised)`  |
+| chip edge              | `var(--border-default)`     |
+| chip text              | `var(--text-muted)`         |
+| chip validated surface | `var(--success)`            |
+| chip validated text    | `var(--success-foreground)` |
+| caption text           | `var(--text-default)`       |
+| typography             | `.text-label-sm`            |
 
 ## Theme gaps
 
@@ -118,7 +120,8 @@ Live checklist of password rules shown under a `PasswordInput`: a caption follow
 - Keyboard map: _none_.
 - ARIA: root `role="group"` named by the caption through `aria-labelledby`; the check icons are `aria-hidden`, so each chip ends with visually hidden state text from the locale catalog (`passwordRequirements.met` / `passwordRequirements.unmet`: `met` / `not met`) and the state is never conveyed by colour and icon alone.
 - Direction: the check icon slides in from the inline start (`-translate-x-1`, mirrored under `rtl:`).
-- Contrast ≥4.5:1 for chip text in both tones.
+- Announcement: once typing pauses for one second, the progress (`passwordRequirements.progress`, `2 of 5 requirements met`) is spoken through `useAnnouncer`, the page's one polite live region; the checklist renders no live region of its own, and nothing is announced on load.
+- Contrast: every chip uses a pair the theme documents (`--text-muted` on `--bg-surface-raised`, `--success-foreground` on `--success`), so chip text passes ≥4.5:1 in both tones and both themes.
 - `motion-reduce:transition-none` on every transition.
 
 ## Examples

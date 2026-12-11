@@ -22,7 +22,7 @@
         icon="az az-github"
         variant="outline"
         size="medium"
-        aria-label="GitHub"
+        aria-label="GitHub (opens in a new tab)"
         href="https://github.com/aziontech/webkit"
         target="_blank"
       />

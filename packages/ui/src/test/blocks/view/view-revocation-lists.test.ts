@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 
 import RevocationListDetail from '../../../../blocks/view/view-revocation-lists/parts/revocation-list-detail.vue'
 import {
@@ -11,6 +12,8 @@ import DetailExpired from '../../../../blocks/view/view-revocation-lists/variant
 import Empty from '../../../../blocks/view/view-revocation-lists/variants/empty.vue'
 import Loading from '../../../../blocks/view/view-revocation-lists/variants/loading.vue'
 import ViewRevocationLists from '../../../../blocks/view/view-revocation-lists/view-revocation-lists.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { ptBR } from '../../../locales/pt-BR'
 
 const sampleNow = new Date(Date.UTC(2026, 10, 10, 12))
 const rows = () => Array.from(document.body.querySelectorAll<HTMLElement>('[data-focus-row]'))
@@ -235,5 +238,35 @@ describe('view/view-revocation-lists detail', () => {
     await waitFor(() => expect(submit.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(submit)
     expect(deleting.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('7120351')
+  })
+})
+
+describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
+  it('returns focus to the row menu when the drawer closes, in any locale', async () => {
+    render(
+      defineComponent({
+        setup: () => () =>
+          h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
+            h(ViewRevocationLists, { now: sampleNow })
+          )
+      })
+    )
+    await waitFor(() => expect(rows().length).toBe(5))
+    const trigger = document.body.querySelector<HTMLElement>(
+      'button[aria-label="Ações de devices-crl"]'
+    )!
+    expect(trigger).not.toBeNull()
+    await fireEvent.click(trigger)
+    const item = await waitFor(() => {
+      const el = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+        (node) => node.textContent?.trim() === 'Replace'
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    await fireEvent.click(item)
+    const drawer = await dialog()
+    await fireEvent.keyDown(drawer, { key: 'Escape' })
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 })

@@ -106,10 +106,8 @@ export const VARIABLES_COPY = {
   scopeSelected: (total: number, plural: string) => `Selected ${total} ${plural}`,
   scopeCount: (total: number, plural: string) => `${total} ${plural}`,
 
-  lineList: (lines: number[]) =>
-    lines.length === 1
-      ? `Line ${lines[0]} is`
-      : `Lines ${lines.slice(0, -1).join(', ')} and ${lines.at(-1)} are`,
+  lineList: (count: number, lines: string) =>
+    count === 1 ? `Line ${lines} is` : `Lines ${lines} are`,
   addFound: (found: string) => `Add ${found}`,
 
   pasteEnv: 'Paste .env',

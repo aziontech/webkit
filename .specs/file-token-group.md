@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: b2263cd4371f0ca3e4ccdca0030434755c3febb70c74ee4741ca8550aabe2308
+checksum: 4140d4416b4446e2c530571023c61b7e150a3dafc69f059168d0528028d96610
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-12-11
 ---
 
 # FileTokenGroup — Component Spec
@@ -106,12 +106,12 @@ _none_
 
 ## Tokens
 
-| Region        | Token                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| token surface | `var(--bg-surface)`, border `var(--border-default)`, radius `var(--shape-control)` |
-| error token   | border `var(--danger-border)`, text `var(--danger-foreground)`                     |
-| warning token | border `var(--warning-border)`, text `var(--warning-foreground)`                   |
-| name / meta   | `var(--text-default)` / `var(--text-muted)`                                        |
+| Region        | Token                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------- |
+| token surface | `var(--bg-surface)`, border `var(--border-default)`, radius `var(--shape-control)`     |
+| error token   | border `var(--danger-border)`, text `var(--text-danger)`, icon `var(--danger-mark)`    |
+| warning token | border `var(--warning-border)`, text `var(--text-default)`, icon `var(--warning-mark)` |
+| name / meta   | `var(--text-default)` / `var(--text-muted)`                                            |
 
 ## Theme gaps
 

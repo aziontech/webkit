@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: f48aff9b3a42893a29dc64b036217513ba1dbebb99bcfa22f8696d9e8b7f108e
+checksum: 5d2996e69953ad7b5dc4c8964639703333101ceab8a3f218ffd6dea8c68eab0e
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # DashboardGrid — Component Spec
@@ -118,9 +118,9 @@ Resulting layout:
 
 ```
 packages/ui/src/components/layout/dashboard-grid/
-├── board.vue
-├── board.test.ts
-├── index.ts
+├── dashboard-grid.vue
+├── dashboard-grid.test.ts
+├── index.ts                  (Object.assign compound; exports useDashboardGridContext)
 ├── injection-key.ts          (DashboardGridContext, DashboardGridItemContext, DashboardGridLayoutItem)
 ├── composables/
 │   └── use-dashboard-grid-context.ts  (injects; throws outside a DashboardGrid)
@@ -137,7 +137,9 @@ Exports:
 ```
 
 Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: number }`,
-`DashboardGridMoveDirection = 'up' | 'down' | 'left' | 'right'`.
+`DashboardGridMoveDirection = 'up' | 'down' | 'left' | 'right'`. `./dashboard-grid` also exports
+`useDashboardGridContext` and the `DashboardGridContext` type, so an app can write its own
+context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<DashboardGrid>`.
 
 ## Props
 

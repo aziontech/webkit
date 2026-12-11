@@ -69,6 +69,25 @@ describe('UploadProgress', () => {
     expect(view.queryByRole('button', { name: 'Cancel all' })).toBeNull()
   })
 
+  it('never claims success before any file is listed', () => {
+    const view = render(UploadProgress, { props: { items: [], floating: false } })
+    const region = view.getByRole('region', { name: 'File transfers' })
+    expect(region.getAttribute('data-status')).toBe('running')
+    expect(region.querySelector('[data-slot="outcome-icon"]')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Close' })).toBeNull()
+    expect(view.getByRole('status').textContent).not.toMatch(/uploaded/)
+  })
+
+  it('colours the row error with the danger text and mark tokens', () => {
+    const view = render(Finished)
+    const message = view.getByText('Connection lost').parentElement!
+    expect(message.classList.contains('text-(--text-danger)')).toBe(true)
+    expect(message.querySelector('.az-circle-x')!.classList.contains('text-(--danger-mark)')).toBe(
+      true
+    )
+    expect(message.outerHTML).not.toContain('-foreground')
+  })
+
   it('emits retry and close', async () => {
     const items: UploadProgressItem[] = [
       { id: 'x', name: 'x.bin', status: 'error', error: 'Connection lost' }
@@ -202,8 +221,8 @@ describe('UploadProgress', () => {
       const shown = ref(false)
       const { queryByTestId } = render({
         components: { UploadProgress },
-        setup: () => ({ shown }),
-        template: `<UploadProgress><template v-if="shown" #actions><span data-testid="probe">Slotted</span></template></UploadProgress>`
+        setup: () => ({ shown, items: [{ id: '1', name: 'a.txt', status: 'success' }] }),
+        template: `<UploadProgress :items="items"><template v-if="shown" #actions><span data-testid="probe">Slotted</span></template></UploadProgress>`
       })
       expect(queryByTestId('probe')).toBeNull()
 

@@ -564,9 +564,7 @@ describe('ai/ai-chat', () => {
         'data-value',
         'down'
       )
-      expect(within(row).getByTestId('chat-message-actions__feedback__status')).toHaveClass(
-        'sr-only'
-      )
+      expect(within(row).queryByRole('status')).toBeNull()
       await userEvent.click(within(dialog).getByRole('radio', { name: 'Inaccurate or made up' }))
       await userEvent.click(within(dialog).getByRole('button', { name: 'Send feedback' }))
       expect(view.emitted('feedback')![1]).toEqual([

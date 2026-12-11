@@ -9,9 +9,14 @@
     inheritAttrs: false
   })
 
+  /** Heading level of the title. */
+  export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6
+
   export interface CardProps {
     /** Heading rendered in the header when the `header` slot is empty. */
     title?: string
+    /** Heading level of the title, so a card under a section heading keeps the page outline. */
+    headingLevel?: CardHeadingLevel
     /** Pads the content region. Set false for flush, edge-to-edge content such as an ItemList with full-width dividers. */
     padded?: boolean
     /** When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. */
@@ -20,6 +25,7 @@
 
   const props = withDefaults(defineProps<CardProps>(), {
     title: '',
+    headingLevel: 2,
     padded: true,
     href: ''
   })
@@ -83,13 +89,14 @@
         name="header"
       />
       <template v-else-if="showDefaultHeader()">
-        <h2
+        <component
+          :is="`h${headingLevel}`"
           v-if="title"
           class="text-title-sm text-(--text-default)"
           :data-testid="`${testId}__title`"
         >
           {{ title }}
-        </h2>
+        </component>
         <div
           v-if="hasHeaderActionsSlot()"
           class="ms-auto opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"

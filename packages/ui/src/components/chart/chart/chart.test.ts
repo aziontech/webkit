@@ -18,8 +18,10 @@ import Chart, {
   ChartGrid,
   ChartLegend,
   ChartLine,
-  ChartTooltip
+  ChartTooltip,
+  useChartContext
 } from './index'
+import ChartPlaceholder from './parts/chart-placeholder.vue'
 
 const labels = ['14:00', '14:05', '14:10', '14:15']
 const threats: ChartSeries[] = [
@@ -78,6 +80,29 @@ describe('Chart', () => {
     expect(fallback.getByTestId('chart').tagName).toBe('FIGURE')
     fallback.unmount()
     expect(mount({ 'data-testid': 'threats' }).getByTestId('threats')).toBeTruthy()
+  })
+
+  it.each(['grid', 'map'] as const)(
+    'gives two %s placeholders with one test id their own pattern ids',
+    (shape) => {
+      const props = { shape, type: 'empty', title: 'No data', testId: 'chart' } as const
+      const view = render({
+        render: () => h('div', [h(ChartPlaceholder, props), h(ChartPlaceholder, props)])
+      })
+      const patterns = [...view.container.querySelectorAll('pattern')]
+      expect(patterns).toHaveLength(2)
+      const ids = patterns.map((pattern) => pattern.id)
+      expect(new Set(ids).size).toBe(2)
+      patterns.forEach((pattern, index) => {
+        const fill = pattern.closest('svg')?.querySelector(':scope > rect')?.getAttribute('fill')
+        expect(fill).toBe(`url(#${ids[index]})`)
+      })
+    }
+  )
+
+  it('marks its root with data-slot and exports its context for custom parts', () => {
+    expect(mount().getByTestId('chart').getAttribute('data-slot')).toBe('chart')
+    expect(typeof useChartContext).toBe('function')
   })
 
   it('draws one path per series in its mark and paints each with its slot token', async () => {
@@ -542,6 +567,38 @@ describe('Chart', () => {
     expect(bar.querySelectorAll('path')).toHaveLength(4)
     expect(bar.querySelectorAll('text')).toHaveLength(4)
   })
+
+  it.each(['vertical', 'horizontal'] as const)(
+    'rounds every %s bar at its free end, a bar below the floor included',
+    async (orientation) => {
+      const signed: ChartSeries[] = [{ id: 'delta', name: 'Delta', values: [40, -30] }]
+      const axis = orientation === 'vertical' ? 2 : 1
+      const edgeOf = (path: Element | undefined) => {
+        const d = path?.getAttribute('d') ?? ''
+        const all = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((match) => Number(match[axis]))
+        const value = Number(/Q(-?[\d.]+),(-?[\d.]+)/.exec(d)?.[axis])
+        return value === Math.max(...all) ? 'max' : value === Math.min(...all) ? 'min' : 'none'
+      }
+      const outward = orientation === 'vertical' ? 'min' : 'max'
+      const inward = orientation === 'vertical' ? 'max' : 'min'
+
+      const floored = mount({ series: signed, labels: ['a', 'b'], min: -50, orientation }, () => [
+        h(ChartBar)
+      ])
+      await measured(floored)
+      const grown = [...floored.getByTestId('chart-bar').querySelectorAll('path')]
+      expect(grown.map(edgeOf)).toEqual([outward, outward])
+      expect(grown.some((bar) => bar.hasAttribute('data-negative'))).toBe(false)
+      floored.unmount()
+
+      const below = mount({ series: signed, labels: ['a', 'b'], orientation }, () => [h(ChartBar)])
+      await measured(below)
+      const [up, down] = [...below.getByTestId('chart-bar').querySelectorAll('path')]
+      expect(edgeOf(up)).toBe(outward)
+      expect(edgeOf(down)).toBe(inward)
+      expect(down?.hasAttribute('data-negative')).toBe(true)
+    }
+  )
 
   it('draws a histogram as solid touching columns that end at the tallest bucket', async () => {
     const volume: ChartSeries[] = [

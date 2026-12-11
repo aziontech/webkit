@@ -1,5 +1,6 @@
-import { computed, type ComputedRef, nextTick, type Ref, ref, useId, watch } from 'vue'
+import { computed, type ComputedRef, customRef, nextTick, type Ref, useId, watch } from 'vue'
 
+import { useAnnouncer } from '../../../../composables/use-announcer'
 import type { UseTranslateReturn } from '../../../../composables/use-translate'
 import type { DataTableRecord, DataTableReorderView } from '../injection-key'
 import { type ReorderMove, useDataTableReorderPointer } from './use-data-table-reorder-pointer'
@@ -77,8 +78,24 @@ const createMove = (
   }
 }
 
+const spokenMessage = (announce: (message: string) => void): Ref<string> =>
+  customRef<string>((track, trigger) => {
+    let value = ''
+    return {
+      get: () => {
+        track()
+        return value
+      },
+      set: (next) => {
+        value = next
+        announce(next)
+        trigger()
+      }
+    }
+  })
+
 export function useDataTableReorder(o: DataTableReorderOptions): DataTableReorderView {
-  const message = ref<string>('')
+  const message = spokenMessage(useAnnouncer().announce)
   const recordOf = (id: string): DataTableRecord | undefined =>
     o.data.value.find((row) => o.rowKeyOf(row) === id)
   const nameOf = (id: string): string => {

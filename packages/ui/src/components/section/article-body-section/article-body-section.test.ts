@@ -372,6 +372,7 @@ describe('ArticleBodySection', () => {
     const link = getByRole('link', { name: /^guide ?\(opens in a new tab\)$/ })
     expect(link.getAttribute('href')).toBe('https://example.com/docs')
     expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
     expect(container.querySelector('article strong')?.textContent).toBe('care')
     expect(container.querySelector('article em')?.textContent).toBe('slowly')
     expect(container.querySelector('article p code')?.textContent).toBe('deploy')
@@ -423,7 +424,30 @@ describe('ArticleBodySection', () => {
         'target'
       )
     ).toBe('_blank')
+    expect(
+      getByRole('link', { name: /^Join us on Discord ?\(opens in a new tab\)$/ }).getAttribute(
+        'rel'
+      )
+    ).toBe('noopener noreferrer')
     expect(getByRole('link', { name: 'Read our blog posts' }).hasAttribute('target')).toBe(false)
+  })
+
+  it('keeps hash and mailto community links in the tab', () => {
+    const { getByRole } = band({
+      community: {
+        title: 'Community',
+        links: [
+          { label: 'Jump to comments', href: '#comments', icon: 'az az-comment' },
+          { label: 'Write to us', href: 'mailto:jane.doe@example.com', icon: 'az az-mail' }
+        ]
+      }
+    })
+
+    for (const name of ['Jump to comments', 'Write to us']) {
+      const link = getByRole('link', { name })
+      expect(link.hasAttribute('target')).toBe(false)
+      expect(link.hasAttribute('rel')).toBe(false)
+    }
   })
 
   it('names the left rail and its groups', () => {

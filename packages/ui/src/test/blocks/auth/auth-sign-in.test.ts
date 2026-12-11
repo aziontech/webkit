@@ -5,7 +5,9 @@ import { defineComponent, h } from 'vue'
 
 import AcceptInvite from '../../../../blocks/auth/auth-sign-in/accept-invite.vue'
 import Login from '../../../../blocks/auth/auth-sign-in/auth-sign-in.vue'
+import DeviceAuthorizationCard from '../../../../blocks/auth/auth-sign-in/parts/device-authorization-card.vue'
 import MfaCodeCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-code-card.vue'
+import MfaSetupCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-setup-card.vue'
 import OauthConsentCard from '../../../../blocks/auth/auth-sign-in/parts/oauth-consent-card.vue'
 import TokenSignIn from '../../../../blocks/auth/auth-sign-in/token-sign-in.vue'
 import CheckInbox from '../../../../blocks/auth/auth-sign-in/variants/check-inbox.vue'
@@ -151,8 +153,10 @@ describe('auth/auth-sign-in focus and password managers', () => {
     render(PersonalToken)
     await waitFor(() => expect(document.activeElement?.id).toBe('personal-token'))
     cleanup()
-    render(MfaSetup)
-    await waitFor(() => expect(document.activeElement?.id).toBe('mfa-setup-code'))
+    const setup = render(MfaSetup)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(setup.getByLabelText('Authentication code'))
+    )
   })
 
   it('MfaSetup offers the otpauth link for an authenticator on the same device', () => {
@@ -182,31 +186,55 @@ describe('auth/auth-sign-in#OauthConsent', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('grants access on Allow and locks both answers', async () => {
-    const view = render(OauthConsent)
-    const allow = view.getByRole('button', { name: 'Allow' })
-    const deny = view.getByRole('button', { name: 'Deny' })
-
-    await fireEvent.click(allow)
-    expect(deny).toBeDisabled()
-
-    await waitFor(
-      () => expect(view.getByText('Access granted. Returning to Acme Deploy.')).toBeTruthy(),
-      {
-        timeout: 2000
-      }
-    )
-    expect(view.getByRole('button', { name: 'Allow' })).toBeDisabled()
-    expect(view.getByRole('button', { name: 'Deny' })).toBeDisabled()
+  it('emits allow with the scopes and deny, and shows no answer the app did not give', async () => {
+    const view = render(OauthConsentCard)
+    await fireEvent.click(view.getByRole('button', { name: 'Allow' }))
+    const [allowEvent, scopes] = view.emitted<[MouseEvent, { id: string }[]]>('allow')[0]
+    expect(allowEvent).toBeInstanceOf(MouseEvent)
+    expect(scopes.map((scope) => scope.id)).toEqual([
+      'profile',
+      'workloads:read',
+      'applications:deploy'
+    ])
+    await fireEvent.click(view.getByRole('button', { name: 'Deny' }))
+    expect(view.emitted('deny')).toHaveLength(1)
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(view.queryByText(/Access granted/)).toBeNull()
+    expect(view.queryByText(/Access denied/)).toBeNull()
   })
 
-  it('reports a denial in the notice', async () => {
-    const view = render(OauthConsent)
-
-    await fireEvent.click(view.getByRole('button', { name: 'Deny' }))
-
-    await waitFor(() => expect(view.getByText(/Access denied/)).toBeTruthy(), { timeout: 2000 })
+  it('spins the pressed answer while loading and settles on the result the app reports', async () => {
+    const view = render(OauthConsentCard)
+    await fireEvent.click(view.getByRole('button', { name: 'Allow' }))
+    await view.rerender({ loading: true })
+    expect(view.getByRole('button', { name: 'Deny' })).toBeDisabled()
+    await view.rerender({ loading: false, result: 'allowed' })
+    expect(view.getByText('Access granted. Returning to Acme Deploy.')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Allow' })).toBeDisabled()
+    expect(view.getByRole('button', { name: 'Deny' })).toBeDisabled()
+    await view.rerender({ result: 'denied' })
+    expect(view.getByText(/Access denied/)).toBeTruthy()
+  })
+
+  it('shows a failed answer with Retry that sends the same answer again', async () => {
+    const view = render(OauthConsentCard, {
+      props: {
+        client: {
+          name: 'Example Sync',
+          initials: 'ES',
+          publisher: 'Acme Inc.',
+          site: 'sync.example.com',
+          redirect: 'https://sync.example.com/callback'
+        },
+        scopes: [{ id: 'profile', icon: 'az az-user', title: 'Read your profile', description: '' }]
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Authorize Example Sync' })).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Deny' }))
+    await view.rerender({ error: 'We could not record your answer.' })
+    expect(view.getByText('We could not record your answer.')).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('deny')).toHaveLength(2)
   })
 })
 
@@ -237,17 +265,23 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('connects the device on Confirm', async () => {
-    const view = render(DeviceAuthorization)
-
+  it('emits confirm and cancel with the code, and connects only when the app says so', async () => {
+    const view = render(DeviceAuthorizationCard)
     await fireEvent.click(view.getByRole('button', { name: 'Confirm' }))
-
-    await waitFor(() => expect(view.getByText(/Device connected/)).toBeTruthy(), { timeout: 2000 })
+    expect(view.emitted<[MouseEvent, string]>('confirm')[0][1]).toBe('WDJBMJHT')
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(view.queryByText(/Device connected/)).toBeNull()
+    await view.rerender({ loading: true })
     expect(view.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await view.rerender({ loading: false, result: 'connected' })
+    expect(view.getByText(/Device connected/)).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    await view.rerender({ result: 'canceled' })
+    expect(view.getByText(/Request cancelled/)).toBeTruthy()
   })
 
-  it('rejects an unknown typed code on the field and accepts a valid one', async () => {
-    const view = render(DeviceAuthorization)
+  it('hands a typed code to the app, puts a rejection on the field and returns on acceptance', async () => {
+    const view = render(DeviceAuthorizationCard)
 
     await fireEvent.click(view.getByRole('button', { name: 'Enter the code' }))
     const input = await waitFor(() => view.getByLabelText('Device code'))
@@ -256,79 +290,115 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
 
     await userEvent.click(input)
     await userEvent.keyboard('00000000')
-    await waitFor(
-      () => expect(view.getByText(/That code is not valid or has expired/)).toBeTruthy(),
-      {
-        timeout: 2000
-      }
+    expect(view.emitted<[Event, string]>('verify')[0][1]).toBe('00000000')
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'rejected' })
+    await waitFor(() =>
+      expect(view.getByText(/That code is not valid or has expired/)).toBeTruthy()
     )
     expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(document.activeElement).toBe(input)
+    await waitFor(() => expect(document.activeElement).toBe(input))
 
     await userEvent.keyboard('KXPQ7R2M')
-    await waitFor(() => expect(view.getByText('KXPQ-7R2M')).toBeTruthy(), { timeout: 2000 })
+    expect(view.emitted<[Event, string]>('verify')[1][1]).toBe('KXPQ7R2M')
+    await view.rerender({ loading: true, error: '' })
+    await view.rerender({
+      loading: false,
+      request: {
+        code: 'KXPQ7R2M',
+        client: 'Acme CLI',
+        device: 'build-runner-01',
+        address: '203.0.113.24',
+        requested: 'Nov 14, 2026, 10:42 UTC',
+        expires: '15 minutes'
+      }
+    })
+    await waitFor(() => expect(view.getByText('KXPQ-7R2M')).toBeTruthy())
     expect(view.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+  })
+
+  it('shows an unanswered check as a warning with Retry', async () => {
+    const view = render(DeviceAuthorizationCard, { props: { error: 'unreachable' } })
+    expect(view.queryByText(/We could not check the code/)).toBeTruthy()
   })
 })
 
 describe('auth#MfaCode', () => {
-  it('rejects a wrong code on the field, clears it and keeps focus', async () => {
+  it('emits verify with the code and puts a rejection on the field, cleared and focused', async () => {
     const view = render(MfaCode)
     const input = view.getByLabelText('Authentication code')
     await typeCode(input, '000000')
-    await waitFor(() => expect(view.getByText(/That code is not valid/)).toBeTruthy(), {
-      timeout: 2000
+    expect(view.emitted<[Event, { code: string; type: string }]>('verify')[0][1]).toEqual({
+      code: '000000',
+      type: 'app'
     })
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(view.queryByText(/That code is not valid/)).toBeNull()
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'rejected' })
+    await waitFor(() => expect(view.getByText(/That code is not valid/)).toBeTruthy())
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(view.getByText(/The 6-digit code your authenticator app shows/)).toBeTruthy()
     expect((input as HTMLInputElement).value).toBe('')
-    expect(document.activeElement).toBe(input)
+    await waitFor(() => expect(document.activeElement).toBe(input))
   })
 
-  it('switches to an 8-character recovery code', async () => {
+  it('switches to an 8-character recovery code and says which kind it emits', async () => {
     const view = render(MfaCode)
     await fireEvent.click(view.getByText('Use a recovery code'))
     const input = await waitFor(() => view.getByLabelText('Recovery code'))
     // OtpInput has no maxlength since A7-R1-21; the length shows as its boxes.
     expect(input.parentElement!.querySelectorAll('[data-testid$="__box"]')).toHaveLength(8)
     expect(input).toHaveAttribute('inputmode', 'text')
+    await typeCode(input, 'K7QM2XPA')
+    expect(view.emitted<[Event, { code: string; type: string }]>('verify')[0][1]).toEqual({
+      code: 'K7QM2XPA',
+      type: 'recovery'
+    })
   })
 
-  it('signs in with a valid code', async () => {
+  it('shows Signed in only when the app accepts the code, and a failed check with Retry', async () => {
     const view = render(MfaCode, { props: { account: 'sam.lee@example.com' } })
     expect(view.getByText(/shows for sam\.lee@example\.com/)).toBeTruthy()
     await typeCode(view.getByLabelText('Authentication code'), '482913')
-    await waitFor(() => expect(view.getByText('Signed in.')).toBeTruthy(), { timeout: 2000 })
-    expect(view.emitted<unknown[]>('verified')?.[0]).toEqual(['482913'])
+    expect(view.queryByText('Signed in.')).toBeNull()
+    await view.rerender({ error: 'unreachable' })
+    expect(view.getByText(/We could not check the code/)).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('verify')).toHaveLength(2)
+    await view.rerender({ error: '', verified: true })
+    expect(view.getByText('Signed in.')).toBeTruthy()
   })
 })
 
 describe('auth#MfaSetup', () => {
-  it('offers the setup key as text with a copy button and verifies the code', async () => {
-    const view = render(MfaSetup)
+  it('offers the setup key as text with a copy button and hands the code to the app', async () => {
+    const view = render(MfaSetupCard)
     expect(view.getByText('JBSW Y3DP EHPK 3PXP')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Copy setup key' })).toBeTruthy()
     expect(view.getByRole('img', { name: /QR code to add/ })).toBeTruthy()
     await fireEvent.click(buttonByText('Verify code'))
     expect(view.getByText('Enter the 6-digit code from the app.')).toBeTruthy()
+    expect(view.emitted('verify')).toBeUndefined()
     await typeCode(view.getByLabelText('Authentication code'), '123456')
-    await waitFor(() => expect(view.getByText(/Multi-factor authentication is on/)).toBeTruthy(), {
-      timeout: 2000
-    })
+    expect(view.emitted<[Event, string]>('verify')[0][1]).toBe('123456')
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(view.queryByText(/Multi-factor authentication is on/)).toBeNull()
+    await view.rerender({ verified: true })
+    expect(view.getByText(/Multi-factor authentication is on/)).toBeTruthy()
     await expectNoA11yViolations(view.container)
   })
 
-  it('issues recovery codes and holds Continue until the user confirms they saved them', async () => {
-    const view = render(MfaSetup)
-    await typeCode(view.getByLabelText('Authentication code'), '123456')
-    await waitFor(() => expect(view.getByText('Save your recovery codes')).toBeTruthy(), {
-      timeout: 2000
+  it('shows the recovery codes the app issues and holds Continue until the user confirms they saved them', async () => {
+    const codes = ['A1B2C3D4', 'E5F6G7H8']
+    const view = render(MfaSetupCard, {
+      props: { verified: true, recoveryCodes: codes, continueHref: '/app' }
     })
-    const codes = within(view.getByRole('list', { name: 'Recovery codes' })).getAllByRole(
+    expect(view.getByText('Save your recovery codes')).toBeTruthy()
+    const items = within(view.getByRole('list', { name: 'Recovery codes' })).getAllByRole(
       'listitem'
     )
-    expect(codes).toHaveLength(8)
-    for (const item of codes) expect(item.textContent?.trim()).toMatch(/^[A-Z0-9]{8}$/)
+    expect(items.map((item) => item.textContent?.trim())).toEqual(codes)
     expect(view.getByRole('button', { name: 'Copy recovery codes' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Download' })).toBeTruthy()
     const proceed = view.getByRole('button', { name: 'Continue to Console' })
@@ -336,7 +406,7 @@ describe('auth#MfaSetup', () => {
     await fireEvent.click(view.getByLabelText('I saved these codes'))
     await waitFor(() =>
       expect(view.getByRole('link', { name: 'Continue to Console' }).getAttribute('href')).toBe(
-        '/home'
+        '/app'
       )
     )
     await expectNoA11yViolations(view.container)

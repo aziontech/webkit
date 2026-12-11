@@ -77,7 +77,12 @@
     if (!record.value) return
     const { id } = record.value
     if (action === 'copy-link') {
-      if (await copyText(`${globalThis.location.origin}/support/tickets/${id}`))
+      if (
+        await copyText(
+          new URL(router.resolve(`/app/support/tickets/${id}`).href, globalThis.location.origin)
+            .href
+        )
+      )
         toast.success('Link copied.', { closable: true })
     }
     if (action === 'print') globalThis.print()

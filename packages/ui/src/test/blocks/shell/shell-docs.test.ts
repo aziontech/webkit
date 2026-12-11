@@ -36,6 +36,29 @@ const outlineLinks = (rail: HTMLElement) =>
     .filter((link) => link.getAttribute('href')?.startsWith('#'))
     .map((link) => link.textContent?.trim())
 
+describe('shell/shell-docs footer', () => {
+  it('links each footer entry to the href it is given and reports only the status it is given', () => {
+    const view = render(DocsShell, {
+      props: {
+        footerColumns: [
+          { title: 'Learn', links: [{ label: 'Guías', href: 'https://example.org/guides' }] }
+        ],
+        status: { severity: 'warning', label: 'Degraded performance' }
+      }
+    })
+    const footer = view.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'Guías' })).toHaveAttribute(
+      'href',
+      'https://example.org/guides'
+    )
+    expect(footer.textContent).toContain('Degraded performance')
+    expect(footer.textContent).not.toContain('All systems operational')
+    view.unmount()
+    const silent = render(DocsShell, { props: { status: null } })
+    expect(silent.getByRole('contentinfo').textContent).not.toContain('All systems operational')
+  })
+})
+
 describe('shell/shell-docs page bodies', () => {
   it.each(pages)('%s renders only its article, with no chrome of its own', (_, page) => {
     const view = render(page)

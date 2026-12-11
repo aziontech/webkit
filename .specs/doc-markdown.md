@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 3a3558dcab19438241c2426e3f33ccd4807d73df02b9a19163fd3887ce3a8bf3
+checksum: 0094fe818f87da9db6895c4f60dbdd198909b86ee400e2c4c2886258cd94e75e
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # DocMarkdown — Component Spec
@@ -100,7 +100,7 @@ You need an Acme account. Run \`acme login\` first.
 - Lazy tags: a code group, tabs, an accordion, a frame, an item row or a prompt renders once its async chunk loads (in place on the server and on hydration).
 - Empty: an empty `source` renders the empty root (no placeholder; the page owns its empty state).
 - Unknown or malformed input: an unknown capitalized tag, an unclosed tag or an unsupported attribute expression stays literal text rather than disappearing; an unclosed tag runs to the end of the source.
-- Links: a root-relative `href` is followed with the app's router (`useAppNavigation`); an `http(s)` link opens in a new tab with `rel="noreferrer"` and an announced suffix; a URL that is not `http(s)`, `mailto`, root-relative or a `#fragment` renders as plain text (the shared `safeHref` of the AI layer's Markdown reader).
+- Links: a root-relative `href` is followed with the app's router (`useAppNavigation`); an `http(s)` link opens in a new tab with `rel="noopener noreferrer"` and an announced suffix; a URL that is not `http(s)`, `mailto`, root-relative or a `#fragment` renders as plain text (the shared `safeHref` of the AI layer's Markdown reader).
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid` (static content).
 
 ## Motion & Animations

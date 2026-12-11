@@ -24,9 +24,9 @@
 <template>
   <TriggerHost
     data-slot="drawer-trigger"
+    v-bind="attrs"
     :aria="aria"
     as-button
-    :class="attrs.class"
     :data-testid="testId"
     @click="activate"
     @keydown="onKeydown"

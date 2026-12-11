@@ -21,6 +21,7 @@ export interface BarMark {
   d: string
   color: string
   delay: string
+  negative: boolean
 }
 
 export interface BarLabel {
@@ -62,8 +63,8 @@ function roundedBar(
   const low = Math.min(from, to)
   const length = Math.abs(to - from)
   return input.vertical
-    ? barPath(start, low, thickness, length, radius, 'top')
-    : barPath(low, start, length, thickness, radius, input.rtl ? 'left' : 'right')
+    ? barPath(start, low, thickness, length, radius, to > from ? 'bottom' : 'top')
+    : barPath(low, start, length, thickness, radius, to < from ? 'left' : 'right')
 }
 
 function squareBar(
@@ -92,14 +93,15 @@ function labelAt(
   return { key: index, x: input.rtl ? end - LABEL_OFFSET : end + LABEL_OFFSET, y: center, text }
 }
 
-function barMark(entry: NormalizedSeries, index: number, d: string): BarMark {
+function barMark(entry: NormalizedSeries, index: number, d: string, negative = false): BarMark {
   return {
     key: `${entry.id}-${index}`,
     id: entry.id,
     index,
     d,
     color: entry.color,
-    delay: delayOf(index)
+    delay: delayOf(index),
+    negative
   }
 }
 
@@ -169,7 +171,8 @@ function groupedLayout(input: BarLayoutInput): BarLayout {
       const end = scale(value)
       const d = roundedBar(input, center + offset, thickness, input.baseline, end)
       if (!d) return
-      bars.push(barMark(entry, index, d))
+      const below = input.vertical || input.rtl ? end > input.baseline : end < input.baseline
+      bars.push(barMark(entry, index, d, below))
       if (input.showLabels && series === 1) labels.push(labelAt(input, index, center, end, value))
     })
   }

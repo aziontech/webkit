@@ -6,7 +6,9 @@ import BuildDeployment, {
   type DeploymentSettingsService,
   type DeploymentSettingsSetting
 } from '../../../../blocks/account/account-deployment-settings/account-deployment-settings.vue'
+import { DEPLOYMENT_SETTINGS_COPY } from '../../../../blocks/account/account-deployment-settings/deployment-settings-copy'
 import Empty from '../../../../blocks/account/account-deployment-settings/variants/empty.vue'
+import LoadError from '../../../../blocks/account/account-deployment-settings/variants/error.vue'
 import Loading from '../../../../blocks/account/account-deployment-settings/variants/loading.vue'
 import UnsavedChanges from '../../../../blocks/account/account-deployment-settings/variants/unsaved-changes.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -159,8 +161,78 @@ describe('account/account-deployment-settings', () => {
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Delete' })))
     await waitFor(() => expect(dialog()).not.toBeNull())
     await fireEvent.click(buttonByText('Delete', dialog()!)!)
-    await waitFor(() => expect(view.queryByText('acme-store')).toBeNull())
     expect(view.emitted<unknown[]>('delete')?.[0]?.[1]).toMatchObject({ id: 'store' })
+    expect(view.container.querySelector('table')?.textContent).toContain('acme-store')
+    expect(document.body.textContent).not.toContain('acme-store deleted.')
+    await view.rerender({ settings, services, pending: true })
+    await view.rerender({ settings: settings.slice(0, 1), services, pending: false })
+    await waitFor(() => expect(document.body.textContent).toContain('acme-store deleted.'))
+    expect(view.container.querySelector('table')?.textContent).not.toContain('acme-store')
+  })
+
+  it('toasts a failed row action with Retry, which sends the same action again', async () => {
+    const view = render(BuildDeployment)
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for legacy-rollout' }))
+    await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Clone' })))
+    const [, first] =
+      view.emitted<[Event, { source: { id: string }; copy: { id: string; name: string } }]>(
+        'clone'
+      )[0]
+    expect(first.source.id).toBeTruthy()
+    expect(first.copy).toMatchObject({ id: '', name: 'legacy-rollout-copy', system: false })
+    expect(view.queryByText('legacy-rollout-copy')).toBeNull()
+    await view.rerender({ pending: true })
+    await view.rerender({ pending: false, actionError: 'The API answered 409.' })
+    await waitFor(() => expect(document.body.textContent).toContain('The API answered 409.'))
+    expect(document.body.textContent).not.toContain('created from')
+    await fireEvent.click(buttonByText('Retry')!)
+    expect(view.emitted('clone')).toHaveLength(2)
+  })
+
+  it('replaces the groups with a danger alert and Retry when the page fails to load', async () => {
+    const view = render(LoadError)
+    expect(view.getByText("The deployment settings couldn't be loaded.")).toBeTruthy()
+    expect(view.container.textContent).not.toContain('legacy-rollout')
+    expect(view.queryByRole('table')).toBeNull()
+    await expectNoA11yViolations(view.container)
+    view.unmount()
+    const page = render(BuildDeployment, { props: { loadError: 'Timed out.' } })
+    await fireEvent.click(page.getByRole('button', { name: 'Retry' }))
+    expect(page.emitted<unknown[]>('retry')).toHaveLength(1)
+  })
+
+  it('lists the rewritten settings with the locale list format', async () => {
+    const setting = (id: string): DeploymentSettingsSetting => ({
+      id,
+      name: id,
+      description: '',
+      system: false,
+      bindingPolicy: 'STRICT',
+      deploymentPolicy: 'single_version',
+      status: 'Active',
+      updatedAt: new Date(Date.UTC(2026, 10, 1)),
+      updatedBy: 'system'
+    })
+    const view = render(BuildDeployment, {
+      props: {
+        settings: [setting('alpha'), setting('beta'), setting('gamma')],
+        services: [],
+        defaults: { bindingPolicy: 'STRICT', deploymentPolicy: 'single_version' },
+        defaultDraft: { bindingPolicy: 'FLEXIBLE', applyToExisting: true }
+      }
+    })
+    await fireEvent.click(buttonByText('Save', view.container as HTMLElement)!)
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    expect(dialog()!.textContent).toContain('alpha, beta, and gamma take the')
+  })
+
+  it('words the applied-defaults toast for one setting and lists rewritten names in the locale', () => {
+    expect(DEPLOYMENT_SETTINGS_COPY.defaultsAppliedDescription(1, 'Strict')).toBe(
+      '1 setting now uses the Strict binding policy. Default is never changed.'
+    )
+    expect(DEPLOYMENT_SETTINGS_COPY.defaultsAppliedDescription(3, 'Strict')).toContain(
+      '3 settings now use'
+    )
   })
 
   it('shows no sample while loading, and Refresh emits refresh', async () => {
@@ -223,11 +295,16 @@ describe('account/account-deployment-settings', () => {
     )
     await fireEvent.click(submit)
     await waitFor(() => expect(dialog()).toBeNull())
-    expect(view.getByText('edge-canary')).toBeTruthy()
     expect(view.emitted<unknown[]>('create')?.[0]?.[1]).toMatchObject({
+      id: '',
       name: 'edge-canary',
       system: false
     })
+    expect(view.queryByText('edge-canary')).toBeNull()
+    expect(document.body.textContent).not.toContain('edge-canary created.')
+    await view.rerender({ pending: true })
+    await view.rerender({ pending: false })
+    await waitFor(() => expect(document.body.textContent).toContain('edge-canary created.'))
   })
 
   it('offers no row actions on Default and asks before deleting a setting', async () => {
@@ -239,7 +316,7 @@ describe('account/account-deployment-settings', () => {
       expect(dialog()?.textContent).toContain('No environment publishes with it.')
     )
     await fireEvent.click(buttonByText('Delete', dialog()!)!)
-    await waitFor(() => expect(view.queryByText('legacy-rollout')).toBeNull())
+    expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
   })
 
   it('renders the empty state with no services and no a11y violations', async () => {

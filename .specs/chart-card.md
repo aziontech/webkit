@@ -3,10 +3,10 @@ name: chart-card
 category: chart
 structure: composition
 status: implemented
-checksum: cf9b904a80030f71869fe0e51926b6f808e6b43ffb07eb786b2de9e9390c1dce
+checksum: 86d199285083f0f43ac189c7518be41247c91168423d6c4c72324ee581c810dd
 spec_version: 6
 created: 2026-10-20
-last_updated: 2026-11-24
+last_updated: 2026-12-11
 ---
 
 # ChartCard — Component Spec
@@ -31,7 +31,7 @@ The box a dashboard chart lives in: a header with the title, the description and
 
 ## Related
 
-- `chart`, `donut-chart` — what goes inside the content area; a chart inside a card takes its accessible name from the card title.
+- `chart`, `donut-chart`, `map-chart`, `gauge-chart`, `tracker` — what goes inside the content area; a chart inside a card takes its accessible name from the card title when it has no `ariaLabel`.
 - `card` — the general-purpose card; ChartCard shares its surface tokens.
 - `dropdown-menu` — the "More options" menu (Copy query, Export CSV) composed into the controls zone.
 
@@ -90,7 +90,7 @@ Tree-shaking alternative:
 
 ## Sub-components
 
-The root `chart-card.vue` renders a `div` with `role="group"` and the card surface (a group, not a `section`, so a dashboard of many cards does not bury the page landmarks; the header and footer rows are plain `div`s for the same reason, since a `header` or `footer` outside a sectioning element is a page banner or contentinfo). It provides a context (`injection-key.ts` + `composables/use-chart-card-context.ts`) holding the test id, the title and description ids (picked up by a nested `chart` for `aria-labelledby` / `aria-describedby`), `draggable`, `resizable`, the span and height bounds, the current span and height, and the functions `armDrag`, `move`, `startResize`, `resizeTo` and `endResize`. Every part throws a clear error when used outside `<ChartCard>`.
+The root `chart-card.vue` renders a `div` with `role="group"` and the card surface (a group, not a `section`, so a dashboard of many cards does not bury the page landmarks; the header and footer rows are plain `div`s for the same reason, since a `header` or `footer` outside a sectioning element is a page banner or contentinfo). It provides a context (`injection-key.ts` + `composables/use-chart-card-context.ts`) holding the test id, the title and description ids (picked up by a nested `chart` for `aria-labelledby` / `aria-describedby`), `draggable`, `resizable`, the span and height bounds, the current span and height, and the functions `armDrag`, `move`, `startResize`, `resizeTo` and `endResize`. Every part throws a clear error when used outside `<ChartCard>`. The root carries `data-slot="chart-card"`, and `./chart-card` exports `useChartCardContext` (it throws outside `ChartCard`) and the `ChartCardContext` type, so an app can write its own context-aware part (`CODE_QUALITY.md` § 3.5).
 
 - `chart-card.vue` — the root: surface, span and height models, native drag arming, resize bookkeeping.
 - `chart-card-header/chart-card-header.vue` — the header row, at least 56px tall, hairline under it.

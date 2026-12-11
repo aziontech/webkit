@@ -3,6 +3,7 @@
   import { computed, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
+  import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useHasListener } from '../../../composables/use-has-listener'
@@ -67,6 +68,10 @@
 
   const uid = useId()
   const summaryId = `${uid}-summary`
+  const { accessibleName, labelledBy, describedBy } = useChartLabelling(
+    () => props.ariaLabel,
+    summaryId
+  )
   const shownIndex = ref<number | null>(null)
   const moving = ref(false)
 
@@ -100,6 +105,13 @@
       ? t('tracker.summaryWorst', { count: props.items.length, label: worstItem.label })
       : t('tracker.summary', { count: props.items.length })
   })
+  const descriptionIds = computed(
+    () =>
+      describedBy.value
+        .split(' ')
+        .filter((id) => id !== summaryId || summary.value)
+        .join(' ') || undefined
+  )
 
   const blocks = computed(() =>
     buckets.value.map((bucket) => {
@@ -239,8 +251,9 @@
     :aria-busy="loading || undefined"
     role="group"
     :aria-roledescription="t('tracker.roleDescription')"
-    :aria-label="ariaLabel || undefined"
-    :aria-describedby="summary ? summaryId : undefined"
+    :aria-label="accessibleName"
+    :aria-labelledby="labelledBy"
+    :aria-describedby="descriptionIds"
     :data-error="hasError || null"
     tabindex="0"
     class="relative w-full min-w-0 rounded-(--shape-control) outline-none focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)"

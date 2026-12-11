@@ -1,8 +1,6 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import { useTranslate } from '../../../composables/use-translate'
-  import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
   import Button from '../../action/button/button.vue'
   import StatusIndicator, {
@@ -12,6 +10,7 @@
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import FeatureItem from '../../marketing/feature-item/feature-item.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -88,17 +87,13 @@
   })
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ common: en.common })
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'contact-hub-section'
   )
 
   const hasContent = computed(() => props.lanes.length > 0 || props.channels.length > 0)
-
-  const relOf = (target?: string) => (target === '_blank' ? 'noopener noreferrer' : undefined)
-  const statusLinkName = (link: ContactHubSectionStatusLink) =>
-    link.target === '_blank' ? `${link.label} ${t('common.newTab')}` : undefined
 </script>
 
 <template>
@@ -145,6 +140,8 @@
               key="action"
               :label="lane.action.label"
               :href="lane.action.href"
+              :target="lane.action.target"
+              :aria-label="newTabName(lane.action)"
               variant="secondary"
               size="large"
               :icon="lane.action.trailing ? 'az az-chevron-right' : ''"
@@ -156,6 +153,8 @@
               key="secondary-action"
               :label="lane.secondaryAction.label"
               :href="lane.secondaryAction.href"
+              :target="lane.secondaryAction.target"
+              :aria-label="newTabName(lane.secondaryAction)"
               variant="outline"
               size="large"
               :icon="lane.secondaryAction.trailing ? 'az az-chevron-right' : ''"
@@ -167,7 +166,7 @@
               key="status"
               :href="lane.statusLink.href"
               :target="lane.statusLink.target === '_blank' ? '_blank' : '_self'"
-              :aria-label="statusLinkName(lane.statusLink)"
+              :aria-label="newTabName(lane.statusLink)"
               variant="outline"
               size="large"
             >
@@ -211,7 +210,6 @@
           :title="channel.title"
           :href="channel.href"
           :target="channel.target"
-          :rel="relOf(channel.target)"
           :data-severity="channel.severity"
           class="data-[severity=danger]:[&_i]:text-(--danger-mark)"
         >

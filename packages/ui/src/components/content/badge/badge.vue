@@ -26,7 +26,7 @@
     variant?: BadgeVariant
     /** Status colour of the badge surface and label; wins over `variant` when set. */
     severity?: BadgeSeverity
-    /** Size token; `small` is 20px tall, `medium` is 24px, `large` is 30px. */
+    /** Size token; `small` is 20px tall, `medium` is 24px, `large` is 30px (at the default text size; every size scales with it). */
     size?: BadgeSize
   }
 
@@ -57,7 +57,7 @@
 
   const ROOT_CLASS =
     'inline-flex items-center justify-center overflow-hidden leading-none text-label-md ' +
-    'data-[size=small]:text-label-sm data-[size=small]:h-5 data-[size=small]:px-(--spacing-2xs) data-[size=medium]:h-6 data-[size=medium]:px-(--spacing-xs) data-[size=large]:h-[30px] ' +
+    'data-[size=small]:text-label-sm data-[size=small]:h-5 data-[size=small]:px-(--spacing-2xs) data-[size=medium]:h-6 data-[size=medium]:px-(--spacing-xs) data-[size=large]:h-7.5 ' +
     'data-[size=large]:px-(--spacing-xs) ' +
     'rounded-(--shape-control) ' +
     'data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground) data-[variant=secondary]:bg-(--secondary) ' +

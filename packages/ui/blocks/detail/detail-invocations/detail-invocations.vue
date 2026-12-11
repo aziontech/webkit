@@ -1,8 +1,11 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
+  import EmptyState from '@aziontech/ui/empty-state'
   import LogViewerContent from '@aziontech/ui/log-viewer-content'
   import LogViewer, { type LogViewerLine } from '@aziontech/ui/log-viewer-root'
   import PageHeader from '@aziontech/ui/page-header'
+  import Skeleton from '@aziontech/ui/skeleton'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import Trace, { type TraceSpan } from '@aziontech/ui/trace'
@@ -88,6 +91,10 @@
     functionDetail?: InvocationsFunction
     /** Recent invocations, newest first; the Recent menu lists them. Left out, the sample renders. */
     invocations?: InvocationsInvocation[]
+    /** The invocations are loading: the page holds skeletons and the sample never shows. */
+    loading?: boolean
+    /** Why the invocations could not load, shown in a danger alert with Retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: InvocationsLabels
   }
@@ -95,11 +102,14 @@
   const props = withDefaults(defineProps<InvocationsProps>(), {
     functionDetail: undefined,
     invocations: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     replay: [event: MouseEvent, invocation: InvocationsInvocation]
+    retry: [event: MouseEvent]
     'invocation-action': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -111,8 +121,11 @@
 
   const copy = computed<InvocationsCopy>(() => ({ ...INVOCATIONS_COPY, ...props.labels }))
 
+  const blocked = computed(() => props.loading || props.error !== '')
   const fn = computed<InvocationsFunction>(() => props.functionDetail ?? sampleFunction)
-  const runs = computed<InvocationsInvocation[]>(() => props.invocations ?? sampleInvocations)
+  const runs = computed<InvocationsInvocation[]>(
+    () => props.invocations ?? (blocked.value ? [] : sampleInvocations)
+  )
 
   const severities: Record<InvocationsStatus, StatusIndicatorSeverity> = {
     Completed: 'success',
@@ -252,6 +265,41 @@
       />
 
       <div class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+        <Alert
+          v-if="error"
+          severity="danger"
+          :label="copy.loadError(error)"
+          :action-label="copy.retry"
+          data-testid="detail-invocations__error"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+        <div
+          v-else-if="loading"
+          class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          aria-busy="true"
+          data-testid="detail-invocations__loading"
+        >
+          <Skeleton
+            width="100%"
+            height="10rem"
+          />
+          <Skeleton
+            width="100%"
+            height="8rem"
+          />
+          <Skeleton
+            width="100%"
+            height="12rem"
+          />
+        </div>
+        <EmptyState
+          v-else-if="!run"
+          bordered
+          icon="az az-functions"
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription"
+          data-testid="detail-invocations__empty"
+        />
         <InvocationSummaryCard
           v-if="run"
           :run="run"

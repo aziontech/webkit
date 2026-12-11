@@ -77,6 +77,7 @@ describe('LinkDirectory', () => {
       const { getByTestId } = render(host())
 
       expect(getByTestId(TESTID)).toBeInTheDocument()
+      expect(getByTestId(TESTID)).toHaveAttribute('data-slot', 'link-directory')
     })
 
     it('lets a consumer data-testid win over the fallback', () => {

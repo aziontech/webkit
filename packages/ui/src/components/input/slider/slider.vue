@@ -3,6 +3,7 @@
 
   import { eventDirection } from '../../../composables/use-direction'
   import { useFieldControl } from '../../../composables/use-field-control'
+  import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import { roundToDecimals } from '../../../utils/step-math'
 
   defineOptions({ name: 'Slider', inheritAttrs: false })
@@ -96,7 +97,11 @@
   const fill = computed(() => `${fractionOf(model.value) * 100}%`)
   const rootStyle = computed<StyleValue>(() => [{ '--slider-fill': fill.value }, attrs['style']])
 
-  const valueText = computed(() => (props.unit ? `${model.value}${props.unit}` : undefined))
+  const { locale } = useTranslate()
+  const numberFormat = computed(() => new Intl.NumberFormat(intlLocale(locale.value)))
+  const withUnit = (value: number) => `${numberFormat.value.format(value)}${props.unit}`
+
+  const valueText = computed(() => (props.unit ? withUnit(model.value) : undefined))
 
   const references = computed(() =>
     [...new Set(props.referenceValues)]
@@ -122,7 +127,7 @@
     return references.value.map((value, index) => ({
       value,
       fraction: fractionOf(value),
-      label: `${value}${props.unit}`,
+      label: withUnit(value),
       align: last === 0 ? 'center' : index === 0 ? 'start' : index === last ? 'end' : 'center'
     }))
   })

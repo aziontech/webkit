@@ -23,9 +23,9 @@
   const props = withDefaults(defineProps<InvestigationTabsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
-    create: []
-    duplicate: [id: string]
-    close: [id: string]
+    create: [event: MouseEvent]
+    duplicate: [event: MouseEvent | KeyboardEvent, id: string]
+    close: [event: MouseEvent | KeyboardEvent, id: string]
     rename: [id: string, name: string]
   }>()
 
@@ -99,11 +99,11 @@
     }
   }
 
-  const onSessionAction = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
+  const onSessionAction = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     const id = activeSession.value
     if (value === 'rename') startRename(id)
-    if (value === 'duplicate') act(() => emit('duplicate', id))
-    if (value === 'close') act(() => emit('close', id))
+    if (value === 'duplicate') act(() => emit('duplicate', event, id))
+    if (value === 'close') act(() => emit('close', event, id))
   }
 </script>
 
@@ -130,7 +130,7 @@
               :label="session.name"
               :closable="sessions.length > 1"
               :data-testid="`session-tab-${session.id}`"
-              @close="act(() => emit('close', session.id))"
+              @close="(event) => act(() => emit('close', event, session.id))"
             />
           </Tabs.List>
         </Tabs>
@@ -142,7 +142,7 @@
           size="small"
           :aria-label="copy.newInvestigation"
           data-testid="session-new"
-          @click="act(() => emit('create'))"
+          @click="(event: MouseEvent) => act(() => emit('create', event))"
         />
       </Tooltip>
       <DropdownMenu
@@ -175,6 +175,7 @@
             value="close"
             :label="copy.closeInvestigation"
             :disabled="sessions.length === 1"
+            :disabled-reason="copy.closeLastInvestigation"
           />
         </DropdownMenu.Group>
       </DropdownMenu>

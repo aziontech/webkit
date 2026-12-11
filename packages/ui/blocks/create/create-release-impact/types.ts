@@ -52,6 +52,8 @@ export interface ReleaseImpactResource {
   versionId: string
   /** The versions it can deploy at; empty when it has no Ready version. */
   versions: ReleaseImpactVersion[]
+  /** Where to build a version of it, shown as a link while it has no Ready version; empty hides the link. */
+  buildHref?: string
   /** Its dependencies, grouped by type. */
   groups: ReleaseImpactDependencyGroup[]
 }

@@ -37,6 +37,8 @@ export interface UseViewMarketplaceOptions {
   installedApplication: MaybeRefOrGetter<string>
   /** Sends a valid install request. */
   onInstall: (event: Event, payload: MarketplaceInstall) => void
+  /** Opens the application an install finished on, from the success toast. */
+  onOpenApplication: (event: MouseEvent, payload: MarketplaceInstall) => void
   /** The block copy, for the install toasts. */
   copy: MaybeRefOrGetter<MarketplaceCopy>
 }
@@ -63,7 +65,8 @@ const announceRun = (
   item: MarketplaceIntegration,
   run: IntegrationDrawerRun,
   configure: () => void,
-  reinstall: (event: MouseEvent) => void
+  reinstall: (event: MouseEvent) => void,
+  openApplication: (event: MouseEvent, payload: MarketplaceInstall) => void
 ) => {
   const { application, reason } = run
   if (run.state === 'running')
@@ -78,7 +81,13 @@ const announceRun = (
       closable: true,
       actions: [
         { label: copy.configure, onClick: configure },
-        { label: copy.openApplication, onClick: () => toast.dismiss(INSTALL_TOAST) }
+        {
+          label: copy.openApplication,
+          onClick: (event: MouseEvent) => {
+            toast.dismiss(INSTALL_TOAST)
+            openApplication(event, { integration: item, application })
+          }
+        }
       ]
     })
   else
@@ -108,11 +117,22 @@ interface InstallRunnerState {
   run: IntegrationDrawerRun
   configure: () => void
   install: (event: Event) => void
+  openApplication: (event: MouseEvent, payload: MarketplaceInstall) => void
   copy: MaybeRefOrGetter<MarketplaceCopy>
 }
 
 const installRunner = (state: InstallRunnerState): InstallResults & { announce: () => void } => {
-  const { selected, picked, showErrors, detailOpen, run, configure, install, copy } = state
+  const {
+    selected,
+    picked,
+    showErrors,
+    detailOpen,
+    run,
+    configure,
+    install,
+    openApplication,
+    copy
+  } = state
   let announced = false
   const announce = () => {
     const item = selected.value
@@ -122,7 +142,7 @@ const installRunner = (state: InstallRunnerState): InstallResults & { announce: 
     }
     if (announced && run.state !== 'running') return
     announced = run.state !== 'running'
-    announceRun(toValue(copy), item, run, configure, install)
+    announceRun(toValue(copy), item, run, configure, install, openApplication)
   }
 
   const showRunning = () => {
@@ -234,6 +254,7 @@ export function useViewMarketplace(options: UseViewMarketplaceOptions): UseViewM
     run,
     configure,
     install,
+    openApplication: options.onOpenApplication,
     copy: options.copy
   })
   watch(detailOpen, show.announce)

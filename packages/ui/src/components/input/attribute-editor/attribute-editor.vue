@@ -119,7 +119,10 @@
   const hintId = `${baseId}-reorder-hint`
   const limitId = (groupIndex = 0) => `${baseId}-limit-${groupIndex}`
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'attribute-editor')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'attribute-editor'
+  })
 
   const grouped = computed(() => groups.value !== undefined)
   const groupList = computed<TItem[][]>(() =>

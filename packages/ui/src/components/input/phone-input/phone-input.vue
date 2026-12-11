@@ -202,10 +202,8 @@
   watch(
     () => [open.value, query.value, filteredCountries.value.length] as const,
     ([isOpen, text, count]) => {
-      if (!isOpen || !text) return
-      announce(
-        count ? t('phoneInput.results', { count }) : props.noMatch || t('phoneInput.noMatch')
-      )
+      if (!isOpen || !text || !count) return
+      announce(t('phoneInput.results', { count }))
     }
   )
 </script>
@@ -261,6 +259,7 @@
         </template>
       </SelectTrigger>
       <SelectContent
+        :no-match="noMatch || t('phoneInput.noMatch')"
         class="min-w-max [&_[role=listbox]]:scroll-py-(--spacing-xs)"
         @keydown="onContentKeydown"
       >
@@ -311,14 +310,6 @@
             </span>
           </template>
         </SelectItem>
-        <p
-          v-if="filteredCountries.length === 0"
-          data-slot="no-match"
-          :data-testid="`${testId}__search-empty`"
-          class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
-        >
-          {{ noMatch || t('phoneInput.noMatch') }}
-        </p>
       </SelectContent>
       <FormValue
         :name="name"

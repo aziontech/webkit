@@ -13,6 +13,7 @@ import ListStatesExample from '../../../../examples/tree/list-states.vue'
 import MultiSelect from '../../../../examples/tree/multi-select.vue'
 import RenameExample from '../../../../examples/tree/rename.vue'
 import SizesExample from '../../../../examples/tree/sizes.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTreePattern } from '../../../test/patterns'
 import Tree, { type TreeItem } from './tree.vue'
@@ -461,7 +462,7 @@ describe('Tree', () => {
         openKeys: ['assets', IMG.id, 'remote']
       })
       await nextTick()
-      expect(view.getByRole('status')).toBeTruthy()
+      expect(view.getByTestId('tree__loading')).toBeTruthy()
       await expectNoA11yViolations(view.container)
     })
   })
@@ -612,9 +613,9 @@ describe('Tree', () => {
       const group = logs.querySelector('[role="group"]') as HTMLElement
       expect(group.getAttribute('aria-busy')).toBe('true')
       expect(view.getByTestId('tree__loading')).toBeTruthy()
-      expect(view.getByTestId('tree__loading').querySelector('[role="status"]')?.textContent).toBe(
-        'Loading'
-      )
+      expect(view.getByTestId('tree__loading').textContent?.trim()).toBe('Loading')
+      expect(view.getByTestId('tree__loading').querySelector('[role="status"]')).toBeNull()
+      expect(announced()).toBe('Loading')
       await expectNoA11yViolations(view.container)
       await view.rerender({
         items: [

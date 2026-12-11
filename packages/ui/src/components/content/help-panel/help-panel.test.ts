@@ -55,6 +55,11 @@ describe('HelpPanel', () => {
       expect(view.getByTestId('help-panel')).toBeTruthy()
     })
 
+    it('marks its root with data-slot so an app can style it', () => {
+      const view = render(HelpPanel)
+      expect(view.getByTestId('help-panel').getAttribute('data-slot')).toBe('help-panel')
+    })
+
     it('lets a consumer override data-testid', () => {
       const view = render(HelpPanel, { attrs: { 'data-testid': 'custom-help' } })
       expect(view.getByTestId('custom-help')).toBeTruthy()

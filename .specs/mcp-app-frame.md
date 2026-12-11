@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: ea6adf0cea307d15de2e296686526cb5c77f0c77974569beb667a4ffeed01268
+checksum: ed2de098c54ec72ee2f5b3b7619930de32d1fc80841961d08ac93f71744ccc47
 created: 2026-11-19
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # McpAppFrame — Component Spec
@@ -138,7 +138,7 @@ _No slots._
 ## States
 
 - Visual states: `loading`, `ready`, `error` (blocked). The frame has no `disabled`, `readonly`, `invalid`, `empty` or open/closed state.
-- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and a `Skeleton` at the starting height holds the place. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the `Skeleton` absolutely on top, until that `iframe`'s first `load`. The root carries `data-loading` and `aria-busy="true"`, and a polite `role="status"` says `Loading {title}`.
+- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and a `Skeleton` at the starting height holds the place. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the `Skeleton` absolutely on top, until that `iframe`'s first `load`. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
 - Messages are accepted from the moment the `iframe` exists, before its `load`, because a widget sends its handshake while it starts; early size messages apply too.
 - `ready` follows the first `load` of the current `iframe`: the `Skeleton` goes.
 - `error` (`data-error` on the root) replaces the `iframe` with an `Alert` (`severity="warning"`) naming the app that cannot be shown; the root then drops its own border and fill so the Alert's frame is the only line. Recovery (a retry) belongs to the app, next to the `tool-call` row. It happens when the resource is not inline HTML and there is no `resolveUrl`; when `resolveUrl` returns an empty string or a URL that is not absolute `https:`, throws, or rejects; when a `blob` is not valid base64 UTF-8; and on a second `load` of the same `iframe` (the widget navigated). A resolved URL that fails on the network cannot be detected (an `iframe` fires no `error` event), so its failure shows inside the frame and does not become `error`.
@@ -169,7 +169,7 @@ _None._
 
 - Visible focus: the widget draws focus inside its own document; the frame adds no focusable element of its own, and its root shows the ring token (`focus-within:ring-2 focus-within:ring-(--ring-color)`) while focus is inside the widget, so the reader sees they are in third-party content.
 - Keyboard map: `Tab` moves into the widget and on through it; the frame intercepts no key.
-- ARIA: `title` renders as the `iframe`'s `title`; the root carries `aria-busy="true"` while loading; the loading text is a `role="status"` region that stays rendered and is emptied when loading ends; the blocked state is an `Alert`.
+- ARIA: `title` renders as the `iframe`'s `title`; the root carries `aria-busy="true"` while loading; the loading text goes through the page's one polite region (`useAnnouncer`), never a live region of the frame's own; the blocked state is an `Alert`.
 - Contrast: the `iframe` element keeps the page's `color-scheme` (the theme sets `light` or `dark`). A widget that declares no `color-scheme` gets the browser's opaque light canvas with dark default text in the dark theme (the two schemes differ), and is transparent over `var(--bg-surface)` with dark default text in the light theme, so a default-styled widget reads in both. A widget that declares `color-scheme: light dark` is transparent over `var(--bg-surface)` with the browser's matching default text. Loading (`Skeleton`) and blocked (`Alert`) keep their own token contrast; the frame adds only its border.
 - Touch target: not applicable; controls belong to the widget.
 

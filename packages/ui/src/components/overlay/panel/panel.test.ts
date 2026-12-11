@@ -1,5 +1,5 @@
 import { render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, provide, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -204,6 +204,45 @@ describe('Panel', () => {
       expect(Compound.Body).toBe(PanelBody)
       expect(Compound.Footer).toBe(PanelFooter)
       expect('Content' in Compound).toBe(false)
+    })
+  })
+
+  describe('attribute forwarding (root-element rule)', () => {
+    it('lands id, aria and data attributes and listeners on every part, merging class', async () => {
+      const onBodyClick = vi.fn()
+      const Tree = defineComponent({
+        components: { Panel, PanelHeader, PanelBody, PanelFooter },
+        setup: () => ({ onBodyClick }),
+        template: `
+          <Panel id="panel-id" aria-label="Edit domain" class="extra-root">
+            <PanelHeader id="header-id" data-track="header" />
+            <PanelBody id="body-id" class="extra-body" @click="onBodyClick"><p>Body</p></PanelBody>
+            <PanelFooter id="footer-id" aria-label="Actions" />
+          </Panel>
+        `
+      })
+      const { getByTestId } = render(Tree)
+      const root = getByTestId('panel')
+      expect(root.id).toBe('panel-id')
+      expect(root).toHaveAttribute('aria-label', 'Edit domain')
+      expect(root).toHaveAttribute('data-slot', 'panel')
+      expect(root.classList.contains('extra-root')).toBe(true)
+      expect(
+        root
+          .getAttribute('class')
+          ?.split(' ')
+          .filter((c) => c === 'extra-root')
+      ).toHaveLength(1)
+      expect(getByTestId('panel-header').id).toBe('header-id')
+      expect(getByTestId('panel-header')).toHaveAttribute('data-track', 'header')
+      expect(getByTestId('panel-header')).toHaveAttribute('role', 'none')
+      const body = getByTestId('panel-body')
+      expect(body.id).toBe('body-id')
+      expect(body.classList.contains('extra-body')).toBe(true)
+      body.click()
+      expect(onBodyClick).toHaveBeenCalledTimes(1)
+      expect(getByTestId('panel-footer').id).toBe('footer-id')
+      expect(getByTestId('panel-footer')).toHaveAttribute('aria-label', 'Actions')
     })
   })
 })

@@ -2,13 +2,16 @@
   import Card from '@aziontech/ui/card'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import Link from '@aziontech/ui/link'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import { sampleSummaryActivity, type SummaryOperation } from '../sample'
+  import type { SummaryActivity, SummaryOperation } from '../sample'
 
   export interface SummaryActivityProps {
+    /** The last operations on the account, newest first. */
+    activity: SummaryActivity[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
@@ -19,7 +22,7 @@
 
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
-  const activity = sampleSummaryActivity
+  const headingId = useId()
 
   const activityColumns = computed<TableColumn[]>(() => [
     {
@@ -42,19 +45,25 @@
   ])
 
   const operationSeverity: Record<SummaryOperation, TagSeverity> = {
-    Created: 'success',
-    Deleted: 'danger',
-    Edited: 'neutral'
+    created: 'success',
+    deleted: 'danger',
+    edited: 'neutral'
   }
+
+  const operationLabel = computed<Record<SummaryOperation, string>>(() => ({
+    created: copy.value.operationCreated,
+    deleted: copy.value.operationDeleted,
+    edited: copy.value.operationEdited
+  }))
 </script>
 
 <template>
   <section
-    aria-labelledby="summary-activity"
+    :aria-labelledby="headingId"
     class="flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <h2
-      id="summary-activity"
+      :id="headingId"
       class="text-title-sm text-(--text-default)"
     >
       {{ copy.recentActivity }}
@@ -71,12 +80,12 @@
           :bordered="false"
         >
           <template #cell-date="{ value }">
-            <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
+            <TableCellTime :value="value" />
           </template>
           <template #cell-operation="{ row }">
             <Tag
-              :label="row.operation"
-              :severity="operationSeverity[row.operation]"
+              :label="operationLabel[row.operation as SummaryOperation]"
+              :severity="operationSeverity[row.operation as SummaryOperation]"
               size="small"
             />
           </template>

@@ -122,6 +122,15 @@ describe('CardCarouselSection', () => {
     expect(getAllByRole('link')).toHaveLength(1)
   })
 
+  it('fills a linked card with the shared hover colour on hover and while its link has focus', () => {
+    const { getAllByTestId } = band()
+
+    const [linked, , plain] = getAllByTestId('carousel-item')
+    expect(linked.classList.contains('hover:bg-(--bg-hover)')).toBe(true)
+    expect(linked.classList.contains('has-[a:focus-visible]:bg-(--bg-hover)')).toBe(true)
+    expect(plain.classList.contains('hover:bg-(--bg-hover)')).toBe(false)
+  })
+
   it('draws the link label only on a linked card, hidden from assistive technology', () => {
     const { getAllByTestId } = band()
 

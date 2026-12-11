@@ -184,6 +184,7 @@
 
 <template>
   <section
+    data-slot="carousel"
     v-bind="$attrs"
     :data-testid="testId"
     :data-scrollable="canScroll || null"

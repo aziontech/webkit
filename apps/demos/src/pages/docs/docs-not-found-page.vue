@@ -12,7 +12,7 @@
   >
     <DocPageHeader
       title="Page not found"
-      description="No page of the docs lives at this address. Start from the overview, or search the docs with ⌘K."
+      description="No page of the docs lives at this address. Start from the overview, or search the docs from the header."
     />
     <DocProse>
       <div

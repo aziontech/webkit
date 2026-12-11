@@ -1,4 +1,4 @@
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/sidebar/default.vue'
@@ -72,6 +72,30 @@ describe('SidebarHeader', () => {
       const root = getByTestId('sidebar-header')
       const content = getByTestId('header-content')
       expect(root.contains(content)).toBe(true)
+    })
+  })
+
+  describe('consumer attributes reach the root', () => {
+    it('forwards id, aria-label, data-* and listeners to the root element', async () => {
+      let clicks = 0
+      const { getByTestId } = render(SidebarHeader, {
+        attrs: {
+          id: 'nav-sidebar-header',
+          'aria-label': 'Workspace',
+          'data-region': 'nav',
+          onClick: () => {
+            clicks += 1
+          }
+        }
+      })
+
+      const root = getByTestId('sidebar-header')
+      expect(root.id).toBe('nav-sidebar-header')
+      expect(root.getAttribute('aria-label')).toBe('Workspace')
+      expect(root.getAttribute('data-region')).toBe('nav')
+      expect(root.getAttribute('data-slot')).toBe('sidebar-header')
+      await fireEvent.click(root)
+      expect(clicks).toBe(1)
     })
   })
 

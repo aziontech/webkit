@@ -18,7 +18,10 @@
   const attrs = useAttrs()
   const generatedId = `field-description-${useId()}`
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-description')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-description'
+  })
   const id = computed(() => (attrs['id'] as string | undefined) ?? generatedId)
 
   const type = computed<FieldDescriptionTone>(() => {

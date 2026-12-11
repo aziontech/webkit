@@ -277,6 +277,15 @@ describe('Tabs', () => {
         // @click.stop on the close box stops propagation → the tab click is not emitted.
         expect(emitted().click).toBeUndefined()
       })
+      it('grows the close glyph to a 24px target on a coarse pointer', () => {
+        const { getByTestId } = render(TabsTrigger, {
+          props: { value: 'a', label: 'Alpha', closable: true }
+        })
+        const close = getByTestId('tabs-trigger__close')
+        expect(close.classList.contains('size-3.5')).toBe(true)
+        expect(close.classList.contains('pointer-coarse:size-6')).toBe(true)
+      })
+
       it('emits close on Delete from a closable tab, and nothing from a plain one', async () => {
         const { getByTestId, emitted, rerender } = render(TabsTrigger, {
           props: { value: 'a', label: 'Alpha', closable: true }
@@ -303,6 +312,13 @@ describe('Tabs', () => {
         expect(tab.hasAttribute('data-dirty')).toBe(true)
         expect(getByTestId('tabs-trigger__dirty').getAttribute('aria-hidden')).toBe('true')
         expect(tab.textContent).toContain('Unsaved changes')
+        const probe = document.createElement('span')
+        probe.style.backgroundColor = 'var(--warning-mark)'
+        document.body.append(probe)
+        expect(getComputedStyle(getByTestId('tabs-trigger__dirty')).backgroundColor).toBe(
+          getComputedStyle(probe).backgroundColor
+        )
+        probe.remove()
 
         await rerender({ dirty: false })
         expect(queryByTestId('tabs-trigger__dirty')).toBeNull()
@@ -906,6 +922,33 @@ describe('Tabs', () => {
       }
     )
 
+    it('paints the edge fade from --tabs-fade-background, falling back to the canvas', async () => {
+      const { container } = render(
+        defineComponent({
+          components: { Scrollable },
+          template: `
+            <div style="width: 300px"><Scrollable /></div>
+            <div style="width: 300px; --tabs-fade-background: var(--bg-surface)"><Scrollable /></div>
+          `
+        })
+      )
+      await settle()
+      const fades = container.querySelectorAll<HTMLElement>('[data-testid="tabs-list__fade-end"]')
+      expect(fades).toHaveLength(2)
+      const colour = (token: string) => {
+        const probe = document.createElement('span')
+        probe.style.color = `var(${token})`
+        document.body.append(probe)
+        const value = getComputedStyle(probe).color
+        probe.remove()
+        return value
+      }
+      expect(colour('--bg-surface')).not.toBe(colour('--bg-canvas'))
+      expect(getComputedStyle(fades[0]!).backgroundImage).toContain(colour('--bg-canvas'))
+      expect(getComputedStyle(fades[1]!).backgroundImage).toContain(colour('--bg-surface'))
+      expect(fades[0]!.getBoundingClientRect().width).toBe(24)
+    })
+
     it('sits on the active tab of a scrolled right-to-left list', async () => {
       const value = ref('t0')
       const { container } = render(
@@ -973,6 +1016,13 @@ describe('Tabs', () => {
         warn.mockRestore()
         error.mockRestore()
       }
+    })
+  })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="tabs"', () => {
+      const { container } = render(Default)
+      expect(container.querySelector('[data-slot="tabs"]')).not.toBeNull()
     })
   })
 })

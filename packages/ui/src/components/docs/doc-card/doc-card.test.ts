@@ -72,13 +72,13 @@ describe('DocCard', () => {
   })
 
   describe('leaving the documentation', () => {
-    it('adds rel=noreferrer for an explicit new tab', () => {
+    it('adds rel=noopener noreferrer for an explicit new tab', () => {
       const { getByTestId } = render(DocCard, {
         props: { title: 'T', href: 'https://github.com/aziontech', target: '_blank' }
       })
       const root = getByTestId('doc-card')
       expect(root.getAttribute('target')).toBe('_blank')
-      expect(root.getAttribute('rel')).toBe('noreferrer')
+      expect(root.getAttribute('rel')).toBe('noopener noreferrer')
     })
 
     it('does not add rel for an in-site destination', () => {

@@ -9,6 +9,7 @@
   import type { ThirdPartyLogoTreatment } from '../../content/third-party-logo/third-party-logo.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import LogoWall from '../../marketing/logo-wall/logo-wall.vue'
+  import { LINKED_FILL_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import { faceInk } from './lib/face-ink'
 
@@ -170,7 +171,7 @@
     'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none lg:flex lg:group-data-[state=open]/spot:opacity-0'
 
   const LOGO_WALL_CLASS =
-    '[&_[role=list]]:grid-cols-1! [&_a]:[background:var(--client-story-columns-section-wall-face)] group-hover/card:[&_a]:before:opacity-100 ' +
+    '[&_[role=list]]:grid-cols-1! [&_a]:[background:var(--client-story-columns-section-wall-face)] group-hover/card:[&_a]:before:opacity-100 group-has-[a:focus-visible]/card:[&_a]:before:opacity-100 ' +
     'group-hover/card:[&_a>span:first-child]:-translate-y-(--spacing-sm) group-hover/card:[&_a>span:last-child]:translate-y-0 group-hover/card:[&_a>span:last-child]:opacity-100'
 
   const MARK_IMAGE_CLASS =
@@ -179,9 +180,7 @@
     'dark:data-[treatment=monochrome]:invert ' +
     'data-[treatment=knockout]:brightness-0'
 
-  const STORY_LINK_CLASS =
-    'relative isolate flex-1 bg-(--bg-canvas) p-(--spacing-lg) before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 ' +
-    'before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance group-hover/card:before:opacity-100 motion-reduce:before:transition-none'
+  const STORY_LINK_CLASS = `flex-1 bg-(--bg-canvas) p-(--spacing-lg) group-hover/card:before:opacity-100 group-has-[a:focus-visible]/card:before:opacity-100 ${LINKED_FILL_CLASS}`
 </script>
 
 <template>

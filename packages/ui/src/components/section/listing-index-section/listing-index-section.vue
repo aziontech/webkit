@@ -2,6 +2,7 @@
   import { useMediaQuery, useMounted } from '@vueuse/core'
   import { computed, onMounted, ref, useAttrs } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -119,6 +120,8 @@
     searchShortPlaceholder?: string
     /** Accessible name of the search field. */
     searchAriaLabel?: string
+    /** Seeds the search field on first render; the visitor can edit or clear it like a typed search. */
+    defaultQuery?: string
     /** Headline of the state shown when nothing matches; the state renders only with it. */
     emptyTitle?: string
     /** Sentence under the empty-state headline. */
@@ -141,6 +144,7 @@
     searchPlaceholder: '',
     searchShortPlaceholder: '',
     searchAriaLabel: '',
+    defaultQuery: '',
     emptyTitle: '',
     emptyDescription: '',
     emptyActionLabel: '',
@@ -156,7 +160,7 @@
     return typeof id === 'string' ? id : 'listing-index-section'
   })
 
-  const query = ref('')
+  const query = ref(props.defaultQuery)
   const sort = ref(props.sorts[0]?.value ?? '')
   const selected = ref<Record<string, string>>(
     Object.fromEntries(props.facets.map((facet) => [facet.id, '']))
@@ -166,9 +170,12 @@
   const mounted = useMounted()
   const wide = computed(() => mounted.value && wideQuery.value)
 
-  onMounted(() =>
+  const { prepare: prepareAnnouncer } = useAnnouncer()
+
+  onMounted(() => {
+    prepareAnnouncer()
     listing.seedFacets(props.facets, globalThis.location?.search ?? '', selected.value)
-  )
+  })
 
   const hasRows = computed(() => props.data.length > 0)
 
@@ -184,15 +191,8 @@
     wide.value ? props.searchPlaceholder : props.searchShortPlaceholder || props.searchPlaceholder
   )
 
-  const {
-    matches,
-    applied,
-    filterButtonLabel,
-    announcement,
-    updateFacet,
-    updateSort,
-    clearFilters
-  } = useListingIndexFilters(props, { query, sort, selected })
+  const { matches, applied, filterButtonLabel, updateFacet, updateSort, clearFilters } =
+    useListingIndexFilters(props, { query, sort, selected })
 
   const listed = computed(() => listing.groupRows(props.groups, matches.value))
 
@@ -375,12 +375,14 @@
               :data-ruled="index > 0 || null"
               class="sticky top-(--layout-header-height) z-20 bg-(--bg-surface) data-[ruled]:border-t data-[ruled]:border-(--border-default)"
             >
-              <TableCell
-                :grow="3"
-                class="ps-(--spacing-xl)!"
+              <th
+                scope="rowgroup"
+                :colspan="columns.length"
+                data-slot="group-heading"
+                class="flex min-h-12 min-w-0 flex-1 items-center px-(--spacing-sm) py-(--spacing-xs) ps-(--spacing-xl) text-start font-normal"
               >
                 <h3 class="m-0 text-overline-md text-(--text-default)">{{ entry.group }}</h3>
-              </TableCell>
+              </th>
             </TableRow>
             <TableRow
               v-for="row in entry.rows"
@@ -450,12 +452,5 @@
         />
       </template>
     </EmptyState>
-    <p
-      role="status"
-      data-slot="result-count"
-      class="sr-only"
-    >
-      {{ announcement }}
-    </p>
   </SectionBand>
 </template>

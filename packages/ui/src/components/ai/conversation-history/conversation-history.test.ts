@@ -18,12 +18,16 @@ import Projects from '../../../../examples/conversation-history/projects.vue'
 import RichRows from '../../../../examples/conversation-history/rich-rows.vue'
 import States from '../../../../examples/conversation-history/states.vue'
 import StatusGroups from '../../../../examples/conversation-history/status-groups.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import ConversationHistory from './conversation-history.vue'
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  clearAnnouncer()
+})
 
 const now = '2026-11-11T15:00:00'
 const items = [
@@ -209,25 +213,40 @@ describe('ConversationHistory', () => {
     await userEvent.type(search, 'TODAY')
     const rows = view.getAllByTestId('conversation-history__item')
     expect(rows.map((row) => row.textContent?.trim())).toEqual(['Later today', 'Earlier today'])
+    expect(announced()).toBe('2 results')
     expect(view.queryByText('Older one')).toBeNull()
     await userEvent.clear(search)
     await userEvent.type(search, 'zzz')
     expect(view.getByTestId('conversation-history__no-match')).toMatchTextContent(
       'No conversations match “zzz”.'
     )
-    expect(view.getByRole('status')).toBe(view.getByTestId('conversation-history__no-match'))
+    expect(announced()).toMatch(/^No conversations match “z+”\.$/)
+    expect(view.getByTestId('conversation-history__no-match')).not.toHaveAttribute('role')
     expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
     await userEvent.clear(search)
     expect(view.getAllByTestId('conversation-history__item')).toHaveLength(items.length)
   })
 
-  it('shows a failed load as a danger alert, apart from the empty and no-match notes', async () => {
+  it('speaks loading through the page announcer, then the count when the rows arrive', async () => {
+    const view = render(ConversationHistory, { props: { items: [], now, loading: true } })
+    expect(announced()).toBe('Loading')
+    await view.rerender({ items, now, loading: false })
+    expect(announced()).toBe('6 results')
+    await view.rerender({ items, now, loading: true })
+    expect(announced()).toBe('Loading')
+    await view.rerender({ items: [], now, loading: false })
+    expect(announced()).toBe('No conversations yet.')
+  })
+
+  it('shows a failed load as a danger state, apart from the empty and no-match notes', async () => {
     const view = render(ConversationHistory, {
-      props: { items, now, error: 'The service did not answer.' }
+      props: { items, now, loading: true }
     })
-    const alert = view.getByRole('alert')
-    expect(alert).toBe(view.getByTestId('conversation-history__error'))
+    await view.rerender({ items, now, loading: false, error: 'The service did not answer.' })
+    expect(announced()).toBe('The service did not answer.')
+    expect(view.queryByRole('alert')).toBeNull()
+    const alert = view.getByTestId('conversation-history__error')
     expect(alert).toMatchTextContent('Could not load the conversations')
     expect(alert).toMatchTextContent('The service did not answer.')
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
@@ -247,8 +266,9 @@ describe('ConversationHistory', () => {
     const view = render(ErrorExample)
     await expectNoA11yViolations(view.container)
     await userEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.queryByTestId('conversation-history__error')).toBeNull()
     expect(view.getByTestId('conversation-history__loading')).toBeTruthy()
+    expect(announced()).toBe('Loading')
   })
 
   it('moves focus to the next row after a delete', async () => {

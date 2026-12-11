@@ -121,7 +121,7 @@ function componentDetails(catalog, key, e) {
     treeShakeableImport: e.treeShakeableImport ?? e.import,
     ...pickWithDefaults(e, { compoundRoot: false, subcomponents: [], parent: null, rootOf: null }),
     ...pickWithDefaults(e, GUIDANCE_DEFAULTS),
-    ...pickWithDefaults(e, { props: [], events: [], slots: [] }),
+    ...pickWithDefaults(e, { props: [], events: [], slots: [], models: [] }),
     examples: catalog.examples(key),
     assets: assetsFor(catalog, key),
     allowedClasses: allowedClassesFor(e)

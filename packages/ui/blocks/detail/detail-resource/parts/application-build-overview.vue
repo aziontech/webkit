@@ -7,7 +7,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
+  import { hintSegments, RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildApplication as APP } from '../sample'
   import SummaryStateBand from './summary-state-band.vue'
   import SummarySubjectBand from './summary-subject-band.vue'
@@ -141,13 +141,27 @@
           <p
             class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
           >
-            {{ copy.buildHintLead }}
-            <code class="text-body-code-sm text-(--text-default)">{{ branch }}</code>
-            {{ copy.buildHintMiddle }}
-            <span class="hidden pointer-fine:inline">{{ copy.buildHintDrop }} </span>
-            {{ copy.buildHintRun }}
-            <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-            {{ copy.viaCli }}
+            <template
+              v-for="(segment, index) in hintSegments(copy.buildHint)"
+              :key="index"
+            >
+              <span
+                v-if="segment.slot === 'drop'"
+                class="hidden pointer-fine:inline"
+                >{{ copy.buildHintDrop }}</span
+              >
+              <code
+                v-else-if="segment.slot === 'command'"
+                class="text-body-code-sm text-(--text-default)"
+                >platform deploy</code
+              >
+              <code
+                v-else-if="segment.slot === 'branch'"
+                class="text-body-code-sm text-(--text-default)"
+                >{{ branch }}</code
+              >
+              <template v-else>{{ segment.text }}</template>
+            </template>
           </p>
         </SummaryStateBand>
       </template>

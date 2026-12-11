@@ -21,6 +21,11 @@
 
   const props = withDefaults(defineProps<ChooseSettingsPageProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    /** Cancel was pressed; the app leaves the release. */
+    cancel: [event: MouseEvent]
+  }>()
+
   const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
 
   const ENVIRONMENT_LIMIT = 3
@@ -288,7 +293,7 @@
             :label="copy.cancel"
             variant="outline"
             size="medium"
-            href="/services/web-app"
+            @click="(event: MouseEvent) => emit('cancel', event)"
           />
           <Button
             :label="copy.continue"

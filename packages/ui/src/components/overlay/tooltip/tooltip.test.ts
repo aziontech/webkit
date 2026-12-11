@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Default from '../../../../examples/tooltip/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeTooltipPattern } from '../../../test/patterns'
+import { LazyTooltip } from './lib/lazy-tooltip'
 import Tooltip from './tooltip.vue'
 
 // The tooltip panel is Teleported to <body> (escapes the render container), so
@@ -699,6 +700,24 @@ describe('Tooltip', () => {
         vi.restoreAllMocks()
       }
     })
+  })
+})
+
+describe('LazyTooltip', () => {
+  it('sets lang on the panel, never on the trigger', async () => {
+    const { getByTestId } = render(LazyTooltip, {
+      props: { content: 'Brand', lang: 'en' },
+      slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
+    })
+    await settle()
+    const trigger = getByTestId('tooltip')
+    expect(trigger.getAttribute('lang')).toBeNull()
+
+    await vi.waitFor(async () => {
+      await fireEvent.focusIn(trigger)
+      expect(panel()).not.toBeNull()
+    })
+    expect(panel()?.getAttribute('lang')).toBe('en')
   })
 })
 

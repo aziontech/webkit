@@ -156,4 +156,12 @@ describe('CustomerUseCasesSection', () => {
     const description = getByText(/vector search and SQL/)
     expect(description.textContent?.trim()).toMatch(/\.$/)
   })
+
+  it('opens a new-tab action in a new tab and says so', () => {
+    const { getByRole } = band({ primaryAction: { ...primaryAction, target: '_blank' } })
+
+    const link = getByRole('link', { name: 'Docs (opens in a new tab)' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
 })

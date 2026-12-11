@@ -45,6 +45,7 @@
   <nav
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="link-directory"
     :data-columns="columns"
     :data-mobile-columns="mobileColumns"
     :aria-label="ariaLabel || undefined"

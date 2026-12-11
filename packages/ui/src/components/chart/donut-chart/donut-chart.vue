@@ -2,6 +2,7 @@
   import { computed, onMounted, ref, useAttrs, useId, watch } from 'vue'
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
+  import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
@@ -112,6 +113,10 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'donut-chart')
   const summaryId = `${uid}-summary`
+  const { accessibleName, labelledBy, describedBy } = useChartLabelling(
+    () => props.ariaLabel,
+    summaryId
+  )
 
   const series = computed(() =>
     normalizeSeries(props.series, {
@@ -281,8 +286,9 @@
       role="group"
       :aria-roledescription="t('donutChart.roleDescription')"
       tabindex="0"
-      :aria-label="ariaLabel || undefined"
-      :aria-describedby="summaryId"
+      :aria-label="accessibleName"
+      :aria-labelledby="labelledBy"
+      :aria-describedby="describedBy"
       :data-size="size"
       :data-testid="`${testId}__ring`"
       class="relative shrink-0 rounded-full outline-none focus-ring data-[size=large]:size-60 data-[size=medium]:size-44 data-[size=small]:size-32"

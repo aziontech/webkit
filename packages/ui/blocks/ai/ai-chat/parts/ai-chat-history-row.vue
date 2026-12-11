@@ -5,7 +5,8 @@
   import { computed } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
-  import { type AiChatProject, type AiChatThread, sampleProducts } from '../sample'
+  import type { AiChatProject, AiChatThread } from '../lib/ai-chat-history'
+  import { sampleProducts } from '../sample'
 
   const props = withDefaults(
     defineProps<{

@@ -6,6 +6,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
@@ -84,6 +85,8 @@
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]
+    /** Cancel was pressed; the app leaves the release. */
+    cancel: [event: MouseEvent]
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -159,18 +162,21 @@
 
   const canDeploy = computed(() => !deploying.value && !missing.value.length)
 
+  const { formatList } = useLocale()
+
   const releaseLine = computed(() =>
-    included.value
-      .filter((card) => !card.readonly)
-      .map((card) => `${card.name} ${resolvedVersion(card)}`)
-      .join(', ')
+    formatList(
+      included.value
+        .filter((card) => !card.readonly)
+        .map((card) => `${card.name} ${resolvedVersion(card)}`)
+    )
   )
 
   const confirmBody = computed(() =>
     copy.value.confirmBody(
       releaseLine.value,
       copy.value.projectsCount(projects.value.length),
-      environments.value.join(copy.value.listJoin)
+      formatList(environments.value)
     )
   )
 
@@ -336,10 +342,10 @@
         <template #leading>
           <p
             v-if="blocker"
-            class="flex items-center gap-(--spacing-xs) text-body-sm text-(--warning-foreground)"
+            class="flex items-center gap-(--spacing-xs) text-body-sm text-(--text-default)"
           >
             <i
-              class="az az-triangle-alert shrink-0"
+              class="az az-triangle-alert shrink-0 text-(--warning-mark)"
               aria-hidden="true"
             />
             {{ blocker }}
@@ -361,8 +367,8 @@
                 :label="copy.cancel"
                 variant="outline"
                 size="medium"
-                href="/services/web-app"
                 :disabled="deploying"
+                @click="(event: MouseEvent) => emit('cancel', event)"
               />
             </div>
             <ConfirmDialog

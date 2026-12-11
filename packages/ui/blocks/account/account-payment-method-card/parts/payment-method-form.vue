@@ -8,13 +8,15 @@
 
   import type { PaymentMethodCardValues } from '../account-payment-method-card.vue'
   import { PAYMENT_METHOD_CARD_COPY, type PaymentMethodCardCopy } from '../payment-method-card-copy'
-  import {
-    paymentCardFieldIds,
-    type PaymentMethodCardErrors,
-    type PaymentMethodCardField
+  import type {
+    PaymentMethodCardErrors,
+    PaymentMethodCardField,
+    PaymentMethodCardIds
   } from '../use-account-payment-method-card'
 
   export interface PaymentMethodFormProps {
+    /** The ids of the fields, unique per card. */
+    ids: PaymentMethodCardIds
     /** Disables the form and Update. */
     disabled?: boolean
     /** The new card is being saved: Update spins and the form is locked. */
@@ -81,9 +83,9 @@
     >
       <legend class="sr-only">{{ copy.legend }}</legend>
       <Field v-bind="fieldState('holder')">
-        <Field.Label :for="paymentCardFieldIds.holder">{{ copy.holder }}</Field.Label>
+        <Field.Label :for="ids.holder">{{ copy.holder }}</Field.Label>
         <Input
-          :id="paymentCardFieldIds.holder"
+          :id="ids.holder"
           v-model="form.holder"
           name="cardholderName"
           size="large"
@@ -94,21 +96,21 @@
         <Field.Description v-if="errors.holder">{{ errors.holder }}</Field.Description>
       </Field>
       <Field>
-        <Field.Label for="card-country">{{ copy.country }}</Field.Label>
+        <Field.Label :for="ids.country">{{ copy.country }}</Field.Label>
         <Select
           :options="countryOptions"
           v-model="form.country"
           :placeholder="copy.countryPlaceholder"
           size="large"
         >
-          <Select.Trigger id="card-country" />
+          <Select.Trigger :id="ids.country" />
           <Select.Content />
         </Select>
       </Field>
       <Field v-bind="fieldState('number')">
-        <Field.Label :for="paymentCardFieldIds.number">{{ copy.number }}</Field.Label>
+        <Field.Label :for="ids.number">{{ copy.number }}</Field.Label>
         <Input
-          :id="paymentCardFieldIds.number"
+          :id="ids.number"
           v-model="form.number"
           name="cardNumber"
           size="large"
@@ -121,9 +123,9 @@
       </Field>
       <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
         <Field v-bind="fieldState('expiry')">
-          <Field.Label :for="paymentCardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
+          <Field.Label :for="ids.expiry">{{ copy.expiry }}</Field.Label>
           <Input
-            :id="paymentCardFieldIds.expiry"
+            :id="ids.expiry"
             v-model="form.expiry"
             name="cardExpiry"
             size="large"
@@ -135,9 +137,9 @@
           <Field.Description>{{ errors.expiry || copy.expiryHint }}</Field.Description>
         </Field>
         <Field v-bind="fieldState('code')">
-          <Field.Label :for="paymentCardFieldIds.code">{{ copy.code }}</Field.Label>
+          <Field.Label :for="ids.code">{{ copy.code }}</Field.Label>
           <Input
-            :id="paymentCardFieldIds.code"
+            :id="ids.code"
             v-model="form.code"
             name="cardSecurityCode"
             size="large"

@@ -26,6 +26,33 @@ describe('detail/detail-production-checklist', () => {
     )
   })
 
+  it('holds skeleton rows while loading and never shows the sample', () => {
+    const view = render(DetailProductionChecklist, { props: { loading: true } })
+    expect(view.getByTestId('detail-production-checklist__loading')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('Enable a security policy')
+  })
+
+  it('shows the load error with Retry in place of the rows and emits retry', async () => {
+    const view = render(DetailProductionChecklist, { props: { error: 'The API answered 503.' } })
+    expect(view.container.textContent).toContain(
+      "Couldn't load the checklist. The API answered 503."
+    )
+    expect(view.container.textContent).not.toContain('Enable a security policy')
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('lets the page open and close the drawer through v-model:open', async () => {
+    const view = render(DetailProductionChecklist, { props: { open: false } })
+    expect(view.queryByRole('dialog')).toBeNull()
+    await view.rerender({ open: true })
+    await waitFor(() =>
+      expect(view.getByRole('dialog', { name: /Ship to production/ })).toBeTruthy()
+    )
+    await fireEvent.click(buttonByText('Done', view.getByRole('dialog')))
+    await waitFor(() => expect(view.emitted('update:open')?.at(-1)).toEqual([false]))
+  })
+
   it('renders the steps it is given and emits the drawer action', async () => {
     const steps = [
       {

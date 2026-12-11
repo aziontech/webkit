@@ -117,6 +117,18 @@ describe('AvatarGroup', () => {
     expect(avatar.textContent?.trim()).toBe('JD')
   })
 
+  it('draws the separation ring from --avatar-group-ring, so a host surface can match it', () => {
+    const { getAllByTestId, getByRole } = render(AvatarGroup, {
+      props: { items: people(6), max: 4 }
+    })
+    const ring = 'ring-[color:var(--avatar-group-ring,var(--bg-canvas))]'
+
+    for (const avatar of getAllByTestId('avatar-group__avatar')) {
+      expect(avatar.classList.contains(ring)).toBe(true)
+    }
+    expect(getByRole('button', { name: '2 more people' }).classList.contains(ring)).toBe(true)
+  })
+
   it('shows max avatars and a +N button for the rest', () => {
     const { getAllByTestId, getByRole } = render(AvatarGroup, {
       props: { items: people(6), max: 4 }

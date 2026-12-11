@@ -28,7 +28,7 @@
 
   const CODE_CLASS =
     'm-0 overflow-x-auto px-(--spacing-lg) pb-(--spacing-sm) text-label-code-md text-(--text-default) ' +
-    'focus-visible:outline-none focus-visible:inset-ring-1 focus-visible:inset-ring-(--ring-color)'
+    'outline-none focus-ring-inset'
 </script>
 
 <template>

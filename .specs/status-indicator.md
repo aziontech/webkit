@@ -4,9 +4,9 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 9
-checksum: 81e0a6cbd7a7a3e2f73283c6a6fc7be3803f6b68d8303c06440142b610dc51e3
+checksum: fcb902987f5d0a7c1b82d773d5f6d11facf9895ad4b0bfc25ecea1fbbe2a9962
 created: 2026-05-22
-last_updated: 2026-12-02
+last_updated: 2026-12-11
 ---
 
 # Status Indicator — Component Spec
@@ -95,7 +95,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
 | typography | .text-body-sm                                                                                                             |
 | text       | `var(--text-default)`                                                                                                     |
-| spacing    | `var(--spacing-3)`                                                                                                        |
+| spacing    | `var(--spacing-sm)`                                                                                                       |
 | shape      | `var(--shape-control)`                                                                                                    |
 | ring       | `var(--ring-color)`                                                                                                       |
 | dot        | `var(--success-mark)`, `var(--info-mark)`, `var(--warning-mark)`, `var(--danger-mark)`; `var(--text-muted)` for `neutral` |

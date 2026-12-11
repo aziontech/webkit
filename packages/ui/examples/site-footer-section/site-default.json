@@ -166,6 +166,7 @@
       }
     ],
     "statusLabel": "All systems operational",
+    "statusSeverity": "success",
     "languages": ["EN", "PT-BR", "ES"],
     "languageAriaLabel": "Language"
   }

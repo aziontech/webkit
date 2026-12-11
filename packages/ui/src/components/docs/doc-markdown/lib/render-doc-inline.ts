@@ -68,7 +68,7 @@ function renderLink(ctx: Ctx, href: string, children: VNodeChild[]): VNodeChild 
     {
       href,
       target: external ? '_blank' : undefined,
-      rel: external ? 'noreferrer' : undefined,
+      rel: external ? 'noopener noreferrer' : undefined,
       onClick: external ? undefined : (event: globalThis.MouseEvent) => ctx.follow(event, { href })
     },
     external ? [...children, h('span', { class: 'sr-only' }, ` ${ctx.newTab}`)] : children

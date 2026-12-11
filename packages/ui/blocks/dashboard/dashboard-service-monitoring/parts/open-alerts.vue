@@ -4,7 +4,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref, useId, watch } from 'vue'
 
   import type { ServiceMonitoringAlert } from '../dashboard-service-monitoring.vue'
   import { SERVICE_MONITORING_COPY, type ServiceMonitoringCopy } from '../service-monitoring-copy'
@@ -31,21 +31,43 @@
     ...props.labels
   }))
 
+  const titleId = useId()
+  const listEl = ref<HTMLElement | null>(null)
+  const scrollable = ref(false)
+  let observer: ResizeObserver | null = null
+
+  const measure = () => {
+    const el = listEl.value
+    scrollable.value = !!el && el.scrollHeight > el.clientHeight + 1
+  }
+
+  const observe = () => {
+    measure()
+    observer?.disconnect()
+    if (typeof ResizeObserver === 'undefined' || !listEl.value) return
+    observer ??= new ResizeObserver(measure)
+    observer.observe(listEl.value)
+    if (listEl.value.firstElementChild) observer.observe(listEl.value.firstElementChild)
+  }
+
+  onMounted(observe)
+  watch(() => [props.loading, props.error, props.alerts.length], observe, { flush: 'post' })
+  onScopeDispose(() => observer?.disconnect())
+
   const relativeTime = useLocale().formatRelativeTime
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 </script>
 
 <template>
   <aside
-    id="open-alerts"
-    aria-labelledby="open-alerts-title"
+    :aria-labelledby="titleId"
     class="flex min-h-0 min-w-0 flex-col border-t border-(--border-muted) bg-(--bg-surface) xl:w-(--container-sm) xl:shrink-0 xl:border-t-0 xl:border-s"
   >
     <div
       class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"
     >
       <h2
-        id="open-alerts-title"
+        :id="titleId"
         class="m-0 text-label-lg text-(--text-default)"
       >
         {{ copy.openAlerts }}
@@ -58,10 +80,10 @@
       />
     </div>
     <div
+      ref="listEl"
       class="min-h-0 flex-1 p-(--spacing-md) focus-ring-inset xl:overflow-y-auto"
-      role="region"
-      aria-labelledby="open-alerts-title"
-      tabindex="0"
+      :tabindex="scrollable ? 0 : undefined"
+      data-testid="open-alerts__list"
     >
       <div
         v-if="error"

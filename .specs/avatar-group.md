@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 429822d41ecfbd1044abb9aea58c9346a6e74192648f34dc6d4984d5f957c003
+checksum: 87ff577bab0ee515ff2615054ab4879b20e0b64bb6ce062867f063a68c8fa3ed
 created: 2026-11-14
-last_updated: 2026-11-23
+last_updated: 2026-12-11
 ---
 
 # AvatarGroup — Component Spec
@@ -90,7 +90,7 @@ _No slots._
 - Visual states: `default`; each avatar `hover` (raised above its neighbours, `z-1`); the `+N` button `hover`, `focus-visible`, and `data-state="open|closed"` while its list is shown.
 - `data-orientation` on the root mirrors `orientation`: horizontal overlaps each avatar onto the previous one's end edge, vertical onto its bottom edge.
 - `data-size` on the root mirrors `size` and sets the overlap: `var(--spacing-2xs)` for `small` and `medium`, `var(--spacing-xs)` for `large`, so the initials of each avatar stay readable under the next.
-- Each avatar (`__avatar`) carries a `var(--bg-canvas)` ring so the overlap reads as separate circles on any surface. It shows the photo when `src` loads, else the initials from `label` or the first letters of the first and last words of `name` (two letters at every size; at `small` they step down to `.text-tag-sm`, so "JD" fits the 24px circle and Jane Doe never reads the same as John Smith); a photo that fails to load falls back to the initials. The `+N` button carries a hidden hit area (`data-slot="touch-target"`) that grows its target to 44px on a coarse pointer without changing its drawn size.
+- Each avatar (`__avatar`) and the `+N` button carry a 2 px ring in `--avatar-group-ring` (default `var(--bg-canvas)`) so the overlap reads as separate circles; a group on a card or a panel sets that variable to the surface behind it (`[--avatar-group-ring:var(--bg-surface)]`) on the group or an ancestor, so the gap matches the surface. It shows the photo when `src` loads, else the initials from `label` or the first letters of the first and last words of `name` (two letters at every size; at `small` they step down to `.text-tag-sm`, so "JD" fits the 24px circle and Jane Doe never reads the same as John Smith); a photo that fails to load falls back to the initials. The `+N` button carries a hidden hit area (`data-slot="touch-target"`) that grows its target to 44px on a coarse pointer without changing its drawn size.
 - Overflow: when `max` is above 0 and `items` holds more than `max` people, the first `max` render and a `+N` button (`__overflow`) closes the stack. It toggles a native popover (`__list`) anchored below it that lists the names of the rest, scrolling past `var(--container-3xs)` of height. With `max` 0 or few enough items, no button renders.
 - Empty: with no `items` the group renders nothing but its empty `group` root.
 
@@ -107,7 +107,7 @@ _No slots._
 | avatar and button surface  | `var(--bg-surface-raised)`                                                                         |
 | initials and button text   | `.text-label-sm`, `.text-tag-sm` (small initials), `.text-label-md` (large), `var(--text-default)` |
 | initials and button border | `var(--border-default)`                                                                            |
-| separator ring             | `var(--bg-canvas)`, 2 px                                                                           |
+| separator ring             | `var(--avatar-group-ring, var(--bg-canvas))`, 2 px                                                 |
 | overlap (small, medium)    | `var(--spacing-2xs)` negative inline-start / block-start margin                                    |
 | overlap (large)            | `var(--spacing-xs)` negative inline-start / block-start margin                                     |
 | button hover               | `var(--bg-hover)`                                                                                  |

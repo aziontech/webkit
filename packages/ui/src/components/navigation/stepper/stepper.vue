@@ -49,6 +49,7 @@
 
 <template>
   <nav
+    data-slot="stepper"
     v-bind="$attrs"
     :aria-label="ariaLabel || t('stepper.label')"
     :data-testid="testId"

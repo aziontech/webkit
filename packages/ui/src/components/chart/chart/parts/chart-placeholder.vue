@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -41,6 +41,7 @@
   }>()
 
   const { t } = useTranslate({ chart: en.chart })
+  const patternId = `${useId()}-placeholder`
 
   const failed = computed(() => props.type === 'error')
   const cardId = computed(() => `${props.testId}__${failed.value ? 'error' : 'empty'}`)
@@ -150,7 +151,7 @@
     >
       <defs>
         <pattern
-          :id="`${testId}__placeholder-cells`"
+          :id="`${patternId}-cells`"
           width="13"
           height="13"
           patternUnits="userSpaceOnUse"
@@ -165,7 +166,7 @@
       <rect
         width="100%"
         height="100%"
-        :fill="`url(#${testId}__placeholder-cells)`"
+        :fill="`url(#${patternId}-cells)`"
       />
     </svg>
     <svg
@@ -175,7 +176,7 @@
     >
       <defs>
         <pattern
-          :id="`${testId}__placeholder-dots`"
+          :id="`${patternId}-dots`"
           width="12"
           height="12"
           patternUnits="userSpaceOnUse"
@@ -190,7 +191,7 @@
       <rect
         width="100%"
         height="100%"
-        :fill="`url(#${testId}__placeholder-dots)`"
+        :fill="`url(#${patternId}-dots)`"
       />
     </svg>
 

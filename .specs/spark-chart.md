@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 4
 created: 2026-11-10
-last_updated: 2026-12-04
-checksum: d30febf7c9a348a9d38f3d54191947fab4c80db36b4af6f94ec60927d3c1d60e
+last_updated: 2026-12-11
+checksum: 5da8be47a301d6bf99819193504090de5d4ebe2acac519186fda401b68fedc59
 ---
 
 # SparkChart — Component Spec
@@ -88,7 +88,7 @@ _No slots._
 - Visual states: `default`, `empty` (no finite value — renders nothing at its reserved height)
 - `data-type`: `area` | `line` | `bar`
 - `data-size`: `small` | `medium` | `large`
-- Lines and area edges are linear segments with round joins and caps; 2px stroke; the area fill fades from the hue to transparent. Bars have a 1px rounded data end and a 1px gap between them.
+- Lines and area edges are linear segments with round joins and caps; 2px stroke; the area fill fades from the hue to transparent. Bars have a 1px rounded data end and a 1px gap between them; a negative value runs down from the zero line, so its rounded end is its bottom and it grows from the zero line on entrance (`data-negative`).
 
 - Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
 

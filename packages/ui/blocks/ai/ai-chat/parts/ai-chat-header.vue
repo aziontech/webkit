@@ -8,7 +8,7 @@
   import { computed, ref } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
-  import { sampleThreads } from '../sample'
+  import type { AiChatThread } from '../lib/ai-chat-history'
   import AiChatRemoveDialog from './ai-chat-remove-dialog.vue'
 
   export type AiChatHeaderAction = 'share' | 'rename' | 'archive' | 'remove'
@@ -19,6 +19,8 @@
       /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
       historyOpen: boolean | null
       conversationKey: string | null
+      /** The conversations the open one is looked up in, for its title. */
+      threads: AiChatThread[]
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<AiChatCopy>
     }>(),
@@ -34,11 +36,10 @@
 
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
-  const title = computed(
-    () =>
-      sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ??
-      copy.value.heading
+  const conversationTitle = computed(
+    () => props.threads.find((thread) => thread.id === props.conversationKey)?.title ?? ''
   )
+  const title = computed(() => conversationTitle.value || copy.value.heading)
 
   const actions = computed<{ value: AiChatHeaderAction; label: string; severity?: 'danger' }[]>(
     () => [
@@ -188,7 +189,7 @@
   </header>
   <AiChatRemoveDialog
     v-model:open="removeOpen"
-    :conversation-key="conversationKey"
+    :conversation-title="conversationTitle"
     :labels="labels"
     @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
   />

@@ -5,6 +5,6 @@
 <template>
   <PolicySettingsPage
     :default-draft="{ debugRules: true }"
-    default-saving
+    loading
   />
 </template>

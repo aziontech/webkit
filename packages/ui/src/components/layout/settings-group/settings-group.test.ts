@@ -91,10 +91,12 @@ describe('SettingsGroup', () => {
   it('keeps the gutter copy-link hit area inside the 24px gutter, so it never crosses the page edge', () => {
     const view = render(SettingsGroup, { props: { label: 'General', anchor: 'general' } })
     const button = view.getByTestId('settings-group__copy-link')
-    const target = button.querySelector('[data-slot="touch-target"]')!
+    const targets = button.querySelectorAll('[data-slot="touch-target"]')
     expect(button.classList.contains('size-6')).toBe(true)
     expect(button.classList.contains('-start-(--size-6)')).toBe(true)
-    expect(target.classList.contains('inset-0')).toBe(true)
+    expect(targets).toHaveLength(1)
+    expect(targets[0].classList.contains('hidden')).toBe(true)
+    expect(targets[0].classList.contains('pointer-coarse:block')).toBe(true)
   })
 
   it('confirms a copied link on the button itself', async () => {

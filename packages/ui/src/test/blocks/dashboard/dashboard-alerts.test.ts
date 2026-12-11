@@ -24,8 +24,8 @@ describe('dashboard/dashboard-alerts', () => {
             rank: 4,
             title: 'Acme token leaked',
             entity: 'jane.doe',
-            opened: 'Nov 10, 08:00',
-            status: 'Open'
+            opened: '2026-11-10T08:00:00Z',
+            status: 'open'
           }
         ]
       }
@@ -50,6 +50,29 @@ describe('dashboard/dashboard-alerts', () => {
     expect(view.container.textContent).toContain('Abertos por severidade')
     expect(view.getByRole('table', { name: /Maior risco/ })).toBeTruthy()
     expect(view.container.textContent).toContain('Alerts per day')
+  })
+
+  it('reads the status words from the catalog and formats the opened time', async () => {
+    const view = render(OpenAlertTable, {
+      props: {
+        alerts: [
+          {
+            id: 'a1',
+            level: 'high',
+            rank: 4,
+            title: 'Acme token leaked',
+            entity: 'jane.doe',
+            opened: '2026-11-10T08:00:00Z',
+            status: 'investigating'
+          }
+        ],
+        labels: { statusInvestigating: 'Em análise' }
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('Em análise'))
+    expect(view.container.textContent).not.toContain('investigating')
+    const time = view.container.querySelector('[data-testid="table-cell-time__time"]')
+    expect(time?.getAttribute('datetime')).toBe('2026-11-10T08:00:00.000Z')
   })
 
   it('takes the chart days as periods', () => {
@@ -135,8 +158,8 @@ describe('dashboard/dashboard-alerts', () => {
             rank: 4,
             title: 'Acme token leaked',
             entity: 'jane.doe',
-            opened: 'Nov 10, 08:00',
-            status: 'Open'
+            opened: '2026-11-10T08:00:00Z',
+            status: 'open'
           }
         ]
       },

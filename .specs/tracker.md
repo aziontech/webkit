@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 10
 created: 2026-11-10
-last_updated: 2026-12-04
-checksum: 36ec3bc61edcc95496f8d0a22fedd7f3eedbf3edaeae546eda82351107d7f444
+last_updated: 2026-12-11
+checksum: e692f95df7fe89a6eabedfc31ab2f5d4cf76e57f772dbd0040f462f367624f40
 ---
 
 # Tracker — Component Spec
@@ -143,7 +143,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Accessibility (WCAG 2.1 AA)
 
-- The strip is one tab stop: `role="group"` named by `ariaLabel`, with `aria-roledescription="status history"`.
+- The strip is one tab stop: `role="group"` named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`), with `aria-roledescription="status history"`. Inside a ChartCard with a description it is also described by that description, before its own summary.
 - Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears.
 - Touch: a tap on the strip makes the block under it active and keeps the readout open until a tap outside the tracker; the strip takes `touch-action: pan-y`, so a sideways drag scrubs across the blocks while a vertical drag still scrolls the page.
 - The active block's `label` is announced through the page's one polite live region (`useAnnouncer`); the visual readout is `aria-hidden`.

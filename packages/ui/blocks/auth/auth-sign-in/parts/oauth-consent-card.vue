@@ -5,20 +5,65 @@
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, onScopeDispose, ref } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { oauthClient as client, oauthScopes as scopes, signedInAccount } from '../sample'
+  import { oauthClient, oauthScopes, signedInAccount } from '../sample'
   import AuthCard from './auth-card.vue'
-  import ScopeList from './scope-list.vue'
-  import SignedInAs from './signed-in-as.vue'
+  import ScopeList, { type AuthScope } from './scope-list.vue'
+  import SignedInAs, { type AuthAccount } from './signed-in-as.vue'
+
+  /** The app that asks for access. */
+  export interface AuthOauthClient {
+    /** The app's name. */
+    name: string
+    /** The initials its avatar shows. */
+    initials: string
+    /** Who publishes the app. */
+    publisher: string
+    /** The app's site. */
+    site: string
+    /** Where Allow sends the person. */
+    redirect: string
+  }
+
+  /** The answer the app recorded: access allowed or denied. */
+  export type OauthConsentResult = '' | 'allowed' | 'denied'
 
   export interface OauthConsentCardProps {
+    /** The app that asks for access; left out, the sample app. */
+    client?: AuthOauthClient
+    /** The signed-in account; left out, the sample account. */
+    account?: AuthAccount
+    /** The permissions the app asks for; left out, the sample scopes. */
+    scopes?: AuthScope[]
+    /** The app is recording the answer: the pressed button spins and the other locks. */
+    loading?: boolean
+    /** Why the answer could not be recorded, shown as a danger notice with Retry. */
+    error?: string
+    /** The answer the app recorded; both buttons stay locked once it is set. */
+    result?: OauthConsentResult
+    /** Where the person reviews and revokes the apps they authorized. */
+    authorizedAppsHref?: string
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
 
-  const props = withDefaults(defineProps<OauthConsentCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<OauthConsentCardProps>(), {
+    client: () => oauthClient,
+    account: () => signedInAccount,
+    scopes: () => oauthScopes,
+    loading: false,
+    error: '',
+    result: '',
+    authorizedAppsHref: '/account/authorized-apps',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    allow: [event: MouseEvent, scopes: AuthScope[]]
+    deny: [event: MouseEvent]
+  }>()
 
   const { locale } = useLocale()
   const copy = computed<SignInCopy>(() => ({
@@ -26,21 +71,23 @@
     ...props.labels
   }))
 
-  const pending = ref<'' | 'allow' | 'deny'>('')
-  const outcome = ref<'' | 'allowed' | 'denied'>('')
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const titleId = useId()
+  const scopesId = useId()
+  const pressed = ref<'' | 'allow' | 'deny'>('')
 
-  onScopeDispose(() => clearTimeout(timer))
+  const settled = computed(() => !!props.result)
+  const pending = computed(() => (props.loading ? pressed.value : ''))
+  const notice = computed(() => (props.loading || settled.value ? '' : props.error))
 
-  const settled = computed(() => !!outcome.value)
+  const respond = (event: MouseEvent, answer: 'allow' | 'deny') => {
+    if (props.loading || settled.value) return
+    pressed.value = answer
+    if (answer === 'allow') emit('allow', event, props.scopes)
+    else emit('deny', event)
+  }
 
-  const respond = (answer: 'allow' | 'deny') => {
-    if (pending.value || settled.value) return
-    pending.value = answer
-    timer = setTimeout(() => {
-      pending.value = ''
-      outcome.value = answer === 'allow' ? 'allowed' : 'denied'
-    }, 600)
+  const retry = (event: MouseEvent) => {
+    if (pressed.value) respond(event, pressed.value)
   }
 </script>
 
@@ -48,7 +95,7 @@
   <AuthCard>
     <section
       class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)"
-      aria-labelledby="oauth-consent-title"
+      :aria-labelledby="titleId"
     >
       <div class="flex flex-col items-start gap-(--spacing-md)">
         <Avatar
@@ -60,7 +107,7 @@
         <PageHeader
           size="large"
           class="w-full"
-          title-id="oauth-consent-title"
+          :title-id="titleId"
           :title="copy.authorizeTitle(client.name)"
           :description="copy.authorizeDescription(client.name, client.publisher, client.site)"
         />
@@ -68,27 +115,43 @@
 
       <Alert
         key="alert-1"
-        v-if="outcome === 'allowed'"
+        v-if="result === 'allowed'"
         severity="success"
         size="small"
         :label="copy.accessGranted(client.name)"
       />
       <Alert
         key="alert-2"
-        v-else-if="outcome === 'denied'"
+        v-else-if="result === 'denied'"
         severity="info"
         size="small"
         :label="copy.accessDenied(client.name)"
       />
+      <Alert
+        key="alert-3"
+        v-else-if="notice"
+        severity="danger"
+        size="small"
+      >
+        {{ notice }}
+        <template #actions>
+          <Button
+            :label="copy.retry"
+            variant="secondary"
+            size="small"
+            @click="retry"
+          />
+        </template>
+      </Alert>
 
       <SignedInAs
-        :account="signedInAccount"
+        :account="account"
         :copy="copy"
         :disabled="!!pending || settled"
       />
 
       <ScopeList
-        heading-id="oauth-consent-scopes"
+        :heading-id="scopesId"
         :client="client.name"
         :copy="copy"
         :scopes="scopes"
@@ -101,7 +164,7 @@
         }}</span>. {{ copy.revokeStart }}
         <Link
           inline
-          href="/account/authorized-apps"
+          :href="authorizedAppsHref"
           >{{ copy.authorizedApps }}</Link>.
       </p>
 
@@ -113,7 +176,7 @@
           class="w-full"
           :loading="pending === 'deny'"
           :disabled="pending === 'allow' || settled"
-          @click="respond('deny')"
+          @click="respond($event, 'deny')"
         />
         <Button
           :label="copy.allow"
@@ -122,7 +185,7 @@
           class="w-full"
           :loading="pending === 'allow'"
           :disabled="pending === 'deny' || settled"
-          @click="respond('allow')"
+          @click="respond($event, 'allow')"
         />
       </div>
     </section>

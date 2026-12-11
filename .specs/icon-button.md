@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 452029ce3c29f9c8ae483b7547ee39872b47c069b2d70781a0331e4dcdee8e7c
+checksum: 0314894d5c698f08439cb51c891894a0150dbbcef2372ff4c5a2ab770ef92fa9
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Icon Button — Component Spec
@@ -119,14 +119,14 @@ A square control that triggers an action with a glyph and no visible text: close
 
 ## Tokens
 
-| Region     | Token (TOKENS.md)      |
-| ---------- | ---------------------- |
-| typography | .text-button-lg        |
-| surface    | `var(--bg-surface)`    |
-| text       | `var(--text-default)`  |
-| spacing    | `var(--spacing-3)`     |
-| shape      | `var(--shape-control)` |
-| ring       | `var(--ring-color)`    |
+| Region     | Token (TOKENS.md)     |
+| ---------- | --------------------- |
+| typography | .text-button-lg       |
+| surface    | `var(--bg-surface)`   |
+| text       | `var(--text-default)` |
+| spacing    | `var(--spacing-3)`    |
+| shape      | `var(--shape-button)` |
+| ring       | `var(--ring-color)`   |
 
 ## Theme gaps
 

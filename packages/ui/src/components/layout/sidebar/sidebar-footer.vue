@@ -21,6 +21,8 @@
 
 <template>
   <div
+    data-slot="sidebar-footer"
+    v-bind="$attrs"
     :class="
       cn(
         'w-full shrink-0',
@@ -29,7 +31,6 @@
       )
     "
     :data-testid="testId"
-    data-slot="sidebar-footer"
   >
     <slot />
   </div>

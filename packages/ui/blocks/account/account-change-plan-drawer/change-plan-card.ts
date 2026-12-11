@@ -7,12 +7,20 @@ import type { ChangePlanDrawerCopy } from './change-plan-drawer-copy'
 /** A field of the card form. */
 export type CardField = 'holder' | 'number' | 'expiry' | 'code'
 
-export const cardFieldIds: Record<CardField, string> = {
-  holder: 'card-holder',
-  number: 'card-number',
-  expiry: 'card-expiry',
-  code: 'card-code'
-}
+/** The ids of the card form, the card-on-file button and the terms checkbox. */
+export type CardFormIds = Record<CardField | 'country' | 'change' | 'terms', string>
+
+export const cardFields: CardField[] = ['holder', 'number', 'expiry', 'code']
+
+export const cardFormIdsOf = (prefix: string): CardFormIds => ({
+  holder: `${prefix}-card-holder`,
+  number: `${prefix}-card-number`,
+  expiry: `${prefix}-card-expiry`,
+  code: `${prefix}-card-code`,
+  country: `${prefix}-card-country`,
+  change: `${prefix}-card-change`,
+  terms: `${prefix}-terms`
+})
 
 export const blankCard = (): ChangePlanDrawerCard => ({
   holder: '',

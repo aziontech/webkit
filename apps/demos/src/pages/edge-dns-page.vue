@@ -52,12 +52,10 @@
     :records="records"
     :saving="saving"
     :loading="loading"
-    importable
     @submit="onSubmit"
     @refresh="refresh"
     @retry="refresh"
     @create="toast.info('Adding a record is not part of this mock.')"
-    @import="toast.info('Importing a zone file is not part of this mock.')"
     @row-action="onRowAction"
   />
 </template>

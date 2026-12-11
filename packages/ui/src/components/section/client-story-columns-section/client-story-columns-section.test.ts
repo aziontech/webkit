@@ -142,6 +142,20 @@ describe('ClientStoryColumnsSection', () => {
     expect(links[0]).toHaveAccessibleName(`${LINK_LABEL}, Magalu: ${cells[0].story}`)
   })
 
+  it('fills the whole card while its mark link has keyboard focus, as on hover', () => {
+    const { getByText, getByAltText } = columns()
+
+    const story = getByText(cells[0].story).closest('a') as HTMLElement
+    expect(story.classList.contains('group-hover/card:before:opacity-100')).toBe(true)
+    expect(story.classList.contains('group-has-[a:focus-visible]/card:before:opacity-100')).toBe(
+      true
+    )
+    const wall = getByAltText('Magalu').closest('[data-slot="logo-wall"]') as HTMLElement
+    expect(
+      wall.classList.contains('group-has-[a:focus-visible]/card:[&_a]:before:opacity-100')
+    ).toBe(true)
+  })
+
   it('paints the mark face with the brand base colour', () => {
     const { getByAltText } = columns()
 

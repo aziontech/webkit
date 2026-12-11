@@ -58,6 +58,7 @@
 
 <template>
   <section
+    data-slot="bento-grid"
     v-bind="$attrs"
     :data-testid="testId"
     :data-filled="hasCells || null"

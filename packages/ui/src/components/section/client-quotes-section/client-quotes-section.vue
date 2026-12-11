@@ -4,6 +4,7 @@
   import Button from '../../action/button/button.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import QuoteTabs from '../../marketing/quote-tabs/quote-tabs.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -65,6 +66,7 @@
   const model = defineModel<number>({ default: 0 })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'client-quotes-section'
@@ -99,6 +101,8 @@
           v-if="primaryAction"
           :label="primaryAction.label"
           :href="primaryAction.href"
+          :target="primaryAction.target"
+          :aria-label="newTabName(primaryAction)"
           variant="secondary"
           size="large"
           :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"

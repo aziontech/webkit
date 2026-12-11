@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 20
 template: 2
-checksum: c6620633abefef0fb8c8e0bcef7c29a346ed4433b9a56d26c9f87e0d3f86829c
+checksum: 03c795b67c48dd8419ce640e6e7d55c4f801a6af8c55b5c8dad8435ae8fca82d
 created: 2026-11-11
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # DateRangePicker — Component Spec
@@ -173,7 +173,7 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 | selected option | `var(--bg-selected)`; hover `var(--bg-hover)`                              |
 | muted text      | `var(--text-muted)`                                                        |
 | sheet backdrop  | `var(--bg-backdrop)` (below 640 px)                                        |
-| error message   | `var(--danger-foreground)`                                                 |
+| error message   | `var(--text-danger)`                                                       |
 | gaps            | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-sm)`             |
 
 ## Theme gaps

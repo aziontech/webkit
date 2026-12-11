@@ -6,6 +6,7 @@
   import FileSize from '@aziontech/ui/file-size'
   import Input from '@aziontech/ui/input'
   import TableCellStatus from '@aziontech/ui/table-cell-status'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
@@ -160,11 +161,7 @@
         {{ scanSourceLabel(copy, row.source) }}
       </template>
       <template #cell-lastSeen="{ row }">
-        <time
-          class="tabular-nums"
-          :datetime="row.lastSeen"
-          >{{ row.lastSeen }}</time
-        >
+        <TableCellTime :value="row.lastSeen" />
       </template>
       <template #pagination>
         <DataTablePagination

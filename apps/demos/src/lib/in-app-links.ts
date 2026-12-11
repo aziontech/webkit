@@ -10,7 +10,10 @@ export function useInAppLinks() {
     const url = new URL(link.href, globalThis.location.href)
     if (url.origin !== globalThis.location.origin) return
     event.preventDefault()
-    router.push(`${url.pathname}${url.search}${url.hash}`)
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+    const path =
+      base && url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname
+    router.push(`${path}${url.search}${url.hash}`)
   }
   onMounted(() => document.addEventListener('click', follow))
   onBeforeUnmount(() => document.removeEventListener('click', follow))

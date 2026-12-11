@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import TableView, { type TableViewLabels, type TableViewResource } from '../blocks/table-view.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import { deleteResource, resources } from '../lib/store'
 
   const LABELS: TableViewLabels = {
@@ -24,17 +24,8 @@
   }
 
   const router = useRouter()
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const { loading, run: refreshRun } = useMockRequest(700)
+  const refresh = () => refreshRun()
 
   const onRowAction = (
     _event: Event,
@@ -55,7 +46,7 @@
     :resources="resources"
     :loading="loading"
     :labels="LABELS"
-    @create="router.push('/app/domains/create')"
+    @create="router.push('/app/resources/new')"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

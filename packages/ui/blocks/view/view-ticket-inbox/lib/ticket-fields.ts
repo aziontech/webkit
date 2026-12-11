@@ -14,6 +14,18 @@ export const statusSeverity: Record<TicketInboxStatus, TagSeverity> = {
   Solved: 'success'
 }
 
+export const statusLabel = (copy: TicketInboxCopy, status: TicketInboxStatus) =>
+  ({
+    New: copy.statusNew,
+    Open: copy.statusOpen,
+    Pending: copy.statusPending,
+    'On hold': copy.statusOnHold,
+    Solved: copy.statusSolved
+  })[status]
+
+export const statusOptionsOf = (copy: TicketInboxCopy) =>
+  TICKET_STATUSES.map((value) => ({ value, label: statusLabel(copy, value) }))
+
 const PRIORITY_RANK: Record<PriorityTagPriority, number> = {
   urgent: 0,
   high: 1,

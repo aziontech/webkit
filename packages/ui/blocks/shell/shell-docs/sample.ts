@@ -1,7 +1,12 @@
 import type { DocLayoutNavGroup, DocLayoutSection } from '@aziontech/ui/doc-layout'
 import type { DocTableOfContentsGroup } from '@aziontech/ui/doc-table-of-contents'
 
-import type { ShellDocsFooterColumn, ShellDocsSocial, ShellDocsTopic } from './shell-docs.vue'
+import type {
+  ShellDocsFooterColumn,
+  ShellDocsSocial,
+  ShellDocsStatus,
+  ShellDocsTopic
+} from './shell-docs.vue'
 
 export const sampleSections: DocLayoutSection[] = [
   { label: 'Reference', href: '/docs/reference' },
@@ -92,25 +97,54 @@ export const sampleFooterColumns: ShellDocsFooterColumn[] = [
   {
     title: 'Products',
     links: [
-      'Functions',
-      'Cache',
-      'Object Storage',
-      'SQL Database',
-      'WAF',
-      'Edge DNS',
-      'Data Stream'
+      { label: 'Functions', href: 'https://example.com/docs/functions' },
+      { label: 'Cache', href: 'https://example.com/docs/cache' },
+      { label: 'Object Storage', href: 'https://example.com/docs/object-storage' },
+      { label: 'SQL Database', href: 'https://example.com/docs/sql-database' },
+      { label: 'WAF', href: 'https://example.com/docs/waf' },
+      { label: 'Edge DNS', href: 'https://example.com/docs/edge-dns' },
+      { label: 'Data Stream', href: 'https://example.com/docs/data-stream' }
     ]
   },
   {
     title: 'Solutions',
-    links: ['Web Apps', 'AI', 'Application Security', 'Financial Services', 'Retail', 'Technology']
+    links: [
+      { label: 'Web Apps', href: 'https://example.com/docs/web-apps' },
+      { label: 'AI', href: 'https://example.com/docs/ai' },
+      { label: 'Application Security', href: 'https://example.com/docs/application-security' },
+      { label: 'Financial Services', href: 'https://example.com/docs/financial-services' },
+      { label: 'Retail', href: 'https://example.com/docs/retail' },
+      { label: 'Technology', href: 'https://example.com/docs/technology' }
+    ]
   },
   {
     title: 'Developers',
-    links: ['Docs', 'API Reference', 'Dev Tools', 'Release Notes', 'Marketplace', 'Status']
+    links: [
+      { label: 'Docs', href: 'https://example.com/docs/docs' },
+      { label: 'API Reference', href: 'https://example.com/docs/api-reference' },
+      { label: 'Dev Tools', href: 'https://example.com/docs/dev-tools' },
+      { label: 'Release Notes', href: 'https://example.com/docs/release-notes' },
+      { label: 'Marketplace', href: 'https://example.com/docs/marketplace' },
+      { label: 'Status', href: 'https://example.com/docs/status' }
+    ]
   },
-  { title: 'Company', links: ['About', 'Customers', 'Partners', 'Careers', 'Blog', 'Contact'] }
+  {
+    title: 'Company',
+    links: [
+      { label: 'About', href: 'https://example.com/docs/about' },
+      { label: 'Customers', href: 'https://example.com/docs/customers' },
+      { label: 'Partners', href: 'https://example.com/docs/partners' },
+      { label: 'Careers', href: 'https://example.com/docs/careers' },
+      { label: 'Blog', href: 'https://example.com/docs/blog' },
+      { label: 'Contact', href: 'https://example.com/docs/contact' }
+    ]
+  }
 ]
+
+export const sampleStatus: ShellDocsStatus = {
+  severity: 'success',
+  label: 'All systems operational'
+}
 
 export const sampleSocials: ShellDocsSocial[] = [
   { icon: 'az az-github', label: 'Azion on GitHub', href: 'https://github.com/aziontech' },

@@ -27,7 +27,6 @@
   },
   "files": [
     "sample.ts",
-    "lib/list-format.ts",
     "lib/deploy-drawer-copy.ts",
     "composables/use-project-card-copy.ts",
     "parts/build-item.vue",

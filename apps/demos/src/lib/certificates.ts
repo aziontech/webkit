@@ -2,6 +2,7 @@ import { ref } from 'vue'
 
 import {
   sampleRevocationListDetail,
+  sampleRevocationListPem,
   sampleRevocationLists
 } from '../blocks/view-revocation-lists.sample'
 import type {
@@ -9,6 +10,7 @@ import type {
   RevocationListDetail,
   RevocationListValues
 } from '../blocks/view-revocation-lists.vue'
+import { downloadFile } from './download'
 import type { Resource } from './store'
 
 export const revocationLists = ref<RevocationList[]>(
@@ -16,6 +18,18 @@ export const revocationLists = ref<RevocationList[]>(
 )
 
 let nextId = 7120400
+
+const pems = new Map<string, string>()
+
+export function revocationListPem(id: string): string {
+  return pems.get(id) ?? sampleRevocationListPem
+}
+
+export function downloadRevocationList(list: RevocationList): string {
+  const filename = `${list.name}.pem`
+  downloadFile(filename, revocationListPem(list.id), 'application/x-pem-file')
+  return filename
+}
 
 export function findRevocationList(id: unknown): RevocationList | undefined {
   return revocationLists.value.find((list) => list.id === String(id))
@@ -44,10 +58,12 @@ export function createRevocationList(values: RevocationListValues): RevocationLi
     modifiedBy: 'Amy Chen'
   }
   revocationLists.value = [list, ...revocationLists.value]
+  pems.set(list.id, values.pem)
   return list
 }
 
 export function replaceRevocationList(id: string, values: RevocationListValues) {
+  pems.set(id, values.pem)
   revocationLists.value = revocationLists.value.map((list) =>
     list.id === id
       ? {
@@ -64,6 +80,7 @@ export function replaceRevocationList(id: string, values: RevocationListValues) 
 }
 
 export function deleteRevocationList(id: string) {
+  pems.delete(id)
   revocationLists.value = revocationLists.value.filter((list) => list.id !== id)
 }
 

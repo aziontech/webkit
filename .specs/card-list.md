@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 0ca808a112458e0b0adf5fc1d5c5a18803c5ae1b957a7f15e992c04afc128826
+checksum: 6f41cc24a843e5c5e3bf285ed45b741f276f682cbde1aa0e83bea953533eb449
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # CardList — Component Spec
@@ -130,8 +130,8 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: owned by the checkbox, the radio and the links in the header slot.
-- Keyboard map: `Tab` moves through the select-all, each card's control and its content; `Space` toggles a control.
-- ARIA: the cards are a named `list` of `listitem`s; each checkbox is labelled by its card's header (`aria-labelledby`), and in single mode each card's `RadioGroup.Item` has no label text and forwards `aria-labelledby` (the header id) to its radio; the select-all has a visible label; the root sets `aria-busy` while loading.
+- Keyboard map: `Tab` moves through the select-all, each card's control and its content; `Space` toggles a control. In single mode the radios are one group with one tab stop: arrow keys move the selection from card to card (the APG radio group).
+- ARIA: the cards are a named `list` of `listitem`s; each checkbox is labelled by its card's header (`aria-labelledby`), and in single mode one `RadioGroup` (`role="radiogroup"`, named like the list by `ariaLabel` or `cardList.label`) wraps the list, and each card's `RadioGroup.Item` has no label text and forwards `aria-labelledby` (the header id) to its radio; the select-all has a visible label; the root sets `aria-busy` while loading.
 - Selection is never conveyed by color alone: the control is checked.
 - Contrast ≥4.5:1 (text) and ≥3:1 for the selected border.
 

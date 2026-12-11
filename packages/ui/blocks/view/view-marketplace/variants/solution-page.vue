@@ -2,6 +2,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { onBeforeUnmount, ref } from 'vue'
 
+  import { MARKETPLACE_COPY as copy } from '../marketplace-copy'
   import SolutionPage, { type SolutionInstall } from '../parts/solution-page.vue'
   import { sampleSolution, sampleSolutionInstalls } from '../sample'
 
@@ -11,11 +12,16 @@
   const running = ref('')
   let timer: ReturnType<typeof setTimeout> | undefined
 
+  const go = (path: string) => {
+    toast.dismiss(RUN_TOAST)
+    window.location.assign(path)
+  }
+
   const onInstall = (app: string, updating: boolean) => {
     running.value = app
     toast.loading(
-      updating ? `Updating ${name} on ${app} to ${version}…` : `Installing ${name} on ${app}…`,
-      { id: RUN_TOAST, description: 'It keeps running if you leave this page.' }
+      updating ? copy.updatingToast(name, app, version) : copy.installingToast(name, app),
+      { id: RUN_TOAST, description: copy.installingToastDescription }
     )
     clearTimeout(timer)
     timer = setTimeout(() => {
@@ -25,14 +31,14 @@
       ]
       running.value = ''
       toast.success(
-        updating ? `${app} runs ${name} ${version}.` : `${name} is installed on ${app}.`,
+        updating ? copy.updatedToast(name, app, version) : copy.installedToast(name, app),
         {
           id: RUN_TOAST,
-          description: 'It runs from the next request to the application.',
+          description: copy.installedToastDescription,
           closable: true,
           actions: [
-            { label: 'Configure', onClick: () => toast.dismiss(RUN_TOAST) },
-            { label: 'Open application', onClick: () => toast.dismiss(RUN_TOAST) }
+            { label: copy.configure, onClick: () => go(`/marketplace/waiting-room/${app}`) },
+            { label: copy.openApplication, onClick: () => go(`/applications/${app}`) }
           ]
         }
       )

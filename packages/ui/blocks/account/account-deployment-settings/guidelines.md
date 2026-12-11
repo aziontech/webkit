@@ -50,7 +50,7 @@ On the first load (`loading` with no `settings`), `Skeleton`s take the place of 
 
 ### Outcomes — through `toast`
 
-Saving defaults, rebinding, creating, editing, cloning and deleting end in a toast; a rebind onto a shared setting is a warning. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Saving defaults, rebinding, creating, editing, cloning and deleting end in a toast; a rebind onto a shared setting is a warning. Create, edit, clone and delete only emit: the app persists the change, passes the new `settings` back and sets `pending` while it works; when `pending` turns off the page toasts the success, or, with `actionError`, a danger toast with the reason and Retry that sends the same action again. A created or cloned setting is emitted with an empty `id`; the app assigns it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### I. Shortcut keycap — `Kbd` (optional)
 
@@ -60,27 +60,31 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
 
-| Prop           | Type                                        | What it does                                                                                                                        |
-| -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds, creates, edits, clones and deletes apply to it locally.  |
-| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                        |
-| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                            |
-| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                 |
-| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                  |
-| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.       |
-| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
-| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                               |
+| Prop           | Type                                        | What it does                                                                                                                                             |
+| -------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. Rebinds apply locally; creates, edits, clones and deletes come back through this prop. |
+| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                                             |
+| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                                                 |
+| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                                      |
+| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                                       |
+| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.                            |
+| `loadError`    | `string`                                    | Why the page data failed to load: a danger `Alert` with the reason and Retry replaces the groups, and no sample shows.                                   |
+| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted.                      |
+| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                                                    |
+| `pending`      | `boolean`                                   | The app is carrying out the last create, edit, clone or delete; when it turns off the page toasts the result.                                            |
+| `actionError`  | `string`                                    | Why that action failed: a danger toast with Retry, which emits the same action again.                                                                    |
 
-| Event     | Payload                                   | When                                                                                        |
-| --------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `save`    | `(event, values)`                         | Save in the SaveBar; `values` are the defaults and `applyToExisting`.                       |
-| `discard` | `(event)`                                 | Discard in the SaveBar; the defaults are already back to the saved ones.                    |
-| `refresh` | `(event)`                                 | Refresh in the table controls.                                                              |
-| `bind`    | `({ serviceId, environment, settingId })` | An environment was pointed at another setting; the list already shows it.                   |
-| `create`  | `(event, setting)`                        | The drawer created a setting; it is already in the table.                                   |
-| `update`  | `(event, setting)`                        | The drawer saved an edited setting; the table already shows the change.                     |
-| `clone`   | `(event, { source, copy })`               | Clone in the row menu; the copy is already in the table.                                    |
-| `delete`  | `(event, setting)`                        | The delete dialog was confirmed; the row is gone and its environments fell back to Default. |
+| Event     | Payload                                   | When                                                                                          |
+| --------- | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `save`    | `(event, values)`                         | Save in the SaveBar; `values` are the defaults and `applyToExisting`.                         |
+| `discard` | `(event)`                                 | Discard in the SaveBar; the defaults are already back to the saved ones.                      |
+| `refresh` | `(event)`                                 | Refresh in the table controls.                                                                |
+| `retry`   | `(event)`                                 | Retry in the load-error alert.                                                                |
+| `bind`    | `({ serviceId, environment, settingId })` | An environment was pointed at another setting; the list already shows it.                     |
+| `create`  | `(event, setting)`                        | The drawer submitted a new setting (`id` empty); it shows once the app adds it to `settings`. |
+| `update`  | `(event, setting)`                        | The drawer submitted an edited setting; it shows once the app passes it back.                 |
+| `clone`   | `(event, { source, copy })`               | Clone in the row menu (`copy.id` empty); it shows once the app adds it.                       |
+| `delete`  | `(event, setting)`                        | The delete dialog was confirmed; the row goes once the app removes it from `settings`.        |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -107,7 +111,7 @@ To go live, render the block from a page that owns the requests and pass what th
 </template>
 ```
 
-Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, `clone` and `delete` the same way.
+Then delete `sample.ts` and its import, pass `:load-error` and `@retry` from the load, and persist `bind`, `create`, `update`, `clone` and `delete` the same way, with `pending` and `actionError` from those requests.
 
 ## Do
 
@@ -151,6 +155,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - UnsavedChanges: the binding policy default changed (`defaultDraft`); the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); All services shows an EmptyState and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
+- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Retry replaces the groups.
 
 ## Related
 

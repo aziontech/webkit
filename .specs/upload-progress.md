@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 4168ff0222822ce6cab6553b24056cbe4f0380b21b781139d4b2295850a45c7a
+checksum: 431d197bf6de3fc14af4efecec8a19645ff1240445543d6eafd58f65c2fd50be
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-11
 ---
 
 # UploadProgress — Component Spec
@@ -98,7 +98,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 
 ## States
 
-- Root `data-status`: `running` (some file pending or running) | `success` (all finished, none failed) | `error` (all finished, at least one error).
+- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed) | `error` (all finished, at least one error).
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
@@ -116,7 +116,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | ----------- | ----------------------------------------------------------------------------------------------------------------- |
 | card        | `var(--bg-surface-raised)`, border `var(--border-default)`, radius `var(--shape-card)`, shadow `var(--shadow-sm)` |
 | header text | `var(--text-default)`; counts and sizes `var(--text-muted)`                                                       |
-| row error   | `var(--danger-foreground)`                                                                                        |
+| row error   | text `var(--text-danger)`, icon `var(--danger-mark)`                                                              |
 
 ## Theme gaps
 

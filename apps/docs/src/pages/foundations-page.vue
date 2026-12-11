@@ -34,7 +34,7 @@
 <template>
   <CardIndex
     :title="t.foundations"
-    description="Tokens, languages, direction, layout and accessibility: what every component is built on."
+    :description="t.foundationsLead"
     :groups="groups"
   />
 </template>

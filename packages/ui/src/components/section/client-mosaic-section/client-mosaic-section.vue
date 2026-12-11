@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import { safeHref } from '../../../utils/safe-href'
   import ThirdPartyLogo, {
     type ThirdPartyLogoTreatment,
     type ThirdPartyLogoVariant
@@ -9,6 +8,7 @@
   import BentoGrid from '../../layout/bento-grid/bento-grid.vue'
   import BentoGridCell from '../../layout/bento-grid/bento-grid-cell/bento-grid-cell.vue'
   import Link from '../../navigation/link/link.vue'
+  import { linkedCell } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import { trailingSpans } from './lib/trailing-spans'
 
@@ -170,10 +170,9 @@
     '[background-image:linear-gradient(to_top,var(--bg-canvas)_0%,color-mix(in_srgb,var(--bg-canvas)_90%,transparent)_38%,color-mix(in_srgb,var(--bg-canvas)_46%,transparent)_70%,color-mix(in_srgb,var(--bg-canvas)_16%,transparent)_100%)]'
 
   const LOGO_CELL_LINK_CLASS =
-    'relative flex h-full min-w-0 flex-col items-center justify-center overflow-hidden p-(--spacing-xl) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-ring-inset motion-reduce:transition-none ' +
-    'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=canvas]:hover:bg-(--bg-surface-raised) data-[fill=primary]:bg-(--primary) data-[fill=primary]:hover:brightness-90 ' +
-    'data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface)'
+    'flex h-full min-w-0 flex-col items-center justify-center overflow-hidden p-(--spacing-xl) ' +
+    'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface) ' +
+    'data-[fill=primary]:bg-(--primary) data-[fill=primary]:before:hidden data-[fill=primary]:hover:brightness-90 data-[fill=primary]:focus-visible:brightness-90'
 </script>
 
 <template>
@@ -247,7 +246,7 @@
         </div>
         <a
           v-else
-          :href="safeHref(cell.href) ?? undefined"
+          v-bind="linkedCell({ href: cell.href })"
           :aria-label="cell.logoAlt"
           :data-fill="cell.fill ?? 'canvas'"
           :data-theme="cell.fill === 'white' ? 'light' : undefined"

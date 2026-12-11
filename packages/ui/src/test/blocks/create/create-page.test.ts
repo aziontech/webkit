@@ -4,6 +4,10 @@ import { userEvent } from 'vitest/browser'
 import { type Component, createApp, nextTick } from 'vue'
 
 import SinglePageCreate from '../../../../blocks/create/create-page/create-page.vue'
+import CreateOrganizationForm from '../../../../blocks/create/create-page/parts/create-organization-form.vue'
+import CreatePurgeForm from '../../../../blocks/create/create-page/parts/create-purge-form.vue'
+import CreateServiceForm from '../../../../blocks/create/create-page/parts/create-service-form.vue'
+import CreateZoneForm from '../../../../blocks/create/create-page/parts/create-zone-form.vue'
 import CreateOrganization from '../../../../blocks/create/create-page/variants/create-organization.vue'
 import CreatePurge from '../../../../blocks/create/create-page/variants/create-purge.vue'
 import CreateService from '../../../../blocks/create/create-page/variants/create-service.vue'
@@ -488,5 +492,89 @@ describe('create-page keyboard', () => {
     } finally {
       unmount()
     }
+  })
+})
+
+describe('create-page form parts data contract', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 1100))
+
+  it('hands a valid purge to the app and claims nothing itself', async () => {
+    const view = render(CreatePurgeForm)
+    await fireEvent.update(
+      screen.getByRole('textbox', { name: /list$/ }),
+      'example.com/a\nexample.com/b'
+    )
+    await fireEvent.click(screen.getByRole('button', { name: 'Purge' }))
+    const [[event, values]] = view.emitted('submit') as [[Event, unknown]]
+    expect(event).toBeInstanceOf(Event)
+    expect(values).toEqual({
+      layer: 'cache',
+      type: 'url',
+      arguments: ['example.com/a', 'example.com/b']
+    })
+    await settle()
+    expect(screen.queryByText(/Purge started/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Purge' }).getAttribute('aria-busy')).not.toBe('true')
+  })
+
+  it('emits the zone, the organization and the service with their values', async () => {
+    const zone = render(CreateZoneForm)
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const [, zoneValues] = (
+      zone.emitted('submit') as [[Event, { domain: string; records: unknown[] }]]
+    )[0]
+    expect(zoneValues.domain).toBe('example.com')
+    expect(zoneValues.records).toHaveLength(5)
+    zone.unmount()
+
+    const organization = render(CreateOrganizationForm)
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'Northwind Studio')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect((organization.emitted('submit') as [[Event, { name: string }]])[0][1].name).toBe(
+      'Northwind Studio'
+    )
+    organization.unmount()
+
+    const service = render(CreateServiceForm)
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'web-app')
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Address' }), 'origin.example.com')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const [, serviceValues] = (service.emitted('submit') as [[Event, Record<string, unknown>]])[0]
+    expect(serviceValues).toMatchObject({ name: 'web-app', address: 'origin.example.com' })
+    await settle()
+    expect(screen.queryByText('web-app created.')).toBeNull()
+  })
+
+  it('locks on loading and shows the error the app passes, with Retry', async () => {
+    const view = render(CreatePurgeForm, { props: { loading: true } })
+    expect(screen.getByRole('button', { name: 'Purge' }).getAttribute('aria-busy')).toBe('true')
+    await view.rerender({ loading: false, error: 'The purge queue is full.' })
+    const alert = (await screen.findByText('The purge queue is full.')).closest(
+      '[data-testid="alert"]'
+    ) as HTMLElement
+    await fireEvent.update(screen.getByRole('textbox', { name: /list$/ }), 'example.com/a')
+    await fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('submit')).toHaveLength(1)
+  })
+
+  it('emits cancel from Cancel when nothing was typed', async () => {
+    const view = render(CreateOrganizationForm)
+    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
+  })
+})
+
+describe('create-page links', () => {
+  it('points Home and the list crumb at the app routes it is given', () => {
+    const zone = render(CreateZoneForm, { props: { homeHref: '/app', listHref: '/app/dns' } })
+    expect(zone.container.querySelector('a[href="/app"]')).toBeTruthy()
+    expect(zone.container.querySelector('a[href="/app/dns"]')).toBeTruthy()
+    expect(zone.container.querySelector('a[href="/home"]')).toBeNull()
+    zone.unmount()
+    const service = render(CreateServiceForm, {
+      props: { homeHref: '/app', listHref: '/app/services' }
+    })
+    expect(service.container.querySelector('a[href="/app"]')).toBeTruthy()
+    expect(service.container.querySelector('a[href="/app/services"]')).toBeTruthy()
   })
 })

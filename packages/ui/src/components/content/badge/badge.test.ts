@@ -120,6 +120,11 @@ describe('Badge', () => {
     expect(getByTestId('badge')).toHaveAttribute('data-size', size)
   })
 
+  it('sizes the large badge on the rem scale, so it grows with the text', () => {
+    const { getByTestId } = render(Badge, { props: { label: '1', size: 'large' } })
+    expect(getByTestId('badge').classList.contains('data-[size=large]:h-7.5')).toBe(true)
+  })
+
   it('has no accessibility violations for the default value render', async () => {
     const { container } = render(Badge, { props: { label: '99' } })
     await expectNoA11yViolations(container)

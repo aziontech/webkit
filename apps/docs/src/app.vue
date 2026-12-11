@@ -12,6 +12,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { azionUiCatalogs as catalogs, loadAzionUiCatalog } from './lib/azion-ui-catalogs'
+  import { isClientRoute } from './lib/client-link'
   import { loadDocsShell } from './lib/docs-shell-loader'
   import { persistSettings, restoreSettings, settings } from './lib/settings'
 
@@ -37,8 +38,7 @@
     const anchor = (event.target as HTMLElement | null)?.closest('a')
     if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
     const href = anchor.getAttribute('href')
-    if (!href || !href.startsWith('/') || href.startsWith('//')) return
-    if (/^\/(llms|docs|media|logos)\//.test(href) || href.endsWith('.md')) return
+    if (!isClientRoute(href)) return
     event.preventDefault()
     router.push(href)
   }

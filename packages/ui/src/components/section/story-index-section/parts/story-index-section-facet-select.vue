@@ -23,7 +23,7 @@
     label: string
     /** The options after the show-all one, in order; filtered by the option search. */
     options: StoryIndexSectionFacetSelectOption[]
-    /** The option that keeps every entry, listed first and never filtered; omitted when unset. */
+    /** The option that keeps every entry, listed first and never filtered; hidden while the option search matches nothing, so the list shows its no-match state. */
     allOption?: StoryIndexSectionFacetSelectOption
     /** Size of the select. */
     size?: SelectSize
@@ -62,6 +62,8 @@
       : props.options
   })
 
+  const noMatch = computed(() => optionQuery.value.trim() !== '' && narrowed.value.length === 0)
+
   const pick = (value: unknown): void => {
     model.value = typeof value === 'string' ? value : undefined
   }
@@ -77,7 +79,7 @@
     @update:open="optionQuery = ''"
   >
     <SelectTrigger :aria-label="label || undefined" />
-    <SelectContent>
+    <SelectContent :no-match="noMatchLabel">
       <template
         v-if="searchable"
         #search
@@ -97,7 +99,7 @@
         </Input>
       </template>
       <SelectItem
-        v-if="allOption"
+        v-if="allOption && !noMatch"
         :value="allOption.value"
       >
         {{ allOption.label }}
@@ -109,13 +111,6 @@
       >
         {{ option.label }}
       </SelectItem>
-      <p
-        v-if="narrowed.length === 0"
-        role="status"
-        class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
-      >
-        {{ noMatchLabel }}
-      </p>
     </SelectContent>
   </Select>
 </template>

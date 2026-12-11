@@ -38,7 +38,7 @@
 
   const emit = defineEmits<{
     /** A valid save: run the request, then close the drawer and confirm it. */
-    submit: [values: DeploymentSettingsValues]
+    submit: [event: Event, values: DeploymentSettingsValues]
   }>()
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
@@ -79,11 +79,11 @@
     nextTick(() => guard.commit())
   })
 
-  const submit = () => {
+  const submit = (event: Event) => {
     if (submitting.value) return
     errors.name = form.name.trim() ? '' : copy.value.required
     if (errors.name) return
-    emit('submit', { ...form, name: form.name.trim() })
+    emit('submit', event, { ...form, name: form.name.trim() })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({

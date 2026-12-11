@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer'
   import { scrollParent } from '../../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -32,6 +33,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ dataTable: en.dataTable })
+  const { announce } = useAnnouncer()
   const ctx = useDataTableContext()
   const { rowTotal, lazy } = ctx.loadMore
 
@@ -94,6 +96,10 @@
     (value, was) => was && !value && void restoreFocus(),
     { flush: 'post' }
   )
+  watch(
+    () => props.loadingMore,
+    (value) => value && announce(t('dataTable.loadingMore'))
+  )
   onScopeDispose(() => {
     observer?.disconnect()
     ctx.loadMore.setLoading(false)
@@ -117,7 +123,6 @@
       class="h-px w-full"
     />
     <div
-      role="status"
       class="flex min-h-10 items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
       <Button

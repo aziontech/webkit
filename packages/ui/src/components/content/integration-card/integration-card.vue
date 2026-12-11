@@ -88,7 +88,7 @@
 
   const ROOT_CLASS =
     'group/card relative flex flex-col overflow-clip bg-(--bg-surface) border border-(length:--border-width-default) border-(--border-default) rounded-(--shape-card) p-(--spacing-md) ' +
-    'transition-colors ' +
+    'transition-colors duration-fast-02 ease-productive-entrance ' +
     'not-data-[featured]:hover:bg-(--bg-hover) ' +
     'motion-reduce:transition-none ' +
     'data-[featured]:isolate data-[featured]:bg-(--bg-surface-raised) data-[featured]:hover:border-(--border-strong) ' +
@@ -100,7 +100,7 @@
     'group-data-[featured]/card:items-center group-data-[featured]/card:px-(--spacing-sm) group-data-[featured]/card:py-(--spacing-lg) group-data-[featured]/card:text-center'
 
   const GLOW_CLASS =
-    'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] opacity-10 transition-opacity ' +
+    'pointer-events-none absolute inset-x-0 top-0 -z-1 h-24 bg-[radial-gradient(120%_90%_at_50%_0%,var(--primary),transparent_62%)] opacity-10 transition-opacity duration-moderate-01 ease-productive-entrance ' +
     'group-hover/card:opacity-20 motion-reduce:transition-none'
 
   const LOGO_CLASS =
@@ -236,7 +236,7 @@
         </template>
         <div
           v-if="hasActionsSlot()"
-          class="relative z-[1] ms-auto group-data-[featured]/card:ms-0"
+          class="relative z-1 ms-auto group-data-[featured]/card:ms-0"
           :data-testid="`${testId}__actions`"
         >
           <slot name="actions" />

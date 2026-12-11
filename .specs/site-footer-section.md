@@ -6,8 +6,8 @@ status: implemented
 spec_version: 10
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: b14128fe5565b47091c4a29ec772b8bf1b4881bfcbf5356f8aaa0e43cfa135f2
+last_updated: 2026-12-11
+checksum: 2758cfbc6922e7598c1b011b0a34c579bec7f18fdabb7536e701e999bbc9373b
 ---
 
 # SiteFooterSection — Component Spec
@@ -57,6 +57,7 @@ The footer under every marketing page: the link columns, then the social row bes
       { icon: 'az az-github', label: 'Azion on GitHub', href: 'https://github.com/aziontech' }
     ]"
     status-label="All systems operational"
+    status-severity="success"
     :languages="['EN', 'PT-BR', 'ES']"
   />
 </template>
@@ -73,6 +74,7 @@ The footer under every marketing page: the link columns, then the social row bes
 | `columns`           | `SiteFooterSectionColumn[]` | `[]`     | false    | The link columns, in order; each is `{ title, links }` where every link is `{ label, href, target? }`; a `_blank` link opens in a new tab and closes on the external-link glyph. |
 | `socials`           | `SiteFooterSectionSocial[]` | `[]`     | false    | The profile icon buttons, in order; each is `{ icon, label, href }` where `label` names the button for assistive tech. They open in a new tab, and each name ends with the `common.newTab` notice.                                   |
 | `statusLabel`       | `string`                    | `''`     | false    | Line of the system status indicator; the indicator is not rendered when empty.                                                                                                   |
+| `statusSeverity`    | `StatusIndicatorSeverity`   | `undefined` | false | The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. |
 | `languages`         | `string[]`                  | `[]`     | false    | BCP 47 tags of the languages offered (`EN`, `PT-BR`, `ES`); each shows its round flag and its name in its own language, and the first one is selected until `v-model:language` holds another. The language select is not rendered when empty. |
 | `languageAriaLabel` | `string`                    | `''`     | false    | Accessible name of the language select, also its placeholder. Empty uses the locale catalog (`Language`).                                                                        |
 
@@ -98,6 +100,7 @@ The footer under every marketing page: the link columns, then the social row bes
 - The status indicator sits in the footer's `status` slot and the language select in its `language` slot; below `md` they share the bottom bar at its two ends, from `md` they sit side by side at its end
 - The social buttons are small icon buttons
 - The status indicator, the language select and the Azion mark each render only when their prop is set
+- The status line draws its coloured dot only when `statusSeverity` is set (the page knows the live status); without it the line leads with a neutral pulse glyph in `var(--text-muted)` and claims no status, never a hard-wired green (as `contact-hub-section`, decision L08-2)
 - A link whose `target` is `_blank` sets `rel="noopener noreferrer"` and `data-external`, draws the `az az-external-link` glyph after its label in the label's own colour (hidden from assistive tech) and appends the catalog's “(opens in a new tab)” as screen-reader text
 - Server render and hydration: one mark, placed by CSS only, so the server HTML, the first client render and every later render are the same tree — nothing moves on mount.
 

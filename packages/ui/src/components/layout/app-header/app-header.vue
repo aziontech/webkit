@@ -52,6 +52,7 @@
 
 <template>
   <header
+    data-slot="app-header"
     v-bind="$attrs"
     :aria-label="ariaLabel || t('appHeader.label')"
     :data-testid="testId"

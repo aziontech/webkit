@@ -193,6 +193,22 @@ describe('TemplateGallerySection', () => {
     )
   })
 
+  it('renders no button for an action without a label or a link', () => {
+    const buttons = (props: Record<string, unknown>) => {
+      const { container, unmount } = band(props)
+      const count = container.querySelectorAll('[data-testid="button"]').length
+      unmount()
+      return count
+    }
+
+    expect(
+      buttons({
+        primaryAction: { label: '', href: '' },
+        secondaryAction: { label: 'Talk to sales', href: '' }
+      })
+    ).toBe(buttons({ primaryAction: undefined, secondaryAction: undefined }))
+  })
+
   it('renders no action when both are omitted', () => {
     const { queryByRole } = band({ primaryAction: undefined, secondaryAction: undefined })
 

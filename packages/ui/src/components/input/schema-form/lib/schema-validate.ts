@@ -10,9 +10,9 @@ const isEmpty = (value: unknown) =>
 function checkString(schema: SchemaFormSchema, text: string): SchemaFormIssue | null {
   if (schema.enum?.length && !schema.enum.map(String).includes(text)) return { key: 'enum' }
   if (schema.minLength !== undefined && [...text].length < schema.minLength)
-    return { key: 'minLength', params: { min: schema.minLength } }
+    return { key: 'minLength', params: { min: schema.minLength, count: schema.minLength } }
   if (schema.maxLength !== undefined && [...text].length > schema.maxLength)
-    return { key: 'maxLength', params: { max: schema.maxLength } }
+    return { key: 'maxLength', params: { max: schema.maxLength, count: schema.maxLength } }
   if (schema.pattern) {
     try {
       if (!new RegExp(schema.pattern, 'u').test(text)) return { key: 'pattern' }
@@ -53,9 +53,9 @@ function checkFormat(format: unknown, text: string): SchemaFormIssue | null {
 
 const countIssue = (schema: SchemaFormSchema, count: number): SchemaFormIssue | null => {
   if (schema.minItems !== undefined && count < schema.minItems)
-    return { key: 'minItems', params: { min: schema.minItems } }
+    return { key: 'minItems', params: { min: schema.minItems, count: schema.minItems } }
   if (schema.maxItems !== undefined && count > schema.maxItems)
-    return { key: 'maxItems', params: { max: schema.maxItems } }
+    return { key: 'maxItems', params: { max: schema.maxItems, count: schema.maxItems } }
   return null
 }
 

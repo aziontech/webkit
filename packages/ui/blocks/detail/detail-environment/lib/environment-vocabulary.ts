@@ -11,18 +11,38 @@ export const DEPLOYMENT_STATUS: Record<
   EnvironmentDeploymentStatus,
   { severity: StatusIndicatorSeverity; loading: boolean }
 > = {
-  Ready: { severity: 'success', loading: false },
-  Building: { severity: 'info', loading: true },
-  Queued: { severity: 'neutral', loading: false },
-  Failed: { severity: 'danger', loading: false },
-  Canceled: { severity: 'neutral', loading: false }
+  success: { severity: 'success', loading: false },
+  running: { severity: 'info', loading: true },
+  pending: { severity: 'neutral', loading: false },
+  error: { severity: 'danger', loading: false },
+  canceled: { severity: 'neutral', loading: false }
 }
 
 export const DOMAIN_STATUS: Record<EnvironmentDomainStatus, StatusIndicatorSeverity> = {
-  Active: 'success',
-  'Pending validation': 'warning',
-  Failed: 'danger'
+  active: 'success',
+  pending: 'warning',
+  error: 'danger'
 }
+
+const DEPLOYMENT_STATUS_KEYS = {
+  success: 'deploymentReady',
+  running: 'deploymentBuilding',
+  pending: 'deploymentQueued',
+  error: 'deploymentFailed',
+  canceled: 'deploymentCanceled'
+} as const satisfies Record<EnvironmentDeploymentStatus, keyof EnvironmentCopy>
+
+const DOMAIN_STATUS_KEYS = {
+  active: 'domainActive',
+  pending: 'domainPendingValidation',
+  error: 'domainFailed'
+} as const satisfies Record<EnvironmentDomainStatus, keyof EnvironmentCopy>
+
+export const deploymentStatusLabel = (copy: EnvironmentCopy, status: EnvironmentDeploymentStatus) =>
+  copy[DEPLOYMENT_STATUS_KEYS[status]]
+
+export const domainStatusLabel = (copy: EnvironmentCopy, status: EnvironmentDomainStatus) =>
+  copy[DOMAIN_STATUS_KEYS[status]]
 
 interface Term {
   label: string

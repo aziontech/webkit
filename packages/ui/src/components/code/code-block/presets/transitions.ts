@@ -1,55 +1,17 @@
-import { curve, duration } from '@aziontech/theme/animations'
+import { duration } from '@aziontech/theme/animations'
 
-const codeBlockIndicatorMotion = {
-  slide: { duration: duration['moderate-02'], curve: curve['productive-entrance'] }
-} as const
-
-const codeBlockLineSwapMotion = {
-  stagger: '24ms',
-  maxSteps: 12,
-  enter: { duration: duration['moderate-02'], curve: curve['productive-entrance'] }
-} as const
-
-const codeBlockLineEnterMotion = {
-  stagger: '40ms',
-  enter: { duration: duration['moderate-02'], curve: curve['productive-entrance'] }
-} as const
+const LINE_DURATION = duration['moderate-02']
+const SWAP_MAX_STEPS = 12
 
 export type CodeBlockSlideDirection = 'left' | 'right' | null
 
 /** Which per-line stagger is running: the marketing entrance, a tab swap, or none. */
 export type CodeBlockLineMotionMode = 'enter' | 'swap' | null
 
-export const getCodeBlockIndicatorTransitionStyle = (): { transition: string } => {
-  const { duration: transitionDuration, curve: transitionTimingFunction } =
-    codeBlockIndicatorMotion.slide
+export const getCodeBlockLineDelayStyle = (lineIndex: number): { transitionDelay: string } => ({
+  transitionDelay: `calc(${LINE_DURATION} * ${lineIndex} / 6)`
+})
 
-  return {
-    transition: `transform ${transitionDuration} ${transitionTimingFunction}, width ${transitionDuration} ${transitionTimingFunction}`
-  }
-}
-
-export const getCodeBlockLineTransitionStyle = (
-  lineIndex: number
-): { transition: string; transitionDelay: string } => {
-  const { duration: transitionDuration, curve: transitionTimingFunction } =
-    codeBlockLineEnterMotion.enter
-
-  return {
-    transition: `translate ${transitionDuration} ${transitionTimingFunction}, opacity ${transitionDuration} ${transitionTimingFunction}`,
-    transitionDelay: `calc(${lineIndex} * ${codeBlockLineEnterMotion.stagger})`
-  }
-}
-
-export const getCodeBlockLineSwapTransitionStyle = (
-  lineIndex: number
-): { transition: string; transitionDelay: string } => {
-  const { duration: transitionDuration, curve: transitionTimingFunction } =
-    codeBlockLineSwapMotion.enter
-  const step = Math.min(lineIndex, codeBlockLineSwapMotion.maxSteps)
-
-  return {
-    transition: `translate ${transitionDuration} ${transitionTimingFunction}, opacity ${transitionDuration} ${transitionTimingFunction}`,
-    transitionDelay: `calc(${step} * ${codeBlockLineSwapMotion.stagger})`
-  }
-}
+export const getCodeBlockLineSwapDelayStyle = (lineIndex: number): { transitionDelay: string } => ({
+  transitionDelay: `calc(${LINE_DURATION} * ${Math.min(lineIndex, SWAP_MAX_STEPS)} / 10)`
+})

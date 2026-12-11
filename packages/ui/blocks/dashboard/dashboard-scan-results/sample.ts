@@ -86,7 +86,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 2480000,
     source: 'inline',
     submitter: 'ava.wilson',
-    lastSeen: '2026-11-10 13:42'
+    lastSeen: '2026-11-10T13:42:00Z'
   },
   {
     id: 'submission-02',
@@ -98,7 +98,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 18300000,
     source: 'inline',
     submitter: 'mark.chen',
-    lastSeen: '2026-11-10 13:18'
+    lastSeen: '2026-11-10T13:18:00Z'
   },
   {
     id: 'submission-03',
@@ -110,7 +110,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 184000,
     source: 'upload',
     submitter: 'lisa.martin',
-    lastSeen: '2026-11-10 12:57'
+    lastSeen: '2026-11-10T12:57:00Z'
   },
   {
     id: 'submission-04',
@@ -122,7 +122,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 46700000,
     source: 'api',
     submitter: 'ci-runner',
-    lastSeen: '2026-11-10 12:51'
+    lastSeen: '2026-11-10T12:51:00Z'
   },
   {
     id: 'submission-05',
@@ -134,7 +134,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 3120000,
     source: 'inline',
     submitter: 'sam.okafor',
-    lastSeen: '2026-11-10 12:33'
+    lastSeen: '2026-11-10T12:33:00Z'
   },
   {
     id: 'submission-06',
@@ -146,7 +146,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 912000,
     source: 'api',
     submitter: 'ci-runner',
-    lastSeen: '2026-11-10 11:46'
+    lastSeen: '2026-11-10T11:46:00Z'
   },
   {
     id: 'submission-07',
@@ -158,7 +158,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 640000,
     source: 'upload',
     submitter: 'priya.nair',
-    lastSeen: '2026-11-10 11:20'
+    lastSeen: '2026-11-10T11:20:00Z'
   },
   {
     id: 'submission-08',
@@ -170,7 +170,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 4200,
     source: 'inline',
     submitter: 'david.kim',
-    lastSeen: '2026-11-10 10:58'
+    lastSeen: '2026-11-10T10:58:00Z'
   },
   {
     id: 'submission-09',
@@ -182,7 +182,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 12800,
     source: 'scheduled',
     submitter: 'scheduler',
-    lastSeen: '2026-11-10 10:12'
+    lastSeen: '2026-11-10T10:12:00Z'
   },
   {
     id: 'submission-10',
@@ -194,7 +194,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 1740000,
     source: 'inline',
     submitter: 'mark.chen',
-    lastSeen: '2026-11-10 09:47'
+    lastSeen: '2026-11-10T09:47:00Z'
   },
   {
     id: 'submission-11',
@@ -206,7 +206,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 128000000,
     source: 'scheduled',
     submitter: 'scheduler',
-    lastSeen: '2026-11-10 09:30'
+    lastSeen: '2026-11-10T09:30:00Z'
   },
   {
     id: 'submission-12',
@@ -218,6 +218,6 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     size: 22600000,
     source: 'api',
     submitter: 'ci-runner',
-    lastSeen: '2026-11-10 08:54'
+    lastSeen: '2026-11-10T08:54:00Z'
   }
 ]

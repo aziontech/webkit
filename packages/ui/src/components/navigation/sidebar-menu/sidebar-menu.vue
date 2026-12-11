@@ -239,6 +239,7 @@
 
 <template>
   <div
+    data-slot="sidebar-menu"
     v-if="hasContent()"
     v-bind="$attrs"
     :role="role"

@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { type Component, createApp } from 'vue'
 
 import MultipageCreate from '../../../../blocks/create/create-wizard/create-wizard.vue'
+import ServiceWizard from '../../../../blocks/create/create-wizard/parts/service-wizard.vue'
 import MultipageCreateAndDeploy from '../../../../blocks/create/create-wizard/variants/create-and-deploy.vue'
 import MultipageListSettings from '../../../../blocks/create/create-wizard/variants/list-settings.vue'
 import Review from '../../../../blocks/create/create-wizard/variants/review.vue'
@@ -313,5 +314,50 @@ describe('create-wizard keyboard', () => {
       )
     }, wait)
     unmount()
+  })
+})
+
+describe('create-wizard ServiceWizard data contract', () => {
+  it('hands Create and deploy to the app with the answers, and spins only on loading', async () => {
+    const view = render(ServiceWizard)
+    await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await fireEvent.update(
+      await screen.findByRole('textbox', { name: /^Domain prefix\b/ }),
+      'my-first-app'
+    )
+    const submit = screen.getByRole('button', { name: 'Create and deploy' })
+    await fireEvent.click(submit)
+    const [[event, values]] = view.emitted('submit') as [[Event, Record<string, unknown>]]
+    expect(event).toBeInstanceOf(Event)
+    expect(values).toMatchObject({
+      projectMode: 'existing',
+      project: 'web-app',
+      domainPrefix: 'my-first-app'
+    })
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+    expect(submit.getAttribute('aria-busy')).not.toBe('true')
+    await view.rerender({ loading: true })
+    expect(submit.getAttribute('aria-busy')).toBe('true')
+  })
+
+  it('asks the app for the next page of projects and shows it once loadingMore ends', async () => {
+    const view = render(ServiceWizard)
+    const group = screen.getByRole('radiogroup', { name: 'Projects' })
+    const before = within(group).getAllByRole('radio').length
+    await fireEvent.click(screen.getByRole('button', { name: /^Load \d+ more$/ }))
+    expect((view.emitted('load-more') as [[Event, string]])[0][1]).toBe('projects')
+    await view.rerender({ loadingMore: 'projects' })
+    await view.rerender({ loadingMore: '' })
+    await waitFor(() => expect(within(group).getAllByRole('radio').length).toBeGreaterThan(before))
+  })
+})
+
+describe('create-wizard links', () => {
+  it('points Home and the list crumb at the app routes it is given', () => {
+    const view = render(MultipageCreate, { props: { homeHref: '/app', listHref: '/app/lists' } })
+    expect(view.container.querySelector('a[href="/app"]')).toBeTruthy()
+    expect(view.container.querySelector('a[href="/app/lists"]')).toBeTruthy()
+    expect(view.container.querySelector('a[href="/home"]')).toBeNull()
   })
 })

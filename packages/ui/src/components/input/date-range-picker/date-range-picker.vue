@@ -137,9 +137,10 @@
     datePicker: en.datePicker
   })
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'date-range-picker'
-  )
+  const testId = computed<string>(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'date-range-picker'
+  })
   const rootAttrs = computed(() =>
     Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
   )

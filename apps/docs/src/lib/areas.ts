@@ -82,6 +82,16 @@ export const ENGLISH_ONLY_KEYS = [
   'illustration'
 ] as const satisfies readonly (keyof Messages)[]
 
+export const KEEP_ENGLISH_KEYS = [
+  'api',
+  'props',
+  'slots',
+  'tokens',
+  'token',
+  'tailwind',
+  'agentPrompt'
+] as const satisfies readonly (keyof Messages)[]
+
 export const isEnglishOnlyPlanned = (key: string) => /^(brand|content|templates)[A-Z]/.test(key)
 
 export const WEBSITE_CATEGORIES = ['section', 'marketing', 'scenes', 'docs']

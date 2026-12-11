@@ -31,6 +31,11 @@
       "name": "FilterBuilder",
       "summary": "A filter builder composed from `Popover` + `Select` + `Input` + `Button` — a real usage, not a new variant. The header carries the title/description/close; the body is a `New filter` row (field select, operator select, value input); the footer holds Cancel / Apply. It keeps light-dismiss on: `Escape` or a click outside closes it (a draft filter is cheap to lose), while picking an option in a nested `Select`, whose menu teleports to `<body>`, counts as inside the panel. The header close, Cancel and Apply close it too, driven by `v-model:open`.",
       "file": "filter-builder.vue"
+    },
+    {
+      "name": "Disabled",
+      "summary": "`disabled` on the root: the trigger renders with `aria-disabled` and the panel never opens on click, `Enter` or `Space`.",
+      "file": "disabled.vue"
     }
   ]
 }

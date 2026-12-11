@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
   import { useDeployRun } from '../composables/use-deploy-run'
@@ -8,7 +9,6 @@
     type DeployDrawerEnvironment,
     type DeployDrawerValues
   } from '../create-deploy-drawer.vue'
-  import { listFormat } from '../lib/list-format'
   import {
     type DeployDrawerReach,
     sampleDefaultValues,
@@ -24,6 +24,7 @@
     environment: 'Production'
   }
 
+  const { formatList } = useLocale()
   const open = ref(false)
   const environment = ref('Production')
   const defaults = ref<Partial<DeployDrawerValues>>(initialValues)
@@ -52,7 +53,7 @@
   const sharedSettingsLabel = computed(
     () =>
       `${environment.value} deploys with ${current.value.settings}, ` +
-      `which is also linked in ${listFormat(alsoDeploys.value)}, ` +
+      `which is also linked in ${formatList(alsoDeploys.value)}, ` +
       `so this deployment goes live in ${deployEnvironments(environment.value).length} environments at once.`
   )
 
@@ -90,11 +91,11 @@
     initialValues,
     start: (values) => ({
       title: 'Deploying web-app…',
-      description: `${versionOf(values)} to ${listFormat(deployEnvironments(values.environment))}. It keeps running if you leave.`
+      description: `${versionOf(values)} to ${formatList(deployEnvironments(values.environment))}. It keeps running if you leave.`
     }),
     finish: (values) => ({
       status: 'success',
-      title: `web-app is live in ${listFormat(deployEnvironments(values.environment))}.`,
+      title: `web-app is live in ${formatList(deployEnvironments(values.environment))}.`,
       description: `${projectsLabel(projectCount(values.environment))} serve ${versionOf(values)} now.`
     })
   })

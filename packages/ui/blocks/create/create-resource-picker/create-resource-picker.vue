@@ -69,9 +69,7 @@
   const wireWidths = ['62%', '48%', '70%', '54%', '44%']
   const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
-  const projects = computed<ResourcePickerOption[]>(
-    () => props.projects ?? (props.loading || props.error ? [] : sampleProjects)
-  )
+  const projects = computed<ResourcePickerOption[]>(() => props.projects ?? sampleProjects)
 
   const mode = computed<ResourcePickerMode>({
     get: () => modeModel.value ?? (projects.value.length ? 'existing' : 'new'),

@@ -110,6 +110,18 @@ describe('ClientMosaicSection', () => {
     })
   })
 
+  it('makes every mark cell a shared linked cell, filled on hover and on keyboard focus', () => {
+    const { getByRole } = band()
+
+    logos.forEach((logo) => {
+      const link = getByRole('img', { name: logo.logoAlt }).closest('a') as HTMLElement
+      expect(link.classList.contains('before:bg-(--bg-hover)')).toBe(true)
+      expect(link.classList.contains('hover:before:opacity-100')).toBe(true)
+      expect(link.classList.contains('focus-visible:before:opacity-100')).toBe(true)
+      expect(link.classList.contains('focus-ring-inset')).toBe(true)
+    })
+  })
+
   it('defaults the mark treatment to monochrome and honours knockout', () => {
     const { getByRole } = band()
 

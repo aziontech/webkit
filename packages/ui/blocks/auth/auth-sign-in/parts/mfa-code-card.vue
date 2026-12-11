@@ -6,18 +6,32 @@
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, ref } from 'vue'
+  import { computed, nextTick, onMounted, ref, useId } from 'vue'
 
-  import { useCodeCheck } from '../composables/use-code-check'
+  import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { mfaAccount } from '../sample'
   import AuthCard from './auth-card.vue'
+
+  /** The code the person entered and which kind it is. */
+  export interface MfaCodeValue {
+    /** The code as typed. */
+    code: string
+    /** `app` for the authenticator code, `recovery` for a recovery code. */
+    type: 'app' | 'recovery'
+  }
 
   export interface MfaCodeCardProps {
     /** The account signing in, named in the code help; empty, the sample account. */
     account?: string
     /** Where Sign in with another account leads. */
     otherAccountHref?: string
+    /** The app is checking the code: the field locks and Verify spins. */
+    loading?: boolean
+    /** The app's answer: `rejected` (on the field), `unreachable` (a warning with Retry) or a message (a danger notice with Retry). */
+    error?: AuthCodeFailure | (string & {})
+    /** The app accepted the code: the card shows Signed in and locks. */
+    verified?: boolean
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
@@ -25,11 +39,14 @@
   const props = withDefaults(defineProps<MfaCodeCardProps>(), {
     account: '',
     otherAccountHref: '/login',
+    loading: false,
+    error: '',
+    verified: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    verified: [code: string]
+    verify: [event: Event, value: MfaCodeValue]
   }>()
 
   const account = computed(() => props.account || mfaAccount)
@@ -40,9 +57,10 @@
     ...props.labels
   }))
 
+  const codeId = useId()
+  const codeEl = ref<{ focus: () => void } | null>(null)
   const recovery = ref(false)
   const code = ref('')
-  const signedIn = ref(false)
 
   const codeField = computed(() =>
     recovery.value
@@ -64,7 +82,7 @@
         }
   )
 
-  const focusCode = () => nextTick(() => document.getElementById('mfa-code')?.focus())
+  const focusCode = () => nextTick(() => codeEl.value?.focus())
   onMounted(focusCode)
 
   const codeCheck = useCodeCheck({
@@ -72,12 +90,19 @@
     length: () => codeField.value.length,
     messages: codeField,
     focus: focusCode,
-    onAccepted: (accepted) => {
-      signedIn.value = true
-      emit('verified', accepted)
-    }
+    loading: () => props.loading,
+    error: () => props.error,
+    blocked: () => props.verified,
+    onSubmit: (event, entered) =>
+      emit('verify', event, { code: entered, type: recovery.value ? 'recovery' : 'app' })
   })
-  const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
+  const { error: codeError, submit: verify } = codeCheck
+  const onComplete = () => verify(new Event('complete'))
+
+  const notice = computed(() => {
+    if (props.loading || !props.error || props.error === 'rejected') return ''
+    return props.error === 'unreachable' ? copy.value.codeUnreachable : props.error
+  })
 
   const switchMethod = () => {
     recovery.value = !recovery.value
@@ -97,24 +122,23 @@
 
       <Alert
         key="alert-1"
-        v-if="signedIn"
+        v-if="verified"
         severity="success"
         size="small"
         :label="copy.signedIn"
       />
       <Alert
         key="alert-2"
-        v-else-if="unreachable"
-        severity="warning"
+        v-else-if="notice"
+        :severity="error === 'unreachable' ? 'warning' : 'danger'"
         size="small"
       >
-        {{ copy.codeUnreachable }}
+        {{ notice }}
         <template #actions>
           <Button
             :label="copy.retry"
             variant="secondary"
             size="small"
-            :loading="verifying"
             @click="verify"
           />
         </template>
@@ -123,21 +147,23 @@
       <form
         class="flex flex-col gap-(--spacing-lg)"
         novalidate
+        :aria-busy="loading || undefined"
         @submit.prevent="verify"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="mfa-code">{{ codeField.name }}</Field.Label>
+          <Field.Label :for="codeId">{{ codeField.name }}</Field.Label>
           <OtpInput
-            id="mfa-code"
+            :id="codeId"
+            ref="codeEl"
             :key="recovery ? 'recovery' : 'app'"
             v-model="code"
             name="code"
             :length="codeField.length"
             :mode="recovery ? 'alphanumeric' : 'numeric'"
             :group="recovery ? 4 : 0"
-            :disabled="verifying || signedIn"
+            :disabled="loading || verified"
             @update:model-value="codeCheck.clearError"
-            @complete="verify"
+            @complete="onComplete"
           />
           <Field.Description>{{ codeField.hint }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
@@ -149,8 +175,8 @@
           variant="primary"
           size="large"
           class="w-full"
-          :loading="verifying"
-          :disabled="signedIn"
+          :loading="loading"
+          :disabled="verified"
         />
       </form>
 
@@ -159,6 +185,7 @@
           type="button"
           :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
           variant="link"
+          :disabled="loading || verified"
           @click="switchMethod"
         />
         <span class="text-body-sm">

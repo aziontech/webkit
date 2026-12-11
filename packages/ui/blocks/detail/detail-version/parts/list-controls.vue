@@ -25,6 +25,13 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    /** Refresh was pressed; the parent reloads the list and sets its loading state. */
+    refresh: [event: MouseEvent]
+    /** Columns was pressed; the parent opens its column picker. */
+    columns: [event: MouseEvent]
+  }>()
+
   const search = defineModel<string>('search', { required: true })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
@@ -58,6 +65,7 @@
           variant="outline"
           size="medium"
           :aria-label="copy.refresh"
+          @click="(event: MouseEvent) => emit('refresh', event)"
         />
       </Tooltip>
       <Tooltip
@@ -82,6 +90,7 @@
           variant="outline"
           size="medium"
           :aria-label="copy.columns"
+          @click="(event: MouseEvent) => emit('columns', event)"
         />
       </Tooltip>
       <Tooltip

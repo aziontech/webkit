@@ -6,7 +6,7 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import { useDatePickerPanel } from './composables/use-date-picker-panel'
-  import { asSingle, formatValueLabel, withTime } from './format'
+  import { asSingle, formatValueLabel, startOfDay, withTime } from './format'
   import {
     DatePickerInjectionKey,
     type DatePickerMonth,
@@ -15,6 +15,7 @@
     type DatePickerSize,
     type DatePickerValue
   } from './injection-key'
+  import { dayOutOfBounds } from './lib/calendar-bounds'
   import { fromPanelValue, toPanelValue } from './lib/panel-value'
   import DatePickerControl from './parts/date-picker-control.vue'
   import DatePickerControlButton from './parts/date-picker-control-button.vue'
@@ -101,7 +102,10 @@
     disabled: () => props.disabled
   })
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'date-picker')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'date-picker'
+  })
 
   const isDisabled = computed(() => field.disabled.value)
   const isHorizontal = computed(() => props.orientation === 'horizontal')
@@ -163,8 +167,14 @@
     commitIfImmediate()
   }
 
+  const panelMin = computed(() => toPanel(props.min) ?? undefined)
+  const panelMax = computed(() => toPanel(props.max) ?? undefined)
+
   const setEndpoint = (_which: 'start' | 'end', date: Date | null) => {
     if (isDisabled.value) {
+      return
+    }
+    if (date && dayOutOfBounds(startOfDay(date), panelMin.value, panelMax.value)) {
       return
     }
     draft.value = date
@@ -224,8 +234,8 @@
     mode: computed<'single'>(() => 'single'),
     size: computed(() => props.size),
     disabled: isDisabled,
-    min: computed(() => toPanel(props.min) ?? undefined),
-    max: computed(() => toPanel(props.max) ?? undefined),
+    min: panelMin,
+    max: panelMax,
     showTime: computed(() => props.showTime),
     horizontal: isHorizontal,
     draft: draftRef,

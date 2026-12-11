@@ -114,7 +114,10 @@
     disabled: () => props.disabled
   })
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'combobox')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'combobox'
+  })
 
   const inputAttrs = computed(() => {
     const rest: Record<string, unknown> = { ...attrs }
@@ -267,7 +270,8 @@
   >
     <div
       ref="anchorEl"
-      class="relative w-full"
+      :data-clearable="showClear || null"
+      class="relative w-full [&[data-clearable]>[data-slot=input]]:pe-[calc(var(--spacing-md)*2+var(--spacing-2xs))]"
     >
       <Input
         v-bind="inputAttrs"
@@ -287,7 +291,6 @@
         :aria-controls="listId"
         :aria-activedescendant="activeId"
         :data-testid="`${testId}__input`"
-        :class="showClear ? 'pe-9' : ''"
         @update:model-value="onInput"
         @focus="setOpen(true)"
         @blur="onBlur"

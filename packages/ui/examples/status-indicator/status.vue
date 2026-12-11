@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-3)">
+  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
     <StatusIndicator
       severity="success"
       label="Healthy"

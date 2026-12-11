@@ -2,6 +2,7 @@
   import { computed, defineAsyncComponent, h, ref, useAttrs, useSlots } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
+  import { useListState } from '../../../composables/use-list-state'
   import { useLocaleContext, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -140,7 +141,10 @@
   const attrs = useAttrs()
   const slots = useSlots()
   const hasListener = useHasListener()
-  const { t, locale } = useTranslate({ conversationHistory: en.conversationHistory })
+  const { t, locale } = useTranslate({
+    conversationHistory: en.conversationHistory,
+    listState: en.listState
+  })
   const { context: localeContext } = useLocaleContext()
   const query = ref('')
   const renamingId = ref<string | null>(null)
@@ -179,14 +183,13 @@
   )
   const byStatus = computed<boolean>(() => props.groupBy === 'status')
 
-  const { rows, outside, pinned, pinnedChunks, archived, hasMatch } =
-    useConversationHistoryProjects({
-      items: () => props.items,
-      projects: () => props.projects,
-      query: needle,
-      locale,
-      sort: projectSort
-    })
+  const { rows, outside, pinned, pinnedChunks, archived } = useConversationHistoryProjects({
+    items: () => props.items,
+    projects: () => props.projects,
+    query: needle,
+    locale,
+    sort: projectSort
+  })
   const { groups, observe } = useConversationHistoryGroups(
     outside,
     nowTime,
@@ -199,14 +202,31 @@
     () =>
       (props.projects.length > 0 || props.projectCreatable) && !(needle.value && !rows.value.length)
   )
-  const anyMatch = computed<boolean>(
-    () => hasMatch.value || (byStatus.value && archived.value.length > 0)
-  )
   const sectionOpen = computed<boolean>(() => Boolean(needle.value) || projectsOpen.value)
   const isProjectOpen = (id: string): boolean =>
     Boolean(needle.value) || openKeys.value.includes(id)
   const isSectionOpen = (key: string): boolean =>
     Boolean(needle.value) || openSectionKeys.value.includes(key)
+
+  const matchCount = computed<number>(
+    () =>
+      pinned.value.length +
+      outside.value.length +
+      rows.value.reduce((sum, row) => sum + row.items.length, 0) +
+      (byStatus.value ? archived.value.length : 0)
+  )
+  useListState({
+    loading: () => props.loading,
+    error: () => props.error,
+    count: matchCount,
+    filtered: () => Boolean(needle.value),
+    messages: () => ({
+      loading: t('listState.loading'),
+      empty: t('conversationHistory.emptyTitle'),
+      noMatch: t('conversationHistory.noMatch', { query: needle.value }),
+      count: (count: number) => t('listState.count', { count })
+    })
+  })
 
   const navEl = ref<HTMLElement | null>(null)
   const { track, follow } = useConversationHistoryRemovalFocus(navEl, () =>
@@ -319,8 +339,7 @@
       @retry="(event: MouseEvent) => emit('retry', event)"
     />
     <p
-      v-else-if="needle && !anyMatch"
-      role="status"
+      v-else-if="needle && !matchCount"
       :class="NOTE_CLASS"
       :data-testid="`${testId}__no-match`"
     >

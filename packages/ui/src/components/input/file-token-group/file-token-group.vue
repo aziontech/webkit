@@ -67,9 +67,10 @@
   const rootEl = ref<HTMLUListElement | null>(null)
   const expanded = ref(false)
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'file-token-group'
-  )
+  const testId = computed<string>(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'file-token-group'
+  })
   const rootAttrs = computed(() =>
     Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
   )
@@ -243,11 +244,11 @@
           :id="messageId(index)"
           :data-testid="`${testId}__message`"
           :data-status="item.error ? 'error' : 'warning'"
-          class="m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--warning-foreground) data-[status=error]:text-(--danger-foreground)"
+          class="group/message m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-default) data-[status=error]:text-(--text-danger)"
         >
           <i
             :class="item.error ? 'az az-circle-x' : 'az az-triangle-alert'"
-            class="shrink-0"
+            class="shrink-0 text-(--warning-mark) group-data-[status=error]/message:text-(--danger-mark)"
             aria-hidden="true"
           />
           <span class="min-w-0">{{ item.error || item.warning }}</span>

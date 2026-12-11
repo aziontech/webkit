@@ -9,7 +9,7 @@
   const open = ref(false)
   const loading = ref(false)
 
-  const onSubmit = (values: DeploymentSettingsValues) => {
+  const onSubmit = (_event: Event, values: DeploymentSettingsValues) => {
     loading.value = true
     setTimeout(() => {
       loading.value = false

@@ -64,7 +64,7 @@
 <template>
   <Input
     ref="fieldEl"
-    size="small"
+    size="medium"
     data-slot="table-search"
     v-bind="$attrs"
     :data-testid="testId"

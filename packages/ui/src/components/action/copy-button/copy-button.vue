@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, onBeforeUnmount, ref, useAttrs } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { copyText } from '../../../utils/clipboard'
@@ -26,6 +27,8 @@
     size?: IconButtonSize
     /** Disables interaction and applies disabled tokens. */
     disabled?: boolean
+    /** Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. */
+    disabledReason?: string
     /** Idle glyph; az az-link when the value is a link to a section. The check glyph replaces it after a copy. */
     icon?: string
   }
@@ -36,6 +39,7 @@
     variant: 'ghost',
     size: 'large',
     disabled: false,
+    disabledReason: '',
     icon: 'az az-copy'
   })
 
@@ -45,6 +49,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ copyButton: en.copyButton, common: en.common })
+  const { announce } = useAnnouncer()
 
   const CopyButtonFallback = defineAsyncComponent(() => import('./copy-button-fallback.vue'))
 
@@ -75,6 +80,7 @@
     }
 
     copied.value = true
+    announce(label.value)
     emit('copy', event, props.value)
 
     if (copiedTimeoutId) {
@@ -115,16 +121,11 @@
         :variant="variant"
         :size="size"
         :disabled="disabled"
+        :disabledReason="disabledReason"
         iconTransition
         @click="onCopy"
       />
     </LazyTooltip>
-    <span
-      role="status"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-      >{{ copied ? label : '' }}</span
-    >
     <CopyButtonFallback
       v-if="fallbackRequested"
       v-model:open="fallbackOpen"

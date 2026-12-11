@@ -141,6 +141,7 @@
 
 <template>
   <div
+    data-slot="accordion"
     v-bind="$attrs"
     :data-testid="testId"
     data-orientation="vertical"

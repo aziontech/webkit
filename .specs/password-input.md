@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: f95752bf895f04b984169b63bb475f2b661d38e5db8b177c2df55ed65cd058e2
+checksum: e8e974abba7aea115c7b8ffd9da43a374c945426de17033e33b6c27591fe551a
 created: 2026-06-16
-last_updated: 2026-11-19
+last_updated: 2026-12-11
 ---
 
 # Input Password — Component Spec
@@ -136,7 +136,7 @@ _none_
 | text                                 | `var(--text-default)`                                                   |
 | text (placeholder/muted)             | `var(--text-muted)`                                                     |
 | text (disabled)                      | `var(--text-disabled)`                                                  |
-| border (default)                     | `var(--border-default)`                                                 |
+| border (default)                     | `var(--border-input)`                                                   |
 | border (hover)                       | `var(--border-strong)`                                                  |
 | border (invalid)                     | `var(--danger-border)`                                                  |
 | ring (focus)                         | `var(--ring-color)`                                                     |
@@ -157,7 +157,7 @@ _none_
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2` on `var(--input-ring-offset, var(--bg-canvas))` — applied via `focus-within` on the field wrapper so the ring covers the whole control including icon slots and the visibility toggle.
 - Keyboard map: `Tab` focuses the input, then the visibility toggle button (when `toggleable=true`); `Enter` / `Space` on the toggle flips visibility; standard text-editing keys apply to the input.
 - Direction: the `<input>` renders `dir="auto"` so a value typed in another script keeps its own direction inside right-to-left UI; a `dir` attribute overrides it.
-- ARIA: the visibility toggle is a `<button type="button">` with `aria-pressed` reflecting the current visible state and an `aria-label` that switches between "Show password" and "Hide password"; `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; decorative icon slots and the eye glyph are `aria-hidden="true"`.
+- ARIA: the visibility toggle is a `<button type="button">` whose `aria-label` switches between "Show password" and "Hide password" (the action it takes next); it carries no `aria-pressed`, since a toggle whose name changes must not also report a pressed state (WAI-ARIA button pattern); `aria-invalid` is bound to the `invalid` prop; `aria-required` to the `required` prop; decorative icon slots and the eye glyph are `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
 - Touch target: the input fills the field's single fixed 40 px height; `Input`'s touch target extends it to 44 px on a coarse pointer, and a press on the frame focuses the input. The visibility toggle is the 28×28 px `small` `IconButton` the Figma frame specifies — above WCAG 2.2 SC 2.5.8 Target Size (Minimum) at 24×24 px, and centred in the 40 px row so the practical vertical reach is the full field height. It is below the 44×44 px of SC 2.5.5 (AAA), which this AA-scoped spec does not claim.

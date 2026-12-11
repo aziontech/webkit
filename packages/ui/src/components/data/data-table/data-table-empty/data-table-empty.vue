@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, onMounted, useAttrs, watchEffect } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
@@ -36,6 +37,18 @@
   const testId = computed<string>(() => {
     const given = attrs['data-testid']
     return typeof given === 'string' ? given : 'data-table-empty'
+  })
+
+  const { announce } = useAnnouncer()
+  watchEffect(() => {
+    loadStates.spoken.value = { empty: props.emptyTitle, noMatch: props.noMatch }
+  })
+  onMounted(() => {
+    if (!loadStates.settled.value) return
+    const filtered = loadStates.filtered.value
+    announce(
+      filtered ? props.noMatch || t('table.noMatch') : props.emptyTitle || t('table.emptyTitle')
+    )
   })
 
   const emptyDescriptionText = computed<string>(() => {

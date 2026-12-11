@@ -1,8 +1,14 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 
-import AccountBilling from '../../../../blocks/account/account-billing/account-billing.vue'
+import AccountBilling, {
+  type BillingInvoice
+} from '../../../../blocks/account/account-billing/account-billing.vue'
+import { samplePaymentMethods } from '../../../../blocks/account/account-billing/sample'
 import NoMatch from '../../../../blocks/account/account-billing/variants/no-match.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { ptBR } from '../../../locales/pt-BR'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -73,20 +79,28 @@ describe('account/account-billing', () => {
     await waitFor(() => expect(view.container.textContent).toContain('INV-A12401'))
   })
 
-  it('sets another card as the default', async () => {
+  it('sets another card as the default only when the app reports it', async () => {
     const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
     await fireEvent.click(view.getByRole('button', { name: /Actions for Visa •••• 4431/ }))
     const option = await waitFor(() => view.getByRole('menuitem', { name: 'Set as default' }))
     await fireEvent.click(option)
+    expect(view.emitted<unknown[]>('set-default')?.[0]?.[1]).toMatchObject({ id: 'pm-2' })
+    const visaRow = () => view.getByText('Acme Inc.').closest('tr') as HTMLElement
+    expect(visaRow().textContent).not.toContain('Default')
+    expect(document.body.textContent).not.toContain('is now the default.')
+    const updated = samplePaymentMethods.map((method) => ({
+      ...method,
+      default: method.id === 'pm-2'
+    }))
+    await view.rerender({ tab: 'payment-methods', pending: true })
+    await view.rerender({ tab: 'payment-methods', pending: false, paymentMethods: updated })
     await waitFor(() =>
       expect(document.body.textContent).toContain('Visa •••• 4431 is now the default.')
     )
-    const visaRow = view.getByText('Acme Inc.').closest('tr') as HTMLElement
-    expect(visaRow.textContent).toContain('Default')
-    expect(view.emitted<unknown[]>('set-default')?.[0]?.[1]).toMatchObject({ id: 'pm-2' })
+    expect(visaRow().textContent).toContain('Default')
   })
 
-  it('removes a card only after confirmation', async () => {
+  it('removes a card only after confirmation, and toasts a failure with Retry', async () => {
     const view = render(AccountBilling, { props: { tab: 'payment-methods' } })
     expect(view.container.textContent).toContain('John Smith')
     await fireEvent.click(
@@ -100,8 +114,53 @@ describe('account/account-billing', () => {
     })
     expect(view.container.textContent).toContain('John Smith')
     await fireEvent.click(buttonByText('Remove', confirm))
-    await waitFor(() => expect(view.container.textContent).not.toContain('John Smith'))
     expect(view.emitted<unknown[]>('remove')?.[0]?.[1]).toMatchObject({ id: 'pm-3' })
+    expect(view.container.textContent).toContain('John Smith')
+    await view.rerender({ tab: 'payment-methods', pending: true })
+    await view.rerender({
+      tab: 'payment-methods',
+      pending: false,
+      actionError: 'The card is on an open invoice.'
+    })
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('The card is on an open invoice.')
+    )
+    expect(document.body.textContent).not.toContain('removed.')
+    await fireEvent.click(buttonByText('Retry'))
+    expect(view.emitted<unknown[]>('remove')).toHaveLength(2)
+  })
+
+  it("shows amounts, statuses and cycles in the reader's language, and downloads only a given PDF", async () => {
+    const invoice: BillingInvoice = {
+      id: 'INV-C200',
+      number: 2,
+      plan: 'Pro',
+      cycle: 'yearly',
+      seats: 3,
+      billedAt: new Date(Date.UTC(2026, 9, 1)),
+      amount: 1234.5,
+      brand: 'Visa',
+      paymentMethod: 'Visa •••• 4242',
+      status: 'overdue'
+    }
+    const view = render(
+      defineComponent({
+        render: () =>
+          h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
+            h(AccountBilling, {
+              invoices: [invoice],
+              labels: { statusOverdue: 'Vencida', cycleYearly: 'Anual' }
+            })
+          )
+      })
+    )
+    await waitFor(() => expect(view.container.textContent).toContain('INV-C200'))
+    const table = view.getByRole('table', { name: 'Invoices' })
+    expect(table.textContent).toContain('1.234,50')
+    expect(table.textContent).toContain('Vencida')
+    expect(table.textContent).toContain('Anual')
+    expect(table.textContent).not.toContain('overdue')
+    expect(view.queryByRole('link', { name: 'Download invoice INV-C200' })).toBeNull()
   })
 
   it('renders the invoices it is given, the empty card for none, and the error message', async () => {
@@ -112,13 +171,13 @@ describe('account/account-billing', () => {
             id: 'INV-B100',
             number: 1,
             plan: 'Pro',
-            cycle: 'Yearly',
+            cycle: 'yearly',
             seats: 3,
             billedAt: new Date(Date.UTC(2026, 9, 1)),
             amount: 240,
             brand: 'Visa',
             paymentMethod: 'Visa •••• 4242',
-            status: 'Overdue'
+            status: 'overdue'
           }
         ]
       }

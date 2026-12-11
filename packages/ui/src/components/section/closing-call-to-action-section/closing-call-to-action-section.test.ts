@@ -444,4 +444,20 @@ describe('ClosingCallToActionSection', () => {
       expect(vi.getTimerCount()).toBe(0)
     })
   })
+
+  it('opens new-tab actions in a new tab and says so', () => {
+    const { getByRole } = band({
+      primaryAction: { ...primaryAction, target: '_blank' },
+      secondaryAction: { ...secondaryAction, target: '_blank' }
+    })
+
+    for (const name of [
+      'Start for free (opens in a new tab)',
+      'Talk to sales (opens in a new tab)'
+    ]) {
+      const link = getByRole('link', { name })
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
 })

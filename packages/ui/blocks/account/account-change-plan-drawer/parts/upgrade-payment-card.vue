@@ -9,10 +9,12 @@
   import { computed } from 'vue'
 
   import type { ChangePlanDrawerCard } from '../account-change-plan-drawer.vue'
-  import { type CardField, cardFieldIds } from '../change-plan-card'
+  import type { CardField, CardFormIds } from '../change-plan-card'
   import { CHANGE_PLAN_DRAWER_COPY, type ChangePlanDrawerCopy } from '../change-plan-drawer-copy'
 
   export interface UpgradePaymentCardProps {
+    /** The ids of the form fields and the change button, unique per drawer. */
+    ids: CardFormIds
     /** The country choices. */
     countryOptions: SelectOptionItem[]
     /** A new card is being typed. */
@@ -67,7 +69,7 @@
             {{ copy.endingIn(cardOnFile) }}
           </p>
           <Button
-            id="card-change"
+            :id="ids.change"
             :label="copy.change"
             variant="outline"
             size="small"
@@ -88,9 +90,9 @@
           >
             <legend class="sr-only">{{ copy.paymentMethod }}</legend>
             <Field v-bind="fieldState('holder')">
-              <Field.Label :for="cardFieldIds.holder">{{ copy.holder }}</Field.Label>
+              <Field.Label :for="ids.holder">{{ copy.holder }}</Field.Label>
               <Input
-                :id="cardFieldIds.holder"
+                :id="ids.holder"
                 v-model="cardForm.holder"
                 name="cardholderName"
                 size="large"
@@ -103,21 +105,21 @@
               }}</Field.Description>
             </Field>
             <Field>
-              <Field.Label for="card-country">{{ copy.cardCountry }}</Field.Label>
+              <Field.Label :for="ids.country">{{ copy.cardCountry }}</Field.Label>
               <Select
                 :options="countryOptions"
                 v-model="cardForm.country"
                 :placeholder="copy.selectPlaceholder"
                 size="large"
               >
-                <Select.Trigger id="card-country" />
+                <Select.Trigger :id="ids.country" />
                 <Select.Content />
               </Select>
             </Field>
             <Field v-bind="fieldState('number')">
-              <Field.Label :for="cardFieldIds.number">{{ copy.number }}</Field.Label>
+              <Field.Label :for="ids.number">{{ copy.number }}</Field.Label>
               <Input
-                :id="cardFieldIds.number"
+                :id="ids.number"
                 v-model="cardForm.number"
                 name="cardNumber"
                 size="large"
@@ -132,9 +134,9 @@
             </Field>
             <div class="grid grid-cols-1 gap-(--spacing-lg) @md:grid-cols-2">
               <Field v-bind="fieldState('expiry')">
-                <Field.Label :for="cardFieldIds.expiry">{{ copy.expiry }}</Field.Label>
+                <Field.Label :for="ids.expiry">{{ copy.expiry }}</Field.Label>
                 <Input
-                  :id="cardFieldIds.expiry"
+                  :id="ids.expiry"
                   v-model="cardForm.expiry"
                   name="cardExpiry"
                   size="large"
@@ -146,9 +148,9 @@
                 <Field.Description>{{ cardErrors.expiry || copy.expiryHint }}</Field.Description>
               </Field>
               <Field v-bind="fieldState('code')">
-                <Field.Label :for="cardFieldIds.code">{{ copy.code }}</Field.Label>
+                <Field.Label :for="ids.code">{{ copy.code }}</Field.Label>
                 <Input
-                  :id="cardFieldIds.code"
+                  :id="ids.code"
                   v-model="cardForm.code"
                   name="cardSecurityCode"
                   size="large"

@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 3
 created: 2026-09-26
-last_updated: 2026-11-18
-checksum: 14096de72750bc17c7505cc235604a7d1b6a07c95b76800487fbce8904d5bfa1
+last_updated: 2026-12-11
+checksum: 1b6dc2c4a1c57caf422bd8fdd39af44c2159ef91edc87aa453b48fd07cc5aa5a
 ---
 
 # Band Stack — Component Spec
@@ -103,7 +103,7 @@ The component owns the band rules, the shared hairlines and the pin offsets, and
 - `data-sticky` mirrors the `sticky` prop and is what pins the bands: from `lg` up each band is `position: sticky`, its `top` the site header's height plus one `var(--spacing-md)` step per band before it. Below `lg` the bands stack in normal flow with no pinning, because a pinned pile of full-width bands leaves a phone no room to read
 - `data-flush` mirrors the `flush` prop; the first band's frame then draws no top rule
 - Each band is a `registration-frame` with its top and bottom rules and no marks of its own. The stack provides a context that tells a `media-split` band to frame its two cells, left and right, each with all four registration marks, so every band reads as two frames and both sides of its seam are ticked. Every band after the first pulls up one pixel so neighbouring rules overlap into a single hairline, while each band still owns its top rule — the rule a pinned band shows when it covers the one before it
-- The pin offset is owned by the component, not the page: the stack pins below the site header's `3.5rem` bar, and a page sets nothing to get it
+- The pin offset is owned by the component, not the page: the stack pins below the site header's bar (`--layout-header-height`), and a page sets nothing to get it
 - Later bands paint over earlier ones in DOM order, so the pile grows downward with no `z-index` of its own
 
 ## Motion & Animations
@@ -116,13 +116,11 @@ _none_ — pinning follows the scroll position; the component declares no transi
 | ------------------------------ | ------------------------------------------------------- |
 | band rules and cell marks      | `var(--border-default)` (drawn by `registration-frame`) |
 | pin step between bands         | `var(--spacing-md)`                                     |
-| pin start (site header height) | `calc(var(--spacing) * 14)` — see Theme gaps            |
+| pin start (site header height) | `var(--layout-header-height)`                           |
 
 ## Theme gaps
 
-| Figma variable     | Temporary primitive                                                          | Follow-up         |
-| ------------------ | ---------------------------------------------------------------------------- | ----------------- |
-| site header height | `calc(var(--spacing) * 14)`, the same `3.5rem` `app-header` sets with `h-14` | `TODO: tokenizar` |
+_None._ The pin start reads `--layout-header-height`, the height `app-header` draws.
 
 ## Accessibility (WCAG 2.1 AA)
 

@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: af6378194547c2e8ff298ef443b4363d561eadd125f7a0de1d8a9adc43cd18f3
+checksum: 9e3f9798fd7d8b5f166e8af40a103b68682016297d8f77e3e1f7e17d39d316c6
 created: 2026-06-02
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # Tooltip — Component Spec
@@ -158,7 +158,8 @@ The panel is positioned with the standalone **`translate`** property, never `top
 ## Examples
 
 - Default — tooltip rendered **closed**; viewer hovers/focuses the trigger to see it open.
-- Sides — composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
+- Placements — composite story with all four sides (top/end/bottom/start) side-by-side; each instance defaults to **closed**.
+- AutoPlacement — four triggers near the viewport edges with `side="auto"`; each resolves to the side with the most room at open time (reflected in `data-side`).
 - Disabled — trigger present, tooltip activation no-op.
 
 ## Constraints — DO NOT

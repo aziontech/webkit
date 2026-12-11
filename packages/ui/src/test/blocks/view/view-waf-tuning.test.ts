@@ -1,9 +1,11 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
 import WafAllowError from '../../../../blocks/view/view-waf-tuning/variants/allow-error.vue'
 import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
+import { useShortcutList } from '../../../composables/use-shortcuts'
 import { useToastRegion } from '../../toast-region'
 
 const labelOf = (button: Element) => {
@@ -139,5 +141,26 @@ describe('view/view-waf-tuning block', () => {
       timeout: 3000
     })
     await waitFor(() => expect(document.body.textContent).toContain('6 allowed rules created.'))
+  })
+})
+
+describe('view/view-waf-tuning shortcut list (A8-B04-10)', () => {
+  it('lists the / shortcut with the current labels, also after they change', async () => {
+    const labels = ref({ searchShortcut: 'Focus search' })
+    let listed: () => string[] = () => []
+    render(
+      defineComponent({
+        setup: () => {
+          const { groups } = useShortcutList()
+          listed = () => groups.value.flatMap((group) => group.items.map((item) => item.label))
+          return () => h(ViewWafTuning, { labels: labels.value })
+        }
+      })
+    )
+    await waitFor(() => expect(listed()).toContain('Focus search'))
+    labels.value = { searchShortcut: 'Buscar solicitações' }
+    await nextTick()
+    expect(listed()).toContain('Buscar solicitações')
+    expect(listed()).not.toContain('Focus search')
   })
 })

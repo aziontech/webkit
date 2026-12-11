@@ -12,7 +12,7 @@
     summary: ScanResultsSummary | null
     /** The period is loading. */
     loading: boolean
-    /** Why the period could not load; shows a danger alert with Retry. */
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error: string
     /** Writes a count. */
     formatCount: (value: number) => string

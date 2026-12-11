@@ -76,7 +76,7 @@ describe('SchemaForm', () => {
     it('validates the supported keywords', () => {
       const [name, region, timeout, , paths] = buildNodes(schema)
       expect(validateNode(name!, undefined)).toEqual({ key: 'required' })
-      expect(validateNode(name!, 'ab')).toEqual({ key: 'minLength', params: { min: 3 } })
+      expect(validateNode(name!, 'ab')).toEqual({ key: 'minLength', params: { min: 3, count: 3 } })
       expect(validateNode(name!, 'ABC')).toEqual({ key: 'pattern' })
       expect(validateNode(region!, 'eu')).toEqual({ key: 'enum' })
       expect(validateNode(timeout!, undefined, '12x')).toEqual({ key: 'integer' })
@@ -208,6 +208,20 @@ describe('SchemaForm', () => {
         view.getByText('Check the format: Lowercase letters, numbers and hyphens.')
       ).toBeTruthy()
     )
+  })
+
+  it('keeps a boolean field of a read-only form focusable and unchanged, not disabled', async () => {
+    const view = render(SchemaForm, {
+      props: { schema, readonly: true, modelValue: { debug: true } }
+    })
+    const debug = view.getByRole('switch', { name: /Debug/ }) as HTMLButtonElement
+    expect(debug.disabled).toBe(false)
+    expect(debug.getAttribute('aria-readonly')).toBe('true')
+    expect(debug.getAttribute('aria-checked')).toBe('true')
+    const before = view.emitted('update:modelValue')?.length ?? 0
+    await fireEvent.click(debug)
+    expect(debug.getAttribute('aria-checked')).toBe('true')
+    expect(view.emitted('update:modelValue')?.length ?? 0).toBe(before)
   })
 
   it('shows a lock on the hints of a read-only form, never of a disabled (busy) one', () => {

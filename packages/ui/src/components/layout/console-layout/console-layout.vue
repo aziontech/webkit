@@ -229,6 +229,7 @@
 
 <template>
   <div
+    data-slot="console-layout"
     v-bind="$attrs"
     :data-testid="testId"
     data-type-set="console"

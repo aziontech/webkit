@@ -36,7 +36,10 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'multi-select-item')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'multi-select-item'
+  })
 
   const group = inject(MultiSelectGroupInjectionKey, null)
 

@@ -12,7 +12,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
   import { buildToken, sampleResource } from '../sample'
@@ -20,20 +20,42 @@
   import ResourceTabBar from './resource-tab-bar.vue'
   import TabRouteEmpty from './tab-route-empty.vue'
 
+  /** The build settings the page edits. */
+  export interface ResourceBuildSettings {
+    /** The command that builds the project. */
+    buildCommand: string
+    /** The command that deploys the build. */
+    deployCommand: string
+    /** The branch that deploys to Production. */
+    productionBranch: string
+    /** The branch that deploys to Preview. */
+    previewBranch: string
+  }
+
   export interface ResourceBuildPageProps {
     /** A repository is connected: the Git repository band lists it with its branches instead of the connect card. */
     connected?: boolean
+    /** A save is in flight; the parent sets it while it stores the settings, and the settings count as saved when it turns false. */
+    saving?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ResourceBuildPageProps>(), {
     connected: false,
+    saving: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
+    /** Disconnect was pressed on the connected repository. */
     disconnect: [event: MouseEvent]
+    /** Continue with GitHub was pressed on the connect card. */
+    connect: [event: MouseEvent]
+    /** Deploy was pressed in the page header. */
+    deploy: [event: MouseEvent]
+    /** Save was pressed, the form was submitted or the save shortcut ran, with the settings to store. */
+    save: [event: Event, settings: ResourceBuildSettings]
   }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
@@ -48,26 +70,34 @@
 
   const buildDefaults = { buildCommand: 'platform build', deployCommand: 'platform deploy --local' }
 
-  const settings = reactive({
+  const settings = reactive<ResourceBuildSettings>({
     ...buildDefaults,
     productionBranch: 'main',
     previewBranch: 'develop'
   })
-  const saving = ref(false)
   const baseline = ref(JSON.stringify(settings))
   const dirty = computed(() => JSON.stringify(settings) !== baseline.value)
+  let pending = ''
 
-  const save = () => {
-    saving.value = true
-    setTimeout(() => {
-      baseline.value = JSON.stringify(settings)
-      saving.value = false
-    }, 800)
+  const save = (event: Event) => {
+    if (props.saving) return
+    pending = JSON.stringify(settings)
+    emit('save', event, { ...settings })
   }
 
-  const onSaveShortcut = () => {
-    if (!dirty.value || saving.value) return
-    save()
+  watch(
+    () => props.saving,
+    (now, before) => {
+      if (before && !now && pending) {
+        baseline.value = pending
+        pending = ''
+      }
+    }
+  )
+
+  const onSaveShortcut = (event: KeyboardEvent) => {
+    if (!dirty.value || props.saving) return
+    save(event)
   }
 
   const discard = () => {
@@ -110,6 +140,7 @@
                     icon="az az-cloud-upload"
                     variant="outline"
                     size="medium"
+                    @click="(event: MouseEvent) => emit('deploy', event)"
                   />
                 </template>
               </PageHeader>
@@ -121,6 +152,7 @@
                   :saving="saving"
                   :labels="labels"
                   @disconnect="(event: MouseEvent) => emit('disconnect', event)"
+                  @connect="(event: MouseEvent) => emit('connect', event)"
                 />
 
                 <SettingsGroup

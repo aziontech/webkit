@@ -3,12 +3,15 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Link from '@aziontech/ui/link'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, ref } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from '../home-copy'
-  import { sampleSummaryTemplates } from '../sample'
+  import type { SummaryTemplate } from '../sample'
 
   export interface SummaryMarketplaceProps {
+    /** The featured templates, paged one at a time; the first shows first. */
+    templates: [SummaryTemplate, ...SummaryTemplate[]]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
@@ -19,13 +22,16 @@
 
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
-  const templates = sampleSummaryTemplates
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
 
   const templateIndex = ref(0)
-  const featured = computed(() => templates[templateIndex.value] ?? templates[0])
+  const featured = computed(() => props.templates[templateIndex.value] ?? props.templates[0])
 
   const stepTemplate = (delta: number) => {
-    templateIndex.value = (templateIndex.value + delta + templates.length) % templates.length
+    const total = props.templates.length
+    templateIndex.value = (templateIndex.value + delta + total) % total
+    announce(copy.value.templatePosition(templateIndex.value + 1, total, featured.value.name))
   }
 </script>
 
@@ -99,11 +105,6 @@
             @click="stepTemplate(1)"
           />
         </Tooltip>
-        <span
-          class="sr-only"
-          aria-live="polite"
-          >{{ copy.templatePosition(templateIndex + 1, templates.length, featured.name) }}</span
-        >
       </div>
     </template>
   </Card>

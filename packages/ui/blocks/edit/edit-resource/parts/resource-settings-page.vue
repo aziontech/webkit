@@ -11,25 +11,44 @@
   import { computed, reactive } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
+  import { sampleAccessList } from '../sample'
   import { useSettingsDraft } from '../use-settings-draft'
   import SettingsSaveBar from './settings-save-bar.vue'
 
   type FieldProblem = { type: 'helper' | 'invalid' | 'required'; message: string }
 
+  /** An access list as the settings form edits it. */
+  export interface ResourceSettingsRecord {
+    /** The list name. */
+    name: string
+    /** What the entries are: `asn`, `ip_cidr` or `countries`. */
+    type: string
+    /** One entry per line. */
+    items: string
+  }
+
   export interface ResourceSettingsPageProps {
+    /** The saved access list the form opens on. Left out, the sample renders. */
+    record?: ResourceSettingsRecord
+    /** The save is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ResourceSettingsPageProps>(), {
+    record: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
 
-  const record = {
-    name: 'office-ranges',
-    type: 'ip_cidr',
-    items: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment'
-  }
+  const emit = defineEmits<{
+    /** A valid access list to save. */
+    submit: [event: Event, values: ResourceSettingsRecord]
+  }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -81,7 +100,15 @@
     return Object.keys(errors).length === 0
   }
 
-  const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, { validate })
+  const { form, saving, dirty, save, discard, leave } = useSettingsDraft(
+    props.record ?? sampleAccessList,
+    {
+      loading: () => props.loading,
+      error: () => props.error,
+      submit: (event, values) => emit('submit', event, values),
+      validate
+    }
+  )
 </script>
 
 <template>

@@ -25,3 +25,10 @@ test('unknownCitations reports a cited export missing from the catalog', () => {
     { source: 'skills/x/SKILL.md', cited: '@aziontech/ui/dropdown-menu' }
   ])
 })
+
+test('a negation in one sentence does not hide a citation in the next', () => {
+  const description =
+    'The signed-out screens where auth NEVER toasts. Built on @aziontech/ui/message, /toast, /field.'
+  assert.deepEqual(citedSubpaths(description), ['message'])
+  assert.deepEqual(citedSubpaths('Never import `@aziontech/ui/message`; use the alert.'), [])
+})

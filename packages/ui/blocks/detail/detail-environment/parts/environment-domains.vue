@@ -10,7 +10,7 @@
 
   import type { EnvironmentDomain, EnvironmentDomainStatus } from '../detail-environment.vue'
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from '../lib/environment-copy'
-  import { DOMAIN_STATUS } from '../lib/environment-vocabulary'
+  import { DOMAIN_STATUS, domainStatusLabel } from '../lib/environment-vocabulary'
 
   export interface EnvironmentDomainsProps {
     /** The domains that route to this environment. */
@@ -106,7 +106,7 @@
           </template>
           <template #cell-status="{ value }">
             <TableCellStatus
-              :label="value"
+              :label="domainStatusLabel(copy, value as EnvironmentDomainStatus)"
               :severity="DOMAIN_STATUS[value as EnvironmentDomainStatus]"
             />
           </template>

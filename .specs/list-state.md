@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 20d93f10ba991d88bbd37737b70fb388c92bd18b6cde70953a505cbb1d74c5ee
+checksum: d0cdfe704364bed90b8334cf59881ea8f8a29d7deea86d2bf4705a26ae22716c
 created: 2026-11-27
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ListState — Component Spec
@@ -186,7 +186,8 @@ _None._
 
 - Role: none. The root is a plain container, not a `status` region: announcements go through the
   shared `useAnnouncer` region (one polite region per page) and the part writes no `aria-live` of
-  its own (§ 3.8).
+  its own (§ 3.8). The `EmptyState` it draws at size `medium` takes `role="none"`, so its own
+  `status` / `alert` role does not speak the state a second time.
 - Focus: Try again is replaced by the loading row when the host starts loading again, so focus
   moves to the root (`tabindex="-1"`, ring on `focus-visible`) instead of dropping to the page.
   Load more keeps focus (see States). When the part leaves after the last rows arrive, the host

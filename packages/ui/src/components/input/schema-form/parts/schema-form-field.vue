@@ -171,7 +171,8 @@
       <Switch
         v-if="node.widget === 'switch'"
         :model-value="valueAt(node.path) === true"
-        :disabled="isDisabled(node) || isReadonly(node)"
+        :disabled="isDisabled(node)"
+        :readonly="isReadonly(node)"
         @update:model-value="setValue(node, $event)"
       />
       <Combobox

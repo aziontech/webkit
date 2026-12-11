@@ -6,7 +6,7 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import Conversation from '@aziontech/ui/conversation'
   import ImageGallery from '@aziontech/ui/image-gallery'
-  import type { PromptInputStatus } from '@aziontech/ui/prompt-input'
+  import type { PromptInputMenuOption, PromptInputStatus } from '@aziontech/ui/prompt-input'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import ToolApproval from '@aziontech/ui/tool-approval'
   import ToolCall from '@aziontech/ui/tool-call'
@@ -23,7 +23,6 @@
     approvalOf,
     hasAnswer,
     hasText,
-    interruptErrorText,
     isQuestion,
     isToolCallPart,
     isToolResultPart,
@@ -42,6 +41,7 @@
   import { computed, ref } from 'vue'
 
   import { ACTION_APPROVAL_COPY, type ActionApprovalCopy } from './action-approval-copy'
+  import { useModelBindings } from './composables/use-model-bindings'
   import AiActionApprovalComposer from './parts/ai-action-approval-composer.vue'
   import { sampleMessages, sampleTools } from './sample'
 
@@ -63,6 +63,16 @@
     interruptErrors?: ReadonlyArray<AiChatInterruptError>
     /** The reader may attach images and PDFs (up to 4, 10 MB each) from the Attach control at the start of the composer; `send` then hands over the multimodal content `sendMessage` takes. */
     attachable?: boolean
+    /** An empty composer shows Start voice conversation in place of Send; it emits `voice-start` and the app owns the audio session. */
+    voice?: boolean
+    /** The models the composer picks from; left out, the sample models show. Read the chosen one from `v-model:modelKey`. */
+    models?: PromptInputMenuOption[]
+    /** The effort modes of the chosen model; left out, the sample modes show. Read the chosen one from `v-model:modeKey`. */
+    modes?: PromptInputMenuOption[]
+    /** The projects the composer can scope a conversation to; left out, the sample projects show. Read the chosen one from `v-model:contextKey`. */
+    contexts?: PromptInputMenuOption[]
+    /** The tools the composer turns on; left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
+    toolOptions?: PromptInputMenuOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: AiActionApprovalLabels
   }
@@ -75,6 +85,11 @@
     interrupts: () => [],
     interruptErrors: () => [],
     attachable: true,
+    voice: true,
+    models: undefined,
+    modes: undefined,
+    contexts: undefined,
+    toolOptions: undefined,
     labels: () => ({})
   })
 
@@ -86,7 +101,20 @@
     send: [event: MouseEvent | KeyboardEvent, content: AiChatSendContent]
     'answer-interrupt': [event: Event, interrupt: AiChatInterrupt, value: string]
     'retry-interrupts': [event: MouseEvent]
+    'voice-start': [event: MouseEvent]
   }>()
+
+  /** The model chosen in the composer, one of `models`. */
+  const modelKey = defineModel<string>('modelKey', { default: 'auto' })
+  /** The effort mode chosen in the composer, one of `modes`. */
+  const modeKey = defineModel<string>('modeKey', { default: 'medium' })
+  /** The project chosen in the composer footer, one of `contexts`. */
+  const contextKey = defineModel<string>('contextKey', { default: 'storefront' })
+  /** The tools turned on in the composer, in `toolOptions` order. */
+  const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
+  /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
+  const voiceActive = defineModel<boolean>('voiceActive', { default: false })
+  const composerModels = useModelBindings({ modelKey, modeKey, contextKey, toolKeys, voiceActive })
 
   const { formatDate } = useLocale()
 
@@ -391,22 +419,19 @@
         />
       </ChatMessage>
       <template #composer>
-        <Alert
-          v-if="interruptErrors.length"
-          severity="danger"
-          size="small"
-          :title="copy.decisionNotSent"
-          :action-label="retryable ? copy.retry : ''"
-          @action="emit('retry-interrupts', $event)"
-        >
-          {{ interruptErrorText(interruptErrors) }}
-        </Alert>
         <AiActionApprovalComposer
+          v-bind="composerModels"
           :state="state"
+          :options="{ models, modes, contexts, tools: toolOptions }"
+          :voice="voice"
           :attachable="attachable"
+          :interrupt-errors="interruptErrors"
+          :retryable="retryable"
           :labels="labels"
           @send="(event, content) => emit('send', event, content)"
           @stop="emit('stop', $event)"
+          @voice-start="emit('voice-start', $event)"
+          @retry-interrupts="emit('retry-interrupts', $event)"
         />
       </template>
     </Conversation>

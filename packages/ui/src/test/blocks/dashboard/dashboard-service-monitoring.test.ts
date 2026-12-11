@@ -34,6 +34,13 @@ describe('dashboard/dashboard-service-monitoring', () => {
     expect(staging.querySelector('[data-testid="stat-tile__delta"]')).toBeNull()
   })
 
+  it('names the open alerts rail once and keeps no tab stop on a list that does not scroll', () => {
+    const view = render(ServiceMonitoring)
+    expect(view.getAllByRole('complementary', { name: 'Open alerts' })).toHaveLength(1)
+    expect(view.queryByRole('region', { name: 'Open alerts' })).toBeNull()
+    expect(view.getByTestId('open-alerts__list').hasAttribute('tabindex')).toBe(false)
+  })
+
   it('links every open alert to its page', () => {
     const view = render(ServiceMonitoring)
     const link = view.getByRole('link', { name: /Status 5xx above 5%/ })
@@ -43,8 +50,8 @@ describe('dashboard/dashboard-service-monitoring', () => {
   it('links to the open alerts from under the header, where a phone sees it first', () => {
     const view = render(ServiceMonitoring)
     const jump = view.getByRole('link', { name: /^\d+ open alerts?$/ })
-    expect(jump.getAttribute('href')).toBe('#open-alerts')
-    expect(document.getElementById('open-alerts')?.tagName).toBe('ASIDE')
+    const target = jump.getAttribute('href')!.slice(1)
+    expect(document.getElementById(target)?.tagName).toBe('ASIDE')
     const header = view.getByRole('heading', { level: 1, name: 'Service monitoring' })
     expect(header.compareDocumentPosition(jump) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

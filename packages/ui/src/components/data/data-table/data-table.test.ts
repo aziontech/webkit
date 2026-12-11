@@ -269,6 +269,23 @@ describe('DataTable', () => {
       expect(latest).toEqual([{ id: 'name', desc: false }])
     })
 
+    it('announces a new sort direction through the page announcer', async () => {
+      clearAnnouncer()
+      const { getAllByRole } = render(DataTable, {
+        props: { data: rows, columns, sortable: true }
+      })
+      expect(announced()).toBe('')
+      const nameHead = getAllByRole('columnheader').find(
+        (h) => within(h).queryByText('Name') !== null
+      ) as HTMLElement
+      const sortBtn = within(nameHead).getByRole('button')
+      await fireEvent.click(sortBtn)
+      expect(announced()).toBe('Sorted ascending')
+      await fireEvent.click(sortBtn)
+      expect(announced()).toBe('Sorted descending')
+      clearAnnouncer()
+    })
+
     it('clears the sort on the third toggle, so a sort is never one-way', async () => {
       const { getAllByRole, emitted } = render(DataTable, {
         props: { data: rows, columns, sortable: true }
@@ -679,7 +696,7 @@ describe('DataTable', () => {
     // default is a default rather than a hard-code. Bound after, it would
     // clobber the consumer's value and a search field could never sit level
     // with a row of large toolbar controls.
-    it('defaults to the small field but lets a consumer override the size', () => {
+    it('defaults to the medium field, level with the toolbar buttons, but lets a consumer override the size', () => {
       const treeWith = (attrs: string) =>
         defineComponent({
           components: { DataTable, Table, TableSearch },
@@ -695,7 +712,7 @@ describe('DataTable', () => {
 
       const bare = render(treeWith(''))
       const defaulted = within(bare.container as HTMLElement).getByTestId('table-search')
-      expect(defaulted.closest('[data-size]')?.getAttribute('data-size')).toBe('small')
+      expect(defaulted.closest('[data-size]')?.getAttribute('data-size')).toBe('medium')
 
       const overridden = render(treeWith('size="large"'))
       const large = within(overridden.container as HTMLElement).getByTestId('table-search')
@@ -2038,7 +2055,7 @@ describe('DataTable', () => {
         '[data-testid="data-table-empty"][data-type="no-match"]'
       )!
       expect(noMatch.getAttribute('data-slot')).toBe('list-state')
-      expect(noMatch.querySelector('[role="status"]')).not.toBeNull()
+      expect(noMatch.querySelector('[role="status"]')).toBeNull()
       expect(noMatch.textContent).toContain('No rows match the search or filters.')
       expect(noMatch.textContent).toContain('No matching rows')
       expect(view.queryByText('No data yet')).toBeNull()
@@ -2256,6 +2273,39 @@ describe('DataTable', () => {
       state.value = { loading: false, error: '' }
       await nextTick()
       expect(announced()).toBe('No data yet')
+      clearAnnouncer()
+    })
+
+    it('speaks the words a DataTableEmpty in the empty slot shows, not the catalog', async () => {
+      clearAnnouncer()
+      const data = ref<typeof rows>(rows)
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              DataTable,
+              { columns, data: data.value },
+              {
+                toolbar: () => h(TableSearch),
+                empty: () =>
+                  h(DataTableEmpty, {
+                    emptyTitle: 'No workloads yet',
+                    noMatch: 'No workloads match your search'
+                  })
+              }
+            )
+        })
+      )
+      await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
+      await nextTick()
+      expect(within(view.container).getByText('No workloads match your search')).toBeTruthy()
+      expect(announced()).toBe('No workloads match your search')
+      await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, '')
+      await nextTick()
+      data.value = []
+      await nextTick()
+      await nextTick()
+      expect(announced()).toBe('No workloads yet')
       clearAnnouncer()
     })
 

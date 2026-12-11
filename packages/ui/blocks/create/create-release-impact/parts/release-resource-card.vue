@@ -41,7 +41,7 @@
   /** The resource, its inclusion and the version it deploys at. */
   const card = defineModel<ReleaseImpactResource>('card', { required: true })
 
-  const relativeTime = useLocale().formatRelativeTime
+  const { formatRelativeTime: relativeTime, formatList } = useLocale()
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 
   const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
@@ -209,13 +209,14 @@
         </div>
 
         <Button
-          v-if="!card.versions.length"
+          v-if="!card.versions.length && card.buildHref"
           class="self-start"
           :label="copy.buildVersion"
           variant="ghost"
           size="small"
-          icon="az az-external-link"
-          href="/services/edge-policy/versions"
+          icon="az az-arrow-right"
+          icon-position="trailing"
+          :href="card.buildHref"
         />
 
         <div
@@ -278,7 +279,7 @@
                       </span>
                       <Tooltip
                         v-if="row.sharedWith?.length"
-                        :content="copy.alsoReferencedBy(row.sharedWith.join(copy.listJoin))"
+                        :content="copy.alsoReferencedBy(formatList(row.sharedWith))"
                       >
                         <span
                           tabindex="0"

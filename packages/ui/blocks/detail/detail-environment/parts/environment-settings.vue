@@ -9,7 +9,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { useEnvironmentDraft } from '../composables/use-environment-draft'
   import type { EnvironmentSettings } from '../detail-environment.vue'
@@ -53,6 +53,9 @@
   defineSlots<{ default?(): unknown }>()
 
   const copy = computed<EnvironmentCopy>(() => ({ ...ENVIRONMENT_COPY, ...props.labels }))
+  const nameErrorId = useId()
+  const allowlistErrorId = useId()
+  const branchErrorId = useId()
   const formEl = ref<HTMLFormElement | null>(null)
   let trigger: Event = new Event('submit')
   const draft = useEnvironmentDraft({
@@ -134,11 +137,11 @@
                 class="w-full"
                 :readonly="saving"
                 :invalid="Boolean(errors.name)"
-                :aria-describedby="errors.name ? 'environment-name-error' : undefined"
+                :aria-describedby="errors.name ? nameErrorId : undefined"
               />
               <FieldError
                 v-if="errors.name"
-                id="environment-name-error"
+                :id="nameErrorId"
                 >{{ errors.name }}</FieldError
               >
             </SettingsRow>
@@ -241,11 +244,11 @@
                 :min-rows="4"
                 :readonly="saving"
                 :invalid="Boolean(errors.ipAllowlist)"
-                :aria-describedby="errors.ipAllowlist ? 'environment-allowlist-error' : undefined"
+                :aria-describedby="errors.ipAllowlist ? allowlistErrorId : undefined"
               />
               <FieldError
                 v-if="errors.ipAllowlist"
-                id="environment-allowlist-error"
+                :id="allowlistErrorId"
                 >{{ errors.ipAllowlist }}</FieldError
               >
             </SettingsRow>
@@ -296,12 +299,12 @@
                   class="min-w-40 flex-1"
                   :readonly="saving"
                   :invalid="Boolean(errors.branch)"
-                  :aria-describedby="errors.branch ? 'environment-branch-error' : undefined"
+                  :aria-describedby="errors.branch ? branchErrorId : undefined"
                 />
               </div>
               <FieldError
                 v-if="errors.branch"
-                id="environment-branch-error"
+                :id="branchErrorId"
                 >{{ errors.branch }}</FieldError
               >
             </SettingsRow>

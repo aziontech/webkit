@@ -17,6 +17,7 @@
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
   import type { BreadcrumbItemData } from '../../navigation/breadcrumb/breadcrumb.vue'
   import Breadcrumb from '../../navigation/breadcrumb/breadcrumb.vue'
+  import { linkedRel } from '../lib/linked-cell'
   import { parseArticleBody } from './lib/parse-article-body'
   import ArticleBodySectionOutline from './parts/article-body-section-outline.vue'
   import ArticleBodySectionShareRail from './parts/article-body-section-share-rail.vue'
@@ -180,7 +181,8 @@
     [props.article.date, props.article.readTime].filter((part) => part).join(' • ')
   )
 
-  const isRemote = (href: string): boolean => /^https?:/.test(href)
+  const isRemote = (href: string): boolean => /^https?:/i.test(href)
+  const linkTarget = (href: string): '_blank' | undefined => (isRemote(href) ? '_blank' : undefined)
 
   const hasRail = computed(() => Boolean(props.share || props.community || props.copyPage))
 
@@ -377,8 +379,8 @@
                         <a
                           v-if="run.kind === 'link'"
                           :href="run.href"
-                          :target="isRemote(run.href) ? '_blank' : undefined"
-                          :rel="isRemote(run.href) ? 'noopener' : undefined"
+                          :target="linkTarget(run.href)"
+                          :rel="linkedRel(linkTarget(run.href))"
                           >{{ run.text
                           }}<span
                             v-if="isRemote(run.href)"
@@ -405,8 +407,8 @@
                       <a
                         v-if="run.kind === 'link'"
                         :href="run.href"
-                        :target="isRemote(run.href) ? '_blank' : undefined"
-                        :rel="isRemote(run.href) ? 'noopener' : undefined"
+                        :target="linkTarget(run.href)"
+                        :rel="linkedRel(linkTarget(run.href))"
                         >{{ run.text
                         }}<span
                           v-if="isRemote(run.href)"

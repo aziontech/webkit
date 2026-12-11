@@ -17,6 +17,7 @@
 
 <template>
   <div
+    data-slot="app-header-end"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex shrink-0 items-center justify-end gap-(--spacing-sm)"

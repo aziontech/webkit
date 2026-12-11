@@ -117,26 +117,35 @@ describe('CopyButton', () => {
   })
 
   describe('live announcement', () => {
-    it('announces the copied label in a status region after a copy', async () => {
+    it('announces the copied label through the shared announcer, with no region of its own', async () => {
       stubClipboardResolved()
       const { getByRole, getByTestId } = render(CopyButton, {
         props: { value: 'secret-value', copiedLabel: 'Copied' }
       })
-      const status = getByTestId('copy-button__status')
-      expect(status.getAttribute('role')).toBe('status')
-      expect(status.textContent?.trim()).toBe('')
+      expect(getByTestId('copy-button').querySelector('[role="status"], [aria-live]')).toBeNull()
 
       await fireEvent.click(getByRole('button', { name: 'Copy' }))
 
-      await waitFor(() => expect(status.textContent?.trim()).toBe('Copied'))
+      await waitFor(() =>
+        expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
+      )
     })
   })
 
-  describe('status region containment', () => {
-    it('positions the root so the visually hidden status stays inside the button', () => {
-      const { getByTestId } = render(CopyButton, { props: { value: 'token' } })
-      expect(getByTestId('copy-button').classList.contains('relative')).toBe(true)
-      expect(getByTestId('copy-button__status').classList.contains('sr-only')).toBe(true)
+  describe('disabled with a reason', () => {
+    it('stays focusable, carries the reason as its title and does not copy', async () => {
+      const writeText = stubClipboardResolved()
+      const { getByRole, emitted } = render(CopyButton, {
+        props: { value: 'token', disabled: true, disabledReason: 'Only owners can copy the token' }
+      })
+      const button = getByRole('button', { name: 'Copy' })
+      expect(button.hasAttribute('disabled')).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('title')).toBe('Only owners can copy the token')
+
+      await fireEvent.click(button)
+      expect(writeText).not.toHaveBeenCalled()
+      expect(emitted('copy')).toBeUndefined()
     })
   })
 

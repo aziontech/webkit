@@ -6,7 +6,8 @@
     inheritAttrs: false
   })
 
-  type SeparatorOrientation = 'horizontal' | 'vertical'
+  /** Layout axis of the separator line. */
+  export type SeparatorOrientation = 'horizontal' | 'vertical'
 
   export interface SeparatorProps {
     /** Layout axis of the separator line. */

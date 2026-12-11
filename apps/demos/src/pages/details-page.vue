@@ -12,7 +12,7 @@
   } from '../blocks/resource-detail.vue'
   import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { findWorkload } from '../lib/certificates'
-  import { findResource } from '../lib/store'
+  import { ensureResource, findResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
@@ -51,13 +51,19 @@
     }
   })
 
+  const isWorkload = computed(() => route.name === 'workload-detail')
+  const listHref = computed(() => (isWorkload.value ? '/app/workloads' : '/app/resources'))
+
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/app/resources' },
+    { label: isWorkload.value ? 'Workloads' : 'Resources', href: listHref.value },
     { label: resource.value?.name ?? 'Not found' }
   ])
 
   const onResourceAction = async (_event: Event, value: unknown) => {
-    if (value === 'settings' && record.value) router.push(`/app/resources/${record.value.id}/edit`)
+    if (value === 'settings' && record.value) {
+      const { id } = ensureResource(record.value)
+      router.push(`/app/resources/${id}/edit`)
+    }
     if (value === 'copy-url' && resource.value) {
       if (await copyText(`https://${resource.value.domain}`))
         toast.success('URL copied.', { closable: true })
@@ -77,7 +83,7 @@
   <ResourceNotFound
     v-else
     :name="String(route.params.id)"
-    resources-href="/app/resources"
+    :resources-href="listHref"
     :show-breadcrumb="false"
   />
 </template>

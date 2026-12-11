@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: e09aeca4c264a945371ef1c185be600da4ea21fa93b7c2d42cb2c371d774ad60
+checksum: 0f224bf58ee51408b18231eb6768edb02604a4c8a28339306b8a8bbedd0f2578
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Combobox — Component Spec
@@ -139,6 +139,7 @@ _none_ — one public `.vue` file. The list is rendered by the component itself 
 - `data-slot="combobox"` on the root; the panel carries `__panel`, the listbox keeps `__listbox`
 - `data-state` on the root: `open` | `closed`
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
+- `data-clearable` on the field's anchor while the clear button shows; the field then keeps room at its inline end for the button
 - Option rows: `data-active` (the keyboard/pointer highlight), `data-selected` (equals the committed value), `data-disabled`
 - The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge

@@ -46,9 +46,12 @@
     bindForm: (element: HTMLFormElement | null) => void
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   const props = withDefaults(defineProps<CreationFrameProps>(), {
+    homeHref: '/home',
     labels: () => ({}),
     accountLabel: '',
     failure: '',
@@ -75,6 +78,7 @@
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
     <CreationHeader
       :back-label="backLabel"
+      :home-href="homeHref"
       :breadcrumb="breadcrumb"
       :account-label="accountLabel"
       :labels="labels"

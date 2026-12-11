@@ -79,7 +79,7 @@
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-table-of-contents')
 
-  const isExternal = (href: string) => /^[a-z]+:/i.test(href) || href.startsWith('//')
+  const isExternal = (href: string) => /^https?:/i.test(href) || href.startsWith('//')
 
   const listEl = ref<HTMLElement | null>(null)
   const probeEl = ref<SVGPathElement | null>(null)
@@ -117,10 +117,15 @@
     highlightIndex.value = index
   }
 
-  function onListLeave(event: PointerEvent) {
+  function onListLeave(event: PointerEvent | FocusEvent) {
     const related = event.relatedTarget as Node | null
     if (related && listEl.value?.contains(related)) return
+    if (event.type === 'focusout' && listEl.value?.matches(':hover')) return
     highlighting.value = false
+  }
+
+  const listIndent = {
+    '--doc-table-of-contents-list-indent': `${2 * RAIL_INDENT + RAIL_STROKE / 2}px`
   }
 
   const path = ref('')
@@ -267,8 +272,10 @@
 
         <ul
           ref="listEl"
-          class="relative m-0 flex list-none flex-col p-0 ps-[17px]"
+          :style="listIndent"
+          class="relative m-0 flex list-none flex-col p-0 ps-(--doc-table-of-contents-list-indent)"
           @pointerleave="onListLeave"
+          @focusout="onListLeave"
         >
           <li
             v-for="(item, index) in items"
@@ -317,7 +324,7 @@
           <a
             :href="safeHref(link.href) ?? undefined"
             :target="isExternal(link.href) ? '_blank' : undefined"
-            :rel="isExternal(link.href) ? 'noreferrer' : undefined"
+            :rel="isExternal(link.href) ? 'noopener noreferrer' : undefined"
             :class="LINK_CLASS"
           >
             <i

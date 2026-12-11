@@ -132,7 +132,6 @@
           variant="outline"
           size="medium"
           :aria-label="settings.dir === 'rtl' ? t.ltr : t.rtl"
-          :aria-pressed="settings.dir === 'rtl'"
           @click="toggleDir"
         />
       </Tooltip>

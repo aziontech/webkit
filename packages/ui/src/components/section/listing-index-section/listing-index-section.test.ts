@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import NoResultsExample from '../../../../examples/listing-index-section/no-results.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ListingIndexSection, { type ListingIndexSectionColumn } from './listing-index-section.vue'
 
@@ -164,6 +165,17 @@ describe('ListingIndexSection', () => {
     expect(table.getAllByText('Hybrid · Full-time')).toHaveLength(2)
   })
 
+  it('heads each group with a row-group header that spans every column', () => {
+    const { getByTestId } = band()
+
+    const headers = Array.from(
+      getByTestId(`${TESTID}__table`).querySelectorAll('th[scope="rowgroup"]')
+    )
+    expect(headers.map((header) => header.textContent?.trim())).toEqual(['Engineering', 'Security'])
+    headers.forEach((header) => expect(header).toHaveAttribute('colspan', String(columns.length)))
+    expect(getByTestId(`${TESTID}__table`).querySelector('td h3')).toBeNull()
+  })
+
   it('mounts the groups of a long listing as they near the viewport', () => {
     const groups = Array.from({ length: 10 }, (_, i) => `Group ${i}`)
     const many = Array.from({ length: 1000 }, (_, i) => ({
@@ -205,6 +217,25 @@ describe('ListingIndexSection', () => {
     ).toEqual(['Security'])
   })
 
+  it('opens on the defaultQuery search, which the visitor can clear from the no-match state', async () => {
+    const { getByRole, getByTestId } = band({ defaultQuery: 'zzzz-no-row' })
+
+    expect(getByRole('textbox', { name: search.searchAriaLabel })).toHaveValue('zzzz-no-row')
+    expect(getByRole('heading', { name: empty.emptyTitle })).toBeInTheDocument()
+    await fireEvent.click(getByRole('button', { name: empty.emptyActionLabel }))
+    expect(getByRole('textbox', { name: search.searchAriaLabel })).toHaveValue('')
+    expect(tableRoles(getByTestId)).toHaveLength(rows.length)
+  })
+
+  it('shows the no-match state in the no-results example', async () => {
+    const { getByRole, getByTestId } = render(NoResultsExample)
+
+    expect(getByRole('heading', { name: 'No positions match' })).toBeInTheDocument()
+    expect(getByRole('button', { name: 'View all open positions' })).toBeInTheDocument()
+    expect(getByTestId(TESTID).querySelector('table')).toBeNull()
+    await expectNoA11yViolations(getByTestId(TESTID))
+  })
+
   it('narrows the rows by the search query, ignoring case', async () => {
     const { getByRole, getByTestId } = band()
 
@@ -215,14 +246,14 @@ describe('ListingIndexSection', () => {
 
   it('announces the number of matching rows after a search, and none when nothing matches', async () => {
     const { getByRole, getByTestId } = band()
-    const status = getByTestId('listing-index-section').querySelector('[data-slot="result-count"]')
+    const region = () => document.querySelector('[data-azion-announcer]')
 
-    expect(status).toHaveAttribute('role', 'status')
-    expect(status?.textContent?.trim()).toBe('')
+    expect(getByTestId('listing-index-section').querySelector('[role="status"]')).toBeNull()
+    expect(region()).not.toBeNull()
     await fireEvent.update(getByRole('textbox', { name: search.searchAriaLabel }), 'grc')
-    await waitFor(() => expect(status?.textContent?.trim()).toBe('1 result'))
+    await waitFor(() => expect(region()?.textContent?.trim()).toBe('1 result'))
     await fireEvent.update(getByRole('textbox', { name: search.searchAriaLabel }), 'zzzz-no-row')
-    await waitFor(() => expect(status?.textContent?.trim()).toBe('No results'))
+    await waitFor(() => expect(region()?.textContent?.trim()).toBe('No results'))
   })
 
   it('shows the all label on a facet trigger while nothing is picked', async () => {
@@ -355,6 +386,48 @@ describe('ListingIndexSection', () => {
 
     await fireEvent.click(getByRole('combobox', { name: 'Location' }))
     expect(document.body.querySelector('input[aria-label="Search location"]')).not.toBeNull()
+  })
+
+  it('shows the panel no-match state outside the listbox when the option search matches nothing', async () => {
+    const long = {
+      id: 'location',
+      label: 'Location',
+      allLabel: 'All locations',
+      options: [
+        'Austin',
+        'Boston',
+        'Chicago',
+        'Denver',
+        'Miami',
+        'Porto Alegre',
+        'Seattle',
+        'Tampa'
+      ].map((value) => ({ value, label: value }))
+    }
+    const { getByRole } = band({ facets: [facets[0], long] })
+
+    await fireEvent.click(getByRole('combobox', { name: 'Location' }))
+    const field = document.body.querySelector<HTMLInputElement>(
+      'input[aria-label="Search location"]'
+    )!
+    const optionNames = () =>
+      Array.from(document.body.querySelectorAll('[role="option"]')).map((node) =>
+        node.textContent?.trim()
+      )
+
+    await fireEvent.update(field, 'bos')
+    expect(optionNames()).toEqual(['All locations', 'Boston'])
+
+    await fireEvent.update(field, 'zzz')
+    const state = await waitFor(() => {
+      const node = document.body.querySelector('[data-testid="select-content__list-state"]')
+      expect(node?.textContent).toContain('No results found.')
+      return node as HTMLElement
+    })
+    expect(optionNames()).toEqual([])
+    expect(state.closest('[role="listbox"]')).toBeNull()
+    expect(document.body.querySelector('[role="listbox"] [role="status"]')).toBeNull()
+    await expectNoA11yViolations(document.body.querySelector('[data-testid="select-content"]')!)
   })
 
   it('draws a row mark in the table and the phone list', () => {

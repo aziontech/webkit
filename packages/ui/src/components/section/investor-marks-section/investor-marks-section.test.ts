@@ -88,6 +88,14 @@ describe('InvestorMarksSection', () => {
     })
   })
 
+  it('names each link by its investor alone when no linkLabel is set', () => {
+    const { getAllByRole } = render(InvestorMarksSection, { props: { items } })
+
+    getAllByRole('link').forEach((link, index) =>
+      expect(link.getAttribute('aria-label')).toBe(`${items[index].name} (opens in a new tab)`)
+    )
+  })
+
   it('says the link opens a new tab in the active locale', () => {
     const { getAllByRole } = render({
       render: () =>

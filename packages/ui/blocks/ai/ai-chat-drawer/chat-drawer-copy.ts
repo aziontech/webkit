@@ -10,6 +10,7 @@ export const CHAT_DRAWER_COPY = {
   retry: 'Retry',
 
   askAbout: (workload: string) => `Ask about ${workload}`,
+  askAnything: 'Ask the AI assistant',
   startDescription:
     'The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses.',
   disclaimer:

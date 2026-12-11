@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { serviceTopology, webAppResource } from '../blocks/resource-detail.sample'
 import { sampleResources } from '../blocks/table-view.sample'
 import type { TableViewResource } from '../blocks/table-view.vue'
+import { uniqueCopyName } from './copy-name'
 
 export type Resource = TableViewResource & {
   createdAt: Date
@@ -84,9 +85,10 @@ export function createResource(input: { name: string; domain: string; dnssec: bo
 export function cloneResource(id: string): Resource | undefined {
   const source = findResource(id)
   if (!source) return undefined
-  const taken = new Set(resources.value.map((item) => item.name))
-  let name = `${source.name}-copy`
-  for (let n = 2; taken.has(name); n += 1) name = `${source.name}-copy-${n}`
+  const name = uniqueCopyName(
+    source.name,
+    resources.value.map((item) => item.name)
+  )
   nextId += 1
   const now = new Date()
   const copy: Resource = {
@@ -105,6 +107,13 @@ export function cloneResource(id: string): Resource | undefined {
     ...resources.value.slice(index + 1)
   ]
   return copy
+}
+
+export function ensureResource(resource: Resource): Resource {
+  const found = findResource(resource.id)
+  if (found) return found
+  resources.value = [...resources.value, { ...resource, domains: [...resource.domains] }]
+  return resource
 }
 
 export function updateResource(id: string, patch: Partial<Resource>) {

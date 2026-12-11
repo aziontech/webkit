@@ -34,12 +34,12 @@
   <IconButton
     data-slot="dialog-close"
     v-if="ctx"
+    v-bind="attrs"
     icon="az az-x"
     variant="outline"
     size="small"
     :ariaLabel="props.ariaLabel || t('dialog.close')"
     :data-testid="testId"
-    :class="attrs.class"
     @click="onClick"
   />
 </template>

@@ -138,7 +138,7 @@ export function areaPath(
     .join('')
 }
 
-export type BarEnd = 'top' | 'right' | 'left'
+export type BarEnd = 'top' | 'bottom' | 'right' | 'left'
 
 export function barPath(
   x: number,
@@ -149,9 +149,10 @@ export function barPath(
   end: BarEnd = 'top'
 ): string {
   if (width <= 0 || height <= 0) return ''
+  const vertical = end === 'top' || end === 'bottom'
   const r = Math.max(
     0,
-    Math.min(radius, end === 'top' ? width / 2 : height / 2, end === 'top' ? height : width)
+    Math.min(radius, vertical ? width / 2 : height / 2, vertical ? height : width)
   )
   const x0 = round(x)
   const y0 = round(y)
@@ -159,6 +160,9 @@ export function barPath(
   const y1 = round(y + height)
   if (end === 'top') {
     return `M${x0},${y1}L${x0},${round(y + r)}Q${x0},${y0} ${round(x + r)},${y0}L${round(x1 - r)},${y0}Q${x1},${y0} ${x1},${round(y + r)}L${x1},${y1}Z`
+  }
+  if (end === 'bottom') {
+    return `M${x0},${y0}L${x1},${y0}L${x1},${round(y1 - r)}Q${x1},${y1} ${round(x1 - r)},${y1}L${round(x0 + r)},${y1}Q${x0},${y1} ${x0},${round(y1 - r)}Z`
   }
   if (end === 'right') {
     return `M${x0},${y0}L${round(x1 - r)},${y0}Q${x1},${y0} ${x1},${round(y + r)}L${x1},${round(y1 - r)}Q${x1},${y1} ${round(x1 - r)},${y1}L${x0},${y1}Z`

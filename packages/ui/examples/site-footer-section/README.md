@@ -22,7 +22,7 @@ Add this entry to the `sections` array of the page JSON. `_id` picks the block a
 - `ariaLabel` names the footer landmark, `homeAriaLabel` the Azion mark and `languageAriaLabel` the language select, for assistive tech.
 - `columns[]` are the link columns, each a `title` and its `links[]` (`label`, `href`, and `target: '_blank'` for a link that leaves the site: it opens in a new tab and closes on the external-link glyph, like `Status` here).
 - `socials[]` are the profile icon buttons, each an `icon`, a `label` for assistive tech and an `href`.
-- `statusLabel` is the line beside the language select, and `languages[]` are the select's options as the reader sees them; the first one is selected.
+- `statusLabel` is the line beside the language select; `statusSeverity` colours its dot with the live status (`success` when every system is up), and without it the line shows a neutral glyph and claims no status. `languages[]` are the select's options as the reader sees them; the first one is selected.
 
 Example:
 

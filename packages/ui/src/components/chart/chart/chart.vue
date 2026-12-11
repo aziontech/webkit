@@ -248,6 +248,7 @@
 <template>
   <ChartFrame
     v-bind="$attrs"
+    data-slot="chart"
     data-plain-ground
     :data-testid="testId"
     :data-orientation="orientation"

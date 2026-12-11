@@ -158,6 +158,30 @@ describe('LogoWallSection', () => {
     expect(getByRole('link', { name: PRIMARY_NAME })).toHaveAttribute('href', primaryAction.href)
   })
 
+  it('renders no button for an action without a label or a link', () => {
+    const buttons = (props: Record<string, unknown>) => {
+      const { container, unmount } = band(props)
+      const count = container.querySelectorAll('[data-testid="button"]').length
+      unmount()
+      return count
+    }
+
+    const none = buttons({ primaryAction: undefined, secondaryAction: undefined })
+    expect(
+      buttons({
+        primaryAction: { label: '', href: '' },
+        secondaryAction: { label: 'Talk to sales', href: '' }
+      })
+    ).toBe(none)
+    expect(
+      buttons({
+        variant: 'quote',
+        primaryAction: { label: '', href: '' },
+        secondaryAction: { label: 'Talk to sales', href: '' }
+      })
+    ).toBe(buttons({ variant: 'quote', primaryAction: undefined, secondaryAction: undefined }))
+  })
+
   it('renders no quote and no link when they are omitted', () => {
     const { queryByText, queryByRole } = render(LogoWallSection, {
       props: { title: TITLE, logos }

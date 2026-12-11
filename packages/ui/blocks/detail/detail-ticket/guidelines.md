@@ -34,7 +34,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### E. Composer footer — `FileTokenGroup`, `Tooltip`, `IconButton`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Button`, `SplitButton` (required)
 
-`parts/composer-footer.vue` in the editor's `footer` slot. The attached files first, as a removable horizontal `FileTokenGroup` on their own line. Then Attach files (a ghost `IconButton` with its `Tooltip`, opening the system picker through `useFilePicker`), Insert response (a ghost `Button` opening a menu of saved replies; picking one appends its text to the draft) and, at the inline end, `SplitButton` Send with Send and set Pending and Send and set Solved, or Add note (a secondary `Button` with a lock glyph) for a note. Send and Add note are disabled while the draft holds no text and no file.
+`parts/composer-footer.vue` in the editor's `footer` slot. The attached files first, as a removable horizontal `FileTokenGroup` on their own line. Then Attach files (a ghost `IconButton` with its `Tooltip`, opening the system picker through `useFilePicker`), Insert response (a ghost `Button` opening a menu of saved replies; picking one appends its text to the draft) and, at the inline end, `SplitButton` Send with Send and set Pending and Send and set Solved, or Add note (a secondary `Button` with a lock glyph) for a note. Send and Add note are disabled while the draft holds no text and no file. `⌘ Enter` (`Ctrl Enter` off Apple) sends the reply or adds the note while focus is in the composer and the draft can go; the key shows in a `Kbd` beside Send and inside Add note (which also carries `aria-keyshortcuts`), and all of it follows the keyboard-shortcuts switch.
 
 ### F. Properties — `Card`, `Field`, `Select`, `Avatar`, `MultiSelect`, `Skeleton` (required)
 
@@ -149,6 +149,7 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 - No `main` or landmark of its own: `ConsoleLayout` owns them. Headings: the subject is the only h1; Conversation, the composer (Reply or Internal note, hidden), Properties, Requester and Activity are h2. The side column is an `aside` named Ticket details.
 - Focus order: Merge and More in the header, the thread (Show earlier messages, the quoted-text toggles), the composer (Message type, Cc, the editor and its toolbar, Attach files, Insert response, Send and its menu), then Properties, View customer profile and the activity.
+- Keyboard: `⌘ Enter` in the composer is the primary action (Send, or Add note), registered with `useShortcuts` so it is listed under `?` and turns off with the shortcuts switch.
 - Announcements: the viewing line is a polite status; Send and Add note announce their busy state; a failed send is the `Alert`; a successful send comes from the app's toast. Switching to Internal note renames the composer and describes the editor with the lock line.
 - Presence is part of each avatar's accessible name (`Sam Lee, online`). Priority and status are text, never colour alone.
 - Names keep their own direction (`bdi`) and the ticket number and addresses read left to right (`dir="ltr"`) inside a right-to-left page.

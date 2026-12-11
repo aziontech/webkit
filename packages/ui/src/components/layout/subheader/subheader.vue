@@ -5,7 +5,7 @@
   import * as en from '../../../locales/en'
   import CopyButton from '../../action/copy-button/copy-button.vue'
 
-  /** Heading scale: medium for a band heading, small for the smallest heading, a band nested inside another. */
+  /** Kept for compatibility: both sizes render the title at the console title step (CT-1). */
   export type SubheaderSize = 'small' | 'medium'
 
   defineOptions({

@@ -245,4 +245,26 @@ describe('ContactHubSection', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('opens new-tab lane buttons in a new tab and says so', () => {
+    const { getByRole } = band({
+      lanes: [
+        {
+          ...lanes[0],
+          action: { ...lanes[0].action, target: '_blank' },
+          secondaryAction: {
+            label: 'See pricing',
+            href: 'https://example.com/pricing',
+            target: '_blank'
+          }
+        }
+      ]
+    })
+
+    for (const name of ['Talk to sales (opens in a new tab)', 'See pricing (opens in a new tab)']) {
+      const link = getByRole('link', { name })
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
 })

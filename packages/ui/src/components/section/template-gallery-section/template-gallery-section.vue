@@ -11,7 +11,8 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import Marquee from '../../marketing/marquee/marquee.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
-  import { useNewTabName } from '../lib/use-new-tab-name'
+  import { sectionActions } from '../lib/section-actions'
+  import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
   import SectionHatch from '../parts/section-hatch.vue'
 
@@ -82,7 +83,6 @@
   })
 
   const attrs = useAttrs()
-  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'template-gallery-section'
@@ -94,7 +94,7 @@
 
   const fitsWithoutScroll = computed(() => cards.value.length <= 4)
 
-  const hasActions = computed(() => Boolean(props.primaryAction || props.secondaryAction))
+  const actions = computed(() => sectionActions(props.primaryAction, props.secondaryAction))
 
   const DEPLOY_BUTTON_CLASS =
     'z-1 mt-auto self-start group-hover/template:before:opacity-100 group-active/template:after:opacity-100 group-hover/template:[&_[data-animated]]:translate-x-0.5 ' +
@@ -224,35 +224,10 @@
         </div>
       </template>
       <template
-        v-if="hasActions"
+        v-if="actions.length > 0"
         #actions
       >
-        <Button
-          key="primaryAction"
-          v-if="primaryAction"
-          :label="primaryAction.label"
-          :href="primaryAction.href"
-          :target="primaryAction.target"
-          :aria-label="newTabName(primaryAction)"
-          variant="secondary"
-          size="large"
-          :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
-          icon-position="trailing"
-          :animated="Boolean(primaryAction.trailing)"
-        />
-        <Button
-          key="secondaryAction"
-          v-if="secondaryAction"
-          :label="secondaryAction.label"
-          :href="secondaryAction.href"
-          :target="secondaryAction.target"
-          :aria-label="newTabName(secondaryAction)"
-          variant="outline"
-          size="large"
-          :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
-          icon-position="trailing"
-          :animated="Boolean(secondaryAction.trailing)"
-        />
+        <SectionActions :actions="actions" />
       </template>
     </MediaSplit>
 

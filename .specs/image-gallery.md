@@ -6,8 +6,8 @@ status: implemented
 spec_version: 4
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-04
-checksum: ced83b35a336956d67fe8f1c28bbd422c25ac2414b9eae0e216542681a51996a
+last_updated: 2026-12-11
+checksum: a8293e12d78fc04deb81fac63368e12cabce3f31f16d6395c410238095e89495
 ---
 
 # ImageGallery — Component Spec
@@ -88,7 +88,7 @@ The images of one response: a responsive grid of thumbnails that opens one image
 | `data`     | `string` | Optional base64 image data, used when `src` is empty; a value that already starts with `data:` is used as is. |
 | `mimeType` | `string` | Optional media type of `data` (`image/png`, `image/jpeg`); empty means `image/png`.                           |
 | `alt`      | `string` | Optional alternative text; empty uses the position (`Image 2 of 4`).                                          |
-| `fileName` | `string` | Optional name the download is saved under; empty uses `image-<position>.<extension of the media type>`.       |
+| `fileName` | `string` | Optional name the download is saved under; empty uses the file name at the end of `src` (decoded, or as written when its percent-encoding is malformed), else `image-<position>.<extension of the media type>`. |
 
 ## Events
 
@@ -200,6 +200,7 @@ The component has no `variant` or `size`; its axes are the number of images and 
 - Single — one image, capped width.
 - Loading — generating: one image arrived, placeholders up to `expectedCount` 4.
 - Error — the generation failed, with the app's message and Try again.
+- Empty — no images: the empty state in place of the grid.
 - Base64 — images from base64 data with their media type (the shape of a model's image part).
 
 ## Constraints — DO NOT

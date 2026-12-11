@@ -25,7 +25,7 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import type { DnsZoneDetailRecord } from '../detail-dns-zone.vue'
   import { DNS_ZONE_COPY, type DnsZoneCopy } from '../dns-zone-copy'
@@ -43,6 +43,9 @@
   const rows = defineModel<DnsZoneDetailRecord[]>('records', { required: true })
 
   const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
+  const sourceId = useId()
+  const textId = useId()
+  const previewId = useId()
 
   const zoneText = ref(sampleZoneFile)
   const zoneSource = ref(copy.value.pastedSource)
@@ -157,11 +160,11 @@
           </DrawerDescription>
 
           <section
-            aria-labelledby="zone-import-source"
+            :aria-labelledby="sourceId"
             class="flex flex-col gap-(--spacing-sm)"
           >
             <h3
-              id="zone-import-source"
+              :id="sourceId"
               class="m-0 text-label-md text-(--text-default)"
             >
               {{ copy.zoneFileHeading }}
@@ -185,11 +188,11 @@
             </FileDropzone>
             <FieldError v-if="dropError">{{ dropError }}</FieldError>
             <Field>
-              <Field.Label for="zone-import-text">
+              <Field.Label :for="textId">
                 <span class="text-(--text-muted)">{{ copy.pasteLabel }}</span>
               </Field.Label>
               <Textarea
-                id="zone-import-text"
+                :id="textId"
                 v-model="zoneText"
                 class="w-full"
                 :rows="8"
@@ -201,12 +204,12 @@
           </section>
 
           <section
-            aria-labelledby="zone-import-preview"
+            :aria-labelledby="previewId"
             class="flex flex-col gap-(--spacing-sm)"
           >
             <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-xs)">
               <h3
-                id="zone-import-preview"
+                :id="previewId"
                 class="m-0 text-label-md text-(--text-default)"
               >
                 {{ copy.previewHeading }}

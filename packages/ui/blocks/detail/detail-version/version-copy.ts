@@ -55,6 +55,8 @@ export const VERSION_COPY = {
   saveAndDeploy: 'Save and deploy',
   saveAndBuild: 'Save and build',
   save: 'Save',
+  saveDescriptionShortcut: 'Save the description',
+  historyShortcutGroup: 'Version history',
   creatingVersion: 'Creating new version…',
   revertingTo: (name: string) => `Reverting to ${name}…`,
   viewingUnknown: 'Viewing a version in an unknown state',

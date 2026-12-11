@@ -16,7 +16,7 @@
   export interface KeyValueListProps {
     /** How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row. */
     variant?: KeyValueListVariant
-    /** Columns at full width; collapses to one column below md and to two at md when set to 3 or 4. */
+    /** Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`. */
     columns?: KeyValueListColumns
     /** Replaces every value with a skeleton while the data loads; labels stay visible. */
     loading?: boolean

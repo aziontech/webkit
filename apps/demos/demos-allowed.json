@@ -36,7 +36,10 @@
     "src/lib/site-links.ts": "Maps the azion.com URLs of the site samples to the pages this demo serves (pricing, blog, contact, the product, docs); no UI.",
     "src/lib/store.ts": "Mock resource store seeded with sample records.",
     "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples.",
-    "src/lib/products.ts": "Mock build products store: deployments, applications, domains, connectors, custom pages and marketplace integrations seeded from the block samples; no UI."
+    "src/lib/products.ts": "Mock build products store: deployments, applications, domains, connectors, custom pages and marketplace integrations seeded from the block samples; no UI.",
+    "src/lib/mock-request.ts": "useMockRequest: the loading flag and timer of a mock request (refresh, save), cleared with the page; no UI.",
+    "src/lib/copy-name.ts": "uniqueCopyName: the next free '<name>-copy-N' for a duplicated record; no UI.",
+    "src/lib/download.ts": "downloadFile: saves a text file the mock built (a .pem, a file's contents) through a Blob link; no UI."
   },
   "seeds": {
     "settings-team": {

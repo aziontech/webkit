@@ -6,6 +6,7 @@
   import Module from '../../layout/module/module.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import CallToAction from '../../marketing/call-to-action/call-to-action.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionHatch from '../parts/section-hatch.vue'
 
   defineOptions({
@@ -117,6 +118,7 @@
   )
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'closing-call-to-action-section'
@@ -188,6 +190,8 @@
                 v-if="primaryAction"
                 :label="primaryAction.label"
                 :href="primaryAction.href"
+                :target="primaryAction.target"
+                :aria-label="newTabName(primaryAction)"
                 variant="secondary"
                 size="large"
                 :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
@@ -199,6 +203,8 @@
                 v-if="secondaryAction"
                 :label="secondaryAction.label"
                 :href="secondaryAction.href"
+                :target="secondaryAction.target"
+                :aria-label="newTabName(secondaryAction)"
                 variant="outline"
                 size="large"
                 :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"

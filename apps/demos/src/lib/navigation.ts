@@ -9,6 +9,8 @@ const DEMO_ITEMS: Record<string, ConsoleLayoutNavItem[]> = {
   Build: [{ id: 'resources', label: 'Resources', icon: 'az az-box', href: '/resources' }]
 }
 
+const DEMO_LABELS: Record<string, string> = { 'settings-sessions': 'Sign-in history' }
+
 const SUPPORT: ConsoleLayoutNavGroup = {
   label: 'Support',
   items: [
@@ -30,6 +32,7 @@ function withDemo(group: ConsoleLayoutNavGroup): ConsoleLayoutNavGroup {
 function inApp(item: ConsoleLayoutNavItem): ConsoleLayoutNavItem {
   return {
     ...item,
+    ...(DEMO_LABELS[item.id] ? { label: DEMO_LABELS[item.id] } : {}),
     ...(item.href ? { href: appHref(item.href) } : {}),
     ...(item.groups ? { groups: item.groups.map(withDemo) } : {}),
     ...(item.children ? { children: item.children.map(inApp) } : {})

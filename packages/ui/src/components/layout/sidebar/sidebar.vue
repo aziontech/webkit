@@ -32,16 +32,23 @@
   export type SidebarCollapsible = 'offcanvas' | 'icon'
 
   export interface SidebarProps {
+    /** Accessible name for the navigation landmark. Empty uses the locale catalog (`Sidebar`). */
     ariaLabel?: string
+    /** Adds the drag handle on the trailing edge; dragging past the minimum collapses the rail. */
     resizable?: boolean
     /** Adds the collapse trigger; true or offcanvas takes a collapsed sidebar out of the layout, icon keeps an icon rail. */
     collapsible?: boolean | SidebarCollapsible
     /** Lets Cmd+B or Ctrl+B toggle the collapsed state while the sidebar is collapsible. */
     shortcut?: boolean
+    /** Theme container token the sized width is clamped up to, read off the document at runtime. */
     minWidthToken?: string
+    /** Theme container token the sized width is clamped down to, read off the document at runtime. */
     maxWidthToken?: string
+    /** Accessible name for the collapse trigger. Empty uses the locale catalog (`Collapse sidebar`). */
     collapseAriaLabel?: string
+    /** Accessible name for the control and the grab bar that bring a collapsed rail back. Empty uses the locale catalog (`Expand sidebar`). */
     expandAriaLabel?: string
+    /** Accessible name for the drag handle separator. Empty uses the locale catalog (`Resize sidebar`). */
     resizeAriaLabel?: string
   }
 
@@ -242,6 +249,7 @@
 <template>
   <nav
     :ref="setRailEl"
+    data-slot="sidebar"
     v-bind="$attrs"
     :aria-label="labels.root"
     :class="rootClass"
@@ -313,7 +321,7 @@
               :aria-keyshortcuts="keyShortcuts"
               variant="outline"
               size="small"
-              :data-testid="`${testId}__${rail ? 'expand-button' : 'collapse'}`"
+              :data-testid="`${testId}__${rail ? 'expand' : 'collapse'}`"
               @click="collapsed = !rail"
             />
           </Tooltip>
@@ -350,7 +358,7 @@
       :aria-label="labels.root"
       :data-resizing="resizing ? '' : undefined"
       :data-preview="previewing ? '' : undefined"
-      :data-testid="`${testId}__expand`"
+      :data-testid="`${testId}__expand-zone`"
       :class="EXPAND_CLASS"
       @pointerenter="startPreview"
       @pointerleave="endPreview"
@@ -381,7 +389,7 @@
             :ariaLabel="labels.expand"
             variant="outline"
             size="medium"
-            :data-testid="`${testId}__expand-button`"
+            :data-testid="`${testId}__expand`"
             @click="collapsed = false"
           />
         </Tooltip>

@@ -33,6 +33,11 @@
       "file": "empty.vue"
     },
     {
+      "name": "Error",
+      "summary": "The value failed to load: a dash, announced as Couldn't load with the reason. A tile with no `trend` keeps the height of a chartless tile; a tile with a trend keeps its band as a neutral gray curve marked Couldn't load, never No data, so a failed request never reads as an empty range.",
+      "file": "error.vue"
+    },
+    {
       "name": "NotEnoughData",
       "summary": "The trend has fewer than two points: the band draws a gray placeholder curve marked Not enough data instead of a single dot, and the figure stays where a sparkline tile has it.",
       "file": "not-enough-data.vue"

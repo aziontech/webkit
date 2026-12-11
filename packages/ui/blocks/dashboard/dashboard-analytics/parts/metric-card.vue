@@ -47,7 +47,7 @@
     blank?: boolean
     /** Disables Export CSV. */
     exportDisabled?: boolean
-    /** Why the card could not load; shows a danger alert with Retry. */
+    /** Why the card could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error?: string
     /** Text of the footer link; empty hides the footer. */
     footerLabel?: string

@@ -14,12 +14,12 @@
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
+  import { computed, nextTick, onMounted, onUnmounted, ref, useId, watchEffect } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from '../console-copy'
   import {
     sampleAccountTypes as accountTypes,
-    sampleSwitchAccounts as accounts,
+    sampleSwitchAccounts,
     type ShellConsoleSwitchAccount as Account
   } from '../sample'
   import ShellConsole from '../shell-console.vue'
@@ -28,6 +28,10 @@
   } from './account-switch-table.vue'
 
   export interface AccountSwitchProps {
+    /** The account tree the switch lists; left out, the sample accounts. */
+    accounts?: Account[]
+    /** The account list is loading: the table shows its loading rows. Load it when `open` turns true. */
+    loading?: boolean
     /** Why the account list failed to load; set, a danger alert with Retry replaces the table. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -35,6 +39,8 @@
   }
 
   const props = withDefaults(defineProps<AccountSwitchProps>(), {
+    accounts: undefined,
+    loading: false,
     error: '',
     labels: () => ({})
   })
@@ -42,20 +48,27 @@
   const emit = defineEmits<{
     'sign-out': [event: MouseEvent | KeyboardEvent]
     retry: [event: MouseEvent]
+    choose: [event: MouseEvent, account: Account]
   }>()
 
   const switchOpen = defineModel<boolean>('open', { default: false })
+  const activeKey = defineModel<string>('activeKey', { default: '' })
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
-  const childrenOf = (id: string | null) => accounts.filter((entry) => entry.parentId === id)
+  const knownAccounts = computed(() => props.accounts ?? sampleSwitchAccounts)
+  const accounts = computed(() => (props.loading || props.error ? [] : knownAccounts.value))
+  const childrenOf = (id: string | null) => accounts.value.filter((entry) => entry.parentId === id)
 
   const noAccount: Account = { id: '', clientId: '', name: '', type: 'workspace', parentId: null }
 
-  const currentAccountId = ref('2201')
-  const currentAccount = computed(
-    () => accounts.find((entry) => entry.id === currentAccountId.value) ?? accounts[0] ?? noAccount
-  )
+  const currentAccount = ref<Account>(noAccount)
+  watchEffect(() => {
+    const found = activeKey.value
+      ? knownAccounts.value.find((entry) => entry.id === activeKey.value)
+      : knownAccounts.value[0]
+    if (found) currentAccount.value = found
+  })
 
   const searchId = useId()
   const accountQuery = ref('')
@@ -107,34 +120,20 @@
     collapsed.value = next
   }
 
-  const accountsLoading = ref(false)
-  let loadTimer: ReturnType<typeof setTimeout> | undefined
-
-  const loadAccounts = () => {
-    accountsLoading.value = true
-    clearTimeout(loadTimer)
-    loadTimer = setTimeout(() => {
-      accountsLoading.value = false
-    }, 600)
-  }
-
   const openSwitch = () => {
     accountQuery.value = ''
     switchOpen.value = true
-    loadAccounts()
     nextTick(() => document.getElementById(searchId)?.focus())
   }
 
-  const chooseAccount = (row: Account) => {
+  const chooseAccount = (event: MouseEvent, row: Account) => {
     switchOpen.value = false
-    if (row.id === currentAccountId.value) {
+    if (row.id === currentAccount.value.id) {
       toast.info(copy.value.alreadyOnAccount(row.name))
       return
     }
-    currentAccountId.value = row.id
-    toast.success(copy.value.switchedToAccount(row.name), {
-      description: copy.value.accountIds(row.id, row.clientId)
-    })
+    const { id, clientId, name, type, parentId } = row
+    emit('choose', event, { id, clientId, name, type, parentId })
   }
 
   const isMac = () => /mac/i.test(navigator.platform || navigator.userAgent || '')
@@ -155,7 +154,6 @@
 
   onUnmounted(() => {
     document.removeEventListener('keydown', onShortcut)
-    clearTimeout(loadTimer)
   })
 </script>
 
@@ -260,11 +258,11 @@
               v-else
               v-model:query="accountQuery"
               :rows="accountRows"
-              :loading="accountsLoading"
-              :current-id="currentAccountId"
+              :loading="loading"
+              :current-id="currentAccount.id"
               :labels="labels"
               @toggle="(_event, row) => toggleAccount(row)"
-              @choose="(_event, row) => chooseAccount(row)"
+              @choose="chooseAccount"
             />
           </div>
         </PanelBody>

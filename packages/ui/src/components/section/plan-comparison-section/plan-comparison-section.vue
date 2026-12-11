@@ -240,7 +240,7 @@
               @update:open="resetPickerQuery"
             >
               <SelectTrigger :aria-label="pickerAriaLabel || undefined" />
-              <SelectContent>
+              <SelectContent :no-match="t('planComparisonSection.noMatch')">
                 <template #search>
                   <Input
                     v-model="pickerQuery"
@@ -263,13 +263,6 @@
                 >
                   {{ plan.name }}
                 </SelectItem>
-                <p
-                  v-if="matchingColumns.length === 0"
-                  role="status"
-                  class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
-                >
-                  {{ t('planComparisonSection.noMatch') }}
-                </p>
               </SelectContent>
             </Select>
           </th>

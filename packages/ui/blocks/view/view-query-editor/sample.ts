@@ -1,7 +1,8 @@
 import type {
   QueryEditorHistoryEntry,
   QueryEditorResult,
-  QueryEditorTable
+  QueryEditorTable,
+  QueryEditorTemplate
 } from './view-query-editor.vue'
 
 export const sampleSql = `CREATE TABLE IF NOT EXISTS customers (
@@ -196,14 +197,6 @@ export const sampleSelectResult: QueryEditorResult = {
       created_at: '2026-07-21 08:15:02'
     }
   ]
-}
-
-/** One SQL quick template. */
-export interface QueryEditorTemplate {
-  title: string
-  description: string
-  icon: string
-  sql: string
 }
 
 export const sampleTemplates: QueryEditorTemplate[] = [

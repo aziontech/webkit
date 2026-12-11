@@ -67,7 +67,7 @@
   }
 
   /** Where an open alert stands. */
-  export type AlertsDashboardAlertStatus = 'Open' | 'Investigating'
+  export type AlertsDashboardAlertStatus = 'open' | 'investigating'
 
   /** One row of Open alerts. */
   export interface AlertsDashboardAlert {
@@ -81,8 +81,8 @@
     title: string
     /** The entity it names. */
     entity: string
-    /** When it was opened, already formatted. */
-    opened: string
+    /** When it was opened, as an ISO 8601 string or a Date; the table formats it for the locale. */
+    opened: string | Date
     /** Where it stands. */
     status: AlertsDashboardAlertStatus
   }
@@ -107,7 +107,7 @@
     alerts?: AlertsDashboardAlert[]
     /** The period is loading: every region shows its skeleton. */
     loading?: boolean
-    /** Why the period could not load, after the name of each region in its danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every region shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: AlertsDashboardLabels
@@ -305,7 +305,6 @@
           :span="8"
           :title="copy.alertsPerDay"
           :hint="copy.alertsPerDayHint"
-          :region="copy.alertsPerDayRegion"
           :error="error"
         >
           <Chart
@@ -342,7 +341,6 @@
           :span="4"
           :title="copy.byType"
           :hint="copy.byTypeHint"
-          :region="copy.byTypeRegion"
           :error="error"
         >
           <BarList
@@ -358,7 +356,6 @@
           :span="8"
           :title="copy.highestRisk"
           :hint="copy.highestRiskHint"
-          :region="copy.highestRiskRegion"
           :error="error"
         >
           <EntityTable
@@ -372,7 +369,6 @@
           :span="12"
           :title="copy.openAlerts"
           :hint="copy.openAlertsHint"
-          :region="copy.openAlertsRegion"
           :error="error"
         >
           <OpenAlertTable

@@ -39,6 +39,13 @@
 
   const props = withDefaults(defineProps<FunctionsInstancesTabProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    /** Refresh was pressed above the list. */
+    refresh: [event: MouseEvent]
+    /** Columns was pressed above the list. */
+    columns: [event: MouseEvent]
+  }>()
+
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
 
   const CREATE_FUNCTION = '__create-function__'
@@ -196,6 +203,8 @@
             :table="tableEl"
             csv-filename="web-app-functions-instances.csv"
             :labels="labels"
+            @refresh="(event) => emit('refresh', event)"
+            @columns="(event) => emit('columns', event)"
           />
           <Card :padded="false">
             <template #default>

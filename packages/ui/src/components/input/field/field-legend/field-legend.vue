@@ -34,7 +34,10 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-legend')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-legend'
+  })
   const id = typeof attrs['id'] === 'string' ? attrs['id'] : `field-legend-${useId()}`
   const fieldSet = inject(FieldSetInjectionKey, null)
   if (fieldSet) onBeforeUnmount(fieldSet.register('legend', id))

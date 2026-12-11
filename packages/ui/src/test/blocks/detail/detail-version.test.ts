@@ -6,6 +6,7 @@ import { type Component, defineComponent, h } from 'vue'
 import DetailVersion, {
   type VersionDetailVersion
 } from '../../../../blocks/detail/detail-version/detail-version.vue'
+import ListControls from '../../../../blocks/detail/detail-version/parts/list-controls.vue'
 import { sampleResource } from '../../../../blocks/detail/detail-version/sample'
 import Deployed from '../../../../blocks/detail/detail-version/variants/deployed.vue'
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
@@ -397,5 +398,17 @@ describe('detail-version read-only Settings tab', () => {
     expect(tab.queryByText('Read-only')).toBeNull()
     expect(tab.getAllByRole('switch').length).toBeGreaterThan(5)
     expect(tab.getByRole('textbox', { name: 'Name' })).toBeTruthy()
+  })
+})
+
+describe('detail-version list controls', () => {
+  it('reports Refresh and Columns to the parent', async () => {
+    const view = render(ListControls, {
+      props: { search: '', searchLabel: 'Search', table: null, csvFilename: 'list.csv' }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    expect(view.emitted<unknown[]>('refresh')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('columns')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 })

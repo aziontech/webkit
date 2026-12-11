@@ -5,6 +5,7 @@ import { userEvent as browserEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 
 import Default from '../../../../examples/data-grid/default.vue'
+import EmptyExample from '../../../../examples/data-grid/empty.vue'
 import Readonly from '../../../../examples/data-grid/readonly.vue'
 import RowSelection from '../../../../examples/data-grid/row-selection.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
@@ -171,6 +172,29 @@ describe('DataGrid', () => {
     expect(document.activeElement).toBe(cell(0, 'name'))
     await userEvent.tab({ shift: true })
     expect(grid.contains(document.activeElement)).toBe(false)
+  })
+
+  it('moves a page with PageUp and PageDown and never moves down on PageUp from the header', async () => {
+    const { view, cell } = mount()
+    cell(2, 'plan').focus()
+    await userEvent.keyboard('{PageUp}')
+    expect(document.activeElement).toBe(cell(0, 'plan'))
+    await userEvent.keyboard('{ArrowUp}')
+    const head = view.getByTestId('data-grid__head-plan')
+    expect(document.activeElement).toBe(head)
+    await userEvent.keyboard('{PageUp}')
+    expect(document.activeElement).toBe(head)
+    await userEvent.keyboard('{PageDown}')
+    expect(document.activeElement).toBe(cell(2, 'plan'))
+  })
+
+  it('renders the Empty example: the header stays and the empty state sits outside the rows', async () => {
+    const view = render(EmptyExample)
+    const grid = view.getByRole('grid', { name: 'Customers' })
+    expect(view.getAllByRole('columnheader')).toHaveLength(3)
+    expect(grid.getAttribute('aria-rowcount')).toBe('1')
+    expect(await view.findByText('No rows yet')).toBeTruthy()
+    await expectNoA11yViolations(view.container)
   })
 
   it('reaches a resize handle with Enter on its header and returns with Escape', async () => {

@@ -43,7 +43,7 @@ describe('CopyPromptButton', () => {
     ])
     expect(marks.querySelector('i')).toHaveClass('az', 'az-claude')
     expect(getByRole('button')).toHaveAccessibleDescription(
-      'Works with Claude, ChatGPT, Gemini, Cursor'
+      'Works with Claude, ChatGPT, Gemini, and Cursor'
     )
   })
 
@@ -140,10 +140,10 @@ describe('CopyPromptButton', () => {
     expect(spy).toHaveBeenCalledWith(PROMPT)
     const button = getByRole('button', { name: 'Copied' })
     expect(button).toHaveAttribute('data-state', 'copied')
-    expect(getByTestId('copy-prompt-button__status')).toMatchTextContent('Copied')
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
+    expect(getByTestId('copy-prompt-button__frame').querySelector('[role="status"]')).toBeNull()
     await vi.advanceTimersByTimeAsync(2100)
     await waitFor(() => expect(button).toHaveAttribute('data-state', 'idle'))
-    expect(getByTestId('copy-prompt-button__status')).toMatchTextContent('')
     vi.useRealTimers()
   })
 
@@ -166,6 +166,23 @@ describe('CopyPromptButton', () => {
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('data-disabled')
     expect(button).not.toHaveAttribute('data-theme')
+    await fireEvent.click(button)
+    expect(spy).not.toHaveBeenCalled()
+    expect(emitted('copy')).toBeUndefined()
+  })
+
+  it('stays focusable with a disabled reason, shows it as the title and does not copy', async () => {
+    const spy = mockClipboard()
+    const { getByRole, emitted } = render(CopyPromptButton, {
+      props: { value: PROMPT, disabled: true, disabledReason: 'Sign in to copy the prompt' }
+    })
+    const button = getByRole('button')
+    expect(button.hasAttribute('disabled')).toBe(false)
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveAttribute('title', 'Sign in to copy the prompt')
+    expect(button).toHaveAttribute('data-disabled')
+    button.focus()
+    expect(document.activeElement).toBe(button)
     await fireEvent.click(button)
     expect(spy).not.toHaveBeenCalled()
     expect(emitted('copy')).toBeUndefined()
@@ -198,7 +215,7 @@ describe('CopyPromptButton', () => {
     })
     const { getByRole } = render(InProvider)
     expect(getByRole('button', { name: 'Copiar prompt' })).toHaveAccessibleDescription(
-      'Funciona com Claude, ChatGPT, Gemini, Cursor'
+      'Funciona com Claude, ChatGPT, Gemini e Cursor'
     )
   })
 

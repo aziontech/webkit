@@ -23,6 +23,11 @@
       "file": "error.vue"
     },
     {
+      "name": "Empty",
+      "summary": "No images: the gallery shows its empty state in place of the grid.",
+      "file": "empty.vue"
+    },
+    {
       "name": "Base64",
       "summary": "Images from base64 `data` and their `mimeType`, the shape of an image part a model returns.",
       "file": "base64.vue"

@@ -40,7 +40,10 @@
 
   const { controlId, describedBy, controlState } = useFieldAttrs(props)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'input-group-input')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'input-group-input'
+  })
 
   const autofillHints = computed(() =>
     passwordManagerHints({ autocomplete: props.autocomplete, readonly: props.readonly })

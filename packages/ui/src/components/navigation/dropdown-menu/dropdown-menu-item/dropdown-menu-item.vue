@@ -12,9 +12,11 @@
   } from 'vue'
 
   import {
+    commandShortcutKeys,
     isMac as platformIsMac,
     shortcutLabel
   } from '../../../../composables/use-menu-root/lib/command-keys'
+  import { toAriaKeyshortcuts } from '../../../../composables/use-shortcuts/lib/keys'
   import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -110,6 +112,11 @@
     isMac.value = platformIsMac()
   })
   const commandLabel = computed(() => shortcutLabel(props.command, isMac.value))
+  const ariaKeyshortcuts = computed(() =>
+    hasCommand.value && !props.disabled
+      ? toAriaKeyshortcuts(commandShortcutKeys(props.command)) || undefined
+      : undefined
+  )
   const linkHref = computed(() => safeHref(props.href))
   const isLink = computed(() => linkHref.value !== null && !props.disabled)
   const newTab = computed(() => isLink.value && props.target === '_blank')
@@ -217,6 +224,7 @@
       :aria-disabled="disabled || undefined"
       :aria-labelledby="hasDescription ? labelId : undefined"
       :aria-describedby="describedBy"
+      :aria-keyshortcuts="ariaKeyshortcuts"
       :title="reason || undefined"
       :data-testid="testId"
       data-slot="dropdown-menu-item"
@@ -296,6 +304,7 @@
       <span
         v-else-if="hasCommand"
         :data-testid="`${testId}__command`"
+        aria-hidden="true"
         class="flex shrink-0 items-center text-label-sm text-(--text-muted) pointer-coarse:hidden"
       >
         <kbd

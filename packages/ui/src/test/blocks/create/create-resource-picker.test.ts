@@ -64,9 +64,13 @@ describe('create-resource-picker', () => {
     expect(screen.getByRole('status').textContent).toBe('10 of 19 projects')
   })
 
-  it('shows skeleton rows instead of the sample while loading with no projects', () => {
-    render(CreateResourcePicker, { props: { loading: true } })
-    expect(screen.queryByText('web-app')).toBeNull()
+  it('keeps the sample and the Existing mode when loading or error is set without projects', () => {
+    const view = render(CreateResourcePicker, { props: { loading: true } })
+    expect(screen.getByText('web-app')).toBeTruthy()
+    view.unmount()
+    render(CreateResourcePicker, { props: { error: 'Select a project.' } })
+    expect(screen.getByText('web-app')).toBeTruthy()
+    expect(screen.getByText('Select a project.')).toBeTruthy()
   })
 })
 

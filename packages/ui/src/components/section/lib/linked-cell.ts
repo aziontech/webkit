@@ -20,10 +20,11 @@ export interface LinkedCellAttrs {
   class: string
 }
 
-const LINKED_CELL_CLASS =
+export const LINKED_FILL_CLASS =
   'relative isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 ' +
-  'before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance hover:before:opacity-100 focus-visible:before:opacity-100 ' +
-  'focus-ring-inset motion-reduce:before:transition-none'
+  'before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance motion-reduce:before:transition-none'
+
+const LINKED_CELL_CLASS = `${LINKED_FILL_CLASS} hover:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
 export const LINKED_SURFACE_CLASS =
   'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) has-[a:focus-visible]:bg-(--bg-hover) motion-reduce:transition-none'

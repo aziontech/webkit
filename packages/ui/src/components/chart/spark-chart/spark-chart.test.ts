@@ -62,6 +62,20 @@ describe('SparkChart', () => {
     expect(marks.every((bar) => bar.getAttribute('fill') === 'var(--chart-series-1)')).toBe(true)
   })
 
+  it('rounds a negative bar at its free end and grows it from the baseline', () => {
+    const edgeOf = (d: string) => {
+      const ys = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((match) => Number(match[2]))
+      const control = Number(/Q-?[\d.]+,(-?[\d.]+)/.exec(d)?.[1])
+      return control === Math.max(...ys) ? 'bottom' : control === Math.min(...ys) ? 'top' : 'none'
+    }
+    const [up, down] = paths(mount({ type: 'bar', values: [4, -3] }).getByTestId('spark-chart'))
+    expect(edgeOf(up?.getAttribute('d') ?? '')).toBe('top')
+    expect(up?.hasAttribute('data-negative')).toBe(false)
+    expect(edgeOf(down?.getAttribute('d') ?? '')).toBe('bottom')
+    expect(down?.hasAttribute('data-negative')).toBe(true)
+    expect(down?.getAttribute('class')).toContain('data-[negative]:origin-top')
+  })
+
   it('leaves no bar where a value is null', () => {
     const bars = paths(
       mount({ type: 'bar', values: [4, 6, null, 8, 5] }).getByTestId('spark-chart')

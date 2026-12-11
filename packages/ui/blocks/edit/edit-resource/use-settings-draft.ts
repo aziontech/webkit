@@ -1,45 +1,58 @@
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
-import { type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  nextTick,
+  reactive,
+  toValue,
+  watch
+} from 'vue'
 
 export interface UseSettingsDraftOptions<T> {
   /** Unsaved edits the form opens with on top of the record, so it starts dirty. */
   draft?: Partial<T>
-  /** Opens with the save already in flight. */
-  saving?: boolean
-  /** How long the sample save takes, in milliseconds. */
-  delay?: number
+  /** The app's save request is in flight: the form locks until it ends. */
+  loading?: MaybeRefOrGetter<boolean>
+  /** Why the app's save failed; the edits are kept and the form stays dirty. */
+  error?: MaybeRefOrGetter<string>
   /** Checks the form before a save; false stops it. */
   validate?: () => boolean
-  /** Runs when the save request starts. */
+  /** Hands a valid form to the app, which sends the save. */
+  submit?: (event: Event, values: T) => void
+  /** Runs when the save is handed to the app. */
   onStart?: () => void
-  /** Runs once the save landed and the form is the new baseline. */
+  /** Runs once the app's save ended without an error and the form is the new baseline. */
   onSaved?: () => void
+  /** Runs when the app's save ended with an error. */
+  onFailed?: (message: string) => void
 }
 
 export interface UseSettingsDraftReturn<T> {
   /** The editable copy of the record. */
   form: T
   /** The save is in flight. */
-  saving: Readonly<Ref<boolean>>
+  saving: ComputedRef<boolean>
   /** The form differs from the last saved record. */
   dirty: ComputedRef<boolean>
-  /** Validates, then saves. */
-  save: () => void
-  /** Saves again without validating, as a Retry or Redeploy action does. */
-  commit: () => void
+  /** Validates, then hands the form to the app. */
+  save: (event?: Event) => void
+  /** Hands the form to the app again without validating, as a Retry or Redeploy action does. */
+  commit: (event?: Event) => void
   /** Puts the last saved record back. */
   discard: () => void
   /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
   leave: UseUnsavedChangesReturn<T>
 }
 
+const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
 export function useSettingsDraft<T extends object>(
   record: T,
   options: UseSettingsDraftOptions<T> = {}
 ): UseSettingsDraftReturn<T> {
-  const form = reactive(JSON.parse(JSON.stringify(record)) as T) as T
-  const saving = ref(options.saving ?? false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const form = reactive(copyOf(record)) as T
+  const saving = computed(() => toValue(options.loading) ?? false)
 
   const settled = () =>
     new Promise<void>((resolve) => {
@@ -58,30 +71,39 @@ export function useSettingsDraft<T extends object>(
       return settled()
     }
   })
-  leave.commit(JSON.parse(JSON.stringify(record)) as T)
+  leave.commit(copyOf(record))
   Object.assign(form, options.draft)
 
-  const commit = () => {
-    options.onStart?.()
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      leave.commit()
-      saving.value = false
-      options.onSaved?.()
-    }, options.delay ?? 900)
+  const land = () => {
+    const message = toValue(options.error) ?? ''
+    if (message) {
+      options.onFailed?.(message)
+      return
+    }
+    leave.commit()
+    options.onSaved?.()
   }
 
-  function save() {
+  watch(saving, (now, before) => {
+    if (before && !now) land()
+  })
+
+  const commit = async (event: Event = new Event('submit')) => {
+    options.onStart?.()
+    options.submit?.(event, copyOf(form))
+    await nextTick()
+    if (!saving.value) land()
+  }
+
+  function save(event?: Event) {
+    if (saving.value) return
     if (options.validate && !options.validate()) return
-    saving.value = true
-    commit()
+    commit(event)
   }
 
   const discard = () => {
     leave.discard()
   }
 
-  onScopeDispose(() => clearTimeout(timer))
-
-  return { form, saving: readonly(saving), dirty: leave.isDirty, save, commit, discard, leave }
+  return { form, saving, dirty: leave.isDirty, save, commit, discard, leave }
 }

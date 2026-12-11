@@ -178,3 +178,18 @@ describe('view/view-ticket-inbox block', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 })
+
+describe('view/view-ticket-inbox status labels (A8-B04-5)', () => {
+  it('reads each status from the copy, in the cell and the filter, keeping the English key', async () => {
+    const view = render(ViewTicketInbox, {
+      props: { tickets: [ticket], labels: { statusOpen: 'Aberto' } }
+    })
+    const row = await waitFor(() => {
+      const el = view.container.querySelector<HTMLElement>('[data-focus-row]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    expect(row.textContent).toContain('Aberto')
+    expect(row.textContent).not.toMatch(/\bOpen\b/)
+  })
+})

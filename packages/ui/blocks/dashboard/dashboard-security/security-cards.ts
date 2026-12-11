@@ -12,8 +12,6 @@ export interface SecurityCardSpec {
   label: string
   /** One sentence on what the card counts. */
   description: string
-  /** What did not load, written in the error alert. */
-  subject: string
   /** Fields the copied query returns. */
   fields: string[]
   /** Order of the rows of the copied query. */
@@ -57,7 +55,6 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
     matched: {
       label: copy.matchedTitle,
       description: copy.matchedDescription,
-      subject: copy.matchedSubject,
       fields: ['ts', 'action', 'requests'],
       orderBy: 'ts_ASC',
       columns: [
@@ -69,7 +66,6 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
     categories: {
       label: copy.categoriesTitle,
       description: copy.categoriesDescription,
-      subject: copy.categoriesSubject,
       fields: ['attackCategory', 'requests'],
       orderBy: 'requests_DESC',
       columns: [{ header: copy.columnAttackCategory, id: 'name' }, blockedColumn]
@@ -77,7 +73,6 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
     countries: {
       label: copy.countriesTitle,
       description: copy.countriesDescription,
-      subject: copy.countriesSubject,
       fields: ['country', 'requests'],
       orderBy: 'requests_DESC',
       columns: [{ header: copy.columnCountry, id: 'name' }, blockedColumn]
@@ -85,7 +80,6 @@ export const securityCards = (copy: SecurityCopy): Record<SecurityCardId, Securi
     ips: {
       label: copy.ipsTitle,
       description: copy.ipsDescription,
-      subject: copy.ipsSubject,
       fields: ['remoteAddress', 'asn', 'country', 'attackCategory', 'requests'],
       orderBy: 'requests_DESC',
       columns: ipColumns(copy).map((column) => ({

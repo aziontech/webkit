@@ -53,6 +53,10 @@
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateWizardLabels
+    /** Where the list breadcrumb links. */
+    listHref?: string
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   type FieldName = 'name' | 'type' | 'items'
@@ -76,6 +80,8 @@
     defaultValues: () => ({}),
     loading: false,
     error: '',
+    listHref: '/access-lists',
+    homeHref: '/home',
     labels: () => ({})
   })
 
@@ -87,7 +93,7 @@
   const copy = computed<WizardCopy>(() => ({ ...WIZARD_COPY, ...props.labels }))
   const types = computed(() => typeOptions(copy.value))
   const breadcrumb = computed(() => [
-    { label: copy.value.accessLists, href: '/access-lists' },
+    { label: copy.value.accessLists, href: props.listHref },
     { label: copy.value.title }
   ])
   const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
@@ -249,6 +255,7 @@
   <WizardFrame
     data-block="create/create-wizard"
     v-model="stepIndex"
+    :home-href="homeHref"
     :back-label="copy.backLabel"
     :breadcrumb="breadcrumb"
     :title="copy.title"

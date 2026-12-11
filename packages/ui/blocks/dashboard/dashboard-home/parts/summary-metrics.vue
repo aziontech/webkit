@@ -1,41 +1,47 @@
 <script setup lang="ts">
   import Hint from '@aziontech/ui/hint'
   import StatTile from '@aziontech/ui/stat-tile'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
+  import type { HomeDashboardMetrics } from '../dashboard-home.vue'
   import { HOME_COPY, type HomeCopy, metricCopy } from '../home-copy'
   import { homeMetricDefinitions } from '../home-metrics'
-  import { sampleMetrics, sampleSummaryRange } from '../sample'
 
   export interface SummaryMetricsProps {
+    /** The figure of each metric; a metric left out reads as a dash. */
+    metrics: HomeDashboardMetrics
+    /** The window the figures cover, shown as a caption under the tiles. */
+    range?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<HomeCopy>
   }
 
   const props = withDefaults(defineProps<SummaryMetricsProps>(), {
+    range: '',
     labels: () => ({})
   })
 
   const copy = computed<HomeCopy>(() => ({ ...HOME_COPY, ...props.labels }))
 
-  const metrics = computed(() =>
+  const headingId = useId()
+
+  const tiles = computed(() =>
     homeMetricDefinitions.map((definition) => ({
       ...definition,
       ...metricCopy(copy.value, definition.id),
-      value: sampleMetrics[definition.id]?.value ?? null
+      value: props.metrics[definition.id]?.value ?? null
     }))
   )
-  const metricsRange = sampleSummaryRange
 </script>
 
 <template>
   <section
-    aria-labelledby="summary-metrics"
+    :aria-labelledby="headingId"
     class="flex min-w-0 flex-col gap-(--layout-group-gap)"
   >
     <div class="flex items-center gap-(--spacing-xs)">
       <h2
-        id="summary-metrics"
+        :id="headingId"
         class="text-title-sm text-(--text-default)"
       >
         {{ copy.summaryMetrics }}
@@ -45,7 +51,7 @@
 
     <ul class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4">
       <li
-        v-for="metric in metrics"
+        v-for="metric in tiles"
         :key="metric.id"
         class="flex min-w-0 flex-col"
       >
@@ -61,8 +67,11 @@
       </li>
     </ul>
 
-    <p class="text-end text-body-2xs text-pretty text-(--text-muted)">
-      {{ metricsRange }}
+    <p
+      v-if="range"
+      class="text-end text-body-2xs text-pretty text-(--text-muted)"
+    >
+      {{ range }}
     </p>
   </section>
 </template>

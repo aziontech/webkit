@@ -92,16 +92,30 @@ describe('PasswordRequirements', () => {
     )
   })
 
-  it('announces how many rules are met once typing pauses, and nothing on load', async () => {
+  it('announces how many rules are met through the page announcer once typing pauses, and nothing on load', async () => {
+    const region = () => document.querySelector('[data-azion-announcer]')
+    region()?.replaceChildren()
     const { container, getByTestId } = render(Default)
-    const status = getByTestId('password-requirements__progress')
-    expect(status.getAttribute('role')).toBe('status')
-    expect(status.textContent).toBe('')
+    expect(getByTestId('password-requirements').querySelector('[role="status"]')).toBeNull()
+    expect(region()?.textContent ?? '').toBe('')
     await fireEvent.update(container.querySelector('input') as HTMLInputElement, 'abcdefghijkl')
-    expect(status.textContent).toBe('')
-    await waitFor(() => expect(status.textContent).toBe('2 of 5 requirements met'), {
+    expect(region()?.textContent ?? '').toBe('')
+    await waitFor(() => expect(region()?.textContent).toBe('2 of 5 requirements met'), {
       timeout: 2000
     })
+  })
+
+  it('draws each chip from a colour pair the theme documents', () => {
+    const { getAllByTestId } = render(PasswordRequirements, { props: { value: 'a' } })
+    const [length, lowercase] = getAllByTestId('password-requirements__chip')
+    const unmet = length!.getAttribute('class') ?? ''
+    expect(unmet).toContain('bg-(--bg-surface-raised)')
+    expect(unmet).toContain('text-(--text-muted)')
+    expect(unmet).toContain('data-[validated]:bg-(--success)')
+    expect(unmet).toContain('data-[validated]:text-(--success-foreground)')
+    expect(unmet).not.toContain('--bg-placeholder')
+    expect(unmet).not.toContain('data-[validated]:text-(--text-default)')
+    expect(lowercase!.hasAttribute('data-validated')).toBe(true)
   })
 
   it('animates no layout property: the row reflows, the check only fades and slides', () => {

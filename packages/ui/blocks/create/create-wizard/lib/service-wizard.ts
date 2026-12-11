@@ -48,6 +48,9 @@ export interface ServiceWizardScratch {
   origin: { enabled: boolean; type: ServiceWizardOriginType; values: Record<string, string> }
 }
 
+/** The two paged lists of the Create service wizard. */
+export type ServiceWizardPickerList = 'projects' | 'deployments'
+
 /** A searchable, paged list of options, as the project and deployment pickers hold it. */
 export interface ServiceWizardPicker {
   query: string
@@ -60,7 +63,7 @@ export interface ServiceWizardPicker {
   remaining: number
   nextBatch: number
   summary: string
-  loadMore: () => void
+  loadMore: (event: MouseEvent) => Promise<void>
 }
 
 export const wireWidths = ['62%', '48%', '70%', '54%', '44%']
@@ -89,6 +92,20 @@ export interface ServiceWizardNames {
   service: string
   deployment: string
   domain: string
+}
+
+/** What Create and deploy sends: the answers, the bound project and the names they produce. */
+export interface ServiceWizardValues extends ServiceWizardForm {
+  /** `existing` binds a listed project, `new` creates one. */
+  projectMode: string
+  /** The project bound: the chosen one, or the new one's name. */
+  project: string
+  /** The new project's cache and origin settings; null for an existing project. */
+  scratch: ServiceWizardScratch | null
+  /** The deployment the first release is cut against, empty when one is created. */
+  deployment: string
+  /** The names the service, its deployment and its domain get. */
+  names: ServiceWizardNames
 }
 
 /** What a picker's summary line is computed from. */

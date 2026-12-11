@@ -57,6 +57,12 @@ describe('Carousel', () => {
       expect(getByTestId(TESTID)).toBeInTheDocument()
     })
 
+    it('marks its root with data-slot so an app can style it', () => {
+      const { getByTestId } = render(host())
+
+      expect(getByTestId(TESTID).getAttribute('data-slot')).toBe('carousel')
+    })
+
     it('lets a consumer data-testid win over the fallback', () => {
       const { getByTestId, queryByTestId } = render(host({ 'data-testid': 'customer-stories' }))
 

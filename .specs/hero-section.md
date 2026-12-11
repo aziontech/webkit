@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 17
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: f1f1ad4c1f173cfd27a7cdec907657d62c6623c281f2b21262b5ae4afd694a15
+last_updated: 2026-12-11
+checksum: d5746a84008d3264ed92a4773e06bf0cf2204cb67e906cc325047eb02235fdc7
 template: 2
 ---
 
@@ -117,13 +117,13 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wins when both are given)
 - `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons and the solution illustrations) takes a width, a bleed past the column's end edge and a top and bottom trim computed from where it is drawn on its canvas, set as `--hero-section-art-width`, `--hero-section-art-bleed`, `--hero-section-art-trim-top` and `--hero-section-art-trim-bottom` on the art box from `md` up; any other illustration keeps the default bounds (161.45 % wide, 35.73 % bleed, no trim); an `image` fills the media column. Below `md` the art takes the column width
 - `data-orientation="portrait"` on an `image` taller than it is wide
-- Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow. Other layouts ignore `levels`, and a slotted scene wins over it
+- Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow, accent at its start and primary at its end, mirrored in right-to-left. Other layouts ignore `levels`, and a slotted scene wins over it
 - Dots behind text only: the `center` dot field stays behind the copy; a diagram, chart or stat in the `top` or `bottom` scene (or a page-JSON content scene, which `SitePage` marks `data-plain-ground`) gets no dots under it, because `hero` stops its backdrop above a marked `bottom` window and drops it for a marked `top` window. A console window, illustration or globe scene keeps the dots under it
 - Argument grid: `items` renders a framed three-column `CardGrid` of `FeatureItem`s (headings at level 2) inside a site-wide `Container` under the hero, closed by a hatched `Spacer`; only with a title and at least one item
 
 ## Motion & Animations
 
-- `animate-content-enter` with `[--content-enter-delay:120ms]` on the `bottom` scene window, so the scene settles in after the copy; `motion-reduce:animate-none` on the same class string.
+- `animate-content-enter` with `[--content-enter-delay:var(--transition-duration-fast-02)]` on the `bottom` scene window, so the scene settles in after the copy; `motion-reduce:animate-none` on the same class string.
 - `transition-colors duration-moderate-01 ease-productive-entrance` on each topology card's border (hover and focus inside); `motion-reduce:transition-none` on the same class string.
 
 ## Tokens

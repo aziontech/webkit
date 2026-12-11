@@ -35,7 +35,7 @@ describe('Sidebar', () => {
       const { getByTestId, emitted } = render(Sidebar, {
         props: { collapsible: true, open: false }
       })
-      await fireEvent.click(getByTestId('sidebar__expand-button'))
+      await fireEvent.click(getByTestId('sidebar__expand'))
       expect(emitted()['update:open']?.at(-1)).toEqual([true])
     })
 
@@ -255,6 +255,7 @@ describe('Sidebar', () => {
     it('Default story renders the console rail: header, nav and footer regions', () => {
       const { getByTestId } = render(Default)
       expect(getByTestId('sidebar').tagName).toBe('NAV')
+      expect(getByTestId('sidebar').getAttribute('data-slot')).toBe('sidebar')
       expect(getByTestId('sidebar__header')).toBeTruthy()
       expect(getByTestId('sidebar__nav')).toBeTruthy()
       expect(getByTestId('sidebar__footer')).toBeTruthy()
@@ -423,7 +424,7 @@ describe('Sidebar', () => {
       })
 
       const rail = getByTestId('sidebar')
-      const expand = await waitFor(() => getByTestId('sidebar__expand'))
+      const expand = await waitFor(() => getByTestId('sidebar__expand-zone'))
       expect(rail.contains(expand)).toBe(false)
     })
 
@@ -434,7 +435,7 @@ describe('Sidebar', () => {
       })
 
       const rail = getByTestId('sidebar')
-      const zone = await waitFor(() => getByTestId('sidebar__expand'))
+      const zone = await waitFor(() => getByTestId('sidebar__expand-zone'))
 
       await fireEvent.pointerEnter(zone)
       expect(zone.getAttribute('data-preview')).toBe('')
@@ -452,7 +453,7 @@ describe('Sidebar', () => {
       })
 
       const rail = getByTestId('sidebar')
-      const zone = await waitFor(() => getByTestId('sidebar__expand'))
+      const zone = await waitFor(() => getByTestId('sidebar__expand-zone'))
 
       await fireEvent.focusIn(zone)
       expect(rail.style.width).toBe('40px')
@@ -468,7 +469,7 @@ describe('Sidebar', () => {
       })
 
       const rail = getByTestId('sidebar')
-      await fireEvent.pointerEnter(await waitFor(() => getByTestId('sidebar__expand')))
+      await fireEvent.pointerEnter(await waitFor(() => getByTestId('sidebar__expand-zone')))
 
       expect(rail.style.width).toBe('40px')
       expect(rail.hasAttribute('inert')).toBe(true)
@@ -481,7 +482,7 @@ describe('Sidebar', () => {
         slots: { default: '<a href="/">Home</a>' }
       })
 
-      const zone = await waitFor(() => getByTestId('sidebar__expand'))
+      const zone = await waitFor(() => getByTestId('sidebar__expand-zone'))
       await fireEvent.pointerEnter(zone)
       await fireEvent.click(zone.querySelector('[role="separator"]') as HTMLElement)
 
@@ -494,7 +495,7 @@ describe('Sidebar', () => {
         slots: { default: '<a href="/">Home</a>' }
       })
 
-      const zone = await waitFor(() => getByTestId('sidebar__expand'))
+      const zone = await waitFor(() => getByTestId('sidebar__expand-zone'))
       const splitter = zone.querySelector('[role="separator"]') as HTMLElement
 
       await fireEvent.pointerDown(splitter, { clientX: 0 })
@@ -510,7 +511,7 @@ describe('Sidebar', () => {
         props: { collapsible: true },
         slots: { default: '<a href="/">Home</a>' }
       })
-      expect(queryByTestId('sidebar__expand')).toBeNull()
+      expect(queryByTestId('sidebar__expand-zone')).toBeNull()
     })
 
     it('the expand button brings a collapsed rail back', async () => {
@@ -519,7 +520,7 @@ describe('Sidebar', () => {
         slots: { default: '<a href="/">Home</a>' }
       })
 
-      await fireEvent.click(await waitFor(() => getByTestId('sidebar__expand-button')))
+      await fireEvent.click(await waitFor(() => getByTestId('sidebar__expand')))
       expect(emitted()['update:open']?.at(-1)).toEqual([true])
     })
 
@@ -683,7 +684,7 @@ describe('Sidebar', () => {
       expect(root.hasAttribute('data-rail')).toBe(true)
       expect(root.hasAttribute('inert')).toBe(false)
       expect(root.getAttribute('aria-hidden')).toBeNull()
-      expect(queryByTestId('sidebar__expand')).toBeNull()
+      expect(queryByTestId('sidebar__expand-zone')).toBeNull()
       expect(getByTestId('footer-scope').textContent).toBe('rail')
     })
 
@@ -722,7 +723,7 @@ describe('Sidebar', () => {
 
     it('expands from the rail footer button', async () => {
       const { getByTestId } = render(railMenu)
-      const expand = getByTestId('sidebar__expand-button')
+      const expand = getByTestId('sidebar__expand')
       expect(expand.getAttribute('aria-keyshortcuts')).toBe('Control+B Meta+B')
       await fireEvent.click(expand)
       await waitFor(() => expect(getByTestId('state').textContent).toBe('false'))
@@ -755,7 +756,7 @@ describe('Sidebar', () => {
       const root = getByTestId('sidebar')
       expect(root.hasAttribute('inert')).toBe(true)
       expect(root.hasAttribute('data-rail')).toBe(false)
-      expect(getByTestId('sidebar__expand')).toBeTruthy()
+      expect(getByTestId('sidebar__expand-zone')).toBeTruthy()
     })
 
     it('renders the IconRail example without axe violations', async () => {

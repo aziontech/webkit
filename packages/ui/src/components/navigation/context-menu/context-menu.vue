@@ -169,6 +169,7 @@
 
 <template>
   <div
+    data-slot="context-menu"
     v-bind="attrs"
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"

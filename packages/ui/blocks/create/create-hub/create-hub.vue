@@ -49,6 +49,8 @@
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateHubLabels
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   const props = withDefaults(defineProps<CreateHubProps>(), {
@@ -59,6 +61,7 @@
     connectError: '',
     loading: false,
     error: '',
+    homeHref: '/home',
     labels: () => ({})
   })
 
@@ -124,7 +127,7 @@
             size="small"
           />
           <AppHeader.Brand
-            href="/home"
+            :href="homeHref"
             :aria-label="copy.brandHome"
           >
             <Brand

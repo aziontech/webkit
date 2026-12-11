@@ -12,7 +12,7 @@
   export interface SpendCardProps {
     /** Columns of the 12-column grid the card spans. */
     span: number
-    /** The card title; its lower case names the card in the error alert. */
+    /** The card title. */
     title: string
     /** One sentence on what the card shows. */
     hint: string
@@ -20,7 +20,7 @@
     forms?: ToggleGroupOption[]
     /** Export CSV can run. */
     exportable: boolean
-    /** Why the period could not load; shows a danger alert with Retry. */
+    /** Why the period could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
     error: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<BreakdownCopy>

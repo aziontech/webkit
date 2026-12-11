@@ -201,6 +201,7 @@ describe('PasswordInput', () => {
     // Type flips to text, the accessible name becomes "Hide password", data-revealed set.
     expect(input.getAttribute('type')).toBe('text')
     expect(getByRole('button', { name: 'Hide password' })).toBeTruthy()
+    expect(getByRole('button', { name: 'Hide password' }).hasAttribute('aria-pressed')).toBe(false)
     expect(root.getAttribute('data-revealed')).toBe('true')
 
     await fireEvent.click(getByRole('button', { name: 'Hide password' }))

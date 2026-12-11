@@ -6,7 +6,7 @@
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import { computed } from 'vue'
 
-  import { slaPaused, statusSeverity } from '../lib/ticket-fields'
+  import { slaPaused, statusLabel, statusSeverity } from '../lib/ticket-fields'
   import { TICKET_INBOX_COPY, type TicketInboxCopy } from '../lib/ticket-inbox-copy'
   import type { TicketInboxTicket } from '../view-ticket-inbox.vue'
 
@@ -67,7 +67,7 @@
         class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
       >
         <TableCellStatus
-          :label="ticket.status"
+          :label="statusLabel(copy, ticket.status)"
           :severity="statusSeverity[ticket.status]"
         />
         <PriorityTag

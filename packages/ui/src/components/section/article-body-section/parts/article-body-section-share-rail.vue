@@ -9,6 +9,7 @@
   import SplitButton, { type SplitButtonItem } from '../../../action/split-button/split-button.vue'
   import { toast } from '../../../feedback/toast/composables/use-toast-store'
   import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
+  import { linkedRel } from '../../lib/linked-cell'
   import type {
     ArticleBodySectionArticle,
     ArticleBodySectionCommunity,
@@ -46,7 +47,9 @@
 
   const hasFeed = computed(() => Boolean(props.share?.copyFeed && props.share?.feed))
 
-  const isExternal = (href: string): boolean => !href.startsWith('/')
+  const isExternal = (href: string): boolean => /^https?:/i.test(href)
+  const linkTarget = (href: string): '_blank' | undefined =>
+    isExternal(href) ? '_blank' : undefined
 
   const pageUrl = (): string => globalThis.location?.href || props.article.href
 
@@ -179,8 +182,8 @@
           >
             <a
               :href="safeHref(link.href) ?? undefined"
-              :target="isExternal(link.href) ? '_blank' : undefined"
-              :rel="isExternal(link.href) ? 'noopener' : undefined"
+              :target="linkTarget(link.href)"
+              :rel="linkedRel(linkTarget(link.href))"
               :class="COMMUNITY_LINK_CLASS"
             >
               <i

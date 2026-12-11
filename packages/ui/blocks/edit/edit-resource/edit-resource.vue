@@ -14,7 +14,7 @@
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './lib/resource-copy'
   import ProjectSubscriptionGroup from './parts/project-subscription-group.vue'
@@ -130,11 +130,14 @@
     }
   )
 
+  const nameId = useId()
+  const nameEl = ref<InstanceType<typeof Input> | null>(null)
+
   const save = async (event: Event) => {
     if (saving.value) return
     if (!form.name.trim()) {
       nameError.value = true
-      nextTick(() => document.getElementById('resource-name')?.focus())
+      nextTick(() => nameEl.value?.focus())
       return
     }
     if (freshness.value === 'conflict') {
@@ -303,7 +306,8 @@
                         >
                           <div class="flex w-full flex-col gap-(--spacing-xs)">
                             <Input
-                              id="resource-name"
+                              :id="nameId"
+                              ref="nameEl"
                               v-model="form.name"
                               size="large"
                               :readonly="saving"
@@ -311,11 +315,11 @@
                               :aria-label="copy.nameTitle"
                               required
                               :invalid="nameError"
-                              :aria-describedby="nameError ? 'resource-name-message' : undefined"
+                              :aria-describedby="nameError ? `${nameId}-message` : undefined"
                             />
                             <FieldError
                               v-if="nameError"
-                              id="resource-name-message"
+                              :id="`${nameId}-message`"
                               >{{ copy.requiredError }}</FieldError
                             >
                           </div>

@@ -1,12 +1,12 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Collapsed from '../../../../examples/resizable/collapsed.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../config-provider/config-provider.vue'
-import Resizable, { ResizableHandle, ResizablePane } from './index'
+import Resizable, { ResizableHandle, ResizablePane, useResizableContext } from './index'
 
 // A composition root renders nothing on its own, so every case here composes a realistic
 // group: one flexible pane, a handle, one sized pane. That is also the shape the handle's
@@ -29,9 +29,27 @@ const group = (
   })
 
 describe('Resizable', () => {
+  it('exports its context so an app can write its own part', () => {
+    const OrientationBadge = defineComponent({
+      setup() {
+        const ctx = useResizableContext()
+        return () => h('span', { 'data-testid': 'orientation' }, ctx.orientation.value)
+      }
+    })
+    expect(Resizable.Pane).toBe(ResizablePane)
+    expect(Resizable.Handle).toBe(ResizableHandle)
+    const { getByTestId } = render(() =>
+      h(Resizable, { orientation: 'vertical' }, { default: () => h(OrientationBadge) })
+    )
+    expect(getByTestId('orientation').textContent).toBe('vertical')
+    expect(() => render(OrientationBadge)).toThrow(
+      'useResizableContext must be used within <Resizable>.'
+    )
+  })
+
   it('renders and exposes the fallback data-testid', () => {
     const { getByTestId } = render(group())
-    expect(getByTestId('resizable')).toBeTruthy()
+    expect(getByTestId('resizable').getAttribute('data-slot')).toBe('resizable')
   })
 
   it('lets a consumer override data-testid', () => {

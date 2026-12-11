@@ -54,8 +54,8 @@
 
   const ICON_CLASS =
     'leading-none text-(--text-muted) ' +
-    'data-[severity=success]:text-(--success-foreground) data-[severity=info]:text-(--info-foreground) data-[severity=warning]:text-(--warning-foreground) ' +
-    'data-[severity=danger]:text-(--danger-foreground)'
+    'data-[severity=success]:text-(--success-mark) data-[severity=info]:text-(--info-mark) data-[severity=warning]:text-(--warning-mark) ' +
+    'data-[severity=danger]:text-(--danger-mark)'
 </script>
 
 <template>

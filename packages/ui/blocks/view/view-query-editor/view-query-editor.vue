@@ -25,7 +25,8 @@
     QueryEditorRow,
     QueryEditorTab,
     QueryEditorTable,
-    QueryEditorTableView
+    QueryEditorTableView,
+    QueryEditorTemplate
   } from './types'
 
   export type {
@@ -36,7 +37,8 @@
     QueryEditorRow,
     QueryEditorTab,
     QueryEditorTable,
-    QueryEditorTableView
+    QueryEditorTableView,
+    QueryEditorTemplate
   } from './types'
 
   /** The page's copy; any key replaces the English default. */
@@ -63,6 +65,8 @@
     defaultTableView?: QueryEditorTableView
     /** Rows selected when the page opens, by row key. */
     defaultSelectedKeys?: string[]
+    /** The SQL quick templates the drawer offers. Left out, the sample renders. */
+    templates?: QueryEditorTemplate[]
     /** The SQL quick templates drawer starts open. */
     defaultTemplatesOpen?: boolean
     /** The table search the side panel opens with. */
@@ -84,6 +88,7 @@
     tablesUnavailableReason: '',
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
+    templates: undefined,
     defaultTemplatesOpen: false,
     defaultSearch: '',
     defaultRowFilter: '',
@@ -196,6 +201,8 @@
   const applyTemplate = (sql: string) => {
     editorSql.value = sql
   }
+  const chooseTemplate = (_event: MouseEvent, template: QueryEditorTemplate) =>
+    applyTemplate(template.sql)
   const loadFromHistory = (item: QueryEditorHistoryEntry) => {
     editorSql.value = item.sql
     activeTab.value = 'editor'
@@ -405,8 +412,9 @@
 
     <TemplatesDrawer
       v-model:open="templatesOpen"
+      :templates="templates"
       :labels="labels"
-      @choose="applyTemplate"
+      @choose="chooseTemplate"
     />
 
     <ConfirmDialog

@@ -464,6 +464,10 @@ describe('DropdownMenu', () => {
       expect(command).not.toBeNull()
       expect(command?.textContent?.replace(/\s+/g, '')).toBe(`${PRIMARY_GLYPH}P`)
       expect(command?.className).toContain('pointer-coarse:hidden')
+      expect(command?.getAttribute('aria-hidden')).toBe('true')
+      const [option] = getOptions() as [HTMLElement]
+      expect(option.getAttribute('aria-keyshortcuts')).toBe('Meta+P Control+P')
+      expect(screen.getByRole('menuitem', { name: 'Profile' })).toBe(option)
     })
 
     // ---- Accessibility: axe on the open menu overlay --------------------------

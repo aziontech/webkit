@@ -1,8 +1,9 @@
 import { render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import DefaultExample from '../../../../examples/mcp-app-frame/default.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import McpAppFrame, { type McpAppFrameMessage, type McpAppFrameResource } from './mcp-app-frame.vue'
 
@@ -25,6 +26,8 @@ const messagesOf = (emitted: () => Record<string, unknown[]>) =>
 
 const ready = (getByTestId: (id: string) => HTMLElement) =>
   waitFor(() => expect(getByTestId('mcp-app-frame')).not.toHaveAttribute('data-loading'))
+
+afterEach(() => clearAnnouncer())
 
 describe('McpAppFrame', () => {
   it('renders the fallback data-testid and lets a consumer override it', () => {
@@ -57,16 +60,20 @@ describe('McpAppFrame', () => {
   })
 
   it('shows the loading state until the widget loads', async () => {
-    const { getByTestId, getByRole } = render(McpAppFrame, {
+    const { getByTestId, rerender } = render(McpAppFrame, {
       props: { resource: widget(''), title }
     })
     const root = getByTestId('mcp-app-frame')
     expect(root).toHaveAttribute('data-loading')
     expect(root).toHaveAttribute('aria-busy', 'true')
-    expect(getByRole('status')).toMatchTextContent(`Loading ${title}`)
+    expect(root.querySelector('[role="status"]')).toBeNull()
+    expect(announced()).toBe('')
     await ready(getByTestId)
     expect(root).not.toHaveAttribute('aria-busy')
-    expect(getByRole('status')).toMatchTextContent('')
+    await rerender({ resource: widget('', '<p>Other</p>'), title })
+    expect(root).toHaveAttribute('aria-busy', 'true')
+    expect(announced()).toBe(`Loading ${title}`)
+    await ready(getByTestId)
   })
 
   it('keeps the widget out of the parent document and its storage', async () => {

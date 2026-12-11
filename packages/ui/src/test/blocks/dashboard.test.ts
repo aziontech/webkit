@@ -97,7 +97,7 @@ describe('dashboard exports', () => {
     const executive = render(Executive)
     await fireEvent.click(executive.getByRole('button', { name: 'Export' }))
     await waitFor(() =>
-      expect(document.body.textContent).toContain('executive-summary-q3-2026.csv')
+      expect(document.body.textContent).toContain('executive-summary-2026-q3.csv')
     )
   })
 

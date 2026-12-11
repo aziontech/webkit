@@ -15,6 +15,7 @@
     type TableToolbarSlotProps
   } from '../table/injection-key'
   import TableToolbarBand from '../table/parts/table-toolbar-band.vue'
+  import { useDataTableAnnounce } from './composables/use-data-table-announce'
   import {
     type DataTableEmits,
     type DataTableSettings,
@@ -206,6 +207,7 @@
     slotsVersion.value++
   })
   const core = useDataTableCore(host)
+  useDataTableAnnounce(core.state.sorting)
   const view = useDataTableView({ ...host, core, testId, t, tableAttrs, rootEl, slotsVersion })
   const { exposed, toolbarScope } = useDataTableProvide({
     ...host,
@@ -268,12 +270,6 @@
         >{{
           reorder.locked.value ? t('dataTable.reorderLocked') : t('dataTable.reorderHint')
         }}</span
-      >
-      <span
-        role="status"
-        :data-testid="`${testId}__reorder-status`"
-        class="sr-only"
-        >{{ reorder.message.value }}</span
       >
     </template>
     <DataTablePaginationOutlet :paging="core.paging" />

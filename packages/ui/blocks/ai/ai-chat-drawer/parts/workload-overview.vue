@@ -7,11 +7,13 @@
   import { computed } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from '../chat-drawer-copy'
-  import { sampleWorkload } from '../sample'
+  import type { AiChatDrawerWorkload } from '../chat-drawer-workload'
 
   const props = withDefaults(
     defineProps<{
       open: boolean
+      /** The workload the page shows behind the drawer. */
+      workload: AiChatDrawerWorkload
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ChatDrawerCopy>
     }>(),
@@ -27,8 +29,8 @@
   <div class="layout-column layout-boundary flex min-w-0 flex-col">
     <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <PageHeader
-        :title="sampleWorkload.name"
-        :description="sampleWorkload.description"
+        :title="workload.name"
+        :description="workload.description"
       >
         <template #actions>
           <Button
@@ -50,25 +52,19 @@
             >
               <KeyValueList.Item :label="copy.status">
                 <StatusIndicator
-                  severity="danger"
-                  :label="sampleWorkload.status"
+                  :severity="workload.severity"
+                  :label="workload.status"
                 />
               </KeyValueList.Item>
-              <KeyValueList.Item :label="copy.domains">{{
-                sampleWorkload.domains
-              }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.origin">{{
-                sampleWorkload.origin
-              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.domains">{{ workload.domains }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.origin">{{ workload.origin }}</KeyValueList.Item>
               <KeyValueList.Item :label="copy.cacheHitRatio">{{
-                sampleWorkload.cacheHitRatio
+                workload.cacheHitRatio
               }}</KeyValueList.Item>
               <KeyValueList.Item :label="copy.lastDeployment">{{
-                sampleWorkload.lastDeployment
+                workload.lastDeployment
               }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.region">{{
-                sampleWorkload.region
-              }}</KeyValueList.Item>
+              <KeyValueList.Item :label="copy.region">{{ workload.region }}</KeyValueList.Item>
             </KeyValueList>
           </div>
         </template>

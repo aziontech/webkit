@@ -1,4 +1,9 @@
-import type { BehaviorDefinition, BuilderPhase, RuleDetails } from './lib/rule-builder'
+import type {
+  BehaviorDefinition,
+  CatalogPolicy,
+  RuleBuilderCatalog,
+  RuleDetails
+} from './lib/rule-builder'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
 export const sampleApplicationRules: RuleListRule[] = [
@@ -377,7 +382,7 @@ export const samplePhaseVariables: Record<RuleListPhase, string[]> = {
   ]
 }
 
-export const samplePolicies = [
+export const samplePolicies: CatalogPolicy[] = [
   { value: '4021884', label: 'auth-check', scope: 'request' },
   { value: '4021885', label: 'rate-limit', scope: 'request' },
   { value: '4021886', label: 'geo-routing', scope: 'request' },
@@ -433,25 +438,10 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
   }
 }
 
-export const sampleBuilderPhases: [BuilderPhase, ...BuilderPhase[]] = [
-  {
-    value: 'request',
-    label: 'Request phase',
-    description: 'Configure the requests the service receives.'
-  },
-  {
-    value: 'response',
-    label: 'Response phase',
-    description: 'Configure the responses sent back to clients.'
-  }
-]
-export const sampleOperators = [
-  { value: 'is-equal', label: 'is equal' },
-  { value: 'is-not-equal', label: 'is not equal' },
-  { value: 'starts-with', label: 'starts with' },
-  { value: 'does-not-start-with', label: 'does not start with' },
-  { value: 'matches', label: 'matches' },
-  { value: 'does-not-match', label: 'does not match' },
-  { value: 'exists', label: 'exists' },
-  { value: 'does-not-exist', label: 'does not exist' }
-]
+export const sampleRuleCatalog: RuleBuilderCatalog = {
+  behaviors: sampleBehaviorCatalog,
+  variables: sampleVariables,
+  phaseVariables: samplePhaseVariables,
+  policies: samplePolicies,
+  optionSources: sampleOptionSources
+}

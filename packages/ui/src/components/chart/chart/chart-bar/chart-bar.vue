@@ -78,7 +78,9 @@
     'origin-bottom [scale:var(--chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[scale:1] ' +
-    'data-[orientation=horizontal]:origin-[0%_50%] data-[orientation=horizontal]:data-[rtl]:origin-[100%_50%]'
+    'data-[orientation=horizontal]:origin-[0%_50%] data-[orientation=horizontal]:data-[rtl]:origin-[100%_50%] ' +
+    'data-[negative]:origin-top data-[orientation=horizontal]:data-[negative]:origin-[100%_50%] ' +
+    'data-[orientation=horizontal]:data-[rtl]:data-[negative]:origin-[0%_50%]'
 </script>
 
 <template>
@@ -107,6 +109,7 @@
         :data-entered="ctx.entered.value || null"
         :style="{ '--chart-bar-from': growFrom, transitionDelay: bar.delay }"
         :data-rtl="ctx.rtl.value || null"
+        :data-negative="bar.negative || null"
         :class="BAR_CLASS"
       />
     </g>

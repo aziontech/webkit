@@ -1,17 +1,13 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import type { ChatMessageFeedbackValue, ChatMessageStatus } from '@aziontech/ui/chat-message'
+  import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
-  import type {
-    PromptInputFile,
-    PromptInputMenuOption,
-    PromptInputStatus
-  } from '@aziontech/ui/prompt-input'
+  import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
@@ -31,15 +27,17 @@
     type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
-    hasAnswer,
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
+  import type { AiChatDrawerWorkload } from './chat-drawer-workload'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
   import { useDrawerWide } from './composables/use-drawer-wide'
+  import { useModelBindings } from './composables/use-model-bindings'
+  import { useTurnStatus } from './composables/use-turn-status'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
   import AiChatTurn from './parts/ai-chat-turn.vue'
   import DrawerChatComposer from './parts/drawer-chat-composer.vue'
@@ -47,15 +45,21 @@
   import DrawerChatStart from './parts/drawer-chat-start.vue'
   import WorkloadOverview from './parts/workload-overview.vue'
   import {
+    favoriteModels,
+    sampleAccessModes,
     sampleContexts,
     sampleModels,
     sampleModes,
+    sampleSpeeds,
     sampleSuggestions,
-    sampleTools
+    sampleTools,
+    sampleWorkload
   } from './sample'
 
   /** Copy that replaces the English defaults, key by key. */
   export type AiChatDrawerLabels = Partial<ChatDrawerCopy>
+
+  export type { AiChatDrawerWorkload }
 
   export interface AiChatDrawerProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -106,8 +110,14 @@
     modes?: PromptInputMenuOption[]
     /** The projects or workloads the composer can scope a conversation to; left out, the sample contexts show. Read the chosen one from `v-model:contextKey`. */
     contexts?: PromptInputMenuOption[]
+    /** The response speeds in the model picker's footer; left out, the sample speeds show, and an empty list hides the control. Read the chosen one from `v-model:speedKey`. */
+    speeds?: PromptInputMenuOption[]
+    /** The access modes in the model picker's footer; left out, the sample modes show, and an empty list hides the control. Read the chosen one from `v-model:accessKey`. */
+    accessModes?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** The workload the page behind the drawer shows; left out, the sample workload shows. */
+    workload?: AiChatDrawerWorkload
     /** Copy that replaces the English defaults, key by key. */
     labels?: AiChatDrawerLabels
   }
@@ -138,6 +148,9 @@
     modes: undefined,
     contexts: undefined,
     toolOptions: undefined,
+    speeds: undefined,
+    accessModes: undefined,
+    workload: undefined,
     labels: () => ({})
   })
 
@@ -180,6 +193,16 @@
   const contextKey = defineModel<string>('contextKey', { default: 'storefront' })
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
+  /** The access mode chosen in the model picker's footer, one of `accessModes`. */
+  const accessKey = defineModel<string>('accessKey', { default: 'full' })
+  /** The response speed chosen in the model picker's footer, one of `speeds`. */
+  const speedKey = defineModel<string>('speedKey', { default: 'standard' })
+  /** Ultracode is on in the model picker's footer. */
+  const ultracode = defineModel<boolean>('ultracode', { default: false })
+  /** The models starred as favorites in the model picker. */
+  const favoriteKeys = defineModel<string[]>('favoriteKeys', { default: () => [...favoriteModels] })
+  /** A voice conversation is on: set by Start voice conversation and cleared by End; the app runs the audio session and may end it. */
+  const voiceActive = defineModel<boolean>('voiceActive', { default: false })
 
   defineSlots<{
     /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
@@ -218,40 +241,24 @@
   const modeOptions = computed(() => props.modes ?? sampleModes)
   const contextOptions = computed(() => props.contexts ?? sampleContexts)
   const composerTools = computed(() => props.toolOptions ?? sampleTools)
-  const last = computed(() => turns.value[turns.value.length - 1])
-  const failure = computed(() => {
-    if (!props.error) return ''
-    if (typeof props.error === 'string') return props.error
-    return copy.value.connectionInterrupted
+  const composerModels = useModelBindings({ modelValue: prompt, files, modelKey, toolKeys })
+  const settingModels = useModelBindings({ modeKey, contextKey, accessKey, speedKey })
+  const toggleModels = useModelBindings({ ultracode, favoriteKeys, voiceActive })
+  const shownWorkload = computed(() => props.workload ?? sampleWorkload)
+  const askTitle = computed(() => {
+    const context = contextOptions.value.find((option) => option.value === contextKey.value)
+    return context ? copy.value.askAbout(context.label) : copy.value.askAnything
   })
-  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
-
-  function statusOf(turn: AiChatMessage): ChatMessageStatus {
-    if (turn.role === 'user' || turn !== last.value) return 'success'
-    if (failure.value) return 'error'
-    if (props.loading) return hasAnswer(turn) ? 'streaming' : 'pending'
-    return 'success'
-  }
-
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+    turns,
+    loading: () => props.loading,
+    error: () => props.error,
+    interruptedText: () => copy.value.connectionInterrupted,
+    stoppedIds
+  })
   const queueable = computed(() => props.queue !== undefined)
   const queued = computed(() => (props.queue ?? []).map(queueItemOf))
   const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-
-  const state = computed<PromptInputStatus>(() => {
-    if (!props.loading) return 'ready'
-    return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
-  })
-
-  function stopped(turn: AiChatMessage): boolean {
-    return Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-  }
-
-  const lastAnswer = computed(() => {
-    const turn = last.value
-    return turn?.role === 'assistant' && statusOf(turn) === 'success' && !stopped(turn)
-      ? turn
-      : null
-  })
 
   function timeOf(turn: AiChatMessage): string {
     return turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
@@ -305,6 +312,7 @@
   >
     <WorkloadOverview
       :open="open"
+      :workload="shownWorkload"
       :labels="labels"
       @open="open = true"
     />
@@ -335,6 +343,7 @@
                 v-if="!turns.length"
                 :hydrating="hydrating"
                 :starters="starters"
+                :title="askTitle"
                 :labels="labels"
                 @select="(event, item) => send(event, item.label)"
               />
@@ -413,12 +422,7 @@
                 />
                 <DrawerChatComposer
                   ref="composerEl"
-                  v-model="prompt"
-                  v-model:files="files"
-                  v-model:model-key="modelKey"
-                  v-model:mode-key="modeKey"
-                  v-model:context-key="contextKey"
-                  v-model:tool-keys="toolKeys"
+                  v-bind="{ ...composerModels, ...settingModels, ...toggleModels }"
                   :state="state"
                   :queueable="queueable"
                   :hydrating="hydrating"
@@ -431,7 +435,10 @@
                   :models="modelOptions"
                   :modes="modeOptions"
                   :contexts="contextOptions"
+                  :speeds="speeds ?? sampleSpeeds"
+                  :access-modes="accessModes ?? sampleAccessModes"
                   :tools="composerTools"
+                  :placeholder="askTitle"
                   :labels="labels"
                   @submit="send"
                   @stop="stop"

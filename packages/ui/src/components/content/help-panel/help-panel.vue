@@ -37,6 +37,7 @@
 
 <template>
   <aside
+    data-slot="help-panel"
     v-bind="$attrs"
     :aria-label="ariaLabel || t('helpPanel.label')"
     :aria-busy="loading ? 'true' : undefined"

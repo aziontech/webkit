@@ -161,6 +161,35 @@ describe('state state-async-submit and state-form-validation', () => {
     expect(section.container.textContent).toContain('This origin no longer exists.')
   })
 
+  it('form-validation: focus lands in Key on opening, once loading ends', async () => {
+    const view = render(FormValidation, { props: { loading: true } })
+    expect(document.activeElement).toBe(document.body)
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(document.activeElement?.id).toBe('variable-key'))
+    view.unmount()
+    const ready = render(FormValidation)
+    await waitFor(() => expect(document.activeElement?.id).toBe('variable-key'))
+    ready.unmount()
+  })
+
+  it('form-validation: Cancel and Esc emit cancel, and Esc waits while the form is busy', async () => {
+    const view = render(FormValidation)
+    const cancel = view.getByRole('button', { name: 'Cancel' })
+    expect(cancel.tagName).toBe('BUTTON')
+    expect(cancel.getAttribute('href')).toBeNull()
+    await fireEvent.click(cancel)
+    const clicked = view.emitted<unknown[]>('cancel')
+    expect(clicked).toHaveLength(1)
+    expect(clicked![0]![0]).toBeInstanceOf(MouseEvent)
+    await fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(view.emitted<unknown[]>('cancel')).toHaveLength(2)
+    expect(view.emitted<unknown[]>('cancel')![1]![0]).toBeInstanceOf(KeyboardEvent)
+    await view.rerender({ submitting: true })
+    await fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(view.emitted<unknown[]>('cancel')).toHaveLength(2)
+    view.unmount()
+  })
+
   it('page-skeleton: the status region reads the label it is given', () => {
     const view = render(PageSkeleton, { props: { label: 'Loading the workloads.' } })
     // The shared announcer region (use-announcer) stays on <body> after earlier tests; query the block itself.

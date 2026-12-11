@@ -168,6 +168,7 @@ describe('state/state-edge-error-page', () => {
     await cardsLoaded(view.container)
     expect(view.getAllByText('shop.example.com').length).toBeGreaterThan(0)
     expect(view.getAllByText('GRU').length).toBeGreaterThan(0)
+    expect(view.getAllByText('GRU').some((el) => el.tagName === 'BDI')).toBe(true)
     expect(view.getAllByText('Timed out').length).toBeGreaterThan(0)
     expect(view.getByText('abc123')).toBeTruthy()
   })

@@ -81,7 +81,7 @@
     >
       <i
         :class="icon"
-        class="text-[1rem] leading-none text-(--text-default)"
+        class="text-(length:--size-4) leading-none text-(--text-default)"
         aria-hidden="true"
       />
     </ItemMedia>
@@ -91,7 +91,7 @@
           v-if="isLink"
           :href="safeHref(href) ?? undefined"
           :target="target"
-          :rel="target === '_blank' ? 'noreferrer' : undefined"
+          :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
           class="text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
         >
           {{ title

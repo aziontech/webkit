@@ -222,7 +222,7 @@
         v-if="canScrollStart"
         :data-testid="`${testId}__fade-start`"
         aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 start-0 z-10 w-(--spacing-6) bg-gradient-to-r from-(--bg-canvas) to-transparent rtl:bg-gradient-to-l"
+        class="pointer-events-none absolute inset-y-0 start-0 z-10 w-(--size-6) bg-gradient-to-r from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-l"
       />
     </Transition>
     <Transition
@@ -233,7 +233,7 @@
         v-if="canScrollEnd"
         :data-testid="`${testId}__fade-end`"
         aria-hidden="true"
-        class="pointer-events-none absolute inset-y-0 end-0 z-10 w-(--spacing-6) bg-gradient-to-l from-(--bg-canvas) to-transparent rtl:bg-gradient-to-r"
+        class="pointer-events-none absolute inset-y-0 end-0 z-10 w-(--size-6) bg-gradient-to-l from-[var(--tabs-fade-background,var(--bg-canvas))] to-transparent rtl:bg-gradient-to-r"
       />
     </Transition>
   </div>

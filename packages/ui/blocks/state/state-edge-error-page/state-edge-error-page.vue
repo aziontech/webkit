@@ -248,7 +248,9 @@
               format="utc"
             />
           </KeyValueList.Item>
-          <KeyValueList.Item :label="copy.dataCenter">{{ location }}</KeyValueList.Item>
+          <KeyValueList.Item :label="copy.dataCenter">
+            <bdi>{{ location }}</bdi>
+          </KeyValueList.Item>
           <KeyValueList.Item :label="copy.host">
             <bdi>{{ host }}</bdi>
           </KeyValueList.Item>

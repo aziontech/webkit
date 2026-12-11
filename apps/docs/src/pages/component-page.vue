@@ -13,10 +13,12 @@
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
+  import { bodyLang } from '../lib/areas'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
   import { type Messages, messages, pageTitle } from '../lib/i18n'
   import { categoryLabel } from '../lib/nav'
+  import { settings } from '../lib/settings'
   import type { ComponentChannel, ComponentDoc } from '../lib/types'
   import { spacedTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
@@ -81,7 +83,7 @@
 
   const importTabs = computed(() => [
     {
-      label: 'Import',
+      label: t.value.importTab,
       value: 'import',
       language: 'javascript',
       code: `import ${item.value?.title ?? ''} from '${doc.value?.import ?? ''}'`
@@ -260,13 +262,17 @@
           dont-id="usage-dont"
           :do-items="doc.useWhen"
           :dont-items="doc.avoidWhen"
+          :body-lang="bodyLang(settings.locale)"
         />
         <div
           v-if="doc.related.length"
           class="flex flex-col gap-(--spacing-xs)"
         >
           <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <ul class="flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-md) text-body-sm">
+          <ul
+            :lang="bodyLang(settings.locale)"
+            class="flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-md) text-body-sm"
+          >
             <RawHtml
               v-for="line in doc.related"
               :key="line"
@@ -304,6 +310,7 @@
           <ApiTable
             :caption="`${item.title} ${t.props}`"
             :rows="doc.props"
+            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'type', label: t.type, code: true },
@@ -317,6 +324,7 @@
           <ApiTable
             :caption="`${item.title} ${t.events}`"
             :rows="doc.events"
+            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'payload', label: t.payload, code: true },
@@ -329,6 +337,7 @@
           <ApiTable
             :caption="`${item.title} ${t.slots}`"
             :rows="doc.slots"
+            :text-lang="bodyLang(settings.locale)"
             :columns="[
               { key: 'name', label: t.name, code: true },
               { key: 'scope', label: t.scope, code: true },
@@ -365,6 +374,7 @@
           dont-id="do-dont-dont"
           :do-items="doc.bestPractices"
           :dont-items="doc.avoidPractices"
+          :body-lang="bodyLang(settings.locale)"
         />
       </section>
 
@@ -375,7 +385,7 @@
       >
         <details class="group flex flex-col gap-(--spacing-sm)">
           <summary
-            class="flex cursor-pointer list-none items-center gap-(--spacing-xs) rounded-(--shape-button) text-heading-md focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center gap-(--spacing-xs) rounded-(--shape-button) text-heading-md focus-ring [&::-webkit-details-marker]:hidden"
           >
             <i
               class="az az-chevron-down -rotate-90 text-label-md text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance group-open:rotate-0 motion-reduce:transition-none rtl:rotate-90 rtl:group-open:rotate-0"
@@ -383,7 +393,10 @@
             />
             <h2 class="text-heading-md">{{ t.howItIsBuilt }}</h2>
           </summary>
-          <LaterProse class="pt-(--spacing-sm)">
+          <LaterProse
+            :lang="bodyLang(settings.locale)"
+            class="pt-(--spacing-sm)"
+          >
             <RawHtml :html="doc.purposeRest" />
           </LaterProse>
         </details>
@@ -395,7 +408,7 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.accessibility }}</h2>
-        <LaterProse>
+        <LaterProse :lang="bodyLang(settings.locale)">
           <RawHtml :html="accessibility" />
         </LaterProse>
       </section>
@@ -406,7 +419,7 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.rightToLeftSection }}</h2>
-        <LaterProse>
+        <LaterProse :lang="bodyLang(settings.locale)">
           <RawHtml :html="rtl" />
         </LaterProse>
       </section>

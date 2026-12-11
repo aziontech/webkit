@@ -5,16 +5,16 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 2f82eb929ead0c473f52af736a401ad0bedb6a501b0859046144b384aaa9cf9d
+checksum: 1841855b54394986f1662a2e0f3f56df217d19446f44a20f359c8782020258b1
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # CopyPromptButton — Component Spec
 
 ## Purpose
 
-The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). The chip carries the design system's AI treatment, the same three layers as `HighlightButton`: a blurred gradient glow that turns once behind it and rests, the brand-accent gradient over the glow, and a dark scrim over both that holds the white label at contrast; on hover the gradient and the scrim fade to a quarter and the glow blooms through. It is dark in both themes (it renders under `data-theme="dark"`; a disabled chip drops it and takes the page theme's disabled fill, like every other disabled button), so it reads as the AI entry point next to a primary button, and a tooltip says what it does. The marks are single-colour and decorative, drawn in the chip's own ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, Cursor"). With `closable` a dismiss button sits beside the chip, and dismissing removes both from the layout.
+The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). The chip carries the design system's AI treatment, the same three layers as `HighlightButton`: a blurred gradient glow that turns once behind it and rests, the brand-accent gradient over the glow, and a dark scrim over both that holds the white label at contrast; on hover the gradient and the scrim fade to a quarter and the glow blooms through. It is dark in both themes (it renders under `data-theme="dark"`; a disabled chip drops it and takes the page theme's disabled fill, like every other disabled button), so it reads as the AI entry point next to a primary button, and a tooltip says what it does. The marks are single-colour and decorative, drawn in the chip's own ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits beside the chip, and dismissing removes both from the layout.
 
 ## When to use
 
@@ -70,14 +70,15 @@ The "Copy prompt" button of a docs or product home: one dark chip that copies a 
 
 ## Props
 
-| Prop          | Type                      | Default                         | Required | JSDoc                                                                                                                                                                                                       |
-| ------------- | ------------------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`       | `string`                  | —                               | true     | The prompt copied to the clipboard on activation.                                                                                                                                                           |
-| `label`       | `string`                  | `''`                            | false    | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`.                                                                                                                        |
-| `copiedLabel` | `string`                  | `''`                            | false    | Visible text announced after a copy; empty uses the catalog's `Copied`.                                                                                                                                     |
-| `agents`      | `CopyPromptButtonAgent[]` | Claude, ChatGPT, Gemini, Cursor | false    | The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise; an empty list draws no marks. |
-| `disabled`    | `boolean`                 | `false`                         | false    | Disables the button; `copy` is not emitted.                                                                                                                                                                 |
-| `closable`    | `boolean`                 | `false`                         | false    | Shows a dismiss button beside the chip; activating it removes both from the layout and emits `close`.                                                                                                       |
+| Prop             | Type                      | Default                         | Required | JSDoc                                                                                                                                                                                                       |
+| ---------------- | ------------------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | `string`                  | —                               | true     | The prompt copied to the clipboard on activation.                                                                                                                                                           |
+| `label`          | `string`                  | `''`                            | false    | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`.                                                                                                                        |
+| `copiedLabel`    | `string`                  | `''`                            | false    | Visible text announced after a copy; empty uses the catalog's `Copied`.                                                                                                                                     |
+| `agents`         | `CopyPromptButtonAgent[]` | Claude, ChatGPT, Gemini, Cursor | false    | The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise; an empty list draws no marks. |
+| `disabled`       | `boolean`                 | `false`                         | false    | Disables the button; `copy` is not emitted.                                                                                                                                                                 |
+| `disabledReason` | `string`                  | `''`                            | false    | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title.                                                                                               |
+| `closable`       | `boolean`                 | `false`                         | false    | Shows a dismiss button beside the chip; activating it removes both from the layout and emits `close`.                                                                                                       |
 
 ## v-model
 
@@ -135,8 +136,9 @@ _none_
 
 - Pattern: a WAI-ARIA APG **button** (`<button type="button">`); its accessible name is the label (`Copy prompt`, then `Copied` while the copied state shows). A `Tooltip` on hover and focus says what it does (`Copies a setup prompt for your AI coding tool`).
 - With `closable`, the dismiss control is a separate `IconButton` beside the chip (never inside it), named `Dismiss`; dismissing unmounts both, so neither stays in the tab order. When focus was inside (the dismiss was pressed from the keyboard), it moves to the next tabbable element after the chip, else the last one before it, else the chip's container (given `tabindex="-1"`), never to `body`.
-- The agent marks are `aria-hidden`; their names form the description through `aria-describedby` ("Works with Claude, ChatGPT, Gemini, Cursor").
-- A polite `role="status"` region next to the button announces `Copied` after a successful copy.
+- The agent marks are `aria-hidden`; their names form the description through `aria-describedby` ("Works with Claude, ChatGPT, Gemini, and Cursor"; the names are joined with `Intl.ListFormat` in the locale, so pt-BR reads "Claude, ChatGPT, Gemini e Cursor").
+- After a successful copy, `Copied` is announced through the shared `useAnnouncer` region (one polite live region per page, `CODE_QUALITY.md` 3.8); the button renders no live region of its own.
+- Disabled with a reason: with `disabledReason` on a `disabled` chip, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; nothing is copied and `copy` is not emitted.
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Contrast: the white label and marks sit on the 80% black scrim at rest (≥ 4.5:1 in both page themes); on hover the scrim thins over the accent gradient and the label stays above 3:1 for its large button type.

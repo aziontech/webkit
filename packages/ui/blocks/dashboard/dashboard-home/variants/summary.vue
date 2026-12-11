@@ -1,9 +1,32 @@
 <script setup lang="ts">
+  import { toast } from '@aziontech/ui/toast'
+
+  import { HOME_COPY } from '../home-copy'
   import SummaryActivity from '../parts/summary-activity.vue'
   import SummaryMarketplace from '../parts/summary-marketplace.vue'
   import SummaryMetrics from '../parts/summary-metrics.vue'
   import SummaryUsageCard from '../parts/summary-usage-card.vue'
-  import SummaryZones from '../parts/summary-zones.vue'
+  import SummaryZones, { type SummaryZoneAction } from '../parts/summary-zones.vue'
+  import {
+    sampleMetrics,
+    sampleSummaryActivity,
+    sampleSummaryRange,
+    sampleSummaryTemplates,
+    sampleSummaryUsage,
+    sampleSummaryZones,
+    type SummaryZone
+  } from '../sample'
+
+  const messages: Record<SummaryZoneAction, (name: string) => string> = {
+    view: HOME_COPY.zoneOpening,
+    edit: HOME_COPY.zoneEditing,
+    delete: HOME_COPY.zoneDeleting
+  }
+
+  const onZoneAction = (
+    _event: Event,
+    { value, zone }: { value: SummaryZoneAction; zone: SummaryZone }
+  ) => toast.info(messages[value](zone.name), { description: HOME_COPY.zoneIdDescription(zone.id) })
 </script>
 
 <template>
@@ -15,17 +38,23 @@
       class="layout-column flex min-w-0 flex-col gap-(--layout-section-gap) xl:flex-row xl:items-start"
     >
       <div class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
-        <SummaryMetrics />
-        <SummaryZones />
-        <SummaryActivity />
+        <SummaryMetrics
+          :metrics="sampleMetrics"
+          :range="sampleSummaryRange"
+        />
+        <SummaryZones
+          :zones="sampleSummaryZones"
+          @row-action="onZoneAction"
+        />
+        <SummaryActivity :activity="sampleSummaryActivity" />
       </div>
 
       <aside
-        aria-label="Usage and marketplace"
+        :aria-label="HOME_COPY.summaryAside"
         class="flex w-full min-w-0 flex-col gap-(--layout-section-gap) xl:max-w-(--container-xs) xl:shrink-0"
       >
-        <SummaryUsageCard />
-        <SummaryMarketplace />
+        <SummaryUsageCard :usage="sampleSummaryUsage" />
+        <SummaryMarketplace :templates="sampleSummaryTemplates" />
       </aside>
     </div>
   </div>

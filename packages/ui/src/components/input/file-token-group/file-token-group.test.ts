@@ -46,6 +46,24 @@ describe('FileTokenGroup', () => {
     ])
   })
 
+  it('draws the error line in the page error text and the icon in the status mark', () => {
+    const view = render(FileTokenGroup, {
+      props: {
+        items: [
+          { file: { name: 'a.txt' }, error: 'Larger than 300 MB' },
+          { file: { name: 'b.txt' }, warning: 'Renamed on upload' }
+        ]
+      }
+    })
+    const [error, warning] = view.getAllByTestId('file-token-group__message')
+    expect(error.className).toContain('data-[status=error]:text-(--text-danger)')
+    expect(error.className).not.toContain('-foreground')
+    expect(warning.className).toContain('text-(--text-default)')
+    const icon = error.querySelector('i') as HTMLElement
+    expect(icon.className).toContain('text-(--warning-mark)')
+    expect(icon.className).toContain('group-data-[status=error]/message:text-(--danger-mark)')
+  })
+
   it('names a file from a folder by its relative path', () => {
     const file = new File(['x'], 'main.css', { type: 'text/css' })
     Object.defineProperty(file, 'webkitRelativePath', { value: 'site/css/main.css' })

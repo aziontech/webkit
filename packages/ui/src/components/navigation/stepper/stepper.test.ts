@@ -3,6 +3,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 
+import StepperDefault from '../../../../examples/stepper/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { useStepperContext } from './composables/use-stepper-context'
 import Stepper, { StepperStep } from './index'
@@ -319,6 +320,13 @@ describe('Stepper', () => {
       expect(link.closest('button')).toBeNull()
       expect(link.closest('li')).not.toBeNull()
       await expectNoA11yViolations(container)
+    })
+  })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="stepper"', () => {
+      const { container } = render(StepperDefault)
+      expect(container.querySelector('[data-slot="stepper"]')).not.toBeNull()
     })
   })
 })

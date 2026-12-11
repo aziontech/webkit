@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { type Component, createApp } from 'vue'
 
 import CreateDeployTemplate from '../../../../blocks/create/create-deploy-template/create-deploy-template.vue'
+import DeployForm from '../../../../blocks/create/create-deploy-template/parts/deploy-form.vue'
 import BuildSettings from '../../../../blocks/create/create-deploy-template/variants/build-settings.vue'
 import DeployTemplateForm from '../../../../blocks/create/create-deploy-template/variants/form.vue'
 import ImportFromGit from '../../../../blocks/create/create-deploy-template/variants/import-from-git.vue'
@@ -226,6 +227,48 @@ describe('create-deploy-template#Form validation and phone layout', () => {
     expect(line?.textContent).toContain('NUXT_STORE_ACCESS_TOKEN')
     const keyInput = container.querySelector<HTMLInputElement>('input[id$="-key"]')
     expect(keyInput?.closest('.max-sm\\:hidden')).not.toBeNull()
+  })
+})
+
+describe('create-deploy-template#Form events', () => {
+  it('emits deploy with the values only once every required value is filled', async () => {
+    const view = render(DeployForm)
+    const deploy = screen.getByRole('button', { name: 'Deploy' })
+    await fireEvent.click(deploy)
+    expect(await screen.findByText('NUXT_STORE_ACCESS_TOKEN is required.')).toBeTruthy()
+    expect(view.emitted().deploy).toBeUndefined()
+    const token = document.activeElement as HTMLInputElement
+    expect(token.getAttribute('aria-invalid')).toBe('true')
+    await fireEvent.update(token, 'token-0000')
+    await fireEvent.click(deploy)
+    const emitted = view.emitted().deploy as [MouseEvent, Record<string, unknown>][]
+    expect(emitted).toHaveLength(1)
+    expect(emitted[0][0]).toBeInstanceOf(MouseEvent)
+    expect(emitted[0][1]).toMatchObject({
+      scope: 'jane-doe',
+      repoName: 'nuxt-ecommerce',
+      public: true,
+      values: { storeAccessToken: 'token-0000' }
+    })
+  })
+
+  it('emits back at once while untouched, and only after Discard once edited', async () => {
+    const view = render(DeployForm)
+    const back = screen.getByRole('button', { name: 'Back to Creation Center' })
+    await fireEvent.click(back)
+    await waitFor(() => expect(view.emitted().back).toHaveLength(1))
+    await fireEvent.update(screen.getByRole('textbox', { name: /repository name/i }), 'acme-store')
+    await fireEvent.click(back)
+    const confirm = await screen.findByRole('alertdialog')
+    expect(view.emitted().back).toHaveLength(1)
+    await fireEvent.click(within(confirm).getByRole('button', { name: /^Discard/ }))
+    await waitFor(() => expect(view.emitted().back).toHaveLength(2))
+  })
+
+  it('emits browse from Browse templates', async () => {
+    const view = render(DeployForm)
+    await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
+    expect(view.emitted().browse).toHaveLength(1)
   })
 })
 

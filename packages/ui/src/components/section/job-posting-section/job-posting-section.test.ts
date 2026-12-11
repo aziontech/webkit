@@ -142,6 +142,14 @@ describe('JobPostingSection', () => {
     expect(getByTestId(`${TESTID}__apply`)).toHaveAttribute('id', 'apply')
   })
 
+  it('pins the rail under the shared sticky offset, not a hand-typed header height', () => {
+    const { getByTestId } = band()
+
+    const sticky = getByTestId(`${TESTID}__rail`).firstElementChild!
+    expect(sticky.classList.contains('lg:top-(--layout-sticky-top)')).toBe(true)
+    expect(sticky.classList.contains('lg:top-14')).toBe(false)
+  })
+
   it('leaves the apply button out without applyLabel', () => {
     const { getByTestId } = band({ applyLabel: '' })
 

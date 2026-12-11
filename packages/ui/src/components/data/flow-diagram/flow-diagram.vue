@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, provide, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -116,6 +117,12 @@
   )
   const Skeleton = defineAsyncComponent(() => import('../../feedback/skeleton/skeleton.vue'))
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
+  const { announce } = useAnnouncer()
+  watch(
+    () => props.loading,
+    (loading) => loading && announce(t('flowDiagram.loading')),
+    { immediate: true }
+  )
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'flow-diagram'
@@ -272,12 +279,6 @@
       @scroll.passive="measureEdges"
       :class="VIEWPORT_CLASS"
     >
-      <span
-        v-if="loading"
-        role="status"
-        class="sr-only"
-        >{{ t('flowDiagram.loading') }}</span
-      >
       <div :class="FRAME_CLASS">
         <svg
           v-if="paths.length"

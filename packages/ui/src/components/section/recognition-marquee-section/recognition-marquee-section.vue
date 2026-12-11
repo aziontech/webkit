@@ -67,6 +67,8 @@
 
   const newTabName = useNewTabName()
 
+  const isLinked = (action: ModuleHeaderAction): boolean => Boolean(action.label && action.href)
+
   const loopDuration = computed(() =>
     props.duration > 0 ? props.duration : props.items.length * 12
   )
@@ -142,7 +144,7 @@
                   />
                 </template>
                 <template
-                  v-if="item.action"
+                  v-if="item.action && isLinked(item.action)"
                   #actions
                 >
                   <Button

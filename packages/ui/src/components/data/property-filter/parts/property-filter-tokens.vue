@@ -166,7 +166,6 @@
     />
     <span
       v-if="totalCount !== undefined"
-      role="status"
       :data-testid="`${testId}__count`"
       class="ms-auto text-label-sm text-(--text-muted) tabular-nums"
       >{{ t('propertyFilter.matches', { count: totalCount }) }}</span

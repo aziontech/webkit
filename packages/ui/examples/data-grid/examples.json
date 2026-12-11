@@ -16,6 +16,11 @@
       "name": "Readonly",
       "summary": "`readonly` while a save runs or for people who may not edit: no editor opens and every cell reads as read-only, while the cursor, the range selection and copy keep working.",
       "file": "readonly.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "No rows: the header stays and the `empty` slot (a small empty state by default) shows under it, outside the grid's rows, so `aria-rowcount` stays exact.",
+      "file": "empty.vue"
     }
   ]
 }

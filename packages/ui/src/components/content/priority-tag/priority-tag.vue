@@ -52,7 +52,7 @@
     'rounded-(--shape-control) border border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) text-(--text-default) text-label-sm'
 
   const BAR_CLASS =
-    'block w-0.5 rounded-[1px] bg-(--border-default) ' +
+    'block w-0.5 rounded-full bg-(--border-default) ' +
     'group-data-[priority=none]:h-0.5 group-data-[priority=none]:bg-(--text-muted)'
 </script>
 

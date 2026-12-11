@@ -750,6 +750,51 @@ describe('Popover', () => {
     })
   })
 
+  describe('attribute forwarding and naming', () => {
+    const Named = (contentAttrs: string, closeAttrs = '') =>
+      defineComponent({
+        components: { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverClose },
+        template: `
+          <Popover default-open>
+            <PopoverTrigger><button type="button">Filters</button></PopoverTrigger>
+            <PopoverContent ${contentAttrs}>
+              <PopoverHeader><PopoverClose ${closeAttrs} /></PopoverHeader>
+              <p>Body</p>
+            </PopoverContent>
+          </Popover>
+        `
+      })
+
+    it('forwards class, id and data attributes to the panel and keeps its role', async () => {
+      const { getByTestId } = render(Named('id="filters-panel" class="w-96" data-track="filters"'))
+      await waitFor(() => expect(panel()).not.toBeNull())
+      expect(getByTestId('popover')).toHaveAttribute('data-slot', 'popover')
+      const el = panel()!
+      expect(el.id).not.toBe('filters-panel')
+      expect(el).toHaveAttribute('data-track', 'filters')
+      expect(el.classList.contains('w-96')).toBe(true)
+      expect(el.getAttribute('role')).toBe('dialog')
+    })
+
+    it('takes its name from a consumer aria-label when it has no title', async () => {
+      render(Named('aria-label="Domain filters"'))
+      await waitFor(() => expect(panel()).not.toBeNull())
+      expect(panel()).toHaveAttribute('aria-label', 'Domain filters')
+      expect(panel()).not.toHaveAttribute('aria-labelledby')
+      expect(panel()).toHaveAccessibleName('Domain filters')
+    })
+
+    it('names the close button from a consumer aria-label, else from the catalog', async () => {
+      const named = render(Named('', 'aria-label="Close filters"'))
+      await waitFor(() => expect(panel()).not.toBeNull())
+      expect(byTestId('popover-close')).toHaveAccessibleName('Close filters')
+      named.unmount()
+      render(Named(''))
+      await waitFor(() => expect(byTestId('popover-close')).not.toBeNull())
+      expect(byTestId('popover-close')).toHaveAccessibleName('Close')
+    })
+  })
+
   describe('keyboard map (spec)', () => {
     const openWith = async (key: string) => {
       render(host())

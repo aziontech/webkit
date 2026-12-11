@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: 1dce0d8323fe76a0bd7233e7afb5e275c93879abaa1eaa6ac930dd5c72d52899
+checksum: 741b6fb975f6dd94563ede5cdf89d85723702b11cfd712cf9c87822e1d66b359
 created: 2026-06-25
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # MultiSelect — Component Spec
@@ -239,7 +239,7 @@ Chips, typed filter and a create row:
 | text                                 | `var(--text-default)`                                                                                                           |
 | text (placeholder, group heading)    | `var(--text-muted)`                                                                                                             |
 | text (disabled)                      | `var(--text-disabled)`                                                                                                          |
-| border (default)                     | `var(--border-default)`                                                                                                         |
+| border (default)                     | `var(--border-input)`                                                                                                           |
 | border (hover)                       | `var(--border-strong)`                                                                                                          |
 | border (invalid)                     | `var(--danger-border)`                                                                                                          |
 | ring (focus)                         | `var(--ring-color)`                                                                                                             |

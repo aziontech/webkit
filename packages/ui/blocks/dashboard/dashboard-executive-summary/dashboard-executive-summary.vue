@@ -18,7 +18,14 @@
   import { scorecardTiles, trendCharts } from './executive-summary-metrics'
   import CommentaryCard from './parts/commentary-card.vue'
   import GoalsCard from './parts/goals-card.vue'
-  import { sampleGoals, sampleKpis, sampleLabels, sampleNotes, sampleTrends } from './sample'
+  import {
+    sampleGoals,
+    sampleKpis,
+    sampleLabels,
+    sampleNotes,
+    sampleQuarters,
+    sampleTrends
+  } from './sample'
 
   /** A scorecard tile and its twelve-month trend. */
   export type ExecutiveSummaryDashboardMetric =
@@ -102,6 +109,14 @@
     body: string
   }
 
+  /** One quarter the picker offers. */
+  export interface ExecutiveSummaryDashboardQuarter {
+    /** The key the quarter model holds, such as 2026-q3. */
+    value: string
+    /** The quarter as the reader reads it, in their language. */
+    label: string
+  }
+
   /** Copy that replaces the English defaults, key by key. */
   export type ExecutiveSummaryDashboardLabels = Partial<ExecutiveSummaryCopy>
 
@@ -116,9 +131,11 @@
     trends?: ExecutiveSummaryDashboardTrends
     /** The notes from the leads, newest first. Left out, the sample renders. */
     notes?: ExecutiveSummaryDashboardNote[]
+    /** The quarters the picker offers, newest first. Left out, the sample quarters show. */
+    quarters?: ExecutiveSummaryDashboardQuarter[]
     /** The quarter is loading: every region shows its skeleton. */
     loading?: boolean
-    /** Why the quarter could not load, after the name of each card in its danger alert. */
+    /** Why the quarter could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ExecutiveSummaryDashboardLabels
@@ -130,6 +147,7 @@
     periods: undefined,
     trends: undefined,
     notes: undefined,
+    quarters: undefined,
     loading: false,
     error: '',
     labels: () => ({})
@@ -140,7 +158,7 @@
     export: [event: MouseEvent]
   }>()
 
-  const quarter = defineModel<string>('quarter', { default: 'Q3 2026' })
+  const quarter = defineModel<string>('quarter', { default: '2026-q3' })
 
   const copy = computed<ExecutiveSummaryCopy>(() => ({
     ...EXECUTIVE_SUMMARY_COPY,
@@ -150,7 +168,10 @@
   const tiles = computed(() => scorecardTiles(copy.value))
   const activeIndex = ref<number | null>(null)
 
-  const quarters = ['Q3 2026', 'Q2 2026', 'Q1 2026', 'Q4 2025', 'Q3 2025']
+  const quarters = computed(() => props.quarters ?? sampleQuarters)
+  const quarterLabel = (value: string) =>
+    quarters.value.find((option) => option.value === value)?.label ?? value
+  const quarterName = computed(() => quarterLabel(quarter.value))
 
   const blocked = computed(() => props.loading || props.error !== '')
   const kpis = computed(() => props.kpis ?? (blocked.value ? {} : sampleKpis))
@@ -167,9 +188,12 @@
       Object.values(kpis.value).every((kpi) => kpi?.value == null)
   )
   const laterQuarter = computed(() => {
-    const index = quarters.indexOf(quarter.value)
-    return index > 0 ? quarters[index - 1] : ''
+    const index = quarters.value.findIndex((option) => option.value === quarter.value)
+    return index > 0 ? quarters.value[index - 1] : undefined
   })
+  const showLaterQuarter = () => {
+    if (laterQuarter.value) quarter.value = laterQuarter.value.value
+  }
 
   const trendCards = computed(() =>
     trendCharts(copy.value).map((chart) => {
@@ -245,7 +269,7 @@
 
   const exportCsv = (event: MouseEvent) => {
     emit('export', event)
-    const filename = `executive-summary-${quarter.value.toLowerCase().replaceAll(' ', '-')}.csv`
+    const filename = `executive-summary-${quarter.value}.csv`
     try {
       downloadCsv(filename, toCsv({ columns: reportColumns(), rows: reportRows() }))
       toast.success(copy.value.exported, { description: filename })
@@ -268,20 +292,14 @@
         <template #actions>
           <div class="shrink-0">
             <Select
+              :options="quarters"
               variant="ghost"
               v-model="quarter"
               size="medium"
+              :display-value="(value) => quarterLabel(String(value))"
             >
               <Select.Trigger :aria-label="copy.quarter" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in quarters"
-                  :key="option"
-                  :value="option"
-                >
-                  {{ option }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </div>
           <Button
@@ -334,7 +352,7 @@
         v-if="nothing"
         bordered
         icon="az az-chart-line"
-        :title="copy.emptyTitle(quarter)"
+        :title="copy.emptyTitle(quarterName)"
         :description="copy.emptyDescription"
         data-testid="dashboard-executive-summary__empty"
       >
@@ -343,10 +361,10 @@
           #actions
         >
           <Button
-            :label="copy.showQuarter(laterQuarter)"
+            :label="copy.showQuarter(laterQuarter.label)"
             variant="outline"
             size="medium"
-            @click="quarter = laterQuarter"
+            @click="showLaterQuarter"
           />
         </template>
       </EmptyState>
@@ -399,7 +417,7 @@
                 :min="trend.min"
                 :format-value="formatters[trend.format]"
                 :height="160"
-                :empty-title="copy.chartEmptyTitle(quarter)"
+                :empty-title="copy.chartEmptyTitle(quarterName)"
                 :empty-description="copy.chartEmptyDescription"
                 :loading="loading"
               >
@@ -420,7 +438,7 @@
 
         <div class="flex min-w-0 flex-col gap-(--spacing-md) xl:col-span-4">
           <GoalsCard
-            :quarter="quarter"
+            :quarter="quarterName"
             :goals="goals"
             :formatters="formatters"
             :loading="loading"
@@ -429,7 +447,7 @@
           />
 
           <CommentaryCard
-            :quarter="quarter"
+            :quarter="quarterName"
             :notes="notes"
             :loading="loading"
             :error="error"

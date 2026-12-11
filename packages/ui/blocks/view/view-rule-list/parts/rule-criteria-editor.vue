@@ -5,13 +5,7 @@
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
-  import {
-    type Condition,
-    criteriaColumns,
-    operatorLabel,
-    OPERATORS,
-    takesArgument
-  } from '../lib/rule-builder'
+  import { type Condition, criteriaColumns, operatorsOf, takesArgument } from '../lib/rule-builder'
   import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 
   export interface RuleCriteriaEditorProps {
@@ -33,6 +27,9 @@
 
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
   const definition = computed(() => criteriaColumns(copy.value))
+  const operators = computed(() => operatorsOf(copy.value))
+  const operatorLabel = (value: unknown) =>
+    operators.value.find((operator) => operator.value === value)?.label ?? ''
 </script>
 
 <template>
@@ -68,7 +65,7 @@
     </template>
     <template #cell-operator="{ value, update }">
       <Select
-        :options="OPERATORS"
+        :options="operators"
         :model-value="value"
         size="large"
         class="w-full"

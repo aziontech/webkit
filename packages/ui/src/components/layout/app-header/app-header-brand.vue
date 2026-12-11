@@ -59,6 +59,7 @@
 <template>
   <component
     :is="isLink ? 'a' : 'div'"
+    data-slot="app-header-brand"
     v-bind="$attrs"
     :href="isLink ? href : undefined"
     :aria-label="accessibleName"

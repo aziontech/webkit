@@ -52,12 +52,12 @@
     'rounded-(--shape-control) border border-(length:--border-width-default) border-(--border-default) bg-(--bg-canvas) text-(--text-default) text-label-sm'
 
   const FIRST_BAR_CLASS =
-    'block w-0.5 h-1 rounded-[1px] bg-(--border-default) ' +
+    'block w-0.5 h-1 rounded-full bg-(--border-default) ' +
     'group-data-[severity=critical]:bg-(--severity-critical) group-data-[severity=high]:bg-(--severity-high) group-data-[severity=medium]:bg-(--severity-medium) ' +
     'group-data-[severity=low]:bg-(--severity-low)'
 
   const SECOND_BAR_CLASS =
-    'block w-0.5 h-1.5 rounded-[1px] bg-(--border-default) ' +
+    'block w-0.5 h-1.5 rounded-full bg-(--border-default) ' +
     'group-data-[severity=critical]:bg-(--severity-critical) group-data-[severity=high]:bg-(--severity-high) group-data-[severity=medium]:bg-(--severity-medium)'
 </script>
 
@@ -78,10 +78,10 @@
       <span :class="FIRST_BAR_CLASS" />
       <span :class="SECOND_BAR_CLASS" />
       <span
-        class="block w-0.5 h-2 rounded-[1px] bg-(--border-default) group-data-[severity=critical]:bg-(--severity-critical) group-data-[severity=high]:bg-(--severity-high)"
+        class="block w-0.5 h-2 rounded-full bg-(--border-default) group-data-[severity=critical]:bg-(--severity-critical) group-data-[severity=high]:bg-(--severity-high)"
       />
       <span
-        class="block w-0.5 h-2.5 rounded-[1px] bg-(--border-default) group-data-[severity=critical]:bg-(--severity-critical)"
+        class="block w-0.5 h-2.5 rounded-full bg-(--border-default) group-data-[severity=critical]:bg-(--severity-critical)"
       />
     </span>
     <span :data-testid="`${testId}__label`">

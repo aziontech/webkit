@@ -7,7 +7,13 @@ import Default from '../../../../examples/accordion/default.vue'
 import Multiple from '../../../../examples/accordion/multiple.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeAccordionPattern } from '../../../test/patterns'
-import Accordion, { AccordionContent, AccordionItem, AccordionTrigger } from './index'
+import Accordion, {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  useAccordionContext,
+  useAccordionItemContext
+} from './index'
 
 /**
  * Realistic FAQ tree mirroring the Default example: three items with real
@@ -83,6 +89,38 @@ describe('Accordion', () => {
       expect(overviewTrigger.getAttribute('data-size')).toBe('large')
       expect(overviewTrigger.getAttribute('data-icon-position')).toBe('leading')
       expect(regions()[0].getAttribute('data-size')).toBe('large')
+    })
+
+    it('marks its root with data-slot so an app can style it', () => {
+      const { getByTestId } = render(host())
+      expect(getByTestId('accordion').getAttribute('data-slot')).toBe('accordion')
+    })
+
+    it('exports its context composables, so an app can write its own context-aware part', async () => {
+      const Probe = defineComponent({
+        setup() {
+          const accordion = useAccordionContext()
+          const item = useAccordionItemContext()
+          return { accordion, item }
+        },
+        template: `<span data-testid="probe">{{ item.value }}:{{ item.open ? 'open' : 'closed' }}</span>`
+      })
+      const Custom = defineComponent({
+        components: { Accordion, AccordionItem, AccordionTrigger, Probe },
+        template: `
+        <Accordion default-value="one">
+          <AccordionItem value="one">
+            <AccordionTrigger>Question</AccordionTrigger>
+            <Probe />
+          </AccordionItem>
+        </Accordion>
+      `
+      })
+      const { getByTestId } = render(Custom)
+      expect(getByTestId('probe').textContent).toBe('one:open')
+      expect(() =>
+        render(defineComponent({ components: { Probe }, template: '<Probe />' }))
+      ).toThrow('useAccordionContext must be used within Accordion.')
     })
 
     it('a consumer data-testid overrides root, item, trigger and content fallbacks', () => {

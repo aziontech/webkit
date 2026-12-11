@@ -1,8 +1,9 @@
 import type { BarListItem } from '@aziontech/ui/bar-list'
 import type { ChartSeries } from '@aziontech/ui/chart'
 import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
+import { useAnnouncer } from '@aziontech/ui/use-announcer'
 import { useLocale } from '@aziontech/ui/use-locale'
-import { computed, type ComputedRef, readonly, type Ref, ref, type WritableComputedRef } from 'vue'
+import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
 import type { ConfigurableCopy } from './configurable-copy'
 import type {
@@ -90,8 +91,6 @@ export interface UseDashboardConfigurableReturn {
   nothing: ComputedRef<boolean>
   /** The layout differs from the default. */
   customized: ComputedRef<boolean>
-  /** The last move or reset, for the live region. */
-  announcement: Readonly<Ref<string>>
   /** What a card shows. */
   cardOf: (id: string) => ConfigurableDashboardCard
   /** The series of a chart card. */
@@ -136,13 +135,13 @@ export function useDashboardConfigurable(
   const formatters = formattersFor(useLocale().formatNumber)
   const formatterOf = (id: string) => formatters[cardOf(id).format]
 
-  const announcement = ref('')
+  const { announce } = useAnnouncer()
 
   const customized = computed(() => JSON.stringify(layout.value) !== JSON.stringify(defaultLayout))
 
   const reset = () => {
     layout.value = defaultLayout.map((card) => ({ ...card }))
-    announcement.value = copy().layoutReset
+    announce(copy().layoutReset)
   }
 
   const moveCard = (id: string, step: -1 | 1) => {
@@ -152,7 +151,7 @@ export function useDashboardConfigurable(
     const next = [...layout.value]
     ;[next[from], next[to]] = [next[to]!, next[from]!]
     layout.value = next
-    announcement.value = copy().cardMoved(cardOf(id).title, to + 1, next.length)
+    announce(copy().cardMoved(cardOf(id).title, to + 1, next.length))
   }
 
   return {
@@ -161,7 +160,6 @@ export function useDashboardConfigurable(
     sources,
     nothing,
     customized,
-    announcement: readonly(announcement),
     cardOf,
     seriesOf,
     formatterOf,

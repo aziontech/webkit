@@ -98,6 +98,16 @@
       "file": "node-types.vue"
     },
     {
+      "name": "Loading",
+      "summary": "`loading` draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "No nodes and no composed steps: the small empty state (Nothing is connected yet.) in the same box as loading and error; fill the `empty` slot with your own copy.",
+      "file": "empty.vue"
+    },
+    {
       "name": "Error",
       "summary": "A diagram that failed to load shows a danger state with the message in the box of the loading and empty states, never the empty state. Try again shows because the page listens to `retry`; here it loads the request path.",
       "file": "error.vue"

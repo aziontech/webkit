@@ -43,7 +43,7 @@
     source: ScanResultsSource
     /** Who sent it first. */
     submitter: string
-    /** When it was seen last, as an ISO-like date and time. */
+    /** When it was seen last, as an ISO 8601 date and time in UTC; the table formats it for the reader's locale. */
     lastSeen: string
   }
 
@@ -81,7 +81,7 @@
     submissions?: ScanResultsSubmission[]
     /** The period is loading. */
     loading?: boolean
-    /** Why the period could not load, shown after what did not load in each danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** The Submissions search the dashboard opens with. */
     defaultSearch?: string

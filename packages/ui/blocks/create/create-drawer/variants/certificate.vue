@@ -9,7 +9,7 @@
   const loading = ref(false)
   const { formatDate } = useLocale()
 
-  const onSubmit = (values: { name: string; notAfter: Date }) => {
+  const onSubmit = (_event: Event, values: { name: string; notAfter: Date }) => {
     loading.value = true
     setTimeout(() => {
       loading.value = false

@@ -59,6 +59,7 @@ describe('Hero', () => {
 
     expect(root).toBeInTheDocument()
     expect(root.tagName).toBe('SECTION')
+    expect(root).toHaveAttribute('data-slot', 'hero')
     expect(root).toHaveAttribute('data-variant', 'band')
     expect(root).toHaveAttribute('data-width', '7xl')
     expect(root).toHaveAttribute('data-bordered')

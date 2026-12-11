@@ -246,6 +246,7 @@
 
 <template>
   <div
+    data-slot="popover"
     v-bind="attrs"
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"

@@ -49,6 +49,16 @@
       "name": "Running",
       "summary": "A run still in progress: a loading Running status, Replay disabled, Completed reading Not yet, the function and origin nodes tagged Running and Waiting, the spans running in the trace and the lines printed so far kept on screen, with a loading Streaming `StatusIndicator` in the Logs header.",
       "file": "variants/running.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The invocations are loading: under the heading, skeletons hold the summary, the request path and the logs; the sample never shows.",
+      "file": "variants/loading.vue"
+    },
+    {
+      "name": "LoadError",
+      "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Retry, which emits retry.",
+      "file": "variants/load-error.vue"
     }
   ]
 }

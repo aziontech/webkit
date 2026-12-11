@@ -160,7 +160,7 @@
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
     ]
-    'add-note': [event: MouseEvent, text: string]
+    'add-note': [event: MouseEvent | KeyboardEvent, text: string]
     retry: [event: MouseEvent]
   }>()
 

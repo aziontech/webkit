@@ -1,23 +1,14 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import NetworkLists, { type NetworkList } from '../blocks/network-lists.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import { cloneNetworkList, deleteNetworkList, networkLists } from '../lib/network-lists'
 
   const router = useRouter()
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const { loading, run: refreshRun } = useMockRequest(700)
+  const refresh = () => refreshRun()
 
   const onRowAction = (_event: Event, { value, list }: { value: unknown; list: NetworkList }) => {
     if (value === 'view') router.push(`/app/network-lists/${list.id}`)

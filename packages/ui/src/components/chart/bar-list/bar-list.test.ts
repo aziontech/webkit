@@ -91,6 +91,21 @@ describe('BarList', () => {
     expect(emitted[0][1]).toEqual(item)
   })
 
+  it('drops a rejected href: a static row, or a button when the list is clickable', () => {
+    const unsafe = [{ id: 'x', name: '/x', value: 3, href: 'javascript:alert(1)' }]
+    const plain = mount({ items: unsafe })
+    const row = plain.getByTestId('bar-list__row')
+    expect(row.tagName).toBe('DIV')
+    expect(row.hasAttribute('data-interactive')).toBe(false)
+    expect(plain.queryAllByRole('link')).toHaveLength(0)
+    plain.unmount()
+
+    const clickable = mount({ items: unsafe, clickable: true })
+    const button = clickable.getByRole('button', { name: /\/x/ })
+    expect(button.hasAttribute('href')).toBe(false)
+    expect(button.hasAttribute('data-interactive')).toBe(true)
+  })
+
   it('renders clickable rows as buttons that emit item-click with the event and the item', async () => {
     const view = mount({ clickable: true })
     const buttons = view.getAllByRole('button')

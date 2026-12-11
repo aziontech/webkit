@@ -15,6 +15,7 @@ export const WIZARD_COPY = {
   description:
     'An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it.',
   createError: (name: string) => `Could not create ${name || 'the access list'}.`,
+  serviceCreateError: (name: string) => `Could not create ${name || 'the service'}.`,
 
   whereTitle: 'Where it runs',
   whereDescription: 'Select the policy whose rules match it. It needs IP filtering on.',

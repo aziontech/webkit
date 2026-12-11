@@ -1,5 +1,6 @@
 import type { TraceSpan } from '@aziontech/ui/trace'
 
+import type { InvestigationSession } from './composables/use-investigation-sessions'
 import type { QueryEntry, SavedQuery } from './lib/event-query'
 import type {
   EventsExplorerEvent,
@@ -410,5 +411,21 @@ export const sampleSavedQueries = (): SavedQuery[] => [
       ],
       operation: 'and'
     }
+  }
+]
+
+export const sampleInvestigations: InvestigationSession[] = [
+  { id: 's1', name: 'All traffic', filters: { period: ['24h'] }, search: '' },
+  {
+    id: 's2',
+    name: 'API errors',
+    filters: { period: ['6h'], level: ['Error'], host: ['api.example.com'] },
+    search: ''
+  },
+  {
+    id: 's3',
+    name: 'Security blocks',
+    filters: { period: ['1h'], source: ['security'] },
+    search: 'blocked'
   }
 ]

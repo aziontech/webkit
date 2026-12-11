@@ -8,6 +8,7 @@
   import SettingsTabPage from '../parts/settings-tab-page.vue'
   import { samplePolicy, samplePolicyModules, samplePolicyTabs } from '../sample'
 
+  const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
   const currentTab = ref('main-settings')
 
   const form = reactive({ ...structuredClone(samplePolicy), debugRules: true })
@@ -52,7 +53,7 @@
   const save = () => {
     if (!form.name.trim()) {
       nameError.value = true
-      nextTick(() => document.getElementById('resource-name')?.focus())
+      nextTick(() => groupsEl.value?.focusName())
       return
     }
     commitSave()
@@ -76,6 +77,7 @@
     @discard="discard"
   >
     <PolicyGroups
+      ref="groupsEl"
       v-model:name="form.name"
       v-model:active="form.active"
       v-model:debug-rules="form.debugRules"

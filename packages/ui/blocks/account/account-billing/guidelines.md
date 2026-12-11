@@ -42,7 +42,7 @@ A small `Subheader` `Invoices` over the view-table controls row: `PropertyFilter
 
 ### G. Invoices table — `DataTable`, `TableCellActions`, `TableCellStatus`, `useCollection` (required)
 
-One `useCollection` over the invoices, newest first, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: No., Invoice ID (left to right), Plan, Cycle, Seats, Billing date as a formatted date, Amount as `CurrencyAmount`, Payment method with its plate, Status as `TableCellStatus` (Paid success, Refunded secondary, Overdue danger), and a download icon button per row named `Download invoice <id>` that links to the PDF.
+One `useCollection` over the invoices, newest first, `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: No., Invoice ID (left to right), Plan, Cycle, Seats, Billing date as a formatted date, Amount as `CurrencyAmount`, Payment method with its plate, Status as `TableCellStatus` (`paid` success, `refunded` secondary, `overdue` danger, each labelled from the copy), and a download icon button per row named `Download invoice <id>` that links to the invoice's `pdfHref`; an invoice with no `pdfHref` shows no button. Cycle reads `monthly` or `yearly` through the copy, and the Plan filter offers the plans the invoices hold.
 
 ### H. No invoices and no match — `EmptyState` (conditional)
 
@@ -54,11 +54,11 @@ A `Subheader` with Update, a link to the account settings page (`/settings`, whe
 
 ### J. Payment methods — `DropdownMenu`, `ConfirmDialog` (required on the Payment methods tab)
 
-A `Subheader` with Add payment method (it emits `add-payment-method`, so the page opens its card form) over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default applies at once with a toast; Remove asks in a `ConfirmDialog` first.
+A `Subheader` with Add payment method (it emits `add-payment-method`, so the page opens its card form) over a flush `Card` and a `DataTable` of cards: Card holder with a small success `Default` tag, Card as the brand plate and the last four, Expiration date, and `TableCellActions` named after the card with `Set as default` and `Remove` as `DropdownMenu` options, both disabled on the default card. Set as default emits at once; Remove asks in a `ConfirmDialog` first, then emits. The table shows what `paymentMethods` holds, so the app changes the cards.
 
 ### Outcomes — through `toast`
 
-Set as default and Remove end in a success toast that names the card. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
+Set as default and Remove end in a toast once the app's request finishes: while it runs the app sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Retry, which emits the same event again. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -75,13 +75,15 @@ The block takes its records through props and emits every action; it fetches not
 | `tab`                | `BillingTab` (`v-model:tab`) | The active tab, `bills` or `payment-methods`.                                                        |
 | `loading`            | `boolean`                    | A request is in flight: skeletons in the plan card and the tables' loading rows.                     |
 | `error`              | `string`                     | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab.   |
+| `pending`            | `boolean`                    | A set-default or remove request is in flight; the toast waits for it to finish.                      |
+| `actionError`        | `string`                     | Why the last set-default or remove failed; shown in the error toast with Retry.                      |
 
-| Event         | Payload           | When                                                                                  |
-| ------------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `refresh`     | `(event)`         | Refresh, in the heading or the invoices controls.                                     |
-| `retry`       | `(event)`         | Retry in the error alert.                                                             |
-| `set-default` | `(event, method)` | Set as default in a card's menu; the table and the plan card already show the change. |
-| `remove`      | `(event, method)` | The remove dialog was confirmed; the card is already gone from the table.             |
+| Event         | Payload           | When                                                                           |
+| ------------- | ----------------- | ------------------------------------------------------------------------------ |
+| `refresh`     | `(event)`         | Refresh, in the heading or the invoices controls.                              |
+| `retry`       | `(event)`         | Retry in the error alert.                                                      |
+| `set-default` | `(event, method)` | Set as default in a card's menu; the app updates `paymentMethods`.             |
+| `remove`      | `(event, method)` | The remove dialog was confirmed; the app drops the card from `paymentMethods`. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -90,6 +92,7 @@ To go live, render the block from a page that owns the request and pass what it 
   import AccountBilling from './account-billing.vue'
 
   const { data, pending, error, refresh } = useBilling()
+  const { saving, saveError, setDefaultCard, removeCard } = usePaymentMethods()
   const loadError =
     'Your billing data could not be loaded. Nothing was charged or changed; try again.'
 </script>
@@ -102,6 +105,8 @@ To go live, render the block from a page that owns the request and pass what it 
     :payment-information="data?.paymentInformation"
     :updated-at="data?.fetchedAt"
     :loading="pending"
+    :pending="saving"
+    :action-error="saveError"
     :error="error ? loadError : ''"
     @refresh="refresh"
     @retry="refresh"
@@ -133,7 +138,7 @@ Then delete `sample.ts` and its import.
 - **Translate or reword through `labels`:** every string lives in `billing-copy.ts`; pass `labels` with any key (`{ tabBills: 'Faturas' }`) to replace it.
 - **Title:** `Billing`. **Tabs:** `Bills`, `Payment methods`.
 - **Plan card:** `Subscription plan`, `Current plan`, `Change plan`; facts `Plan start date`, `Next charge date`, `Next charge value`, `Payment method`.
-- **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
+- **Invoices:** `Filter invoices`; statuses `Paid`, `Refunded`, `Overdue`; cycles `Monthly`, `Yearly`; empty `No invoices yet`, `Your first invoice appears here when the first billing cycle closes.`; no match `No matching invoices`, `Clear filters`.
 - **Payment methods:** `Set as default`, `Remove`; confirm `Remove payment method`; toasts `Mastercard •••• 1702 is now the default.`, `Visa •••• 4431 removed.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 

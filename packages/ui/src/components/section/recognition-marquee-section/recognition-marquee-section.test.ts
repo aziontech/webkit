@@ -161,6 +161,24 @@ describe('RecognitionMarqueeSection', () => {
     expect(document.activeElement).toBe(links[0])
   })
 
+  it('renders no button for an item action without a label or a link', () => {
+    const buttons = (props: Record<string, unknown>) => {
+      const { container, unmount } = band(props)
+      const count = container.querySelectorAll('[data-testid="button"]').length
+      unmount()
+      return count
+    }
+
+    expect(
+      buttons({
+        items: [
+          { ...items[0], action: { label: '', href: '' } },
+          { ...items[1], action: { label: 'Talk to sales', href: '' } }
+        ]
+      })
+    ).toBe(buttons({ items }))
+  })
+
   it('names a new-tab action as opening a new tab', () => {
     const { container } = band({
       items: [

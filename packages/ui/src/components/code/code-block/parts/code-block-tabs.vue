@@ -12,7 +12,6 @@
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
   import type { CodeBlockTab } from '../code-block.vue'
   import { layoutScale, tabTarget } from '../lib/layout'
-  import { getCodeBlockIndicatorTransitionStyle } from '../presets/transitions'
 
   defineOptions({ name: 'CodeBlockTabs', inheritAttrs: false })
 
@@ -50,7 +49,6 @@
   const selected = computed(() =>
     valueIndex.value === -1 && props.tabs.length ? 0 : valueIndex.value
   )
-  const transition = getCodeBlockIndicatorTransitionStyle()
   let observer: ResizeObserver | null = null
 
   const setTabEl = (element: Element | ComponentPublicInstance | null, index: number) => {
@@ -142,11 +140,8 @@
     >
       <span
         v-show="visible"
-        class="pointer-events-none absolute inset-y-0 z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) motion-reduce:transition-none"
-        :style="[
-          transition,
-          { left: '0', width: `${width}px`, transform: `translate3d(${offset}px, 0, 0)` }
-        ]"
+        class="pointer-events-none absolute inset-y-0 z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) transition-[transform,width] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+        :style="{ left: '0', width: `${width}px`, transform: `translate3d(${offset}px, 0, 0)` }"
         :data-testid="`${testId}__indicator`"
         aria-hidden="true"
       />

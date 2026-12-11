@@ -49,7 +49,10 @@
   const { t } = useTranslate({ hint: en.hint })
   const uid = useId()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'hint')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'hint'
+  })
   const descriptionId = `${uid}-note`
   const name = computed(() => props.ariaLabel || t('hint.label'))
 

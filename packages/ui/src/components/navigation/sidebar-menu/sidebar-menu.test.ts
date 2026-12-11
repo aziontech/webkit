@@ -5,6 +5,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import { compileTemplate, parse } from 'vue/compiler-sfc'
 
 import ClientRouting from '../../../../examples/sidebar-menu/client-routing.vue'
+import SidebarMenuDefault from '../../../../examples/sidebar-menu/default.vue'
 import DrillExample from '../../../../examples/sidebar-menu/drill.vue'
 import PatternSidebarMenuTypes from '../../../../examples/sidebar-menu/types.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -851,6 +852,34 @@ describe('SidebarMenu', () => {
   })
 
   describe('audit fixes', () => {
+    it('says a new-tab link opens a new tab, in its name and with the external glyph', () => {
+      const view = render(
+        defineComponent({
+          components: { SidebarMenuItem },
+          template: `
+          <ul>
+            <SidebarMenuItem label="Docs" href="https://example.com/docs" target="_blank" />
+            <SidebarMenuItem label="Status" href="https://example.com/status" target="_blank" tag-value="New" />
+            <SidebarMenuItem label="Home" href="https://example.com" />
+          </ul>`
+        })
+      )
+      const [docsItem, statusItem, homeItem] = view.getAllByTestId('sidebar-menu-item')
+      const linkOf = (item: HTMLElement | undefined) => item!.querySelector('a') as HTMLElement
+      const text = (item: HTMLElement | undefined) =>
+        linkOf(item).textContent!.replace(/\s+/g, ' ').trim()
+      expect(linkOf(docsItem).getAttribute('rel')).toBe('noopener noreferrer')
+      expect(text(docsItem)).toBe('Docs (opens in a new tab)')
+      expect(
+        docsItem!.querySelector('[data-testid="sidebar-menu-item__new-tab"]')!.classList
+      ).toContain('sr-only')
+      expect(docsItem!.querySelector('[data-testid="sidebar-menu-item__external"]')).not.toBeNull()
+      expect(text(statusItem)).toMatch(/^Status.*New \(opens in a new tab\)$/)
+      expect(statusItem!.querySelector('[data-testid="sidebar-menu-item__external"]')).toBeNull()
+      expect(text(homeItem)).toBe('Home')
+      expect(homeItem!.querySelector('[data-testid="sidebar-menu-item__new-tab"]')).toBeNull()
+    })
+
     it('puts the active, disabled and icon state on the interactive element as data attributes', () => {
       const view = render(
         defineComponent({
@@ -1045,6 +1074,13 @@ describe('SidebarMenu', () => {
       } finally {
         warn.mockRestore()
       }
+    })
+  })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="sidebar-menu"', () => {
+      const { container } = render(SidebarMenuDefault)
+      expect(container.querySelector('[data-slot="sidebar-menu"]')).not.toBeNull()
     })
   })
 })

@@ -15,12 +15,12 @@ const modules = import.meta.glob<{ default: Component }>([
   '../../blocks/shell/*/variants/*.vue',
   '../../blocks/top-bar/*/*.vue',
   '../../blocks/top-bar/*/variants/*.vue',
-  '../../examples/*-section/*.vue'
+  '../../examples/*/*.vue'
 ])
 
 afterEach(() => cleanup())
 
-describe('account, ai, auth, detail, shell and top-bar blocks and every section example say when a link opens a new tab', () => {
+describe('account, ai, auth, detail, shell and top-bar blocks and every example say when a link opens a new tab', () => {
   it.each(Object.keys(modules).map((file) => [file.replace('../../', '')]))('%s', async (file) => {
     const page = (await modules[`../../${file}`]!()).default
     render(page)

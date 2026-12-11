@@ -174,6 +174,7 @@
 
 <template>
   <section
+    data-slot="wizard"
     v-bind="$attrs"
     :aria-label="ariaLabel || undefined"
     :data-testid="testId"

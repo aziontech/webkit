@@ -26,9 +26,9 @@ function markdownFiles(dir) {
 
 export function citedSubpaths(text) {
   const found = new Set()
-  for (const line of String(text).split('\n')) {
-    if (NEGATION_RE.test(line)) continue
-    for (const m of line.matchAll(IMPORT_RE)) {
+  for (const sentence of String(text).split(/\n|(?<=[.;!?])\s+/)) {
+    if (NEGATION_RE.test(sentence)) continue
+    for (const m of sentence.matchAll(IMPORT_RE)) {
       if (m[1] || m[3]) continue
       const sub = m[2].replace(/\.(vue|js|ts)$/, '')
       if (NOT_A_SUBPATH.has(sub.split('/')[0])) continue

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import ReorderableRows from '../../../../examples/data-table/reorderable-rows.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { LOCALES } from '../../../test/locales'
@@ -25,8 +26,7 @@ const handles = (root: Document | HTMLElement = document): HTMLElement[] =>
   Array.from(root.querySelectorAll<HTMLElement>('[data-reorder-handle]'))
 const order = (root: Document | HTMLElement = document): string[] =>
   handles(root).map((handle) => handle.getAttribute('data-reorder-handle') ?? '')
-const status = (): string =>
-  document.body.querySelector('[data-testid="data-table__reorder-status"]')?.textContent ?? ''
+const status = (): string => announced()
 
 const mountTable = (
   extra: Record<string, unknown> = {},

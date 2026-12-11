@@ -57,7 +57,10 @@
 
   const rootEl = ref<globalThis.HTMLElement | null>(null)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chip')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'chip'
+  })
 
   const interactive = computed(() => props.clickable || props.selectable)
 

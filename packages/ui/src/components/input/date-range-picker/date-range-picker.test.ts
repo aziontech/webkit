@@ -352,11 +352,11 @@ describe('DateRangePicker', () => {
     })
     const popover = await open(view.getByTestId)
     await showFields(popover)
-    const input = within(popover).getByTestId('date-picker__start-time__input')
+    const input = within(popover).getByTestId('date-range-picker__start-time__input')
     await fireEvent.focus(input)
     const list = await waitFor(() => {
       const found = document.body.querySelector<HTMLElement>(
-        '[data-testid="date-picker__start-time__listbox"]'
+        '[data-testid="date-range-picker__start-time__listbox"]'
       )
       expect(found?.style.display).not.toBe('none')
       return found as HTMLElement
@@ -393,10 +393,10 @@ describe('DateRangePicker', () => {
     })
     const popover = await open(view.getByTestId)
     await showFields(popover)
-    await fireEvent.focus(within(popover).getByTestId('date-picker__start-time__input'))
+    await fireEvent.focus(within(popover).getByTestId('date-range-picker__start-time__input'))
     const list = await waitFor(() => {
       const found = document.body.querySelector<HTMLElement>(
-        '[data-testid="date-picker__start-time__listbox"]'
+        '[data-testid="date-range-picker__start-time__listbox"]'
       )
       expect(found?.style.display).not.toBe('none')
       return found as HTMLElement
@@ -440,7 +440,8 @@ describe('DateRangePicker', () => {
     expect(end.value).toBe('')
     expect(end.placeholder).toMatch(/^e\.g\. /)
     expect(
-      (within(popover).getByTestId('date-picker__end-time__input') as HTMLInputElement).placeholder
+      (within(popover).getByTestId('date-range-picker__end-time__input') as HTMLInputElement)
+        .placeholder
     ).toBe('hh:mm')
   })
 
@@ -510,7 +511,7 @@ describe('DateRangePicker', () => {
     const zone = within(popover).getByLabelText('Timezone')
     await userEvent.clear(zone)
     await userEvent.type(zone, 'Tokyo')
-    const zones = await listbox('date-picker__timezone-field__listbox')
+    const zones = await listbox('date-range-picker__timezone-field__listbox')
     await userEvent.click(await within(zones).findByRole('option', { name: /Tokyo/ }))
     await waitFor(() =>
       expect((within(popover).getByLabelText('Start time') as HTMLInputElement).value).toBe('21:00')
@@ -834,11 +835,11 @@ describe('DateRangePicker', () => {
     const popover = await open(view.getByTestId)
     const grid = within(popover).getByRole('grid')
     expect(grid.getAttribute('aria-label')).toBe('November 2026')
-    await choose(within(popover).getByLabelText('Month'), 'date-picker__month-list', 'March')
+    await choose(within(popover).getByLabelText('Month'), 'date-range-picker__month-list', 'March')
     await waitFor(() =>
       expect(within(popover).getByRole('grid').getAttribute('aria-label')).toBe('March 2026')
     )
-    await choose(within(popover).getByLabelText('Year'), 'date-picker__year-list', '2024')
+    await choose(within(popover).getByLabelText('Year'), 'date-range-picker__year-list', '2024')
     await waitFor(() =>
       expect(within(popover).getByRole('grid').getAttribute('aria-label')).toBe('March 2024')
     )
@@ -911,13 +912,15 @@ describe('DateRangePicker', () => {
     })
     const popover = await open(view.getByTestId)
     const day = (label: string): HTMLButtonElement =>
-      [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
+      [
+        ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
+      ].find(
         (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
       ) as HTMLButtonElement
     expect(day('10').getAttribute('aria-disabled') === 'true').toBe(false)
     expect(day('11').getAttribute('aria-disabled') === 'true').toBe(true)
     await userEvent.click(within(popover).getByLabelText('Year'))
-    const years = await listbox('date-picker__year-list')
+    const years = await listbox('date-range-picker__year-list')
     const labels = within(years)
       .getAllByRole('option')
       .map((option) => option.textContent?.trim())
@@ -937,7 +940,7 @@ describe('DateRangePicker', () => {
     })
     const popover = await open(view.getByTestId)
     const days = [
-      ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')
+      ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
     ].filter((button) => !button.hasAttribute('data-outside'))
     expect(
       days.find((button) => button.textContent?.trim() === '20')?.getAttribute('aria-disabled') ===
@@ -970,7 +973,9 @@ describe('DateRangePicker', () => {
 
     await fireEvent.click(within(popover).getByRole('radio', { name: 'Absolute' }))
     const day = (label: string): HTMLButtonElement =>
-      [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
+      [
+        ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
+      ].find(
         (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
       ) as HTMLButtonElement
     await fireEvent.click(day('1'))
@@ -1192,7 +1197,9 @@ describe('DateRangePicker', () => {
       })
       const popover = await open(view.getByTestId)
       const day = (label: string): HTMLButtonElement =>
-        [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
+        [
+          ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
+        ].find(
           (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
         ) as HTMLButtonElement
       await fireEvent.click(day('2'))
@@ -1206,13 +1213,13 @@ describe('DateRangePicker', () => {
       expect(start.value).toBe('Nov 2, 2026')
       expect((within(bounds).getByLabelText('End') as HTMLInputElement).value).toBe('Nov 6, 2026')
       expect(
-        within(bounds).getByTestId('date-picker__fields').hasAttribute('data-inline-labels')
+        within(bounds).getByTestId('date-range-picker__fields').hasAttribute('data-inline-labels')
       ).toBe(true)
       await setField(within(bounds).getByLabelText('End'), '11/9/2026')
       await fireEvent.click(within(popover).getByRole('button', { name: 'Show calendar' }))
       await waitFor(() => expect(within(popover).getByRole('grid')).toBeTruthy())
       await waitFor(() =>
-        expect(document.activeElement?.getAttribute('data-testid')).toBe('date-picker__day')
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('date-range-picker__day')
       )
       expect(day('9').getAttribute('data-band')).toBe('end')
       expect(within(popover).queryByTestId(`${TEST_ID}__bounds`)).toBeNull()
@@ -1224,7 +1231,9 @@ describe('DateRangePicker', () => {
       })
       const popover = await open(view.getByTestId)
       const day = (label: string): HTMLButtonElement =>
-        [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
+        [
+          ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
+        ].find(
           (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
         ) as HTMLButtonElement
       await fireEvent.click(day('10'))
@@ -1253,7 +1262,7 @@ describe('DateRangePicker', () => {
       const popover = await open(view.getByTestId)
       await fireEvent.click(within(popover).getByRole('checkbox', { name: 'End at now' }))
       const day = [
-        ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')
+        ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-range-picker__day"]')
       ].find((button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === '4')
       await fireEvent.click(day as HTMLButtonElement)
       expect(day?.getAttribute('data-band')).toBe('single')

@@ -56,7 +56,7 @@
       :flush="flush && index === 0"
       :data-testid="`${testId}__band`"
       :style="{ '--split-stack-index': index }"
-      class="not-first:-mt-px group-data-[sticky]/stack:lg:sticky group-data-[sticky]/stack:lg:top-[calc(var(--size-14)+var(--split-stack-index)*var(--spacing-md))]"
+      class="not-first:-mt-px group-data-[sticky]/stack:lg:sticky group-data-[sticky]/stack:lg:top-[calc(var(--layout-header-height)+var(--split-stack-index)*var(--spacing-md))]"
     >
       <component :is="band" />
     </RegistrationFrame>

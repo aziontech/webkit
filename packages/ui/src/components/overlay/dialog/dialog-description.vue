@@ -2,6 +2,7 @@
   import { computed, inject, onBeforeUnmount, onMounted, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
+  import { attrsWithoutClass } from '../parts/attrs-without-class'
   import { DialogInjectionKey } from './injection-key'
 
   defineOptions({
@@ -24,6 +25,7 @@
 <template>
   <p
     data-slot="dialog-description"
+    v-bind="attrsWithoutClass(attrs)"
     :id="ctx?.descriptionId"
     :class="cn('text-body-sm text-(--text-muted)', attrs.class as string | undefined)"
     :data-testid="testId"

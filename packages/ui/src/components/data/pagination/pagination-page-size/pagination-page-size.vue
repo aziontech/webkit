@@ -39,7 +39,7 @@
   }
 
   const ROOT_CLASS =
-    'relative inline-flex h-7 min-w-16 items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default) bg-(--bg-surface) ' +
+    'relative box-content inline-flex h-7 min-w-16 items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default) bg-(--bg-surface) ' +
     'text-body-sm text-(--text-muted) has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-(--ring-color) has-[select:focus-visible]:ring-offset-2 ' +
     'has-[select:focus-visible]:ring-offset-(--bg-canvas)'
 

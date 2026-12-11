@@ -3,8 +3,12 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import CreateDeployTemplate from '../blocks/create-deploy-template.vue'
-  import DeployForm from '../blocks/create-deploy-template-deploy-form.vue'
+  import DeployForm, {
+    type DeployFormValues
+  } from '../blocks/create-deploy-template-deploy-form.vue'
   import { findRepository, findTemplate, repositoryToDeploy, templateToDeploy } from '../lib/create'
+  import { deployRun } from '../lib/deploy-run'
+  import { createResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
@@ -20,6 +24,16 @@
   const crumb = computed(() => (imported.value ? 'Import from Git' : ''))
 
   const toHub = () => router.push('/app/create')
+
+  const onDeploy = (_event: Event, values: DeployFormValues) => {
+    const resource = createResource({
+      name: values.repoName,
+      domain: `${values.repoName}.example.com`,
+      dnssec: false
+    })
+    deployRun.start({ id: resource.id, name: resource.name, domain: resource.domain })
+    router.push(`/app/resources/${resource.id}/deploy`)
+  }
 </script>
 
 <template>
@@ -30,6 +44,9 @@
     :crumb="crumb"
     default-scope="jane-doe"
     :default-repo-name="repoName"
+    @deploy="onDeploy"
+    @back="toHub"
+    @browse="toHub"
   />
   <CreateDeployTemplate
     v-else

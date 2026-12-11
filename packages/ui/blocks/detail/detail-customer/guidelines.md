@@ -51,7 +51,7 @@ A `Timeline` with one `Timeline.Group` per day, labelled with the long date, new
 
 ### I. Notes — `MessageThread`, `Field`, `Textarea`, `Button`
 
-The internal notes, oldest first, as a `MessageThread` of `type="note"` items written by agents, each with the Internal note band and a relative time, like the Activity timeline beside it. Under it a `Field` labelled Add a note with an auto-resizing `Textarea`, the description "Only agents can read notes." and a secondary Add note `Button`. Add note stays enabled: with an empty field it shows the `Field.Error`; otherwise it emits `add-note` and shows its loading state while `saving`.
+The internal notes, oldest first, as a `MessageThread` of `type="note"` items written by agents, each with the Internal note band and a relative time, like the Activity timeline beside it. Under it a `Field` labelled Add a note with an auto-resizing `Textarea`, the description "Only agents can read notes." and a secondary Add note `Button`. Add note stays enabled: with an empty field it shows the `Field.Error`; otherwise it emits `add-note` and shows its loading state while `saving`. `⌘ Enter` (`Ctrl Enter` off Apple) adds the note while focus is in the field and it holds text; the button then shows the key in a `Kbd` and carries `aria-keyshortcuts`, and both follow the keyboard-shortcuts switch.
 
 ## Data
 
@@ -71,14 +71,14 @@ The block takes the customer and their history through props, owns the open tab 
 | `v-model:tab`   | `'tickets' \| 'activity' \| 'notes'` | The open tab, Tickets by default; bind it to the route to deep-link a tab.                       |
 | `v-model:draft` | `string`                             | The note being written; clear it after the note is saved.                                        |
 
-| Event             | Payload           | When                                                                                             |
-| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
-| `open-ticket`     | `(event, ticket)` | A ticket subject is activated; prevent the default and route to the ticket in a single-page app. |
-| `new-ticket`      | `(event)`         | New ticket, in the heading or the empty state; open the create flow for this customer.           |
-| `edit`            | `(event)`         | Edit; open the customer's edit page.                                                             |
-| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.      |
-| `add-note`        | `(event, text)`   | Add note with a non-empty field; save it, append it to `notes` and clear the draft.              |
-| `retry`           | `(event)`         | Retry in the error state; load the customer again.                                               |
+| Event             | Payload           | When                                                                                                            |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `open-ticket`     | `(event, ticket)` | A ticket subject is activated; prevent the default and route to the ticket in a single-page app.                |
+| `new-ticket`      | `(event)`         | New ticket, in the heading or the empty state; open the create flow for this customer.                          |
+| `edit`            | `(event)`         | Edit; open the customer's edit page.                                                                            |
+| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.                     |
+| `add-note`        | `(event, text)`   | Add note (or `⌘ Enter` in the field) with a non-empty field; save it, append it to `notes` and clear the draft. |
+| `retry`           | `(event)`         | Retry in the error state; load the customer again.                                                              |
 
 To go live, render the block from a page that owns the requests and the route:
 

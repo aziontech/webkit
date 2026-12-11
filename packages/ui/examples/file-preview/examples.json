@@ -33,6 +33,11 @@
       "file": "loading.vue"
     },
     {
+      "name": "Empty",
+      "summary": "A text file with no content: the body says the file is empty; the header and Download stay.",
+      "file": "empty.vue"
+    },
+    {
       "name": "Remote",
       "summary": "An image whose `src` is on another site, from a model or tool answer, waits behind Load preview with `defer-remote`, so the browser calls that host only when the reader asks.",
       "file": "remote.vue"

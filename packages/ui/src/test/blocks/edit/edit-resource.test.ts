@@ -1,8 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
 import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
+import DeployableSettingsPage from '../../../../blocks/edit/edit-resource/parts/deployable-settings-page.vue'
+import PolicySettingsPage from '../../../../blocks/edit/edit-resource/parts/policy-settings-page.vue'
+import ResourceSettingsPage from '../../../../blocks/edit/edit-resource/parts/resource-settings-page.vue'
+import WafSettingsPage from '../../../../blocks/edit/edit-resource/parts/waf-settings-page.vue'
+import { sampleDeployableResource } from '../../../../blocks/edit/edit-resource/sample'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
 import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
 import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stream.vue'
@@ -20,6 +26,8 @@ import { useToastRegion } from '../../toast-region'
 useToastRegion()
 
 const wait = { timeout: 4000 }
+const nameField = (root: Document | Element = document) =>
+  root.querySelector<HTMLInputElement>('input[aria-label="Name"][required]')
 
 const restoreOnline = () =>
   Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, value: true })
@@ -260,12 +268,12 @@ describe('edit-resource data contract', () => {
 
   it('opens on the resource it is given instead of the sample', () => {
     render(EditResource, { props: { resource: given } })
-    expect((document.getElementById('resource-name') as HTMLInputElement).value).toBe('acme-store')
+    expect((nameField() as HTMLInputElement).value).toBe('acme-store')
   })
 
   it('emits submit with the edited values and discard', async () => {
     const { emitted } = render(EditResource, { props: { resource: given, loading: false } })
-    const name = document.getElementById('resource-name') as HTMLInputElement
+    const name = nameField() as HTMLInputElement
     await fireEvent.update(name, 'acme-shop')
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy())
     await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -287,10 +295,7 @@ describe('edit-resource data contract', () => {
       template: '<EditResource :ref="bind" :resource="given" />'
     })
     await expect(page!.confirmLeave()).resolves.toBe(true)
-    await fireEvent.update(
-      document.getElementById('resource-name') as HTMLInputElement,
-      'acme-shop'
-    )
+    await fireEvent.update(nameField() as HTMLInputElement, 'acme-shop')
     const leaving = page!.confirmLeave()
     const dialog = await screen.findByRole('alertdialog', {}, wait)
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
@@ -307,10 +312,7 @@ describe('edit-resource data contract', () => {
     expect(view.container.textContent).toContain('Configurações')
     expect(view.container.textContent).toContain('Geral')
     expect(view.container.textContent).toContain('Subscription modules')
-    await fireEvent.update(
-      document.getElementById('resource-name') as HTMLInputElement,
-      'acme-shop'
-    )
+    await fireEvent.update(nameField() as HTMLInputElement, 'acme-shop')
     await waitFor(() =>
       expect(document.body.textContent).toContain('Configurações do projeto alteradas.')
     )
@@ -345,7 +347,7 @@ describe('edit-resource save shortcut', () => {
     const clean = pressShortcut('s')
     expect(clean.defaultPrevented).toBe(false)
     expect(emitted().submit).toBeUndefined()
-    const name = document.getElementById('resource-name') as HTMLInputElement
+    const name = nameField() as HTMLInputElement
     await fireEvent.update(name, 'acme-shop')
     const save = await waitFor(() => screen.getByRole('button', { name: 'Save' }))
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')
@@ -478,9 +480,7 @@ describe('edit/edit-resource leave guard', () => {
 
   it('asks before a tab change drops the edits', async () => {
     const view = render(PolicySettings)
-    const field = await waitFor(() =>
-      view.container.querySelector<HTMLInputElement>('#resource-name')!
-    )
+    const field = await waitFor(() => nameField(view.container)!)
     await fireEvent.update(field, `${field.value}x`)
     const other = Array.from(view.container.querySelectorAll<HTMLElement>('[role="tab"]')).find(
       (tab) => tab.getAttribute('aria-selected') !== 'true'
@@ -508,5 +508,91 @@ describe('edit-resource subscription modules (A7-R6-10)', () => {
         'Contact sales to activate this module.'
       )
     )
+  })
+})
+
+describe('edit-resource name field ids', () => {
+  it('gives each Name field its own id and points the required error at it', async () => {
+    render(defineComponent({ render: () => [h(EditResource), h(EditResource)] }))
+    const fields = Array.from(
+      document.querySelectorAll<HTMLInputElement>('input[aria-label="Name"][required]')
+    )
+    expect(fields).toHaveLength(2)
+    expect(fields[0].id).not.toBe(fields[1].id)
+    await fireEvent.update(fields[1], '')
+    const saves = await screen.findAllByRole('button', { name: 'Save' })
+    await fireEvent.click(saves.at(-1)!)
+    await waitFor(() => expect(document.activeElement).toBe(fields[1]))
+    const message = document.getElementById(fields[1].getAttribute('aria-describedby') ?? '')
+    expect(message?.textContent).toBeTruthy()
+  })
+})
+
+describe('edit-resource settings pages data contract', () => {
+  it('opens the WAF page on the record it is given and emits the save', async () => {
+    const view = render(WafSettingsPage, {
+      props: {
+        record: {
+          name: 'Edge rules',
+          active: true,
+          mode: 'learning',
+          threats: [{ id: 'sql-injection', enabled: false, sensitivity: 'medium' }]
+        }
+      }
+    })
+    expect(screen.getByRole('heading', { level: 1, name: 'Edge rules' })).toBeTruthy()
+    await fireEvent.click(screen.getByRole('switch', { name: 'SQL injection' }))
+    await fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    const [[event, values]] = view.emitted('submit') as [
+      [Event, { threats: { enabled: boolean }[] }]
+    ]
+    expect(event).toBeInstanceOf(Event)
+    expect(values.threats[0]?.enabled).toBe(true)
+  })
+
+  it('keeps the save bar while the app saves, and keeps the edits when the save fails', async () => {
+    const view = render(ResourceSettingsPage, {
+      props: { onSubmit: () => void view.rerender({ loading: true }) }
+    })
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'branch-ranges')
+    await fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    expect(view.emitted('submit')).toHaveLength(1)
+    expect(await screen.findByTestId('settings-save-bar__saving')).toBeTruthy()
+    await view.rerender({ loading: false, error: 'The list is locked.' })
+    expect(await screen.findByRole('button', { name: 'Save' })).toBeTruthy()
+    expect((screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement).value).toBe(
+      'branch-ranges'
+    )
+  })
+
+  it('lands the policy save when the app ends it without an error', async () => {
+    const view = render(PolicySettingsPage, {
+      props: {
+        defaultDraft: { debugRules: true },
+        onSubmit: () => void view.rerender({ loading: true })
+      }
+    })
+    await fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+    expect(view.emitted('submit')).toHaveLength(1)
+    expect(await screen.findByTestId('settings-save-bar__saving')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeNull()
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull())
+  })
+
+  it('emits delete from the deployable page and closes the dialog when the app is done', async () => {
+    const view = render(DeployableSettingsPage, {
+      props: { record: { ...sampleDeployableResource, name: 'acme-api' } }
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Delete resource' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await fireEvent.update(within(dialog).getByRole('textbox'), 'acme-api')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Delete resource' }))
+    expect(view.emitted('delete')).toHaveLength(1)
+    await view.rerender({ deleting: true })
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(screen.queryByRole('alertdialog')).not.toBeNull()
+    await view.rerender({ deleting: false })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
   })
 })

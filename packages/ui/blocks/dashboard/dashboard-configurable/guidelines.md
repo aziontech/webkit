@@ -84,7 +84,7 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 Below `@3xl` of the grid the board is one column, so the span tags and the resize handle hide, and
 each card offers ghost Move up and Move down buttons in place of the drag handle: native drag and
-drop does not work with touch. Each move is announced in the live region.
+drop does not work with touch. Each move is announced through `useAnnouncer`, the page's one polite live region.
 
 ### L. Empty dashboard — `EmptyState` (required)
 
@@ -141,7 +141,7 @@ Then delete `sample.ts` and its import.
 - Keep the layout as data (id, span, height, order) owned by the page, bind it to `DashboardGrid`, and persist
   it wherever the product stores preferences.
 - Give every `DashboardGrid.Item` the card title as its `label`; it is what moves and resizes announce.
-- Announce a reset yourself in a polite live region (`Layout reset to the default.`); the board
+- Announce a reset yourself with `useAnnouncer` (`Layout reset to the default.`); the board
   announces only what it did.
 - Keep every card at its place and size in loading and partly empty states, so the reader can arrange it
   before data arrives.
@@ -168,7 +168,7 @@ Then delete `sample.ts` and its import.
 
 - The drag handle moves a card with the arrow keys; the resize corner changes span with Left and Right and height with Up and Down (`DashboardGrid` handles both and mirrors them under right-to-left).
 - Focus returns to the moved card's handle after a reorder.
-- `DashboardGrid` announces every move and resize in its own polite live region; the page announces the reset in an `aria-live="polite"` `sr-only` region.
+- `DashboardGrid` announces every move and resize in its own polite live region; the page announces the reset and the menu moves through `useAnnouncer`, never through a live region of its own.
 - The board is a list named `Traffic overview cards`, one item per card.
 - `Edit layout` exposes its mode with `aria-pressed`.
 - Charts carry an `aria-label` equal to the card title.

@@ -245,6 +245,13 @@ describe('ContextMenu', () => {
     const { container } = render(Default)
     await expectNoA11yViolations(container)
   })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="context-menu"', () => {
+      const { container } = render(Default)
+      expect(container.querySelector('[data-slot="context-menu"]')).not.toBeNull()
+    })
+  })
 })
 
 describeMenuPattern(Default, { trigger: '[data-resource]', openKey: '{Shift>}{F10}{/Shift}' })

@@ -52,7 +52,10 @@
     passthroughAttrs
   } = useFieldAttrs(props)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'checkbox')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'checkbox'
+  })
 
   const isBinary = computed(() => props.value === undefined)
 

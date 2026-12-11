@@ -51,6 +51,7 @@
 
 <template>
   <div
+    data-slot="resizable"
     v-bind="$attrs"
     role="group"
     :aria-label="ariaLabel || undefined"

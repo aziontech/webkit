@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: d73be1e3ec683a2e6f743de9fb9e82a6f421797082219a28c1b1a9bbf7070764
+checksum: 6b4947f836ea951bd1e9e1b71240cb9ca8f3a7a715debef08f2a974595f191dd
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # CardCarouselSection — Component Spec
@@ -98,7 +98,7 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 
 ## States
 
-- Visual states: `default`; each linked card has `hover` (the arrow nudges toward the end edge, the label brightens) and `focus-visible` (an inset ring on the whole card).
+- Visual states: `default`; each linked card has `hover` (the card fills with `var(--bg-hover)`, the arrow nudges toward the end edge, the label brightens) and `focus-visible` (the same fill, the brightened label and an inset ring on the whole card), the shared linked-cell look of every page section (R1-N2-5).
 - Empty: with no `items` the band renders nothing — no title, no controls.
 - Untitled: with no `title` the controls sit alone at the start of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
 - Unlinked card: without `href` the card is a plain card with no hover state and no link label.
@@ -107,26 +107,28 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                     |
-| -------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| linked card hover    | `transition-[translate] duration-moderate-02 ease-expressive-entrance` on the arrow | catalog duration and easing                            | `motion-reduce:transition-none`             |
-| linked card hover    | `transition-colors duration-fast-02 ease-productive-entrance` on the link label     | catalog duration and easing                            | `motion-reduce:transition-none`             |
-| step control pressed | the carousel's native smooth scroll                                                 | owned by `carousel`                                    | `motion-reduce:scroll-auto` (in `carousel`) |
+| Trigger                   | Animation / Transition                                                                                      | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
+| linked card hover         | `transition-[translate] duration-moderate-02 ease-expressive-entrance` on the arrow                         | catalog duration and easing                            | `motion-reduce:transition-none`             |
+| linked card hover         | `transition-colors duration-fast-02 ease-productive-entrance` on the link label                             | catalog duration and easing                            | `motion-reduce:transition-none`             |
+| linked card hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance` on the card fill (`LINKED_SURFACE_CLASS`) | catalog duration and easing                            | `motion-reduce:transition-none`             |
+| step control pressed      | the carousel's native smooth scroll                                                                         | owned by `carousel`                                    | `motion-reduce:scroll-auto` (in `carousel`) |
 
 ## Tokens
 
-| Region                              | Token (TOKENS.md)                                                          |
-| ----------------------------------- | -------------------------------------------------------------------------- |
-| band inset                          | `var(--spacing-lg)`                                                        |
-| card surface, border, shape, gutter | owned by `carousel` (`variant="cards"`)                                    |
-| card stack gap                      | `var(--spacing-sm)`                                                        |
-| link label gap above                | `var(--spacing-lg)`                                                        |
-| card heading                        | `.text-heading-sm`, `var(--text-default)`                                  |
-| card copy                           | `.text-body-sm` below `sm`, `.text-body-md` from `sm`, `var(--text-muted)` |
-| link label                          | `.text-overline-sm`, `var(--text-muted)` → `var(--text-default)` on hover  |
-| link arrow                          | `var(--primary)` (decorative glyph)                                        |
-| focus ring                          | `var(--ring-color)`                                                        |
-| card overline                       | owned by `eyebrow`                                                         |
+| Region                              | Token (TOKENS.md)                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| band inset                          | `var(--spacing-lg)`                                                                 |
+| card surface, border, shape, gutter | owned by `carousel` (`variant="cards"`)                                             |
+| card stack gap                      | `var(--spacing-sm)`                                                                 |
+| link label gap above                | `var(--spacing-lg)`                                                                 |
+| card heading                        | `.text-heading-sm`, `var(--text-default)`                                           |
+| card copy                           | `.text-body-sm` below `sm`, `.text-body-md` from `sm`, `var(--text-muted)`          |
+| link label                          | `.text-overline-sm`, `var(--text-muted)` → `var(--text-default)` on hover and focus |
+| linked card fill on hover and focus | `var(--bg-hover)`                                                                   |
+| link arrow                          | `var(--primary)` (decorative glyph)                                                 |
+| focus ring                          | `var(--ring-color)`                                                                 |
+| card overline                       | owned by `eyebrow`                                                                  |
 
 ## Theme gaps
 
@@ -140,7 +142,7 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 - Outline: the title is the section title's `h2`; each card heading is an `h3`.
 - Links: on a linked card the `h3` holds the anchor, so the link's name is the card title; a stretched `::after` makes the whole card its hit area. The link label and its arrow are `aria-hidden` decoration.
 - Keyboard map: `Tab` reaches the previous control, the next control, the track (arrow keys scroll it natively) and each card link in order; `Enter` / `Space` on a control steps one card; `Enter` on a card link follows it. A card that scrolls into focus is brought into view by the browser.
-- Visible focus: card links draw `focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)` around the whole card; the controls and track carry the carousel's ring.
+- Visible focus: card links draw `focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)` around the whole card (the shared `STRETCHED_LINK_CLASS`), and the card fills with `var(--bg-hover)` while its link has focus; the controls and track carry the carousel's ring.
 - Contrast ≥4.5:1: copy is `var(--text-muted)` on `var(--bg-surface)`; the link label is `var(--text-muted)` at rest; the arrow is `var(--primary)`, the logo orange as a decorative glyph.
 - `motion-reduce:transition-none` on every transition; the track never auto-advances (WCAG 2.2.2 does not apply).
 - Touch target ≥40×40 px: the controls are 40×40; a card link spans its whole card.

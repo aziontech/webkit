@@ -89,6 +89,7 @@ describe('Footer', () => {
       const { getByTestId } = render(Footer)
       const root = getByTestId('footer')
       expect(root.tagName).toBe('FOOTER')
+      expect(root.getAttribute('data-slot')).toBe('footer')
     })
 
     it('exposes a contentinfo landmark named from the default ariaLabel', () => {

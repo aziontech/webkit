@@ -11,7 +11,7 @@
     type FileBrowserMove,
     type FileBrowserUpload
   } from '../blocks/view-file-browser.vue'
-  import { addEntry, findBucket, removeEntry } from '../lib/object-storage'
+  import { addEntry, addFile, downloadEntry, findBucket, removeEntry } from '../lib/object-storage'
 
   const route = useRoute()
   const path = ref('')
@@ -44,15 +44,7 @@
 
   const onUpload = (_event: Event, { files, path: target }: FileBrowserUpload) => {
     if (!bucket.value) return
-    for (const file of files) {
-      addEntry(bucket.value, target, {
-        name: file.name,
-        kind: 'file',
-        bytes: file.size,
-        modifiedAt: new Date().toISOString(),
-        editor: 'Amy Chen'
-      })
-    }
+    for (const file of files) addFile(bucket.value, target, file, 'Amy Chen')
     toast.success(`${files.length} ${files.length === 1 ? 'file was' : 'files were'} uploaded.`, {
       closable: true
     })
@@ -100,7 +92,10 @@
     @add-folder="onAddFolder"
     @delete="onDelete"
     @move="onMove"
-    @download="(_event, entry) => toast.info(`${entry.name} was downloaded.`)"
+    @download="
+      (_event, entry) =>
+        toast.success(`${downloadEntry(entry)} was downloaded.`, { closable: true })
+    "
   />
   <StateErrorPage
     v-else

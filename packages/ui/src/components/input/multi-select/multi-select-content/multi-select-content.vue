@@ -75,9 +75,10 @@
 
   const { t } = useTranslate({ multiSelect: en.multiSelect })
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'multi-select-content'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'multi-select-content'
+  })
 
   const sections = computed(() => groupOptions(ctx.options.value))
 

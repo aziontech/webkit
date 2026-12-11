@@ -16,9 +16,10 @@
     sampleHttp3Ports as http3Ports,
     sampleHttpPorts as httpPorts,
     sampleHttpsPorts as httpsPorts,
+    sampleProtocolSettings,
     sampleTlsVersions as tlsVersions
   } from '../sample'
-  import { provideProtocolsSettings } from '../use-protocols-settings'
+  import { type ProtocolSettingsRecord, provideProtocolsSettings } from '../use-protocols-settings'
   import ProtocolsMtlsGroup from './protocols-mtls-group.vue'
   import ProtocolsUploadDrawer from './protocols-upload-drawer.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
@@ -26,13 +27,27 @@
   type LabeledOption = SelectOptionItem<string | number>
 
   export interface ProtocolsPageProps {
+    /** The saved protocol settings the form opens on. Left out, the sample renders. */
+    record?: ProtocolSettingsRecord
+    /** The save and deploy is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ProtocolsPageProps>(), {
+    record: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** Valid protocol settings to save and deploy. */
+    submit: [event: Event, values: ProtocolSettingsRecord]
+  }>()
 
   const labelOf = (options: LabeledOption[]) => (value: string | number) =>
     options.find((option) => option.value === value)?.label ?? String(value)
@@ -41,7 +56,12 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { form, saving, dirty, errors, clear, save, discard, setHttps, setHttp3, addCa, leave } =
-    provideProtocolsSettings(() => copy.value)
+    provideProtocolsSettings(() => copy.value, {
+      record: props.record ?? sampleProtocolSettings,
+      loading: () => props.loading,
+      error: () => props.error,
+      submit: (event, values) => emit('submit', event, values)
+    })
 
   const uploadOpen = ref(false)
 </script>

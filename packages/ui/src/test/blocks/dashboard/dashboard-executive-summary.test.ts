@@ -73,8 +73,30 @@ describe('dashboard/dashboard-executive-summary', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Export' }))
     expect(view.emitted('export')).toHaveLength(1)
     await waitFor(() =>
-      expect(document.body.textContent).toContain('executive-summary-q3-2026.csv')
+      expect(document.body.textContent).toContain('executive-summary-2026-q3.csv')
     )
+  })
+
+  it('takes its quarters as data and names them through their labels', async () => {
+    const view = render(DashboardExecutiveSummary, {
+      props: {
+        quarter: '2026-t3',
+        quarters: [
+          { value: '2026-t4', label: 'T4 2026' },
+          { value: '2026-t3', label: 'T3 2026' }
+        ],
+        kpis: {},
+        goals: [],
+        periods: [],
+        trends: {},
+        notes: []
+      }
+    })
+    expect(view.getByRole('combobox', { name: 'Quarter' }).textContent).toContain('T3 2026')
+    const empty = view.getByTestId('dashboard-executive-summary__empty')
+    expect(empty.textContent).toContain('No results reported for T3 2026')
+    await fireEvent.click(view.getByRole('button', { name: 'Show T4 2026' }))
+    expect(view.emitted('update:quarter')?.at(-1)).toEqual(['2026-t4'])
   })
 
   it('names the quarter when nothing was reported and disables Export', () => {
@@ -90,7 +112,7 @@ describe('dashboard/dashboard-executive-summary', () => {
 
   it('names each card in its error alert and emits retry', async () => {
     const view = render(DashboardExecutiveSummary, {
-      props: { error: 'The API answered 503.', quarter: 'Q2 2026' }
+      props: { error: 'The API answered 503.', quarter: '2026-q2' }
     })
     expect(view.container.textContent).toContain(
       "Couldn't load the executive summary. The API answered 503."

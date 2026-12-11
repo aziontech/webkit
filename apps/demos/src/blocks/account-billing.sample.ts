@@ -67,11 +67,12 @@ export const sampleInvoices: BillingInvoice[] = months.map(({ amount, seats }, i
   id: `INV-A${12401 - index}`,
   number: 132 - index,
   plan: 'Pro',
-  cycle: 'Monthly',
+  cycle: 'monthly',
   seats,
   billedAt: new Date(Date.UTC(2026, 10 - index, 1)),
   amount,
   brand: 'Mastercard',
   paymentMethod: 'Mastercard •••• 1702',
-  status: index === 3 ? 'Refunded' : 'Paid'
+  status: index === 3 ? 'refunded' : 'paid',
+  pdfHref: `https://example.com/invoices/INV-A${12401 - index}.pdf`
 }))

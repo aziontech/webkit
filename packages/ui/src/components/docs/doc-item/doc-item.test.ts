@@ -97,7 +97,7 @@ describe('DocItem', () => {
       expect(container.querySelector('.az-arrow-up-right')).toBeNull()
     })
 
-    it('swaps to the diagonal arrow and adds rel=noreferrer for an explicit new tab', () => {
+    it('swaps to the diagonal arrow and adds rel=noopener noreferrer for an explicit new tab', () => {
       const { container } = render(DocItem, {
         props: { title: 'T', href: 'https://github.com/aziontech', target: '_blank' }
       })
@@ -105,7 +105,7 @@ describe('DocItem', () => {
       expect(container.querySelector('.az-chevron-right')).toBeNull()
       const anchor = container.querySelector('a')
       expect(anchor?.getAttribute('target')).toBe('_blank')
-      expect(anchor?.getAttribute('rel')).toBe('noreferrer')
+      expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer')
     })
 
     it('treats an absolute URL as external even in the same tab, without rel', () => {

@@ -142,6 +142,24 @@ describe('ListState', () => {
     expect(emitted('retry')).toHaveLength(1)
   })
 
+  it('speaks a failed or empty medium state once, through the announcer only', async () => {
+    const { container, rerender } = render(ListState, { props: { size: 'medium', loading: true } })
+    await rerender({ size: 'medium', loading: false, error: 'Offline' })
+    await nextTick()
+    expect(spoken()).toContain('Offline')
+    const live = '[role="alert"], [role="status"], [aria-live]'
+    expect(container.querySelector('[data-slot="empty-state"]')).not.toBeNull()
+    expect(container.querySelector(live)).toBeNull()
+    await rerender({ size: 'medium', error: '', count: 0 })
+    await nextTick()
+    expect(container.querySelector('[data-slot="empty-state"]')).not.toBeNull()
+    expect(container.querySelector(live)).toBeNull()
+    await rerender({ size: 'medium', error: '', count: 0, filtered: true })
+    await nextTick()
+    expect(container.querySelector('[data-slot="empty-state"]')).not.toBeNull()
+    expect(container.querySelector(live)).toBeNull()
+  })
+
   it('announces through the shared live region and writes none of its own', async () => {
     const { container, rerender } = render(ListState, { props: { loading: true } })
     expect(spoken()).toBe('Loading')

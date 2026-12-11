@@ -680,4 +680,11 @@ describe('Wizard', () => {
     expect(view.container.textContent).toContain('Choose a region')
     expect(view.container.textContent).not.toContain('South America')
   })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="wizard"', () => {
+      const { container } = render(Default)
+      expect(container.querySelector('[data-slot="wizard"]')).not.toBeNull()
+    })
+  })
 })

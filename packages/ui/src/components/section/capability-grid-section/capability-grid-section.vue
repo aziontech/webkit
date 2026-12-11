@@ -25,7 +25,7 @@
     icon?: string
     /** Bullet points under the description. */
     points?: string[]
-    /** Destination the whole cell links to. */
+    /** Destination the heading block links to. */
     href?: string
   }
 
@@ -53,7 +53,7 @@
     title?: string
     /** One or two sentences under the title. */
     description?: string
-    /** The capabilities, in order; each is `{ title, description, icon?, points?, href? }`; an item with `href` links its whole cell. Three or six fill a three-column grid. */
+    /** The capabilities, in order; each is `{ title, description, icon?, points?, href? }`; an item with `href` links its heading block. Three or six fill a three-column grid. */
     items?: CapabilityGridSectionItem[]
     /** Capabilities per row from the large breakpoint up. */
     columns?: CapabilityGridSectionColumns

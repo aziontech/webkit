@@ -1,5 +1,6 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
 
@@ -15,16 +16,16 @@
   const props = withDefaults(defineProps<CloningWireProps>(), { labels: () => ({}) })
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
+
+  const { announce } = useAnnouncer()
+  onMounted(() => announce(copy.value.cloning(props.repository, props.destination)))
 </script>
 
 <template>
   <div
     class="flex h-60 animate-fade-in items-center justify-center p-(--spacing-lg) motion-reduce:animate-none"
   >
-    <p
-      class="sr-only"
-      aria-live="polite"
-    >
+    <p class="sr-only">
       {{ copy.cloning(repository, destination) }}
     </p>
     <div

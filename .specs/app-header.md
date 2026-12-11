@@ -7,9 +7,9 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4310-19617
   node_id: 4310:19617
-checksum: fd41428d81f52e968566435f0ac6412ddf60b0ed8750fa315d8ec33b68d8ba9e
+checksum: 34da385dab69b2ac57bd7e9d64dff8c0b7ea1ac077f14dea64c3134d9d7abca1
 created: 2026-05-23
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Global Header — Component Spec
@@ -109,7 +109,8 @@ The cap is the bar's OWN measure — `--layout-measure-site-header` (1620px), on
 
 The regions are named start / center / end, not left / right, because the bar mirrors under
 right-to-left: the start region is on the right there. 6.0 removed the physical names (`Left`,
-`Middle`, `Nav`, `Right`). The parts derive `__start`, `__center` and `__end` testids from the root.
+`Middle`, `Nav`, `Right`). Each part falls back to its own name as test id (`app-header-start`, `app-header-center`,
+`app-header-end`, `app-header-container`, `app-header-brand`).
 
 - `app-header-brand.vue` — `AppHeader.Brand`. Brand slot wrapper sized for Azion logo SVGs (default / min). Props `href?: string` (default `''`; when set the brand renders as an anchor to it, and `data-link` on the root carries the link styling: a 40px minimum hit area (44px on `pointer: coarse`), the `--ring-color` focus ring offset against `--bg-surface`, and an opacity hover with a `motion-reduce` fallback; empty renders the plain `div`, unchanged), `ariaLabel?: string` (default `''`; the link's accessible name, written `aria-label="…"` by the consumer; empty with `href` set uses the locale catalog `appHeader.home`, `Azion home` in English) and `label?: string` (default `''`; the product name drawn after the slotted mark as an uppercase label in `.text-overline-sm`, `--text-muted`, inside a `--border-muted` hairline box with `--shape-control` corners and `--spacing-2xs` inline padding, `--spacing-xs` from the mark; `data-label` on the root and `${testId}__label` on the label; empty draws nothing and leaves the part unchanged). With `href` set and no `ariaLabel`, a label names the link from the locale catalog `appHeader.productHome` (`Azion {product} home`, e.g. `Azion Docs home`) instead of `appHeader.home`. No events.
 

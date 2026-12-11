@@ -1,23 +1,17 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
-
   import { sampleEvents, sampleNow } from '../blocks/account-activity-history.sample'
   import AccountActivityHistory from '../blocks/account-activity-history.vue'
+  import { useMockRequest } from '../lib/mock-request'
 
   const LABELS = {
-    title: 'Sessions',
+    title: 'Sign-in history',
     description: 'Every sign-in to this account, with the person, the IP address and the time.'
   }
 
   const sessions = sampleEvents.filter((event) => event.category === 'Sign-in')
-  const loading = ref(false)
+  const { loading, run } = useMockRequest(600)
 
-  const onRefresh = () => {
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
-    }, 600)
-  }
+  const onRefresh = () => run()
 </script>
 
 <template>

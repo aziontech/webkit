@@ -24,6 +24,21 @@ useToastRegion()
 
 afterEach(() => cleanup())
 describe('detail/detail-deployment-logs', () => {
+  it('holds skeleton lines while loading and never shows the sample run', () => {
+    const view = render(DetailDeploymentLogs, { props: { loading: true } })
+    expect(view.getByTestId('detail-deployment-logs__loading')).toBeTruthy()
+    expect(view.container.querySelector('[data-slot="log-viewer-steps"]')).toBeNull()
+  })
+
+  it('shows the load error with Retry and emits retry', async () => {
+    const view = render(DetailDeploymentLogs, { props: { error: 'The API answered 503.' } })
+    expect(view.container.textContent).toContain(
+      "Couldn't load the deployment logs. The API answered 503."
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted('retry')).toHaveLength(1)
+  })
+
   it('derives the progress from the steps and shows no time for steps that never ran', () => {
     const view = render(DetailDeploymentLogs)
     const root = view.container as HTMLElement
@@ -76,12 +91,22 @@ describe('detail/detail-deployment-logs', () => {
     for (const row of failures) expect(row.getAttribute('data-level')).toBe('error')
   })
 
-  it('InCreateFlow opens on the cloning splash with a Cloning status', () => {
+  it('InCreateFlow opens on the cloning splash with a Cloning status', async () => {
     const view = render(InCreateFlow)
     expect(view.container.textContent).toContain('Cloning acme/web-app to acme')
     expect(view.container.textContent).toContain('Cloning')
     expect(view.container.querySelector('template')).toBeNull()
-    expect(view.getByText('Cloning acme/web-app to acme').closest('template')).toBeNull()
+    expect(
+      within(view.container as HTMLElement)
+        .getByText('Cloning acme/web-app to acme')
+        .closest('template')
+    ).toBeNull()
+    expect(view.container.querySelector('p[aria-live]')).toBeNull()
+    await waitFor(() =>
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe(
+        'Cloning acme/web-app to acme'
+      )
+    )
   })
 
   it('InCreateFlowError ends a failure with Edit and Redeploy', async () => {
@@ -186,6 +211,27 @@ describe('detail/detail-deployment-logs', () => {
       '/resources/1020711'
     )
     expect(view.container.querySelector('a[href="/settings/deployments"]')).not.toBeNull()
+  })
+
+  it('reports Redeploy on a failed deployment', async () => {
+    const view = render(DeploymentPage, {
+      props: {
+        severity: 'danger',
+        message: 'The build failed.',
+        redeployable: true,
+        author: 'Jane Doe',
+        createdAt: 'November 3, 2026, 12:00:00 PM',
+        createdOn: '2026-11-03T12:00:00Z',
+        status: { severity: 'danger', label: 'Error' },
+        environment: 'Production',
+        trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' },
+        storagePrefix: '20261103120000'
+      }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Redeploy' }))
+    const emitted = view.emitted<unknown[]>('redeploy')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('keeps a running step free of its finished output and duration', () => {

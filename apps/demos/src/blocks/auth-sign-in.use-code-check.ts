@@ -1,11 +1,14 @@
-import { type MaybeRefOrGetter, onScopeDispose, readonly, type Ref, ref, toValue } from 'vue'
+import { type MaybeRefOrGetter, readonly, type Ref, ref, toValue, watch } from 'vue'
+
+/** Why the app did not accept a code: `rejected` goes on the field, any other value is a notice. */
+export type AuthCodeFailure = 'rejected' | 'unreachable'
 
 export interface CodeCheckMessages {
   /** The message when nothing was entered. */
   empty: string
   /** The message when the code is shorter than its length. */
   short: string
-  /** The message when the server rejects the code. */
+  /** The message when the app rejects the code. */
   rejected: string
 }
 
@@ -18,54 +21,44 @@ export interface UseCodeCheckOptions {
   messages: MaybeRefOrGetter<CodeCheckMessages>
   /** Moves focus back to the code input. */
   focus: () => void
-  /** Runs when the server accepts the code. */
-  onAccepted: (code: string) => void
+  /** The app is checking the code. */
+  loading: MaybeRefOrGetter<boolean>
+  /** The app's answer to the last check: `rejected`, `unreachable`, a message, or empty. */
+  error: MaybeRefOrGetter<string>
+  /** Hands a well-formed code to the app. */
+  onSubmit: (event: Event, code: string) => void
   /** True while another request of the screen is in flight: the check does not start. */
   blocked?: () => boolean
 }
 
 export interface UseCodeCheckReturn {
-  /** The validation or rejection message; empty shows none. */
+  /** The validation or rejection message of the field; empty shows none. */
   error: Readonly<Ref<string>>
-  /** The code is being checked. */
-  checking: Readonly<Ref<boolean>>
-  /** The check could not reach the server. */
-  unreachable: Readonly<Ref<boolean>>
-  /** Checks the code: all zeros is rejected and all nines cannot be reached, as a sample server. */
-  check: () => void
+  /** Checks the length and hands a full code to the app. */
+  submit: (event: Event) => void
   /** Clears the message, as the person types. */
   clearError: () => void
-  /** Clears the code, the message and the unreachable notice. */
+  /** Clears the code and the message. */
   reset: () => void
 }
 
 export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
-  const { code, focus, onAccepted, blocked = () => false } = options
+  const { code, focus, onSubmit, blocked = () => false } = options
   const error = ref('')
-  const checking = ref(false)
-  const unreachable = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
 
-  onScopeDispose(() => clearTimeout(timer))
-
-  const answer = (rejected: string) => {
-    checking.value = false
-    if (/^0+$/.test(code.value)) {
-      error.value = rejected
+  watch(
+    () => [toValue(options.error), toValue(options.loading)] as const,
+    ([answer, loading]) => {
+      if (loading || answer !== 'rejected') return
+      error.value = toValue(options.messages).rejected
       code.value = ''
       focus()
-      return
-    }
-    if (/^9+$/.test(code.value)) {
-      unreachable.value = true
-      return
-    }
-    onAccepted(code.value)
-  }
+    },
+    { immediate: true }
+  )
 
-  const check = () => {
-    if (checking.value || blocked()) return
-    unreachable.value = false
+  const submit = (event: Event) => {
+    if (toValue(options.loading) || blocked()) return
     const messages = toValue(options.messages)
     if (code.value.length < toValue(options.length)) {
       error.value = code.value ? messages.short : messages.empty
@@ -73,8 +66,7 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
       return
     }
     error.value = ''
-    checking.value = true
-    timer = setTimeout(() => answer(messages.rejected), 600)
+    onSubmit(event, code.value)
   }
 
   const clearError = () => {
@@ -84,15 +76,7 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
   const reset = () => {
     code.value = ''
     error.value = ''
-    unreachable.value = false
   }
 
-  return {
-    error: readonly(error),
-    checking: readonly(checking),
-    unreachable: readonly(unreachable),
-    check,
-    clearError,
-    reset
-  }
+  return { error: readonly(error), submit, clearError, reset }
 }

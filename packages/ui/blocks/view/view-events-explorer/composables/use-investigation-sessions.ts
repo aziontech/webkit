@@ -32,37 +32,29 @@ export interface UseInvestigationSessionsReturn {
   /** Opens a new investigation. */
   create: () => void
   /** Copies an investigation next to itself. */
-  duplicate: (id: string) => void
+  duplicate: (event: Event, id: string) => void
   /** Closes an investigation, never the last one. */
-  close: (id: string) => void
+  close: (event: Event, id: string) => void
   /** Renames an investigation. */
   rename: (id: string, name: string) => void
 }
 
 const sessionLimit = 5
 
-const allTrafficSession: InvestigationSession = {
-  id: 's1',
-  name: 'All traffic',
+const blankSession: InvestigationSession = {
+  id: '',
+  name: '',
   filters: { period: ['24h'] },
   search: ''
 }
 
-const initialSessions = (): InvestigationSession[] => [
-  { ...allTrafficSession },
-  {
-    id: 's2',
-    name: 'API errors',
-    filters: { period: ['6h'], level: ['Error'], host: ['api.example.com'] },
-    search: ''
-  },
-  {
-    id: 's3',
-    name: 'Security blocks',
-    filters: { period: ['1h'], source: ['security'] },
-    search: 'blocked'
-  }
-]
+/** The investigations the tabs open with. */
+export interface InvestigationSessionsSeed {
+  /** The investigations, in order; at least one. */
+  sessions: readonly InvestigationSession[]
+  /** Id of the one that starts active; the first when left out. */
+  active?: string
+}
 
 interface SessionState {
   sessions: Ref<InvestigationSession[]>
@@ -72,7 +64,7 @@ interface SessionState {
 }
 
 const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
-  let sessionSeed = 3
+  let sessionSeed = sessions.value.length
 
   const nextId = () => {
     sessionSeed += 1
@@ -108,7 +100,7 @@ const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
     insertAfter(sessions.value.length - 1, session)
   }
 
-  const duplicate = (id: string) => {
+  const duplicate = (_event: Event, id: string) => {
     const source = sessions.value.find((session) => session.id === id)
     if (!source || full()) return
     const twin = { ...source, id: `s${nextId()}`, name: copy().sessionCopyName(source.name) }
@@ -118,7 +110,7 @@ const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
     )
   }
 
-  const close = (id: string) => {
+  const close = (_event: Event, id: string) => {
     if (sessions.value.length === 1) return
     const index = sessions.value.findIndex((session) => session.id === id)
     const remaining = sessions.value.filter((session) => session.id !== id)
@@ -132,10 +124,11 @@ const sessionActions = ({ sessions, active, notice, copy }: SessionState) => {
 }
 
 export function useInvestigationSessions(
+  seed: InvestigationSessionsSeed,
   copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
 ): UseInvestigationSessionsReturn {
-  const sessions = ref<InvestigationSession[]>(initialSessions())
-  const active = ref('s2')
+  const sessions = ref<InvestigationSession[]>(seed.sessions.map((session) => ({ ...session })))
+  const active = ref(seed.active ?? seed.sessions[0]?.id ?? '')
   const notice = ref('')
   const { create, duplicate, close } = sessionActions({
     sessions,
@@ -148,7 +141,7 @@ export function useInvestigationSessions(
     () =>
       sessions.value.find((session) => session.id === active.value) ??
       sessions.value[0] ??
-      allTrafficSession
+      blankSession
   )
 
   const updateSession = (id: string, patch: Partial<InvestigationSession>) => {

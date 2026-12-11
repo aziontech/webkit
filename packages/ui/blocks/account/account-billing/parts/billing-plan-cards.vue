@@ -37,7 +37,7 @@
 
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
-  const { formatDate: formatLocaleDate } = useLocale()
+  const { formatDate: formatLocaleDate, formatNumber } = useLocale()
   const formatDate = (value: Date): string =>
     formatLocaleDate(value, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
@@ -98,7 +98,7 @@
               <KeyValueList.Item :label="copy.nextChargeValue">
                 <CurrencyAmount
                   v-if="subscription"
-                  :value="formatAmount(subscription.nextChargeAmount)"
+                  :value="formatAmount(formatNumber, subscription.nextChargeAmount)"
                   size="small"
                 />
               </KeyValueList.Item>

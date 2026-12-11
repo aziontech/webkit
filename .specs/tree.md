@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 7dbbd23d1a14ef7e33fab0ae90d203d4a47db87fd07694550943281f23a319b1
+checksum: 9363f3a262d562d31d92d3b4a1800a86db89fd4bc89210f98665b96524e22068
 spec_version: 17
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Tree — Component Spec
@@ -153,7 +153,7 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 - `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
 - A click on a row while Shift, Ctrl or Cmd is held does not start a native text selection (the tree prevents the default of that `mousedown`), so a range or toggle selection never highlights the labels; a plain drag still selects label text for copying, and the rename field and the `actions` region are left alone.
-- Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row — a Skeleton bar plus a visually hidden `role="status"` reading the locale's `tree.loadingChildren` (`Loading`) — instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
+- Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row — a Skeleton bar plus visually hidden text reading the locale's `tree.loadingChildren` (`Loading`), spoken once through the page's one live region (`useAnnouncer`) when the row appears — instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
 - Renaming: the label region of the node being renamed is a text field (`<testId>__rename`, `data-slot="tree-rename"`), focused with its text selected; the chevron, glyph slot and `actions` stay. One field at a time.
 - `data-state="open|closed"` on each parent row and its chevron (drives the rotation); absent on leaves. The tree is not an overlay, so this is disclosure state only.
 - `data-selected` on the selected row (only while `selectable`); `data-disabled` on a disabled row.
@@ -238,7 +238,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Loading: the root carries `aria-busy="true"`; the Skeleton rows are `aria-hidden`, and no `role="tree"` is rendered without treeitems. While `loadingMore` the tree element carries `aria-busy="true"`.
 - List states: `ListState` sits after the tree element (its Try again and Load more buttons are not treeitems) and speaks loading, failed, empty, no-match and result counts through `useAnnouncer`; the tree renders no `aria-live` region.
 - Glyphs (`item.icon`), the chevron and the indent guide are decorative (`aria-hidden="true"`).
-- The rename field is named `Rename <label>` (`tree.renameLabel`); the loading row announces `Loading` once through its polite status.
+- The rename field is named `Rename <label>` (`tree.renameLabel`); the loading row announces `Loading` once through the page's one live region.
 - Double-click is never the only way: `item-double-click` duplicates an action the app also offers through `item-click`, `Enter` or the row actions.
 - Contrast ≥4.5:1 for label and description on the canvas, the hover fill and `var(--bg-selected)` in both themes; disabled text follows the disabled-token exemption.
 - `motion-reduce:transition-none` on the chevron and selection transitions; `motion-reduce:before:transition-none` on the hover layer.

@@ -18,7 +18,8 @@
     sampleUpgradeFeatures
   } from '../blocks/account-change-plan-drawer.sample'
   import AccountChangePlanDrawer, {
-    type ChangePlanDrawerPlan
+    type ChangePlanDrawerPlan,
+    type ChangePlanDrawerUpgrade
   } from '../blocks/account-change-plan-drawer.vue'
   import AccountPaymentMethodCard, {
     type PaymentMethodCardValues
@@ -53,6 +54,8 @@
   const addCardOpen = ref(false)
   const addCardEditing = ref(false)
   const addingCard = ref(false)
+  const upgrading = ref(false)
+  const chosenPlan = ref('')
 
   const onRefresh = () => {
     loading.value = true
@@ -62,15 +65,23 @@
     }, 600)
   }
 
-  const onSetDefault = (_event: Event, picked: BillingPaymentMethod) => {
-    methods.value = methods.value.map((method) => ({ ...method, default: method.id === picked.id }))
+  const methodPending = ref(false)
+  const changeMethods = (change: (list: BillingPaymentMethod[]) => BillingPaymentMethod[]) => {
+    methodPending.value = true
+    setTimeout(() => {
+      methods.value = change(methods.value)
+      methodPending.value = false
+    }, 600)
   }
 
-  const onRemove = (_event: Event, removed: BillingPaymentMethod) => {
-    methods.value = methods.value.filter((method) => method.id !== removed.id)
-  }
+  const onSetDefault = (_event: Event, picked: BillingPaymentMethod) =>
+    changeMethods((list) => list.map((method) => ({ ...method, default: method.id === picked.id })))
+
+  const onRemove = (_event: Event, removed: BillingPaymentMethod) =>
+    changeMethods((list) => list.filter((method) => method.id !== removed.id))
 
   const onPlanSelect = (_event: MouseEvent, plan: ChangePlanDrawerPlan) => {
+    if (plan.action === 'upgrade') chosenPlan.value = plan.name
     if (plan.action !== 'contact') return
     toast.success(
       `Sales will email ${samplePaymentInformation.email} about the ${plan.name} plan.`,
@@ -100,6 +111,28 @@
   const expiresOf = (expiry: string) => {
     const [month = '', year = ''] = expiry.split('/').map((part) => part.trim())
     return `${month} / ${year.length === 2 ? `20${year}` : year}`
+  }
+
+  const onUpgrade = (_event: Event, values: ChangePlanDrawerUpgrade) => {
+    upgrading.value = true
+    setTimeout(() => {
+      if (values.card) {
+        const brand = brandOf(values.card.number)
+        methods.value = [
+          ...methods.value.map((method) => ({ ...method, default: false })),
+          {
+            id: `pm-${Date.now().toString(36)}`,
+            holder: values.card.holder,
+            brand,
+            last4: values.card.number.replace(/\D/g, '').slice(-4),
+            expires: expiresOf(values.card.expiry),
+            default: true
+          }
+        ]
+      }
+      if (chosenPlan.value) subscription.value = { ...subscription.value, plan: chosenPlan.value }
+      upgrading.value = false
+    }, 700)
   }
 
   const onAddCard = (_event: Event, values: PaymentMethodCardValues) => {
@@ -133,6 +166,7 @@
     :payment-information="samplePaymentInformation"
     :updated-at="updatedAt"
     :loading="loading"
+    :pending="methodPending"
     @refresh="onRefresh"
     @set-default="onSetDefault"
     @remove="onRemove"
@@ -146,7 +180,9 @@
     :charges="sampleCharges"
     :account-address="sampleAccountAddress"
     :card-last4="defaultMethod?.last4 ?? ''"
+    :loading="upgrading"
     @plan-select="onPlanSelect"
+    @upgrade="onUpgrade"
   />
   <Drawer
     v-model:open="addCardOpen"

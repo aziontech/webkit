@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 7
 created: 2026-11-04
-last_updated: 2026-11-16
-checksum: 8f1a64b4683ed080cdf18d23bb619f42760d1436446a18786edf4137095c71f5
+last_updated: 2026-12-11
+checksum: 1475c75c3c6663b821858ae14bcb3d8683c827eb464ff8b96ff3983e00702195
 ---
 
 # ClientStoryColumnsSection — Component Spec
@@ -89,7 +89,7 @@ Three featured success stories side by side: each column is a client's mark on a
 
 ## States
 
-- Visual states: `default`, `hover` on each column (the face reveals the link line, the story fill rises)
+- Visual states: `default`, `hover` on each column (the face reveals the link line, the story fill rises), and `focus-visible` on its mark link (both halves take the same `var(--bg-hover)` fill as on hover, with the link's inset ring; R1-N2-5)
 - At rest, in the default layout, each story carries the link label and an arrow under its line, so a card says it is a link before it is hovered
 - The face colours are bound as the `--wall-face` and `--wall-ink` custom properties from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink
 - `reveal="hover"`: each list item carries `data-state=open|closed`; one card is open at a time on large screens, every card is open below the large breakpoint; a closed card on large screens shows the link label ("Read story") at its foot, so a visitor at rest knows each card holds a story
@@ -109,7 +109,7 @@ Three featured success stories side by side: each column is a client's mark on a
 | typography (story)        | `.text-heading-sm`      |
 | story text                | `var(--text-default)`   |
 | story fill                | `var(--bg-canvas)`      |
-| story hover fill          | `var(--bg-hover)`       |
+| story hover / focus fill  | `var(--bg-hover)`       |
 | story inset               | `var(--spacing-lg)`     |
 | mark lift                 | `var(--spacing-sm)`     |
 | grid gaps and frame marks | `var(--border-default)` |
@@ -122,7 +122,7 @@ Three featured success stories side by side: each column is a client's mark on a
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the mark link is `logo-wall`'s, with its ring; the story panel is a duplicate link hidden from the tab order and from assistive technology.
+- Visible focus: the mark link is `logo-wall`'s, with its ring, and while it has keyboard focus the whole card fills with `var(--bg-hover)` as on hover; the story panel is a duplicate link hidden from the tab order and from assistive technology.
 - Keyboard map: `Tab` moves between the three mark links; `Enter` follows.
 - ARIA: the band is a `<section>`; the grid is a list named by `ariaLabel` whose items are the columns; each mark carries the client `name` as `alt`, and the one focusable link per column is named "<link label>, <client>: <story>" so the story is read with it; the story panel is `aria-hidden` with `tabindex="-1"` so the case is reachable once.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the link line ink follows `brand.ink`; the story text is `var(--text-default)` on `var(--bg-canvas)`.

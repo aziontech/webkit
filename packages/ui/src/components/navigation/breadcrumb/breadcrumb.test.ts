@@ -456,4 +456,11 @@ describe('Breadcrumb', () => {
     })
     expect(getByTestId(TESTID).getAttribute('aria-label')).toBe('You are here')
   })
+
+  describe('data-slot extension point', () => {
+    it('marks its root with data-slot="breadcrumb"', () => {
+      const { container } = render(Default)
+      expect(container.querySelector('[data-slot="breadcrumb"]')).not.toBeNull()
+    })
+  })
 })

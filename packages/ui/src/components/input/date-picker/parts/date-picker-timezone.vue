@@ -15,6 +15,7 @@
   const { t } = useTranslate({ datePicker: en.datePicker })
 
   const ctx = inject(DatePickerInjectionKey, null)
+  const testId = ctx?.testId ?? 'date-picker'
 
   const size = computed(() => ctx?.size.value ?? 'medium')
   const disabled = computed(() => ctx?.disabled.value ?? false)
@@ -55,7 +56,7 @@
 <template>
   <div
     class="flex flex-col gap-(--spacing-2xs)"
-    data-testid="date-picker__timezone"
+    :data-testid="`${testId}__timezone`"
   >
     <span
       :id="labelId"
@@ -71,7 +72,7 @@
       :disabled="disabled"
       :allow-custom="false"
       :aria-labelledby="labelId"
-      data-testid="date-picker__timezone-field"
+      :data-testid="`${testId}__timezone-field`"
       @update:model-value="onPick"
     />
   </div>

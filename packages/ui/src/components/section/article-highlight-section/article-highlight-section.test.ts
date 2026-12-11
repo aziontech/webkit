@@ -303,4 +303,13 @@ describe('ArticleHighlightSection', () => {
       expect(sizer?.className).toContain('min-w-0')
     })
   })
+
+  it('fills the panel copy with the shared hover colour on hover and while its link has focus', () => {
+    const { getByRole } = band()
+
+    const copy = getByRole('heading', { level: 2 }).parentElement as HTMLElement
+    expect(copy.classList.contains('hover:bg-(--bg-hover)')).toBe(true)
+    expect(copy.classList.contains('has-[a:focus-visible]:bg-(--bg-hover)')).toBe(true)
+    expect(copy.className).not.toContain('--bg-surface-raised')
+  })
 })

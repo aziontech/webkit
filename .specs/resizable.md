@@ -4,11 +4,11 @@ category: layout
 structure: composition
 status: implemented
 spec_version: 7
-checksum: e2bcf1fe267260764ad754bfddae2895164031e11be8b87e121655bc0929d09a
+checksum: 15d0a280cf587d24385851b6ad4ce20cb3e4051d5c4c39bbd2f0398b1482ed6e
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
 created: 2026-08-16
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Resizable Panel — Component Spec
@@ -116,6 +116,11 @@ handle collapses the pane, or a drag back out restores it. Each is the `v-model`
 
 `resizable-handle` emits nothing: it drives the pane beside it through the group's
 context, so a consumer never wires one part to the other.
+
+The root provides that context (`injection-key.ts`, `ResizableInjectionKey = Symbol('Resizable')`).
+`index.ts` builds the compound with `Object.assign` and exports `useResizableContext`
+(`composables/use-resizable-context.ts`, throws outside `<Resizable>`) with the `ResizableContext`
+and `ResizablePaneApi` types, so an app can write its own context-aware part (`CODE_QUALITY.md` § 3.5).
 
 ## Props
 

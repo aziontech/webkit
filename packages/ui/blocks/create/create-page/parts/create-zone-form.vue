@@ -18,11 +18,30 @@
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
-  interface ZoneRecord {
+  /** One record of the imported zone file. */
+  export interface ZoneRecord {
+    /** The owner name, `@` for the zone origin. */
     name: string
+    /** The record type: A, CNAME, MX… */
     type: string
+    /** The record data. */
     value: string
+    /** Time to live in seconds. */
     ttl: number
+  }
+
+  /** The zone Create zone sends. */
+  export interface CreateZoneValues {
+    /** What the zone is called in the list. */
+    name: string
+    /** The zone origin. */
+    domain: string
+    /** Whether DNSSEC signs its answers. */
+    dnssec: boolean
+    /** Whether it answers authoritative DNS queries. */
+    active: boolean
+    /** The imported records to create with it. */
+    records: ZoneRecord[]
   }
 
   interface ParsedZone {
@@ -31,15 +50,34 @@
   }
 
   export interface CreateZoneFormProps {
+    /** The create request is in flight: the form locks and Save spins. */
+    loading?: boolean
+    /** Why the create request failed, shown in an inline error with Retry under the page title. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
+    /** Where the list breadcrumb links. */
+    listHref?: string
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
-  const props = withDefaults(defineProps<CreateZoneFormProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<CreateZoneFormProps>(), {
+    loading: false,
+    error: '',
+    listHref: '/edge-dns',
+    homeHref: '/home',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: CreateZoneValues]
+    cancel: [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
-    { label: copy.value.edgeDns, href: '/edge-dns' },
+    { label: copy.value.edgeDns, href: props.listHref },
     { label: copy.value.createZone }
   ])
 
@@ -191,7 +229,16 @@
     shortcutLabel: () => copy.value.createZone,
     copy,
     validate: () => validateDomainForm(form, errors, copy.value),
-    onCreated: () => toast.success(copy.value.zoneCreated(form.domain.trim()))
+    loading: () => props.loading,
+    error: () => props.error,
+    onSubmit: (event) =>
+      emit('submit', event, {
+        ...form,
+        name: form.name.trim(),
+        domain: form.domain.trim(),
+        records: records.value.map((record) => ({ ...record }))
+      }),
+    onCancel: (event) => emit('cancel', event)
   })
 
   onMounted(() => nameEl.value?.focus())
@@ -199,6 +246,7 @@
 
 <template>
   <CreationFrame
+    :home-href="homeHref"
     data-block="create/create-page"
     :back-label="copy.backToEdgeDns"
     :breadcrumb="breadcrumb"

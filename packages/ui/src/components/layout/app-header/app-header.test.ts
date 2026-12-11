@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 
 import ContentZone from '../../../../examples/app-header/content-zone.vue'
 import DefaultHeader from '../../../../examples/app-header/default.vue'
@@ -81,11 +82,41 @@ describe('AppHeader', () => {
     })
   })
 
+  describe('extension points', () => {
+    it('marks the root and every part with data-slot of its own name', () => {
+      const { container } = render(() =>
+        h(AppHeader, null, {
+          default: () =>
+            h(AppHeader.Container, null, {
+              default: () => [
+                h(AppHeader.Start, null, {
+                  default: () => h(AppHeader.Brand, null, { default: () => 'Azion' })
+                }),
+                h(AppHeader.Center),
+                h(AppHeader.End)
+              ]
+            })
+        })
+      )
+      for (const slot of [
+        'app-header',
+        'app-header-container',
+        'app-header-start',
+        'app-header-brand',
+        'app-header-center',
+        'app-header-end'
+      ]) {
+        expect(container.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
+      }
+    })
+  })
+
   describe('root rendering (grounded in app-header.vue)', () => {
     it('renders a <header> banner carrying the default data-testid', () => {
       const { getByTestId, getByRole } = render(AppHeader)
       const root = getByTestId('app-header')
       expect(root.tagName).toBe('HEADER')
+      expect(root.getAttribute('data-slot')).toBe('app-header')
       expect(root.hasAttribute('role')).toBe(false)
       expect(getByRole('banner')).toBe(root)
     })

@@ -6,7 +6,7 @@
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import MetricChartCard from './parts/metric-chart-card.vue'
   import OpenAlerts from './parts/open-alerts.vue'
@@ -71,7 +71,7 @@
     alerts?: ServiceMonitoringAlert[]
     /** The metrics for the window are loading. */
     loading?: boolean
-    /** Why the metrics could not load, shown after what did not load in each danger alert. */
+    /** Why the metrics could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ServiceMonitoringDashboardLabels
@@ -92,6 +92,8 @@
   }>()
 
   const timeWindow = defineModel<ServiceMonitoringWindow>('window', { default: '24h' })
+
+  const openAlertsId = useId()
 
   const copy = computed<ServiceMonitoringCopy>(() => ({
     ...SERVICE_MONITORING_COPY,
@@ -146,7 +148,7 @@
           class="self-start xl:hidden"
         >
           <Link
-            href="#open-alerts"
+            :href="`#${openAlertsId}`"
             icon="az az-arrow-down"
             size="medium"
             :label="copy.openAlertsLink(alerts.length)"
@@ -186,6 +188,7 @@
     </div>
 
     <OpenAlerts
+      :id="openAlertsId"
       :alerts="alerts"
       :loading="loading"
       :error="error"

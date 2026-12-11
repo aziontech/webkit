@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 5c9e13e958201a62bc537d367a441f30ff36b74af5fc49b5bcb5c3bf86e059a6
+checksum: 0c969d7bc290f3da41bcf714bac887f531b1a2ece1ea4f08a1fc34aeff0e0994
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # SitePage — Component Spec
@@ -119,6 +119,7 @@ Exported types, beside the component:
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
 - Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-action-section` with `variant: 'frame'` takes no gap before it; when the last column entry is a closing band that draws its frame, the trailing gap is omitted.
+- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case) is dropped before binding, as `DocMarkdown` does for its attributes.
 - A section or scene still loading renders nothing in its place until its chunk arrives.
 - A section or scene whose chunk fails to load (network failure, deploy skew) or takes longer than 10 s renders nothing in its place, the rest of the page keeps rendering, and a development warning names the `_id` or scene; it does not retry (`defineAsyncComponent` with `timeout` and `onError`).
 

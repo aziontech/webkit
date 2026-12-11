@@ -192,7 +192,8 @@
   const ACTIONS_CLASS =
     'flex flex-wrap items-center gap-(--spacing-sm) ' +
     'group-data-[media-href]/split:group-hover/split:[&>a]:before:opacity-100 group-data-[media-href]/split:group-active/split:[&>a]:after:opacity-100 ' +
-    'group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:translate-x-0.5'
+    'group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:translate-x-0.5 ' +
+    'rtl:group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:-translate-x-0.5'
 
   const MEDIA_CLASS =
     'group/media relative flex h-full min-w-0 items-center justify-center overflow-hidden ' +

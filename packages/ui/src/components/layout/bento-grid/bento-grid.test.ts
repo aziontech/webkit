@@ -46,6 +46,7 @@ describe('BentoGrid', () => {
       const { getByTestId } = render(host())
 
       expect(getByTestId(TESTID)).toBeInTheDocument()
+      expect(getByTestId(TESTID)).toHaveAttribute('data-slot', 'bento-grid')
     })
 
     it('lets a consumer data-testid win over the fallback', () => {

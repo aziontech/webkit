@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, onMounted, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
-  import { intlLocale, useTranslate } from '../../../composables/use-translate'
+  import { cached, intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import type { StatusIndicatorSeverity } from '../../feedback/status-indicator/status-indicator.vue'
@@ -98,12 +98,15 @@
   const elapsed = computed<string>(() => {
     const total = elapsedSeconds.value
     if (total === null) return ''
-    const unit = (value: number, name: 'hour' | 'minute' | 'second') =>
-      new Intl.NumberFormat(intlLocale(locale.value), {
-        style: 'unit',
-        unit: name,
-        unitDisplay: 'narrow'
-      }).format(value)
+    const unit = (value: number, name: 'hour' | 'minute' | 'second') => {
+      const options: Intl.NumberFormatOptions = { style: 'unit', unit: name, unitDisplay: 'narrow' }
+      return cached(
+        'number',
+        locale.value,
+        options,
+        () => new Intl.NumberFormat(intlLocale(locale.value), options)
+      ).format(value)
+    }
     const hours = Math.floor(total / 3600)
     const minutes = Math.floor((total % 3600) / 60)
     const seconds = total % 60

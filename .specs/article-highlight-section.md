@@ -6,8 +6,8 @@ status: implemented
 spec_version: 5
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: 14f69d1273ed9f8f70e0ce847df1ce56e1f96c64487dcf50bf68b323448dc1af
+last_updated: 2026-12-11
+checksum: 599bf181b73d99ac2966375d7827f336cb3c441604064a5e2f0153c49ec1867b
 ---
 
 # ArticleHighlightSection — Component Spec
@@ -91,7 +91,7 @@ The band that opens a blog under its hero. One article is shown large — its co
 
 ## States
 
-- Visual states: `default`, `hover` (a wall title lights, the panel cover scales up), `focus-visible` (inset ring), `selected` (`data-active` on the selected wall title)
+- Visual states: `default`, `hover` (a wall title lights, the panel cover scales up and the panel copy fills with `var(--bg-hover)`), `focus-visible` (inset ring; while the panel headline link has focus its copy keeps the same `var(--bg-hover)` fill, the shared linked-cell look R1-N2-5), `selected` (`data-active` on the selected wall title)
 - `data-columns` on the wall: one column per article from `lg`, three at least and five at most
 - Empty: when `items` is empty the band renders nothing
 - Without `autoplay` the band has no timer: the selected article changes only on a click, an arrow key or a bound `modelValue`
@@ -103,25 +103,25 @@ The band that opens a blog under its hero. One article is shown large — its co
 
 ## Motion & Animations
 
-| Trigger                             | Animation / Transition                                                                                                                                                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
-| hover scale of the panel cover      | `transition-[scale] duration-moderate-02 ease-productive-entrance`                                                                                                                                                                                           | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| hover fill of the panel copy        | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| selection fill of a wall title      | `transition-colors duration-moderate-01 ease-out`                                                                                                                                                                                                            | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| hover wash of a wall title          | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                                                                                                                                          | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| panel article entering on selection | `transition-[translate,opacity] duration-moderate-01 ease-productive-entrance`                                                                                                                                                                               | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| panel article leaving on selection  | `transition-[translate,opacity] duration-moderate-01 ease-productive-exit`                                                                                                                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| autoplay progress line              | `animate-autoplay-progress` on the hairline: one `scale` from 0 to full width across the inline start, its `animation-duration` set on the element to `autoplayInterval`, restarted per slide and held with `animation-play-state` while the rotation pauses | `autoplay-progress` (catalog)                          | `motion-reduce:animate-none`           |
+| Trigger                              | Animation / Transition                                                                                                                                                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
+| hover scale of the panel cover       | `transition-[scale] duration-moderate-02 ease-productive-entrance`                                                                                                                                                                                           | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover / focus fill of the panel copy | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                                                                                                                                            | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| selection fill of a wall title       | `transition-colors duration-moderate-01 ease-out`                                                                                                                                                                                                            | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover wash of a wall title           | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                                                                                                                                                          | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
+| panel article entering on selection  | `transition-[translate,opacity] duration-moderate-01 ease-productive-entrance`                                                                                                                                                                               | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| panel article leaving on selection   | `transition-[translate,opacity] duration-moderate-01 ease-productive-exit`                                                                                                                                                                                   | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| autoplay progress line               | `animate-autoplay-progress` on the hairline: one `scale` from 0 to full width across the inline start, its `animation-duration` set on the element to `autoplayInterval`, restarted per slide and held with `animation-play-state` while the rotation pauses | `autoplay-progress` (catalog)                          | `motion-reduce:animate-none`           |
 
 ## Tokens
 
-| Region                    | Token (TOKENS.md)                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| panel and wall fill       | `var(--bg-canvas)`, hover `var(--bg-surface-raised)` / `var(--bg-hover)`, selected `var(--bg-selected)` |
-| rules                     | `var(--border-default)`                                                                                 |
-| headline                  | `text-heading-lg`, wall titles `text-heading-2xs`, `var(--text-default)`                                |
-| overline, deck, read time | `text-overline-sm` / `text-body-md` / `text-body-sm`, `var(--text-muted)`                               |
-| focus ring                | `var(--ring-color)`                                                                                     |
+| Region                    | Token (TOKENS.md)                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| panel and wall fill       | `var(--bg-canvas)`, hover and link focus `var(--bg-hover)`, selected `var(--bg-selected)` |
+| rules                     | `var(--border-default)`                                                                   |
+| headline                  | `text-heading-lg`, wall titles `text-heading-2xs`, `var(--text-default)`                  |
+| overline, deck, read time | `text-overline-sm` / `text-body-md` / `text-body-sm`, `var(--text-muted)`                 |
+| focus ring                | `var(--ring-color)`                                                                       |
 
 ## Theme gaps
 
@@ -132,7 +132,7 @@ The band that opens a blog under its hero. One article is shown large — its co
 ## Accessibility (WCAG 2.1 AA)
 
 - Autoplay (WCAG 2.2.2): off by default; when on, a visible pause control ("Pause rotation" / "Resume rotation") stops and resumes it for touch and screen-reader users, and it also pauses while the pointer is over the band or keyboard focus is inside it, never runs under `prefers-reduced-motion: reduce`, and the panel is not a live region, so an advance is never announced.
-- Visible focus: the panel headline link and every wall title show an inset `focus-visible` ring.
+- Visible focus: the panel headline link (the shared `STRETCHED_LINK_CLASS`) and every wall title show an inset `focus-visible` ring; the panel copy also fills with `var(--bg-hover)` while its link has focus.
 - Keyboard map: on the wall, `ArrowRight` / `ArrowDown` select the next title, `ArrowLeft` / `ArrowUp` the previous one (wrapping), `Home` the first and `End` the last; selection follows focus and only the selected title is in the tab order (roving `tabindex`).
 - ARIA: the wall is a `tablist` named by `ariaLabel`, each title a `tab` with `aria-selected` and `aria-controls`; the panel is a `tabpanel` labelled by the selected tab; the panel headline is an `h2` whose link covers the article; the invisible sizer is `aria-hidden` and `inert`; covers are decorative (`alt=""`). Ids come from `useId`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.

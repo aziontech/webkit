@@ -123,4 +123,22 @@ describe('ComplianceLogosSection', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('makes the see-more cell a shared linked cell that can open a new tab', () => {
+    const { getByRole } = band({ primaryAction: { ...primaryAction, target: '_blank' } })
+
+    const link = getByRole('link', { name: 'See more (opens in a new tab)' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(link.className).toContain('focus-visible:before:opacity-100')
+    expect(link.className).toContain('before:bg-(--bg-hover)')
+  })
+
+  it('keeps a same-tab see-more cell in the tab', () => {
+    const { getByRole } = band()
+
+    const link = getByRole('link', { name: 'See more' })
+    expect(link).not.toHaveAttribute('target')
+    expect(link).not.toHaveAttribute('rel')
+  })
 })

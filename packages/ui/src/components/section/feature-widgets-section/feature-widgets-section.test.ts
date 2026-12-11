@@ -284,4 +284,15 @@ describe('FeatureWidgetsSection', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('opens a new-tab cell action in a new tab and says so', () => {
+    const { getByRole } = band({
+      items: [{ ...consoleItem, action: { ...consoleItem.action, target: '_blank' } }, terminalItem]
+    })
+
+    const link = getByRole('link', { name: 'Console docs (opens in a new tab)' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(getByRole('link', { name: 'CLI docs' })).not.toHaveAttribute('target', '_blank')
+  })
 })

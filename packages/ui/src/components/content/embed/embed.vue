@@ -62,6 +62,7 @@
         :title="title"
         loading="lazy"
         :sandbox="sandbox"
+        allow="fullscreen; picture-in-picture; encrypted-media"
         referrerpolicy="strict-origin-when-cross-origin"
         class="h-full w-full border-0"
       />

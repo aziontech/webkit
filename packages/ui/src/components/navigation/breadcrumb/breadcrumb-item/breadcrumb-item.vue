@@ -95,7 +95,7 @@
     <i
       v-if="showIcon"
       :class="[resolvedIcon, directionalIconClass(resolvedIcon)]"
-      class="relative z-1 size-[0.875rem]! shrink-0 text-[0.875rem]! leading-none"
+      class="relative z-1 size-3.5 shrink-0 text-label-md leading-none"
       aria-hidden="true"
       :data-testid="`${testId}__icon`"
     />

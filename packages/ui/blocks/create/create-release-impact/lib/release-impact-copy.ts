@@ -25,7 +25,6 @@ export const RELEASE_IMPACT_COPY = {
     `${name} has no Ready version, so the release cannot be deployed.`,
   truncated:
     'The projects list was truncated, so these numbers may be incomplete. You can still deploy.',
-  listJoin: ' and ',
   projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,
   environmentsCount: (count: number) => `${count} ${count === 1 ? 'environment' : 'environments'}`,
   settingsCount: (count: number) =>

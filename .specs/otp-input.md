@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 65bef7d700e26b59b57077fcf8f5cb1c6ad3d40a5dfacc70e4163918546b5011
+checksum: 4daf5aa9dbcf4c51d803d76b7e14a2eeeb469f68942bf8a09764e8ec9523ad17
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # OtpInput — Component Spec
@@ -109,7 +109,7 @@ _none_
 | Region             | Token                                         |
 | ------------------ | --------------------------------------------- |
 | box                | `var(--bg-surface)`                           |
-| box border         | `var(--border-default)`                       |
+| box border         | `var(--border-input)`                         |
 | active box ring    | `var(--ring-color)`                           |
 | invalid box border | `var(--danger-border)`                        |
 | disabled box       | `var(--bg-disabled)` · `var(--text-disabled)` |
@@ -128,7 +128,7 @@ _none_
 - One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed. The input has no `maxlength`: a code that arrives as an `input` event rather than a paste (drag and drop, an Android keyboard's clipboard suggestion, a password manager) would be cut before its separators are removed, so the component keeps the first `length` valid characters itself.
 - Keyboard: type to fill, Backspace to clear the last character, Tab leaves the field in one stop; the caret stays at the end, so Arrow and Home keys do not move it into the middle of the code.
 - Focus: the active box takes the focus ring; the whole field takes one focus stop.
-- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-default` (3:1 non-text) in both themes.
+- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-input` (3:1 non-text) in both themes.
 
 ## Internationalization
 

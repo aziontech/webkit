@@ -19,10 +19,10 @@ describe('Sidebar', () => {
       const inner = getByTestId('sidebar__panel')
       expect(getComputedStyle(inner).translate).toBe('100%')
       await waitFor(() => expect(getByTestId('sidebar').getBoundingClientRect().width).toBe(0))
-      const expand = await waitFor(() => getByTestId('sidebar__expand'))
+      const expand = await waitFor(() => getByTestId('sidebar__expand-zone'))
       const label = expand.lastElementChild as HTMLElement
       expect(parseFloat(getComputedStyle(label).translate)).toBeGreaterThan(0)
-      getByTestId('sidebar__expand-button').focus()
+      getByTestId('sidebar__expand').focus()
       await waitFor(() => expect(getComputedStyle(label).translate).toMatch(/^0px/))
       host.remove()
     })

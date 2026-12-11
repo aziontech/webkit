@@ -446,6 +446,8 @@
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/accordion-item/accordion-item.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/accordion-trigger/accordion-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/accordion.vue";
+@source "../node_modules/@aziontech/ui/src/components/content/accordion/composables/use-accordion-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/accordion/composables/use-accordion-item-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/accordion/parts/accordion-items.vue";
@@ -608,6 +610,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/parts/data-grid-editor.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/parts/data-grid-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-grid/types.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-announce.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-core.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-engine.ts";
@@ -975,6 +978,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/module/module.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/page-header/page-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/registration-frame/registration-frame.vue";
+@source "../node_modules/@aziontech/ui/src/components/layout/resizable/composables/use-resizable-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable-handle/resizable-handle.vue";
@@ -1028,6 +1032,7 @@
 @source "../node_modules/@aziontech/ui/src/components/marketing/quote/quote.vue";
 @source "../node_modules/@aziontech/ui/src/components/marketing/site-page/lib/blank-color-logos.ts";
 @source "../node_modules/@aziontech/ui/src/components/marketing/site-page/lib/legacy-entries.ts";
+@source "../node_modules/@aziontech/ui/src/components/marketing/site-page/lib/safe-props.ts";
 @source "../node_modules/@aziontech/ui/src/components/marketing/site-page/site-page-sections.ts";
 @source "../node_modules/@aziontech/ui/src/components/marketing/site-page/site-page.vue";
 @source "../node_modules/@aziontech/ui/src/components/marketing/stats/stats.vue";
@@ -1167,6 +1172,7 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel-footer.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel.vue";
+@source "../node_modules/@aziontech/ui/src/components/overlay/parts/attrs-without-class.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/overlay-backdrop.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/overlay-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/trigger-host.ts";
@@ -1242,6 +1248,7 @@
 @source "../node_modules/@aziontech/ui/src/components/section/listing-index-section/listing-index-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/listing-table-section/listing-table-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/logo-wall-section/logo-wall-section.vue";
+@source "../node_modules/@aziontech/ui/src/components/section/logo-wall-section/parts/logo-wall-section-testimonial.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/media-split-section/lib/media-split-media.ts";
 @source "../node_modules/@aziontech/ui/src/components/section/media-split-section/media-split-section.vue";
 @source "../node_modules/@aziontech/ui/src/components/section/media-split-section/parts/media-split-section-media.vue";

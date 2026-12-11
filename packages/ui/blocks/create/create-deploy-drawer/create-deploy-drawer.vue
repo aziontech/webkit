@@ -343,10 +343,10 @@
       <p
         v-if="blocker"
         :id="blockerId"
-        class="flex min-w-0 items-start gap-(--spacing-xs) text-body-sm text-(--warning-foreground)"
+        class="flex min-w-0 items-start gap-(--spacing-xs) text-body-sm text-(--text-default)"
       >
         <i
-          class="az az-triangle-alert mt-0.5 shrink-0 text-body-xs"
+          class="az az-triangle-alert mt-0.5 shrink-0 text-body-xs text-(--warning-mark)"
           aria-hidden="true"
         />
         <span>{{ blocker }}</span>

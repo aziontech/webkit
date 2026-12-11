@@ -40,7 +40,11 @@ describe('DocSteps', () => {
 
     it('renders the column with the derived testid and every step title', () => {
       const { getByTestId, getByText } = render(host(THREE_STEPS))
-      expect(getByTestId('doc-steps')).toBeInTheDocument()
+      expect(getByTestId('doc-steps')).toHaveAttribute('data-slot', 'doc-steps')
+      expect(getByTestId('doc-steps').querySelector('li')).toHaveAttribute(
+        'data-slot',
+        'doc-steps-step'
+      )
       expect(getByText('Install the Azion CLI')).toBeInTheDocument()
       expect(getByText('Link the project')).toBeInTheDocument()
       expect(getByText('Deploy')).toBeInTheDocument()

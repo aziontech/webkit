@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: 309fe82e60713efb171cc642a58e2b1d60bfd58b0e4ce1fe349fcb53a7115b5c
+checksum: d594f10d79030c94886801266ba05a64387d0a3f9e5accc3c594390ffd90f2e2
 created: 2026-06-22
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Input Number — Component Spec
@@ -97,14 +97,14 @@ An optional field binds a `number | null` model and sets `nullable`:
 
 ## v-model
 
-| Model     | Type                                        | Default | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| --------- | ------------------------------------------- | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model     | Type                                        | Default | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------- | ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v-model` | `number` (`number \| null` with `nullable`) | `0`     | `update:modelValue` | The value via `defineModel`. While the person types, the model takes each valid number that is inside `min`/`max` and is left alone otherwise (an out-of-range or unfinished value such as `-` or `2` under `min=10` stays in the box, so a whole number can be typed); on commit (blur or Enter) the value is clamped to `min`/`max`, a cleared field falls back to `min ?? 0`, and the box is rewritten to the committed value. With `nullable` a cleared field emits `null` as it is typed and shows the placeholder, and the spinner on a `null` value starts at `min ?? 0` (clamped). The spinner and the stepping keys round the sum to the decimals of `step` and of the current value, so `0.2` plus a `0.1` step is `0.3`, never `0.30000000000000004`. The component is generic over `nullable`, so the model and `change` are typed `number` unless `nullable` is set. A comma typed or pasted as the decimal separator is read as a decimal point (`12,5` is `12.5`): the native number field would drop it and read `125`. A second separator is ignored. |
 
 ## Events
 
-| Event    | Payload  | Notes                                                                                                                             |
-| -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Event    | Payload  | Notes                                                                                                                                                                                                                                                                                                           |
+| -------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `change` | `number` | Emitted when the user commits the value: on blur or Enter after typing, and after each spinner press, `PageUp`/`PageDown`, `Shift`+arrow, `Home` or `End` that changes the value (native `ArrowUp`/`ArrowDown` fire their own change). With `nullable` the payload is `null` when the field is committed empty. |
 
 ## Slots
@@ -131,21 +131,21 @@ An optional field binds a `number | null` model and sets `nullable`:
 
 ## Tokens
 
-| Region             | Token (TOKENS.md)       |
-| ------------------ | ----------------------- |
-| typography         | `.text-label-sm`        |
-| surface            | `var(--bg-surface)`     |
-| text               | `var(--text-default)`   |
-| placeholder        | `var(--text-muted)`     |
-| spacing.x          | `var(--spacing-md)`     |
-| shape              | `var(--shape-control)`  |
-| ring               | `var(--ring-color)`     |
-| ring-offset        | `var(--bg-canvas)`      |
-| border             | `var(--border-default)` |
-| border (hover)     | `var(--border-strong)`  |
-| border (invalid)   | `var(--danger-border)`  |
-| surface (disabled) | `var(--bg-disabled)`    |
-| text (disabled)    | `var(--text-disabled)`  |
+| Region             | Token (TOKENS.md)      |
+| ------------------ | ---------------------- |
+| typography         | `.text-label-sm`       |
+| surface            | `var(--bg-surface)`    |
+| text               | `var(--text-default)`  |
+| placeholder        | `var(--text-muted)`    |
+| spacing.x          | `var(--spacing-md)`    |
+| shape              | `var(--shape-control)` |
+| ring               | `var(--ring-color)`    |
+| ring-offset        | `var(--bg-canvas)`     |
+| border             | `var(--border-input)`  |
+| border (hover)     | `var(--border-strong)` |
+| border (invalid)   | `var(--danger-border)` |
+| surface (disabled) | `var(--bg-disabled)`   |
+| text (disabled)    | `var(--text-disabled)` |
 
 ## Theme gaps
 

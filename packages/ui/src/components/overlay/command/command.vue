@@ -243,6 +243,7 @@
 
 <template>
   <Dialog
+    data-slot="command"
     v-bind="$attrs"
     :open="isOpen"
     :dismissible="dismissible"

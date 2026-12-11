@@ -156,13 +156,14 @@ describe('StoryIndexSection', () => {
 
   it('announces the number of matching stories after a search, and none when nothing matches', async () => {
     const { getByRole, getByTestId } = band()
-    const status = getByTestId('story-index-section').querySelector('[data-slot="result-count"]')
+    const region = () => document.querySelector('[data-azion-announcer]')
 
-    expect(status).toHaveAttribute('role', 'status')
+    expect(getByTestId('story-index-section').querySelector('[role="status"]')).toBeNull()
+    expect(region()).not.toBeNull()
     await userEvent.type(getByRole('textbox', { name: SEARCH.searchAriaLabel }), 'news')
-    await vi.waitFor(() => expect(status?.textContent?.trim()).toBe('1 result'))
+    await vi.waitFor(() => expect(region()?.textContent?.trim()).toBe('1 result'))
     await userEvent.type(getByRole('textbox', { name: SEARCH.searchAriaLabel }), 'zzzz')
-    await vi.waitFor(() => expect(status?.textContent?.trim()).toBe('No results'))
+    await vi.waitFor(() => expect(region()?.textContent?.trim()).toBe('No results'))
   })
 
   it('opens on the defaultQuery search, which the visitor can edit or clear', async () => {

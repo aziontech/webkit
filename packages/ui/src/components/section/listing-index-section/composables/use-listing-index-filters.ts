@@ -1,5 +1,6 @@
-import { computed, type ComputedRef, readonly, type Ref, ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
+import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
 import { useTranslate } from '../../../../composables/use-translate'
 import * as en from '../../../../locales/en'
 import { appliedFacets, filterRows } from '../lib/listing-index-rows'
@@ -26,7 +27,6 @@ export interface UseListingIndexFiltersReturn {
   matches: ComputedRef<ListingIndexSectionRow[]>
   applied: ComputedRef<{ key: string; label: string }[]>
   filterButtonLabel: ComputedRef<string>
-  announcement: Readonly<Ref<string>>
   updateFacet: (key: string, value: unknown) => void
   updateSort: (value: unknown) => void
   clearFilters: () => void
@@ -42,11 +42,11 @@ export function useListingIndexFilters(
     filterRows(source.data, selected.value, query.value, source.sorts, sort.value)
   )
 
-  const announcement = ref('')
+  const { announce } = useAnnouncer()
   watch(
     [query, selected, sort],
     () => {
-      announcement.value = t('listingIndexSection.results', { count: matches.value.length })
+      announce(t('listingIndexSection.results', { count: matches.value.length }))
     },
     { deep: true }
   )
@@ -79,7 +79,6 @@ export function useListingIndexFilters(
     matches,
     applied,
     filterButtonLabel,
-    announcement: readonly(announcement),
     updateFacet,
     updateSort,
     clearFilters

@@ -1,8 +1,9 @@
-import { ref } from 'vue'
+import { ref, toRaw } from 'vue'
 
 import { sampleConnectors } from '../blocks/view-connectors.sample'
 import { sampleFolders } from '../blocks/view-file-browser.sample'
 import type { FileBrowserEntry } from '../blocks/view-file-browser.vue'
+import { downloadFile } from './download'
 
 export interface Bucket {
   name: string
@@ -96,4 +97,23 @@ export function removeEntry(bucket: Bucket, path: string, name: string) {
       if (key.startsWith(prefix)) delete bucket.folders[key]
     }
   }
+}
+
+const contents = new WeakMap<FileBrowserEntry, Blob>()
+
+export function addFile(bucket: Bucket, path: string, file: File, editor: string) {
+  const entry: FileBrowserEntry = {
+    name: file.name,
+    kind: 'file',
+    bytes: file.size,
+    modifiedAt: new Date().toISOString(),
+    editor
+  }
+  contents.set(entry, file)
+  addEntry(bucket, path, entry)
+}
+
+export function downloadEntry(entry: FileBrowserEntry): string {
+  downloadFile(entry.name, contents.get(toRaw(entry)) ?? `${entry.name}\n`)
+  return entry.name
 }

@@ -296,6 +296,7 @@
                 icon="az az-plus"
                 variant="outline"
                 size="medium"
+                :href="createHref"
               />
             </template>
           </PageHeader>

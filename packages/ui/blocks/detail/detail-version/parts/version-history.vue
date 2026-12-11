@@ -4,10 +4,16 @@
   import Field from '@aziontech/ui/field'
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item-root'
+  import Kbd from '@aziontech/ui/kbd'
   import Tag from '@aziontech/ui/tag'
   import Textarea from '@aziontech/ui/textarea'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref } from 'vue'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref, useId } from 'vue'
 
   import type { VersionDetailVersion } from '../detail-version.vue'
   import { tagFor } from '../detail-version-states'
@@ -34,7 +40,7 @@
   const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 
   const emit = defineEmits<{
-    save: [event: MouseEvent]
+    save: [event: MouseEvent | KeyboardEvent]
   }>()
 
   const historyExpanded = defineModel<boolean>('open', { required: true })
@@ -44,6 +50,23 @@
   const shown = ref(5)
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
+  const titleId = useId()
+
+  const editorEl = ref<HTMLElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const canSave = computed(() => editing.value && props.version.state === 'draft')
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => copy.value.saveDescriptionShortcut,
+    group: () => copy.value.historyShortcutGroup,
+    element: editorEl,
+    when: () =>
+      canSave.value &&
+      typeof document !== 'undefined' &&
+      !!editorEl.value?.contains(document.activeElement),
+    handler: (event) => emit('save', event)
+  })
 
   const VERSION_LINK_CLASS = 'flex w-full min-w-0 gap-(--spacing-sm) text-start'
 </script>
@@ -51,7 +74,7 @@
 <template>
   <aside
     :inert="!historyExpanded"
-    aria-labelledby="version-history-title"
+    :aria-labelledby="titleId"
     class="flex min-h-0 min-w-0 flex-1 flex-col bg-(--bg-surface)"
     data-testid="version-detail-history"
   >
@@ -59,7 +82,7 @@
       class="flex min-h-14 shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) py-(--spacing-xs) ps-(--spacing-lg) pe-(--spacing-sm)"
     >
       <h2
-        id="version-history-title"
+        :id="titleId"
         class="truncate text-label-lg text-(--text-default)"
       >
         {{ copy.historyTitle }}
@@ -125,6 +148,7 @@
 
             <div
               v-if="version.state === 'draft' && editing"
+              ref="editorEl"
               class="flex flex-col gap-(--spacing-sm) pt-(--spacing-xs)"
             >
               <Field>
@@ -146,8 +170,19 @@
                   :label="copy.save"
                   variant="primary"
                   size="small"
+                  :aria-keyshortcuts="
+                    shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
+                  "
                   @click="(event: MouseEvent) => emit('save', event)"
-                />
+                >
+                  {{ copy.save }}
+                  <Kbd
+                    meta
+                    key-name="enter"
+                    size="small"
+                    aria-hidden="true"
+                  />
+                </Button>
               </div>
             </div>
             <template v-else>

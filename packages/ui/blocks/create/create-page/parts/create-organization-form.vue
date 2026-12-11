@@ -9,7 +9,6 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
@@ -29,12 +28,42 @@
     options: { value: string; label: string }[]
   }
 
-  export interface CreateOrganizationFormProps {
-    /** Copy that replaces the English defaults, key by key. */
-    labels?: Partial<PageCopy>
+  /** The organization Create organization sends. */
+  export interface CreateOrganizationValues {
+    /** The organization's name. */
+    name: string
+    /** The mark color: orange, yellow, red, green, blue or gray. */
+    mark: string
+    /** The name of its first workspace. */
+    workspace: string
+    /** The company size band, empty when not answered. */
+    companySize: string
+    /** The industry, empty when not answered. */
+    industry: string
   }
 
-  const props = withDefaults(defineProps<CreateOrganizationFormProps>(), { labels: () => ({}) })
+  export interface CreateOrganizationFormProps {
+    /** The create request is in flight: the form locks and Save spins. */
+    loading?: boolean
+    /** Why the create request failed, shown in an inline error with Retry under the page title. */
+    error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
+  }
+
+  const props = withDefaults(defineProps<CreateOrganizationFormProps>(), {
+    loading: false,
+    error: '',
+    homeHref: '/home',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: CreateOrganizationValues]
+    cancel: [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
@@ -165,10 +194,11 @@
     shortcutLabel: () => copy.value.createOrganization,
     copy,
     validate,
-    onCreated: () =>
-      toast.success(copy.value.created(form.name.trim()), {
-        description: copy.value.organizationCreated(form.workspace.trim())
-      })
+    loading: () => props.loading,
+    error: () => props.error,
+    onSubmit: (event) =>
+      emit('submit', event, { ...form, name: form.name.trim(), workspace: form.workspace.trim() }),
+    onCancel: (event) => emit('cancel', event)
   })
 
   onMounted(() => nameEl.value?.focus())
@@ -180,6 +210,7 @@
 
 <template>
   <CreationFrame
+    :home-href="homeHref"
     data-block="create/create-page"
     :back-label="copy.backToConsole"
     :breadcrumb="breadcrumb"

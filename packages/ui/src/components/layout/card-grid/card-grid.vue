@@ -115,6 +115,7 @@
 
 <template>
   <div
+    data-slot="card-grid"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="variant"

@@ -38,9 +38,13 @@ A small `Subheader` over the `Trace` waterfall of the run, its spans nested by `
 
 A small `Subheader` over a copyable `LogViewer` whose lines are timed from the run's zero (+16 ms), the same clock as the trace. Warnings and errors use the warning line type and keep the level word in the message; the last line of a completed run is a success line. While the run is going the lines printed so far stay on screen and a loading `StatusIndicator` reading Streaming sits in the section header; the view shows its own loading state only while no line has arrived yet, and `LogViewerContent` holds the empty text.
 
+### F. Load states — `Skeleton`, `Alert`, `EmptyState` (required)
+
+While `loading` is set, the page heading stays over `Skeleton` blocks for the summary, the request path and the logs; when `error` is set, a danger `Alert` with the message and a Retry `Button` (it emits `retry`) takes their place; an `invocations` list set to `[]` shows an `EmptyState` saying the function has not run yet. The sample runs never show in these states.
+
 ## Data
 
-The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the sample function and runs the block renders when they are left out.
+The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the sample function and runs the block renders when they are left out (and never while `loading` or `error` is set).
 
 | Prop / model         | Type                      | What it does                                                                                       |
 | -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -48,11 +52,14 @@ The block takes the function and its recent invocations through props, owns the 
 | `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.            |
 | `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                   |
 | `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                   |
+| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                           |
+| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Retry under the heading.                        |
 
 | Event               | Payload               | When                                                                   |
 | ------------------- | --------------------- | ---------------------------------------------------------------------- |
 | `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.        |
 | `invocation-action` | `(event, value)`      | Open in Real-Time Events (`events`) or Function settings (`settings`). |
+| `retry`             | `(event)`             | Retry in the load error alert; fetch the runs again.                   |
 
 To go live, render the block from a page that owns the request and the route:
 
@@ -121,6 +128,10 @@ Then delete `sample.ts` and its import.
 - The trace is the `Trace` grid, named "Trace of <id>", operable with the keyboard; selecting from the path moves its selection, and the scroll respects `prefers-reduced-motion`.
 
 ## States
+
+- Loading: `loading`; skeletons under the heading, no sample.
+- LoadError: `error`; a danger `Alert` with Retry, which emits `retry`.
+- Empty: `invocations` set to `[]`; an `EmptyState`, No invocations yet.
 
 - Completed: the open invocation (`invocation`, the first by default) is a run that served its response, every node tagged Active or Answered, the trace with no error and the logs ending on a success line.
 - Error: the open invocation (`invocation="inv_7d41be02"`, `span="response"`) is a run the origin timed out, the danger status and outcome, the function and origin nodes failed, the origin-response span selected with its message, and warning lines in the logs.

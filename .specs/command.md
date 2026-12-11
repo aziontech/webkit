@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 16
 template: 2
-checksum: b2f46d30c67d99c6f16c9e3df6ffd91a4b354dbe61fb11d972e56ac24ed3d4fe
+checksum: 8b640b582f2876107feef38cda504d6ada9554c424ab3d6fd08809856a8aba24
 created: 2026-07-23
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Command Menu — Component Spec
@@ -224,7 +224,7 @@ packages/ui/src/components/overlay/command/
 - `data-page` on the input bar names the open nested page (absent on the first page)
 - List states (`ListState`, `size="small"`, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page, mounted or not (with the `items` fallback, every matching entry), and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again → `retry`), no data (`emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (`noMatch`, or "No results found."; replaced by `Command.Empty` when one is placed), and load more (Load more → `load-more`, or the loading-more row while `loadingMore`). `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
 - `aria-busy` on the list while `loading` or `loadingMore`
-- `data-slot` on every part's root, its own file name: `command-input`, `command-list`, `command-group`, `command-item`, `command-empty`, `command-separator`, `command-page`
+- `data-slot="command"` on the root (passed to its `Dialog`), and `data-slot` on every part's root, its own file name: `command-input`, `command-list`, `command-group`, `command-item`, `command-empty`, `command-separator`, `command-page`
 - Position: from `md` up the panel is anchored near the top of the viewport (`md:items-start md:pt-[15dvh]` on the Dialog content, horizontally centred), not centred vertically, so its top edge and the search field stay put while the list grows and shrinks as you type. Below `md` the panel is a top sheet: the Dialog's sheet anchored to the top of the screen (`max-md:items-start`), its bottom corners rounded and sliding in from the top, so the search field and the first results stay above the on-screen keyboard.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the root's `shortcut` does not open the palette (and does not claim it from `SearchTrigger`), and every item's `shortcut` hint and the input's `Esc` keycap render nothing (`Kbd`).
 

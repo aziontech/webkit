@@ -21,6 +21,11 @@
       "name": "Error",
       "summary": "A failed load: `error` shows the message with Try again under the header; the table emits `retry` and the app loads the rows again.",
       "file": "error.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The rows are loading: `loading` draws the shared loading row under the header and sets `aria-busy` on the table, so the page keeps its header while it waits.",
+      "file": "loading.vue"
     }
   ]
 }

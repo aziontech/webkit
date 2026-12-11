@@ -56,8 +56,8 @@
     ariaLabel?: string
     /** Placeholder and accessible name of the search box. Empty uses the locale catalog (`Search language`). */
     searchPlaceholder?: string
-    /** Shown in the list when no language matches the search. Empty uses the locale catalog (`No language found.`). */
-    emptyTitle?: string
+    /** Shown in the list when no language matches the search, or when options is empty. Empty uses the locale catalog (`No language found.`). */
+    noMatch?: string
   }
   const props = withDefaults(defineProps<LanguageSelectProps>(), {
     options: () => [
@@ -71,7 +71,7 @@
     disabled: false,
     ariaLabel: '',
     searchPlaceholder: '',
-    emptyTitle: ''
+    noMatch: ''
   })
 
   /** BCP 47 tag of the picked language. Empty shows the placeholder. */
@@ -81,7 +81,10 @@
   const { t, locale } = useTranslate({ languageSelect: en.languageSelect })
   const generatedId = useId()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'language-select')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'language-select'
+  })
 
   const { field, controlId } = useFieldControl({
     id: () => attrs['id'] as string | undefined
@@ -206,6 +209,7 @@
   })
 
   const searchable = computed(() => props.options.length > 7)
+  const noMatchText = computed(() => props.noMatch || t('languageSelect.noMatch'))
 
   const onTrigger = (event: KeyboardEvent) => {
     if (searchable.value) onTriggerKeydown(event)
@@ -265,6 +269,8 @@
     </SelectTrigger>
     <SelectContent
       class="min-w-max"
+      :no-match="noMatchText"
+      :empty-title="noMatchText"
       :data-testid="`${testId}__content`"
       @keydown="onContent"
     >
@@ -314,14 +320,6 @@
           >{{ labelOf(option) }}</span
         >
       </SelectItem>
-      <p
-        v-if="searchable && filteredOptions.length === 0"
-        role="status"
-        :data-testid="`${testId}__search-empty`"
-        class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
-      >
-        {{ emptyTitle || t('languageSelect.noMatch') }}
-      </p>
     </SelectContent>
   </Select>
 </template>

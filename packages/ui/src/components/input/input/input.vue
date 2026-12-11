@@ -81,7 +81,10 @@
     required: isRequired
   } = useFieldAttrs(props)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'input')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'input'
+  })
 
   const autofillHints = computed(() => passwordManagerHints(props))
   const identifierHints = computed(() =>

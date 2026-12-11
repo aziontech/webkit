@@ -7,9 +7,9 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 80d53e368672df8e5df93d3c1d7295c1a3f047b10c5096cb9e8b805c32fcd9de
+checksum: 96fd88306d00611f3cfd08a1ad88f3a5593d91936796d5890ba653711b3977c9
 created: 2026-06-26
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # Accordion — Component Spec
@@ -107,13 +107,18 @@ The root ships a **compound API**: an `index.ts` (beside `accordion.vue`) attach
   - Props: `padded?: boolean` (default `true` — pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
   - Slot: `default` — panel body content.
 
+The compound `./accordion` also exports `useAccordionContext`, `useAccordionItemContext` and the `AccordionContext` / `AccordionItemContext` types (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; each composable throws outside its provider.
+
 Resulting layout (no per-component `package.json` — dropped repo-wide; the root `packages/ui/package.json#exports` resolves every path; `.d.ts` is generated at publish time, never committed):
 
 ```
 packages/ui/src/components/content/accordion/
 ├── accordion.vue                 (root; owns type/modelValue/size/iconPosition, provides context)
 ├── index.ts                      (compound: attaches Item / Trigger / Content to the root)
-├── injection-key.ts              (shared AccordionContext)
+├── injection-key.ts              (shared AccordionContext and AccordionItemContext)
+├── composables/
+│   ├── use-accordion-context.ts       (useAccordionContext; throws outside the root)
+│   └── use-accordion-item-context.ts  (useAccordionItemContext; throws outside an item)
 ├── accordion-item/
 │   └── accordion-item.vue
 ├── accordion-trigger/
@@ -167,6 +172,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 - `data-state` values: `open` | `closed` — on the item, the trigger, and the content
 - `data-disabled` mirrors the per-item `disabled` prop
 - `data-orientation`: `vertical`
+- `data-slot="accordion"` on the root (each part carries its own name), so an app can style any part from outside
 - Reflow: the trigger label region is `min-w-0`, so long trigger content truncates or wraps instead of overflowing a narrow box.
 
 ## Motion & Animations

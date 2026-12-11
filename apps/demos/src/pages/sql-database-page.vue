@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
+  import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { ref } from 'vue'
 
   import {
@@ -11,6 +12,7 @@
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
+    QueryEditorRow,
     QueryEditorTable
   } from '../blocks/view-query-editor.types'
   import ViewQueryEditor from '../blocks/view-query-editor.vue'
@@ -52,6 +54,32 @@
     history.value = history.value.filter((item) => item.id !== entry.id)
   }
 
+  const onDeleteRows = (
+    _event: Event,
+    { table, rows }: { table: QueryEditorTable; rows: QueryEditorRow[] }
+  ) => {
+    const keys = new Set(rows.map((row) => row.__k))
+    tables.value = tables.value.map((item) =>
+      item.id === table.id ? { ...item, rows: item.rows.filter((row) => !keys.has(row.__k)) } : item
+    )
+    toast.success(`${rows.length} ${rows.length === 1 ? 'row was' : 'rows were'} deleted.`, {
+      closable: true
+    })
+  }
+
+  const onDownloadResults = (_event: MouseEvent, downloaded: QueryEditorResult) => {
+    if (downloaded.type !== 'rows') return
+    const filename = `${sampleDatabaseName}-results.csv`
+    downloadCsv(
+      filename,
+      toCsv({
+        columns: downloaded.columns.map((column) => ({ id: column, header: column })),
+        rows: downloaded.rows
+      })
+    )
+    toast.success(`${filename} was downloaded.`, { closable: true })
+  }
+
   const notInMock = (action: string) => () => toast.info(`${action} is not part of this mock.`)
 </script>
 
@@ -73,7 +101,7 @@
     @insert-row="notInMock('Inserting a row')"
     @import-csv="notInMock('Importing a CSV file')"
     @add-column="notInMock('Adding a column')"
-    @delete-rows="(_event, { rows }) => toast.success(`${rows.length} rows were deleted.`)"
-    @download-results="toast.info('The results were downloaded as CSV.')"
+    @delete-rows="onDeleteRows"
+    @download-results="onDownloadResults"
   />
 </template>

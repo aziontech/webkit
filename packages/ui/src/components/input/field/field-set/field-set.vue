@@ -14,7 +14,10 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-set')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-set'
+  })
 
   const parts = ref<{ kind: FieldSetPartType; id: string }[]>([])
   const idsOf = (...kinds: FieldSetPartType[]) =>

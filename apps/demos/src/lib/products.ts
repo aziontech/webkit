@@ -32,7 +32,8 @@ import type { ViewConnectorsFormValues } from '../blocks/view-connectors-connect
 import { sampleCustomPage, sampleCustomPages } from '../blocks/view-custom-pages.sample'
 import type { ViewCustomPagesRecord } from '../blocks/view-custom-pages.vue'
 import type { ViewCustomPagesFormValues } from '../blocks/view-custom-pages-custom-page-form.vue'
-import { sampleSolution } from '../blocks/view-marketplace.sample'
+import { sampleSolution, sampleSolutionInstalls } from '../blocks/view-marketplace.sample'
+import type { SolutionInstall } from '../blocks/view-marketplace-parts-solution-page.vue'
 import { account } from './store'
 
 const APPLICATION_STATUS: Record<string, Deployment['status']> = {
@@ -263,4 +264,24 @@ const solutions = [sampleSolution]
 
 export function findSolution(id: unknown) {
   return solutions.find((solution) => solution.id === String(id))
+}
+
+export const solutionInstalls = ref<SolutionInstall[]>(
+  sampleSolutionInstalls.map((item) => ({ ...item }))
+)
+
+export const solutionRunning = ref('')
+
+export function runSolutionInstall(application: string, version: string, done: () => void) {
+  if (solutionRunning.value) return false
+  solutionRunning.value = application
+  setTimeout(() => {
+    solutionInstalls.value = [
+      ...solutionInstalls.value.filter((item) => item.application !== application),
+      { application, version }
+    ]
+    solutionRunning.value = ''
+    done()
+  }, 2000)
+  return true
 }

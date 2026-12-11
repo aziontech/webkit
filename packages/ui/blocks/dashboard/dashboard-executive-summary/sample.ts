@@ -2,8 +2,17 @@ import type {
   ExecutiveSummaryDashboardGoal,
   ExecutiveSummaryDashboardKpis,
   ExecutiveSummaryDashboardNote,
+  ExecutiveSummaryDashboardQuarter,
   ExecutiveSummaryDashboardTrends
 } from './dashboard-executive-summary.vue'
+
+export const sampleQuarters: ExecutiveSummaryDashboardQuarter[] = [
+  { value: '2026-q3', label: 'Q3 2026' },
+  { value: '2026-q2', label: 'Q2 2026' },
+  { value: '2026-q1', label: 'Q1 2026' },
+  { value: '2025-q4', label: 'Q4 2025' },
+  { value: '2025-q3', label: 'Q3 2025' }
+]
 
 export const sampleKpis: ExecutiveSummaryDashboardKpis = {
   revenue: { value: 4820000, delta: 5.7 },

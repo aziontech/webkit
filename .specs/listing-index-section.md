@@ -6,8 +6,8 @@ status: implemented
 spec_version: 10
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 882d6015b46824db65ef0d94d790fa0b0b568ec5a32f4e0c970acfb23629160e
+last_updated: 2026-12-11
+checksum: 12dacb369f41b67a9e8f25e3e4a394851b081f7a396f3df74afd4a6a41973a6a
 ---
 
 # ListingIndexSection — Component Spec
@@ -108,6 +108,7 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 | `searchPlaceholder`      | `string`                      | `''`    | false    | Placeholder of the search field from the large breakpoint up; the field is omitted when this and `searchAriaLabel` are both empty.                                                  |
 | `searchShortPlaceholder` | `string`                      | `''`    | false    | Shorter placeholder of the search field below the large breakpoint; empty uses `searchPlaceholder`.                                                                                 |
 | `searchAriaLabel`        | `string`                      | `''`    | false    | Accessible name of the search field.                                                                                                                                                |
+| `defaultQuery`           | `string`                      | `''`    | false    | Seeds the search field on first render; the visitor can edit or clear it like a typed search.                                                                                       |
 | `emptyTitle`             | `string`                      | `''`    | false    | Headline of the state shown when nothing matches; the state renders only with it.                                                                                                   |
 | `emptyDescription`       | `string`                      | `''`    | false    | Sentence under the empty-state headline.                                                                                                                                            |
 | `emptyActionLabel`       | `string`                      | `''`    | false    | Label of the empty-state button that clears the search and every facet; no button renders without it.                                                                               |
@@ -126,6 +127,7 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 - Visual states: `default`, `filtered`, `empty`
 - Filtered: the search matches a row when any of its values contains the query, ignoring case; every facet set to a value keeps only the rows carrying it; the order select sorts on its column or keeps the source order
 - Empty: when the search and facets match no row, `empty-state` replaces the table and the list, and its `emptyActionLabel` button clears the search and every facet; without `emptyTitle`, nothing is shown in their place
+- Seeded search: `defaultQuery` fills the search field on first render, so a page can open on a search (the `no-results` example opens on one that matches nothing); the visitor edits or clears it like a typed search, and the empty-state button clears it too
 - Seeded: on mount a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Absent: when `data` is empty the band renders nothing — not the header, not the toolbar
 - The table renders from the small breakpoint up, the list below it; below the large breakpoint the search field shows `searchShortPlaceholder`
@@ -171,7 +173,7 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 
 - Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: `Tab` moves through the filter button (below the large breakpoint), the search field, the selects, the applied-filter chips and the row links in reading order; a select opens on `Enter`, `Space` or `ArrowDown`, moves with the arrows and closes on `Escape` (all `select`'s own); `Enter` follows a row link.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3`; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; after a filter, a sort or a search a visually hidden polite `status` announces the match count, `No results` at zero.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3` inside a `scope="rowgroup"` header cell that spans every column, so the rows under it are read with their group; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; an option search with no match shows the select panel's no-match state outside the listbox (the show-all option hides while nothing matches); after a filter, a sort or a search the match count is spoken through the page announcer (`useAnnouncer`), `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row links and group headings `var(--text-default)`, headers and meta `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the field, select and button transitions belong to the composed components, which carry their own reduced-motion fallback; this band adds no motion.
 - Touch target ≥40×40 px — the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.

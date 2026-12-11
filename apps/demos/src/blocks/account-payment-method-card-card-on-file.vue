@@ -7,6 +7,8 @@
   import type { PaymentMethodCardCard } from './account-payment-method-card.vue'
 
   export interface CardOnFileProps {
+    /** The id of Change, where focus returns when the form closes. */
+    changeId?: string
     /** The card on file. */
     card: PaymentMethodCardCard
     /** Disables Change. */
@@ -16,6 +18,7 @@
   }
 
   const props = withDefaults(defineProps<CardOnFileProps>(), {
+    changeId: '',
     disabled: false,
     labels: () => ({})
   })
@@ -37,7 +40,7 @@
       {{ copy.endingIn(card.last4) }}
     </p>
     <Button
-      id="card-change"
+      :id="changeId || undefined"
       :label="copy.change"
       variant="outline"
       size="small"

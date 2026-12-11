@@ -218,7 +218,7 @@
       v-if="!isLink"
       class="inline-flex transition-[rotate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
       aria-hidden="true"
-      data-testid="navigation-menu__icon"
+      :data-testid="`${testId}__icon`"
       :data-state="itemOpen ? 'open' : 'closed'"
     >
       <i class="az az-chevron-down" />

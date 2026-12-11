@@ -4,7 +4,10 @@ import { userEvent } from 'vitest/browser'
 
 import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
 import SolutionPage from '../../../../blocks/view/view-marketplace/parts/solution-page.vue'
+import { sampleIntegrations } from '../../../../blocks/view/view-marketplace/sample'
 import Detail from '../../../../blocks/view/view-marketplace/variants/detail.vue'
+import MarketplaceEmpty from '../../../../blocks/view/view-marketplace/variants/empty.vue'
+import MarketplaceError from '../../../../blocks/view/view-marketplace/variants/error.vue'
 import Installed from '../../../../blocks/view/view-marketplace/variants/installed.vue'
 import NoMatch from '../../../../blocks/view/view-marketplace/variants/no-match.vue'
 import ViewMarketplace from '../../../../blocks/view/view-marketplace/view-marketplace.vue'
@@ -22,6 +25,30 @@ afterEach(() => {
   window.history.replaceState(null, '', window.location.pathname)
 })
 describe('view/view-marketplace block', () => {
+  it('links Configure from the drawer for an installed integration', async () => {
+    const installed = sampleIntegrations.find((item) => item.id === 'signed-urls')!
+    const view = render(ViewMarketplace, {
+      props: {
+        integrations: [installed],
+        defaultIntegration: 'signed-urls'
+      }
+    })
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    expect(within(drawer).getByRole('link', { name: 'Configure' })).toBeTruthy()
+  })
+
+  it('hides the drawer Configure link for an integration with no settings page', async () => {
+    const installed = sampleIntegrations.find((item) => item.id === 'signed-urls')!
+    const closed = render(ViewMarketplace, {
+      props: {
+        integrations: [{ ...installed, configurable: false }],
+        defaultIntegration: 'signed-urls'
+      }
+    })
+    const without = await waitFor(() => closed.getByRole('dialog'))
+    expect(within(without).queryByRole('link', { name: 'Configure' })).toBeNull()
+  })
+
   it('renames its heading, search and sections through labels', () => {
     const view = render(ViewMarketplace, {
       props: {
@@ -92,8 +119,49 @@ describe('view/view-marketplace block', () => {
       return node as HTMLElement
     })
     expect(within(toast).getByRole('button', { name: 'Configure' })).toBeTruthy()
-    expect(within(toast).getByRole('button', { name: 'Open application' })).toBeTruthy()
     expect(toast.textContent).not.toMatch(/View deployments|Try again|Retry/)
+    expect(within(toast).getByRole('button', { name: 'Open application' })).toBeTruthy()
+  })
+
+  it('emits open-application from the success toast instead of only closing it', async () => {
+    const view = render(ViewMarketplace, {
+      props: { defaultIntegration: 'request-signer', installedApplication: 'storefront' }
+    })
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    await fireEvent.click(drawer.querySelector<HTMLButtonElement>('[data-testid="drawer__close"]')!)
+    const toast = await waitFor(() => {
+      const node = toastWith('Request Signer is installed on storefront.')
+      expect(node).toBeTruthy()
+      return node as HTMLElement
+    })
+    await fireEvent.click(within(toast).getByRole('button', { name: 'Open application' }))
+    const [[event, payload]] =
+      view.emitted<[MouseEvent, { integration: MarketplaceIntegration; application: string }]>(
+        'open-application'
+      )!
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(payload.integration.name).toBe('Request Signer')
+    expect(payload.application).toBe('storefront')
+  })
+
+  it('replaces the catalog with a danger alert whose Retry emits retry when it fails to load', async () => {
+    const view = render(MarketplaceError)
+    const alert = within(view.container as HTMLElement).getByRole('alert')
+    expect(alert.textContent).toContain("Couldn't load the integrations.")
+    expect(view.queryByRole('heading', { name: 'More integrations' })).toBeNull()
+    expect(view.queryByRole('heading', { name: 'Featured' })).toBeNull()
+    const page = render(ViewMarketplace, { props: { loadError: 'The API answered 503.' } })
+    const retry = within(page.container as HTMLElement).getByRole('button', { name: 'Retry' })
+    await fireEvent.click(retry)
+    expect(page.emitted('retry')).toHaveLength(1)
+  })
+
+  it('shows an empty state, not an empty grid, for a catalog with no integrations', () => {
+    const view = render(MarketplaceEmpty)
+    expect(view.getByRole('heading', { name: 'No integrations yet' })).toBeTruthy()
+    expect(view.queryByRole('heading', { name: 'More integrations' })).toBeNull()
+    expect(view.queryByRole('combobox', { name: 'Search integrations' })).toBeNull()
+    expect(view.container.querySelector('ul')).toBeNull()
   })
 
   it('reports a failed install inline, and in a permanent toast with Edit and Reinstall once the drawer closes', async () => {

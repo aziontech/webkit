@@ -5,6 +5,7 @@ import { defineComponent, ref } from 'vue'
 import Default from '../../../../examples/table/default.vue'
 import Empty from '../../../../examples/table/empty.vue'
 import ErrorExample from '../../../../examples/table/error.vue'
+import LoadingExample from '../../../../examples/table/loading.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Table from './index'
 import tableSource from './table.vue?raw'
@@ -386,6 +387,13 @@ describe('Table', () => {
       expect(view.getByText('Alpha')).toBeTruthy()
       await fireEvent.click(await view.findByRole('button', { name: 'Load more' }))
       expect(events).toEqual(['load-more'])
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('the Loading example marks the table busy under its header', async () => {
+      const view = render(LoadingExample)
+      expect(view.getByRole('table').getAttribute('aria-busy')).toBe('true')
+      expect(view.getByRole('columnheader', { name: 'Name' })).toBeTruthy()
       await expectNoA11yViolations(view.container)
     })
 

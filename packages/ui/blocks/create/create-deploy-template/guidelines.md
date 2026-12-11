@@ -63,6 +63,8 @@ The block takes the template and the account through props and emits every actio
 | `skip-git` | `(event)` | Continue without Git.    |
 | `browse`   | `(event)` | Browse templates.        |
 
+The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, values)` once every required value is filled (`DeployFormValues`: scope, repository name, public, preset and the values by name; a missing value is flagged and nothing is emitted), `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
+
 To go live, render the block from the page that loads the template and pass it:
 
 ```vue
@@ -106,6 +108,7 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `deploy-template-copy.ts`; pass `labels` with any key (`{ connectTitle: 'Conecte um provedor Git' }`) to replace it.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb.
 - **Breadcrumb:** the entry point, then the template name, e.g. "Start from a template" then "Nuxt E-commerce".
 - **Back control:** `aria-label` names the destination, e.g. "Back to Creation Center".
 - **Git step:** title states the task, e.g. "Connect a Git provider"; description one sentence saying what happens, e.g. "Nuxt E-commerce is cloned into a repository in your account, then deployed from it on every push."

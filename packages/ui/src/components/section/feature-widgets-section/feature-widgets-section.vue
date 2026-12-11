@@ -18,6 +18,7 @@
   } from '../../layout/module-header/module-header.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import { sectionActions } from '../lib/section-actions'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
 
@@ -101,6 +102,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const { t } = useTranslate({ copyButton: en.copyButton, common: en.common })
   const { announce } = useAnnouncer()
@@ -212,6 +214,8 @@
                   v-if="item.action"
                   :label="item.action.label"
                   :href="item.action.href"
+                  :target="item.action.target"
+                  :aria-label="newTabName(item.action)"
                   variant="outline"
                   size="medium"
                   icon="az az-chevron-right"

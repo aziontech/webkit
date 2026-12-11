@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
@@ -27,13 +28,15 @@
   import { useRuleBehaviors } from '../composables/use-rule-behaviors'
   import { useRuleBuilderForm } from '../composables/use-rule-builder-form'
   import {
-    BUILDER_PHASES,
+    builderPhasesOf,
+    catalogLookup,
+    type RuleBuilderCatalog,
     type RuleForm,
     ruleFormFactory,
-    type RuleSeed,
-    variablesFor
+    type RuleSeed
   } from '../lib/rule-builder'
   import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
+  import { sampleRuleCatalog } from '../sample'
   import type { RuleListPhase } from '../view-rule-list.vue'
   import RuleBehaviorsCard from './rule-behaviors-card.vue'
   import RuleCriteriaEditor from './rule-criteria-editor.vue'
@@ -43,6 +46,12 @@
     seed?: RuleSeed | null
     /** The phase a new rule starts in. */
     newPhase?: RuleListPhase
+    /** The app is saving the rule: the form locks and Save spins; when it ends with no `saveError`, the drawer closes. Left false through the `apply` handler, the drawer closes at once. */
+    saving?: boolean
+    /** Why the save was refused, shown in a danger alert above the form; the drawer stays open. */
+    saveError?: string
+    /** The behaviors, variables, policies, cache settings and services the form offers. Left out, the sample renders. */
+    catalog?: RuleBuilderCatalog
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RuleListCopy>
   }
@@ -50,11 +59,14 @@
   const props = withDefaults(defineProps<RuleBuilderDrawerProps>(), {
     seed: null,
     newPhase: 'request',
+    saving: false,
+    saveError: '',
+    catalog: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    apply: [form: RuleForm]
+    apply: [event: Event, form: RuleForm]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -68,20 +80,27 @@
   const form = reactive(blankForm())
   const formEl = ref<HTMLElement | null>(null)
   const editing = computed(() => Boolean(props.seed))
+  const phases = computed(() => builderPhasesOf(copy.value))
   const phaseLabel = computed(
-    () => BUILDER_PHASES.find((phase) => phase.value === form.phase)?.label ?? form.phase
+    () => phases.value.find((phase) => phase.value === form.phase)?.label ?? form.phase
   )
+  const lookup = computed(() => catalogLookup(props.catalog ?? sampleRuleCatalog))
 
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,
     { open, seed: () => props.seed, newPhase: () => props.newPhase, formFor },
     formEl,
-    () => emit('apply', form),
+    {
+      saving: () => props.saving,
+      saveError: () => props.saveError,
+      onSubmit: (event) => emit('apply', event, form),
+      isValid: (value) => lookup.value.formIsValid(value)
+    },
     copy
   )
-  const behaviorList = useRuleBehaviors(form, newBehavior)
+  const behaviorList = useRuleBehaviors(form, newBehavior, () => lookup.value)
   const drag = useBehaviorDrag(form)
-  const variablesForPhase = computed(() => variablesFor(form.phase))
+  const variablesForPhase = computed(() => lookup.value.variablesFor(form.phase))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   useShortcuts({
@@ -119,6 +138,12 @@
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="saveError"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            :label="saveError"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -180,7 +205,7 @@
                         :disabled="submitting"
                       >
                         <RadioGroup.Item
-                          v-for="phase in BUILDER_PHASES"
+                          v-for="phase in phases"
                           :key="phase.value"
                           :value="phase.value"
                           :description="phase.description"
@@ -218,6 +243,7 @@
                 :argument-missing="argumentMissing"
                 :list="behaviorList"
                 :drag="drag"
+                :lookup="lookup"
                 :labels="labels"
               />
             </SettingsGroup>

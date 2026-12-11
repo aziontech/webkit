@@ -65,19 +65,19 @@
     v-else
     class="flex flex-col gap-(--spacing-md)"
   >
-    <h2 class="text-heading-sm">Breakpoints</h2>
+    <h2 class="text-heading-sm">{{ t.breakpoints }}</h2>
     <TokenTable
       :tokens="tokens.breakpoints"
       kind="breakpoint"
       sample="none"
-      caption="Breakpoints"
+      :caption="t.breakpoints"
     />
-    <h2 class="text-heading-sm">Containers and layout measures</h2>
+    <h2 class="text-heading-sm">{{ t.containersAndMeasures }}</h2>
     <TokenTable
       :tokens="tokens.containers"
       kind="container"
       sample="none"
-      caption="Containers and layout measures"
+      :caption="t.containersAndMeasures"
     />
   </section>
 </template>

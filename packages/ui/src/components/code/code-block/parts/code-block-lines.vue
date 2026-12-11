@@ -8,8 +8,8 @@
   import { type CodeBlockLineState, getDiffMarker } from '../lib/line-decorations'
   import {
     type CodeBlockLineMotionMode,
-    getCodeBlockLineSwapTransitionStyle,
-    getCodeBlockLineTransitionStyle
+    getCodeBlockLineDelayStyle,
+    getCodeBlockLineSwapDelayStyle
   } from '../presets/transitions'
 
   defineOptions({ name: 'CodeBlockLines', inheritAttrs: false })
@@ -70,8 +70,8 @@
   }
 
   const motionStyle = (index: number) => {
-    if (props.mode === 'swap') return getCodeBlockLineSwapTransitionStyle(index)
-    return props.mode === 'enter' ? getCodeBlockLineTransitionStyle(index) : undefined
+    if (props.mode === 'swap') return getCodeBlockLineSwapDelayStyle(index)
+    return props.mode === 'enter' ? getCodeBlockLineDelayStyle(index) : undefined
   }
 
   const LINE_CLASS =
@@ -80,7 +80,8 @@
     'data-[state=added]:bg-(--success)/40 data-[state=removed]:bg-(--danger)/40 data-[state=highlighted]:bg-(--info)/40'
 
   const LINE_MOTION_CLASS =
-    'data-[motion]:transform data-[motion]:motion-reduce:transform-none data-[motion]:motion-reduce:opacity-100 data-[motion]:motion-reduce:transition-none ' +
+    'data-[motion]:transition-[translate,opacity] data-[motion]:duration-moderate-02 data-[motion]:ease-productive-entrance ' +
+    'data-[motion]:motion-reduce:translate-none data-[motion]:motion-reduce:opacity-100 data-[motion]:motion-reduce:transition-none ' +
     'data-[motion=shown]:translate-x-0 data-[motion=shown]:opacity-100 data-[motion=hidden]:opacity-0 ' +
     'data-[motion=hidden]:data-[enter-from=line]:-translate-x-2 ' +
     'data-[motion=hidden]:data-[enter-from=right]:translate-x-(--spacing-md) data-[motion=hidden]:data-[enter-from=right]:rtl:-translate-x-(--spacing-md) ' +

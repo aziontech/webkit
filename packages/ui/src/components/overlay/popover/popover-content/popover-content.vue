@@ -24,6 +24,14 @@
 
   const portalLocale = usePortalLocale()
 
+  const labelledBy = computed(() => {
+    if (ctx.hasTitle.value) return ctx.titleId
+    const own = attrs['aria-labelledby']
+    if (typeof own === 'string' && own) return own
+    if (attrs['aria-label']) return undefined
+    return ctx.triggerEl.value?.id || ctx.triggerId
+  })
+
   const PANEL_CLASS =
     'flex min-w-[min(var(--container-3xs),calc(100vw_-_var(--spacing-md)))] max-w-[min(var(--container-xs),calc(100vw_-_var(--spacing-md)))] flex-col overflow-y-auto ' +
     'rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-sm) outline-none ' +
@@ -46,6 +54,7 @@
       <div
         data-slot="popover-content"
         v-if="ctx.isOpen.value"
+        v-bind="attrs"
         :dir="portalLocale.dir"
         :lang="portalLocale.lang"
         :id="ctx.contentId"
@@ -53,9 +62,7 @@
         role="dialog"
         tabindex="-1"
         aria-modal="false"
-        :aria-labelledby="
-          ctx.hasTitle.value ? ctx.titleId : ctx.triggerEl.value?.id || ctx.triggerId
-        "
+        :aria-labelledby="labelledBy"
         :aria-describedby="ctx.hasDescription.value ? ctx.descriptionId : undefined"
         :data-testid="testId"
         :data-state="ctx.isOpen.value ? 'open' : 'closed'"

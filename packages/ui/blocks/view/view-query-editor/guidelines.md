@@ -96,6 +96,7 @@ The block takes its records through props and emits every action; it fetches not
 | `tablesUnavailableReason` | `string`                    | Why the tables cannot be listed; set, the Tables tab draws Tables not available with Open editor and Retry, and `tables` is ignored. |
 | `defaultTableView`        | `'data' \| 'definition'`    | The view of the selected table the pane opens on.                                                                                    |
 | `defaultSelectedKeys`     | `string[]`                  | Rows selected when the page opens, by row key.                                                                                       |
+| `templates`               | `QueryEditorTemplate[]`     | The SQL quick templates the drawer offers (`title`, `description`, `icon`, `sql`), so an app supplies and translates its own.        |
 | `defaultTemplatesOpen`    | `boolean`                   | The SQL quick templates drawer starts open.                                                                                          |
 | `v-model:tab`             | `'tables' \| 'editor'`      | The open tab.                                                                                                                        |
 | `v-model:table`           | `string \| null`            | The id of the open table; the first table when `null`.                                                                               |

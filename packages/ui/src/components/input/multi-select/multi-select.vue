@@ -89,7 +89,10 @@
 
   const root = useSelectRoot('multi-select', props, openModel)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'multi-select')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'multi-select'
+  })
 
   const query = ref('')
 

@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 10
 template: 2
-checksum: 4eb82546e26b857335440d50aeae9aee4d70665710276a6e2b02ff1e68b04d44
+checksum: 0bf71ebe9051d9c278d962dd06552a1c6f3971d4ca460dad5c8eb6c23861ef0d
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # TutorialPanel — Component Spec
@@ -23,7 +23,7 @@ tutorial and the current step, and is what the panel and every hotspot read. A t
 reader's action (the panel's Start); only one step is open on a page at a time.
 
 It is the stateful layer over `help-panel`: the panel is a `HelpPanel` with its `Header`, and draws
-each tutorial with its own internal task list (6.0 moved the former `HelpPanel.TutorialPanelTutorial` and
+each tutorial with its own internal task list (6.0 moved the former `HelpPanel.Tutorial` and
 `HelpPanel.Task` here; `HelpPanel` no longer has a tutorial mode). Design call (M2.9, WP
 app-layout): neither the design sample nor the Console Kit has a guided tutorial, so the model is
 Cloudscape's tutorial panel, hotspot and annotation context, rebuilt on Azion UI parts.
@@ -167,7 +167,7 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
   - Keyboard and ARIA: the marker is a `button` in the tab order after the wrapped control (before it with `side="start"`), named `Tutorial step: <title>`, with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` from `Popover.Trigger`; `Enter` / `Space` opens its step and makes it current. The popover is a non-modal `dialog` labelled by the step title and described by `Step n of N`; `Tab` cycles Close, Previous and Next; `Esc` closes the step and returns focus to the marker. Next, Previous and the marker move focus into the new step's popover. The pulse ring and dot are `aria-hidden`; the ring pings three times and stops (WCAG 2.2.2).
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px; the root reserves `--spacing-xs` on the marker's outer side so a hotspot flush with a narrow row does not scroll the page sideways.
 
-- `parts/tutorial-panel-tasks.vue` — internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
+- `parts/tutorial-panel-tasks.vue` — internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when it changes), the ordered task `<ol>` and an actions row. Provides the task registry (`TutorialPanelTasksInjectionKey`, built on the shared `useItemRegistry`, so tasks number in document order) to its tasks. `data-testid` fallback `tutorial-panel-tasks`; the panel passes `<testId>__tutorial`. `data-completed` mirrors its `completed` prop.
 - `parts/tutorial-panel-task.vue` — internal, not exported: one task, a numbered marker, a title and its steps. An `<li>` that registers with the task list on mount (ordinal + `status`), `data-status` mirrors `status` (`pending` / `success`), the `active` task (boolean prop) carries `data-active` and `aria-current="step"`, and an `sr-only` status word (`Not started`, `Current task`, `Complete`). Throws outside the task list. `data-testid` fallback `tutorial-panel-task`.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
@@ -231,7 +231,7 @@ _No events on the panel — every action goes through the provider, which emits 
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.
-- `complete` shows a completion section (check icon, `TutorialPanelTutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
+- `complete` shows a completion section (check icon, `Tutorial complete`, `You finished <title>.`, the `completion` slot, Restart and Back to tutorials) above the task list, every task complete.
 
 ## Motion & Animations
 
@@ -274,8 +274,8 @@ _None._
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the composed `Button`s carry the standard ring; focus targets that are not controls (the list heading, the completion heading, the current step row) take `tabindex="-1"` and `outline-none` because they receive focus only programmatically.
-- Keyboard map: `Tab` moves through Start / Restart, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel; Finish moves focus to the `TutorialPanelTutorial complete` heading; Exit and Back move focus to the list's heading.
-- ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title. Each list item's Start button is described by its tutorial's heading (`aria-describedby`), so repeated buttons are distinct. The task progress line is `aria-live="polite"`. The current step row carries `aria-current="step"`.
+- Keyboard map: `Tab` moves through Start / Restart, Exit, Restart and Back. Focus management: Start moves focus to the current step's popover (through its hotspot) or, when that hotspot is not on the page, to the step's row in the panel; Finish moves focus to the `Tutorial complete` heading; Exit and Back move focus to the list's heading.
+- ARIA: the panel is a `HelpPanel` complementary landmark named by `ariaLabel` or the title. Each list item's Start button is described by its tutorial's heading (`aria-describedby`), so repeated buttons are distinct. The task progress line is plain text; its changes are spoken through the page announcer `useAnnouncer`. The current step row carries `aria-current="step"`.
 - Contrast ≥4.5:1 on muted ink over `--bg-surface` in both themes.
 - Touch target: the composed `Button`s (small) meet 24 px; the panel adds no other control.
 
@@ -292,10 +292,14 @@ _None._
 | `tutorialPanel.exit`                 | `Exit tutorial`                                               | —             |
 | `tutorialPanel.back`                 | `Back to tutorials`                                           | —             |
 | `tutorialPanel.completed`            | `Completed`                                                   | —             |
-| `tutorialPanel.completedTitle`       | `TutorialPanelTutorial complete`                              | —             |
+| `tutorialPanel.completedTitle`       | `Tutorial complete`                                           | —             |
 | `tutorialPanel.completedDescription` | `You finished {title}.`                                       | —             |
 | `tutorialPanel.taskCount`            | `{count} task` / `{count} tasks`                              | —             |
 | `tutorialPanel.stepCount`            | `{count} step` / `{count} steps`                              | —             |
+| `tutorialPanel.taskComplete`         | `Complete`                                                    | —             |
+| `tutorialPanel.taskCurrent`          | `Current task`                                                | —             |
+| `tutorialPanel.taskNotStarted`       | `Not started`                                                 | —             |
+| `tutorialPanel.progress`             | `{complete} of {total} complete`                              | —             |
 | `tutorialPanel.hotspotLabel`         | `Tutorial step: {title}`                                      | —             |
 | `tutorialPanel.hotspotStepOf`        | `Step {current} of {total}`                                   | —             |
 | `tutorialPanel.hotspotPrevious`      | `Previous`                                                    | —             |
@@ -307,7 +311,7 @@ _None._
 ## Right-to-left
 
 - Layout: logical utilities only; every row is a flex row that follows `dir`.
-- Icons: `az az-circle-check` (not mirrored), `az az-log-out` on Exit (not mirrored; it names the action, not a direction).
+- Icons: `az az-circle-check` (not mirrored), `az az-log-out` on Exit (mirrored under `rtl` by the stylesheet, like every glyph in `DIRECTIONAL_ICONS`, so the arrow points toward the reading end).
 - Keyboard: no arrow keys.
 - User data: none.
 

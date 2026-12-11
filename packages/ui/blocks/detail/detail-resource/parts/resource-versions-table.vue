@@ -5,7 +5,7 @@
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tag from '@aziontech/ui/tag'
@@ -15,14 +15,46 @@
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
-  import { resourceVersions as versions, resourceVersionStates as versionStates } from '../sample'
+  import {
+    type ResourceVersionRow,
+    resourceVersions,
+    resourceVersionStates as versionStates
+  } from '../sample'
 
   export interface ResourceVersionsTableProps {
+    /** The versions; left out, the sample. */
+    versions?: ResourceVersionRow[]
+    /** The id of the newest version, marked Latest; left out, the first row. */
+    latestId?: string
+    /** The list is loading; the parent sets it while a refresh runs. */
+    loading?: boolean
+    /** The file name of the CSV export. */
+    exportFilename?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ResourceVersionsTableProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ResourceVersionsTableProps>(), {
+    versions: undefined,
+    latestId: '',
+    loading: false,
+    exportFilename: 'versions.csv',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** Filter was pressed; the parent opens its filter. */
+    filter: [event: MouseEvent]
+    /** Refresh was pressed; the parent reloads the versions and sets loading. */
+    refresh: [event: MouseEvent]
+    /** Columns was pressed; the parent opens its column picker. */
+    columns: [event: MouseEvent]
+    /** An action of a row menu was picked: open or deploy. */
+    'row-action': [
+      event: MouseEvent | KeyboardEvent,
+      payload: { value: DropdownMenuItemValue; version: ResourceVersionRow }
+    ]
+  }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -46,25 +78,16 @@
   const versionState = (value: string) => versionStates[value] ?? { label: value }
 
   const deployable = ['ready', 'active']
-  const latestId = 'ANWDC7RA'
+  const versions = computed(() => props.versions ?? (props.loading ? [] : resourceVersions))
+  const latestId = computed(() => props.latestId || versions.value[0]?.id || '')
 
   const search = ref('')
   const page = ref(1)
   const tableEl = ref<TableExposed | null>(null)
   const columnVisibility = ref({})
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
   const matchingVersions = computed(() =>
-    versions.filter((row) =>
+    versions.value.filter((row) =>
       matchesText(
         row,
         search.value,
@@ -84,6 +107,7 @@
             variant="outline"
             size="medium"
             icon="az az-filter"
+            @click="(event: MouseEvent) => emit('filter', event)"
           />
         </div>
         <div class="flex min-w-36 grow basis-(--container-2xs)">
@@ -114,7 +138,7 @@
             size="medium"
             :loading="loading"
             :aria-label="copy.refresh"
-            @click="refresh"
+            @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </Tooltip>
         <Tooltip
@@ -127,7 +151,7 @@
             size="medium"
             :disabled="!tableEl"
             :aria-label="copy.downloadCsv"
-            @click="tableEl?.exportCsv({ filename: 'analytics-app-versions.csv' })"
+            @click="tableEl?.exportCsv({ filename: exportFilename })"
           />
         </Tooltip>
         <Tooltip
@@ -139,6 +163,7 @@
             variant="outline"
             size="medium"
             :aria-label="copy.columns"
+            @click="(event: MouseEvent) => emit('columns', event)"
           />
         </Tooltip>
       </div>
@@ -158,11 +183,7 @@
         >
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span
-                class="cursor-pointer truncate text-body-code-sm text-(--text-default) hover:underline"
-              >
-                {{ value }}
-              </span>
+              <span class="truncate text-body-code-sm text-(--text-default)">{{ value }}</span>
               <span
                 v-if="row.id === latestId"
                 class="shrink-0 text-body-sm text-(--text-muted)"
@@ -205,6 +226,10 @@
             <DropdownMenu
               side="bottom"
               align="end"
+              @select="
+                (event, value) =>
+                  emit('row-action', event, { value, version: row as ResourceVersionRow })
+              "
             >
               <DropdownMenu.Trigger>
                 <Tooltip :content="copy.versionActions">

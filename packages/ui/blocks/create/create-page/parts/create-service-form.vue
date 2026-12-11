@@ -9,7 +9,6 @@
   import RadioGroup from '@aziontech/ui/radio-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
@@ -25,11 +24,47 @@
   import ServiceCacheSection from './service-cache-section.vue'
   import ServiceSaveBar from './service-save-bar.vue'
 
+  /** The service Create service sends. */
+  export interface CreateServiceValues {
+    /** What the service is called in the list. */
+    name: string
+    /** `http`, `https` or `both`. */
+    protocolUsage: string
+    /** The HTTP ports it listens on. */
+    httpPorts: string[]
+    /** The HTTPS ports it listens on, when HTTPS is used. */
+    httpsPorts: string[]
+    /** How it talks to the origin. */
+    protocolPolicy: string
+    /** The origin address. */
+    address: string
+    /** The Host header sent to the origin. */
+    hostHeader: string
+    /** The browser cache setting. */
+    browserCache: string
+    /** Browser cache maximum TTL in seconds. */
+    browserMaxTtl: number
+    /** The cache setting. */
+    cache: string
+    /** Cache maximum TTL in seconds. */
+    cacheMaxTtl: number
+    /** Whether debug rules are on. */
+    debugRules: boolean
+  }
+
   export interface CreateServiceProps {
     /** Starts as the form looks after Save was pressed: each empty required field is flagged. */
     validated?: boolean
+    /** The create request is in flight: the form locks and Save spins. */
+    loading?: boolean
+    /** Why the create request failed, shown in an inline error with Retry under the page title. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>
+    /** Where the list breadcrumb links. */
+    listHref?: string
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
   }
 
   interface PortOption {
@@ -39,12 +74,21 @@
 
   const props = withDefaults(defineProps<CreateServiceProps>(), {
     validated: false,
+    loading: false,
+    error: '',
+    listHref: '/services',
+    homeHref: '/home',
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    submit: [event: Event, values: CreateServiceValues]
+    cancel: [event: MouseEvent | KeyboardEvent]
+  }>()
+
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
-    { label: copy.value.services, href: '/services' },
+    { label: copy.value.services, href: props.listHref },
     { label: copy.value.createService }
   ])
   const protocolUsageChoices = computed(() => protocolUsageOptions(copy.value))
@@ -93,7 +137,17 @@
     shortcutLabel: () => copy.value.createService,
     copy,
     validate,
-    onCreated: () => toast.success(copy.value.created(form.name.trim()))
+    loading: () => props.loading,
+    error: () => props.error,
+    onSubmit: (event) =>
+      emit('submit', event, {
+        ...form,
+        name: form.name.trim(),
+        address: form.address.trim(),
+        httpPorts: [...form.httpPorts],
+        httpsPorts: httpsEnabled.value ? [...form.httpsPorts] : []
+      }),
+    onCancel: (event) => emit('cancel', event)
   })
 
   onMounted(() => nameEl.value?.focus())
@@ -106,6 +160,7 @@
   >
     <CreationHeader
       :back-label="copy.backToServices"
+      :home-href="homeHref"
       :breadcrumb="breadcrumb"
       :labels="labels"
       @back="leave"

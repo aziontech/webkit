@@ -24,7 +24,7 @@
     azion: boolean
   }>()
 
-  const { t } = useTranslate({ flowDiagram: en.flowDiagram })
+  const { t } = useTranslate({ flowDiagram: en.flowDiagram, common: en.common })
   const map = useFlowDiagramMapContext()
   const uid = useId()
   const bodyId = `${uid}-details`
@@ -116,8 +116,8 @@
     'motion-reduce:transition-none'
 
   const FIELD_LINK_CLASS =
-    'min-w-0 truncate rounded-(--shape-control) text-body-xs text-(--text-default) underline-offset-2 outline-none ' +
-    'hover:underline focus-visible:ring-2 focus-visible:ring-(--ring-color)'
+    'group/field-link inline-flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-xs text-(--text-default) ' +
+    'outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)'
 </script>
 
 <template>
@@ -218,10 +218,6 @@
           :class="`${TITLE_CLASS} group/link inline-flex items-center gap-(--spacing-2xs)`"
         >
           <bdi class="min-w-0 underline-offset-2 group-hover/link:underline">{{ node.title }}</bdi>
-          <i
-            class="az az-external-link shrink-0 text-body-xs leading-none"
-            aria-hidden="true"
-          />
         </a>
         <button
           v-else
@@ -317,10 +313,19 @@
                   :href="safeHref(field.href) ?? undefined"
                   target="_blank"
                   rel="noopener noreferrer"
-                  dir="auto"
                   :class="FIELD_LINK_CLASS"
-                  >{{ field.value }}</a
                 >
+                  <span
+                    dir="auto"
+                    class="min-w-0 truncate underline-offset-2 group-hover/field-link:underline"
+                    >{{ field.value }}</span
+                  >
+                  <span class="sr-only">{{ ` ${t('common.newTab')}` }}</span>
+                  <i
+                    class="az az-external-link shrink-0 text-body-xs leading-none"
+                    aria-hidden="true"
+                  />
+                </a>
                 <span
                   v-else
                   dir="auto"

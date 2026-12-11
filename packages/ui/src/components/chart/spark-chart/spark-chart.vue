@@ -119,9 +119,9 @@
         thickness,
         Math.abs(end - base),
         BAR_RADIUS,
-        'top'
+        value < 0 ? 'bottom' : 'top'
       )
-      return d ? [{ key: index, d }] : []
+      return d ? [{ key: index, d, negative: value < 0 }] : []
     })
   })
 
@@ -137,7 +137,7 @@
     'data-[entered]:[stroke-dashoffset:0]'
 
   const BAR_CLASS =
-    'origin-bottom [scale:var(--spark-chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
+    'origin-bottom data-[negative]:origin-top [scale:var(--spark-chart-bar-from)] [transform-box:fill-box] transition-[scale] duration-slow-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[scale:1]'
 </script>
@@ -206,6 +206,7 @@
         :key="bar.key"
         :d="bar.d"
         :fill="hue"
+        :data-negative="bar.negative || null"
         :data-entered="entered || null"
         :class="BAR_CLASS"
       />

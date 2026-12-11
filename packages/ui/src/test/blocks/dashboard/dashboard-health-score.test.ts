@@ -119,7 +119,7 @@ describe('dashboard/dashboard-health-score', () => {
   })
 
   it('names the period in the empty incidents state when given none', () => {
-    const view = render(Health, { props: { incidents: [], period: 'Last 7 days' } })
+    const view = render(Health, { props: { incidents: [], period: '7d' } })
     expect(view.container.textContent).toContain('No open incidents in the last 7 days')
   })
 

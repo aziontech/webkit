@@ -130,7 +130,7 @@
   const ROOT_CLASS =
     'group/strip relative flex flex-col items-center gap-(--spacing-xl) ' +
     'data-[variant=band]:w-full data-[variant=band]:bg-(--bg-canvas) data-[variant=band]:py-(--spacing-xl) ' +
-    '[--marquee-brand-cell:120px] [--marquee-brand-mark:24px]'
+    '[--marquee-brand-cell:120px] [--marquee-brand-mark:var(--size-6)]'
 
   const STRIP_CLASS =
     'm-0 flex w-max shrink-0 list-none items-center p-0 ' +

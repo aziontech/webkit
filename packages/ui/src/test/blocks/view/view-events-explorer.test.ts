@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue
 import { describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
+import InvestigationTabs from '../../../../blocks/view/view-events-explorer/parts/investigation-tabs.vue'
+import { sampleInvestigations } from '../../../../blocks/view/view-events-explorer/sample'
 import EventsExplorerEmpty from '../../../../blocks/view/view-events-explorer/variants/empty.vue'
 import EventsExplorerFailed from '../../../../blocks/view/view-events-explorer/variants/error.vue'
 import EventsExplorerEventDocument from '../../../../blocks/view/view-events-explorer/variants/event-document.vue'
@@ -359,5 +361,45 @@ describe('view/view-events-explorer block', () => {
     } finally {
       await page.viewport(414, 896)
     }
+  })
+})
+
+describe('view/view-events-explorer investigation tabs (A8-B04-9, A8-B04-11)', () => {
+  const openActions = async (view: ReturnType<typeof render>) => {
+    await fireEvent.click(view.getByTestId('session-actions'))
+    return (label: string) =>
+      waitFor(() => {
+        const item = Array.from(
+          document.body.querySelectorAll<HTMLElement>('[role=menuitem]')
+        ).find((el) => el.textContent?.includes(label))
+        expect(item).toBeDefined()
+        return item!
+      })
+  }
+
+  it('emits duplicate and close with the DOM event first and the tab id second', async () => {
+    const view = render(InvestigationTabs, {
+      props: { sessions: sampleInvestigations, currentName: 'API errors', notice: '', active: 's2' }
+    })
+    const item = await openActions(view)
+    await fireEvent.click(await item('Close investigation'))
+    const [[event, id]] = view.emitted<[Event, string]>('close')!
+    expect(event).toBeInstanceOf(Event)
+    expect(id).toBe('s2')
+  })
+
+  it('says why the last investigation cannot be closed', async () => {
+    const view = render(InvestigationTabs, {
+      props: {
+        sessions: [sampleInvestigations[0]!],
+        currentName: 'All traffic',
+        notice: '',
+        active: 's1'
+      }
+    })
+    const item = await openActions(view)
+    const close = await item('Close investigation')
+    expect(close.getAttribute('aria-disabled')).toBe('true')
+    expect(close.getAttribute('title')).toBe('Keep at least one investigation open.')
   })
 })

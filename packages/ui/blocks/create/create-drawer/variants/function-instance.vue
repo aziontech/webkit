@@ -9,7 +9,7 @@
   const open = ref(false)
   const loading = ref(false)
 
-  const onSubmit = (submitted: FunctionInstanceRecord) => {
+  const onSubmit = (_event: Event, submitted: FunctionInstanceRecord) => {
     loading.value = true
     setTimeout(() => {
       const record = { ...submitted, id: submitted.id || `instance-${instances.value.length + 1}` }

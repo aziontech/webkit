@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
@@ -40,6 +41,7 @@
   }))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const { formatList } = useLocale()
   const confirmOpen = ref(false)
   const count = computed(() => props.rewritten.length)
   const message = computed(() =>
@@ -49,7 +51,7 @@
   )
   const confirmDescription = computed(() =>
     copy.value.confirmRewriteDescription(
-      props.rewritten.join(', '),
+      formatList(props.rewritten),
       count.value,
       props.bindingLabel
     )

@@ -3,10 +3,10 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: 1cbc835a6b9ff7695442f531695a4c95db72a859964e3e8260d408f288269b9c
+checksum: ad6656424ceb143b218519bf4dd258ec78f4eb1ae8ac199e268fc3a533b8cb1d
 spec_version: 10
 created: 2026-11-10
-last_updated: 2026-11-27
+last_updated: 2026-12-11
 ---
 
 # ConfirmDialog — Component Spec
@@ -82,14 +82,14 @@ A small confirmation dialog: a title, one sentence of description, and a Cancel 
 | `cancelLabel`        | `string`                | `''`       | false    | Label of the cancel button. Empty uses the locale catalog (`Cancel`).                                                                       |
 | `variant`            | `'danger' \| 'primary'` | `'danger'` | false    | Kind of the confirm button.                                                                                                                 |
 | `size`               | `'small' \| 'medium'`   | `'medium'` | false    | Width of the dialog.                                                                                                                        |
-| `loading`            | `boolean`               | `false`    | false    | Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears.         |
+| `loading`            | `boolean`               | `false`    | false    | Shows a spinner on the confirm button while the action runs; Cancel and `Esc` stop closing the dialog until it clears.                      |
 | `disabled`           | `boolean`               | `false`    | false    | Disables the confirm button, for a confirmation that needs input first.                                                                     |
 | `confirmationPhrase` | `string`                | `''`       | false    | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
 | `defaultOpen`        | `boolean`               | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                              |
 
 ## v-model
 
-- **`v-model:open`** — `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc`, the overlay and Cancel update it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
+- **`v-model:open`** — `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it (a backdrop press never closes it). `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
 
 ## Events
 

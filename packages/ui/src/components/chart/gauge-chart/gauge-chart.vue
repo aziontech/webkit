@@ -154,7 +154,7 @@
   )
   const accessibleName = computed(() => props.ariaLabel || props.label || undefined)
   const labelledBy = computed(() =>
-    !props.ariaLabel && card?.hasTitle.value ? card.titleId : undefined
+    !props.ariaLabel && !props.label && card?.hasTitle.value ? card.titleId : undefined
   )
 
   function cancelEnter() {

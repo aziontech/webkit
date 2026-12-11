@@ -168,6 +168,7 @@
 
 <template>
   <div
+    data-slot="dashboard-grid"
     v-bind="$attrs"
     :data-testid="testId"
     :data-editing="editing || null"

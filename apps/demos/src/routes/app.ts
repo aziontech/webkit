@@ -380,8 +380,8 @@ const routes: RouteRecordRaw[] = [
         name: 'settings-sessions',
         component: () => import('../pages/settings-sessions-page.vue'),
         meta: {
-          title: `Active sessions - ${ACCOUNT_SETTINGS}`,
-          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Active sessions' }]
+          title: `Sign-in history - ${ACCOUNT_SETTINGS}`,
+          breadcrumbs: [{ label: ACCOUNT_SETTINGS }, { label: 'Sign-in history' }]
         }
       },
       {

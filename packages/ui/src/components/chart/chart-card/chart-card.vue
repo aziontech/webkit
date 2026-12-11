@@ -192,6 +192,7 @@
     ref="rootEl"
     v-bind="$attrs"
     role="group"
+    data-slot="chart-card"
     :data-testid="testId"
     :draggable="armed ? 'true' : undefined"
     :data-draggable="canDrag || null"

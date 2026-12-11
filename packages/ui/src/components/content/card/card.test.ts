@@ -71,6 +71,13 @@ describe('Card', () => {
       expect(title.textContent).toContain('Overview')
     })
 
+    it('renders the title at the heading level it is given', () => {
+      const { getByTestId } = render(Card, { props: { title: 'Overview', headingLevel: 3 } })
+      const title = getByTestId(`${TESTID}__title`)
+      expect(title.tagName).toBe('H3')
+      expect(title.textContent).toContain('Overview')
+    })
+
     it('does not render the title node when title is empty', () => {
       const { queryByTestId } = render(Card, {
         slots: { 'header-actions': '<button>Act</button>' }

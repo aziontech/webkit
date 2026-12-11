@@ -289,8 +289,7 @@ export const en = {
   agentPrompt:
     "Build my UI with the Azion design system. Install @aziontech/ui, @aziontech/theme and @aziontech/icons, run npx @aziontech/ui init, import the theme once, and compose the app from Azion UI's Vue components and design tokens instead of hand-rolled UI, following each component's documented props and compound API.",
   pathsTitle: 'Start by role',
-  pathsLead:
-    'Pick your path: build an app with Azion UI, or make Azion UI better.',
+  pathsLead: 'Pick your path: build an app with Azion UI, or make Azion UI better.',
   pathBuildTitle: 'Start building',
   pathBuildBody:
     'Install the packages, run npx @aziontech/ui init and compose your screens from blocks and components. Your AI agent gets the MCP server, the guidance and the lint in the same step.',
@@ -498,7 +497,23 @@ export const en = {
   blocksLead:
     '{count} screens and fragments, each with its states, code and guidelines. Copy one with {command}.',
   copyPageTip: 'Copy this page as Markdown, ready to paste into an assistant.',
-  copyBlockTip: 'Copy this block as Markdown, ready to paste into an assistant.'
+  copyBlockTip: 'Copy this block as Markdown, ready to paste into an assistant.',
+  stateCountOne: '{count} state',
+  stateCount: '{count} states',
+  importTab: 'Import',
+  foundationsLead:
+    'Tokens, languages, direction, layout and accessibility: what every component is built on.',
+  breakpoints: 'Breakpoints',
+  containersAndMeasures: 'Containers and layout measures',
+  assetsRenderedBy: 'Rendered by',
+  assetsNameCountOne: '{count} name',
+  assetsNameCount: '{count} names',
+  assetsBuiltTo: 'built to',
+  assetsUse: 'Use',
+  illustrationsDeprecated: 'Illustrations are deprecated',
+  motion: 'Motion',
+  motionOn: 'Motion on',
+  motionOff: 'Motion off'
 }
 
 export type Messages = typeof en

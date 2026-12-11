@@ -5,6 +5,7 @@ import { sampleCacheSetting } from './sample'
 import {
   type DeployToastText,
   type FieldProblems,
+  type SettingsRequest,
   useDeployOnSave,
   type UseDeployOnSaveReturn
 } from './use-deploy-on-save'
@@ -47,8 +48,11 @@ function checkCacheSetting(
   }
 }
 
-export function provideCacheSettings(copy: MaybeRefOrGetter<ResourceCopy>): CacheSettingsContext {
-  const settings = useDeployOnSave(sampleCacheSetting, {
+export function provideCacheSettings(
+  copy: MaybeRefOrGetter<ResourceCopy>,
+  request: SettingsRequest<CacheSettingRecord>
+): CacheSettingsContext {
+  const settings = useDeployOnSave(request, {
     toastId: 'cache-settings-deploy',
     fieldPrefix: 'cache',
     fieldOrder: ['name', 'edgeMaxAge', 'queryStringFields', 'cookieNames'],

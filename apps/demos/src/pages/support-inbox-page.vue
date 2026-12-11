@@ -8,6 +8,7 @@
     type TicketInboxBulkPayload,
     type TicketInboxTicket
   } from '../blocks/view-ticket-inbox.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import { agents, applyBulk, SUPPORT_NOW, ticketsOf, views } from '../lib/support'
 
   const route = useRoute()
@@ -27,18 +28,9 @@
   watch(organization, (value) => {
     if (value) viewKey.value = 'all-open'
   })
-  const loading = ref(false)
+  const { loading, run: refreshRun } = useMockRequest(700)
   const viewTickets = computed(() => ticketsOf(viewKey.value))
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const refresh = () => refreshRun()
 
   const onOpen = (_event: Event, ticket: TicketInboxTicket) =>
     router.push(`/app/support/tickets/${ticket.id}`)

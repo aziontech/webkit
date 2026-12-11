@@ -1,11 +1,13 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import { safeHref } from '../../../utils/safe-href'
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
+  import { linkedCell } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -36,7 +38,7 @@
     ariaLabel?: string
     /** The badges, in order; each is `{ label, badge, alt }`. */
     certifications?: ComplianceLogosSectionCertification[]
-    /** The closing "see more" cell; `{ label, href }`. Omitted when absent. */
+    /** The closing "see more" cell; `{ label, href, target? }`. Omitted when absent. */
     primaryAction?: ModuleHeaderAction
     /** In-page id set on the band so a `#hash` link can scroll to it. */
     anchor?: string
@@ -53,6 +55,7 @@
   })
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ common: en.common })
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'compliance-logos-section'
@@ -64,8 +67,7 @@
 
   const MORE_LINK_CLASS =
     'group/more flex h-full items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xl) text-overline-md uppercase text-(--text-muted) transition-colors ' +
-    'duration-moderate-02 ease-expressive-entrance hover:bg-(--bg-hover) hover:text-(--text-default) focus-visible:bg-(--bg-hover) focus-visible:text-(--text-default) ' +
-    'focus-ring-inset motion-reduce:transition-none'
+    'duration-moderate-01 ease-productive-entrance hover:text-(--text-default) focus-visible:text-(--text-default) motion-reduce:transition-none'
 
   const MORE_LINK_CHEVRON_CLASS =
     'az az-chevron-right shrink-0 text-[length:inherit] leading-none transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
@@ -135,10 +137,15 @@
             role="listitem"
           >
             <a
-              :href="safeHref(primaryAction.href) ?? undefined"
+              v-bind="linkedCell(primaryAction)"
               :class="MORE_LINK_CLASS"
             >
               {{ primaryAction.label }}
+              <span
+                v-if="primaryAction.target === '_blank'"
+                class="sr-only"
+                >{{ ' ' + t('common.newTab') }}</span
+              >
               <i
                 aria-hidden="true"
                 :class="MORE_LINK_CHEVRON_CLASS"

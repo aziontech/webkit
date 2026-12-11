@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { onMounted } from 'vue'
+
   import { useListState } from '../../../../composables/use-list-state'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -23,11 +25,13 @@
     loadingMore: () => loadMore.loading.value,
     messages: () => ({
       loading: say('listState.loading'),
-      empty: t('table.emptyTitle'),
-      noMatch: t('table.noMatch'),
+      empty: loadStates.spoken.value.empty || t('table.emptyTitle'),
+      noMatch: loadStates.spoken.value.noMatch || t('table.noMatch'),
       count: (count: number) => say('listState.count', { count })
     })
   })
+
+  onMounted(() => (loadStates.settled.value = true))
 </script>
 
 <template>

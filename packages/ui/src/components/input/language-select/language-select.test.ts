@@ -138,20 +138,34 @@ describe('LanguageSelect', () => {
     expect(emitted()['update:modelValue']?.length).toBe(1)
   })
 
-  it('shows the empty line as a status when nothing matches', async () => {
+  it('shows the no-match line through the list state when nothing matches', async () => {
     const user = userEvent.setup()
     const { getByRole } = render(LanguageSelect, {
-      props: { emptyTitle: 'Nothing here', options: MANY }
+      props: { noMatch: 'Nothing here', options: MANY }
     })
     await user.click(getByRole('combobox'))
     await waitFor(() => items().length === 8)
     await user.keyboard('zzz')
     await waitFor(() => items().length === 0)
-    const empty = document.body.querySelector(
-      '[data-testid="language-select__search-empty"]'
-    ) as HTMLElement
-    expect(empty.getAttribute('role')).toBe('status')
-    expect(empty.textContent?.trim()).toBe('Nothing here')
+    const state = () =>
+      document.body.querySelector<HTMLElement>(
+        '[data-testid="language-select__content__list-state"]'
+      )
+    await waitFor(() => expect(state()?.textContent).toContain('Nothing here'))
+    expect(state()?.querySelector('[role="status"]')).toBeNull()
+    expect(document.body.querySelector('[data-testid="language-select__search-empty"]')).toBeNull()
+  })
+
+  it('shows No language found. for an empty options list', async () => {
+    const user = userEvent.setup()
+    const { getByRole } = render(LanguageSelect, { props: { options: [] } })
+    await user.click(getByRole('combobox'))
+    await waitFor(() =>
+      expect(
+        document.body.querySelector('[data-testid="language-select__content__list-state"]')
+          ?.textContent
+      ).toContain('No language found.')
+    )
   })
 
   it('closes on Escape and returns focus to the trigger', async () => {

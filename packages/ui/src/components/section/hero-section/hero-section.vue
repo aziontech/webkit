@@ -278,7 +278,7 @@
     props.variant === 'copy-on-top-art' && !slots.top && !slots.bottom ? levelColumns.value : []
 
   const SCENE_CLASS =
-    'flex animate-content-enter justify-center pb-(--spacing-2xl) [--content-enter-delay:120ms] ' +
+    'flex animate-content-enter justify-center pb-(--spacing-2xl) [--content-enter-delay:var(--transition-duration-fast-02)] ' +
     'motion-reduce:animate-none'
 </script>
 

@@ -129,7 +129,31 @@ describe('DocTableOfContents', () => {
       const { getByRole } = render(DocTableOfContents, { props: { items: ITEMS, groups: GROUPS } })
       const link = getByRole('link', { name: /^View source ?\(opens in a new tab\)$/ })
       expect(link.getAttribute('target')).toBe('_blank')
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer')
       expect(link.querySelector('i.az-arrow-up-right')).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('opens a mail or phone link in place, with no new-tab cue', () => {
+      const { getByRole } = render(DocTableOfContents, {
+        props: {
+          items: ITEMS,
+          groups: [
+            {
+              label: 'Contact',
+              links: [
+                { label: 'Email support', href: 'mailto:support@example.com' },
+                { label: 'Call sales', href: 'tel:+15550100' }
+              ]
+            }
+          ]
+        }
+      })
+      for (const name of ['Email support', 'Call sales']) {
+        const link = getByRole('link', { name })
+        expect(link.getAttribute('target')).toBeNull()
+        expect(link.getAttribute('rel')).toBeNull()
+        expect(link.querySelector('i.az-arrow-up-right')).toBeNull()
+      }
     })
   })
 
@@ -178,6 +202,30 @@ describe('DocTableOfContents', () => {
       expect(highlight.style.translate).toMatch(/px/)
       expect(highlight.style.top).toBe('')
       expect(highlight.style.left).toBe('')
+    })
+
+    it('clears the wash when keyboard focus leaves the outline', async () => {
+      const { getByTestId, getByText } = render(DocTableOfContents, {
+        props: { items: ITEMS, groups: GROUPS }
+      })
+      const highlight = getByTestId('doc-table-of-contents__highlight')
+      const entry = getByText('Bind a domain').closest('a') as HTMLElement
+      await fireEvent.focusIn(entry)
+      expect(highlight.style.opacity).toBe('1')
+
+      await fireEvent.focusOut(entry, { relatedTarget: getByText('Discord').closest('a') })
+      expect(highlight.style.opacity).toBe('0')
+    })
+
+    it('keeps the wash while focus moves between outline entries', async () => {
+      const { getByTestId, getByText } = render(DocTableOfContents, { props: { items: ITEMS } })
+      const highlight = getByTestId('doc-table-of-contents__highlight')
+      const first = getByText('Deploy an application').closest('a') as HTMLElement
+      const next = getByText('Bind a domain').closest('a') as HTMLElement
+      await fireEvent.focusIn(first)
+      await fireEvent.focusOut(first, { relatedTarget: next })
+      await fireEvent.focusIn(next)
+      expect(highlight.style.opacity).toBe('1')
     })
   })
 

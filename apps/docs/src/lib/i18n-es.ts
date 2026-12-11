@@ -251,8 +251,7 @@ export const es: Messages = {
     'Componentes, bloques, patrones y fundamentos para Azion Console, la documentación y el sitio. Tu agente de IA lee el mismo catálogo que recorres aquí, y agentes de IA construyen el propio Azion UI.',
   startWithAgents: 'Empezar con agentes',
   pathsTitle: 'Empieza por tu rol',
-  pathsLead:
-    'Elige tu camino: construye una app con Azion UI, o mejora Azion UI.',
+  pathsLead: 'Elige tu camino: construye una app con Azion UI, o mejora Azion UI.',
   pathBuildTitle: 'Empieza a construir',
   pathBuildBody:
     'Instala los paquetes, ejecuta npx @aziontech/ui init y arma tus pantallas con bloques y componentes. Tu agente de IA recibe el servidor MCP, las pautas y el lint en el mismo paso.',
@@ -374,5 +373,24 @@ export const es: Messages = {
     'La columna, el módulo, el espaciador y el split stack que enmarcan una página. También están en Layout.',
   docsPieces: 'Piezas del sitio de documentación',
   docsPiecesLead:
-    'Las piezas que arman páginas de documentación: estructura de página, avisos, pasos, tarjetas y el índice.'
+    'Las piezas que arman páginas de documentación: estructura de página, avisos, pasos, tarjetas y el índice.',
+  events: 'Eventos',
+  payload: 'Argumentos',
+  base: 'Base',
+  stateCountOne: '{count} estado',
+  stateCount: '{count} estados',
+  importTab: 'Importación',
+  foundationsLead:
+    'Tokens, idiomas, dirección, diseño y accesibilidad: la base de cada componente.',
+  breakpoints: 'Puntos de quiebre',
+  containersAndMeasures: 'Contenedores y medidas de diseño',
+  assetsRenderedBy: 'Renderizado por',
+  assetsNameCountOne: '{count} nombre',
+  assetsNameCount: '{count} nombres',
+  assetsBuiltTo: 'sigue',
+  assetsUse: 'Usa',
+  illustrationsDeprecated: 'Las ilustraciones están obsoletas',
+  motion: 'Movimiento',
+  motionOn: 'Con movimiento',
+  motionOff: 'Sin movimiento'
 }

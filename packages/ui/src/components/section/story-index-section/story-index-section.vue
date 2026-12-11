@@ -2,6 +2,7 @@
   import { useMediaQuery, useMounted } from '@vueuse/core'
   import { computed, onMounted, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLoadMore } from '../../../composables/use-load-more'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -176,17 +177,18 @@
       : label
   })
 
-  const announcement = ref('')
+  const { announce, prepare: prepareAnnouncer } = useAnnouncer()
   watch(
     [query, selection],
     () => {
       resetPages()
-      announcement.value = t('storyIndexSection.results', { count: matches.value.length })
+      announce(t('storyIndexSection.results', { count: matches.value.length }))
     },
     { deep: true }
   )
 
   onMounted(() => {
+    prepareAnnouncer()
     if (!props.seedFromQuery) return
     const params = new URLSearchParams(window.location.search)
     const seeded = { ...selection.value }
@@ -343,12 +345,5 @@
       :action-label="emptyActionLabel"
       @clear="clear"
     />
-    <p
-      role="status"
-      data-slot="result-count"
-      class="sr-only"
-    >
-      {{ announcement }}
-    </p>
   </SectionBand>
 </template>

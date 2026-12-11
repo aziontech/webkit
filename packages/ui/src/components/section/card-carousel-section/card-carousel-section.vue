@@ -8,6 +8,7 @@
   import CarouselPrevious from '../../content/carousel/carousel-previous/carousel-previous.vue'
   import Eyebrow from '../../content/eyebrow/eyebrow.vue'
   import ModuleHeader from '../../layout/module-header/module-header.vue'
+  import { LINKED_SURFACE_CLASS, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
 
   defineOptions({
     name: 'CardCarouselSection',
@@ -60,13 +61,11 @@
 
   const rowName = computed(() => props.ariaLabel || props.title)
 
-  const CARD_TITLE_LINK_CLASS =
-    'text-inherit no-underline after:absolute after:inset-0 after:rounded-(--shape-card) focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset ' +
-    'focus-visible:after:ring-(--ring-color)'
+  const CARD_TITLE_LINK_CLASS = `text-inherit no-underline after:rounded-(--shape-card) ${STRETCHED_LINK_CLASS}`
 
   const CARD_LINK_LABEL_CLASS =
     'mt-auto flex items-center gap-(--spacing-xs) pt-(--spacing-lg) text-overline-sm text-(--text-muted) uppercase transition-colors duration-fast-02 ease-productive-entrance ' +
-    'group-hover/card:text-(--text-default) motion-reduce:transition-none'
+    'group-hover/card:text-(--text-default) group-has-[a:focus-visible]/card:text-(--text-default) motion-reduce:transition-none'
 
   const CARD_LINK_ARROW_CLASS =
     'az az-arrow-right text-[length:inherit] leading-none text-(--primary) transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
@@ -108,6 +107,7 @@
         :key="item.title"
         size="medium"
         class="group/card relative"
+        :class="item.href ? LINKED_SURFACE_CLASS : undefined"
       >
         <div class="flex h-full flex-col gap-(--spacing-sm)">
           <Eyebrow v-if="item.eyebrow">{{ item.eyebrow }}</Eyebrow>

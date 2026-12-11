@@ -16,7 +16,10 @@
   const attrs = useAttrs()
   const generatedId = `field-error-${useId()}`
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-error')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'field-error'
+  })
   const id = computed(() => (attrs['id'] as string | undefined) ?? generatedId)
 
   const fieldSet = field ? null : inject(FieldSetInjectionKey, null)

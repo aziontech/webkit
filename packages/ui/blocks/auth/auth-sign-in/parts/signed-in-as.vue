@@ -5,11 +5,21 @@
 
   import type { SignInCopy } from '../lib/sign-in-copy'
 
+  /** The account that is signed in. */
+  export interface AuthAccount {
+    /** The person's name. */
+    name: string
+    /** The initials the avatar shows. */
+    initials: string
+    /** The account's email address. */
+    email: string
+  }
+
   export interface SignedInAsProps {
     /** The card copy in the app's language. */
     copy: SignInCopy
     /** The account that is signed in. */
-    account: { name: string; initials: string; email: string }
+    account: AuthAccount
     /** Switch account is not available, while an answer is in flight or after it. */
     disabled?: boolean
   }

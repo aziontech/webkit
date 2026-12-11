@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -54,6 +55,22 @@ describe('CardList', () => {
     expect(view.queryByTestId('card-list__select-all')).toBeNull()
     await fireEvent.click(view.getByRole('radio', { name: 'Charlie' }))
     expect(view.emitted()['update:selectedKeys']?.at(-1)).toEqual([['c']])
+  })
+
+  it('groups every card radio in one named radiogroup that arrows move through', async () => {
+    const view = render(CardList, {
+      props: { items, selectionMode: 'single', selectedKeys: ['a'], ariaLabel: 'Plans' },
+      slots
+    })
+    const groups = view.getAllByRole('radiogroup')
+    expect(groups).toHaveLength(1)
+    expect(groups[0]?.getAttribute('aria-label')).toBe('Plans')
+    expect(within(groups[0] as HTMLElement).getAllByRole('radio')).toHaveLength(items.length)
+    const first = view.getAllByRole('radio')[0] as HTMLElement
+    first.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(view.emitted()['update:selectedKeys']?.at(-1)).toEqual([['b']])
+    await expectNoA11yViolations(view.container)
   })
 
   it('puts the single-selection radio at the end of the card header, named by the header', () => {
@@ -136,10 +153,10 @@ describe('CardList', () => {
   it('keeps the selection across pages with useCollection', async () => {
     const view = render(Selectable)
     await fireEvent.click(view.getByLabelText('Select all on this page'))
-    expect(view.getByRole('status').textContent).toContain('6 selected')
+    expect(within(view.container).getByRole('status').textContent).toContain('6 selected')
     await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
     await fireEvent.click(view.getByRole('checkbox', { name: 'Edge node 7' }))
-    expect(view.getByRole('status').textContent).toContain('7 selected')
+    expect(within(view.container).getByRole('status').textContent).toContain('7 selected')
   })
 
   it('has no axe violations', async () => {

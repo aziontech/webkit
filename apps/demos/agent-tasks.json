@@ -1,5 +1,5 @@
 {
-  "description": "One task per demo flow, written the way an agent uses a page: steps by ARIA role and accessible name (the same steps as `npx @aziontech/ui page` and the check_page MCP tool). apps/visual/tests/agent-tasks.spec.ts runs each one against the built demos in CI; a flow an agent cannot finish fails like a broken test.",
+  "description": "One task per main demo flow (create, change, install, deploy, open a record, ask the assistant), written the way an agent uses a page: steps by ARIA role and accessible name (the same steps as `npx @aziontech/ui page` and the check_page MCP tool). apps/visual/tests/agent-tasks.spec.ts runs each one against the built demos in CI; a flow an agent cannot finish fails like a broken test.",
   "tasks": [
     {
       "id": "resource-create",
@@ -200,6 +200,38 @@
         "expect heading \"Get started\"",
         "click link \"First deploy\"",
         "expect heading \"First deploy in a few minutes\""
+      ]
+    },
+    {
+      "id": "template-deploy",
+      "flow": "template → connect → deploy → live",
+      "path": "/app/create/templates/nuxt-ecommerce",
+      "steps": [
+        "click button \"Continue with GitHub\"",
+        "type textbox \"Store domain\" \"https://shop.example.com\"",
+        "type textbox \"Value * Required Value\" \"token-0000\"",
+        "click button \"Deploy\"",
+        "expect text \"nuxt-ecommerce is live.\""
+      ]
+    },
+    {
+      "id": "application-open",
+      "flow": "list → application detail",
+      "path": "/app/applications",
+      "steps": [
+        "click link \"checkout\"",
+        "expect heading \"checkout\"",
+        "expect text \"pay.example.com\""
+      ]
+    },
+    {
+      "id": "marketplace-install",
+      "flow": "solution → install on an application",
+      "path": "/app/marketplace/waiting-room",
+      "steps": [
+        "select combobox \"Application\" \"docs\"",
+        "click button \"Install\"",
+        "expect text \"Waiting Room is installed on docs.\""
       ]
     }
   ]

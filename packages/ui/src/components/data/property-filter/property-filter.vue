@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import {
     type FilteringProperty,
     type PropertyFilterOperator,
@@ -104,6 +105,11 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ propertyFilter: en.propertyFilter })
+  const { announce } = useAnnouncer()
+  watch(
+    () => (props.showClear ? props.totalCount : undefined),
+    (count) => count !== undefined && announce(t('propertyFilter.matches', { count }))
+  )
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'property-filter')
   const rootAttrs = computed(() =>
@@ -338,7 +344,6 @@
       </div>
       <span
         v-if="totalCount !== undefined && showClear"
-        role="status"
         :data-testid="`${testId}__count`"
         class="ms-auto text-label-sm text-(--text-muted) tabular-nums"
         >{{ t('propertyFilter.matches', { count: totalCount }) }}</span

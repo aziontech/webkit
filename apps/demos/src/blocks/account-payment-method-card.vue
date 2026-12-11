@@ -70,6 +70,7 @@
   const {
     form: cardForm,
     errors: cardErrors,
+    ids,
     startEditing,
     cancelEditing,
     submitValues
@@ -92,6 +93,7 @@
       <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-lg) py-(--spacing-lg)">
         <CardOnFile
           v-if="!editingCard"
+          :change-id="ids.change"
           :card="cardOnFile"
           :disabled="disabled"
           :labels="labels"
@@ -99,6 +101,7 @@
         />
         <PaymentMethodForm
           v-else
+          :ids="ids"
           :form="cardForm"
           :errors="cardErrors"
           :disabled="disabled"
