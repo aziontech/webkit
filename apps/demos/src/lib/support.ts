@@ -49,7 +49,7 @@ import type {
 
 type Priority = TicketInboxTicket['priority']
 
-export const SUPPORT = {
+const SUPPORT = {
   agent: 'Jane Doe',
   account: 'Acme Inc.',
   inbox: 'support@example.com',
@@ -149,7 +149,7 @@ const tickets = ref<SupportTicket[]>(sampleTicketsOf('').map(seedTicket))
 
 const sampleCustomerName = 'Alex Morgan'
 
-export const organizationHref = (organization: string) =>
+const organizationHref = (organization: string) =>
   organization ? `/app/support?organization=${encodeURIComponent(organization)}` : ''
 
 const seedCustomer = (name: string, email: string, organization: string): SupportCustomer => {

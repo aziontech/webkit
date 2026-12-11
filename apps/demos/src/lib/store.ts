@@ -50,7 +50,7 @@ export interface Service {
   name: string
 }
 
-export const services: Service[] = [
+const services: Service[] = [
   {
     id: serviceTopology.service.fields.find((field) => field.label === 'ID')?.value ?? '',
     name: serviceTopology.service.title

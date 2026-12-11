@@ -24,7 +24,7 @@ import type { ViewCustomPagesFormValues } from '../blocks/view-custom-pages-cust
 import { sampleSolution } from '../blocks/view-marketplace.sample'
 import { account } from './store'
 
-export const deployments = ref<Deployment[]>(sampleDeployments.map((row) => ({ ...row })))
+const deployments = ref<Deployment[]>(sampleDeployments.map((row) => ({ ...row })))
 
 export function findDeployment(id: unknown): Deployment | undefined {
   return deployments.value.find((row) => row.id === String(id))
@@ -200,7 +200,7 @@ export function removeCustomPage(id: string) {
   customPages.value = customPages.value.filter((row) => row.id !== id)
 }
 
-export const solutions = [sampleSolution]
+const solutions = [sampleSolution]
 
 export function findSolution(id: unknown) {
   return solutions.find((solution) => solution.id === String(id))

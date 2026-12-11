@@ -1,10 +1,9 @@
-import { type ColorMode, type ResolvedColorMode, useColorMode } from '@aziontech/ui/use-color-mode'
+import { type ColorMode, useColorMode } from '@aziontech/ui/use-color-mode'
 import { reactive, shallowRef, watch } from 'vue'
 
 type Catalog = (typeof import('@aziontech/ui/locales/pt-BR'))['ptBR']
 
 export type Theme = ColorMode
-export type ResolvedTheme = ResolvedColorMode
 export type Direction = 'ltr' | 'rtl'
 
 export const LOCALES = [
