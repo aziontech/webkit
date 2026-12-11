@@ -1,4 +1,5 @@
 import type { SignInFailure, SignInValues } from '../blocks/auth-sign-in.vue'
+import type { AuthInvitation } from '../blocks/auth-sign-in-accept-invite-card.vue'
 
 export const AUTH_PATHS = {
   signIn: '/app/auth/sign-in',
@@ -37,74 +38,22 @@ export function answerSignIn(values: SignInValues): Promise<SignInFailure | ''> 
   return answerLater(values.password === WRONG_PASSWORD ? 'bad-credentials' : '')
 }
 
-export interface Invitation {
-  token: string
-  email: string
-  organization: string
-  inviter: string
-  role: string
-  expired: boolean
-}
-
-const INVITATIONS: Invitation[] = [
-  {
-    token: 'acme-developer',
-    email: 'sam.lee@example.com',
+const INVITATIONS: Record<string, AuthInvitation> = {
+  'acme-developer': {
     organization: 'Acme',
     inviter: 'Alex Morgan',
+    email: 'sam.lee@example.com',
     role: 'Developer',
     expired: false
   },
-  {
-    token: EXPIRED_TOKEN,
-    email: 'priya.patel@example.com',
+  [EXPIRED_TOKEN]: {
     organization: 'Acme',
     inviter: 'Alex Morgan',
+    email: 'priya.patel@example.com',
     role: 'Viewer',
     expired: true
   }
-]
-
-export const findInvitation = (token: string) =>
-  INVITATIONS.find((invitation) => invitation.token === token)
-
-export const INVITE_COPY = {
-  en: {
-    title: 'Join {organization} on Azion',
-    description: '{inviter} invited {email} to the {organization} account as {role}.',
-    expired:
-      'This invitation expired. Ask {inviter} to send a new one to {email}, then open the new link.',
-    form: 'Accept the invitation',
-    name: 'Full name',
-    nameRequired: 'Enter your full name.',
-    accept: 'Accept invitation',
-    returnToSignIn: 'Return to sign in',
-    haveAccount: 'Already have an account?',
-    signIn: 'Sign in'
-  },
-  'pt-BR': {
-    title: 'Entre em {organization} na Azion',
-    description: '{inviter} convidou {email} para a conta {organization} como {role}.',
-    expired:
-      'Este convite expirou. Peça para {inviter} enviar um novo para {email} e abra o novo link.',
-    form: 'Aceitar o convite',
-    name: 'Nome completo',
-    nameRequired: 'Digite seu nome completo.',
-    accept: 'Aceitar convite',
-    returnToSignIn: 'Voltar para o login',
-    haveAccount: 'Já tem uma conta?',
-    signIn: 'Entrar'
-  }
 }
 
-export type InviteCopy = (typeof INVITE_COPY)['en']
-
-export const resolveInviteCopy = (tag: string): InviteCopy =>
-  INVITE_COPY[tag as keyof typeof INVITE_COPY] ?? INVITE_COPY.en
-
-export const fillInvitation = (template: string, invitation: Invitation) =>
-  template
-    .replaceAll('{organization}', invitation.organization)
-    .replaceAll('{inviter}', invitation.inviter)
-    .replaceAll('{email}', invitation.email)
-    .replaceAll('{role}', invitation.role)
+export const findInvitation = (token: string): AuthInvitation | undefined =>
+  Object.hasOwn(INVITATIONS, token) ? INVITATIONS[token] : undefined
