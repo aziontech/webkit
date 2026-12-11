@@ -58,6 +58,8 @@ export const deviceScopes: AuthScope[] = [
 
 export const mfaAccount = 'jane.doe@example.com'
 
+export const signUpEmail = 'jane.doe@example.com'
+
 export const mfaSetupKey = 'JBSW Y3DP EHPK 3PXP'
 
 export const recoveryCodes = [

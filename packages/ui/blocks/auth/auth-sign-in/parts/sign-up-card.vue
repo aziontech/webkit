@@ -5,9 +5,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Separator from '@aziontech/ui/separator'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onScopeDispose, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import type { SignInProvider } from '../auth-sign-in.vue'
+  import type { SignInProvider, SignInValues } from '../auth-sign-in.vue'
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { emailError, newPasswordError } from '../lib/sign-in-rules'
   import EmailField from './email-field.vue'
@@ -21,6 +21,8 @@
     defaultEmail?: string
     /** The address is already registered: the card answers exactly as for a new one, so nobody can test which addresses have an account. */
     error?: SignUpFailure | ''
+    /** The sign-up request is in flight: the fieldset locks, the form is busy and Sign up spins; when it ends the card says where the link went. */
+    loading?: boolean
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
@@ -33,11 +35,13 @@
   const props = withDefaults(defineProps<SignUpCardProps>(), {
     defaultEmail: '',
     error: '',
+    loading: false,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     'provider-click': [event: MouseEvent, provider: SignInProvider]
+    submit: [event: Event, values: SignInValues]
   }>()
 
   const { locale } = useLocale()
@@ -57,22 +61,27 @@
   const cardNotice = ref<SignUpNotice | null>(
     props.error === 'email-taken' ? sentNotice(props.defaultEmail) : null
   )
-  const verifying = ref(false)
-  let requestTimer: ReturnType<typeof setTimeout> | undefined
+  const verifying = computed(() => props.loading)
 
-  onScopeDispose(() => clearTimeout(requestTimer))
+  watch(
+    () => props.loading,
+    (now, before) => {
+      if (before && !now) cardNotice.value = sentNotice(email.value.trim())
+    }
+  )
+  watch(
+    () => props.error,
+    (next) => {
+      if (next === 'email-taken') cardNotice.value = sentNotice(email.value.trim())
+    }
+  )
 
   const onEmailInput = () => {
     errors.email = ''
     cardNotice.value = null
   }
 
-  const answer = () => {
-    verifying.value = false
-    cardNotice.value = sentNotice(email.value.trim())
-  }
-
-  const signUp = () => {
+  const signUp = (event: Event) => {
     if (verifying.value) return
     errors.email = emailError(email.value, copy.value)
     errors.password = newPasswordError(password.value, copy.value)
@@ -82,9 +91,7 @@
       nextTick(() => document.getElementById(id)?.focus())
       return
     }
-    verifying.value = true
-    clearTimeout(requestTimer)
-    requestTimer = setTimeout(answer, 600)
+    emit('submit', event, { email: email.value.trim(), password: password.value })
   }
 
   const providers = computed<{ id: SignInProvider; name: string; icon: string }[]>(() => [

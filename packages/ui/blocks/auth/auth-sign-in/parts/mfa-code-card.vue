@@ -10,15 +10,29 @@
 
   import { useCodeCheck } from '../composables/use-code-check'
   import { resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
-  import { mfaAccount as account } from '../sample'
+  import { mfaAccount } from '../sample'
   import AuthCard from './auth-card.vue'
 
   export interface MfaCodeCardProps {
+    /** The account signing in, named in the code help; empty, the sample account. */
+    account?: string
+    /** Where Sign in with another account leads. */
+    otherAccountHref?: string
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
   }
 
-  const props = withDefaults(defineProps<MfaCodeCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<MfaCodeCardProps>(), {
+    account: '',
+    otherAccountHref: '/login',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    verified: [code: string]
+  }>()
+
+  const account = computed(() => props.account || mfaAccount)
 
   const { locale } = useLocale()
   const copy = computed<SignInCopy>(() => ({
@@ -43,7 +57,7 @@
       : {
           name: copy.value.authenticationCode,
           length: 6,
-          hint: copy.value.appCodeDescription(account),
+          hint: copy.value.appCodeDescription(account.value),
           empty: copy.value.appCodeEmpty,
           short: copy.value.appCodeShort,
           rejected: copy.value.appCodeRejected
@@ -58,8 +72,9 @@
     length: () => codeField.value.length,
     messages: codeField,
     focus: focusCode,
-    onAccepted: () => {
+    onAccepted: (accepted) => {
       signedIn.value = true
+      emit('verified', accepted)
     }
   })
   const { error: codeError, checking: verifying, unreachable, check: verify } = codeCheck
@@ -149,7 +164,7 @@
         <span class="text-body-sm">
           <Link
             inline
-            href="/login"
+            :href="otherAccountHref"
             >{{ copy.anotherAccount }}</Link
           >
         </span>

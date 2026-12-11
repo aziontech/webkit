@@ -295,9 +295,11 @@ describe('auth#MfaCode', () => {
   })
 
   it('signs in with a valid code', async () => {
-    const view = render(MfaCode)
+    const view = render(MfaCode, { props: { account: 'sam.lee@example.com' } })
+    expect(view.getByText(/shows for sam\.lee@example\.com/)).toBeTruthy()
     await typeCode(view.getByLabelText('Authentication code'), '482913')
     await waitFor(() => expect(view.getByText('Signed in.')).toBeTruthy(), { timeout: 2000 })
+    expect(view.emitted<unknown[]>('verified')?.[0]).toEqual(['482913'])
   })
 })
 
@@ -465,17 +467,32 @@ describe('auth/auth-sign-in', () => {
     const email = taken.getByRole('textbox', { name: /Work email/ }) as HTMLInputElement
     expect(email.value).toBe('jane.doe@example.com')
     expect(taken.queryByText(/already registered/)).toBeNull()
-    await fireEvent.update(taken.getByLabelText(/^Password/), 'Correct-horse-9!')
-    await fireEvent.click(taken.getByRole('button', { name: 'Sign up' }))
-    await waitFor(() => expect(taken.getByText(/Check your inbox at/)).toBeTruthy())
+    expect(taken.getByText(/Check your inbox at/)).toBeTruthy()
     const takenText = taken.getByText(/Check your inbox at/).textContent
     cleanup()
     const fresh = render(SignUp)
     await fireEvent.update(fresh.getByLabelText(/^Work email/), 'jane.doe@example.com')
     await fireEvent.update(fresh.getByLabelText(/^Password/), 'Correct-horse-9!')
     await fireEvent.click(fresh.getByRole('button', { name: 'Sign up' }))
+    expect(fresh.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
+      email: 'jane.doe@example.com',
+      password: 'Correct-horse-9!'
+    })
+    await fresh.rerender({ loading: true })
+    expect(fresh.container.querySelector('form')?.getAttribute('aria-busy')).toBe('true')
+    await fresh.rerender({ loading: false })
     await waitFor(() => expect(fresh.getByText(/Check your inbox at/)).toBeTruthy())
     expect(fresh.getByText(/Check your inbox at/).textContent).toBe(takenText)
+  })
+
+  it('SignUp: the sign-in link and the frame links follow their props', () => {
+    const view = render(SignUp, {
+      props: { signInHref: '/app/auth/sign-in', homeHref: '/', docsHref: '/guides' }
+    })
+    expect(view.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe(
+      '/app/auth/sign-in'
+    )
+    expect(view.getByRole('link', { name: 'Documentation' }).getAttribute('href')).toBe('/guides')
   })
 
   it('SignUp: the provider buttons emit provider-click', async () => {
@@ -492,8 +509,21 @@ describe('auth/auth-sign-in', () => {
   it('CheckInbox: Resend email sends another link', async () => {
     const view = render(CheckInbox)
     await fireEvent.click(view.getByRole('button', { name: 'Resend email' }))
+    expect(view.emitted<unknown[]>('resend')?.[0]?.[1]).toBe('jane.doe@example.com')
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
     await waitFor(() =>
       expect(view.getByText('We sent another link to jane.doe@example.com.')).toBeTruthy()
+    )
+  })
+
+  it('CheckInbox: names the address it is given and links back to sign in', () => {
+    const view = render(CheckInbox, {
+      props: { email: 'sam.lee@example.com', signInHref: '/app/auth/sign-in' }
+    })
+    expect(view.getByText(/verification link to sam\.lee@example\.com/)).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Return to sign in' }).getAttribute('href')).toBe(
+      '/app/auth/sign-in'
     )
   })
 })

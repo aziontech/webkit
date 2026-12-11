@@ -162,7 +162,10 @@ export const SIGN_IN_COPY = {
       `Check your inbox at ${address} to finish. If this address already has an account, the email explains how to sign in instead.`,
     accountCredentials: 'Account credentials',
     workEmail: 'Work email',
-    createPasswordPlaceholder: 'Create a password'
+    createPasswordPlaceholder: 'Create a password',
+    haveAccount: 'Already have an account?',
+    verifySent: (address: string) =>
+      `We sent a verification link to ${address}. Check your inbox or spam folder and follow the instructions.`
   },
   'pt-BR': {
     console: 'Console',
@@ -330,7 +333,10 @@ export const SIGN_IN_COPY = {
       `Confira sua caixa de entrada em ${address} para concluir. Se este endereço já tiver uma conta, o e-mail explica como entrar.`,
     accountCredentials: 'Credenciais da conta',
     workEmail: 'E-mail de trabalho',
-    createPasswordPlaceholder: 'Crie uma senha'
+    createPasswordPlaceholder: 'Crie uma senha',
+    haveAccount: 'Já tem uma conta?',
+    verifySent: (address: string) =>
+      `Enviamos um link de verificação para ${address}. Confira sua caixa de entrada ou a pasta de spam e siga as instruções.`
   },
   es: {
     console: 'Consola',
@@ -501,7 +507,10 @@ export const SIGN_IN_COPY = {
       `Revisa tu bandeja de entrada en ${address} para terminar. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.`,
     accountCredentials: 'Credenciales de la cuenta',
     workEmail: 'Correo de trabajo',
-    createPasswordPlaceholder: 'Crea una contraseña'
+    createPasswordPlaceholder: 'Crea una contraseña',
+    haveAccount: '¿Ya tienes una cuenta?',
+    verifySent: (address: string) =>
+      `Enviamos un enlace de verificación a ${address}. Revisa tu bandeja de entrada o la carpeta de spam y sigue las instrucciones.`
   }
 }
 
