@@ -81,7 +81,8 @@ export function acceptDiff(projectDir, ui, target) {
 function strictFinding(id, file, info) {
   if (info.status === 'identical' && !info.upstreamChanged) return null
   if (info.status === 'identical') {
-    return `${MANIFEST} records an old checksum for block ${id} (${file.variant}): the copy matches ${PACKAGE_NAME}@${info.version}, so record it with \`npx ${PACKAGE_NAME} diff ${file.path} --accept\`.`
+    const accept = `npx ${PACKAGE_NAME} diff ${file.path} --accept`
+    return `${MANIFEST} records an old checksum for block ${id} (${file.variant}): the copy matches ${PACKAGE_NAME}@${info.version}, so record it with \`${accept}\`.`
   }
   const why = info.editedLocally
     ? 'was edited by hand'

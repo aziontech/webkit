@@ -72,6 +72,45 @@ function printFlows() {
   for (const flow of listFlows()) out(`  ${flow.name.padEnd(16)} ${flow.description}\n`)
 }
 
+function applyPlan(projectDir, plan, parsed, apply) {
+  const written = plan.ok && !parsed.dryRun ? apply(projectDir, plan) : []
+  if (written.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
+  return written
+}
+
+function flowReport(id, plan, parsed, written) {
+  return {
+    ok: plan.ok,
+    dryRun: parsed.dryRun,
+    id,
+    ...(plan.ok
+      ? {
+          files: plan.files.map((file) => file.path),
+          blocks: Object.keys(plan.blocks),
+          routes: plan.routes,
+          requires: plan.requires,
+          packages: plan.packages
+        }
+      : { error: plan.reason }),
+    written
+  }
+}
+
+function printFlowAdded(id, plan, dryRun) {
+  const verb = dryRun ? 'would write' : 'wrote'
+  out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
+  for (const file of plan.files) out(`${verb} ${file.path}\n`)
+  out(
+    `${dryRun ? 'would record' : 'recorded'} ${Object.keys(plan.blocks).join(', ')} in ${MANIFEST}\n`
+  )
+  out('\nAdd the routes (the demo registers them in src/routes/*.ts):\n')
+  for (const route of plan.routes) out(`  ${route.path}  → ${route.files.join(', ')}\n`)
+  if (plan.packages.length)
+    out(`\nInstall the packages the pages import: ${plan.packages.join(' ')}\n`)
+  if (plan.requires.length) out(`\nThe pages also read: ${plan.requires.join(', ')}\n`)
+  if (dryRun) out('\nDry run — no files were written.\n')
+}
+
 function runAddFlow(projectDir, id, parsed) {
   if (id === 'flow/' || id === 'flow') {
     if (parsed.json) json({ flows: listFlows() })
@@ -79,42 +118,16 @@ function runAddFlow(projectDir, id, parsed) {
     return 0
   }
   const plan = planAddFlow(projectDir, id, { force: parsed.force })
-  const written = plan.ok && !parsed.dryRun ? applyAddFlow(projectDir, plan) : []
-  if (written.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
+  const written = applyPlan(projectDir, plan, parsed, applyAddFlow)
   if (parsed.json) {
-    json({
-      ok: plan.ok,
-      dryRun: parsed.dryRun,
-      id,
-      ...(plan.ok
-        ? {
-            files: plan.files.map((file) => file.path),
-            blocks: Object.keys(plan.blocks),
-            routes: plan.routes,
-            requires: plan.requires,
-            packages: plan.packages
-          }
-        : { error: plan.reason }),
-      written
-    })
+    json(flowReport(id, plan, parsed, written))
     return plan.ok ? 0 : 1
   }
   if (!plan.ok) {
     err(`ERROR ${plan.reason}\n`)
     return 1
   }
-  const verb = parsed.dryRun ? 'would write' : 'wrote'
-  out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
-  for (const file of plan.files) out(`${verb} ${file.path}\n`)
-  out(
-    `${parsed.dryRun ? 'would record' : 'recorded'} ${Object.keys(plan.blocks).join(', ')} in ${MANIFEST}\n`
-  )
-  out('\nAdd the routes (the demo registers them in src/routes/*.ts):\n')
-  for (const route of plan.routes) out(`  ${route.path}  → ${route.files.join(', ')}\n`)
-  if (plan.packages.length)
-    out(`\nInstall the packages the pages import: ${plan.packages.join(' ')}\n`)
-  if (plan.requires.length) out(`\nThe pages also read: ${plan.requires.join(', ')}\n`)
-  if (parsed.dryRun) out('\nDry run — no files were written.\n')
+  printFlowAdded(id, plan, parsed.dryRun)
   return 0
 }
 
@@ -131,8 +144,7 @@ export function runAdd(projectDir, id, parsed) {
     withGuidelines: parsed.withGuidelines,
     force: parsed.force
   })
-  const written = plan.ok && !parsed.dryRun ? applyAdd(projectDir, plan) : []
-  if (written.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
+  const written = applyPlan(projectDir, plan, parsed, applyAdd)
   if (parsed.json) {
     json(addReport(plan, parsed, written))
     return plan.ok ? 0 : 1
