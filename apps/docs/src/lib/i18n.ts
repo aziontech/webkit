@@ -290,7 +290,7 @@ export const en = {
     "Build my UI with the Azion design system. Install @aziontech/ui, @aziontech/theme and @aziontech/icons, run npx @aziontech/ui init, import the theme once, and compose the app from Azion UI's Vue components and design tokens instead of hand-rolled UI, following each component's documented props and compound API.",
   pathsTitle: 'Start by role',
   pathsLead:
-    'Hand the work to your coding agent, or pick your path: build an app with Azion UI, or make Azion UI better.',
+    'Pick your path: build an app with Azion UI, or make Azion UI better.',
   pathBuildTitle: 'Start building',
   pathBuildBody:
     'Install the packages, run npx @aziontech/ui init and compose your screens from blocks and components. Your AI agent gets the MCP server, the guidance and the lint in the same step.',
@@ -318,11 +318,6 @@ export const en = {
   aiChecksTitle: 'Checks that hold the line',
   aiChecksBody:
     'The lint presets, azion-ui doctor and azion-ui check fail the build on a wrong import, a raw color or a missing label.',
-  aiAgentTitle: 'Set up your agent in one prompt',
-  aiAgentBody:
-    'Paste it into Claude Code, Cursor, Codex or ChatGPT. It installs Azion UI and runs init, so the agent knows the components from the first screen.',
-  aiAgentAside: 'Want the details first?',
-  aiAgentAction: 'Read Azion UI for AI',
   exploreTitle: 'Explore Azion Design',
   exploreLead: 'Everything the system holds, for people and for agents.',
   exploreFoundations: 'Tokens, color, type, languages, right-to-left, accessibility and keyboard.',

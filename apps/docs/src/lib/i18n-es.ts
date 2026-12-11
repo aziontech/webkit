@@ -252,7 +252,7 @@ export const es: Messages = {
   startWithAgents: 'Empezar con agentes',
   pathsTitle: 'Empieza por tu rol',
   pathsLead:
-    'Entrega el trabajo a tu agente de código, o elige tu camino: construye una app con Azion UI, o mejora Azion UI.',
+    'Elige tu camino: construye una app con Azion UI, o mejora Azion UI.',
   pathBuildTitle: 'Empieza a construir',
   pathBuildBody:
     'Instala los paquetes, ejecuta npx @aziontech/ui init y arma tus pantallas con bloques y componentes. Tu agente de IA recibe el servidor MCP, las pautas y el lint en el mismo paso.',
@@ -280,11 +280,6 @@ export const es: Messages = {
   aiChecksTitle: 'Verificaciones que sostienen el estándar',
   aiChecksBody:
     'Los presets de lint, azion-ui doctor y azion-ui check fallan el build ante un import erróneo, un color crudo o una etiqueta que falta.',
-  aiAgentTitle: 'Configura tu agente con un prompt',
-  aiAgentBody:
-    'Pégalo en Claude Code, Cursor, Codex o ChatGPT. Instala Azion UI y ejecuta init, así el agente conoce los componentes desde la primera pantalla.',
-  aiAgentAside: '¿Quieres ver los detalles antes?',
-  aiAgentAction: 'Leer Azion UI para IA',
   exploreTitle: 'Explora Azion Design',
   exploreLead: 'Todo lo que tiene el sistema, para personas y para agentes.',
   exploreFoundations:

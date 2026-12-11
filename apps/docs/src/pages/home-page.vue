@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
-  import DocAgentCard from '@aziontech/ui/doc-agent-card'
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocHero from '@aziontech/ui/doc-hero'
@@ -157,14 +156,6 @@
           {{ t.pathsLead }}
         </p>
       </header>
-      <DocAgentCard
-        :prompt="t.agentPrompt"
-        :title="t.aiAgentTitle"
-        :description="t.aiAgentBody"
-        :aside-title="t.aiAgentAside"
-        :action-label="t.aiAgentAction"
-        action-href="/ai"
-      />
       <DocCardGroup
         :columns="2"
         :mobile-columns="1"
