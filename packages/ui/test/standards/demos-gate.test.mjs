@@ -7,11 +7,10 @@ import test from 'node:test'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import {
-  applyExceptions,
   boundaryFindings,
-  contentHash,
   copyFindings,
-  exceptionKeys,
+  EXCEPTIONS_FILE,
+  exceptionFindings,
   readGateConfig
 } from '../../scripts/lib/demos-gate.mjs'
 import {
@@ -146,50 +145,18 @@ test('boundaryFindings fails glue that renders UI', () => {
   }
 })
 
-test('applyExceptions keeps a listed stale copy only while its content is pinned', () => {
-  const dir = project({ 'src/blocks/a.vue': 'one\n' })
+test('exceptionFindings fails while an exception list exists, empty or not', () => {
+  const dir = project({ 'src/main.ts': 'export {}\n' })
   try {
-    const config = {
-      root: dir,
-      exceptions: {
-        files: ['src/lib/old.ts'],
-        staleCopies: ['src/blocks/a.vue'],
-        staleHashes: { 'src/blocks/a.vue': contentHash(join(dir, 'src/blocks/a.vue')) },
-        links: ['src/blocks/a.vue /home', 'src/pages/p.vue /gone']
-      }
-    }
-    const findings = [
-      { rule: 'copy', key: 'copy:a', file: 'src/blocks/a.vue', message: 'stale' },
-      { rule: 'boundary', key: 'boundary:old', file: 'src/lib/old.ts', message: 'local' },
-      { rule: 'link', key: 'link:src/blocks/a.vue /home', file: 'src/blocks/a.vue', message: 'nf' }
-    ]
-    const kept = applyExceptions(findings, config)
+    assert.deepEqual(exceptionFindings(dir), [])
+    writeFileSync(join(dir, EXCEPTIONS_FILE), '{"files":{},"staleCopies":{},"links":[]}\n')
     assert.deepEqual(
-      kept.map((f) => f.key),
-      ['unused:links:src/pages/p.vue /gone']
+      exceptionFindings(dir).map((f) => f.key),
+      ['exceptions:file']
     )
-    writeFileSync(join(dir, 'src/blocks/a.vue'), 'two\n')
-    const edited = applyExceptions(findings.slice(0, 1), {
-      ...config,
-      exceptions: { ...config.exceptions, files: [], links: [] }
-    })
-    assert.ok(edited.some((f) => f.key === 'stale-edited:src/blocks/a.vue'))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
-})
-
-test('exceptionKeys pins each stale copy to its hash, so a re-pin counts as growth', () => {
-  const keys = exceptionKeys({
-    files: { 'src/lib/a.ts': 'moving' },
-    staleCopies: { 'src/blocks/b.vue': 'abc' },
-    links: ['src/blocks/b.vue /home']
-  })
-  assert.deepEqual(keys, [
-    'files:src/lib/a.ts',
-    'staleCopies:src/blocks/b.vue@abc',
-    'links:src/blocks/b.vue /home'
-  ])
 })
 
 test('copyFindings fails a manifest source outside its own block', () => {
@@ -233,15 +200,4 @@ test('boundaryFindings fails an import outside the demos and an unknown route fi
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
-})
-
-test('a files exception never hides drift of a block copy', () => {
-  const kept = applyExceptions(
-    [{ rule: 'copy', key: 'copy:x', file: 'src/blocks/x.vue', message: 'drift' }],
-    {
-      root: '/nowhere',
-      exceptions: { files: ['src/blocks/x.vue'], staleCopies: [], staleHashes: {}, links: [] }
-    }
-  )
-  assert.ok(kept.some((f) => f.key === 'copy:x'))
 })

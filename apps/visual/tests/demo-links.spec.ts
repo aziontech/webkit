@@ -10,21 +10,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const index = JSON.parse(readFileSync(join(ROOT, 'packages/ui/catalog/demos.json'), 'utf8')) as {
   routes: { path: string; url: string | null }[]
 }
-const exceptions = JSON.parse(
-  readFileSync(join(ROOT, 'apps/demos/demos-exceptions-must-reach-zero.json'), 'utf8')
-) as { links?: string[] }
-
 const MAX_VISITS = 400
 const NOT_FOUND = /not found/i
-
-const excused = (exceptions.links ?? []).map((entry) => {
-  const target = entry.slice(entry.indexOf(' ') + 1)
-  const pattern = target
-    .split('__dynamic__')
-    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('[^/]+')
-  return new RegExp(`^${pattern}$`)
-})
 
 const origin = new URL(DEMOS).origin
 const base = new URL(DEMOS).pathname.replace(/\/$/, '')
@@ -67,8 +54,7 @@ test('no in-app link of a demo lands on a not-found page', async ({ page }) => {
     }
     if (!starts.includes(path)) continue
     for (const link of await links(page)) {
-      const pathname = link.split('?')[0]
-      if (seen.has(link) || excused.some((pattern) => pattern.test(pathname))) continue
+      if (seen.has(link)) continue
       seen.add(link)
       queue.push(link)
     }

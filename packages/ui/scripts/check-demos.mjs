@@ -17,7 +17,7 @@ const RULES = {
   catalog: 'catalog/demos.json and apps/demos/flows.json are in sync',
   flow: 'Every flow installs only pages, block copies and listed glue',
   link: 'Every link opens a real page with seeded data',
-  exceptions: `${EXCEPTIONS_FILE} only shrinks`
+  exceptions: `No exception list (${EXCEPTIONS_FILE} must not exist)`
 }
 
 export function formatFindings(findings) {
@@ -37,8 +37,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const findings = await runDemosGate({
     repo: REPO,
     pkg: PKG,
-    links: !args.includes('--no-links'),
-    growth: !args.includes('--no-growth')
+    links: !args.includes('--no-links')
   })
   if (args.includes('--json')) {
     process.stdout.write(`${JSON.stringify(findings, null, 2)}\n`)

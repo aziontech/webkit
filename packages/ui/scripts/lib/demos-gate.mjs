@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
@@ -13,7 +12,6 @@ import {
   resolveImport
 } from '../../src/cli/demos.js'
 import { resolveAzionUi } from '../../src/cli/source.js'
-import { resolveBase, showAtBase } from './base-ref.mjs'
 import { buildDemosIndex, DEMOS_FILE } from './demos-index.mjs'
 import {
   linkTargets,
@@ -51,19 +49,12 @@ function readJson(path, fallback) {
 
 export function readGateConfig(demosRoot) {
   const allowed = readJson(join(demosRoot, ALLOWED_FILE), {})
-  const exceptions = readJson(join(demosRoot, EXCEPTIONS_FILE), {})
   return {
     root: demosRoot,
     entries: allowed.entries ?? [],
     chrome: Object.keys(allowed.chrome ?? {}),
     glue: Object.keys(allowed.glue ?? {}),
-    seeds: allowed.seeds ?? {},
-    exceptions: {
-      files: Object.keys(exceptions.files ?? {}),
-      staleCopies: Object.keys(exceptions.staleCopies ?? {}),
-      staleHashes: exceptions.staleCopies ?? {},
-      links: exceptions.links ?? []
-    }
+    seeds: allowed.seeds ?? {}
   }
 }
 
@@ -482,93 +473,19 @@ async function linkFindings(demosRoot, config) {
   return findings
 }
 
-export const contentHash = (path) =>
-  existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex') : null
-
-export function applyExceptions(findings, config) {
-  const files = new Set(config.exceptions.files)
-  const stale = new Set(config.exceptions.staleCopies)
-  const links = new Set(config.exceptions.links)
-  const used = { files: new Set(), staleCopies: new Set(), links: new Set() }
-  const pinned = new Set()
-  const kept = []
-  for (const item of findings) {
-    if (item.rule === 'link' && links.has(item.key.slice('link:'.length))) {
-      used.links.add(item.key.slice('link:'.length))
-      continue
-    }
-    if ((item.rule === 'copy' || item.rule === 'css') && stale.has(item.file)) {
-      used.staleCopies.add(item.file)
-      const now = contentHash(join(config.root ?? '', item.file))
-      if (config.exceptions.staleHashes?.[item.file] === now) continue
-      if (!pinned.has(item.file)) {
-        pinned.add(item.file)
-        kept.push(
-          finding(
-            'copy',
-            `stale-edited:${item.file}`,
-            item.file,
-            `${item.file} changed after it was listed in ${EXCEPTIONS_FILE} staleCopies: a listed copy is frozen. Re-copy it from its block with \`npx @aziontech/ui add\` and drop it from the list, never edit it by hand.`
-          )
-        )
-      }
-      continue
-    }
-    const byTarget = item.rule === 'import' && files.has(item.target) ? item.target : null
-    const fileHit = files.has(item.file) ? item.file : byTarget
-    if (fileHit && !['link', 'copy', 'css'].includes(item.rule)) {
-      used.files.add(fileHit)
-      continue
-    }
-    kept.push(item)
-  }
-  for (const group of ['files', 'staleCopies', 'links']) {
-    for (const entry of config.exceptions[group]) {
-      if (used[group].has(entry)) continue
-      kept.push(
-        finding(
-          'exceptions',
-          `unused:${group}:${entry}`,
-          EXCEPTIONS_FILE,
-          `"${entry}" in ${group} no longer fails the gate: remove it from ${EXCEPTIONS_FILE} (the list only shrinks).`
-        )
-      )
-    }
-  }
-  return kept
-}
-
-export function exceptionKeys(exceptions) {
+export function exceptionFindings(demosRoot) {
+  if (!existsSync(join(demosRoot, EXCEPTIONS_FILE))) return []
   return [
-    ...Object.keys(exceptions.files ?? {}).map((entry) => `files:${entry}`),
-    ...Object.entries(exceptions.staleCopies ?? {}).map(
-      ([file, hash]) => `staleCopies:${file}@${hash}`
-    ),
-    ...(exceptions.links ?? []).map((entry) => `links:${entry}`)
+    finding(
+      'exceptions',
+      'exceptions:file',
+      EXCEPTIONS_FILE,
+      `${EXCEPTIONS_FILE} exists: the demos gate takes no exception list. Fix the demo (re-copy the block, move the code into a block, give the link a real page) and delete the file.`
+    )
   ]
 }
 
-function growthFindings(demosRoot, repo, opts = {}) {
-  const base = resolveBase(opts)
-  if (!base) return []
-  const rel = toPosix(relative(repo, join(demosRoot, EXCEPTIONS_FILE)))
-  const text = showAtBase(base, rel)
-  if (text === null) return []
-  const before = new Set(exceptionKeys(JSON.parse(text)))
-  const now = exceptionKeys(readJson(join(demosRoot, EXCEPTIONS_FILE), {}))
-  return now
-    .filter((key) => !before.has(key))
-    .map((key) =>
-      finding(
-        'exceptions',
-        `grown:${key}`,
-        EXCEPTIONS_FILE,
-        `"${key}" was added to ${EXCEPTIONS_FILE} after ${base.ref}: the list only shrinks. Fix the demo instead.`
-      )
-    )
-}
-
-export async function runDemosGate({ repo, pkg, links = true, growth = true } = {}) {
+export async function runDemosGate({ repo, pkg, links = true } = {}) {
   const demosRoot = join(repo, 'apps/demos')
   const config = readGateConfig(demosRoot)
   const ui = resolveAzionUi(demosRoot)
@@ -591,6 +508,5 @@ export async function runDemosGate({ repo, pkg, links = true, growth = true } = 
     ...flowGlueFindings(demosRoot, config),
     ...(links ? await linkFindings(demosRoot, config) : [])
   ]
-  const checked = links ? config : { ...config, exceptions: { ...config.exceptions, links: [] } }
-  return [...applyExceptions(raw, checked), ...(growth ? growthFindings(demosRoot, repo) : [])]
+  return [...raw, ...exceptionFindings(demosRoot)]
 }
