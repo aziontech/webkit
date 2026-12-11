@@ -24,6 +24,8 @@ The page a first-level resource is created on when everything it needs fits on o
 
 `AppHeader` with no sidebar: a small outlined `IconButton` back to the module ("Back to domains"), the `Brand` linking home, a `Breadcrumb` of the module and the page title, and the account `AppHeaderAccount` on the right. The breadcrumb's last item repeats the create button's label exactly.
 
+The brand links to `homeHref` (default `/home`) and the module crumb to `listHref` (default `/domains`); pass the app's own routes so every link lands on a real page. The account avatar emits `account` with the click, so the app opens its account settings.
+
 ### B. Page heading — `PageHeader` (required)
 
 `PageHeader size="small"` at the top of the centred single-column form (`layout-column-form-single`, the narrow create measure: one stack of fields), titled with the create label and described in one sentence of what the resource is. Its `title-id` labels the `form`. One section gap separates it from the first band.

@@ -11,7 +11,7 @@ const consoleShell = () => import('../components/console-shell.vue')
 const assistantPage = () =>
   Promise.all([
     import('../pages/ai-chat-page.vue'),
-    import('../components/copilot-history.vue')
+    import('../blocks/shell-console-parts-agent-history.vue')
   ]).then(([page]) => page)
 
 const tableViewPage = () => import('../pages/table-view-page.vue')

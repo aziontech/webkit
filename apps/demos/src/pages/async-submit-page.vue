@@ -6,7 +6,7 @@
   import { asyncSubmitServiceLabels } from '../blocks/async-submit.async-submit-run'
   import { sampleError, sampleFailedSteps, sampleRunningSteps } from '../blocks/async-submit.sample'
   import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/async-submit.vue'
-  import ResourceNotFound from '../components/resource-not-found.vue'
+  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { deployRun } from '../lib/deploy-run'
   import { findResource } from '../lib/store'
 
@@ -70,6 +70,8 @@
   />
   <ResourceNotFound
     v-else
-    :id="String(route.params.id)"
+    :name="String(route.params.id)"
+    resources-href="/app/resources"
+    :show-breadcrumb="false"
   />
 </template>

@@ -1,6 +1,7 @@
 export const CONSOLE_COPY = {
   create: 'Create',
   agent: 'Agent',
+  agentChats: 'Agent chats',
 
   recents: 'Recents',
   actions: 'Actions',

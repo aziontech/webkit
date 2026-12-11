@@ -49,6 +49,9 @@
 
 <template>
   <CreateTicket
+    class="max-h-(--demo-viewport-height)"
+    home-href="/app/resources"
+    tickets-href="/app/support"
     :contacts="contacts"
     :groups="createTicketGroups"
     :agents="createTicketAgents"
@@ -57,6 +60,7 @@
     :created="created"
     @create="onCreate"
     @cancel="back"
+    @account="router.push('/app/settings')"
     @open="(_event: MouseEvent, id: string) => router.push(`/app/support/tickets/${id}`)"
   />
 </template>

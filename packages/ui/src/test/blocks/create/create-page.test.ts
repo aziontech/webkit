@@ -24,6 +24,25 @@ afterEach(() => {
 const recordRows = () =>
   within(screen.getByRole('list', { name: 'Imported records' })).queryAllByRole('listitem')
 describe('create-page', () => {
+  it('links the brand and the Domains crumb to homeHref and listHref', () => {
+    const defaults = render(SinglePageCreate)
+    expect(defaults.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/home')
+    expect(defaults.getByRole('link', { name: 'Domains' }).getAttribute('href')).toBe('/domains')
+    defaults.unmount()
+
+    const view = render(SinglePageCreate, {
+      props: { homeHref: '/console', listHref: '/dns/zones' }
+    })
+    expect(view.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/console')
+    expect(view.getByRole('link', { name: 'Domains' }).getAttribute('href')).toBe('/dns/zones')
+  })
+
+  it('emits account when the account avatar is clicked', async () => {
+    const view = render(SinglePageCreate)
+    await fireEvent.click(view.getByRole('button', { name: /Account settings/ }))
+    expect(view.emitted('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
   it('renames its title, fields and save through labels', () => {
     const view = render(SinglePageCreate, {
       props: {

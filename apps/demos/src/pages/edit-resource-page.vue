@@ -6,7 +6,7 @@
 
   import { sampleProject } from '../blocks/edit-resource.sample'
   import EditResource, { type EditResourceProject } from '../blocks/edit-resource.vue'
-  import ResourceNotFound from '../components/resource-not-found.vue'
+  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { findResource, updateResource } from '../lib/store'
 
   const route = useRoute()
@@ -60,6 +60,8 @@
   />
   <ResourceNotFound
     v-else
-    :id="String(route.params.id)"
+    :name="String(route.params.id)"
+    resources-href="/app/resources"
+    :show-breadcrumb="false"
   />
 </template>

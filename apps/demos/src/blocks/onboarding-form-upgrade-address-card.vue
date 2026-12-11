@@ -4,9 +4,19 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { cityOptions, countryOptions, stateOptions } from './onboarding-form.sample'
   import type { OnboardingFormAddress } from './onboarding-form.vue'
+
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const address = defineModel<OnboardingFormAddress & { useAccountInformation: boolean }>(
     'address',
@@ -14,18 +24,20 @@
       required: true
     }
   )
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 </script>
 
 <template>
   <Card
-    title="Address information"
+    :title="copy.addressTitle"
     :padded="false"
   >
     <template #default>
       <fieldset
         class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 px-(--spacing-lg) py-(--spacing-lg)"
       >
-        <legend class="sr-only">Address information</legend>
+        <legend class="sr-only">{{ copy.addressTitle }}</legend>
 
         <Field orientation="horizontal">
           <Checkbox
@@ -33,20 +45,18 @@
             name="useAccountInformation"
           />
           <Field.Content>
-            <Field.Label>Use the same information as my account</Field.Label>
-            <Field.Description
-              >Uncheck to bill this organization at a different address.</Field.Description
-            >
+            <Field.Label>{{ copy.useAccountInformation }}</Field.Label>
+            <Field.Description>{{ copy.useAccountInformationHint }}</Field.Description>
           </Field.Content>
         </Field>
 
         <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
           <Field>
-            <Field.Label>Country</Field.Label>
+            <Field.Label>{{ copy.country }}</Field.Label>
             <Select
               :options="countryOptions"
               v-model="address.country"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -54,7 +64,7 @@
             </Select>
           </Field>
           <Field>
-            <Field.Label>Postal code</Field.Label>
+            <Field.Label>{{ copy.postalCode }}</Field.Label>
             <Input
               v-model="address.postalCode"
               name="postalCode"
@@ -63,11 +73,11 @@
             />
           </Field>
           <Field>
-            <Field.Label>State or region</Field.Label>
+            <Field.Label>{{ copy.state }}</Field.Label>
             <Select
               :options="stateOptions"
               v-model="address.state"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -75,11 +85,11 @@
             </Select>
           </Field>
           <Field>
-            <Field.Label>City</Field.Label>
+            <Field.Label>{{ copy.city }}</Field.Label>
             <Select
               :options="cityOptions"
               v-model="address.city"
-              placeholder="Select an option"
+              :placeholder="copy.selectOption"
               size="large"
             >
               <Select.Trigger />
@@ -89,7 +99,7 @@
         </div>
 
         <Field>
-          <Field.Label>Address</Field.Label>
+          <Field.Label>{{ copy.addressLine1 }}</Field.Label>
           <Input
             v-model="address.line1"
             name="addressLine1"
@@ -98,14 +108,14 @@
           />
         </Field>
         <Field>
-          <Field.Label>Address line 2</Field.Label>
+          <Field.Label>{{ copy.addressLine2 }}</Field.Label>
           <Input
             v-model="address.line2"
             name="addressLine2"
             size="large"
             autocomplete="address-line2"
           />
-          <Field.Description>Optional. Apartment, suite or floor.</Field.Description>
+          <Field.Description>{{ copy.addressLine2Hint }}</Field.Description>
         </Field>
       </fieldset>
     </template>

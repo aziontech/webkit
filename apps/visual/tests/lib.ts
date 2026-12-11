@@ -49,6 +49,7 @@ export async function prepare(page: Page, mode: Mode, { freeze = false } = {}) {
   await page.addInitScript(
     ({ theme, dir, locale }) => {
       try {
+        localStorage.setItem('azion-ui-color-mode', theme)
         for (const key of ['azion-ui-docs:', 'azion-ui-demos:']) {
           localStorage.setItem(`${key}theme`, theme)
           localStorage.setItem(`${key}dir`, dir)

@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 import { sampleResources } from '../blocks/table-view.sample'
 import type { TableViewResource } from '../blocks/table-view.vue'
@@ -9,7 +9,9 @@ export type Resource = TableViewResource & {
   deployed: boolean
 }
 
-const CREATOR = 'Amy Chen'
+export const account = reactive({ name: 'Amy Chen', email: 'amy.chen@example.com' })
+
+const CREATOR = account.name
 
 export const resources = ref<Resource[]>(
   sampleResources.map((resource, index) => ({

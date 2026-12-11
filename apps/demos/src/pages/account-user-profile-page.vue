@@ -17,8 +17,8 @@
     UserProfileTab
   } from '../blocks/account-user-profile.user-profile-model'
   import AccountUserProfile from '../blocks/account-user-profile.vue'
-  import { account } from '../lib/navigation'
   import { settings } from '../lib/settings'
+  import { account } from '../lib/store'
 
   const [firstName = '', ...rest] = account.name.split(' ')
   const handle = account.email.split('@')[0] ?? ''

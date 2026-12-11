@@ -36,6 +36,8 @@ A ticket creates on a page, not in a drawer: it is a first-level resource the in
 
 `parts/ticket-creation-header.vue`: the outline Back `IconButton` (`Back to tickets`, the same path as Cancel), the `Brand`, a `Breadcrumb` `Tickets › Create ticket` and the account. No sidebar: creating is the whole task.
 
+The brand links to `homeHref` (default `/home`) and the Tickets crumb to `ticketsHref` (default `/tickets`); pass the app's own routes so every link lands on a real page. The account avatar emits `account` with the click, so the app opens its account settings.
+
 ### B. Heading — `PageHeader` (required)
 
 `size="small"`, `Create ticket` and one sentence on what happens next, with `title-id` so the `form` is named by it.

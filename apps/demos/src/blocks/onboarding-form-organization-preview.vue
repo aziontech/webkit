@@ -1,9 +1,23 @@
 <script setup lang="ts">
   import Avatar from '@aziontech/ui/avatar'
+  import { computed } from 'vue'
 
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { accountInitials } from './onboarding-form.onboarding-form-data'
 
-  defineProps<{ previewName: string; ownerName: string; email: string; accentColors: string[] }>()
+  const props = withDefaults(
+    defineProps<{
+      previewName: string
+      ownerName: string
+      email: string
+      accentColors: string[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const PREVIEW_FIGURE_CLASS =
     'pointer-events-none absolute inset-y-0 start-0 m-0 flex w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) ' +
@@ -44,12 +58,14 @@
 
           <span class="flex min-w-0 items-center gap-(--spacing-xs)">
             <Avatar
-              label="MW"
+              :label="accountInitials(copy.previewWorkspace)"
               size="small"
               variant="square"
               class="shrink-0"
             />
-            <span class="min-w-0 truncate text-label-md text-(--text-default)"> My Workspace </span>
+            <span class="min-w-0 truncate text-label-md text-(--text-default)">
+              {{ copy.previewWorkspace }}
+            </span>
           </span>
 
           <span class="ms-auto flex shrink-0 items-center gap-(--spacing-sm)">
@@ -144,10 +160,10 @@
             <div class="flex min-h-(--container-2xl) flex-col gap-(--spacing-lg) p-(--spacing-lg)">
               <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
                 <p class="truncate text-title-md text-(--text-default)">
-                  {{ ownerName ? 'Hello, ' + ownerName : 'Hello' }}
+                  {{ ownerName ? copy.previewGreetingName(ownerName) : copy.previewGreeting }}
                 </p>
                 <p class="truncate text-body-sm text-(--text-muted)">
-                  My Workspace · no projects yet
+                  {{ copy.previewWorkspaceStatus }}
                 </p>
               </div>
 

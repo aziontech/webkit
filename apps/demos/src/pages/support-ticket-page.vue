@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
@@ -12,7 +13,7 @@
     type DetailTicketPropertyChange,
     type DetailTicketSendPayload
   } from '../blocks/detail-ticket.vue'
-  import SupportNotFound from '../components/support-not-found.vue'
+  import StateErrorPage from '../blocks/state-error-page.vue'
   import {
     customerOf,
     deleteTickets,
@@ -139,12 +140,24 @@
     @ticket-action="onAction"
     @reopen="setStatus(record.id, 'Open')"
   />
-  <SupportNotFound
+  <StateErrorPage
     v-else
-    label="Ticket"
-    noun="ticket"
-    :id="String(route.params.id)"
-  />
+    :code="404"
+    error-code="TICKET_NOT_FOUND"
+    :labels="{ heading: () => 'Ticket not found' }"
+    :title="`No ticket matches ${String(route.params.id)}`"
+    description="It may have been deleted or merged, or the link may be out of date."
+  >
+    <template #actions>
+      <Button
+        label="Back to tickets"
+        variant="secondary"
+        size="medium"
+        icon="az az-arrow-left"
+        href="/app/support"
+      />
+    </template>
+  </StateErrorPage>
   <ConfirmDialog
     v-model:open="confirmOpen"
     variant="danger"

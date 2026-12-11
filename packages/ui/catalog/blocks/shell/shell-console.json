@@ -24,12 +24,20 @@
    "name": "AccountSwitchError",
    "summary": "The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Retry replaces the account `Table` under the search; Retry loads the tree.",
    "file": "blocks/shell/shell-console/variants/account-switch-error.vue"
+  },
+  {
+   "name": "AgentHistory",
+   "summary": "The ListPage rendered through `ConsoleLayout` for the agent: the navigation is emptied (`:navigation=\"[]\"`) and the `sidebar-header` slot holds the `AgentHistory` part, a `ConversationHistory` grouped by status with projects, a toolbar, times, New chat, New project and remove; pin, lock, archive, rename, move and remove update its `v-model:items` and `v-model:projects`, its search opens the layout's palette, New chat (and a project's new chat) emit `create` so the app routes to an empty chat, and New project, Share and a project's Settings emit `project-create`, `item-share` and `project-settings-open` for the app's own dialogs.",
+   "file": "blocks/shell/shell-console/variants/agent-history.vue"
   }
  ],
  "sfcFile": "blocks/shell/shell-console/shell-console.vue",
  "guidelinesFile": "blocks/shell/shell-console/guidelines.md",
  "fileSources": [
   "sample.ts",
-  "console-copy.ts"
+  "console-copy.ts",
+  "parts/console-header-actions.vue",
+  "parts/console-account-menu.vue",
+  "parts/agent-history.vue"
  ]
 }

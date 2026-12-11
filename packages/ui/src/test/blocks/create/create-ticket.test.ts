@@ -22,6 +22,25 @@ const wait = { timeout: 4000 }
 const createButton = () => screen.getByRole('button', { name: 'Save' })
 
 describe('create-ticket', () => {
+  it('links the brand and the Tickets crumb to homeHref and ticketsHref', () => {
+    const defaults = render(CreateTicket)
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/home')
+    expect(screen.getByRole('link', { name: 'Tickets' }).getAttribute('href')).toBe('/tickets')
+    defaults.unmount()
+
+    render(CreateTicket, { props: { homeHref: '/console', ticketsHref: '/support/tickets' } })
+    expect(screen.getByRole('link', { name: 'Azion home' }).getAttribute('href')).toBe('/console')
+    expect(screen.getByRole('link', { name: 'Tickets' }).getAttribute('href')).toBe(
+      '/support/tickets'
+    )
+  })
+
+  it('emits account when the account avatar is clicked', async () => {
+    const view = render(CreateTicket)
+    await fireEvent.click(screen.getByRole('button', { name: /Account settings/ }))
+    expect(view.emitted('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
   it('starts empty, focuses Requester and marks the required rows', async () => {
     const { container } = render(CreateTicket)
     const requester = screen.getByRole('combobox', { name: 'Requester' }) as HTMLInputElement

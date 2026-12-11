@@ -17,15 +17,15 @@ The application shell every signed-in page renders inside. The user browses and 
 
 ### A. Shell — `ConsoleLayoutRoot` (required)
 
-Composed once in `App.vue` around `RouterView` (imported from `console-layout-root` and bound as `ConsoleLayoutRoot`, the PascalCase of the path, since the root has no dot-notation parts; a page that renders `ConsoleLayout.Breadcrumb`, as DetailPage does, imports the compound `console-layout` instead). `navigation` is the console tree as data: groups of rows `{ id, label, icon, href }` (an in-app `href` is followed with the app's router, an external one loads normally; `type: 'drill'` with `groups` for Settings; `tagValue` for a `Preview` badge). A group title (Build, Secure, Store, Observe) is a category of products, not a product: it holds as many product rows as the category has, and the three-resource threshold for a drill row counts one product's resources, never the rows under a group. The active row follows the current route; leave `active-id` empty in the app (this block sets it only because its preview has no router). `breadcrumbs` takes a static trail from the route meta (`{ label, href? }`, the last crumb, the current page, without `href`; empty on a first-level page); a page that owns its trail renders `ConsoleLayout.Breadcrumb` instead, and a workspace page puts `data-layout-fill` on its root. `account` is the signed-in user. The layout renders the rail (resizable and collapsible, a drawer below 768 px of its own width), the header, the `SearchTrigger` wired to the ⌘K `Command` palette (every navigation page is listed), the avatar, and the single `<main>`; a page opens the same palette with `useConsoleLayout().openSearch()`.
+Composed once in `App.vue` around `RouterView` (imported from `console-layout-root` and bound as `ConsoleLayoutRoot`, the PascalCase of the path, since the root has no dot-notation parts; a page that renders `ConsoleLayout.Breadcrumb`, as DetailPage does, imports the compound `console-layout` instead). `navigation` is the console tree as data: groups of rows `{ id, label, icon, href }` (an in-app `href` is followed with the app's router, an external one loads normally; `type: 'drill'` with `groups` for Settings; `tagValue` for a `Preview` badge). A group title (Build, Secure, Store, Observe) is a category of products, not a product: it holds as many product rows as the category has, and the three-resource threshold for a drill row counts one product's resources, never the rows under a group. The active row follows the current route: the block's `active-id` prop is empty by default, and only while `navigation` is left out (the sample tree, whose preview has no router) does it mark `applications`; with the app's own `navigation` and no `active-id`, the layout matches the route. `breadcrumbs` (a block prop, passed to the layout) takes a static trail from the route meta (`{ label, href? }`, the last crumb, the current page, without `href`; empty on a first-level page); a page that owns its trail renders `ConsoleLayout.Breadcrumb` instead, and a workspace page puts `data-layout-fill` on its root. `account` is the signed-in user. The layout renders the rail (resizable and collapsible, a drawer below 768 px of its own width), the header, the `SearchTrigger` wired to the ⌘K `Command` palette (every navigation page is listed), the avatar, and the single `<main>`; a page opens the same palette with `useConsoleLayout().openSearch()`.
 
 ### B. Actions — `Button` (required)
 
-In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact. It starts a new project, so it is a link to the app's create hub (`create/create-hub`, `href="/create"` in the sample; point it at your route), followed with the app's router; the page's own create action stays in the page body. In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu. A console with no create hub drops Create from its copy rather than shipping a button that does nothing.
+In the `actions` slot: Create (`primary`, `medium`, with its icon) while not compact. It starts a new project, so it is a link to the app's create hub (`create/create-hub`; `create-href`, `/create` by default), a plain anchor the app's router follows (a document-level in-app link handler, or the router's own link interception); with `create-items` it becomes a `DropdownMenu` (the `DropdownMenu.Trigger` wraps the `Button`, or the `IconButton` while compact) listing one `DropdownMenu.Item` per entry (`href` when set) and emits `create-select` `(event, value)`; the page's own create action stays in the page body. In the page body: Documentation (`outline`) and the create action, and Upgrade to Pro as an item of the account menu. A console with no create hub drops Create from its copy rather than shipping a button that does nothing.
 
 ### C. Agent — `HighlightButton` (required)
 
-The AI assistant entry in the `actions` slot, after Create, while not compact. Its data source is the app's assistant: a console without one drops Agent (both forms) from its copy, and nothing else moves. It goes to the assistant page, so it is a link (`href="/assistant"`, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
+The AI assistant entry in the `actions` slot, after Create, while not compact. Its data source is the app's assistant: a console without one drops Agent (both forms) from its copy, and nothing else moves. It goes to the assistant page, so it is a link (`agent-href`, `/assistant` by default, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
 
 ### D. Hints — `Tooltip` (required)
 
@@ -37,11 +37,11 @@ Create and Agent while the `actions` slot's `compact` is true (Agent keeps its `
 
 ### F. Palette groups — `Command` (required)
 
-In the `search` slot: Recents (only while the query is empty) and Actions, as `Command.Group`s of `Command.Item`s; their selection arrives as `search-select`. The navigation pages are added by the layout.
+In the layout's `search` slot: the block's own `search` slot first (`{ query }`, the app's `Command.Group`s, such as its chats), then Recents (only while the query is empty) and Actions, as `Command.Group`s of `Command.Item`s. The block answers `action:theme` itself; every other value (`recent:<id>`, `action:create`, the app's own) is emitted as `search-select` `(event, value)` for the app to route. The navigation pages are added by the layout.
 
 ### G. Account menu — `DropdownMenu` (required)
 
-In the `account-menu` slot, as `DropdownMenu.Group`s: identity, Account settings and Personal tokens, the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)`, sets the theme on `theme:system`, `theme:dark` and `theme:light`, and clears nothing itself.
+In the `account-menu` slot, as `DropdownMenu.Group`s (the `ConsoleAccountMenu` part): identity over the `account-items` group (Account settings and Personal tokens when left out; an entry takes `value`, `label`, `icon`, `href`, and `type="checkbox"` with `selected` for a preference toggle), the theme, Docs, Log out, and the Upgrade to Pro item over the system status foot. Every control in it is a `DropdownMenu.Item`, so the arrow keys reach all of them: a button or a segmented control inside a menu is skipped by the arrows and breaks the menu pattern. The layout opens it from the rail footer and from the header avatar. Docs links to `docs-href` when set. The layout emits `account-select` `(event, value)` for each item; the block answers `logout` by emitting `sign-out` `(event)` only, sets the theme on `theme:system`, `theme:dark` and `theme:light`, and emits every other value (`settings`, `personal-tokens`, `docs`, `upgrade`, the app's own) as its own `account-select` `(event, value)`; it clears nothing itself.
 
 ### H. Theme — `DropdownMenu.Item` radios (required)
 
@@ -59,24 +59,32 @@ The list page's title and description, with Documentation and the create action 
 
 Flush (`:padded="false"`), standing in for the page body; the list page's controls row and table come from `view/view-table` (Table toolbar parts), never a hand-built row of buttons in the shell.
 
+### L. Agent history — `ConversationHistory` (AgentHistory)
+
+The `AgentHistory` part (`parts/agent-history.vue`) in the `sidebar-header` slot of an agent page, with `navigation` emptied so the rail holds only the chats: grouped by status, with projects, the toolbar (search, sort), times, New chat, New project and remove. It takes `v-model` (the open chat id), `v-model:items`, `v-model:projects`, `v-model:open-keys`, `v-model:project-sort`, `now` and `labels`; left out, the chats in `sample.ts` render. It applies pin, lock, archive, rename, move, remove and project pin and remove to its `items` and `projects` models, opens the layout's palette from its search with `useConsoleLayout({ optional: true })?.openSearch()`, and emits `create` `(event)` for New chat and a project's new chat (the app routes it to an empty chat), `project-create` `(event)` for New project, `item-share` `(event, item)` for a chat's Share and `project-settings-open` `(event, project)` for a project's Settings, so the app opens its own dialogs.
+
 ## Data
 
 `navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
-| Slot             | Scope         | What goes in it                                                               |
-| ---------------- | ------------- | ----------------------------------------------------------------------------- |
-| default          |               | The page body (`<RouterView />` in the app); a stand-in list page when empty. |
-| `actions`        | `{ compact }` | Header actions after Create and Agent (the Notifications bell).               |
-| `sidebar-header` | `{ compact }` | Content under the wordmark in the rail (the AccountSwitch switcher).          |
-| `header-leading` | `{ compact }` | Content before the breadcrumbs in the header (the switcher while compact).    |
-| `notifications`  |               | Flash messages above the page body.                                           |
-| `tools`          |               | The tools region beside the content (the notification list, a `HelpPanel`).   |
+| Slot             | Scope         | What goes in it                                                                             |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------- |
+| default          |               | The page body (`<RouterView />` in the app); a stand-in list page when empty.               |
+| `actions`        | `{ compact }` | Header actions after Create and Agent (the Notifications bell).                             |
+| `sidebar-header` | `{ compact }` | Content under the wordmark in the rail (the AccountSwitch switcher, the AgentHistory part). |
+| `header-leading` | `{ compact }` | Content before the breadcrumbs in the header (the switcher while compact).                  |
+| `search`         | `{ query }`   | The app's palette groups, before Recents.                                                   |
+| `notifications`  |               | Flash messages above the page body.                                                         |
+| `tools`          |               | The tools region beside the content (the notification list, a `HelpPanel`).                 |
 
-`v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits one event:
+`breadcrumbs`, `active-id`, `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits:
 
-| Event      | Payload   | When                                    |
-| ---------- | --------- | --------------------------------------- |
-| `sign-out` | `(event)` | Log out in the account menu was chosen. |
+| Event            | Payload          | When                                                                   |
+| ---------------- | ---------------- | ---------------------------------------------------------------------- |
+| `sign-out`       | `(event)`        | Log out in the account menu was chosen.                                |
+| `account-select` | `(event, value)` | Any other account menu entry but the theme radios was chosen.          |
+| `create-select`  | `(event, value)` | An entry of the Create menu (`create-items`) was chosen.               |
+| `search-select`  | `(event, value)` | A palette item but Switch theme was chosen (`recent:<id>`, the app's). |
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -88,6 +96,8 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - Let a detail page set its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`.
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
+- Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
+- Put an agent page's chats in `sidebar-header` with the `AgentHistory` part and `:navigation="[]"`.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
@@ -97,6 +107,8 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
 - Don't render the rail on create, edit or deploy pages.
+- Don't pass `active-id` to fake the active row when the app has a router; leave it empty and the route decides.
+- Don't fork the account menu or the Create action to add an entry; pass `account-items` or `create-items`.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
 - Don't hide the avatar when the rail is collapsed or in the drawer.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
@@ -129,6 +141,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region beside the content and a drawer when narrow. The `tools` slot holds the list as `Item.List` of `Item` rows (`Item.Media type="icon"` toned through `data-type`, title, description, time, `Item.Actions`), five at a time with `Show older` for the rest: unread items marked with a `New` tag (and a visually hidden `Unread:` prefix), Edit and Redeploy on each deploy, Mark all as read, Clear all (it empties the list and toasts `Notifications cleared.` with Undo, which brings them back), and the EmptyState `You are all caught up` once cleared. The failed deploy also shows as a flash Alert (Edit, Redeploy) in the `notifications` slot above the page. The bell's `aria-label` carries the unread count, `aria-pressed` follows the region, and the `Badge` on it is hidden from assistive technology.
 - PageHelp: the ListPage through `ConsoleLayout` with page help. `ConsoleLayout.ToolsTrigger` is first in the `PageHeader`'s `meta` slot, so the `Info` link (named `Info about applications`) sits right after the h1 on the same line; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Help"`, a drawer when narrow), carries `aria-expanded` and, while open, `aria-controls` on the region's body. The `tools` slot holds the `HelpPanel` topic: what an application is, when to create one, and the Learn more link to the documentation. The region's close button closes it as well; focus stays on the link.
 - AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type as a `Tag` (a category, not a status), ID and client ID as `TableCellId`. Each name is a `Button` with `variant="link"`. The table pages ten rows at a time (`paginated`), and while the list loads on open it shows the `Table` loading rows. Switching closes the dialog and toasts `Switched to <name>.` with the IDs; the footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
+- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: `navigation` is `[]`, so the rail holds the `AgentHistory` part in `sidebar-header` (named `Agent chats`): chats grouped by status (running first), pinned on top, projects with their chats, the toolbar's search opening the palette, the time of each chat, New chat and New project, and the item and project menus (pin, rename, share, lock, move, archive; pin, settings, remove, new chat).
 - AccountSwitchError: the AccountSwitch dialog when the account list fails to load. A danger `Alert` (`The account list could not be loaded.`, action `Retry`) takes the place of the account `Table` under the search; the search, the title and the footer stay. Retry loads the list again and shows the table.
 
 ## Related

@@ -3,7 +3,7 @@
 
   import { sampleProfile } from '../blocks/settings-form.sample'
   import SettingsForm, { type SettingsFormProfile } from '../blocks/settings-form.vue'
-  import { account } from '../lib/navigation'
+  import { account } from '../lib/store'
 
   const profile = ref<SettingsFormProfile>({
     ...sampleProfile,
