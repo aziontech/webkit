@@ -16,6 +16,7 @@ const ticket: TicketInboxTicket = {
   subject: 'Cannot reach the dashboard',
   requester: 'Sam Lee',
   requesterEmail: 'sam.lee@example.com',
+  organization: 'Acme Inc.',
   unread: true,
   status: 'Open',
   priority: 'high',
@@ -65,6 +66,24 @@ describe('view/view-ticket-inbox block', () => {
     expect(opened).toHaveLength(1)
     expect(opened[0][0]).toBeInstanceOf(KeyboardEvent)
     expect(opened[0][1].id).toBe('9001')
+  })
+
+  it('opens filtered to one organization from a default Organization token', async () => {
+    const tickets: TicketInboxTicket[] = [
+      ticket,
+      { ...ticket, id: '9002', subject: 'Invoice address is wrong', organization: '' }
+    ]
+    const view = render(ViewTicketInbox, {
+      props: {
+        tickets,
+        defaultQuery: {
+          tokens: [{ propertyKey: 'organization', operator: '=', value: 'Acme Inc.' }],
+          operation: 'and'
+        }
+      }
+    })
+    await waitFor(() => expect(subjects(view.container)).toEqual(['Cannot reach the dashboard']))
+    expect(view.container.textContent).toContain('Organization')
   })
 
   it('starts with Updated, Group and Channel hidden so the visible columns fit', () => {

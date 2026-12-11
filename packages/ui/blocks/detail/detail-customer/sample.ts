@@ -16,7 +16,7 @@ export const sampleCustomer: DetailCustomerCustomer = {
   timeZone: 'America/New_York',
   language: 'English (United States)',
   organization: 'Acme Inc.',
-  organizationHref: '/organizations/acme',
+  organizationHref: '/tickets?organization=Acme%20Inc.',
   tags: ['enterprise', 'billing', 'priority-support'],
   customerSince: '2024-03-12T15:00:00Z',
   avatarSrc: ''
@@ -128,7 +128,7 @@ export const sampleNewCustomer: DetailCustomerCustomer = {
   timeZone: 'America/Los_Angeles',
   language: 'English (United States)',
   organization: 'Acme Inc.',
-  organizationHref: '/organizations/acme',
+  organizationHref: '/tickets?organization=Acme%20Inc.',
   tags: [],
   customerSince: '2026-11-24T09:30:00Z',
   avatarSrc: ''

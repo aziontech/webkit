@@ -55,6 +55,8 @@
     requester: string
     /** Email of the customer who asked. */
     requesterEmail: string
+    /** The organization the customer belongs to; empty for a person on their own. */
+    organization: string
     /** The agent has not read the latest reply. */
     unread: boolean
     /** Where the ticket stands. */
@@ -192,6 +194,11 @@
       options: optionsOf(items.value.map((t) => t.group))
     },
     {
+      key: 'organization',
+      label: copy.value.propertyOrganization,
+      options: optionsOf(items.value.map((t) => t.organization))
+    },
+    {
       key: 'channel',
       label: copy.value.propertyChannel,
       options: optionsOf(items.value.map((t) => t.channel))
@@ -261,7 +268,7 @@
   } = useCollection({
     items,
     columns,
-    filtering: { fields: ['subject', 'requester', 'requesterEmail', 'id'] },
+    filtering: { fields: ['subject', 'requester', 'requesterEmail', 'organization', 'id'] },
     propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     sorting: {
       defaultState: ticketDefaultSort,

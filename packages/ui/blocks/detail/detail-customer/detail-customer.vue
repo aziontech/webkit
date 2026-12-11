@@ -52,7 +52,7 @@
     language: string
     /** The organization the customer belongs to, also the page description. */
     organization: string
-    /** Link to the organization page; empty shows the name as text. */
+    /** Link to the organization's page or its tickets; empty shows the name as text. */
     organizationHref: string
     /** Tags on the customer, shown read-only. */
     tags: string[]

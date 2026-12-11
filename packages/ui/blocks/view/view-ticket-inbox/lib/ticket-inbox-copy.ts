@@ -15,6 +15,7 @@ export const TICKET_INBOX_COPY = {
   propertyPriority: 'Priority',
   propertyAssignee: 'Assignee',
   propertyGroup: 'Group',
+  propertyOrganization: 'Organization',
   propertyChannel: 'Channel',
   propertyTag: 'Tag',
   priorityUrgent: 'Urgent',
