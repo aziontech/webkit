@@ -89,6 +89,36 @@ export function asyncSubmitServiceLabels(
   }
 }
 
+interface OutcomeToast {
+  toastId: string
+  text: AsyncSubmitCopy
+  errorSummary: string | undefined
+  actions: { label: string; onClick: () => void }[]
+}
+
+function showOutcome(
+  outcome: AsyncSubmitRunOutcome,
+  subject: AsyncSubmitRunSubject,
+  { toastId, text, errorSummary, actions }: OutcomeToast
+) {
+  if (outcome === 'error') {
+    toast.error(text.toastFailed(subject.name), {
+      id: toastId,
+      description: errorSummary || text.toastFailedDescription(text.theDeploy),
+      duration: 0,
+      closable: true,
+      actions
+    })
+    return
+  }
+  toast.success(text.toastLive(subject.name), {
+    id: toastId,
+    description: text.toastLiveDescription(subject.domain),
+    closable: true,
+    actions
+  })
+}
+
 export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmitRun {
   const toastId = options.toastId ?? 'async-submit-run'
   const durationMs = options.durationMs ?? 6000
@@ -110,30 +140,6 @@ export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmi
     { label: copy().redeploy, onClick: () => start() }
   ]
 
-  const reportFailure = (subject: AsyncSubmitRunSubject) => {
-    const text = copy()
-    state.status = 'error'
-    toast.error(text.toastFailed(subject.name), {
-      id: toastId,
-      description: toValue(options.errorSummary) || text.toastFailedDescription(text.theDeploy),
-      duration: 0,
-      closable: true,
-      actions: outcomeActions()
-    })
-  }
-
-  const reportSuccess = (subject: AsyncSubmitRunSubject) => {
-    const text = copy()
-    state.status = 'success'
-    options.onLive?.(subject)
-    toast.success(text.toastLive(subject.name), {
-      id: toastId,
-      description: text.toastLiveDescription(subject.domain),
-      closable: true,
-      actions: outcomeActions()
-    })
-  }
-
   const finish = async (run: number, subject: AsyncSubmitRunSubject) => {
     let outcome: AsyncSubmitRunOutcome
     try {
@@ -142,8 +148,14 @@ export function createAsyncSubmitRun(options: AsyncSubmitRunOptions): AsyncSubmi
       outcome = 'error'
     }
     if (run !== attempt) return
-    if (outcome === 'error') reportFailure(subject)
-    else reportSuccess(subject)
+    state.status = outcome
+    if (outcome === 'success') options.onLive?.(subject)
+    showOutcome(outcome, subject, {
+      toastId,
+      text: copy(),
+      errorSummary: toValue(options.errorSummary),
+      actions: outcomeActions()
+    })
   }
 
   function start(subject?: AsyncSubmitRunSubject) {

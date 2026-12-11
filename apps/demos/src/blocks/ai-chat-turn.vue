@@ -33,23 +33,29 @@
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref } from 'vue'
 
+  import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
   import AiChatMediaSegment from './ai-chat-media-segment.vue'
   import AiChatToolSegment from './ai-chat-tool-segment.vue'
 
-  const props = defineProps<{
-    turn: AiChatMessage
-    messages: ReadonlyArray<AiChatMessage>
-    status: ChatMessageStatus
-    time: string
-    failure: string
-    tools: Record<string, AiChatTool>
-    busy: boolean
-    ready: boolean
-    stopped: boolean
-    versions: UseAiChatVersionsReturn
-    chatTools: UseAiChatToolsReturn
-    resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      turn: AiChatMessage
+      messages: ReadonlyArray<AiChatMessage>
+      status: ChatMessageStatus
+      time: string
+      failure: string
+      tools: Record<string, AiChatTool>
+      busy: boolean
+      ready: boolean
+      stopped: boolean
+      versions: UseAiChatVersionsReturn
+      chatTools: UseAiChatToolsReturn
+      resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { resolveAppUrl: undefined, labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     retry: [event: MouseEvent | KeyboardEvent]
@@ -76,6 +82,8 @@
     structured?(props: AiChatStructuredView): unknown
   }>()
 
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
+
   const reasonOpen = ref(false)
   const rating = ref<ChatMessageFeedbackValue | null>(null)
   const versionsOfTurn = computed(() => props.versions.versionsOf(props.turn))
@@ -98,14 +106,14 @@
   function rate(value: ChatMessageFeedbackValue | null) {
     rating.value = value
     emit('rate', value)
-    if (value === 'up') toast('Thanks for your feedback')
+    if (value === 'up') toast(copy.value.feedbackThanks)
     if (value === 'down') reasonOpen.value = true
   }
 
   function sendReason(reason: FeedbackReasonDialogPayload) {
     reasonOpen.value = false
     emit('rate', 'down', reason)
-    toast('Thanks for your feedback')
+    toast(copy.value.feedbackThanks)
   }
 
   const MEDIA_TYPES = new Set(['gallery', 'audio', 'video', 'document', 'subagent', 'structured'])
@@ -171,6 +179,7 @@
         :ask="chatTools.askOf(segment.call)"
         :edit="chatTools.editOf(segment.call)"
         :busy="busy"
+        :labels="labels"
         @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
         @edit="(text) => chatTools.setEdit(segment.call, text)"
         @approve="(event, text) => chatTools.approve(event, segment.call, text)"
@@ -188,6 +197,7 @@
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
+        :labels="labels"
       >
         <template #structured="view">
           <slot
@@ -210,7 +220,7 @@
         v-if="stopped"
         class="text-body-sm text-(--text-muted)"
       >
-        You stopped this response.
+        {{ copy.stoppedResponse }}
       </p>
       <slot name="end" />
     </template>
@@ -231,7 +241,7 @@
           <ResponseBranches
             :model-value="versionsOfTurn.index"
             :count="versionsOfTurn.count"
-            aria-label="Prompt versions"
+            :aria-label="copy.promptVersions"
             :disabled="!ready"
             @update:model-value="page"
           />

@@ -21,9 +21,17 @@
   import VideoPlayer from '@aziontech/ui/video-player'
   import { computed, ref } from 'vue'
 
-  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
-    trusted: false
-  })
+  import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
+
+  const props = withDefaults(
+    defineProps<{
+      segment: AiChatSegment
+      trusted?: boolean
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<AiChatCopy>
+    }>(),
+    { trusted: false, labels: () => ({}) }
+  )
 
   defineSlots<{
     /** Your own view of a structured answer, in place of its JSON. */
@@ -31,6 +39,8 @@
   }>()
 
   const loaded = ref(false)
+
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const remoteUrls = computed(() => {
     const segment = props.segment
@@ -58,8 +68,10 @@
 
   const mediaWord = computed(() => {
     const type = props.segment.type
-    if (type === 'gallery') return 'image'
-    if (type === 'document') return 'document'
+    if (type === 'gallery') return copy.value.mediaImage
+    if (type === 'document') return copy.value.mediaDocument
+    if (type === 'audio') return copy.value.mediaAudio
+    if (type === 'video') return copy.value.mediaVideo
     return type
   })
 </script>
@@ -75,7 +87,7 @@
       aria-hidden="true"
     />
     <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
-      This {{ mediaWord }} loads from
+      {{ copy.mediaLoadsFrom(mediaWord) }}
       <bdi
         dir="ltr"
         class="text-(--text-default)"
@@ -83,7 +95,7 @@
       >
     </span>
     <Button
-      :label="`Load ${mediaWord}`"
+      :label="copy.loadMedia(mediaWord)"
       variant="outline"
       size="small"
       data-testid="ai-chat-media-segment__load"
@@ -139,9 +151,9 @@
       v-if="segment.part.status === 'error'"
       severity="danger"
       size="small"
-      title="The structured answer failed"
+      :title="copy.structuredFailed"
     >
-      {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
+      {{ segment.part.errorMessage || copy.structuredMismatch }}
     </Alert>
     <slot
       v-else

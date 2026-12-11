@@ -2,19 +2,33 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import { computed } from 'vue'
 
-  defineProps<{ hydrating: boolean; starters: SuggestionGroupItem[] }>()
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './ai-chat-drawer.chat-drawer-copy'
+  import { sampleWorkload } from './ai-chat-drawer.sample'
+
+  const props = withDefaults(
+    defineProps<{
+      hydrating: boolean
+      starters: SuggestionGroupItem[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, item: SuggestionGroupItem]
   }>()
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 </script>
 
 <template>
   <div
     v-if="hydrating"
     role="status"
-    aria-label="Loading the conversation"
+    :aria-label="copy.loadingConversation"
     class="flex flex-col gap-(--spacing-xl)"
   >
     <template
@@ -38,8 +52,8 @@
   >
     <EmptyState
       :heading-level="3"
-      title="Ask about storefront"
-      description="The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses."
+      :title="copy.askAbout(sampleWorkload.name)"
+      :description="copy.startDescription"
       icon="az az-ask-azion"
       size="small"
     />

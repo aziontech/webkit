@@ -555,6 +555,11 @@
    ],
    "blocks": [
     {
+     "id": "ai/ai-chat",
+     "docs": "/blocks/ai/ai-chat",
+     "guidelines": "blocks/ai/ai-chat/guidelines.md"
+    },
+    {
      "id": "ai/ai-chat-drawer",
      "docs": "/blocks/ai/ai-chat-drawer",
      "guidelines": "blocks/ai/ai-chat-drawer/guidelines.md"

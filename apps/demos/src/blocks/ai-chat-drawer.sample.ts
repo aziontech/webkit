@@ -4,6 +4,8 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
+import type { AiChatStructuredField } from './ai-chat-drawer-ai-chat-structured-fields.vue'
+
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
 const user = (id: string, text: string, time: string): AiChatMessage => ({
@@ -297,6 +299,13 @@ export interface SampleDiagnosis {
   fix?: string
 }
 
+export const sampleDiagnosisFields: AiChatStructuredField[] = [
+  { key: 'cause', label: 'Cause' },
+  { key: 'origin', label: 'Origin' },
+  { key: 'firstSeen', label: 'First seen' },
+  { key: 'fix', label: 'Fix' }
+]
+
 export const sampleMetricTools: Record<string, AiChatTool> = {
   get_workload_metrics: { title: 'Read workload metrics' }
 }
@@ -346,16 +355,6 @@ export const sampleToolViewMessages: AiChatMessage[] = [
     createdAt: at('14:12')
   }
 ]
-
-export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null {
-  if (typeof content !== 'string') return null
-  try {
-    const value: unknown = JSON.parse(content)
-    return value && typeof value === 'object' ? (value as SampleWorkloadMetrics) : null
-  } catch {
-    return null
-  }
-}
 
 const storefrontErrors: GenerativeTree = [
   {
@@ -462,3 +461,14 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
     createdAt: at('14:12')
   }
 ]
+
+export const sampleWorkload = {
+  name: 'storefront',
+  description: 'Workload · Production',
+  status: 'Errors above 30%',
+  domains: 'www.example.com, shop.example.com',
+  origin: 'api.example.com',
+  cacheHitRatio: '91%',
+  lastDeployment: 'Today, 13:58',
+  region: 'US East (Washington)'
+}

@@ -12,25 +12,31 @@
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
-  import { sampleAccessModes, sampleProviders, sampleSpeeds } from './ai-chat-drawer.sample'
+  import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './ai-chat-drawer.chat-drawer-copy'
+  import { sampleAccessModes, sampleProviders, sampleSpeeds, sampleWorkload } from './ai-chat-drawer.sample'
 
-  defineProps<{
-    state: PromptInputStatus
-    queueable: boolean
-    hydrating: boolean
-    empty: boolean
-    accept: string
-    maxFiles: number
-    maxFileSize: number
-    attachable: boolean
-    voice: boolean
-    models: PromptInputMenuOption[]
-    modes: PromptInputMenuOption[]
-    contexts: PromptInputMenuOption[]
-    tools: PromptInputMenuOption[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      state: PromptInputStatus
+      queueable: boolean
+      hydrating: boolean
+      empty: boolean
+      accept: string
+      maxFiles: number
+      maxFileSize: number
+      attachable: boolean
+      voice: boolean
+      models: PromptInputMenuOption[]
+      modes: PromptInputMenuOption[]
+      contexts: PromptInputMenuOption[]
+      tools: PromptInputMenuOption[]
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<ChatDrawerCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     submit: [event: MouseEvent | KeyboardEvent, value: string]
@@ -44,6 +50,8 @@
   const modeKey = defineModel<string>('modeKey', { required: true })
   const contextKey = defineModel<string>('contextKey', { required: true })
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
+
+  const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
   const accessKey = ref('full')
   const speedKey = ref('standard')
@@ -70,7 +78,7 @@
     :max-rows="4"
     :voice="voice"
     :voice-active="voiceActive"
-    placeholder="Ask about storefront"
+    :placeholder="copy.askAbout(sampleWorkload.name)"
     @submit="(event, { value }) => emit('submit', event, value)"
     @stop="emit('stop', $event)"
     @voice-start="
@@ -99,17 +107,17 @@
         :providers="sampleProviders"
         :models="models"
         :modes="modes"
-        mode-label="Thinking Level"
+        :mode-label="copy.thinkingLevel"
       >
         <template #footer>
           <ToggleGroup
             v-model="speedKey"
             :options="sampleSpeeds"
             size="small"
-            aria-label="Response speed"
+            :aria-label="copy.responseSpeed"
           />
           <Button
-            label="Ultracode"
+            :label="copy.ultracode"
             icon="az az-sparkles"
             :variant="ultracode ? 'secondary' : 'ghost'"
             size="small"
@@ -132,14 +140,13 @@
         v-if="contexts.length"
         v-model="contextKey"
         :options="contexts"
-        placeholder="Choose project"
+        :placeholder="copy.chooseProject"
       />
     </template>
     <template
       v-if="empty"
       #hint
-      >The AI assistant can make mistakes. Check important information before you act on
-      it.</template
+      >{{ copy.disclaimer }}</template
     >
   </PromptInput>
 </template>
