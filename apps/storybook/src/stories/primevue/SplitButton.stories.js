@@ -59,3 +59,36 @@ export const Outlined = {
     ]
   }
 };
+
+export const Sizes = {
+  render: () => ({
+    components: { SplitButton },
+    data() {
+      return {
+        items: [
+          { label: 'Update', icon: 'pi pi-refresh' },
+          { label: 'Delete', icon: 'pi pi-times' }
+        ]
+      };
+    },
+    template: `
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <SplitButton label="Small" size="small" :model="items" />
+          <SplitButton label="Small" size="small" icon="pi pi-plus" severity="secondary" :model="items" />
+          <SplitButton label="Small" size="small" icon="pi pi-plus" severity="secondary" :model="items" disabled />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <SplitButton label="Default" :model="items" />
+          <SplitButton label="Default" icon="pi pi-plus" severity="secondary" :model="items" />
+          <SplitButton label="Default" icon="pi pi-plus" severity="secondary" :model="items" disabled />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <SplitButton label="Large" size="large" :model="items" />
+          <SplitButton label="Large" size="large" icon="pi pi-plus" severity="secondary" :model="items" />
+          <SplitButton label="Large" size="large" icon="pi pi-plus" severity="secondary" :model="items" disabled />
+        </div>
+      </div>
+    `
+  })
+};
