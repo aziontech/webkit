@@ -27,7 +27,7 @@
 <template>
   <div
     data-block="auth/auth-sign-in"
-    class="flex h-(--demo-viewport-height) flex-col overflow-hidden bg-(--bg-canvas)"
+    class="flex h-dvh flex-col overflow-hidden bg-(--bg-canvas)"
   >
     <AppHeader
       :aria-label="labels.console"

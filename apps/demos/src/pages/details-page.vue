@@ -10,7 +10,7 @@
     type ResourceDetailResource,
     type ResourceDetailTab
   } from '../blocks/resource-detail.vue'
-  import ResourceNotFound from '../components/resource-not-found.vue'
+  import ResourceNotFound from '../blocks/resource-detail-resource-not-found.vue'
   import { findResource } from '../lib/store'
 
   const route = useRoute()
@@ -70,6 +70,8 @@
   />
   <ResourceNotFound
     v-else
-    :id="String(route.params.id)"
+    :name="String(route.params.id)"
+    resources-href="/app/resources"
+    :show-breadcrumb="false"
   />
 </template>

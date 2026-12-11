@@ -14,6 +14,7 @@
 
 <template>
   <CheckInbox
+    class="max-h-(--demo-viewport-height)"
     :email="email"
     home-href="/"
     docs-href="/docs"

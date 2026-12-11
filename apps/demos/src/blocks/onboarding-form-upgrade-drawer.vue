@@ -17,7 +17,8 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
-  import { pricingLinks } from './onboarding-form.onboarding-form-data'
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
+  import { pricingLinksOf } from './onboarding-form.onboarding-form-data'
   import type {
     OnboardingFormAddress,
     OnboardingFormBillingPeriod,
@@ -25,11 +26,17 @@
   } from './onboarding-form.vue'
   import UpgradeAddressCard from './onboarding-form-upgrade-address-card.vue'
   import UpgradeChargeCard from './onboarding-form-upgrade-charge-card.vue'
-  import UpgradePaymentCard, {
-    type OnboardingFormCard
-  } from './onboarding-form-upgrade-payment-card.vue'
+  import UpgradePaymentCard, { type OnboardingFormCard } from './onboarding-form-upgrade-payment-card.vue'
 
-  const props = defineProps<{ open: boolean; upgrade: OnboardingFormPlan | undefined }>()
+  const props = withDefaults(
+    defineProps<{
+      open: boolean
+      upgrade: OnboardingFormPlan | undefined
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ 'update:open': [open: boolean]; confirm: [] }>()
 
@@ -43,6 +50,8 @@
     }
   )
 
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const pricingLinks = computed(() => pricingLinksOf(copy.value))
   const upgradeFeatures = computed(() => props.upgrade?.features ?? [])
   const charge = computed(() => props.upgrade?.charge?.[period.value] ?? null)
 
@@ -51,8 +60,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Upgrade',
-    group: 'Drawer',
+    label: copy.value.upgrade,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => props.open,
     handler: () => formEl.value?.requestSubmit()
@@ -70,12 +79,12 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="upgrade ? 'Upgrade to ' + upgrade.name : 'Upgrade'"
+        :aria-label="upgrade ? copy.upgradeTo(upgrade.name) : copy.upgrade"
         novalidate
         @submit.prevent="emit('confirm')"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Upgrade to {{ upgrade?.name }}</DrawerTitle>
+          <DrawerTitle>{{ copy.upgradeTo(upgrade?.name ?? '') }}</DrawerTitle>
         </PanelHeader>
 
         <PanelBody>
@@ -90,7 +99,7 @@
                 <h3
                   class="flex shrink-0 items-center px-(--spacing-xs) text-label-lg text-(--text-default) lg:py-(--spacing-sm)"
                 >
-                  What's included
+                  {{ copy.included }}
                 </h3>
 
                 <div class="px-(--spacing-xs)">
@@ -120,14 +129,19 @@
               <UpgradeChargeCard
                 v-model:period="period"
                 :charge="charge"
+                :labels="labels"
               />
 
               <UpgradePaymentCard
                 v-model:card="card"
                 v-model:editing="editing"
+                :labels="labels"
               />
 
-              <UpgradeAddressCard v-model:address="address" />
+              <UpgradeAddressCard
+                v-model:address="address"
+                :labels="labels"
+              />
             </div>
           </div>
         </PanelBody>
@@ -140,7 +154,7 @@
               <Button
                 class="w-full"
                 type="button"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="emit('update:open', false)"
@@ -154,7 +168,7 @@
                 type="submit"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Upgrade
+                {{ copy.upgrade }}
                 <Kbd
                   meta
                   key-name="enter"

@@ -1254,6 +1254,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/lib/url.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/lib/when-mounted.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-collection/use-collection.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-color-mode/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-color-mode/use-color-mode.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-controllable/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-controllable/use-controllable.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-dialog-trigger/index.ts";

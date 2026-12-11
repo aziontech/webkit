@@ -6,7 +6,6 @@
   import { useRoute } from 'vue-router'
 
   import DemoBar from './components/demo-bar.vue'
-  import { announcement } from './lib/pages'
   import { catalogs, settings } from './lib/settings'
 
   const route = useRoute()
@@ -24,14 +23,6 @@
     <RouterView />
     <ShortcutsDialog v-if="focused" />
     <DemoBar />
-    <div class="relative overflow-hidden">
-      <p
-        class="sr-only"
-        aria-live="polite"
-      >
-        {{ announcement }}
-      </p>
-    </div>
     <Toaster position="bottom-end" />
   </ConfigProvider>
 </template>

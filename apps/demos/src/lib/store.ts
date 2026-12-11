@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 export type Resource = {
   id: string
@@ -14,6 +14,8 @@ export type Resource = {
   dnssec: boolean
   deployed: boolean
 }
+
+export const account = reactive({ name: 'Amy Chen', email: 'amy.chen@example.com' })
 
 const OWNERS = ['Amy Chen', 'Ben Carter', 'Chloe Park', 'David Kim', 'Ella Grant', 'Frank Miller']
 

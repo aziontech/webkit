@@ -39,6 +39,7 @@
 
 <template>
   <OnboardingForm
+    class="max-h-(--demo-viewport-height)"
     v-model:step="step"
     :default-values="defaultValues"
     :loading="creating"

@@ -1,5 +1,4 @@
 import type { ConsoleLayoutNavGroup } from '@aziontech/ui/console-layout-root'
-import { reactive } from 'vue'
 
 export const navigation: ConsoleLayoutNavGroup[] = [
   {
@@ -54,4 +53,10 @@ export const navigation: ConsoleLayoutNavGroup[] = [
   }
 ]
 
-export const account = reactive({ name: 'Amy Chen', email: 'amy.chen@example.com' })
+export const ACCOUNT_ROUTES = {
+  profile: '/app/profile',
+  settings: '/app/settings',
+  'api-keys': '/app/settings/api-keys',
+  upgrade: '/app/onboarding/plan',
+  logout: '/app/onboarding'
+} as const

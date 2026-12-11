@@ -7,8 +7,6 @@ import demo from './routes/demo'
 import docs from './routes/docs'
 import site from './routes/site'
 
-export { navigated } from './lib/pages'
-
 const routes: RouteRecordRaw[] = [...demo, ...app, ...auth, ...site, ...docs]
 
 export const router = createRouter({

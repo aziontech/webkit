@@ -34,7 +34,11 @@ import type {
   CannedResponsesResponse,
   CannedResponsesValues
 } from '../blocks/settings-canned-responses.vue'
-import { sampleAgents as inboxAgents, sampleTicketsOf } from '../blocks/view-ticket-inbox.sample'
+import {
+  sampleAgents as inboxAgents,
+  sampleNow,
+  sampleTicketsOf
+} from '../blocks/view-ticket-inbox.sample'
 import type {
   TicketInboxBulkPayload,
   TicketInboxChannel,
@@ -45,8 +49,14 @@ import type {
 
 type Priority = TicketInboxTicket['priority']
 
-export const SUPPORT_NOW = new Date(Date.UTC(2026, 10, 10, 12))
-const SUPPORT_AGENT = 'Jane Doe'
+export const SUPPORT = {
+  agent: 'Jane Doe',
+  account: 'Acme Inc.',
+  inbox: 'support@example.com',
+  firstTicketId: 4839
+} as const
+
+export const SUPPORT_NOW = sampleNow
 
 const HOUR = 3_600_000
 
@@ -88,7 +98,7 @@ function firstMessage(ticket: TicketInboxTicket, body: string, sentAt: Date): De
     from: 'customer',
     channel: CHANNELS[ticket.channel],
     sentAt,
-    to: ['support@example.com'],
+    to: [SUPPORT.inbox],
     cc: [],
     body,
     quoted: '',
@@ -185,7 +195,7 @@ const presenceOf = (name: string): AvatarPresence | '' =>
 const OPEN: TicketInboxStatus[] = ['New', 'Open', 'Pending', 'On hold']
 
 const VIEWS: Array<[string, string, (ticket: TicketInboxTicket) => boolean]> = [
-  ['my-open', 'My open tickets', (t) => t.assignee === SUPPORT_AGENT && OPEN.includes(t.status)],
+  ['my-open', 'My open tickets', (t) => t.assignee === SUPPORT.agent && OPEN.includes(t.status)],
   ['unassigned', 'Unassigned', (t) => t.assignee === '' && OPEN.includes(t.status)],
   [
     'overdue',
@@ -240,7 +250,7 @@ function activity(title: string, icon = ''): DetailTicketActivity {
     id: nextId('a'),
     day: 'Today',
     title,
-    actor: SUPPORT_AGENT,
+    actor: SUPPORT.agent,
     time: SUPPORT_NOW,
     severity: 'neutral',
     icon
@@ -287,7 +297,7 @@ export function setStatus(id: string, status: TicketInboxStatus) {
       : {
           status,
           slaDueAt: slaFor(status, ticket.slaDueAt),
-          messages: [...ticket.messages, event(`${SUPPORT_AGENT} changed the status to ${status}`)],
+          messages: [...ticket.messages, event(`${SUPPORT.agent} changed the status to ${status}`)],
           activity: [activity(`Status changed to ${status}`), ...ticket.activity]
         }
   )
@@ -338,7 +348,7 @@ export function sendMessage(id: string, payload: DetailTicketSendPayload) {
       {
         id: nextId('m'),
         type: note ? 'note' : 'reply',
-        author: SUPPORT_AGENT,
+        author: SUPPORT.agent,
         from: 'agent',
         channel: note ? '' : 'email',
         sentAt: SUPPORT_NOW,
@@ -368,7 +378,7 @@ function mergeTickets(targetId: string, sourceIds: string[]) {
     tags: [...new Set([...ticket.tags, ...sources.flatMap((source) => source.tags)])],
     messages: [
       ...ticket.messages,
-      ...sources.map((source) => event(`${SUPPORT_AGENT} merged #${source.id} into this ticket`))
+      ...sources.map((source) => event(`${SUPPORT.agent} merged #${source.id} into this ticket`))
     ],
     activity: [
       ...sources.map((source) => activity(`Ticket #${source.id} merged`)),
@@ -424,7 +434,9 @@ export function contactsOf(): CreateTicketContact[] {
 
 export function createTicket({ ticket: values }: CreateTicketPayload): SupportTicket {
   const customer = ensureCustomer(values.requester)
-  const id = String(Math.max(...tickets.value.map((ticket) => Number(ticket.id)), 4839) + 1)
+  const id = String(
+    Math.max(...tickets.value.map((ticket) => Number(ticket.id)), SUPPORT.firstTicketId) + 1
+  )
   const assignee = createAgents.find((agent) => agent.id === values.assigneeId)?.name ?? ''
   const group = createGroups.find((item) => item.id === values.groupId)?.name ?? ''
   const channel: TicketInboxChannel = values.channel || 'Email'
@@ -458,8 +470,8 @@ export function createTicket({ ticket: values }: CreateTicketPayload): SupportTi
     activity: [
       {
         ...createdActivity(base, SUPPORT_NOW),
-        title: `Ticket created by ${SUPPORT_AGENT}`,
-        actor: SUPPORT_AGENT
+        title: `Ticket created by ${SUPPORT.agent}`,
+        actor: SUPPORT.agent
       }
     ]
   }
@@ -572,7 +584,7 @@ export function addCustomerNote(id: string, body: string) {
           ...customer,
           notes: [
             ...customer.notes,
-            { id: nextId('note'), author: SUPPORT_AGENT, at: SUPPORT_NOW.toISOString(), body }
+            { id: nextId('note'), author: SUPPORT.agent, at: SUPPORT_NOW.toISOString(), body }
           ]
         }
       : customer
@@ -589,9 +601,9 @@ export function responsesFor(ticket: SupportTicket): DetailTicketResponse[] {
     'ticket.requester.name': ticket.requester,
     'ticket.requester.first_name': firstName(ticket.requester),
     'ticket.requester.email': ticket.requesterEmail,
-    'agent.name': SUPPORT_AGENT,
-    'agent.signature': `${SUPPORT_AGENT}\nAcme support`,
-    'account.name': 'Acme Inc.'
+    'agent.name': SUPPORT.agent,
+    'agent.signature': `${SUPPORT.agent}\nAcme support`,
+    'account.name': SUPPORT.account
   }
   return responses.value.map((response) => ({
     key: response.id,

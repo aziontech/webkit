@@ -1,4 +1,8 @@
-import type { OnboardingFormAddress, OnboardingFormBillingPeriod } from './onboarding-form.vue'
+import type { OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
+import type {
+  OnboardingFormAddress,
+  OnboardingFormBillingPeriod
+} from './onboarding-form.vue'
 
 /** One organization mark the first step offers. */
 export interface Accent {
@@ -8,50 +12,52 @@ export interface Accent {
   colors: string[]
 }
 
-export const accents: Accent[] = [
+const ACCENTS: { value: string; key: keyof OnboardingFormCopy; colors: string[] }[] = [
   {
     value: 'orange',
-    label: 'Orange',
-    ariaLabel: 'Orange mark',
+    key: 'accentOrange',
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
     value: 'yellow',
-    label: 'Yellow',
-    ariaLabel: 'Yellow mark',
+    key: 'accentYellow',
     colors: ['var(--warning)', 'var(--warning)', 'var(--warning-mark)']
   },
   {
     value: 'red',
-    label: 'Red',
-    ariaLabel: 'Red mark',
+    key: 'accentRed',
     colors: ['var(--danger)', 'var(--danger)', 'var(--danger-mark)']
   },
   {
     value: 'green',
-    label: 'Green',
-    ariaLabel: 'Green mark',
+    key: 'accentGreen',
     colors: ['var(--success)', 'var(--success)', 'var(--success-mark)']
   },
   {
     value: 'blue',
-    label: 'Blue',
-    ariaLabel: 'Blue mark',
+    key: 'accentBlue',
     colors: ['var(--info)', 'var(--info)', 'var(--info-mark)']
   },
   {
     value: 'violet',
-    label: 'Violet',
-    ariaLabel: 'Violet mark',
+    key: 'accentViolet',
     colors: ['var(--chart-series-3)', 'var(--chart-series-3)', 'var(--chart-series-8)']
   },
   {
     value: 'gray',
-    label: 'Gray',
-    ariaLabel: 'Gray mark',
+    key: 'accentGray',
     colors: ['var(--bg-selected)', 'var(--text-muted)', 'var(--text-disabled)']
   }
 ]
+
+export const accentColorsOf = (value: string) =>
+  (ACCENTS.find((item) => item.value === value) ?? ACCENTS[0])?.colors ?? []
+
+export const accentsOf = (copy: OnboardingFormCopy): Accent[] =>
+  ACCENTS.map(({ value, key, colors }) => {
+    const label = copy[key] as string
+    return { value, label, ariaLabel: copy.accentAriaLabel(label), colors }
+  })
 
 export const accountInitials = (name: string) => {
   const words = String(name ?? '')
@@ -63,20 +69,16 @@ export const accountInitials = (name: string) => {
   return first.slice(0, 2).toUpperCase()
 }
 
-export const pricingLinks = [
-  {
-    label: 'Learn more about pricing',
-    href: 'https://example.com/pricing'
-  },
-  {
-    label: 'Compare plans',
-    href: 'https://example.com/pricing#comparison'
-  }
+export const pricingLinksOf = (copy: OnboardingFormCopy) => [
+  { label: copy.learnPricing, href: 'https://example.com/pricing' },
+  { label: copy.comparePlans, href: 'https://example.com/pricing#comparison' }
 ]
 
-export const periods: { value: OnboardingFormBillingPeriod; label: string }[] = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'yearly', label: 'Yearly' }
+export const periodsOf = (
+  copy: OnboardingFormCopy
+): { value: OnboardingFormBillingPeriod; label: string }[] => [
+  { value: 'monthly', label: copy.monthly },
+  { value: 'yearly', label: copy.yearly }
 ]
 
 export const blankAddress: OnboardingFormAddress = {
@@ -95,20 +97,21 @@ export const blankCard = {
   code: ''
 }
 
-export const usageOptions = [
-  { value: 'personal', label: 'Personal' },
-  { value: 'work', label: 'Work' },
-  { value: 'study', label: 'Study' }
+export const usageOptionsOf = (copy: OnboardingFormCopy) => [
+  { value: 'personal', label: copy.usagePersonal },
+  { value: 'work', label: copy.usageWork },
+  { value: 'study', label: copy.usageStudy }
 ]
-export const roleOptions = [
-  { value: 'software_developer', label: 'Software developer' },
-  { value: 'devops_engineer', label: 'DevOps engineer' },
-  { value: 'infrastructure_analyst', label: 'Infrastructure analyst' },
-  { value: 'network_engineer', label: 'Network engineer' },
-  { value: 'security_specialist', label: 'Security specialist' },
-  { value: 'data_engineer', label: 'Data engineer' },
-  { value: 'ai_ml_engineer', label: 'AI/ML engineer' },
-  { value: 'iot_engineer', label: 'IoT engineer' },
-  { value: 'team_lead', label: 'Team lead' },
-  { value: 'other', label: 'Other' }
+
+export const roleOptionsOf = (copy: OnboardingFormCopy) => [
+  { value: 'software_developer', label: copy.roleSoftwareDeveloper },
+  { value: 'devops_engineer', label: copy.roleDevopsEngineer },
+  { value: 'infrastructure_analyst', label: copy.roleInfrastructureAnalyst },
+  { value: 'network_engineer', label: copy.roleNetworkEngineer },
+  { value: 'security_specialist', label: copy.roleSecuritySpecialist },
+  { value: 'data_engineer', label: copy.roleDataEngineer },
+  { value: 'ai_ml_engineer', label: copy.roleAiMlEngineer },
+  { value: 'iot_engineer', label: copy.roleIotEngineer },
+  { value: 'team_lead', label: copy.roleTeamLead },
+  { value: 'other', label: copy.roleOther }
 ]

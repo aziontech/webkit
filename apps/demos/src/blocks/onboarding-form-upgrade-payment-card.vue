@@ -6,7 +6,9 @@
   import Input from '@aziontech/ui/input'
   import PaymentBrand from '@aziontech/ui/payment-brand'
   import Select from '@aziontech/ui/select'
+  import { computed } from 'vue'
 
+  import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './onboarding-form.onboarding-form-copy'
   import { blankCard } from './onboarding-form.onboarding-form-data'
   import { countryOptions } from './onboarding-form.sample'
 
@@ -26,8 +28,18 @@
     code: string
   }
 
+  const props = withDefaults(
+    defineProps<{
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<OnboardingFormCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
   const card = defineModel<OnboardingFormCard>('card', { required: true })
   const editing = defineModel<boolean>('editing', { required: true })
+
+  const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
   const startEditing = () => {
     Object.assign(card.value, blankCard)
@@ -46,7 +58,7 @@
 
 <template>
   <Card
-    title="Payment method"
+    :title="copy.paymentMethod"
     :padded="false"
   >
     <template #default>
@@ -57,10 +69,10 @@
         >
           <PaymentBrand brand="visa" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            Ending in {{ card.last4 }}
+            {{ copy.endingIn(card.last4) }}
           </p>
           <Button
-            label="Change"
+            :label="copy.change"
             variant="outline"
             size="small"
             @click="startEditing"
@@ -69,25 +81,25 @@
 
         <template v-else>
           <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-            <legend class="sr-only">Payment method</legend>
+            <legend class="sr-only">{{ copy.paymentMethod }}</legend>
 
             <Field>
-              <Field.Label>Cardholder name</Field.Label>
+              <Field.Label>{{ copy.holder }}</Field.Label>
               <Input
                 v-model="card.holder"
                 name="cardholderName"
                 size="large"
-                placeholder="Jane A. Doe"
+                :placeholder="copy.holderPlaceholder"
                 autocomplete="cc-name"
               />
             </Field>
 
             <Field>
-              <Field.Label>Country or region</Field.Label>
+              <Field.Label>{{ copy.cardCountry }}</Field.Label>
               <Select
                 :options="countryOptions"
                 v-model="card.country"
-                placeholder="Select an option"
+                :placeholder="copy.selectOption"
                 size="large"
               >
                 <Select.Trigger />
@@ -96,7 +108,7 @@
             </Field>
 
             <Field>
-              <Field.Label>Card number</Field.Label>
+              <Field.Label>{{ copy.cardNumber }}</Field.Label>
               <Input
                 v-model="card.number"
                 name="cardNumber"
@@ -109,19 +121,19 @@
 
             <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
               <Field>
-                <Field.Label>Expiration date</Field.Label>
+                <Field.Label>{{ copy.expiry }}</Field.Label>
                 <Input
                   v-model="card.expiry"
                   name="cardExpiry"
                   size="large"
-                  placeholder="MM / YY"
+                  :placeholder="copy.expiryPlaceholder"
                   autocomplete="cc-exp"
                   inputmode="numeric"
                 />
-                <Field.Description>Month and year, as MM/YY.</Field.Description>
+                <Field.Description>{{ copy.expiryHint }}</Field.Description>
               </Field>
               <Field>
-                <Field.Label>Security code</Field.Label>
+                <Field.Label>{{ copy.code }}</Field.Label>
                 <Input
                   v-model="card.code"
                   name="cardSecurityCode"
@@ -130,14 +142,14 @@
                   autocomplete="cc-csc"
                   inputmode="numeric"
                 />
-                <Field.Description>3 or 4 digits on the back.</Field.Description>
+                <Field.Description>{{ copy.codeHint }}</Field.Description>
               </Field>
             </div>
 
             <Alert
               severity="info"
               size="small"
-              label="Sensitive data is handled by a PCI-compliant payment partner."
+              :label="copy.pciNotice"
             />
           </fieldset>
 
@@ -145,7 +157,7 @@
             <div class="w-full sm:w-fit">
               <Button
                 class="w-full"
-                label="Cancel"
+                :label="copy.cancel"
                 variant="outline"
                 size="medium"
                 @click="editing = false"
@@ -154,7 +166,7 @@
             <div class="w-full sm:w-fit">
               <Button
                 class="w-full"
-                label="Update"
+                :label="copy.update"
                 variant="primary"
                 size="medium"
                 @click="updateCard"

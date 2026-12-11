@@ -20,6 +20,7 @@
 
 <template>
   <MfaCode
+    class="max-h-(--demo-viewport-height)"
     :account="account"
     :other-account-href="AUTH_PATHS.signIn"
     home-href="/"

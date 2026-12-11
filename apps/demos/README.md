@@ -72,10 +72,11 @@ its title in `meta.title` (a string, or a function of the route for a title that
 page.
 
 `src/app.vue` is the root: `ConfigProvider`, the `RouterView`, the demo bar and the toaster. Each area
-brings its own shell as a parent route. `/app` renders `src/components/console-shell.vue`, the
-`shell/shell-console` block: it composes `ConsoleLayout` once around its `RouterView` with the demo's
-navigation (`src/lib/navigation.ts`), the breadcrumbs from the route meta, the ⌘K palette (recent
-resources, Create resource, Switch theme) and the account menu. Every browse route (list, detail,
+brings its own shell as a parent route. `/app` renders `src/components/console-shell.vue`, which
+renders the clean `shell/shell-console` copy (`src/blocks/shell-console.vue`) once around its
+`RouterView` and only wires it: the demo's navigation (`src/lib/navigation.ts`), the breadcrumbs
+from the route meta, the Create menu, the account menu entries, the ⌘K palette's recent resources
+and, on the Agent routes, the block's `agent-history` part in the rail. Every browse route (list, detail,
 edit, deploy, settings, assistant) is a child of that route and renders only its page body; the
 detail, edit and deploy pages set their own trail with `ConsoleLayout.Breadcrumb`. The focused flows
 (create, create ticket and the onboarding steps) carry `meta: { shell: 'focused' }` and sit beside
@@ -133,7 +134,6 @@ Content changes in the copies (`npx @aziontech/ui diff <file>`):
   `auth-sign-in-mfa-code-card.vue` the `account`, emitting `verified`; the variants pass the hrefs.
 - `auth-sign-in.vue` clears the password error on Forgot your password?, so a 401 before a reset is
   gone when the reset returns to the password step.
-- `auth-sign-in-sign-in-frame.vue` stops above the demo bar (`h-(--demo-viewport-height)`).
 - `shell-docs.vue` takes its data as props (the sample is removed), passes a `search` slot and
   `search-select` through, and binds the theme and language with `v-model`; the Landing, Article
   and Reference copies point their main links and pagers at the four pages, and Reference reads as
@@ -159,7 +159,7 @@ When a flow changes, change its task in the same commit; a new flow gets a task.
 
 ```bash
 cd apps/demos
-node ../../packages/ui/src/cli/cli.js add shell/shell-console --dest src/components/console-shell.vue
+node ../../packages/ui/src/cli/cli.js add shell/shell-console --dest src/blocks
 node ../../packages/ui/src/cli/cli.js add view/view-table --dest src/blocks
 node ../../packages/ui/src/cli/cli.js add account/account-onboarding-form --dest src/blocks
 # … one `add` per block in the table above
@@ -171,11 +171,11 @@ renders are dropped with `remove <path>`. The blocks take their data as props an
 user did as events, so most copies change only their imports, re-sorted for the app's lint. The
 content changes, which `npx @aziontech/ui diff <file>` lists:
 
-- `create-page` names the resource flow (breadcrumb, title, copy), takes the signed-in account and
-  stops above the demo bar, like `create-ticket` and `onboarding-form` (`h-(--demo-viewport-height)`).
-- `create-page`, `create-ticket` and `onboarding-form` play their `animate-page-enter` only after an
-  in-app navigation, never on the first load: `<main>` sets `data-navigated` from the router's
-  `navigated` flag (`src/router.ts`), as the docs shell does (R4-BA-6).
+- `create-page`, `create-ticket`, `onboarding-form` and the sign-in frame are clean copies. The
+  page that renders one passes `class="max-h-(--demo-viewport-height)"` to its root, so it stops
+  above the demo bar, and its links (`home-href`, `list-href`, `tickets-href`); the create page's
+  resource wording comes from `labels` (F12-DS-6, F12-DS-7). The sign-in, sign-up, check inbox and
+  two-step pages pass the class to the frame's screens; the invite page does not yet.
 - `settings-form` is the Preferences page: the General band (full name and email) is dropped, since
   `/profile` owns them, the page is titled Preferences and its first band Time and language.
 - `table-view` hands Delete to the page, which opens the shared delete dialog route, so the copy
@@ -193,13 +193,12 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
   block's `use-state-async-submit.ts`, which toasts on its own and closes the toast when the page
   unmounts.
 - The `ai-chat` copies call the assistant the Agent, and the chat history lives in the shell's
-  side menu (`src/components/copilot-history.vue`): the pages pass `:history="false"`, and the copy
-  drops the history part it then never renders.
-- `create-ticket`'s header shows the demo account.
+  side menu (the `shell-console` `agent-history` part): the pages pass `:history="false"`, and the
+  copy drops the history part it then never renders.
 - `ai-chat-drawer` changes only the order of its imports; `src/pages/ai-chat-drawer-page.vue` starts it closed and
   passes it the assistant's model, tools and views.
-- `src/components/console-shell.vue`, the `shell/shell-console` shell, renders the `/app` routes with the
-  demo's navigation and the Agent rail; it is the demo's own shell and keeps only the block's layout.
+- Unknown records render blocks too: a resource the `detail-resource` `resource-not-found` part,
+  a ticket or customer `state/state-error-page`.
 - The copies link to the console pages under `/app` (`/app/resources/:id`, `/app/network-lists/:id`).
 
 The ticket links of the support blocks point at `/tickets` and `/tickets/:id`, which the router

@@ -1,4 +1,5 @@
-import { nextTick, ref } from 'vue'
+import { useAnnouncer } from '@aziontech/ui/use-announcer'
+import { nextTick } from 'vue'
 import type { RouteLocationNormalized, Router, RouteRecordRaw } from 'vue-router'
 
 type PageTitle = string | ((route: RouteLocationNormalized) => string | Promise<string>)
@@ -14,9 +15,7 @@ declare module 'vue-router' {
 
 const SITE = 'Azion'
 
-export const announcement = ref('')
-
-export const navigated = ref(false)
+const { announce, prepare } = useAnnouncer()
 
 const notFound: RouteRecordRaw = {
   path: '/:path(.*)*',
@@ -73,15 +72,7 @@ function focusElement(target: HTMLElement | null): boolean {
   if (!target) return false
   if (!target.hasAttribute('tabindex')) {
     target.setAttribute('tabindex', '-1')
-    target.classList.add('focus:outline-none')
-    target.addEventListener(
-      'blur',
-      () => {
-        target.removeAttribute('tabindex')
-        target.classList.remove('focus:outline-none')
-      },
-      { once: true }
-    )
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
   }
   target.focus({ preventScroll: true })
   return true
@@ -104,17 +95,14 @@ export function focusLink(href: string) {
 }
 
 export function watchPages(router: Router) {
-  router.beforeEach((_to, from) => {
-    if (from.matched.length > 0) navigated.value = true
-  })
+  prepare()
   router.afterEach(async (to, from, failure) => {
     if (failure) return
     document.title = await pageTitle(to)
     if (from.matched.length === 0 || samePage(to, from) || pageOf(to)?.dialog) return
     await nextTick()
     globalThis.requestAnimationFrame(() => {
-      announcement.value = ''
-      if (pageTookFocus() || !focusPage()) announcement.value = document.title
+      if (pageTookFocus() || !focusPage()) announce(document.title)
     })
   })
 }

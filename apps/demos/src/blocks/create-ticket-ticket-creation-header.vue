@@ -4,27 +4,51 @@
   import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import IconButton from '@aziontech/ui/icon-button'
+  import { computed } from 'vue'
+
+  import { TICKET_COPY, type TicketCopy } from './create-ticket.ticket-copy'
+
+  export interface TicketCreationHeaderProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
+    /** Where the brand links, the console home. */
+    homeHref?: string
+    /** Where the breadcrumb's Tickets crumb links, the ticket inbox. */
+    ticketsHref?: string
+  }
+
+  const props = withDefaults(defineProps<TicketCreationHeaderProps>(), {
+    labels: () => ({}),
+    homeHref: '/home',
+    ticketsHref: '/tickets'
+  })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
+    account: [event: MouseEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Tickets', href: '/tickets' }, { label: 'Create ticket' }]
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
+  const breadcrumb = computed(() => [
+    { label: copy.value.breadcrumbTickets, href: props.ticketsHref },
+    { label: copy.value.title }
+  ])
 </script>
 
 <template>
-  <AppHeader aria-label="Console">
+  <AppHeader :aria-label="copy.headerLabel">
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to tickets"
+        :aria-label="copy.backToTickets"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
-        href="/home"
-        aria-label="Azion home"
+        :href="homeHref"
+        :aria-label="copy.brandHome"
       >
         <Brand
           variant="default"
@@ -38,8 +62,9 @@
     <AppHeader.Center />
     <AppHeader.End>
       <AppHeaderAccount
-        name="Amy Chen"
-        aria-label="Account settings"
+        :name="copy.account"
+        :aria-label="copy.accountSettings"
+        @click="(event: MouseEvent) => emit('account', event)"
       />
     </AppHeader.End>
   </AppHeader>

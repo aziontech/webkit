@@ -7,6 +7,8 @@
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './create-ticket.ticket-copy'
+
   export interface TicketDescriptionFieldProps {
     /** The agents the @ menu offers. */
     mentions: MarkdownEditorMention[]
@@ -14,12 +16,17 @@
     disabled?: boolean
     /** Why the description is missing; empty when valid. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  withDefaults(defineProps<TicketDescriptionFieldProps>(), {
+  const props = withDefaults(defineProps<TicketDescriptionFieldProps>(), {
     disabled: false,
-    error: ''
+    error: '',
+    labels: () => ({})
   })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const description = defineModel<string>({ default: '' })
   const attachments = defineModel<File[]>('attachments', { default: () => [] })
@@ -42,14 +49,14 @@
   <SettingsRow
     required
     variant="stacked"
-    title="Description"
-    description="What the customer asked, in their words where you can. Type @ to mention a teammate."
+    :title="copy.descriptionLabel"
+    :description="copy.descriptionDescription"
   >
     <div class="flex w-full flex-col gap-(--spacing-xs)">
       <MarkdownEditor
         id="create-ticket-description"
         v-model="description"
-        aria-label="Description"
+        :aria-label="copy.descriptionLabel"
         :mentions="mentions"
         :min-rows="6"
         :disabled="disabled"
@@ -61,7 +68,7 @@
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-xs)">
             <IconButton
               icon="az az-paperclip"
-              aria-label="Attach files"
+              :aria-label="copy.attachFiles"
               variant="ghost"
               size="medium"
               :disabled="disabled"
@@ -72,7 +79,7 @@
               :items="items"
               orientation="horizontal"
               :readonly="disabled"
-              aria-label="Attachments"
+              :aria-label="copy.attachments"
               class="min-w-0 flex-1"
               @remove="(_event, { index }) => remove(index)"
             />

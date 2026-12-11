@@ -26,6 +26,7 @@
 
 <template>
   <SignUp
+    class="max-h-(--demo-viewport-height)"
     :loading="loading"
     home-href="/"
     docs-href="/docs"

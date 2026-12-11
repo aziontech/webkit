@@ -88,6 +88,7 @@
 
 <template>
   <AuthSignIn
+    class="max-h-(--demo-viewport-height)"
     v-model:step="step"
     :loading="loading"
     :error="error"

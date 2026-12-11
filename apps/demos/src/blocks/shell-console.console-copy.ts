@@ -1,0 +1,77 @@
+export const CONSOLE_COPY = {
+  create: 'Create',
+  agent: 'Agent',
+  agentChats: 'Agent chats',
+
+  recents: 'Recents',
+  actions: 'Actions',
+  createApplication: 'Create application',
+  switchTheme: 'Switch theme',
+
+  accountSettings: 'Account settings',
+  personalTokens: 'Personal tokens',
+  theme: 'Theme',
+  themeSystem: 'System',
+  themeDark: 'Dark',
+  themeLight: 'Light',
+  docs: 'Docs',
+  logOut: 'Log out',
+  upgradeToPro: 'Upgrade to Pro',
+  systemsOperational: 'All systems operational',
+
+  pageTitle: 'Applications',
+  pageDescription: 'Build, deploy, and manage your applications.',
+  documentation: 'Documentation',
+  documentationNewTab: 'Documentation (opens in a new tab)',
+  pageBodyPlaceholder: 'The page body: view/view-table',
+
+  switchAccount: 'Switch account',
+  switchAccountShortcut: (shortcut: string) => `Switch account (${shortcut})`,
+  accountTrigger: (name: string) => `Account: ${name}. Switch account`,
+  switchAccountDescription:
+    'Pick the account to work in. Search matches a name, an ID or a client ID.',
+  searchAccounts: 'Search accounts',
+  retry: 'Retry',
+  currentAccountLine: (id: string, clientId: string) =>
+    `Current · ID ${id} · Client ID ${clientId}`,
+  alreadyOnAccount: (name: string) => `You are already on ${name}.`,
+  switchedToAccount: (name: string) => `Switched to ${name}.`,
+  accountIds: (id: string, clientId: string) => `ID ${id} · Client ID ${clientId}`,
+
+  accounts: 'Accounts',
+  columnName: 'Name',
+  columnType: 'Type',
+  columnId: 'ID',
+  columnClientId: 'Client ID',
+  expandAccount: (name: string) => `Expand ${name}`,
+  collapseAccount: (name: string) => `Collapse ${name}`,
+  currentTag: 'Current',
+  noAccountsTitle: 'No accounts match your search',
+  noAccountsDescription: (query: string) => `Nothing in this tree matches “${query}”.`,
+  clearSearch: 'Clear search',
+
+  switchEnvironment: 'Switch environment',
+  noEnvironments: (query: string) => `No environments match “${query}”.`,
+  searchEnvironments: 'Search environments',
+  environments: 'Environments',
+  addEnvironment: 'Add environment',
+  policySingle: 'Single',
+  policyVersioned: 'Versioned',
+
+  notificationList: 'Notification list',
+  notifications: 'Notifications',
+  unreadCount: (count: number) => `${count} unread`,
+  markAllRead: 'Mark all as read',
+  clearAll: 'Clear all',
+  unreadPrefix: 'Unread: ',
+  newTag: 'New',
+  edit: 'Edit',
+  redeploy: 'Redeploy',
+  showOlder: (count: number) => `Show ${count} older`,
+  notificationsCleared: 'Notifications cleared.',
+  undo: 'Undo',
+  caughtUpTitle: 'You are all caught up',
+  caughtUpDescription: 'Deploys, invitations and alerts for this account show up here.'
+}
+
+export type ConsoleCopy = typeof CONSOLE_COPY

@@ -21,14 +21,14 @@
     />
     <script>
       ;(function () {
+        var root = document.documentElement
+        var mode
         try {
-          var params = new URLSearchParams(location.search)
-          var stored = params.get('theme') || localStorage.getItem('azion-ui-demos:theme')
-          if (stored !== 'light' && stored !== 'dark')
-            stored = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          var root = document.documentElement
-          root.dataset.theme = stored
+          mode =
+            new URLSearchParams(location.search).get('theme') ||
+            localStorage.getItem('azion-ui-color-mode')
         } catch (e) {}
+        root.setAttribute('data-theme', mode === 'light' || mode === 'dark' ? mode : 'system')
       })()
     </script>
   </head>

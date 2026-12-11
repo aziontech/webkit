@@ -1,9 +1,10 @@
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { type ColorMode, type ResolvedColorMode, useColorMode } from '@aziontech/ui/use-color-mode'
+import { reactive, shallowRef, watch } from 'vue'
 
 type Catalog = (typeof import('@aziontech/ui/locales/pt-BR'))['ptBR']
 
-export type Theme = 'dark' | 'light' | 'system'
-export type ResolvedTheme = 'dark' | 'light'
+export type Theme = ColorMode
+export type ResolvedTheme = ResolvedColorMode
 export type Direction = 'ltr' | 'rtl'
 
 export const LOCALES = [
@@ -11,8 +12,17 @@ export const LOCALES = [
   { value: 'pt-BR', label: 'Português (Brasil)' }
 ]
 
+const colorMode = useColorMode()
+
+export const resolvedTheme = colorMode.resolved
+
 export const settings = reactive({
-  theme: 'system' as Theme,
+  get theme(): Theme {
+    return colorMode.mode.value
+  },
+  set theme(value: Theme) {
+    colorMode.setMode(value)
+  },
   locale: 'en',
   dir: 'ltr' as Direction,
   shortcuts: true
@@ -25,16 +35,6 @@ export async function loadCatalog(locale: string) {
   const { ptBR } = await import('@aziontech/ui/locales/pt-BR')
   catalogs.value = { ...catalogs.value, [locale]: ptBR }
 }
-
-const darkScheme = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
-const systemTheme = ref<ResolvedTheme>(darkScheme?.matches ? 'dark' : 'light')
-darkScheme?.addEventListener?.('change', (event) => {
-  systemTheme.value = event.matches ? 'dark' : 'light'
-})
-
-export const resolvedTheme = computed<ResolvedTheme>(() =>
-  settings.theme === 'system' ? systemTheme.value : settings.theme
-)
 
 const KEY = 'azion-ui-demos:'
 
@@ -55,25 +55,23 @@ function write(name: string, value: string) {
 function apply() {
   const root = globalThis.document?.documentElement
   if (!root) return
-  root.dataset.theme = resolvedTheme.value
   root.lang = settings.locale
 }
 
 export function restoreSettings() {
   const params = new URLSearchParams(globalThis.location?.search ?? '')
-  const theme = params.get('theme') ?? read('theme')
+  const theme = params.get('theme')
   const locale = params.get('lang') ?? read('locale')
   const dir = params.get('dir') ?? read('dir')
   const shortcuts = params.get('shortcuts') ?? read('shortcuts')
-  if (theme === 'dark' || theme === 'light' || theme === 'system') settings.theme = theme
+  if (theme === 'dark' || theme === 'light' || theme === 'system') colorMode.setMode(theme)
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
   if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
   apply()
   watch(
-    () => ({ ...settings, resolved: resolvedTheme.value }),
+    () => ({ locale: settings.locale, dir: settings.dir, shortcuts: settings.shortcuts }),
     (value) => {
-      write('theme', value.theme)
       write('locale', value.locale)
       write('dir', value.dir)
       write('shortcuts', value.shortcuts ? 'on' : 'off')
