@@ -6,7 +6,7 @@
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, `utils/generative`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -107,18 +107,27 @@ An app shows its own Azion UI component for a tool's result or a structured answ
 
 ```vue
 <AiChat :messages="messages" :tools="tools">
-  <template #tool="{ call, status }">
-    <StatTileGroup v-if="call.name === 'get_metrics' && status === 'success'" aria-label="This week">
-      <StatTile label="Requests" :value="call.output.requests" />
-    </StatTileGroup>
+  <template #tool="{ call, result, status }">
+    <AiChatMetricsView
+      v-if="call.name === 'get_metrics'"
+      :call="call"
+      :result="result"
+      :status="status"
+      aria-label="shop.example.com, last hour"
+    />
   </template>
-  <template #structured="{ data }">
-    <KeyValueList aria-label="Diagnosis">
-      <KeyValueList.Item label="Status">{{ data?.status }}</KeyValueList.Item>
-    </KeyValueList>
+  <template #structured="{ part, data }">
+    <AiChatStructuredFields
+      :data="data"
+      :fields="sampleDiagnosisFields"
+      :streaming="part.status === 'streaming'"
+      aria-label="Workload diagnosis"
+    />
   </template>
 </AiChat>
 ```
+
+The block ships both views as parts. `AiChatMetricsView` reads the tool's output with `toolOutputOf(call, result)` (`call.output`, else the JSON of `result.content`) and draws four `StatTile`s (requests, cache hit ratio, error rate and latency p95, with their trends) that load while the call runs and disappear when it fails, is denied or is canceled; the slot picks it by `call.name`. `AiChatStructuredFields` draws a structured answer as a `KeyValueList` from a list of fields (`{ key, label, type }`, `type: 'status'` for a `StatusIndicator`); with `streaming` each field that has not arrived holds a `Skeleton` and the list is busy, so the answer fills in as the model writes it.
 
 ### P3. A view the model draws — `GenerativeView` in the slots
 
@@ -129,16 +138,19 @@ With generative UI the model writes the view itself: a tree of catalog component
   <template #tool="{ call, status }">
     <GenerativeView
       v-if="call.name === 'render_ui'"
-      :tree="call.input?.tree ?? []"
+      :tree="generativeTreeOf(call.input, call.arguments)"
       :streaming="status === 'streaming'"
       aria-label="Cache of acme-store"
-      @action="(event, action) => allowed[action.name]?.(action.args ?? {})"
+      @action="onAction"
     />
   </template>
 </AiChat>
 ```
 
-`call.input` is set once the arguments are complete; an app that wants the view to grow while the model writes it parses the partial `call.arguments` (TanStack AI's `parsePartialJSON`) and passes that tree with `streaming`.
+`call.input` is set once the arguments are complete. `generativeTreeOf(call.input, call.arguments)` (`@aziontech/ui/utils/generative`) returns its tree, and while the arguments still stream it reads the tree from a partial parse of `call.arguments`, so the view grows while the model writes it; pass `streaming` with it. `onAction` looks the action up in the app's own allow-list: `sampleGenerativeActions` in `sample.ts` (a `purge_cache` on acme-store sends Purge the cache of acme-store) is sample data that shows the shape, not a list to ship.
+
+- **Do:** validate a tree you did not write against the catalog (`validateGenerativeTree(tree, await loadGenerativeCatalog())`) before you act on it; `sampleUnsafeTree` in `sample.ts` is a tree the view refuses (an unknown component, markup in a title, an `onClick` prop and an action nothing allows), to test that path.
+- **Don't:** ship `sampleUnsafeTree` or `sampleGenerativeActions` as they are; they are sample data, and the allow-list of generated actions belongs to the app.
 
 ### Q. Restoring — `Skeleton`
 
@@ -352,8 +364,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
-- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
-- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
+- ToolViews: the `tool` slot shows a metrics tool's result with `AiChatMetricsView` (four `StatTile`s with trends) under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis with `AiChatStructuredFields` (a `KeyValueList` with a `StatusIndicator`).
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); both are read with `generativeTreeOf`, so a partial tree draws while it streams; the button's action passes the allow-list `sampleGenerativeActions` (sample data: the allow-list is the app's) and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).
@@ -376,8 +388,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - `Artifact` — An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the md breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.
 - `Media` — A prompt with an attached image, then an answer with a chart tool result, two charts in an `ImageGallery`, a structured answer, a CSV in a `FilePreview` and an audio summary; the composer attaches files.
 - `Agent` — `AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.
-- `ToolViews` — The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result as a `StatTileGroup` under it, a `purge_cache` call keeps only its row, and a structured diagnosis draws as a `KeyValueList` in place of its JSON.
-- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the button's action goes through the app's allow-list, which sends Purge the cache of acme-store.
+- `ToolViews` — The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result under it with the `AiChatMetricsView` part (four `StatTile`s with trends: requests, cache hit ratio, error rate and latency p95), a `purge_cache` call keeps only its row, and a structured diagnosis draws with the `AiChatStructuredFields` part as a `KeyValueList` with a `StatusIndicator` in place of its JSON.
+- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the trees are read with `generativeTreeOf`, so a tree still streaming draws, and the button's action goes through the allow-list in `sampleGenerativeActions`, which sends Purge the cache of acme-store.
 
 Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.
 
@@ -401,6 +413,8 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/parts/ai-chat-history-list.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-remove-dialog.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-media-segment.vue`
+- `blocks/ai/ai-chat/parts/ai-chat-metrics-view.vue`
+- `blocks/ai/ai-chat/parts/ai-chat-structured-fields.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-skeleton.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-split.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-start.vue`

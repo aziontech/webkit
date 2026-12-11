@@ -1,15 +1,11 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import type { ChatMessageFeedbackValue, ChatMessageStatus } from '@aziontech/ui/chat-message'
+  import type { ChatMessageFeedbackValue } from '@aziontech/ui/chat-message'
   import ChatMessage from '@aziontech/ui/chat-message-root'
   import Conversation from '@aziontech/ui/conversation'
   import type { FeedbackReasonDialogPayload } from '@aziontech/ui/feedback-reason-dialog'
   import { type McpAppFrameMessage, type McpAppFrameResource } from '@aziontech/ui/mcp-app-frame'
-  import type {
-    PromptInputFile,
-    PromptInputMenuOption,
-    PromptInputStatus
-  } from '@aziontech/ui/prompt-input'
+  import type { PromptInputFile, PromptInputMenuOption } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
@@ -29,22 +25,27 @@
     type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
-    hasAnswer,
     interruptErrorText,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
   import { computed, ref, useSlots } from 'vue'
 
-  import { failureText, turnTime } from './ai-chat.ai-chat-failure'
+  import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
+  import { turnTime } from './ai-chat.ai-chat-failure'
   import { sampleModels, sampleSuggestions, sampleTools } from './ai-chat.sample'
   import { useComposerFocus } from './ai-chat.use-composer-focus'
+  import { useTurnStatus } from './ai-chat.use-turn-status'
   import AiChatComposer from './ai-chat-composer.vue'
   import AiChatConnectionStatus from './ai-chat-connection-status.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './ai-chat-header.vue'
+  import AiChatHistory from './ai-chat-history.vue'
   import AiChatSkeleton from './ai-chat-skeleton.vue'
   import AiChatSplit from './ai-chat-split.vue'
   import AiChatStart from './ai-chat-start.vue'
   import AiChatTurn from './ai-chat-turn.vue'
+
+  /** Copy that replaces the English defaults, key by key. */
+  export type AiChatLabels = Partial<AiChatCopy>
 
   export interface AiChatProps {
     /** The conversation, oldest first, as TanStack AI's `useChat` returns `messages`. Empty, the empty state renders. */
@@ -95,6 +96,8 @@
     toolOptions?: PromptInputMenuOption[]
     /** Shows the conversation history panel and its header toggles; false leaves them out, for an app that keeps the history elsewhere. */
     history?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AiChatLabels
   }
 
   const props = withDefaults(defineProps<AiChatProps>(), {
@@ -121,7 +124,8 @@
     resolveAppUrl: undefined,
     models: undefined,
     toolOptions: undefined,
-    history: true
+    history: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -175,6 +179,7 @@
   }>()
 
   const slots = useSlots()
+  const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
   const { formatDate } = useLocale()
   const versions = useAiChatVersions(() => props.messages)
 
@@ -211,43 +216,27 @@
     attachable: props.attachable,
     voice: props.voice,
     models: modelOptions.value,
-    tools: props.toolOptions ?? sampleTools
+    tools: props.toolOptions ?? sampleTools,
+    labels: props.labels
   }))
   const statusBindings = computed(() => ({
     connection: props.connection,
     resuming: props.resuming,
     sessionGenerating: props.sessionGenerating,
-    loading: props.loading
+    loading: props.loading,
+    labels: props.labels
   }))
   const welcome = computed(() => !turns.value.length && !props.hydrating)
-  const last = computed(() => turns.value[turns.value.length - 1])
-  const failure = computed(() => failureText(props.error))
-  const waiting = computed(() => (props.loading || !!failure.value) && last.value?.role === 'user')
-
-  function statusOf(turn: AiChatMessage): ChatMessageStatus {
-    if (turn.role === 'user' || turn !== last.value) return 'success'
-    if (failure.value) return 'error'
-    if (props.loading) return hasAnswer(turn) ? 'streaming' : 'pending'
-    return 'success'
-  }
-
+  const { last, failure, waiting, state, lastAnswer, statusOf, stopped } = useTurnStatus({
+    turns,
+    loading: () => props.loading,
+    error: () => props.error,
+    copy,
+    stoppedIds
+  })
   const queueable = computed(() => props.queue !== undefined)
   const queued = computed(() => (props.queue ?? []).map(queueItemOf))
   const retryable = computed(() => props.interruptErrors.some((error) => error.retryable !== false))
-
-  const state = computed<PromptInputStatus>(() => {
-    if (!props.loading) return 'ready'
-    return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
-  })
-
-  const stopped = (turn: AiChatMessage) =>
-    Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-
-  const lastAnswer = computed(() =>
-    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
-      ? last.value
-      : null
-  )
 
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
@@ -305,11 +294,23 @@
     data-layout-fill
     class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"
   >
-    <AiChatSplit :split="Boolean(slots.canvas)">
+    <AiChatHistory
+      v-if="history"
+      v-model="activeKey"
+      v-model:drawer-open="historyDrawer"
+      :panel-open="historyPanel"
+      :labels="labels"
+      @create="newChat"
+    />
+    <AiChatSplit
+      :split="Boolean(slots.canvas)"
+      :labels="labels"
+    >
       <AiChatHeader
         :empty="!turns.length"
         :history-open="history ? historyPanel : null"
         :conversation-key="activeKey"
+        :labels="labels"
         @new-chat="newChat"
         @open-history="historyDrawer = true"
         @toggle-history="historyPanel = !historyPanel"
@@ -318,6 +319,7 @@
       <AiChatStart
         v-if="welcome"
         :starters="starters"
+        :labels="labels"
         @select="(event, item) => send(event, item.label)"
       >
         <AiChatConnectionStatus v-bind="statusBindings" />
@@ -335,7 +337,7 @@
       </AiChatStart>
       <Conversation
         v-else
-        aria-label="Conversation with the Agent"
+        :aria-label="copy.conversation"
         :more-messages="moreMessages"
         :loading-more="loadingMore"
         @load-more="emit('load-more', $event)"
@@ -344,7 +346,10 @@
           aria-hidden="true"
           class="h-(--spacing-lg) shrink-0"
         />
-        <AiChatSkeleton v-if="!turns.length" />
+        <AiChatSkeleton
+          v-if="!turns.length"
+          :labels="labels"
+        />
         <AiChatTurn
           v-for="turn in turns"
           :key="turn.id"
@@ -361,6 +366,7 @@
           :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
+          :labels="labels"
           @retry="emit('retry', $event, turn)"
           @rate="(value, reason) => emit('feedback', value, turn, reason)"
           @share="(event) => emit('share', event, turn)"
@@ -397,7 +403,7 @@
         <SuggestionGroup
           v-if="lastAnswer && followUps?.length"
           :items="followUps"
-          aria-label="Follow-up questions"
+          :aria-label="copy.followUps"
           @select="(event, item) => send(event, item.label)"
         />
         <template #composer>
@@ -407,8 +413,8 @@
             v-if="interruptErrors.length"
             severity="danger"
             size="small"
-            title="Your answer was not sent"
-            :action-label="retryable ? 'Retry' : ''"
+            :title="copy.answerNotSent"
+            :action-label="retryable ? copy.retry : ''"
             @action="emit('retry-interrupts', $event)"
           >
             {{ interruptErrorText(interruptErrors) }}

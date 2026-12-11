@@ -94,18 +94,27 @@ An app shows its own Azion UI component for a tool's result or a structured answ
 
 ```vue
 <AiChat :messages="messages" :tools="tools">
-  <template #tool="{ call, status }">
-    <StatTileGroup v-if="call.name === 'get_metrics' && status === 'success'" aria-label="This week">
-      <StatTile label="Requests" :value="call.output.requests" />
-    </StatTileGroup>
+  <template #tool="{ call, result, status }">
+    <AiChatMetricsView
+      v-if="call.name === 'get_metrics'"
+      :call="call"
+      :result="result"
+      :status="status"
+      aria-label="shop.example.com, last hour"
+    />
   </template>
-  <template #structured="{ data }">
-    <KeyValueList aria-label="Diagnosis">
-      <KeyValueList.Item label="Status">{{ data?.status }}</KeyValueList.Item>
-    </KeyValueList>
+  <template #structured="{ part, data }">
+    <AiChatStructuredFields
+      :data="data"
+      :fields="sampleDiagnosisFields"
+      :streaming="part.status === 'streaming'"
+      aria-label="Workload diagnosis"
+    />
   </template>
 </AiChat>
 ```
+
+The block ships both views as parts. `AiChatMetricsView` reads the tool's output with `toolOutputOf(call, result)` (`call.output`, else the JSON of `result.content`) and draws four `StatTile`s (requests, cache hit ratio, error rate and latency p95, with their trends) that load while the call runs and disappear when it fails, is denied or is canceled; the slot picks it by `call.name`. `AiChatStructuredFields` draws a structured answer as a `KeyValueList` from a list of fields (`{ key, label, type }`, `type: 'status'` for a `StatusIndicator`); with `streaming` each field that has not arrived holds a `Skeleton` and the list is busy, so the answer fills in as the model writes it.
 
 ### P3. A view the model draws — `GenerativeView` in the slots
 
@@ -116,16 +125,19 @@ With generative UI the model writes the view itself: a tree of catalog component
   <template #tool="{ call, status }">
     <GenerativeView
       v-if="call.name === 'render_ui'"
-      :tree="call.input?.tree ?? []"
+      :tree="generativeTreeOf(call.input, call.arguments)"
       :streaming="status === 'streaming'"
       aria-label="Cache of acme-store"
-      @action="(event, action) => allowed[action.name]?.(action.args ?? {})"
+      @action="onAction"
     />
   </template>
 </AiChat>
 ```
 
-`call.input` is set once the arguments are complete; an app that wants the view to grow while the model writes it parses the partial `call.arguments` (TanStack AI's `parsePartialJSON`) and passes that tree with `streaming`.
+`call.input` is set once the arguments are complete. `generativeTreeOf(call.input, call.arguments)` (`@aziontech/ui/utils/generative`) returns its tree, and while the arguments still stream it reads the tree from a partial parse of `call.arguments`, so the view grows while the model writes it; pass `streaming` with it. `onAction` looks the action up in the app's own allow-list: `sampleGenerativeActions` in `sample.ts` (a `purge_cache` on acme-store sends Purge the cache of acme-store) is sample data that shows the shape, not a list to ship.
+
+- **Do:** validate a tree you did not write against the catalog (`validateGenerativeTree(tree, await loadGenerativeCatalog())`) before you act on it; `sampleUnsafeTree` in `sample.ts` is a tree the view refuses (an unknown component, markup in a title, an `onClick` prop and an action nothing allows), to test that path.
+- **Don't:** ship `sampleUnsafeTree` or `sampleGenerativeActions` as they are; they are sample data, and the allow-list of generated actions belongs to the app.
 
 ### Q. Restoring — `Skeleton`
 
@@ -339,8 +351,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
-- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
-- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
+- ToolViews: the `tool` slot shows a metrics tool's result with `AiChatMetricsView` (four `StatTile`s with trends) under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis with `AiChatStructuredFields` (a `KeyValueList` with a `StatusIndicator`).
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); both are read with `generativeTreeOf`, so a partial tree draws while it streams; the button's action passes the allow-list `sampleGenerativeActions` (sample data: the allow-list is the app's) and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).

@@ -199,6 +199,8 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-activity/agent-activity.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-question/agent-question.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/agent-question/parts/agent-question-heading.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/artifact-canvas.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/artifact-canvas/parts/artifact-canvas-actions.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message-actions/chat-message-actions.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message-feedback/chat-message-feedback.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/chat-message/chat-message.vue";
@@ -933,6 +935,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/page-header/page-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/registration-frame/registration-frame.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable-handle/resizable-handle.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable-pane/resizable-pane.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/save-bar/composables/use-status-announcement.ts";
@@ -1387,6 +1390,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-validate.js";
+@source "../node_modules/@aziontech/ui/src/utils/lib/partial-json.ts";
 @source "../node_modules/@aziontech/ui/src/utils/line-diff.ts";
 @source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";

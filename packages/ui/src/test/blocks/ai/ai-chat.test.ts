@@ -1632,8 +1632,9 @@ describe('ai/ai-chat tool and structured slots', () => {
 
   it('shows the app components of the ToolViews variant beside the rows', async () => {
     const view = render(ToolViews)
-    const figures = await view.findByRole('group', { name: 'acme-store this week' })
+    const figures = await view.findByRole('group', { name: 'shop.example.com, last hour' })
     expect(figures.textContent).toContain('Cache hit ratio')
+    expect(figures.querySelectorAll('[data-testid="stat-tile"]')).toHaveLength(4)
     const [metricsRow, purgeRow] = view.getAllByTestId('tool-call')
     expect(view.getAllByTestId('tool-call')).toHaveLength(2)
     expect(
@@ -1642,9 +1643,11 @@ describe('ai/ai-chat tool and structured slots', () => {
     expect(
       figures.compareDocumentPosition(purgeRow!) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
-    expect(view.getAllByRole('group', { name: 'acme-store this week' })).toHaveLength(1)
+    expect(view.getAllByRole('group', { name: 'shop.example.com, last hour' })).toHaveLength(1)
     const diagnosis = view.getByLabelText('Workload diagnosis')
     expect(diagnosis.textContent).toContain('Healthy')
+    expect(diagnosis.textContent).toContain('shop.example.com')
+    expect(diagnosis.textContent).toContain('Keep the current cache settings')
     expect(diagnosis.closest('[data-testid="code-block"]')).toBeNull()
     const blocks = Array.from(view.container.querySelectorAll('[data-testid="code-block"]'))
     expect(blocks.some((block) => block.textContent?.includes('Healthy'))).toBe(false)

@@ -72,6 +72,8 @@
     "parts/ai-chat-history-list.vue",
     "parts/ai-chat-remove-dialog.vue",
     "parts/ai-chat-media-segment.vue",
+    "parts/ai-chat-metrics-view.vue",
+    "parts/ai-chat-structured-fields.vue",
     "parts/ai-chat-skeleton.vue",
     "parts/ai-chat-split.vue",
     "parts/ai-chat-start.vue",
@@ -116,12 +118,12 @@
     },
     {
       "name": "ToolViews",
-      "summary": "The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result as a `StatTileGroup` under it, a `purge_cache` call keeps only its row, and a structured diagnosis draws as a `KeyValueList` in place of its JSON.",
+      "summary": "The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result under it with the `AiChatMetricsView` part (four `StatTile`s with trends: requests, cache hit ratio, error rate and latency p95), a `purge_cache` call keeps only its row, and a structured diagnosis draws with the `AiChatStructuredFields` part as a `KeyValueList` with a `StatusIndicator` in place of its JSON.",
       "file": "variants/tool-views.vue"
     },
     {
       "name": "Generative",
-      "summary": "The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the button's action goes through the app's allow-list, which sends Purge the cache of acme-store.",
+      "summary": "The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the trees are read with `generativeTreeOf`, so a tree still streaming draws, and the button's action goes through the allow-list in `sampleGenerativeActions`, which sends Purge the cache of acme-store.",
       "file": "variants/generative.vue"
     }
   ]

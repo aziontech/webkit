@@ -10,6 +10,7 @@ import {
   generativeNodeState as nodeState,
   validateGenerativeTree as validateTree
 } from './lib/generative-validate.js'
+import { parsePartialJson } from './lib/partial-json'
 
 export type {
   GenerativeAction,
@@ -82,4 +83,10 @@ export function loadGenerativeCatalog(): Promise<GenerativeCatalog> {
     }
   )
   return loading
+}
+
+export function generativeTreeOf(input: unknown, raw = ''): GenerativeTree {
+  const value = input === undefined || input === null ? parsePartialJson(raw) : input
+  const tree = value && typeof value === 'object' ? Reflect.get(value, 'tree') : undefined
+  return Array.isArray(tree) ? (tree as GenerativeTree) : []
 }

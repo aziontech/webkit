@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import GenerativeView from '@aziontech/ui/generative-view'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
-  import type { GenerativeAction, GenerativeTree } from '@aziontech/ui/utils/generative'
+  import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { ref } from 'vue'
 
   import AiChatDrawer from '../ai-chat-drawer.vue'
@@ -10,11 +10,6 @@
   const messages = ref<AiChatMessage[]>(sampleGenerativeMessages)
 
   const allowed = new Set(['rollback_workload'])
-
-  const treeIn = (value: unknown): GenerativeTree => {
-    const tree = value && typeof value === 'object' ? (value as { tree?: unknown }).tree : undefined
-    return Array.isArray(tree) ? (tree as GenerativeTree) : []
-  }
 
   function onAction(_event: MouseEvent | KeyboardEvent, action: GenerativeAction) {
     if (!allowed.has(action.name)) return
@@ -40,7 +35,7 @@
     <template #tool="{ call, status }">
       <GenerativeView
         v-if="call.name === 'render_ui'"
-        :tree="treeIn(call.input)"
+        :tree="generativeTreeOf(call.input, call.arguments)"
         :streaming="status === 'streaming'"
         aria-label="storefront errors"
         @action="onAction"
@@ -48,8 +43,8 @@
     </template>
     <template #structured="{ part, data }">
       <GenerativeView
-        v-if="treeIn(data).length"
-        :tree="treeIn(data)"
+        v-if="generativeTreeOf(data).length"
+        :tree="generativeTreeOf(data)"
         :streaming="part.status === 'streaming'"
         aria-label="Answer about storefront"
       />

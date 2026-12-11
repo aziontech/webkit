@@ -1,6 +1,7 @@
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 
+import { sampleCacheAnswer, sampleErrorsAnswer } from '../blocks/ai-chat.sample'
 import { viewAskedFor } from './assistant-views'
 
 export type Answer = {
@@ -20,19 +21,7 @@ const knowledge: {
   cache: {
     reasoning:
       'The question is about one URL, so a full purge would be too broad. Real-Time Purge by URL is the narrowest option, and the CLI does the same from a terminal.',
-    content: [
-      'Use **Real-Time Purge** with the *URL* type. It removes one object from every data center in a few seconds [1].',
-      '',
-      '1. Open Real-Time Purge from the products menu.',
-      '2. Choose **URL** and paste the address.',
-      '3. Select Purge.',
-      '',
-      'The same purge from the Azion CLI [2]:',
-      '',
-      '```bash',
-      'azion purge urls --urls https://www.example.com/styles.css',
-      '```'
-    ].join('\n'),
+    content: sampleCacheAnswer,
     sources: [
       {
         title: 'Real-Time Purge',
@@ -54,16 +43,7 @@ const knowledge: {
   errors: {
     reasoning:
       'The reader asks about errors on storefront. The error rate rose at 14:05; the certificate of the origin expired at the same minute.',
-    content: [
-      'The **502** responses on storefront started at 14:05, when the TLS certificate of the origin `api.example.com` expired [1].',
-      '',
-      '| Time | 5xx rate | Cause |',
-      '| --- | --- | --- |',
-      '| 14:00 | 0.1% | — |',
-      '| 14:05 | 38% | Origin certificate expired |',
-      '',
-      'Renew the certificate at the origin, or let the origin accept plain HTTP from the edge while you renew it.'
-    ].join('\n'),
+    content: sampleErrorsAnswer,
     sources: [
       {
         title: 'Troubleshooting 502 responses',
@@ -120,7 +100,7 @@ const knowledge: {
       }
     ],
     followUps: [
-      { id: 'cache', label: 'Which pages miss the cache?' },
+      { id: 'misses', label: 'Which pages miss the cache?' },
       { id: 'alert', label: 'Alert me when the error rate goes over 5%' }
     ]
   }
@@ -131,9 +111,13 @@ export const asksForMetrics = (text: string): boolean =>
 
 export const asksForDiagnosis = (text: string): boolean => /diagnos/i.test(text)
 
+const routes: { matches: (text: string) => boolean; answer: Answer }[] = [
+  { matches: (text) => viewAskedFor(text) !== null, answer: knowledge.views },
+  { matches: asksForDiagnosis, answer: knowledge.diagnosis },
+  { matches: asksForMetrics, answer: knowledge.metrics },
+  { matches: (text) => /error|502|5xx|fail/i.test(text), answer: knowledge.errors }
+]
+
 export function answerFor(text: string): Answer {
-  if (viewAskedFor(text)) return knowledge.views
-  if (asksForDiagnosis(text)) return knowledge.diagnosis
-  if (asksForMetrics(text)) return knowledge.metrics
-  return /error|502|5xx|fail/i.test(text) ? knowledge.errors : knowledge.cache
+  return routes.find((route) => route.matches(text))?.answer ?? knowledge.cache
 }

@@ -7,7 +7,9 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import AsyncSubmitDeploymentLogsCard from './async-submit-deployment-logs-card.vue'
+  import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './async-submit.async-submit-copy'
+  import { REPO, useStateAsyncSubmit } from './async-submit.use-state-async-submit'
+  import DeploymentLogsCard from './async-submit-deployment-logs-card.vue'
 
   /** Where the run stands, read from the props. */
   export type AsyncSubmitStatus = 'idle' | 'running' | 'error' | 'success'
@@ -34,9 +36,10 @@
     attempts: number
   }
 
+  /** Copy that replaces the English defaults, key by key. */
+  export type AsyncSubmitLabels = Partial<AsyncSubmitCopy>
+
   export interface AsyncSubmitProps {
-    /** The service the run deploys, named in the heading and the result. */
-    name?: string
     /** A run is in flight: the heading reads Deploying and the logs card streams the steps. */
     loading?: boolean
     /** Why the run failed, shown in the danger Alert with Edit and Redeploy. */
@@ -47,15 +50,20 @@
     deployment?: AsyncSubmitDeployment
     /** The steps of the current or the failed run, streamed in the logs card. */
     steps?: AsyncSubmitStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: AsyncSubmitLabels
+    /** The page raises the run toasts; false leaves them to a run that outlives the page, such as createAsyncSubmitRun. */
+    showToasts?: boolean
   }
 
   const props = withDefaults(defineProps<AsyncSubmitProps>(), {
-    name: 'web-app',
     loading: false,
     error: '',
     errorSummary: '',
     deployment: undefined,
-    steps: () => []
+    steps: () => [],
+    labels: () => ({}),
+    showToasts: true
   })
 
   const emit = defineEmits<{
@@ -65,25 +73,17 @@
     'open-service': [event: MouseEvent]
   }>()
 
-  const REPO = computed(() => ({ name: props.name, scope: 'acme' }))
+  const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
 
-  const status = computed<AsyncSubmitStatus>(() => {
-    if (props.loading) return 'running'
-    if (props.error) return 'error'
-    if (props.deployment) return 'success'
-    return 'idle'
-  })
-
-  const statusTag = computed<AsyncSubmitTag>(() => {
-    if (status.value === 'running') return { label: 'Deploying', severity: 'info' }
-    if (status.value === 'error') return { label: 'Failed', severity: 'danger' }
-    if (status.value === 'success') return { label: 'Deployed', severity: 'success' }
-    return { label: 'Idle', severity: 'neutral' }
-  })
-
-  const edit = (event: MouseEvent) => emit('edit', event)
-
-  const redeploy = (event: MouseEvent) => emit('redeploy', event)
+  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(
+    props,
+    copy,
+    {
+      edit: (event) => emit('edit', event),
+      redeploy: (event) => emit('redeploy', event)
+    },
+    { toasts: () => props.showToasts }
+  )
 
   const deploy = (event: MouseEvent) => {
     if (props.loading) return
@@ -98,8 +98,8 @@
   >
     <div class="layout-column-focused flex min-h-full flex-col">
       <PageHeader
-        :title="`Deploy ${REPO.name}`"
-        :description="`Builds ${REPO.scope}/${REPO.name} and publishes it to production.`"
+        :title="copy.title(REPO.name)"
+        :description="copy.description(`${REPO.scope}/${REPO.name}`)"
       >
         <template #meta>
           <Tag
@@ -128,13 +128,13 @@
             <template #actions>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Button
-                  label="Edit"
+                  :label="copy.edit"
                   variant="ghost"
                   size="medium"
                   @click="edit"
                 />
                 <Button
-                  label="Redeploy"
+                  :label="copy.redeploy"
                   variant="secondary"
                   size="medium"
                   icon="az az-refresh"
@@ -152,25 +152,25 @@
         >
           <Alert
             severity="success"
-            :label="`${REPO.name} is live at ${deployment.domain}. It took ${deployment.attempts} attempt${deployment.attempts > 1 ? 's' : ''}.`"
+            :label="copy.live(REPO.name, deployment.domain, deployment.attempts)"
           >
             <template #actions>
               <div class="flex items-center gap-(--spacing-xs)">
                 <Button
-                  label="Edit"
+                  :label="copy.edit"
                   variant="ghost"
                   size="medium"
                   @click="edit"
                 />
                 <Button
-                  label="Redeploy"
+                  :label="copy.redeploy"
                   variant="ghost"
                   size="medium"
                   icon="az az-refresh"
                   @click="redeploy"
                 />
                 <Button
-                  label="Open service"
+                  :label="copy.openService"
                   variant="secondary"
                   size="medium"
                   @click="emit('open-service', $event)"
@@ -185,9 +185,10 @@
         v-if="status === 'running' || (status === 'error' && steps.length)"
         class="layout-section-start"
       >
-        <AsyncSubmitDeploymentLogsCard
+        <DeploymentLogsCard
           :status="status === 'running' ? 'running' : 'error'"
           :steps="steps"
+          :labels="labels"
         />
       </div>
 
@@ -198,12 +199,12 @@
         <EmptyState
           bordered
           icon="az az-cloud-upload"
-          title="No deployment running"
-          :description="`Deploy ${REPO.name} to build it and publish it to production. It takes about half a minute, and you can leave this page while it runs.`"
+          :title="copy.emptyTitle"
+          :description="copy.emptyDescription(REPO.name)"
         >
           <template #actions>
             <Button
-              label="Deploy"
+              :label="copy.deploy"
               variant="primary"
               size="medium"
               icon="az az-play"

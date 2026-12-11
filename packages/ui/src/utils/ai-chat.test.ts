@@ -27,6 +27,7 @@ import {
   subagentStatusOf,
   textOf,
   toolContentOf,
+  toolOutputOf,
   toolStatusOf
 } from './ai-chat'
 
@@ -217,6 +218,28 @@ describe('ai-chat', () => {
     })
     expect(toolContentOf([{ type: 'tool-call' }])).toBeNull()
     expect(toolContentOf('plain')).toBeNull()
+  })
+
+  it('reads the output of a tool from the call or the JSON of its result', () => {
+    const call = (output?: unknown): AiChatToolCallPart => ({
+      type: 'tool-call',
+      id: 'metrics',
+      name: 'get_metrics',
+      arguments: '{}',
+      state: 'input-complete',
+      output
+    })
+    const result = (content: unknown) => ({
+      type: 'tool-result' as const,
+      toolCallId: 'metrics',
+      content,
+      state: 'complete' as const
+    })
+    expect(toolOutputOf(call({ requests: 1 }), result('{"requests":2}'))).toEqual({ requests: 1 })
+    expect(toolOutputOf<{ requests: number }>(call(), result('{"requests":2}'))?.requests).toBe(2)
+    expect(toolOutputOf(call(), result('not json'))).toBeUndefined()
+    expect(toolOutputOf(call(), result([{ type: 'text', content: 'x' }]))).toBeUndefined()
+    expect(toolOutputOf(call())).toBeUndefined()
   })
 
   it('maps a helper agent status', () => {

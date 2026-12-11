@@ -1,60 +1,22 @@
-import {
-  type GenerativeTree,
-  loadGenerativeCatalog,
-  validateGenerativeTree
-} from '@aziontech/ui/utils/generative'
+import type { McpAppFrameMessage } from '@aziontech/ui/mcp-app-frame'
+import type { AiChatMessage, AiChatUiResourcePart } from '@aziontech/ui/utils/ai-chat'
+import { loadGenerativeCatalog, validateGenerativeTree } from '@aziontech/ui/utils/generative'
 import generativeViewHtml from '@aziontech/ui-mcp/dist/generative-view.html?raw'
-import { chat, chatParamsFromRequestBody, type ModelMessage, toolDefinition } from '@tanstack/ai'
+import { chat } from '@tanstack/ai'
 import { type FakeResponse, type FakeResponseStep, fakeText } from '@tanstack/ai/testing'
-import { stream } from '@tanstack/ai-vue'
+import { type Ref, watch } from 'vue'
+
+import { sampleTrafficView } from '../blocks/ai-chat.sample'
+import { chatOptionsOf, fakeConnection, renderUiTool, textOf } from './fake-model'
 
 const GENERATIVE_VIEW_URI = 'ui://azion-ui/generative-view'
 const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app'
 
-export const ALLOWED_VIEW_ACTIONS = ['purge_cache']
+const ALLOWED_VIEW_ACTIONS = ['purge_cache']
 
-const trafficView: GenerativeTree = [
-  {
-    component: 'StatTileGroup',
-    key: 'traffic',
-    props: { ariaLabel: 'Traffic of acme-store, last hour' },
-    children: [
-      {
-        component: 'StatTile',
-        key: 'requests',
-        props: { label: 'Requests', value: 182400, delta: 4.2, deltaLabel: 'vs last hour' }
-      },
-      {
-        component: 'StatTile',
-        key: 'cache',
-        props: { label: 'Cache hit ratio', value: 94.2, unit: '%' }
-      },
-      {
-        component: 'StatTile',
-        key: 'errors',
-        props: { label: 'Error rate', value: 0.3, unit: '%', delta: -0.1, inverse: true }
-      }
-    ]
-  },
-  {
-    component: 'Button',
-    key: 'purge',
-    props: { label: 'Purge cache', variant: 'secondary' },
-    action: { name: 'purge_cache', args: { domain: 'shop.example.com' } }
-  }
-]
-
-const renderUi = toolDefinition({
-  name: 'render_ui',
+const renderUi = renderUiTool({
   description: 'Show the reader a generated view drawn with Azion UI components',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      tree: { type: 'array' },
-      title: { type: 'string' }
-    },
-    required: ['tree']
-  },
+  title: true,
   metadata: {
     mcp: {
       serverId: 'azion-ui',
@@ -78,11 +40,6 @@ const renderUiServer = renderUi.server(async (input) => {
   return { ok: true, shown: true }
 })
 
-const textOf = (message: ModelMessage | undefined): string =>
-  typeof message?.content === 'string'
-    ? message.content
-    : (message?.content ?? []).map((part) => (part.type === 'text' ? part.content : '')).join('')
-
 const reply: FakeResponseStep = ({ request }): FakeResponse => {
   const last = request.messages[request.messages.length - 1]
   if (last?.role === 'tool') {
@@ -92,7 +49,7 @@ const reply: FakeResponseStep = ({ request }): FakeResponse => {
     return {
       text: 'Drawing the traffic of acme-store.',
       toolCalls: [
-        { name: 'render_ui', input: { tree: trafficView, title: 'Traffic of acme-store' } }
+        { name: 'render_ui', input: { tree: sampleTrafficView, title: 'Traffic of acme-store' } }
       ]
     }
   }
@@ -101,18 +58,104 @@ const reply: FakeResponseStep = ({ request }): FakeResponse => {
 
 const model = fakeText({ tokensPerSecond: 120 })
 
-export const mcpAppConnection = stream(async function* (_messages, _data, _signal, input) {
+export const mcpAppConnection = fakeConnection((params) => {
   model.setResponses([reply, reply])
-  const params = await chatParamsFromRequestBody(input)
-  yield* chat({
-    adapter: model,
-    messages: params.messages,
-    threadId: params.threadId,
-    runId: params.runId,
-    tools: [renderUiServer]
-  })
+  const { messages, threadId, runId } = chatOptionsOf(params)
+  return chat({ adapter: model, messages, threadId, runId, tools: [renderUiServer] })
 })
 
 export const mcpAppTools = {
   render_ui: { title: 'Traffic view from the Azion UI MCP server' }
+}
+
+type Reply = (message: McpAppFrameMessage) => void
+
+export interface McpAppHostContext {
+  theme: string
+  displayMode: string
+  locale: string
+}
+
+function inputOf(messages: readonly AiChatMessage[], toolCallId: string): Record<string, unknown> {
+  for (const message of messages) {
+    for (const part of message.parts) {
+      if (part.type !== 'tool-call' || part.id !== toolCallId) continue
+      try {
+        const input: unknown = JSON.parse(part.arguments)
+        return input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
+      } catch {
+        return {}
+      }
+    }
+  }
+  return {}
+}
+
+function domainOf(args: unknown): string {
+  const domain = args && typeof args === 'object' ? Reflect.get(args, 'domain') : undefined
+  return typeof domain === 'string' ? domain : 'the domain'
+}
+
+function toolCallReply(id: string | number, params: unknown): McpAppFrameMessage {
+  const fields = params && typeof params === 'object' && !Array.isArray(params) ? params : {}
+  const name = String(Reflect.get(fields, 'name') ?? '')
+  if (!ALLOWED_VIEW_ACTIONS.includes(name)) {
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32000, message: 'This action is not available here.' }
+    }
+  }
+  const text = `Purged the cache of ${domainOf(Reflect.get(fields, 'arguments'))}.`
+  return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text }] } }
+}
+
+export function useMcpAppHost(
+  messages: Readonly<Ref<readonly AiChatMessage[]>>,
+  hostContext: () => McpAppHostContext
+) {
+  const replies = new Map<string, Reply>()
+
+  watch(hostContext, (params) => {
+    for (const send of replies.values()) {
+      send({
+        jsonrpc: '2.0',
+        method: 'ui/notifications/host-context-changed',
+        params: { ...params }
+      })
+    }
+  })
+
+  function onAppMessage(message: McpAppFrameMessage, part: AiChatUiResourcePart, send: Reply) {
+    if (!('jsonrpc' in message)) return
+    if (message.method === 'ui/initialize' && message.id !== undefined) {
+      replies.set(part.toolCallId, send)
+      send({
+        jsonrpc: '2.0',
+        id: message.id,
+        result: {
+          protocolVersion: '2026-01-26',
+          hostInfo: { name: 'Azion UI demos', version: '0.1.0' },
+          hostCapabilities: {},
+          hostContext: { ...hostContext() }
+        }
+      })
+      return
+    }
+    if (message.method === 'ui/notifications/initialized') {
+      const input = inputOf(messages.value, part.toolCallId)
+      send({ jsonrpc: '2.0', method: 'ui/notifications/tool-input', params: { arguments: input } })
+      send({
+        jsonrpc: '2.0',
+        method: 'ui/notifications/tool-result',
+        params: { content: [{ type: 'text', text: 'Shown.' }], structuredContent: input }
+      })
+      return
+    }
+    if (message.method === 'tools/call' && message.id !== undefined) {
+      send(toolCallReply(message.id, message.params))
+    }
+  }
+
+  return { onAppMessage }
 }

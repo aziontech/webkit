@@ -1,22 +1,27 @@
 <script setup lang="ts">
+  import GenerativeView from '@aziontech/ui/generative-view'
   import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { toast } from '@aziontech/ui/toast'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
-  import type { GenerativeAction } from '@aziontech/ui/utils/generative'
+  import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
   import { computed, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { sampleLongThread, sampleSuggestions } from '../blocks/ai-chat.sample'
+  import {
+    sampleAgentTools,
+    sampleDiagnosisFields,
+    sampleGenerativeActions,
+    sampleLongThread,
+    sampleSuggestions
+  } from '../blocks/ai-chat.sample'
   import AiChat from '../blocks/ai-chat.vue'
-  import AssistantDiagnosis from '../components/assistant-diagnosis.vue'
-  import AssistantGeneratedView from '../components/assistant-generated-view.vue'
-  import AssistantMetrics from '../components/assistant-metrics.vue'
+  import AiChatMetricsView from '../blocks/ai-chat-metrics-view.vue'
+  import AiChatStructuredFields from '../blocks/ai-chat-structured-fields.vue'
   import { answerFor } from '../lib/assistant'
   import { actionOutcome, whenSettled } from '../lib/assistant-actions'
   import {
     assistantConnection,
-    assistantTools,
     deployWorkload,
     getMetricsClient,
     purgeCache,
@@ -121,7 +126,7 @@
   })
 
   function runAction(action: GenerativeAction) {
-    const outcome = actionOutcome(action)
+    const outcome = actionOutcome(action, sampleGenerativeActions)
     if ('refused' in outcome) {
       toast.warning(outcome.refused, { closable: true })
       return
@@ -140,7 +145,7 @@
     :suggestions="suggestions"
     :loading="isLoading"
     :error="error"
-    :tools="assistantTools"
+    :tools="sampleAgentTools"
     :interrupts="interrupts"
     :queue="queue"
     :more-messages="hasOlderMessages"
@@ -167,23 +172,29 @@
     @new-chat="clear()"
   >
     <template #tool="{ call, result, status }">
-      <AssistantGeneratedView
-        v-if="call.name === 'render_ui'"
-        :call="call"
-        :status="status"
+      <GenerativeView
+        v-if="
+          call.name === 'render_ui' &&
+          (generativeTreeOf(call.input, call.arguments).length || status === 'streaming')
+        "
+        :tree="generativeTreeOf(call.input, call.arguments)"
+        :streaming="status === 'streaming'"
         @action="(_event, action) => runAction(action)"
       />
-      <AssistantMetrics
-        v-else
+      <AiChatMetricsView
+        v-else-if="call.name === 'get_metrics'"
         :call="call"
         :result="result"
         :status="status"
+        aria-label="shop.example.com, last hour"
       />
     </template>
     <template #structured="{ part, data }">
-      <AssistantDiagnosis
+      <AiChatStructuredFields
         :data="data"
+        :fields="sampleDiagnosisFields"
         :streaming="part.status === 'streaming'"
+        aria-label="acme-store diagnosis"
       />
     </template>
   </AiChat>

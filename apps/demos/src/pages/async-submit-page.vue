@@ -1,19 +1,18 @@
 <script setup lang="ts">
   import ConsoleLayout from '@aziontech/ui/console-layout'
-  import { toast } from '@aziontech/ui/toast'
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { asyncSubmitServiceLabels } from '../blocks/async-submit.async-submit-run'
   import { sampleError, sampleFailedSteps, sampleRunningSteps } from '../blocks/async-submit.sample'
   import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/async-submit.vue'
   import ResourceNotFound from '../components/resource-not-found.vue'
-  import { run, RUN_TOAST, startDeploy } from '../lib/deploy'
+  import { deployRun } from '../lib/deploy-run'
   import { findResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
   const resource = computed(() => findResource(route.params.id))
-  const name = computed(() => resource.value?.name ?? '')
 
   const breadcrumb = computed(() => [
     { label: 'Resources', href: '/app/resources' },
@@ -25,7 +24,9 @@
       : [{ label: 'Not found' }])
   ])
 
-  const status = computed(() => (run.resourceId === resource.value?.id ? run.status : 'idle'))
+  const labels = computed(() => asyncSubmitServiceLabels({ name: resource.value?.name ?? '' }))
+
+  const status = computed(() => (resource.value ? deployRun.statusOf(resource.value.id) : 'idle'))
 
   const finishedSteps: AsyncSubmitStep[] = sampleRunningSteps.map((step) => ({
     ...step,
@@ -40,16 +41,15 @@
   })
 
   const deployment = computed(() =>
-    status.value === 'success' ? { domain: run.domain, attempts: 1 } : undefined
+    status.value === 'success' && resource.value
+      ? { domain: resource.value.domain, attempts: 1 }
+      : undefined
   )
 
   const deploy = () => {
-    if (resource.value) startDeploy(resource.value)
-  }
-
-  const edit = () => {
-    toast.dismiss(RUN_TOAST)
-    router.push(`/app/resources/${resource.value?.id}/edit`)
+    if (!resource.value) return
+    const { id, name, domain } = resource.value
+    deployRun.start({ id, name, domain })
   }
 </script>
 
@@ -57,14 +57,15 @@
   <ConsoleLayout.Breadcrumb :items="breadcrumb" />
   <AsyncSubmit
     v-if="resource"
-    :name="name"
+    :show-toasts="false"
+    :labels="labels"
     :loading="status === 'running'"
     :error="status === 'error' ? sampleError : ''"
     :deployment="deployment"
     :steps="steps"
     @deploy="deploy"
     @redeploy="deploy"
-    @edit="edit"
+    @edit="deployRun.edit"
     @open-service="router.push(`/app/resources/${resource?.id}`)"
   />
   <ResourceNotFound
