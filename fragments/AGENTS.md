@@ -49,6 +49,8 @@ other screen, find its block with `npx @aziontech/ui search <the screen in plain
 Read the block with `npx @aziontech/ui view <block-id>` (or
 `get_block`), then copy it with `npx @aziontech/ui add <block-id>`: it writes the SFC into the
 views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the route to add.
+A set of screens wired together (support, sign-in, onboarding) installs as one flow with
+`npx @aziontech/ui add flow/<name>` (`add flow` lists them).
 A block takes its records, `loading` and `error` as props and emits its actions: feed it from the
 routed page that owns the request instead of rewriting it, and delete its `.sample.ts` once real
 data flows. Change only the content (copy, handlers); keep the components, their order, the props and the

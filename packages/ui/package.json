@@ -59,6 +59,7 @@
     "check:spec-integrity": "node scripts/check-spec-integrity.mjs",
     "check:spec-template": "node scripts/check-spec-template.mjs",
     "check:blocks": "node scripts/check-blocks.mjs",
+    "check:demos": "node scripts/check-demos.mjs",
     "check:examples-lint": "node scripts/check-examples-lint.mjs",
     "check:marketing-inventory": "node scripts/check-marketing-inventory.mjs",
     "check:naming": "node scripts/check-naming.mjs",

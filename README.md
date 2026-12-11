@@ -43,7 +43,9 @@ a screen or an app with Azion UI? Follow these steps.
    `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the
    reviewed SFC into your views, checks its imports against the installed version, records it in
    `azion-ui.blocks.json` and prints the route to add. Change only the content. Do not build the
-   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.) Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
+   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.)
+   Several screens wired together (support, sign-in, onboarding) install as one flow:
+   `npx @aziontech/ui add flow/<name>` copies the pages, block copies and glue the demo runs. Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
    one per job with its states as variants; an id from before v6 still resolves, with a `note`
    naming the new one.
 3. A single piece: `suggest_component`, then `get_component`.

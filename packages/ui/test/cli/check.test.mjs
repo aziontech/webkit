@@ -258,6 +258,36 @@ test('check warns when a copied block drifted from the canonical one', () => {
   }
 })
 
+test('check --strict fails a copy edited by hand and a stale checksum', () => {
+  const dir = initialised({ 'src/main.ts': "import './azion-ui.css'\n" })
+  try {
+    assert.equal(cli(dir, 'add', 'top-bar/top-bar-auth').code, 0)
+    const clean = by(cliJson(dir, 'check', '--no-lint', '--strict').json, 'blocks')
+    assert.deepEqual(clean, [])
+    const manifestPath = join(dir, 'azion-ui.blocks.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    sfcEntry(manifest).checksum = 'sha256:old'
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    const stale = cliJson(dir, 'check', '--no-lint', '--strict')
+    const recorded = by(stale.json, 'blocks')
+    assert.equal(recorded.length, 1)
+    assert.equal(recorded[0].severity, 'error')
+    assert.match(recorded[0].message, /--accept/)
+    assert.notEqual(stale.code, 0)
+    const copy = join(dir, 'src/views/top-bar-auth.vue')
+    writeFileSync(
+      copy,
+      readFileSync(copy, 'utf8').replace('<template>', '<template>\n  <!-- local -->')
+    )
+    const edited = by(cliJson(dir, 'check', '--no-lint', '--strict').json, 'blocks')
+    assert.ok(edited.some((f) => f.file === 'src/views/top-bar-auth.vue' && f.severity === 'error'))
+    const loose = by(cliJson(dir, 'check', '--no-lint').json, 'blocks')
+    assert.ok(loose.every((f) => f.severity === 'warn'))
+  } finally {
+    cleanup(dir)
+  }
+})
+
 test('check says nothing of a stale checksum whose copy already matches the canonical block', () => {
   const dir = initialised({ 'src/main.ts': "import './azion-ui.css'\n" })
   try {

@@ -1,0 +1,117 @@
+{
+  "description": "Every demo is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, the block copies they import and their glue (src/lib), byte for byte what the demo runs. `labels` names a route in the demo bar where its title is set at run time. Each route of src/routes/*.ts belongs to exactly one flow; `pnpm --filter @aziontech/ui build:catalog` writes the flows into catalog/demos.json and `check:demos` fails when they drift.",
+  "flows": [
+    {
+      "name": "onboarding",
+      "title": "Onboarding",
+      "description": "A new account picks a plan and fills its profile.",
+      "routes": ["/app/onboarding", "/app/onboarding/plan", "/app/onboarding/profile"]
+    },
+    {
+      "name": "resources",
+      "title": "Resources",
+      "description": "List, create, view, edit, deploy and delete a resource.",
+      "routes": [
+        "/app/resources",
+        "/app/resources/new",
+        "/app/resources/:id",
+        "/app/resources/:id/edit",
+        "/app/resources/:id/deploy",
+        "/app/resources/:id/delete"
+      ],
+      "labels": {
+        "/app/resources/:id": "Resource detail",
+        "/app/resources/:id/edit": "Edit a resource",
+        "/app/resources/:id/deploy": "Deploy with a toast",
+        "/app/resources/:id/delete": "Delete a resource"
+      }
+    },
+    {
+      "name": "network-lists",
+      "title": "Network lists",
+      "description": "A list of network lists with filters and bulk actions.",
+      "routes": ["/app/network-lists"]
+    },
+    {
+      "name": "settings",
+      "title": "Account settings",
+      "description": "Preferences and integration keys.",
+      "routes": ["/app/settings", "/app/settings/api-keys"]
+    },
+    {
+      "name": "profile",
+      "title": "Profile",
+      "description": "The signed-in person's profile, security and notifications.",
+      "routes": ["/app/profile"]
+    },
+    {
+      "name": "assistant",
+      "title": "Agent",
+      "description": "A full-page agent chat with history, tool views and an MCP app.",
+      "routes": ["/app/assistant", "/app/assistant/c/:chatId", "/app/assistant/mcp-app"],
+      "labels": {
+        "/app/assistant/c/:chatId": "A conversation",
+        "/app/assistant/mcp-app": "An MCP app answer"
+      }
+    },
+    {
+      "name": "workload",
+      "title": "Workload with an agent drawer",
+      "description": "A workload page that opens the agent in a drawer.",
+      "routes": ["/app/workloads/storefront"]
+    },
+    {
+      "name": "support",
+      "title": "Support",
+      "description": "Ticket inbox, ticket, customer, new ticket and canned responses.",
+      "routes": [
+        "/app/support",
+        "/app/support/tickets/new",
+        "/app/support/tickets/:id",
+        "/app/support/customers/:id",
+        "/app/support/settings/canned-responses"
+      ],
+      "labels": {
+        "/app/support/tickets/:id": "Ticket",
+        "/app/support/customers/:id": "Customer"
+      }
+    },
+    {
+      "name": "sign-in",
+      "title": "Sign in",
+      "description": "Sign in, sign up, reset the password, verify, two-step and invitations.",
+      "routes": [
+        "/app/auth/sign-in",
+        "/app/auth/forgot-password",
+        "/app/auth/reset-password",
+        "/app/auth/sign-up",
+        "/app/auth/verify",
+        "/app/auth/two-step",
+        "/app/auth/invite/:token"
+      ]
+    },
+    {
+      "name": "site",
+      "title": "Website",
+      "description": "A marketing site: home, pricing, a product, the blog and contact.",
+      "routes": [
+        "/site",
+        "/site/pricing",
+        "/site/products/sql-database",
+        "/site/blog",
+        "/site/contact"
+      ]
+    },
+    {
+      "name": "docs",
+      "title": "Docs",
+      "description": "A docs site: home, a guide, a reference page and the changelog.",
+      "routes": [
+        "/docs",
+        "/docs/guides/first-deploy",
+        "/docs/reference/request-rules",
+        "/docs/changelog"
+      ]
+    }
+  ]
+}

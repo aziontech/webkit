@@ -6,7 +6,7 @@ copied with the CLI from the workspace package into `src/blocks/`, and each rout
 renders its block, passes it the demo's data (the shared store) and handles the events it emits
 (navigate, update the store, show a toast). `azion-ui.blocks.json` records where each copied file came
 from, so `npx @aziontech/ui diff <file>` shows what the demo changed and
-`npx @aziontech/ui check` warns when a canonical block moved on.
+`npx @aziontech/ui check --strict` fails when a copy is not its canonical block.
 
 ```bash
 pnpm dev:demos       # dev server
@@ -47,6 +47,39 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 | `/app/support/tickets/:id`               | `detail/detail-ticket`                                       | One ticket: send a reply or a note, change status and properties, insert a canned response, Reopen                                                                                                                                                                                                                                                                                                               |
 | `/app/support/customers/:id`             | `detail/detail-customer`                                     | Customer profile: their tickets, activity and notes; New ticket opens create with the requester                                                                                                                                                                                                                                                                                                                  |
 | `/app/support/settings/canned-responses` | `settings/settings-canned-responses`                         | Canned responses: create, edit, duplicate and delete; the ticket composer inserts the same list                                                                                                                                                                                                                                                                                                                  |
+
+## Installable flows
+
+Every route belongs to one flow in `flows.json` (onboarding, resources, network-lists, settings,
+profile, assistant, workload, support, sign-in, site, docs). `pnpm --filter @aziontech/ui
+build:catalog` writes them into `catalog/demos.json` `flows` with the pages, block copies and glue
+each one runs, and `npx @aziontech/ui add flow/<name>` installs exactly those files into an app
+(`add flow` lists them). The demo bar's Flows menu is generated from the same list, so a new route
+shows up there once it is in a flow; `labels` names a route whose title is set at run time.
+
+## The demos gate
+
+`pnpm --filter @aziontech/ui check:demos` (gate `demos`, run in CI and before every push) fails:
+
+- a file in `src/blocks` that is not its canonical block (`azion-ui check --strict`), or that the
+  manifest does not record. Change a block upstream in `packages/ui/blocks`, then copy it again
+  with `add <block> --dest src/blocks --force`; never edit a copy.
+- a `.vue` outside `src/pages` and `src/blocks` (only `src/components/demo-bar.vue`, the demo
+  chrome, is allowed; it never ships in a flow or a starter), and an import of a file that is not
+  a page, a block copy, an entry or glue listed in `demos-allowed.json`. Glue is pure data, the
+  router or a store: no `.vue`, no Azion UI component and no `h()`.
+- a CSS variable or an import a block copy takes from the demos app (`--demo-viewport-height`,
+  `../router`): a block reads only theme and Azion UI tokens.
+- a stale `catalog/demos.json`, a flow route that does not exist and a route in no flow.
+- a link that lands on not-found: every `to`, `href`, `router.push`, route `example` and path
+  constant in `src` resolves against the real route table, and a param must be an id the seed
+  lookups in `demos-allowed.json` know. `apps/visual/tests/demo-links.spec.ts` crawls every in-app
+  link of every demo route in Chromium to back it.
+
+Today's debt is in `demos-exceptions-must-reach-zero.json`: the local files the demos lanes are
+moving into blocks, the copies behind their canonical block (each pinned to its current hash, so
+an edit still fails) and the links from block samples. The list only shrinks: an entry added after
+the merge base fails, and so does an entry that no longer matches anything.
 
 ## Website (`/site`)
 
@@ -205,7 +238,7 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
 The ticket links of the support blocks point at `/tickets` and `/tickets/:id`, which the router
 redirects to `/app/support`.
 
-To update after a release, run `npx @aziontech/ui check`; for each block it reports, look at
+To update after a release, run `npx @aziontech/ui check --strict`; for each block it reports, look at
 `npx @aziontech/ui diff <file>`, copy it again with `add <block> --dest src/blocks --force`,
 and reapply the content changes listed above.
 

@@ -4,7 +4,7 @@ import { DEMOS, label, type Mode, prepare, query, settle, shot } from './lib'
 
 const FIRST = '1020655'
 const TICKET = '4812'
-const CUSTOMER = 'alex-morgan'
+const CUSTOMER = 'cus_1042'
 
 const ROUTES = [
   { name: 'resources', path: '/app/resources' },

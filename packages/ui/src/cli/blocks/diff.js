@@ -78,7 +78,52 @@ export function acceptDiff(projectDir, ui, target) {
   return { ok: true, id: hit.id, version: ui.version, accepted }
 }
 
-export function blockDrift(projectDir, ui) {
+function strictFinding(id, file, info) {
+  if (info.status === 'identical' && !info.upstreamChanged) return null
+  if (info.status === 'identical') {
+    return `${MANIFEST} records an old checksum for block ${id} (${file.variant}): the copy matches ${PACKAGE_NAME}@${info.version}, so record it with \`npx ${PACKAGE_NAME} diff ${file.path} --accept\`.`
+  }
+  const why = info.editedLocally
+    ? 'was edited by hand'
+    : `differs from the canonical ${file.source}`
+  return `the copy of block ${id} (${file.variant}) ${why}: copied blocks change only upstream. Fix the block in ${PACKAGE_NAME}, then copy it again with \`npx ${PACKAGE_NAME} add ${id} --force\`.`
+}
+
+function driftFinding(id, entry, file, info, ui, strict) {
+  const severity = strict ? 'error' : 'warn'
+  if (info.status === 'missing') {
+    return {
+      severity,
+      file: file.path,
+      message: `block ${id} (${file.variant}) is recorded in ${MANIFEST} but the file is gone: remove the entry or copy it again with \`add ${id} --force\`.`
+    }
+  }
+  if (info.status === 'removed-upstream') {
+    return {
+      severity,
+      file: file.path,
+      message: `block ${id} no longer ships ${file.source} in ${PACKAGE_NAME}@${ui.version}: look it up with \`npx ${PACKAGE_NAME} search ${id.split('/').pop()}\`.`
+    }
+  }
+  if (strict) {
+    const message = strictFinding(id, file, { ...info, version: ui.version })
+    return message ? { severity, file: file.path, message } : null
+  }
+  if (!info.upstreamChanged || info.status === 'identical') return null
+  return {
+    severity,
+    file: file.path,
+    message: `${
+      entry.version === ui.version
+        ? `the canonical ${id} (${file.variant}) in the installed ${PACKAGE_NAME}@${ui.version} ` +
+          `differs from the copy recorded at the same version (the package was rebuilt or the block ` +
+          `source changed under it)`
+        : `the canonical ${id} (${file.variant}) changed since it was copied from ${entry.version || 'an older version'} to ${ui.version}`
+    }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`.`
+  }
+}
+
+export function blockDrift(projectDir, ui, { strict = false } = {}) {
   if (!existsSync(join(projectDir, MANIFEST))) return []
   let manifest
   try {
@@ -90,31 +135,8 @@ export function blockDrift(projectDir, ui) {
   for (const [id, entry] of Object.entries(manifest.blocks)) {
     for (const file of entry.files || []) {
       const info = inspectFile(projectDir, ui, file)
-      if (info.status === 'missing') {
-        findings.push({
-          severity: 'warn',
-          file: file.path,
-          message: `block ${id} (${file.variant}) is recorded in ${MANIFEST} but the file is gone: remove the entry or copy it again with \`add ${id} --force\`.`
-        })
-      } else if (info.status === 'removed-upstream') {
-        findings.push({
-          severity: 'warn',
-          file: file.path,
-          message: `block ${id} no longer ships ${file.source} in ${PACKAGE_NAME}@${ui.version}: look it up with \`npx ${PACKAGE_NAME} search ${id.split('/').pop()}\`.`
-        })
-      } else if (info.upstreamChanged && info.status !== 'identical') {
-        findings.push({
-          severity: 'warn',
-          file: file.path,
-          message: `${
-            entry.version === ui.version
-              ? `the canonical ${id} (${file.variant}) in the installed ${PACKAGE_NAME}@${ui.version} ` +
-                `differs from the copy recorded at the same version (the package was rebuilt or the block ` +
-                `source changed under it)`
-              : `the canonical ${id} (${file.variant}) changed since it was copied from ${entry.version || 'an older version'} to ${ui.version}`
-          }: review with \`npx ${PACKAGE_NAME} diff ${file.path}\`.`
-        })
-      }
+      const finding = driftFinding(id, entry, file, info, ui, strict)
+      if (finding) findings.push(finding)
     }
   }
   return findings

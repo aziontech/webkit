@@ -8,6 +8,7 @@ import {
   planRemove
 } from '../blocks.js'
 import { planSources, writeSources } from '../css-sources.js'
+import { applyAddFlow, isFlowId, listFlows, planAddFlow } from '../flows.js'
 import { catalogFor, resolveAzionUi } from '../source.js'
 import { colorize, diffStats } from '../text-diff.js'
 import { err, json, out, useColor } from './output.js'
@@ -66,11 +67,63 @@ function printAdded(plan, dryRun) {
   if (dryRun) out('\nDry run — no files were written.\n')
 }
 
-export function runAdd(projectDir, id, parsed) {
-  if (!id) {
-    err('Usage: npx @aziontech/ui add <block-id> (find one with `search`)\n')
+function printFlows() {
+  out('Flows (npx @aziontech/ui add flow/<name>):\n')
+  for (const flow of listFlows()) out(`  ${flow.name.padEnd(16)} ${flow.description}\n`)
+}
+
+function runAddFlow(projectDir, id, parsed) {
+  if (id === 'flow/' || id === 'flow') {
+    if (parsed.json) json({ flows: listFlows() })
+    else printFlows()
+    return 0
+  }
+  const plan = planAddFlow(projectDir, id, { force: parsed.force })
+  const written = plan.ok && !parsed.dryRun ? applyAddFlow(projectDir, plan) : []
+  if (written.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
+  if (parsed.json) {
+    json({
+      ok: plan.ok,
+      dryRun: parsed.dryRun,
+      id,
+      ...(plan.ok
+        ? {
+            files: plan.files.map((file) => file.path),
+            blocks: Object.keys(plan.blocks),
+            routes: plan.routes,
+            requires: plan.requires,
+            packages: plan.packages
+          }
+        : { error: plan.reason }),
+      written
+    })
+    return plan.ok ? 0 : 1
+  }
+  if (!plan.ok) {
+    err(`ERROR ${plan.reason}\n`)
     return 1
   }
+  const verb = parsed.dryRun ? 'would write' : 'wrote'
+  out(`\n${id} (${plan.title}): the pages, block copies and glue the demo runs\n\n`)
+  for (const file of plan.files) out(`${verb} ${file.path}\n`)
+  out(
+    `${parsed.dryRun ? 'would record' : 'recorded'} ${Object.keys(plan.blocks).join(', ')} in ${MANIFEST}\n`
+  )
+  out('\nAdd the routes (the demo registers them in src/routes/*.ts):\n')
+  for (const route of plan.routes) out(`  ${route.path}  → ${route.files.join(', ')}\n`)
+  if (plan.packages.length)
+    out(`\nInstall the packages the pages import: ${plan.packages.join(' ')}\n`)
+  if (plan.requires.length) out(`\nThe pages also read: ${plan.requires.join(', ')}\n`)
+  if (parsed.dryRun) out('\nDry run — no files were written.\n')
+  return 0
+}
+
+export function runAdd(projectDir, id, parsed) {
+  if (!id) {
+    err('Usage: npx @aziontech/ui add <block-id|flow/<name>> (find one with `search`)\n')
+    return 1
+  }
+  if (isFlowId(id) || id === 'flow') return runAddFlow(projectDir, id, parsed)
   const ui = resolveAzionUi(projectDir)
   const plan = planAdd(projectDir, ui, catalogFor(ui), id, {
     dest: parsed.dest,

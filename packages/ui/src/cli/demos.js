@@ -109,7 +109,7 @@ function stringValue(source, strings) {
   const template = /^`([^`]*)`$/.exec(text)
   if (template) {
     let unresolved = false
-    const value = template[1].replace(/\$\{\s*([A-Za-z_$][\w$]*)\s*\}/g, (_, name) => {
+    const value = template[1].replace(/\$\{\s*([A-Za-z_$][\w$.]*)\s*\}/g, (_, name) => {
       if (strings.has(name)) return strings.get(name)
       unresolved = true
       return ''
@@ -119,9 +119,36 @@ function stringValue(source, strings) {
   return strings.get(text) ?? null
 }
 
-function moduleConstants(text) {
+function objectStrings(name, value, strings) {
+  const props = objectProps(value)
+  if (!props) return
+  for (const [key, source] of Object.entries(props)) {
+    const resolved = stringValue(source, strings)
+    if (resolved !== null) strings.set(`${name}.${key}`, resolved)
+  }
+}
+
+function importedConstants(root, file, text, strings) {
+  for (const match of text.matchAll(/^import\s+\{([^}]*)\}\s+from\s+['"](\.[^'"]+)['"]/gm)) {
+    const target = resolveImport(root, file, match[2])
+    if (!target || !target.endsWith('.ts')) continue
+    const names = match[1]
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part && !part.startsWith('type '))
+    const found = moduleConstants(readFileSync(join(root, target), 'utf8')).strings
+    for (const name of names) {
+      for (const [key, value] of found) {
+        if (key === name || key.startsWith(`${name}.`)) strings.set(key, value)
+      }
+    }
+  }
+}
+
+function moduleConstants(text, { root, file } = {}) {
   const strings = new Map()
   const imports = new Map()
+  if (root && file) importedConstants(root, file, text, strings)
   for (const statement of topLevelStatements(text)) {
     const match = /^(?:export\s+)?(?:const|async function|function)\s+([A-Za-z_$][\w$]*)/.exec(
       statement
@@ -133,6 +160,7 @@ function moduleConstants(text) {
     )?.[1]
     const resolved = value === undefined ? null : stringValue(value, strings)
     if (resolved !== null) strings.set(name, resolved)
+    else if (value?.trim().startsWith('{')) objectStrings(name, value.trim(), strings)
     const found = dynamicImports(statement)
     if (found.length) imports.set(name, found)
   }
@@ -169,7 +197,7 @@ function componentImports(props, constants) {
 }
 
 function isPage(props, path, page) {
-  return page.length > 0 && !props.redirect && !path.includes('(.*)')
+  return page.length > 0 && !props.redirect && !props.children && !path.includes('(.*)')
 }
 
 function pageRecord(props, path, imports, strings) {
@@ -208,7 +236,7 @@ export function readAreaRoutes(root, area) {
   const file = join(root, routeFile(area))
   if (!existsSync(file)) return []
   const text = readFileSync(file, 'utf8')
-  const constants = moduleConstants(text)
+  const constants = moduleConstants(text, { root, file: routeFile(area) })
   return routeRecords(routeArray(text), constants).map((record) => ({
     ...record,
     area,
@@ -323,4 +351,41 @@ export function pathsIn(text) {
   return [...text.matchAll(/\bpath:\s*('[^']*'|`[^`]*`)/g)]
     .map((match) => stringValue(match[1], strings))
     .filter(Boolean)
+}
+
+const FLOWS_FILE = 'flows.json'
+
+const APP_ENTRIES = ['src/main.ts', 'src/router.ts', 'src/app.vue']
+
+const isEntry = (file) => APP_ENTRIES.includes(file) || file.startsWith('src/routes/')
+
+export function readFlowDeclarations(root) {
+  const file = join(root, FLOWS_FILE)
+  if (!existsSync(file)) return []
+  return JSON.parse(readFileSync(file, 'utf8')).flows ?? []
+}
+
+function flowFiles(root, records, byFile = blockFiles(root)) {
+  const entries = [...new Set(records.flatMap((record) => record.imports))]
+  const { files, packages } = importGraph(root, entries, { skip: isEntry })
+  const local = files.filter((file) => !isEntry(file))
+  const blockCopies = local.filter((file) => byFile.has(file))
+  const pages = local.filter((file) => file.startsWith('src/pages/'))
+  const glue = local.filter((file) => !byFile.has(file) && !file.startsWith('src/pages/'))
+  return {
+    pages,
+    glue,
+    blockFiles: blockCopies,
+    blocks: [...new Set(blockCopies.map((file) => byFile.get(file)))].sort(),
+    requires: files.filter(isEntry),
+    packages
+  }
+}
+
+export function resolveFlow(root, flow, byFile = blockFiles(root)) {
+  const wanted = new Set(flow.routes)
+  const records = AREAS.flatMap((area) => readAreaRoutes(root, area)).filter((record) =>
+    wanted.has(record.path)
+  )
+  return flowFiles(root, records, byFile)
 }

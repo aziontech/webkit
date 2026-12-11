@@ -419,6 +419,9 @@ jobs:
       - name: Blocks — every block has intents, real skills and a lint-clean SFC
         run: pnpm --filter @aziontech/ui run check:blocks
 
+      - name: Demos — built only from block copies, Azion UI and listed glue; every link opens a seeded page
+        run: pnpm --filter @aziontech/ui run check:demos
+
       - name: Examples — every example passes the lint `azion-ui init` installs (strict preset), ratcheted by a baseline
         run: pnpm --filter @aziontech/ui run check:examples-lint
 

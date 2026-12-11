@@ -70,6 +70,11 @@ export const GATES = [
     steps: [['node', 'scripts/check-blocks.mjs']]
   },
   {
+    id: 'demos',
+    label: 'Demos: block copies, pages and listed glue only, every link opens a seeded page',
+    steps: [['node', 'scripts/check-demos.mjs']]
+  },
+  {
     id: 'examples-lint',
     label: 'Examples pass the consumer lint',
     steps: [['node', 'scripts/check-examples-lint.mjs']]
