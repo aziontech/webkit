@@ -1,7 +1,9 @@
 import type { NetworkList } from './network-lists.vue'
 
-const at = (month: number, day: number, hour: number, minute = 0) =>
-  new Date(Date.UTC(2026, month, day, hour, minute))
+const MINUTE = 60_000
+const referenceTime = Date.UTC(2026, 10, 10, 12)
+const before = (days: number, hours = 0, minutes = 0) =>
+  new Date(referenceTime - ((days * 24 + hours) * 60 + minutes) * MINUTE)
 
 export const sampleNetworkLists: NetworkList[] = [
   {
@@ -10,7 +12,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['192.0.2.0/24', '198.51.100.14', '203.0.113.0/25', '2001:db8::/48'],
     active: true,
-    modifiedAt: at(10, 20, 14, 32),
+    modifiedAt: before(0, 21, 28),
     modifiedBy: 'Jane Doe'
   },
   {
@@ -19,7 +21,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['198.51.100.0/28', '203.0.113.200'],
     active: true,
-    modifiedAt: at(10, 18, 9, 5),
+    modifiedAt: before(3, 2, 55),
     modifiedBy: 'John Smith'
   },
   {
@@ -28,7 +30,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'countries',
     entries: ['US', 'CA', 'GB', 'DE', 'FR', 'JP'],
     active: true,
-    modifiedAt: at(10, 12, 17, 48),
+    modifiedAt: before(8, 18, 12),
     modifiedBy: 'Alex Morgan'
   },
   {
@@ -37,7 +39,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'asn',
     entries: ['64496', '64497', '64500', '64511'],
     active: true,
-    modifiedAt: at(10, 3, 11, 20),
+    modifiedAt: before(18, 0, 40),
     modifiedBy: 'Sam Lee'
   },
   {
@@ -46,7 +48,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['192.0.2.32/27', '192.0.2.64/27', '2001:db8:10::/64'],
     active: false,
-    modifiedAt: at(9, 29, 8, 10),
+    modifiedAt: before(23, 3, 50),
     modifiedBy: 'Priya Patel'
   },
   {
@@ -55,7 +57,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'countries',
     entries: ['KP', 'IR', 'SY', 'CU'],
     active: true,
-    modifiedAt: at(9, 21, 15),
+    modifiedAt: before(30, 21),
     modifiedBy: 'Jane Doe'
   },
   {
@@ -64,7 +66,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['203.0.113.10', '203.0.113.11'],
     active: false,
-    modifiedAt: at(9, 14, 13, 37),
+    modifiedAt: before(37, 22, 23),
     modifiedBy: 'John Smith'
   },
   {
@@ -73,7 +75,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'asn',
     entries: ['64502', '64503', '64505', '64506', '64508'],
     active: true,
-    modifiedAt: at(9, 2, 19, 45),
+    modifiedAt: before(49, 16, 15),
     modifiedBy: 'Alex Morgan'
   },
   {
@@ -82,7 +84,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['198.51.100.64/26'],
     active: true,
-    modifiedAt: at(8, 25, 7, 30),
+    modifiedAt: before(57, 4, 30),
     modifiedBy: 'Sam Lee'
   },
   {
@@ -91,7 +93,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'countries',
     entries: ['DE', 'FR', 'ES', 'IT', 'NL', 'PT', 'BE', 'IE'],
     active: true,
-    modifiedAt: at(8, 17, 10, 12),
+    modifiedAt: before(65, 1, 48),
     modifiedBy: 'Priya Patel'
   },
   {
@@ -100,7 +102,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'ip-cidr',
     entries: ['192.0.2.200', '192.0.2.201', '192.0.2.202'],
     active: false,
-    modifiedAt: at(7, 30, 16, 5),
+    modifiedAt: before(82, 19, 55),
     modifiedBy: 'Jane Doe'
   },
   {
@@ -109,7 +111,7 @@ export const sampleNetworkLists: NetworkList[] = [
     type: 'asn',
     entries: ['64499', '64510'],
     active: true,
-    modifiedAt: at(7, 11, 12),
+    modifiedAt: before(102),
     modifiedBy: 'John Smith'
   }
 ]

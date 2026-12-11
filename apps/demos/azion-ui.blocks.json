@@ -3023,7 +3023,7 @@
             "../lib/ticket-copy": "./detail-ticket.ticket-copy",
             "./composer-footer.vue": "./detail-ticket-composer-footer.vue"
           },
-          "checksum": "sha256:aaa4221bc74f7bc4f53119ac41fc88e78b9cce9b728d58bb6c663e81e966b5e4"
+          "checksum": "sha256:3aa86fe3b36aa3c7d208ea7c017ee47576de362de546a57f7d10e5e8929454de"
         },
         {
           "path": "src/blocks/detail-ticket-ticket-conversation.vue",
@@ -5481,7 +5481,7 @@
           "imports": {
             "./view-network-lists.vue": "./network-lists.vue"
           },
-          "checksum": "sha256:7ce8a49e3c073a901eba48c9f5edb5613b654c89eb96d7637f81df7a819a9d87"
+          "checksum": "sha256:a7617993c63b7aeb2172ac12a3b32992745695ea4bd7db0702ebf7f227129db1"
         },
         {
           "path": "src/blocks/network-lists.vue",

@@ -27,6 +27,16 @@ describe('detail/detail-ticket block', () => {
     await expectNoA11yViolations(view.container as HTMLElement)
   })
 
+  it('keeps a space between the To label and the recipient name', () => {
+    const view = render(DetailTicket)
+    const recipient = Array.from(view.container.querySelectorAll('p')).find((node) =>
+      node.textContent?.trim().startsWith('To:')
+    )
+    const name = recipient?.querySelector('bdi')?.textContent ?? ''
+    expect(name).not.toBe('')
+    expect(recipient?.textContent).toContain(`To: ${name}`)
+  })
+
   it('collapses the middle of a long thread and keeps the first two and last three', () => {
     const view = render(DetailTicket)
     const thread = view.getByRole('list', { name: 'Ticket 4812 conversation' })

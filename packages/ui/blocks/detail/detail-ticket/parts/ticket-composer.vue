@@ -184,8 +184,8 @@
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
       >
         <p class="min-w-0 truncate text-body-sm text-(--text-default)">
-          <span class="text-(--text-muted)">{{ copy.to }} </span>
-          <bdi>{{ requester.name }}</bdi>
+          <span class="text-(--text-muted)">{{ copy.to }}</span>{{ ' '
+          }}<bdi>{{ requester.name }}</bdi>
           <span
             class="text-(--text-muted)"
             dir="ltr"
