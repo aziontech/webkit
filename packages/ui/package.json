@@ -4220,14 +4220,14 @@
       "assets/competitor-registry": [
         "./types/assets/logos/competitors/registry.d.ts"
       ],
-      "assets/recognition-registry": [
-        "./types/assets/logos/recognitions/registry.d.ts"
-      ],
       "assets/console-application-scene": [
         "./types/assets/scenes/console-application/console-application-scene.vue.d.ts"
       ],
       "assets/console-trace-scene": [
         "./types/assets/scenes/console-trace/console-trace-scene.vue.d.ts"
+      ],
+      "assets/recognition-registry": [
+        "./types/assets/logos/recognitions/registry.d.ts"
       ],
       "assets/runtime-api-cloud": [
         "./types/assets/scenes/runtime-api/runtime-api-cloud.vue.d.ts"
