@@ -31,6 +31,10 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    'change-plan': [event: MouseEvent]
+  }>()
+
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
   const { formatDate: formatLocaleDate } = useLocale()
@@ -56,8 +60,8 @@
               :label="copy.changePlan"
               variant="outline"
               size="medium"
-              href="/account/account-billing/plans"
               :disabled="loading"
+              @click="emit('change-plan', $event)"
             />
           </div>
         </template>

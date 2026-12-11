@@ -154,7 +154,7 @@
               v-if="environment?.deploymentSetting"
               key="setting"
               :label="environment.deploymentSetting.name"
-              :href="`/deployment-settings/${environment.deploymentSetting.id}`"
+              href="/settings/build-deployment"
               size="small"
             />
             <span

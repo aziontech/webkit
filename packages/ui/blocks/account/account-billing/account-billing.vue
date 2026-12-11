@@ -141,6 +141,8 @@
     retry: [event: MouseEvent]
     'set-default': [event: Event, method: BillingPaymentMethod]
     remove: [event: Event, method: BillingPaymentMethod]
+    'change-plan': [event: MouseEvent]
+    'add-payment-method': [event: MouseEvent]
   }>()
 
   const activeTab = defineModel<BillingTab>('tab', { default: 'bills' })
@@ -311,6 +313,7 @@
               :default-method="defaultMethod"
               :loading="loading"
               :labels="labels"
+              @change-plan="(event) => emit('change-plan', event)"
             />
             <BillingInvoices
               :invoices="invoiceSource"
@@ -336,6 +339,7 @@
               :labels="labels"
               @action="onMethodAction"
               @row-remove="onMethodRemove"
+              @add-payment-method="(event) => emit('add-payment-method', event)"
             />
           </div>
         </Transition>

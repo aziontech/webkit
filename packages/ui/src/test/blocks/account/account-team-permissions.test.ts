@@ -127,7 +127,7 @@ describe('account-team-permissions#CreateTeam', () => {
   it('renders in the creation frame with a way back to the list', async () => {
     const view = render(CreateTeam)
     const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
-    expect(back.getAttribute('href')).toBe('/account/teams')
+    expect(back.getAttribute('href')).toBe('/settings/teams')
     expect(view.getByRole('main')).toBeTruthy()
     expect(view.getByRole('navigation', { name: /breadcrumb/i }).textContent).toContain(
       'Teams and permissions'

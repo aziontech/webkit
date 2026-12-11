@@ -38,7 +38,7 @@
           :label="copy.update"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-information"
+          href="/settings"
           :disabled="loading"
         />
       </template>

@@ -19,10 +19,10 @@ describe('settings/settings-form · Profile', () => {
     const view = render(Profile)
     expect(view.queryByRole('switch', { name: /multi-factor/i })).toBeNull()
     expect(view.getByRole('link', { name: 'Manage MFA' }).getAttribute('href')).toBe(
-      '/account/security/mfa'
+      '/settings/mfa'
     )
     expect(view.getByRole('link', { name: 'Connect GitLab' }).getAttribute('href')).toBe(
-      '/account/integrations/gitlab'
+      '/settings/credentials?provider=gitlab'
     )
   })
 

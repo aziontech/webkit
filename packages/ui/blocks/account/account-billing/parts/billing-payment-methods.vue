@@ -30,6 +30,7 @@
   const emit = defineEmits<{
     action: [event: Event, value: DropdownMenuItemValue, method: BillingPaymentMethod]
     'row-remove': [event: KeyboardEvent, method: BillingPaymentMethod]
+    'add-payment-method': [event: MouseEvent]
   }>()
 
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
@@ -62,8 +63,8 @@
           icon="az az-plus"
           variant="outline"
           size="medium"
-          href="/account/account-billing/payment-methods/new"
           :disabled="loading"
+          @click="emit('add-payment-method', $event)"
         />
       </template>
     </Subheader>

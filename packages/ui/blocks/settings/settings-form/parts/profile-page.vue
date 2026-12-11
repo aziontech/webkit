@@ -240,7 +240,7 @@
                             :label="copy.manageMfa"
                             variant="outline"
                             size="medium"
-                            href="/account/security/mfa"
+                            href="/settings/mfa"
                           />
                         </SettingsRow>
                       </Item.List>

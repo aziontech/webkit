@@ -197,7 +197,7 @@
                   >
                     <TableCellLink
                       :label="service.name"
-                      :href="`/services/${service.id}`"
+                      :href="`/workloads/${service.id}`"
                       :destination="copy.servicesDestination"
                     />
                     <div

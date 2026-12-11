@@ -19,7 +19,7 @@
   const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
 
   const breadcrumb = computed(() => [
-    { label: copy.value.title, href: '/account/teams' },
+    { label: copy.value.title, href: '/settings/teams' },
     { label: props.page }
   ])
 </script>
@@ -32,7 +32,7 @@
         :aria-label="copy.backToTeams"
         variant="outline"
         size="small"
-        href="/account/teams"
+        href="/settings/teams"
       />
       <AppHeader.Brand
         href="/home"

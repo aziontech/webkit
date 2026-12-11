@@ -371,7 +371,7 @@
               :label="copy.backToList"
               variant="outline"
               size="medium"
-              href="/account/teams"
+              href="/settings/teams"
             />
             <Button
               variant="primary"

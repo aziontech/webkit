@@ -203,7 +203,7 @@
             icon="az az-plus"
             variant="primary"
             size="medium"
-            href="/account/teams/new"
+            href="/settings/teams/new"
           />
         </template>
       </PageHeader>
@@ -287,7 +287,7 @@
                   icon="az az-plus"
                   variant="secondary"
                   size="small"
-                  href="/account/teams/new"
+                  href="/settings/teams/new"
                 />
               </template>
             </EmptyState>
@@ -320,7 +320,7 @@
                   <div class="flex min-w-0 flex-col">
                     <TableCellLink
                       :label="row.name"
-                      :href="`/account/teams/${row.id}`"
+                      :href="`/settings/teams/${row.id}`"
                       :destination="copy.teamSettings"
                     />
                     <span class="truncate text-body-xs text-(--text-muted)">{{
