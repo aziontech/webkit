@@ -6,6 +6,7 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, ref, watch } from 'vue'
 
+  import { ASYNC_SUBMIT_COPY, type AsyncSubmitCopy } from './async-submit.async-submit-copy'
   import type { AsyncSubmitStep } from './async-submit.vue'
 
   export interface DeploymentLogsCardProps {
@@ -13,14 +14,20 @@
     status: 'running' | 'error'
     /** The steps of the current or the failed run. */
     steps: AsyncSubmitStep[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<AsyncSubmitCopy>
   }
 
-  const props = defineProps<DeploymentLogsCardProps>()
+  const props = withDefaults(defineProps<DeploymentLogsCardProps>(), {
+    labels: () => ({})
+  })
 
-  const logViews = [
-    { label: 'Phased', value: 'phased' },
-    { label: 'Complete', value: 'complete' }
-  ]
+  const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
+
+  const logViews = computed(() => [
+    { label: copy.value.phased, value: 'phased' },
+    { label: copy.value.complete, value: 'complete' }
+  ])
 
   const runningStep = computed(() => props.steps.find((step) => step.status === 'running'))
   const failedStep = computed(() => props.steps.find((step) => step.status === 'error'))
@@ -43,19 +50,19 @@
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="truncate text-title-sm text-(--text-default)">Deployment</p>
+      <p class="truncate text-title-sm text-(--text-default)">{{ copy.deployment }}</p>
       <StatusIndicator
         v-if="status === 'running'"
         loading
         severity="info"
-        label="Building"
+        :label="copy.building"
       />
       <ToggleGroup
         v-else
         v-model="logViewer"
         :options="logViews"
         class="shrink-0"
-        aria-label="Log view"
+        :aria-label="copy.logView"
       />
     </template>
 
@@ -69,12 +76,12 @@
         :progress="status === 'running'"
       >
         <template #header>
-          <p class="shrink-0 text-heading-2xs text-(--text-default)">Logs</p>
+          <p class="shrink-0 text-heading-2xs text-(--text-default)">{{ copy.logs }}</p>
           <div class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)">
             <template v-if="status === 'running'">
-              <span class="shrink-0 text-label-sm text-(--text-default)"
-                >{{ doneCount }}/{{ steps.length }} steps</span
-              >
+              <span class="shrink-0 text-label-sm text-(--text-default)">{{
+                copy.stepsDone(doneCount, steps.length)
+              }}</span>
               <span
                 v-if="runningStep"
                 class="truncate text-label-sm text-(--text-muted)"
@@ -83,7 +90,7 @@
             </template>
             <Tag
               v-else
-              :label="`Failed: ${failedTitle}`"
+              :label="copy.failedStep(failedTitle)"
               severity="danger"
             />
           </div>
@@ -99,11 +106,7 @@
           v-if="status === 'error'"
           #step-empty="{ step }"
         >
-          {{
-            step.status === 'skipped'
-              ? `Never ran. The deployment stopped at ${failedTitle}.`
-              : 'No log lines yet.'
-          }}
+          {{ step.status === 'skipped' ? copy.neverRan(failedTitle) : copy.noLogLines }}
         </template>
       </LogViewer.Steps>
     </template>

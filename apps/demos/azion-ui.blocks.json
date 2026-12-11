@@ -1491,6 +1491,33 @@
       "version": "5.13.0",
       "files": [
         {
+          "path": "src/blocks/async-submit-deployment-logs-card.vue",
+          "source": "blocks/state/state-async-submit/parts/deployment-logs-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../async-submit-copy": "./async-submit.async-submit-copy",
+            "../state-async-submit.vue": "./async-submit.vue"
+          },
+          "checksum": "sha256:217ac8976e1b8d3ca6d2896aab4144ba9a4b2af5e1b43d3ac05cdf1c858f15e1"
+        },
+        {
+          "path": "src/blocks/async-submit.async-submit-copy.ts",
+          "source": "blocks/state/state-async-submit/async-submit-copy.ts",
+          "variant": "Data",
+          "checksum": "sha256:00e9bbd3c4970b4c3047a6179ed87016035851e8f5ac824c2d778d8043428434"
+        },
+        {
+          "path": "src/blocks/async-submit.async-submit-run.ts",
+          "source": "blocks/state/state-async-submit/async-submit-run.ts",
+          "variant": "Data",
+          "imports": {
+            "./async-submit-copy": "./async-submit.async-submit-copy",
+            "./state-async-submit.vue": "./async-submit.vue",
+            "./use-state-async-submit": "./async-submit.use-state-async-submit"
+          },
+          "checksum": "sha256:5ae7e6609ba4861b995b15780d20374abcddfe31fac1fdf08d5a049ead72c740"
+        },
+        {
           "path": "src/blocks/async-submit.sample.ts",
           "source": "blocks/state/state-async-submit/sample.ts",
           "variant": "Data",
@@ -1500,19 +1527,25 @@
           "checksum": "sha256:8f4df5f5a0fbdd244ac594a9ad0487c756d63637c039d267a09b0aa1f7b13827"
         },
         {
+          "path": "src/blocks/async-submit.use-state-async-submit.ts",
+          "source": "blocks/state/state-async-submit/use-state-async-submit.ts",
+          "variant": "Data",
+          "imports": {
+            "./async-submit-copy": "./async-submit.async-submit-copy",
+            "./state-async-submit.vue": "./async-submit.vue"
+          },
+          "checksum": "sha256:05c8ebdc925b3d415852a650eb5a68c6ca9a7b60fc535e7cd20f924ba21ee73e"
+        },
+        {
           "path": "src/blocks/async-submit.vue",
           "source": "blocks/state/state-async-submit/state-async-submit.vue",
           "variant": "Idle",
-          "checksum": "sha256:46b3da9e24806d0dde3f82a64004aeb8e84c0152b071b22b09e3d4493193146d"
-        },
-        {
-          "path": "src/blocks/async-submit-deployment-logs-card.vue",
-          "source": "blocks/state/state-async-submit/parts/deployment-logs-card.vue",
-          "variant": "Data",
           "imports": {
-            "../state-async-submit.vue": "./async-submit.vue"
+            "./async-submit-copy": "./async-submit.async-submit-copy",
+            "./parts/deployment-logs-card.vue": "./async-submit-deployment-logs-card.vue",
+            "./use-state-async-submit": "./async-submit.use-state-async-submit"
           },
-          "checksum": "sha256:8370f27422d00e62ac2a65a64254ab211fbc69697c73b4c286e6b89dab0b7206"
+          "checksum": "sha256:4c0fc2b95b997b1ec8d2e62e977284521ac6eed331ddc9a634db8db917ecf858"
         }
       ]
     },

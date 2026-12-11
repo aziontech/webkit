@@ -6,7 +6,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only imports `toast` from `@aziontech/ui/toast`. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean.
+The toasts are raised through `toast` with one id per run so each state replaces the last. Every outcome toast passes `actions: [{ label: 'Edit', onClick }, { label: 'Redeploy', onClick }]` and `closable: true`, so the app's `Toaster` renders both as `Toast.Action`s beside `Toast.Close`; the progress toast carries no action. The Running frame raises the progress toast. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the progress toast is dismissed: a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`), Error raises the permanent failure toast and Success the success toast; in an app, the run store raises them the same way when the user has moved to another page. Leaving the page dismisses the toast so the next story starts clean; a page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toast to the run, which outlives the page.
 
 ## When to use
 
@@ -52,13 +52,15 @@ A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop
 
 The block takes the run through props and emits every action; it fetches nothing and runs no timer. `AsyncSubmitStep`, `AsyncSubmitDeployment` and `AsyncSubmitProps` are exported from `state-async-submit.vue`, and `sample.ts` holds the running and failed steps, the failure reason and the deployment the variants pass.
 
-| Prop           | Type                    | What it does                                                                                                |
-| -------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `loading`      | `boolean`               | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows.        |
-| `error`        | `string`                | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows.  |
-| `errorSummary` | `string`                | One line for the failure toast; left empty, the toast names the failed step.                                |
-| `deployment`   | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show. |
-| `steps`        | `AsyncSubmitStep[]`     | The steps of the current or the failed run, with their log lines; `[]` by default.                          |
+| Prop           | Type                    | What it does                                                                                                 |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `loading`      | `boolean`               | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows.         |
+| `error`        | `string`                | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows.   |
+| `errorSummary` | `string`                | One line for the failure toast; left empty, the toast names the failed step.                                 |
+| `deployment`   | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show.  |
+| `steps`        | `AsyncSubmitStep[]`     | The steps of the current or the failed run, with their log lines; `[]` by default.                           |
+| `labels`       | `AsyncSubmitLabels`     | Copy that replaces the English defaults, key by key.                                                         |
+| `showToasts`   | `boolean`               | `true` by default: the page raises the run toast. `false` hands every toast to a run that outlives the page. |
 
 With none of them set the block is Idle. `loading` wins over `error`, and `error` over `deployment`, so a redeploy after a failure reads Deploying.
 
@@ -92,6 +94,56 @@ To go live, keep the run in a store that outlives the page and pass its state:
 ```
 
 Then delete `sample.ts`; the variants are the only files that import it.
+
+### The run outside the page — `createAsyncSubmitRun`
+
+`async-submit-run.ts` is that store, ready to copy: an app-scope run that owns the timer and the toasts, so it keeps reporting after the page unmounts. Create it once at module scope (never inside `setup`), pass `show-toasts="false"` to the page so the page hands its toasts over, and bind the page to the run:
+
+```vue
+<script lang="ts">
+  import { createAsyncSubmitRun } from './async-submit-run'
+
+  const deployRun = createAsyncSubmitRun({
+    outcome: (service) => deployService(service.id),
+    durationMs: 0,
+    onEdit: (service) => router.push(`/services/${service.id}/edit`),
+    onLive: (service) => markLive(service.id)
+  })
+</script>
+
+<script setup lang="ts">
+  import { asyncSubmitServiceLabels } from './async-submit-run'
+  import StateAsyncSubmit from './state-async-submit.vue'
+
+  const status = computed(() => deployRun.statusOf(service.id))
+</script>
+
+<template>
+  <StateAsyncSubmit
+    :show-toasts="false"
+    :labels="asyncSubmitServiceLabels(service)"
+    :loading="status === 'running'"
+    @deploy="deployRun.start(service)"
+    @redeploy="deployRun.start(service)"
+    @edit="deployRun.edit"
+  />
+</template>
+```
+
+| Option         | Type                                           | What it does                                                                                   |
+| -------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `outcome`      | `(service) => 'success' \| 'error' \| Promise` | How the run ended: the server's answer; a rejected promise reads as `error`.                   |
+| `durationMs`   | `number`                                       | How long the run waits before it asks for the outcome; `6000` by default, `0` for a real call. |
+| `onEdit`       | `(service) => void`                            | Edit, on the page or in a toast, after the toast closes.                                       |
+| `onLive`       | `(service) => void`                            | The run is live, before the success toast shows.                                               |
+| `errorSummary` | `string`                                       | One line for the failure toast; left empty, it reads `The deploy failed.`                      |
+| `labels`       | `AsyncSubmitLabels`                            | The same copy keys the page takes.                                                             |
+| `toastId`      | `string`                                       | The one toast id of the run; `async-submit-run` by default.                                    |
+
+It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
+
+- **Do:** create the run once at module scope and pass `:show-toasts="false"` to every page bound to it, so a page that unmounts never closes the run's toast.
+- **Don't:** create the run inside `setup`, or leave `showToasts` on while a run raises the toasts; two owners close each other's toast.
 
 ## Do
 

@@ -188,10 +188,11 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
   and Settings. Like the blocks, each page has one `h1`, the resource name, visually hidden before
   the tabs; the breadcrumb shows it. Settings on the detail opens the edit page;
   the edit page asks before a route change drops unsaved edits, as `settings-form` does.
-- `async-submit` takes the service `name` and leaves the toasts to `src/lib/deploy.ts`, so the run
-  reports back after you leave the page. It keeps its status and tag in the page instead of the
-  block's `use-state-async-submit.ts`, which toasts on its own and closes the toast when the page
-  unmounts.
+- `async-submit` is the block as copied. `src/pages/async-submit-page.vue` creates the deploy run
+  once with the block's `createAsyncSubmitRun` (`async-submit.async-submit-run.ts`), names the
+  resource through `asyncSubmitServiceLabels` and passes `:show-toasts="false"`, so the run, not the
+  page, owns the toasts and keeps reporting after you leave the page. The page holds only the glue:
+  Edit opens the resource's edit page, a live run marks the resource Live, and every run succeeds.
 - The `ai-chat` copies call the assistant the Agent, and the chat history lives in the shell's
   side menu (`src/components/copilot-history.vue`): the pages pass `:history="false"`, and the copy
   drops the history part it then never renders.
@@ -210,8 +211,7 @@ To update after a release, run `npx @aziontech/ui check`; for each block it repo
 and reapply the content changes listed above.
 
 Outside this repository the same commands are `npx @aziontech/ui add <block>`. The shared
-pieces are small: `src/lib/navigation.ts` (the rail and palette data), `src/lib/store.ts` (the resources), `src/lib/deploy.ts` (the deploy run and its
-toast), `src/lib/assistant.ts` (the assistant's canned answers), `src/lib/assistant-model.ts` (TanStack AI's `fakeText` model behind `useChat`, run in the browser with no server or key, with a deployment tool that asks for approval and a `get_metrics` client tool that runs in the browser, and a structured answer (`chat({ outputSchema, stream: true })` on a fake model that writes the schema's JSON as its answer, the way a provider with native structured output does); the pages draw the tool result with the block's `tool` slot as a `StatTileGroup` (`src/components/assistant-metrics.vue`), loading while the tool runs, leave every other tool to its row, and draw the structured answer with the `structured` slot as a `KeyValueList` that fills in while it streams (`src/components/assistant-diagnosis.vue`); a `render_ui` tool whose arguments stream in pieces draws the model's own view with `GenerativeView` from the partial arguments (`src/components/assistant-generated-view.vue`, trees in `src/lib/assistant-views.ts`), and a generated action runs only when `src/lib/assistant-actions.ts` allows it: `purge_cache` sends a prompt the model answers with a `purge_cache` call that asks for approval, any other action shows a toast and runs nothing), `src/lib/settings.ts` (theme, direction, language) and `src/router.ts`. Styles come in through
+pieces are small: `src/lib/navigation.ts` (the rail and palette data), `src/lib/store.ts` (the resources), `src/lib/assistant.ts` (the assistant's canned answers), `src/lib/assistant-model.ts` (TanStack AI's `fakeText` model behind `useChat`, run in the browser with no server or key, with a deployment tool that asks for approval and a `get_metrics` client tool that runs in the browser, and a structured answer (`chat({ outputSchema, stream: true })` on a fake model that writes the schema's JSON as its answer, the way a provider with native structured output does); the pages draw the tool result with the block's `tool` slot as a `StatTileGroup` (`src/components/assistant-metrics.vue`), loading while the tool runs, leave every other tool to its row, and draw the structured answer with the `structured` slot as a `KeyValueList` that fills in while it streams (`src/components/assistant-diagnosis.vue`); a `render_ui` tool whose arguments stream in pieces draws the model's own view with `GenerativeView` from the partial arguments (`src/components/assistant-generated-view.vue`, trees in `src/lib/assistant-views.ts`), and a generated action runs only when `src/lib/assistant-actions.ts` allows it: `purge_cache` sends a prompt the model answers with a `purge_cache` call that asks for approval, any other action shows a toast and runs nothing), `src/lib/settings.ts` (theme, direction, language) and `src/router.ts`. Styles come in through
 `src/azion-ui.css` (the theme, `@aziontech/ui/styles` and the `azion-ui.sources.css` the Azion UI Vite plugin writes from the demos' imports, the setup `azion-ui init` gives an app) and `src/styles/main.css` (the app's own base styles), and the app
 lints with the strict `@aziontech/ui/eslint-plugin` preset and the Azion UI Stylelint config. Blocks import their images from `@aziontech/ui/assets/<file>`, so the demos have no public folder.
 

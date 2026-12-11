@@ -32,6 +32,12 @@ export interface AsyncSubmitRunActions {
   redeploy: (event: MouseEvent) => void
 }
 
+/** How the page shares the run's toasts. */
+export interface UseStateAsyncSubmitOptions {
+  /** The page raises and dismisses the run toast; false hands every toast to a run that outlives the page. */
+  toasts?: MaybeRefOrGetter<boolean>
+}
+
 /** The run's status and heading tag, and the Edit and Redeploy handlers the page and toasts share. */
 export interface UseStateAsyncSubmitReturn {
   status: ComputedRef<AsyncSubmitStatus>
@@ -57,14 +63,17 @@ const runStatusTag = (text: AsyncSubmitCopy, status: AsyncSubmitStatus): AsyncSu
 export function useStateAsyncSubmit(
   props: AsyncSubmitRunProps,
   copy: MaybeRefOrGetter<AsyncSubmitCopy>,
-  actions: AsyncSubmitRunActions
+  actions: AsyncSubmitRunActions,
+  options: UseStateAsyncSubmitOptions = {}
 ): UseStateAsyncSubmitReturn {
+  const ownsToasts = () => toValue(options.toasts) !== false
+
   const status = computed<AsyncSubmitStatus>(() => runStatusOf(props))
 
   const statusTag = computed<AsyncSubmitTag>(() => runStatusTag(toValue(copy), status.value))
 
   const edit = (event: MouseEvent) => {
-    toast.dismiss(RUN_TOAST)
+    if (ownsToasts()) toast.dismiss(RUN_TOAST)
     actions.edit(event)
   }
 
@@ -105,6 +114,7 @@ export function useStateAsyncSubmit(
   const pageInView = () => globalThis.document?.visibilityState !== 'hidden'
 
   const report = (next: AsyncSubmitStatus) => {
+    if (!ownsToasts()) return
     if (next === 'running') return reportRunning()
     if (next === 'idle') return
     if (pageInView()) return toast.dismiss(RUN_TOAST)
@@ -115,7 +125,9 @@ export function useStateAsyncSubmit(
   onMounted(() => report(status.value))
   watch(status, report)
 
-  onBeforeUnmount(() => toast.dismiss(RUN_TOAST))
+  onBeforeUnmount(() => {
+    if (ownsToasts()) toast.dismiss(RUN_TOAST)
+  })
 
   return { status, statusTag, edit, redeploy }
 }

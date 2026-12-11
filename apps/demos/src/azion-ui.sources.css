@@ -1387,6 +1387,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-validate.js";
+@source "../node_modules/@aziontech/ui/src/utils/lib/partial-json.ts";
 @source "../node_modules/@aziontech/ui/src/utils/line-diff.ts";
 @source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";

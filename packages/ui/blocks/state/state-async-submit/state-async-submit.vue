@@ -52,6 +52,8 @@
     steps?: AsyncSubmitStep[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: AsyncSubmitLabels
+    /** The page raises the run toasts; false leaves them to a run that outlives the page, such as createAsyncSubmitRun. */
+    showToasts?: boolean
   }
 
   const props = withDefaults(defineProps<AsyncSubmitProps>(), {
@@ -60,7 +62,8 @@
     errorSummary: '',
     deployment: undefined,
     steps: () => [],
-    labels: () => ({})
+    labels: () => ({}),
+    showToasts: true
   })
 
   const emit = defineEmits<{
@@ -72,10 +75,15 @@
 
   const copy = computed<AsyncSubmitCopy>(() => ({ ...ASYNC_SUBMIT_COPY, ...props.labels }))
 
-  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(props, copy, {
-    edit: (event) => emit('edit', event),
-    redeploy: (event) => emit('redeploy', event)
-  })
+  const { status, statusTag, edit, redeploy } = useStateAsyncSubmit(
+    props,
+    copy,
+    {
+      edit: (event) => emit('edit', event),
+      redeploy: (event) => emit('redeploy', event)
+    },
+    { toasts: () => props.showToasts }
+  )
 
   const deploy = (event: MouseEvent) => {
     if (props.loading) return
