@@ -1,5 +1,5 @@
 {
-  "unpackedBytes": 35420000,
+  "unpackedBytes": 35480000,
   "packedBytes": 9050000,
   "generated": ["skills/", "rules/", "agents/", "fragments/", "types/", "starters/"],
   "files": {
