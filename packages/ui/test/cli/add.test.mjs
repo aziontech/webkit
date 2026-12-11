@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 
 import { checksum, planAdd } from '../../src/cli/blocks.js'
+import { rewriteImports } from '../../src/cli/blocks/imports.js'
 import { catalogFor, resolveAzionUi } from '../../src/cli/source.js'
 import { cleanup, cli, cliJson, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
 
@@ -16,15 +17,12 @@ const PRIMARY_IMPORTS = {
   './sample': './create-hub.sample',
   './types': './create-hub.types'
 }
-const copiedPrimary = () =>
-  Object.entries(PRIMARY_IMPORTS).reduce(
-    (text, [from, to]) => text.replaceAll(`'${from}'`, `'${to}'`),
-    canonical('create-hub.vue')
-  )
+const copiedPrimary = () => rewriteImports(canonical('create-hub.vue'), PRIMARY_IMPORTS)
 const copiedVariant = (file) =>
-  canonical(file)
-    .replace("'../create-hub.vue'", "'./create-hub.vue'")
-    .replace("'../sample'", "'./create-hub.sample'")
+  rewriteImports(canonical(file), {
+    '../create-hub.vue': './create-hub.vue',
+    '../sample': './create-hub.sample'
+  })
 
 test('add copies the primary SFC into src/views and records it in the manifest', () => {
   const dir = makeProject()
@@ -227,19 +225,17 @@ test('add copies the block data files beside the SFC and points every local impo
     assert.match(primary, /from '\.\/view-table\.sample'/)
     assert.equal(
       primary,
-      shipped('view-table.vue')
-        .replace("'./sample'", "'./view-table.sample'")
-        .replace("'./lib/resource-table'", "'./view-table.resource-table'")
-        .replace("'./lib/table-copy'", "'./view-table.table-copy'")
-        .replace(
-          "'./parts/resource-delete-dialog.vue'",
-          "'./view-table-resource-delete-dialog.vue'"
-        )
-        .replace("'./parts/resource-row-actions.vue'", "'./view-table-resource-row-actions.vue'")
+      rewriteImports(shipped('view-table.vue'), {
+        './sample': './view-table.sample',
+        './lib/resource-table': './view-table.resource-table',
+        './lib/table-copy': './view-table.table-copy',
+        './parts/resource-delete-dialog.vue': './view-table-resource-delete-dialog.vue',
+        './parts/resource-row-actions.vue': './view-table-resource-row-actions.vue'
+      })
     )
     assert.equal(
       readFileSync(join(dir, 'src/views/view-table.sample.ts'), 'utf8'),
-      shipped('sample.ts').replace("'./lib/deployments'", "'./view-table.deployments'")
+      rewriteImports(shipped('sample.ts'), { './lib/deployments': './view-table.deployments' })
     )
     assert.equal(
       readFileSync(join(dir, 'src/views/view-table.table-copy.ts'), 'utf8'),
@@ -408,10 +404,9 @@ test('add copies the sibling variant a variant imports and points the import at 
     const variant = readFileSync(join(dir, 'src/views/settings-form-saving-one-group.vue'), 'utf8')
     assert.equal(
       variant,
-      shipped('variants/saving-one-group.vue').replace(
-        "'./save-per-group.vue'",
-        "'./settings-form-save-per-group.vue'"
-      )
+      rewriteImports(shipped('variants/saving-one-group.vue'), {
+        './save-per-group.vue': './settings-form-save-per-group.vue'
+      })
     )
     assert.ok(existsSync(join(dir, 'src/views/settings-form-save-per-group.vue')))
     const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))

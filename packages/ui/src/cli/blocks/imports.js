@@ -54,10 +54,73 @@ export function checkImports(projectDir, ui, sources) {
   }
 }
 
+const IMPORT_START = /^\s*import\s/
+const IMPORT_FROM = /\bfrom\s+(['"])([^'"]+)\1;?\s*$/
+
+const importCollator = new Intl.Collator('en', { sensitivity: 'base', numeric: true })
+
+const swapPunctuation = { '.': '_', '/': '-', _: '.', '-': '/' }
+
+const sortKey = (source) =>
+  source
+    .replace(/^[./]*\.$/, '$&/')
+    .replace(/^[./]*\/$/, '$&,')
+    .replace(/[./_-]/g, (char) => swapPunctuation[char])
+
+const compareSource = (a, b) => importCollator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0)
+
+function importStatements(lines, start) {
+  const statements = []
+  let i = start
+  while (i < lines.length && IMPORT_START.test(lines[i])) {
+    let end = i
+    while (end < lines.length && !IMPORT_FROM.test(lines[end])) end += 1
+    if (end === lines.length) break
+    statements.push({ lines: lines.slice(i, end + 1), source: lines[end].match(IMPORT_FROM)[2] })
+    i = end + 1
+  }
+  return { statements, next: i }
+}
+
+function sortRelativeImports(content) {
+  const lines = content.split('\n')
+  const out = []
+  let i = 0
+  while (i < lines.length) {
+    if (!IMPORT_START.test(lines[i])) {
+      out.push(lines[i])
+      i += 1
+      continue
+    }
+    const { statements, next } = importStatements(lines, i)
+    if (!statements.length) {
+      out.push(lines[i])
+      i += 1
+      continue
+    }
+    const relative = statements.every((s) => s.source.startsWith('.'))
+    const ordered = relative
+      ? statements
+          .map((s, index) => ({ ...s, index }))
+          .sort(
+            (a, b) =>
+              compareSource(sortKey(a.source), sortKey(b.source)) ||
+              compareSource(a.source, b.source) ||
+              a.index - b.index
+          )
+      : statements
+    for (const s of ordered) out.push(...s.lines)
+    i = next
+  }
+  return out.join('\n')
+}
+
 export function rewriteImports(content, imports) {
   if (!imports || !Object.keys(imports).length) return content
-  return String(content).replace(LOCAL_SPECIFIER, (match, lead, quote, spec) =>
-    Object.hasOwn(imports, spec) ? `${lead}${quote}${imports[spec]}${quote}` : match
+  return sortRelativeImports(
+    String(content).replace(LOCAL_SPECIFIER, (match, lead, quote, spec) =>
+      Object.hasOwn(imports, spec) ? `${lead}${quote}${imports[spec]}${quote}` : match
+    )
   )
 }
 
