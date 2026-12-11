@@ -88,5 +88,5 @@ export function loadGenerativeCatalog(): Promise<GenerativeCatalog> {
 export function generativeTreeOf(input: unknown, raw = ''): GenerativeTree {
   const value = input === undefined || input === null ? parsePartialJson(raw) : input
   const tree = value && typeof value === 'object' ? Reflect.get(value, 'tree') : undefined
-  return Array.isArray(tree) ? (tree as GenerativeTree) : []
+  return Array.isArray(tree) ? tree : []
 }

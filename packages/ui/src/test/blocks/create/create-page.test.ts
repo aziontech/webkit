@@ -40,7 +40,7 @@ describe('create-page', () => {
   it('emits account when the account avatar is clicked', async () => {
     const view = render(SinglePageCreate)
     await fireEvent.click(view.getByRole('button', { name: /Account settings/ }))
-    expect(view.emitted('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('renames its title, fields and save through labels', () => {

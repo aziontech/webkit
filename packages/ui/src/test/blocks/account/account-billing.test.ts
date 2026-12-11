@@ -51,11 +51,11 @@ describe('account/account-billing', () => {
   it('emits change-plan and add-payment-method, and links Update to the account settings', async () => {
     const view = render(AccountBilling)
     await fireEvent.click(buttonByText('Change plan'))
-    expect(view.emitted('change-plan')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('change-plan')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     await fireEvent.click(view.getByRole('tab', { name: 'Payment methods' }))
     await waitFor(() => expect(buttonByText('Add payment method')).toBeTruthy())
     await fireEvent.click(buttonByText('Add payment method'))
-    expect(view.emitted('add-payment-method')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('add-payment-method')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(view.getByRole('link', { name: 'Update' }).getAttribute('href')).toBe('/settings')
   })
 

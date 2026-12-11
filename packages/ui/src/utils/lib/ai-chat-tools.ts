@@ -34,10 +34,10 @@ export function toolOutputOf<T = unknown>(
   call: AiChatToolCallPart,
   result?: AiChatToolResultPart
 ): T | undefined {
-  if (call.output !== undefined && call.output !== null) return call.output as T
+  if (call.output !== undefined && call.output !== null) return call.output
   if (typeof result?.content !== 'string') return undefined
   try {
-    return JSON.parse(result.content) as T
+    return JSON.parse(result.content)
   } catch {
     return undefined
   }

@@ -38,7 +38,7 @@ describe('create-ticket', () => {
   it('emits account when the account avatar is clicked', async () => {
     const view = render(CreateTicket)
     await fireEvent.click(screen.getByRole('button', { name: /Account settings/ }))
-    expect(view.emitted('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(view.emitted<unknown[]>('account')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
   it('starts empty, focuses Requester and marks the required rows', async () => {

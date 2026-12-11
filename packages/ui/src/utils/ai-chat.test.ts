@@ -7,6 +7,7 @@ import {
   type AiChatMessage,
   type AiChatPart,
   type AiChatToolCallPart,
+  type AiChatToolResultPart,
   answerInterrupt,
   approvalOf,
   attachmentKindOf,
@@ -229,11 +230,11 @@ describe('ai-chat', () => {
       state: 'input-complete',
       output
     })
-    const result = (content: unknown) => ({
-      type: 'tool-result' as const,
+    const result = (content: AiChatToolResultPart['content']): AiChatToolResultPart => ({
+      type: 'tool-result',
       toolCallId: 'metrics',
       content,
-      state: 'complete' as const
+      state: 'complete'
     })
     expect(toolOutputOf(call({ requests: 1 }), result('{"requests":2}'))).toEqual({ requests: 1 })
     expect(toolOutputOf<{ requests: number }>(call(), result('{"requests":2}'))?.requests).toBe(2)
