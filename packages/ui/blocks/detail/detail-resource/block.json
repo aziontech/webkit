@@ -64,6 +64,7 @@
     "parts/application-versions-tab.vue",
     "parts/resource-get-started.vue",
     "parts/resource-load-state.vue",
+    "parts/resource-not-found.vue",
     "parts/resource-summary-card.vue",
     "parts/summary-modified.vue",
     "parts/resource-tab-bar.vue",

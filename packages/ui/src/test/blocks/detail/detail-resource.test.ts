@@ -6,6 +6,7 @@ import { type Component, defineComponent, h } from 'vue'
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
+import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
@@ -311,6 +312,46 @@ describe('detail-resource#Loading, Error and NotFound', () => {
   it('renders the not-found heading', () => {
     render(inConsoleLayout(ResourceNotFound))
     expect(screen.getByRole('heading', { level: 1, name: 'Resource not found' })).toBeTruthy()
+  })
+
+  it('points the trail and View resources at resourcesHref', async () => {
+    render(
+      defineComponent({
+        render: () =>
+          h(ConsoleLayout, null, {
+            default: () =>
+              h(ResourceNotFoundPart, { name: 'checkout-api', resourcesHref: '/app/resources' })
+          })
+      })
+    )
+    await waitFor(() => {
+      const trailLink = screen.getByRole('link', { name: 'Resources' })
+      expect(trailLink.getAttribute('href')).toBe('/app/resources')
+    }, wait)
+    const viewResources = screen.getByRole('link', { name: 'View resources' })
+    expect(viewResources.getAttribute('href')).toBe('/app/resources')
+  })
+
+  it('sets no trail of its own when showBreadcrumb is false', async () => {
+    render(
+      defineComponent({
+        render: () =>
+          h(
+            ConsoleLayout,
+            { breadcrumbs: [{ label: 'Deploys', href: '/deploys' }, { label: 'Run' }] },
+            {
+              default: () =>
+                h(ResourceNotFoundPart, { name: 'checkout-api', showBreadcrumb: false })
+            }
+          )
+      })
+    )
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Deploys' })).toBeTruthy(), wait)
+    expect(screen.queryByRole('link', { name: 'Resources' })).toBeNull()
+    expect(screen.queryByText('checkout-api', { selector: 'nav *' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'View resources' }).getAttribute('href')).toBe(
+      '/resources'
+    )
   })
 })
 

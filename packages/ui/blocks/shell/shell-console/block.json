@@ -3,7 +3,7 @@
   "name": "ShellConsole",
   "title": "Blocks/Shell/ShellConsole",
   "surface": "app",
-  "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+  "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `breadcrumbs` (the header trail), `active-id` (empty with its own `navigation`, so the active row follows the route), `create-href` and `agent-href` (plain links its router follows), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (the account menu's first group and Docs; every value but the theme radios and Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value but Switch theme arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -47,14 +47,25 @@
     "info link",
     "contextual help",
     "ajuda da página",
-    "painel de ajuda"
+    "painel de ajuda",
+    "agent chat history",
+    "agent conversation list",
+    "chat history sidebar",
+    "histórico de conversas",
+    "histórico do agente"
   ],
   "skills": ["azion-ui-navigation", "azion-ui-layout"],
   "primary": {
     "name": "ListPage",
     "file": "shell-console.vue"
   },
-  "files": ["sample.ts", "console-copy.ts"],
+  "files": [
+    "sample.ts",
+    "console-copy.ts",
+    "parts/console-header-actions.vue",
+    "parts/console-account-menu.vue",
+    "parts/agent-history.vue"
+  ],
   "variants": [
     {
       "name": "DetailPage",
@@ -80,6 +91,11 @@
       "name": "AccountSwitchError",
       "summary": "The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Retry replaces the account `Table` under the search; Retry loads the tree.",
       "file": "variants/account-switch-error.vue"
+    },
+    {
+      "name": "AgentHistory",
+      "summary": "The ListPage rendered through `ConsoleLayout` for the agent: the navigation is emptied (`:navigation=\"[]\"`) and the `sidebar-header` slot holds the `AgentHistory` part, a `ConversationHistory` grouped by status with projects, a toolbar, times, New chat, New project and remove; pin, lock, archive, rename, move and remove update its `v-model:items` and `v-model:projects`, its search opens the layout's palette, New chat (and a project's new chat) emit `create` so the app routes to an empty chat, and New project, Share and a project's Settings emit `project-create`, `item-share` and `project-settings-open` for the app's own dialogs.",
+      "file": "variants/agent-history.vue"
     }
   ]
 }

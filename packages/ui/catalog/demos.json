@@ -294,6 +294,11 @@
    ],
    "blocks": [
     {
+     "id": "detail/detail-resource",
+     "docs": "/blocks/detail/detail-resource",
+     "guidelines": "blocks/detail/detail-resource/guidelines.md"
+    },
+    {
      "id": "edit/edit-resource",
      "docs": "/blocks/edit/edit-resource",
      "guidelines": "blocks/edit/edit-resource/guidelines.md"
@@ -332,6 +337,11 @@
     "src/pages/async-submit-page.vue"
    ],
    "blocks": [
+    {
+     "id": "detail/detail-resource",
+     "docs": "/blocks/detail/detail-resource",
+     "guidelines": "blocks/detail/detail-resource/guidelines.md"
+    },
     {
      "id": "shell/shell-console",
      "docs": "/blocks/shell/shell-console",
@@ -676,6 +686,11 @@
      "id": "shell/shell-console",
      "docs": "/blocks/shell/shell-console",
      "guidelines": "blocks/shell/shell-console/guidelines.md"
+    },
+    {
+     "id": "state/state-error-page",
+     "docs": "/blocks/state/state-error-page",
+     "guidelines": "blocks/state/state-error-page/guidelines.md"
     }
    ],
    "tests": [
@@ -711,6 +726,11 @@
      "id": "shell/shell-console",
      "docs": "/blocks/shell/shell-console",
      "guidelines": "blocks/shell/shell-console/guidelines.md"
+    },
+    {
+     "id": "state/state-error-page",
+     "docs": "/blocks/state/state-error-page",
+     "guidelines": "blocks/state/state-error-page/guidelines.md"
     }
    ],
    "tests": [

@@ -11,9 +11,17 @@
     name: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
+    /** The address of the resources list that the trail and View resources link to. */
+    resourcesHref?: string
+    /** Sets the trail through ConsoleLayout.Breadcrumb; turn it off on a page that already sets its own. */
+    showBreadcrumb?: boolean
   }
 
-  const props = withDefaults(defineProps<ResourceNotFoundProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ResourceNotFoundProps>(), {
+    labels: () => ({}),
+    resourcesHref: '/resources',
+    showBreadcrumb: true
+  })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
@@ -24,7 +32,8 @@
     class="layout-boundary flex min-h-0 flex-1 flex-col"
   >
     <ConsoleLayout.Breadcrumb
-      :items="[{ label: copy.breadcrumbResources, href: '/resources' }, { label: name }]"
+      v-if="showBreadcrumb"
+      :items="[{ label: copy.breadcrumbResources, href: resourcesHref }, { label: name }]"
     />
     <div
       class="layout-column-focused flex min-h-0 flex-1 flex-col justify-center py-(--layout-section-gap)"
@@ -41,7 +50,7 @@
             :label="copy.viewResources"
             variant="outline"
             size="medium"
-            href="/resources"
+            :href="resourcesHref"
           />
         </template>
       </EmptyState>

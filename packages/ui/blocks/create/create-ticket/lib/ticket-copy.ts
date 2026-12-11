@@ -3,6 +3,7 @@ export const TICKET_COPY = {
   backToTickets: 'Back to tickets',
   brandHome: 'Azion home',
   accountSettings: 'Account settings',
+  account: 'jane.doe@example.com',
   breadcrumbTickets: 'Tickets',
 
   title: 'Create ticket',

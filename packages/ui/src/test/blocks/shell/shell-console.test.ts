@@ -1,13 +1,17 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 
+import AgentHistoryPart from '../../../../blocks/shell/shell-console/parts/agent-history.vue'
+import { sampleAgentChats } from '../../../../blocks/shell/shell-console/sample'
 import ConsoleShell from '../../../../blocks/shell/shell-console/shell-console.vue'
 import AccountSwitch from '../../../../blocks/shell/shell-console/variants/account-switch.vue'
 import AccountSwitchError from '../../../../blocks/shell/shell-console/variants/account-switch-error.vue'
+import AgentHistory from '../../../../blocks/shell/shell-console/variants/agent-history.vue'
 import DetailPage from '../../../../blocks/shell/shell-console/variants/detail-page.vue'
 import Notifications from '../../../../blocks/shell/shell-console/variants/notifications.vue'
 import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.vue'
+import type { ConversationHistoryItem } from '../../../components/ai/conversation-history/conversation-history.vue'
 import { toast } from '../../../components/feedback/toast'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
@@ -318,5 +322,213 @@ describe('shell/shell-console#PageHelp', () => {
 
     await fireEvent.click(info)
     expect(await view.findByRole('complementary', { name: 'Help: Applications' })).toBeTruthy()
+  })
+})
+
+const wide = () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  host.style.width = '1280px'
+  return host
+}
+
+const openAccountMenu = async (view: ReturnType<typeof render>) => {
+  const footer = within(view.getByTestId('console-layout__account'))
+  await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+  return waitFor(() => within(document.body).getByRole('menu'))
+}
+
+const navigation = [
+  {
+    items: [
+      { id: 'home', label: 'Home', icon: 'az az-home', href: '/' },
+      { id: 'reports', label: 'Reports', icon: 'az az-chart-line', href: '/reports' }
+    ]
+  }
+]
+
+describe('shell/shell-console app wiring', () => {
+  it('shows the breadcrumbs in the header', () => {
+    const view = render(ConsoleShell, {
+      container: wide(),
+      props: { breadcrumbs: [{ label: 'Workloads', href: '/workloads' }, { label: 'storefront' }] }
+    })
+    const header = view.getByTestId('console-layout__header')
+    expect(within(header).getByRole('link', { name: 'Workloads' })).toHaveAttribute(
+      'href',
+      '/workloads'
+    )
+    expect(header.textContent).toContain('storefront')
+  })
+
+  it('marks Applications in the sample tree and follows the route with its own navigation', () => {
+    const sample = render(ConsoleShell, { container: wide() })
+    const rail = sample.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(rail).getByRole('link', { name: 'Applications' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    sample.unmount()
+
+    const own = render(ConsoleShell, { container: wide(), props: { navigation } })
+    const ownRail = own.getByRole('navigation', { name: 'Main navigation' })
+    expect(within(ownRail).getByRole('link', { name: 'Reports' })).not.toHaveAttribute(
+      'aria-current',
+      'page'
+    )
+    expect(ownRail.querySelector('[aria-current]')).toBeNull()
+    own.unmount()
+
+    const picked = render(ConsoleShell, {
+      container: wide(),
+      props: { navigation, activeId: 'reports' }
+    })
+    expect(
+      within(picked.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+        name: 'Reports'
+      })
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('points Create and Agent at createHref and agentHref', () => {
+    const view = render(ConsoleShell, {
+      container: wide(),
+      props: { createHref: '/app/new', agentHref: '/app/assistant' }
+    })
+    expect(view.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/app/new')
+    expect(view.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/app/assistant')
+  })
+
+  it('turns Create into a menu with createItems and emits create-select', async () => {
+    const view = render(ConsoleShell, {
+      container: wide(),
+      props: {
+        createItems: [
+          { value: 'resource', label: 'Resource', icon: 'az az-box' },
+          { value: 'ticket', label: 'Ticket' }
+        ]
+      }
+    })
+    expect(view.queryByRole('link', { name: 'Create' })).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Create' }))
+    const item = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: 'Ticket' })
+    )
+    await expectNoA11yViolations(within(document.body).getByRole('menu'))
+    await fireEvent.click(item)
+    const calls = view.emitted('create-select') as [Event, string][]
+    expect(calls).toHaveLength(1)
+    expect(calls[0][0]).toBeInstanceOf(MouseEvent)
+    expect(calls[0][1]).toBe('ticket')
+  })
+
+  it('emits account-select for its own items and sign-out alone for Log out', async () => {
+    const view = render(ConsoleShell, {
+      container: wide(),
+      props: {
+        accountItems: [
+          { value: 'profile', label: 'Your profile', icon: 'az az-user' },
+          { value: 'keys', label: 'Integration keys', href: '/app/keys' },
+          { value: 'shortcuts', label: 'Keyboard shortcuts', type: 'checkbox', selected: true }
+        ],
+        docsHref: 'https://example.com/docs'
+      }
+    })
+    const menu = await openAccountMenu(view)
+    expect(within(menu).queryByRole('menuitem', { name: 'Account settings' })).toBeNull()
+    expect(within(menu).getByRole('menuitem', { name: /Docs/ })).toHaveAttribute(
+      'href',
+      'https://example.com/docs'
+    )
+    await fireEvent.click(within(menu).getByRole('menuitem', { name: 'Your profile' }))
+    const selected = view.emitted('account-select') as [Event, string][]
+    expect(selected).toHaveLength(1)
+    expect(selected[0][1]).toBe('profile')
+
+    const links = await openAccountMenu(view)
+    expect(within(links).getByRole('menuitem', { name: 'Integration keys' })).toHaveAttribute(
+      'href',
+      '/app/keys'
+    )
+    const shortcuts = within(links).getByRole('menuitemcheckbox', { name: 'Keyboard shortcuts' })
+    expect(shortcuts).toHaveAttribute('aria-checked', 'true')
+    await fireEvent.click(shortcuts)
+    expect(view.emitted('account-select')).toHaveLength(2)
+    expect((view.emitted('account-select') as [Event, string][])[1][1]).toBe('shortcuts')
+    await fireEvent.click(within(links).getByRole('menuitemradio', { name: 'Dark' }))
+    expect(view.emitted('account-select')).toHaveLength(2)
+    const open = within(document.body).queryByRole('menu')
+    if (open) await fireEvent.keyDown(open, { key: 'Escape' })
+    await waitFor(() => expect(within(document.body).queryByRole('menu')).toBeNull())
+
+    const again = await openAccountMenu(view)
+    await fireEvent.click(within(again).getByRole('menuitem', { name: 'Log out' }))
+    expect(view.emitted('sign-out')).toHaveLength(1)
+    expect(view.emitted('account-select')).toHaveLength(2)
+  })
+
+  it('renders the search slot first in the palette and emits search-select for a recent', async () => {
+    const view = render(ConsoleShell, {
+      container: wide(),
+      slots: {
+        search: ({ query }: { query: string }) =>
+          h('p', { 'data-testid': 'app-search' }, `App groups ${query}`)
+      }
+    })
+    await fireEvent.click(view.getByRole('button', { name: /Search/ }))
+    const palette = await waitFor(() => document.querySelector('[role="dialog"]') as HTMLElement)
+    const own = await waitFor(() => within(palette).getByTestId('app-search'))
+    const recent = within(palette).getByRole('option', { name: /azion-site/ })
+    expect(own.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await fireEvent.click(recent)
+    const calls = view.emitted('search-select') as [Event, string][]
+    expect(calls).toHaveLength(1)
+    expect(calls[0][1]).toBe('recent:azion-site')
+  })
+})
+
+describe('shell/shell-console#AgentHistory', () => {
+  it('lists the agent chats in the rail in place of the navigation', async () => {
+    const view = at(AgentHistory, 1280)
+    const rail = view.getByTestId('console-layout__sidebar-header')
+    const history = within(rail).getByLabelText('Agent chats')
+    await waitFor(() => expect(history.textContent).toContain('Purge the cache after a deploy'))
+    expect(view.queryByRole('link', { name: 'Applications' })).toBeNull()
+    await expectNoA11yViolations(rail)
+  })
+
+  it('unpins a chat by updating its items model', async () => {
+    const items = ref<ConversationHistoryItem[]>(sampleAgentChats.map((item) => ({ ...item })))
+    const view = render(
+      defineComponent({
+        render: () =>
+          h(AgentHistoryPart, {
+            items: items.value,
+            'onUpdate:items': (next: ConversationHistoryItem[]) => {
+              items.value = next
+            }
+          })
+      })
+    )
+    const pin = await waitFor(() =>
+      view.getByRole('button', { name: 'Unpin Purge the cache after a deploy' })
+    )
+    await fireEvent.click(pin)
+    await waitFor(() => expect(items.value.find((item) => item.id === 'h2')?.pinned).toBe(false))
+  })
+
+  it('emits create for New chat and project-create for New project', async () => {
+    const view = render(AgentHistoryPart)
+    const toolbar = await view.findByTestId('conversation-history__toolbar')
+    await fireEvent.click(within(toolbar).getByRole('button', { name: 'New chat' }))
+    await fireEvent.click(within(toolbar).getByRole('button', { name: 'New project' }))
+    expect((view.emitted('create') as [Event][])[0][0]).toBeInstanceOf(MouseEvent)
+    expect((view.emitted('project-create') as [Event][])[0][0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('opens the console palette from the history search', async () => {
+    const view = at(AgentHistory, 1280)
+    const toolbar = await view.findByTestId('conversation-history__toolbar')
+    await fireEvent.click(within(toolbar).getByRole('button', { name: /Search chats/ }))
+    await waitFor(() => expect(dialog()).not.toBeNull())
   })
 })

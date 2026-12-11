@@ -281,7 +281,7 @@ test('the created app keeps its settings under its own name, not the demos key',
   for (const file of walk(target)) {
     assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /azion-ui-demos:/, file)
   }
-  assert.match(readFileSync(join(target, 'index.html'), 'utf8'), /'acme-console:theme'/)
+  assert.match(readFileSync(join(target, 'index.html'), 'utf8'), /'azion-ui-color-mode'/)
   assert.match(readFileSync(join(target, 'src/lib/settings.ts'), 'utf8'), /'acme-console:'/)
 })
 

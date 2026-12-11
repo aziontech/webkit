@@ -57,24 +57,31 @@
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreatePageLabels
+    /** Where the brand in the header links, the console home. */
+    homeHref?: string
+    /** Where the breadcrumb's module crumb links, the list of domains. */
+    listHref?: string
   }
 
   const props = withDefaults(defineProps<CreatePageProps>(), {
     defaultValues: () => ({}),
     loading: false,
     error: '',
-    labels: () => ({})
+    labels: () => ({}),
+    homeHref: '/home',
+    listHref: '/domains'
   })
 
   const emit = defineEmits<{
     submit: [event: Event, values: CreatePageValues]
     cancel: [event: MouseEvent | KeyboardEvent]
+    account: [event: MouseEvent]
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
-    { label: copy.value.domains, href: '/domains' },
+    { label: copy.value.domains, href: props.listHref },
     { label: copy.value.createDomain }
   ])
 
@@ -179,7 +186,7 @@
           @click="onCancel"
         />
         <AppHeader.Brand
-          href="/home"
+          :href="homeHref"
           :aria-label="copy.home"
         >
           <Brand
@@ -196,6 +203,7 @@
         <AppHeaderAccount
           :name="copy.account"
           :aria-label="copy.accountSettings"
+          @click="(event: MouseEvent) => emit('account', event)"
         />
       </AppHeader.End>
     </AppHeader>

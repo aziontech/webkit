@@ -3,19 +3,18 @@
   import Card from '@aziontech/ui/card'
   import Command from '@aziontech/ui/command'
   import ConsoleLayoutRoot, {
+    type BreadcrumbItemData,
     type ConsoleLayoutAccount,
     type ConsoleLayoutNavGroup
   } from '@aziontech/ui/console-layout-root'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
-  import HighlightButton from '@aziontech/ui/highlight-button'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import PageHeader from '@aziontech/ui/page-header'
-  import StatusIndicator from '@aziontech/ui/status-indicator'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { useColorMode } from '@aziontech/ui/use-color-mode'
   import { computed } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './console-copy'
+  import ConsoleAccountMenu from './parts/console-account-menu.vue'
+  import ConsoleHeaderActions from './parts/console-header-actions.vue'
   import { sampleAccount, sampleNavigation, sampleRecents } from './sample'
 
   /** A page the search palette lists under Recents. */
@@ -30,6 +29,34 @@
     type: string
   }
 
+  /** An entry of the Create menu in the header. */
+  export interface ShellConsoleCreateItem {
+    /** Value emitted with `create-select` when the entry is chosen. */
+    value: string
+    /** The entry's text. */
+    label: string
+    /** Icon class shown before the label. */
+    icon?: string
+    /** Destination URL; the entry renders as a link that still emits `create-select`. */
+    href?: string
+  }
+
+  /** An entry of the account menu's first group. */
+  export interface ShellConsoleAccountItem {
+    /** Value emitted with `account-select` when the entry is chosen. */
+    value: string
+    /** The entry's text. */
+    label: string
+    /** Icon class shown after the label. */
+    icon?: string
+    /** Destination URL; the entry renders as a link that still emits `account-select`. */
+    href?: string
+    /** A checkbox entry that keeps the menu open, such as a preference toggle. */
+    type?: 'checkbox'
+    /** Whether a checkbox entry is checked. */
+    selected?: boolean
+  }
+
   export type ShellConsoleLabels = Partial<ConsoleCopy>
 
   export interface ShellConsoleProps {
@@ -37,6 +64,20 @@
     toolsLabel?: string
     /** The rail's navigation tree. Left out, the sample console tree renders. */
     navigation?: ConsoleLayoutNavGroup[]
+    /** Id of the current navigation row. Empty matches the current route against each row's href. */
+    activeId?: string
+    /** The header trail; the last crumb is the current page and has no href. */
+    breadcrumbs?: BreadcrumbItemData[]
+    /** Where Create links when it has no menu. */
+    createHref?: string
+    /** Where Agent links. */
+    agentHref?: string
+    /** Entries of the Create menu; empty keeps Create a single link to createHref. */
+    createItems?: ShellConsoleCreateItem[]
+    /** The account menu's first group. Left out, Account settings and Personal tokens render. */
+    accountItems?: ShellConsoleAccountItem[]
+    /** Where the account menu's Docs item links; empty keeps it a plain item. */
+    docsHref?: string
     /** The signed-in account at the rail's foot. Left out, the sample account renders. */
     account?: ConsoleLayoutAccount
     /** The pages the search palette lists under Recents. Left out, the sample renders. */
@@ -48,12 +89,24 @@
   const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
     navigation: () => sampleNavigation,
+    activeId: '',
+    breadcrumbs: () => [],
+    createHref: '/create',
+    agentHref: '/assistant',
+    createItems: () => [],
+    accountItems: undefined,
+    docsHref: '',
     account: () => sampleAccount,
     recents: () => sampleRecents,
     labels: () => ({})
   })
 
-  const emit = defineEmits<{ 'sign-out': [event: MouseEvent | KeyboardEvent] }>()
+  const emit = defineEmits<{
+    'sign-out': [event: MouseEvent | KeyboardEvent]
+    'create-select': [event: MouseEvent | KeyboardEvent, value: string | number]
+    'account-select': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    'search-select': [event: MouseEvent | KeyboardEvent, value: string | number]
+  }>()
 
   const toolsOpen = defineModel<boolean>('toolsOpen', { default: false })
 
@@ -70,20 +123,36 @@
     notifications(): unknown
     /** The tools region beside the content. */
     tools(): unknown
+    /** Palette groups of the app, listed before Recents. */
+    search(props: { query: string }): unknown
   }>()
 
   const { mode: theme } = useColorMode()
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
-  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const currentId = computed(
+    () => props.activeId || (props.navigation === sampleNavigation ? 'applications' : '')
+  )
+
+  const accountMenuItems = computed<ShellConsoleAccountItem[]>(
+    () =>
+      props.accountItems ?? [
+        { value: 'settings', label: copy.value.accountSettings, icon: 'az az-settings' },
+        { value: 'personal-tokens', label: copy.value.personalTokens, icon: 'az az-key' }
+      ]
+  )
+
+  const onSearchSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'action:theme') theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    else emit('search-select', event, value)
   }
 
-  const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const onAccountSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
     if (value === 'logout') emit('sign-out', event)
     else if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
       theme.value = value.slice('theme:'.length) as typeof theme.value
+    else emit('account-select', event, value)
   }
 </script>
 
@@ -92,7 +161,8 @@
     data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
-    active-id="applications"
+    :active-id="currentId"
+    :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
     :tools-label="toolsLabel"
     @search-select="onSearchSelect"
@@ -119,47 +189,14 @@
     </template>
 
     <template #actions="{ compact }">
-      <template v-if="compact">
-        <Tooltip
-          :content="copy.create"
-          side="bottom"
-        >
-          <IconButton
-            icon="az az-circle-plus"
-            variant="primary"
-            size="medium"
-            :aria-label="copy.create"
-            href="/create"
-          />
-        </Tooltip>
-        <Tooltip
-          :content="copy.agent"
-          side="bottom"
-        >
-          <IconButton
-            icon="az az-ask-azion"
-            variant="outline"
-            size="medium"
-            :aria-label="copy.agent"
-            href="/assistant"
-          />
-        </Tooltip>
-      </template>
-      <template v-else>
-        <Button
-          :label="copy.create"
-          variant="primary"
-          size="medium"
-          icon="az az-circle-plus"
-          href="/create"
-        />
-        <HighlightButton
-          :label="copy.agent"
-          size="medium"
-          icon="az az-ask-azion"
-          href="/assistant"
-        />
-      </template>
+      <ConsoleHeaderActions
+        :compact="compact"
+        :create-href="createHref"
+        :agent-href="agentHref"
+        :create-items="createItems"
+        :labels="labels"
+        @create-select="(event, value) => emit('create-select', event, value)"
+      />
       <slot
         name="actions"
         :compact="compact"
@@ -167,6 +204,10 @@
     </template>
 
     <template #search="{ query }">
+      <slot
+        name="search"
+        :query="query"
+      />
       <Command.Group
         v-if="!query"
         :label="copy.recents"
@@ -211,120 +252,12 @@
     </template>
 
     <template #account-menu>
-      <DropdownMenu.Group>
-        <template #header>
-          <div class="flex min-w-0 flex-col">
-            <span class="truncate text-label-md text-(--text-default)">{{ account.name }}</span>
-            <span class="truncate text-body-xs text-(--text-muted)">{{ account.email }}</span>
-          </div>
-        </template>
-        <DropdownMenu.Item
-          value="settings"
-          :label="copy.accountSettings"
-        >
-          <template #trailing>
-            <i
-              class="az az-settings"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="personal-tokens"
-          :label="copy.personalTokens"
-        >
-          <template #trailing>
-            <i
-              class="az az-key"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group :label="copy.theme">
-        <DropdownMenu.Item
-          value="theme:system"
-          :label="copy.themeSystem"
-          type="radio"
-          :selected="theme === 'system'"
-        >
-          <template #trailing>
-            <i
-              class="az az-desktop"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:dark"
-          :label="copy.themeDark"
-          type="radio"
-          :selected="theme === 'dark'"
-        >
-          <template #trailing>
-            <i
-              class="az az-moon"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="theme:light"
-          :label="copy.themeLight"
-          type="radio"
-          :selected="theme === 'light'"
-        >
-          <template #trailing>
-            <i
-              class="az az-sun"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group>
-        <DropdownMenu.Item
-          value="docs"
-          :label="copy.docs"
-        >
-          <template #trailing>
-            <i
-              class="az az-book"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item
-          value="logout"
-          :label="copy.logOut"
-        >
-          <template #trailing>
-            <i
-              class="az az-log-out rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-      </DropdownMenu.Group>
-      <DropdownMenu.Group>
-        <DropdownMenu.Item
-          value="upgrade"
-          :label="copy.upgradeToPro"
-        >
-          <template #trailing>
-            <i
-              class="az az-sparkles"
-              aria-hidden="true"
-            />
-          </template>
-        </DropdownMenu.Item>
-        <div class="flex justify-center px-(--spacing-xs) py-(--spacing-2xs)">
-          <StatusIndicator
-            severity="success"
-            :label="copy.systemsOperational"
-          />
-        </div>
-      </DropdownMenu.Group>
+      <ConsoleAccountMenu
+        :account="account"
+        :items="accountMenuItems"
+        :docs-href="docsHref"
+        :labels="labels"
+      />
     </template>
 
     <template

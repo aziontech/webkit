@@ -7738,6 +7738,8 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - Error: `error` set to the message.
 - NotFound: a resource link that points nowhere.
 
+  The NotFound screen is the part `ResourceNotFound`, which `azion-ui add` copies with the block, so any page whose route names a record that does not exist (a detail, an edit form, a deploy run) can draw it in place of its body. Pass `name` (the id or name from the link), `resources-href` with the address of your list (default `/resources`, used by the trail and by View resources), and `:show-breadcrumb="false"` when the page already sets its own trail through `ConsoleLayout.Breadcrumb`, so the header does not get two.
+
 ### Service
 
 - Service: the service summary with its domains, environment menu, ID and the Deployment Settings band.
@@ -9407,7 +9409,7 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-shortcuts`
+- Components: Alert, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, HelpPanel, HighlightButton, IconButton, Input, Item, Item, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, Tabs, Tag, Toast, Tooltip, `use-color-mode`, `use-console-layout`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -9440,6 +9442,7 @@ The application shell every signed-in page renders inside. The user browses and 
 - I. System status — `StatusIndicator` (required)
 - J. Page title — `PageHeader` (stand-in body)
 - K. Table frame — `Card` (stand-in body)
+- L. Agent history — `ConversationHistory` (AgentHistory)
 
 What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console.md).
 
@@ -9447,11 +9450,11 @@ What each part takes: [blocks/shell/shell-console.md](blocks/shell/shell-console
 
 `navigation`, `account` and `recents` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`); left out, the console tree, the account and the recents in `sample.ts` render. The app passes its navigation file and signed-in user, then deletes `sample.ts` and its import. The states render the shell and fill its slots instead of copying it:
 
-Slot: default, `actions`, `sidebar-header`, `header-leading`, `notifications`, `tools`.
+Slot: default, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`.
 
-`v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits one event:
+`breadcrumbs`, `active-id`, `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. It emits:
 
-Event: `sign-out`.
+Event: `sign-out`, `account-select`, `create-select`, `search-select`.
 
 Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
 
@@ -9465,6 +9468,8 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Let a detail page set its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`.
 - Open a page's help from `ConsoleLayout.ToolsTrigger` in its `PageHeader` `meta` slot, with the `HelpPanel` in `tools`.
 - Frame a list or form body with `layout-boundary` + `layout-column`; open a detail body flush on `PageTabs`.
+- Route `create-select`, `account-select` and `search-select` in the app, and leave `create-href` and `agent-href` plain links its router follows.
+- Put an agent page's chats in `sidebar-header` with the `AgentHistory` part and `:navigation="[]"`.
 - Install `ToastPlugin` once in the app entry (`createApp(App).use(ToastPlugin)`, `bottom-end` by default); it mounts the app's one toast region, and the shell and its pages only call `toast`.
 
 ## Don't
@@ -9474,6 +9479,8 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Don't focus the page `h1` from a page's `onMounted`; the layout focuses it on every route change.
 - Don't put a page's control crumb in `App.vue`, or size a body with `calc(100dvh - …)`.
 - Don't render the rail on create, edit or deploy pages.
+- Don't pass `active-id` to fake the active row when the app has a router; leave it empty and the route decides.
+- Don't fork the account menu or the Create action to add an entry; pass `account-items` or `create-items`.
 - Don't add page actions to the global header; they belong to the page's header, controls row or tab row.
 - Don't hide the avatar when the rail is collapsed or in the drawer.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
@@ -9500,6 +9507,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region besi…
 - PageHelp: the ListPage through `ConsoleLayout` with page help.
 - AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch…
+- AgentHistory: the ListPage through `ConsoleLayout` on an agent page: `navigation` is `[]`, so the rail holds the `AgentHistory` part in `sidebar-header` (named `Agent chats`): chats grouped by status (running first),…
 - AccountSwitchError: the AccountSwitch dialog when the account list fails to load.
 
 ## Related
@@ -9508,7 +9516,7 @@ On the block page: [blocks/shell/shell-console.md](blocks/shell/shell-console.md
 
 ## Variants
 
-`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
+`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory`. Code: [blocks/shell/shell-console.md](blocks/shell/shell-console.md), `get_block("shell/shell-console", { variant })`.
 
 ---
 

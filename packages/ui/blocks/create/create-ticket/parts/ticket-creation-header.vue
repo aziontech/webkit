@@ -11,18 +11,27 @@
   export interface TicketCreationHeaderProps {
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TicketCopy>
+    /** Where the brand links, the console home. */
+    homeHref?: string
+    /** Where the breadcrumb's Tickets crumb links, the ticket inbox. */
+    ticketsHref?: string
   }
 
-  const props = withDefaults(defineProps<TicketCreationHeaderProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<TicketCreationHeaderProps>(), {
+    labels: () => ({}),
+    homeHref: '/home',
+    ticketsHref: '/tickets'
+  })
 
   const emit = defineEmits<{
     back: [event: MouseEvent]
+    account: [event: MouseEvent]
   }>()
 
   const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const breadcrumb = computed(() => [
-    { label: copy.value.breadcrumbTickets, href: '/tickets' },
+    { label: copy.value.breadcrumbTickets, href: props.ticketsHref },
     { label: copy.value.title }
   ])
 </script>
@@ -38,7 +47,7 @@
         @click="(event: MouseEvent) => emit('back', event)"
       />
       <AppHeader.Brand
-        href="/home"
+        :href="homeHref"
         :aria-label="copy.brandHome"
       >
         <Brand
@@ -53,8 +62,9 @@
     <AppHeader.Center />
     <AppHeader.End>
       <AppHeaderAccount
-        name="jane.doe@example.com"
+        :name="copy.account"
         :aria-label="copy.accountSettings"
+        @click="(event: MouseEvent) => emit('account', event)"
       />
     </AppHeader.End>
   </AppHeader>

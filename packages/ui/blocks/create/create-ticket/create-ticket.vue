@@ -135,6 +135,10 @@
     created?: CreateTicketCreated
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateTicketLabels
+    /** Where the brand in the header links, the console home. */
+    homeHref?: string
+    /** Where the breadcrumb's Tickets crumb links, the ticket inbox. */
+    ticketsHref?: string
   }
 
   const props = withDefaults(defineProps<CreateTicketProps>(), {
@@ -148,13 +152,16 @@
     submitting: false,
     error: '',
     created: undefined,
-    labels: () => ({})
+    labels: () => ({}),
+    homeHref: '/home',
+    ticketsHref: '/tickets'
   })
 
   const emit = defineEmits<{
     create: [event: Event, payload: CreateTicketPayload]
     cancel: [event: MouseEvent | KeyboardEvent]
     open: [event: MouseEvent, id: string]
+    account: [event: MouseEvent]
   }>()
 
   const RESULT_TOAST = 'create-ticket-result'
@@ -296,7 +303,10 @@
   >
     <TicketCreationHeader
       :labels="labels"
+      :home-href="homeHref"
+      :tickets-href="ticketsHref"
       @back="onCancel"
+      @account="(event: MouseEvent) => emit('account', event)"
     />
 
     <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
