@@ -53,7 +53,7 @@ test('the Datadog mark keeps its own colours and picks its artwork by colour sch
   assert.match(datadog, /data-artwork="color"/)
   assert.match(datadog, /data-artwork="reversed"/)
   assert.match(datadog, /light-dark\(#632ca6, transparent\)/)
-  assert.match(datadog, /light-dark\(transparent, #ffffff\)/)
+  assert.match(datadog, /light-dark\(transparent, #fff\)/)
 })
 
 test('every recognition has a label and an entry in the recognition registry', () => {
