@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "total",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows each series total beside its name (the same name as ChartTooltip)."
+  }
+ ]
+}

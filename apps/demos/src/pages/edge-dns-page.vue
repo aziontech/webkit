@@ -41,7 +41,6 @@
       records.value = records.value.filter((item) => item.id !== record.id)
       toast.success(`The ${record.type} record ${record.name} was deleted.`, { closable: true })
     }
-    if (value === 'edit') toast.info(`Editing ${record.name} is not part of this mock.`)
   }
 </script>
 
@@ -55,7 +54,8 @@
     @submit="onSubmit"
     @refresh="refresh"
     @retry="refresh"
-    @create="toast.info('Adding a record is not part of this mock.')"
+    create-disabled-reason="Adding records is coming soon."
+    edit-disabled-reason="Editing records is coming soon. Delete a record and add it again to change it."
     @row-action="onRowAction"
   />
 </template>

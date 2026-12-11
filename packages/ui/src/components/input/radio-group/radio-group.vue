@@ -121,6 +121,7 @@
 
 <template>
   <div
+    data-slot="radio-group"
     v-bind="$attrs"
     role="radiogroup"
     :id="field.controlId.value"

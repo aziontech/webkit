@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Change `activeId` in the controls and watch the marker travel along the rail rather than jump — it is a dash cut from the same path the rail draws.",
+      "summary": "Change `activeKey` in the controls and watch the marker travel along the rail rather than jump — it is a dash cut from the same path the rail draws.",
       "file": "default.vue"
     },
     {

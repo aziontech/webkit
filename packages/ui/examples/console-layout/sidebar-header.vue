@@ -21,7 +21,7 @@
 <template>
   <ConsoleLayoutRoot
     :navigation="navigation"
-    active-id="workloads"
+    active-key="workloads"
   >
     <template #sidebar-header="{ compact }">
       <Item

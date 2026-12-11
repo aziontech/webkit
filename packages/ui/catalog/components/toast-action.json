@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Visible label of the action control."
+  }
+ ]
+}

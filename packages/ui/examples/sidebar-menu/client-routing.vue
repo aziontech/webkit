@@ -26,7 +26,7 @@
 
   const routePath = ref('/applications')
 
-  const activeId = computed(
+  const activeKey = computed(
     () =>
       groups.flatMap((group) => group.items).find((node) => node.href === routePath.value)?.id ?? ''
   )
@@ -46,7 +46,7 @@
   <div class="flex w-[264px] flex-col gap-(--spacing-sm)">
     <SidebarMenuRoot
       :groups="groups"
-      :active-id="activeId"
+      :active-key="activeKey"
       aria-label="Console navigation"
       @navigate="navigate"
     />

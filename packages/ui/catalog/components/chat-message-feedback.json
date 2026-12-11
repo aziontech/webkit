@@ -1,3 +1,19 @@
 {
- "models": ["modelValue"]
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The choice is being sent: the Feedback button shows a spinner and the page announcer says `Submitting feedback`."
+  },
+  {
+   "name": "modelValue",
+   "type": "ChatMessageFeedbackValue | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
 }

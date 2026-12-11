@@ -54,7 +54,7 @@
     /** The headings, in document order. */
     items?: DocTableOfContentsItem[]
     /** The id of the heading currently in view. */
-    activeId?: string
+    activeKey?: string
     /** The rail's own heading. Empty uses the locale catalog (`On this page`). */
     title?: string
     /** Complementary groups rendered below the outline, in order. */
@@ -63,7 +63,7 @@
 
   const props = withDefaults(defineProps<DocTableOfContentsProps>(), {
     items: () => [],
-    activeId: '',
+    activeKey: '',
     title: '',
     groups: () => []
   })
@@ -138,7 +138,7 @@
     return (deepest - 2) * RAIL_INDENT + RAIL_STROKE
   })
 
-  const activeIndex = computed(() => props.items.findIndex((item) => item.id === props.activeId))
+  const activeIndex = computed(() => props.items.findIndex((item) => item.id === props.activeKey))
 
   const marker = computed(() => {
     const span = spans.value[activeIndex.value]
@@ -280,22 +280,22 @@
           <li
             v-for="(item, index) in items"
             :key="item.id"
-            v-memo="[item, item.text, item.depth, item.id === activeId, index]"
+            v-memo="[item, item.text, item.depth, item.id === activeKey, index]"
             :ref="
               (element) => {
                 if (element) entryEls[index] = element as HTMLElement
               }
             "
             :data-depth="item.depth"
-            :data-active="item.id === activeId || null"
+            :data-active="item.id === activeKey || null"
             class="flex data-[depth=3]:ps-(--spacing-xs)"
             @pointerenter="moveHighlight(index)"
             @focusin="moveHighlight(index)"
           >
             <a
               :href="`#${item.id}`"
-              :aria-current="item.id === activeId ? 'location' : undefined"
-              :data-active="item.id === activeId || null"
+              :aria-current="item.id === activeKey ? 'location' : undefined"
+              :data-active="item.id === activeKey || null"
               :class="ITEM_LINK_CLASS"
               @click="emit('select', $event, item)"
             >

@@ -173,6 +173,7 @@
 
 <template>
   <nav
+    data-slot="pagination"
     v-bind="$attrs"
     :aria-label="ariaLabel || t('pagination.label')"
     :data-testid="testId"

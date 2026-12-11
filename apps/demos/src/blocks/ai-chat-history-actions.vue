@@ -8,8 +8,8 @@
   import { computed } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
+  import type { AiChatThread } from './ai-chat.ai-chat-history'
   import type { AiChatThreadActionEmits } from './ai-chat.ai-chat-thread-actions'
-  import type { AiChatThread } from './ai-chat.sample'
 
   const props = withDefaults(
     defineProps<{

@@ -59,7 +59,8 @@
     "parts/templates-drawer.vue",
     "types.ts",
     "parts/no-tables-state.vue",
-    "composables/use-query-editor-deletes.ts"
+    "composables/use-query-editor-deletes.ts",
+    "composables/use-query-editor-history.ts"
   ],
   "variants": [
     {

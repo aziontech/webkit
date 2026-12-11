@@ -34,7 +34,7 @@
   <ConsoleLayout
     :navigation="navigation"
     :breadcrumbs="[{ label: 'Applications', href: '/applications' }]"
-    active-id="applications"
+    active-key="applications"
   >
     <ConsoleLayout.Breadcrumb
       :items="[

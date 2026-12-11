@@ -19,6 +19,8 @@ Select.Item = SelectItem
 
 export default Select
 export { SelectContent, SelectGroup, SelectItem, SelectTrigger }
+export { useSelectContext } from './composables/use-select-context'
+export type { SelectContext } from './injection-key'
 export type { SelectOptionItem, SelectSize, SelectValue, SelectVariant } from './select.vue'
 export type { SelectContentProps } from './select-content/select-content.vue'
 export type { SelectGroupProps } from './select-group/select-group.vue'

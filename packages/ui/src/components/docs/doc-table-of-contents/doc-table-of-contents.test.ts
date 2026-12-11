@@ -36,7 +36,7 @@ describe('DocTableOfContents', () => {
     it('lets a consumer-supplied data-testid win, and sub-testids derive from it', () => {
       const { getByTestId, queryByTestId } = render(DocTableOfContents, {
         attrs: { 'data-testid': 'guide-rail' },
-        props: { items: ITEMS, activeId: 'deploy', groups: GROUPS }
+        props: { items: ITEMS, activeKey: 'deploy', groups: GROUPS }
       })
       expect(getByTestId('guide-rail')).toBeInTheDocument()
       expect(getByTestId('guide-rail__marker')).toBeInTheDocument()
@@ -70,7 +70,7 @@ describe('DocTableOfContents', () => {
   describe('the active heading', () => {
     it('marks only the active entry with aria-current=location', () => {
       const { getByText } = render(DocTableOfContents, {
-        props: { items: ITEMS, activeId: 'what-you-get' }
+        props: { items: ITEMS, activeKey: 'what-you-get' }
       })
       const active = getByText('What you get').closest('a')
       const other = getByText('Deploy an application').closest('a')
@@ -80,12 +80,12 @@ describe('DocTableOfContents', () => {
     })
 
     it('moves aria-current when the active heading changes', async () => {
-      const view = render(DocTableOfContents, { props: { items: ITEMS, activeId: 'deploy' } })
+      const view = render(DocTableOfContents, { props: { items: ITEMS, activeKey: 'deploy' } })
       expect(
         view.getByText('Deploy an application').closest('a')?.getAttribute('aria-current')
       ).toBe('location')
 
-      await view.rerender({ items: ITEMS, activeId: 'bind-a-domain' })
+      await view.rerender({ items: ITEMS, activeKey: 'bind-a-domain' })
 
       expect(
         view.getByText('Deploy an application').closest('a')?.hasAttribute('aria-current')
@@ -160,7 +160,7 @@ describe('DocTableOfContents', () => {
   describe('the select event', () => {
     it('emits (event, item) for the entry that was activated', async () => {
       const { getByText, emitted } = render(DocTableOfContents, {
-        props: { items: ITEMS, activeId: 'deploy' }
+        props: { items: ITEMS, activeKey: 'deploy' }
       })
 
       await fireEvent.click(getByText('What you get'))
@@ -232,7 +232,7 @@ describe('DocTableOfContents', () => {
   describe('right-to-left', () => {
     it('mirrors the rail so its depth bends follow the inline direction', () => {
       const { getByTestId } = render(DocTableOfContents, {
-        props: { items: ITEMS, activeId: 'deploy' }
+        props: { items: ITEMS, activeKey: 'deploy' }
       })
       const rail = getByTestId('doc-table-of-contents__marker').closest('svg')
       expect(rail?.getAttribute('class')).toContain('rtl:-scale-x-100')

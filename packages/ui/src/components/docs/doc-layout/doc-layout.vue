@@ -62,7 +62,7 @@
     /** The docs tree: groups of rows, each with an id, a label and an `href`. */
     navigation?: DocLayoutNavGroup[]
     /** Id of the current row. Empty matches the current route against each row's `href`. */
-    activeId?: string
+    activeKey?: string
     /** The header's section links, shown from `lg`. */
     sections?: DocLayoutSection[]
     /** Where the Azion Docs mark links. */
@@ -77,7 +77,7 @@
 
   const props = withDefaults(defineProps<DocLayoutProps>(), {
     navigation: () => [],
-    activeId: '',
+    activeKey: '',
     sections: () => [],
     home: '/',
     outlineGroups: () => [],
@@ -144,7 +144,7 @@
   const appMenu = proxyRefs(
     useAppNavigationMenu(appNavigation, {
       navigation: () => props.navigation,
-      activeId: () => props.activeId,
+      activeKey: () => props.activeKey,
       menuPath,
       menuExpanded,
       searchOpen,
@@ -274,7 +274,7 @@
               v-model:path="menuPath"
               v-model:open-keys="menuExpanded"
               :groups="appMenu.menuGroups"
-              :active-id="appMenu.currentId"
+              :active-key="appMenu.currentId"
               role="presentation"
               @navigate="onMenuNavigate"
             >
@@ -295,7 +295,7 @@
           v-if="outline.length"
           :items="outline"
           :groups="outlineGroups"
-          :active-id="activeHeading"
+          :active-key="activeHeading"
           :data-testid="`${testId}__outline-disclosure`"
           class="xl:hidden"
           @select="jumpTo"
@@ -328,7 +328,7 @@
           <DocTableOfContents
             :items="outline"
             :groups="outlineGroups"
-            :active-id="activeHeading"
+            :active-key="activeHeading"
             @select="jumpTo"
           />
           <slot name="aside" />
@@ -371,7 +371,7 @@
             v-model:path="menuPath"
             v-model:open-keys="menuExpanded"
             :groups="appMenu.menuGroups"
-            :active-id="appMenu.currentId"
+            :active-key="appMenu.currentId"
             :aria-label="ariaLabel || t('docLayout.navigation')"
             class="w-full p-(--spacing-md)"
             @navigate="onMenuNavigate"

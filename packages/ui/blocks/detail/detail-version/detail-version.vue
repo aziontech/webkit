@@ -3,9 +3,9 @@
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Resizable from '@aziontech/ui/resizable'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed, reactive, ref, watch } from 'vue'
 
-  import { usePhoneWidth } from './composables/use-phone-width'
   import { ADD_ENVIRONMENT, ADD_VERSION, versionTabs } from './detail-version-states'
   import CreatingWire from './parts/creating-wire.vue'
   import EnvironmentSwitcher from './parts/environment-switcher.vue'
@@ -227,7 +227,7 @@
   const environmentQuery = ref('')
   const form = reactive<VersionDetailSettings>({ name: '', active: false, modules: {} })
   const historyBasis = ref(348)
-  const phone = usePhoneWidth()
+  const phone = useMediaQuery('(max-width: 767px)')
   const description = ref('')
   const draftText = ref('')
   const editing = ref(false)

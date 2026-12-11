@@ -7,7 +7,9 @@
  "surface": "docs",
  "structure": "composition",
  "compoundRoot": true,
- "subcomponents": [],
+ "subcomponents": [
+  "@aziontech/ui/doc-steps-step"
+ ],
  "purpose": "The ordered walkthrough from the docs frame: a column of `DocSteps.Step` children joined by a rail. Each step registers itself through the context this root provides and reads its number back, so the numbering is a fact of the document order — an author writes titles, never numbers, and reordering the page renumbers it. The final registered step is marked last, which is what drops its connector and trailing space.",
  "setup": null,
  "useWhen": [

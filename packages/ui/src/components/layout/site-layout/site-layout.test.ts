@@ -90,6 +90,13 @@ describe('SiteLayout', () => {
     expect(getByTestId('site')).toBeTruthy()
   })
 
+  it('passes the footer status severity through to the status dot', () => {
+    const { getByRole } = mount({ footer: { ...footer, statusSeverity: 'success' } })
+    const status = within(getByRole('contentinfo')).getByTestId('status-indicator')
+    expect(status.getAttribute('data-severity')).toBe('success')
+    expect(within(status).getByText('All systems operational')).toBeTruthy()
+  })
+
   it('renders no footer when none is given', () => {
     const { queryByRole } = mount({ footer: undefined })
     expect(queryByRole('contentinfo')).toBeNull()

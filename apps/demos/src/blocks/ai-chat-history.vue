@@ -16,28 +16,55 @@
   import { computed, ref, watch } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
-  import { type AiChatProject, type AiChatThread, sampleProjects, sampleThreads } from './ai-chat.sample'
+  import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
   import AiChatHistoryList from './ai-chat-history-list.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
 
   const props = withDefaults(
     defineProps<{
       panelOpen: boolean
+      /** The conversations the history lists. */
+      threads: AiChatThread[]
+      /** The projects the conversations belong to. */
+      projects: AiChatProject[]
+      /** Reference time the list groups by; empty uses the current time. */
+      now?: string | number | Date
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<AiChatCopy>
     }>(),
-    { labels: () => ({}) }
+    { now: undefined, labels: () => ({}) }
   )
 
-  const emit = defineEmits<{ create: [event: MouseEvent] }>()
+  const emit = defineEmits<{
+    create: [event: MouseEvent]
+    snooze: [event: MouseEvent | KeyboardEvent, key: string]
+    settle: [event: MouseEvent | KeyboardEvent, key: string]
+    discard: [event: MouseEvent | KeyboardEvent, key: string]
+    'create-project': [event: MouseEvent, project: AiChatProject]
+    'pin-project': [event: MouseEvent, key: string]
+  }>()
 
   const active = defineModel<string | null>({ required: true })
   const drawerOpen = defineModel<boolean>('drawerOpen', { required: true })
 
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
-  const projects = ref<AiChatProject[]>(sampleProjects.map((item) => ({ ...item })))
-  const threads = ref<AiChatThread[]>(sampleThreads.map((item) => ({ ...item })))
+  const projectList = ref<AiChatProject[]>([])
+  const threadList = ref<AiChatThread[]>([])
+  watch(
+    () => props.projects,
+    (next) => {
+      projectList.value = next.map((item) => ({ ...item }))
+    },
+    { immediate: true }
+  )
+  watch(
+    () => props.threads,
+    (next) => {
+      threadList.value = next.map((item) => ({ ...item }))
+    },
+    { immediate: true }
+  )
   const search = ref('')
   const selectedProject = ref('')
   const viewMode = ref<'detailed' | 'compact'>('detailed')
@@ -64,12 +91,12 @@
     }
   ])
 
-  const projectMap = computed(() => new Map(projects.value.map((item) => [item.id, item])))
-  const threadMap = computed(() => new Map(threads.value.map((item) => [item.id, item])))
+  const projectMap = computed(() => new Map(projectList.value.map((item) => [item.id, item])))
+  const threadMap = computed(() => new Map(threadList.value.map((item) => [item.id, item])))
 
   const matchingThreads = computed(() => {
     const needle = search.value.trim().toLowerCase()
-    return threads.value.filter((item) => {
+    return threadList.value.filter((item) => {
       if (selectedProject.value && item.projectId !== selectedProject.value) return false
       if (!needle) return true
       const projectTitle = projectMap.value.get(item.projectId)?.title ?? ''
@@ -105,47 +132,56 @@
     emit('create', event)
   }
 
-  function addProject(template: Omit<AiChatProject, 'id'>) {
-    const id = `${template.kind}-${projects.value.length + 1}`
-    projects.value = [...projects.value, { ...template, id }]
-    selectedProject.value = id
+  function addProject(event: MouseEvent, template: Omit<AiChatProject, 'id'>) {
+    const project = { ...template, id: `${template.kind}-${projectList.value.length + 1}` }
+    projectList.value = [...projectList.value, project]
+    selectedProject.value = project.id
     addProjectOpen.value = false
+    emit('create-project', event, project)
   }
 
-  function togglePinProject(id: string) {
-    projects.value = projects.value.map((item) =>
+  function togglePinProject(event: MouseEvent, id: string) {
+    projectList.value = projectList.value.map((item) =>
       item.id === id ? { ...item, pinned: !item.pinned } : item
     )
+    emit('pin-project', event, id)
   }
 
-  function toggleSnooze(_event: MouseEvent | KeyboardEvent, id: string) {
-    threads.value = threads.value.map((item) =>
+  function toggleSnooze(event: MouseEvent | KeyboardEvent, id: string) {
+    threadList.value = threadList.value.map((item) =>
       item.id === id ? { ...item, snoozed: !item.snoozed } : item
     )
+    emit('snooze', event, id)
   }
 
-  function toggleSettle(_event: MouseEvent | KeyboardEvent, id: string) {
-    threads.value = threads.value.map((item) =>
+  function toggleSettle(event: MouseEvent | KeyboardEvent, id: string) {
+    threadList.value = threadList.value.map((item) =>
       item.id === id ? { ...item, settled: !item.settled, snoozed: false } : item
     )
+    emit('settle', event, id)
   }
 
-  function discardDraft(_event: MouseEvent | KeyboardEvent, id: string) {
-    const index = threads.value.findIndex((item) => item.id === id)
-    const thread = threads.value[index]
+  function discardDraft(event: MouseEvent | KeyboardEvent, id: string) {
+    const index = threadList.value.findIndex((item) => item.id === id)
+    const thread = threadList.value[index]
     if (!thread) return
     const wasActive = active.value === id
-    threads.value = threads.value.filter((item) => item.id !== id)
+    let undone = false
+    threadList.value = threadList.value.filter((item) => item.id !== id)
     if (wasActive) active.value = null
     toast(copy.value.draftDiscarded, {
       action: {
         label: copy.value.undo,
         onClick: () => {
-          const next = [...threads.value]
+          undone = true
+          const next = [...threadList.value]
           next.splice(index, 0, thread)
-          threads.value = next
+          threadList.value = next
           if (wasActive) active.value = id
         }
+      },
+      onClose: () => {
+        if (!undone) emit('discard', event, id)
       }
     })
   }
@@ -190,7 +226,7 @@
         </Input>
         <AiChatProjectFilter
           v-model="selectedProject"
-          :projects="projects"
+          :projects="projectList"
           :labels="labels"
           @toggle-pin="togglePinProject"
         />
@@ -221,7 +257,7 @@
                 variant="ghost"
                 size="small"
                 class="w-full"
-                @click="addProject(template)"
+                @click="(event: MouseEvent) => addProject(event, template)"
               />
             </div>
           </PopoverContent>
@@ -258,6 +294,7 @@
         :thread-map="threadMap"
         :project-map="projectMap"
         :view-mode="viewMode"
+        :now="now"
         :labels="labels"
         @snooze="toggleSnooze"
         @settle="toggleSettle"
@@ -278,6 +315,7 @@
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :now="now"
           :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
@@ -306,6 +344,7 @@
           :thread-map="threadMap"
           :project-map="projectMap"
           :view-mode="viewMode"
+          :now="now"
           :labels="labels"
           @snooze="toggleSnooze"
           @settle="toggleSettle"
@@ -344,7 +383,7 @@
           </Input>
           <AiChatProjectFilter
             v-model="selectedProject"
-            :projects="projects"
+            :projects="projectList"
             :labels="labels"
             @toggle-pin="togglePinProject"
           />
@@ -368,6 +407,7 @@
             :thread-map="threadMap"
             :project-map="projectMap"
             :view-mode="viewMode"
+            :now="now"
             :labels="labels"
             @snooze="toggleSnooze"
             @settle="toggleSettle"

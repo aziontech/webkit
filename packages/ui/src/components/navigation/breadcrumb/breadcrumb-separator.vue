@@ -13,6 +13,12 @@
   }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'breadcrumb-separator'
@@ -21,6 +27,8 @@
 
 <template>
   <li
+    v-bind="passthroughAttrs"
+    data-slot="breadcrumb-separator"
     role="presentation"
     aria-hidden="true"
     :class="

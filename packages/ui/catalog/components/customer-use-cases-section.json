@@ -26,7 +26,7 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "Button pinned to the foot of the title cell; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent."
+   "doc": "Button pinned to the foot of the title cell; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
   },
   {
    "name": "items",

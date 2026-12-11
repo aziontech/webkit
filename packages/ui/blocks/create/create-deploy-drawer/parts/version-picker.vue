@@ -14,13 +14,13 @@
     /** The resource whose Ready versions the menu lists. */
     row: DeployDrawerDependency
     /** The version picked now, marked selected. */
-    selectedId?: string
+    selectedKey?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeployDrawerCopy>
   }
 
   const props = withDefaults(defineProps<VersionPickerProps>(), {
-    selectedId: '',
+    selectedKey: '',
     labels: () => ({})
   })
 
@@ -96,7 +96,7 @@
         :key="entry.id"
         :value="entry.id"
         :label="entry.name"
-        :selected="entry.id === selectedId"
+        :selected="entry.id === selectedKey"
         :aria-label="
           copy.versionLabel(entry.name, !!entry.active, entry.author, ago(entry.createdAt))
         "

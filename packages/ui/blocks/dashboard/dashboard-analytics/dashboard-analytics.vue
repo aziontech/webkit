@@ -193,14 +193,14 @@
   const hosts = computed(() => fallback(props.hosts, sampleHosts, []))
   const range = computed(() => props.range ?? sampleRange)
 
-  const { formatNumber } = useLocale()
+  const { formatNumber, locale } = useLocale()
   const fixed = fixedFormatter(formatNumber)
 
   const changes = computed(() =>
     fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
   )
 
-  const formatters = figureFormatters(formatNumber)
+  const formatters = figureFormatters(formatNumber, () => locale.value)
 
   const requestsForm = ref('line')
   const statusForm = ref('bar')

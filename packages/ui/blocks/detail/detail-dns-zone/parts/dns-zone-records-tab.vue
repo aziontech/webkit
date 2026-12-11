@@ -37,11 +37,19 @@
     importable: boolean
     /** The controls are locked while nothing can be filtered. */
     blocked: boolean
+    /** Why Add record is unavailable; set, the buttons stay focusable, disabled, with this text. */
+    createDisabledReason?: string
+    /** Why editing a record is unavailable; set, the row menu Edit is disabled with this text. */
+    editDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DnsZoneCopy>
   }
 
-  const props = withDefaults(defineProps<DnsZoneRecordsTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DnsZoneRecordsTabProps>(), {
+    createDisabledReason: '',
+    editDisabledReason: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     create: [event: MouseEvent]
@@ -106,6 +114,8 @@
             icon="az az-plus"
             variant="outline"
             size="medium"
+            :disabled="Boolean(createDisabledReason)"
+            :disabled-reason="createDisabledReason"
             @click="(event: MouseEvent) => emit('create', event)"
           />
         </template>
@@ -211,6 +221,8 @@
                       <DropdownMenuItem
                         value="edit"
                         :label="copy.edit"
+                        :disabled="Boolean(editDisabledReason)"
+                        :disabled-reason="editDisabledReason"
                       >
                         <template #leading
                           ><i
@@ -267,6 +279,8 @@
                           icon="az az-plus"
                           variant="secondary"
                           size="small"
+                          :disabled="Boolean(createDisabledReason)"
+                          :disabled-reason="createDisabledReason"
                           @click="(event: MouseEvent) => emit('create', event)"
                         />
                         <Button

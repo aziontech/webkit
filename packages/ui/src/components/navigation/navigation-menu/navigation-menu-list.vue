@@ -31,6 +31,12 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-list'
   )
@@ -123,6 +129,7 @@
       <span class="min-w-0 flex-1 truncate">{{ label }}</span>
     </div>
     <ul
+      v-bind="passthroughAttrs"
       :class="cn('m-0 flex list-none flex-col p-0', attrs.class as string | undefined)"
       role="list"
       :data-testid="testId"
@@ -145,6 +152,7 @@
       :data-testid="`${testId}__selector`"
     />
     <ul
+      v-bind="passthroughAttrs"
       :class="cn(ROOT_CLASS, isVertical && VERTICAL_CLASS, attrs.class as string | undefined)"
       role="list"
       :data-testid="testId"
@@ -156,6 +164,7 @@
   </div>
   <ul
     v-else
+    v-bind="passthroughAttrs"
     :class="cn(ROOT_CLASS, isVertical && VERTICAL_CLASS, attrs.class as string | undefined)"
     role="list"
     :data-testid="testId"

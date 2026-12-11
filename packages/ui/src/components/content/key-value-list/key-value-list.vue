@@ -58,6 +58,7 @@
 
 <template>
   <dl
+    data-slot="key-value-list"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="variant"

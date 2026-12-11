@@ -237,7 +237,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       [
         'SplitButton',
         SplitButtonSizes,
-        '[data-testid="split-button__primary"], [data-testid="split-button__toggle-button"]'
+        '[data-testid="split-button__primary"], [data-testid="split-button__more"]'
       ]
     ])(
       '%s controls side by side never take a tap meant for a neighbour',

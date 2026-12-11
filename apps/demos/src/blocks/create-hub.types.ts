@@ -20,6 +20,8 @@ export interface CreateHubRepository {
 export interface CreateHubTemplate {
   /** The key of its deploy page. */
   slug: string
+  /** Where the template opens; left out, /create/templates/ and the slug. */
+  href?: string
   /** The template name. */
   title: string
   /** One sentence on what it deploys. */

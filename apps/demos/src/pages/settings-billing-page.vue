@@ -25,7 +25,7 @@
     type PaymentMethodCardValues
   } from '../blocks/account-payment-method-card.vue'
 
-  const subscription = ref({ ...sampleSubscription })
+  const subscription = ref({ ...sampleSubscription, plan: 'Free', nextChargeAmount: 0 })
   const methods = ref<BillingPaymentMethod[]>(samplePaymentMethods.map((method) => ({ ...method })))
   const updatedAt = ref(sampleUpdatedAt)
   const loading = ref(false)
@@ -130,7 +130,17 @@
           }
         ]
       }
-      if (chosenPlan.value) subscription.value = { ...subscription.value, plan: chosenPlan.value }
+      if (chosenPlan.value) {
+        const plan = samplePlans.find((item) => item.name === chosenPlan.value)
+        const monthly = Number(plan?.card[values.period].value)
+        subscription.value = {
+          ...subscription.value,
+          plan: chosenPlan.value,
+          nextChargeAmount: Number.isFinite(monthly)
+            ? monthly * (values.period === 'yearly' ? 12 : 1)
+            : subscription.value.nextChargeAmount
+        }
+      }
       upgrading.value = false
     }, 700)
   }

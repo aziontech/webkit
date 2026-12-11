@@ -92,7 +92,7 @@
 - Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). The `PanelFooter` stays pinned under the scrolling content with full-width actions.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
-- Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element.
+- Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Drawer.Trigger`, `Drawer.Close` (a consumer `@click` runs beside the close), `Drawer.Title`, `Drawer.Description`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="drawer"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
 
 ## Accessibility
 

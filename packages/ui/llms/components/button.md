@@ -24,7 +24,7 @@
 - When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.
 - Use `iconPosition="leading"` for a glyph that names the action and `"trailing"` for one that points where it goes; add `animated` only on marketing CTAs with a trailing icon.
 - Put brand or product marks in the `leading` slot; `icon` takes an Azion icon class.
-- `label` is required and is the accessible name; never pass an empty string to get an icon-only control.
+- Give the button a `label` or default-slot text; that text is its accessible name. For an icon-only control use `icon-button` with `aria-label`.
 
 ## Don’t
 
@@ -38,7 +38,7 @@
 
 ## Related
 
-- [icon-button](icon-button.md) — icon-only counterpart with the same sizes and a required `ariaLabel`; its `ghost` variant matches this one.
+- [icon-button](icon-button.md) — icon-only counterpart with the same sizes, named with `aria-label`; its `ghost` variant matches this one.
 - [split-button](split-button.md) — joins a Button to a chevron menu of related actions.
 - [highlight-button](highlight-button.md) — the same prop surface without `variant`, drawn with the brand gradient and a rotating glow rim.
 - [link](link.md) — a text link that navigates to a page, resource or URL.
@@ -100,7 +100,7 @@
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
+- `motion-reduce:transition-none` on every transition (colours, the trailing-icon nudge).
 - Touch target ≥40×40 px where the control is interactive.
 - Forced colors: the filled variants (primary, secondary, danger) have no border of their own, so under `forced-colors: active` every button draws a 1px `ButtonBorder` edge (`GrayText` when disabled); outside forced colors nothing changes.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button (with `download`, `blob:` and `data:` are kept).
@@ -109,7 +109,7 @@
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: a directional glyph passed to `icon` (chevrons, angles, arrows, carets, `sign-in`/`sign-out`, `reply`, `undo`: the list in `utils/directional-icons.ts`) gets `rtl:-scale-x-100`; external-link arrows, media and brand glyphs do not mirror.
-- Motion: the hover nudge of an `icon-position="right"` arrow moves toward the end (`rtl:` flips the `translate-x`).
+- Motion: the hover nudge of an `icon-position="trailing"` arrow moves toward the end (`rtl:` flips the `translate-x`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 

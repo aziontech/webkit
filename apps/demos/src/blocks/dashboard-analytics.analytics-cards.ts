@@ -148,9 +148,10 @@ export const changeVariation = (
       }
 
 export const figureFormatters = (
-  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+  locale: () => string
 ): Record<FigureFormat, (value: number) => string> => {
-  const metric = metricFormatters(formatNumber)
+  const metric = metricFormatters(formatNumber, locale)
   const fixed = fixedFormatter(formatNumber)
   return {
     count: metric.count,

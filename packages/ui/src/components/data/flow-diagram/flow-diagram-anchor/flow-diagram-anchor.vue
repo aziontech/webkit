@@ -24,6 +24,12 @@
   }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'flow-diagram-anchor'
@@ -39,6 +45,7 @@
 
 <template>
   <div
+    v-bind="passthroughAttrs"
     data-slot="flow-diagram-anchor"
     :data-side="props.side"
     :data-testid="testId"

@@ -19,6 +19,7 @@
 
 <template>
   <ol
+    data-slot="breadcrumb-list"
     v-bind="attrs"
     :class="
       cn(

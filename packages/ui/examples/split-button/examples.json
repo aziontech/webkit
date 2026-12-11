@@ -36,6 +36,11 @@
       "name": "DisabledReason",
       "summary": "`disabled-reason` says why both segments are unavailable: they stay focusable, and the reason is also shown beside the control so keyboard and touch users can read it.",
       "file": "disabled-reason.vue"
+    },
+    {
+      "name": "WithShortcut",
+      "summary": "The `trailing` slot puts the Command Enter key on the primary button, and `aria-keyshortcuts` names it there. Type a reply and press the keys to send it.",
+      "file": "with-shortcut.vue"
     }
   ]
 }

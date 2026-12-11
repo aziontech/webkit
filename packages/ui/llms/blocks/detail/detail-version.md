@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [FileSize](../../components/file-size.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-reference-labels`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [FileSize](../../components/file-size.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-media-query`, `use-reference-labels`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -93,15 +93,15 @@ The block takes its versions and settings through props and emits every action; 
 | `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
 | `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
-| Event              | Payload                         | When                                                                       |
-| ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
-| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`. |
-| `save-description` | `(event, description)`          | Save under the description editor in the history.                          |
-| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                       |
-| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
-| `redeploy`         | `(event)`                       | Redeploy, or the confirmed Deploy of LiveUnknown.                          |
-| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
-| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                           |
+| Event              | Payload                         | When                                                                         |
+| ------------------ | ------------------------------- | ---------------------------------------------------------------------------- |
+| `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`.   |
+| `save-description` | `(event, description)`          | Save under the description editor in the history, or `⌘ Enter` in its field. |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                         |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                            |
+| `redeploy`         | `(event)`                       | Redeploy, or the confirmed Deploy of LiveUnknown.                            |
+| `revert`           | `(event, version)`              | The revert dialog was confirmed.                                             |
+| `retry`            | `(event)`                       | Retry in the load error `Alert`.                                             |
 
 To go live, render the block from the version route and pass what the API returns:
 
@@ -291,5 +291,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-version/parts/version-history.vue`
 - `blocks/detail/detail-version/parts/version-switcher.vue`
 - `blocks/detail/detail-version/parts/version-tab-bar.vue`
-- `blocks/detail/detail-version/composables/use-phone-width.ts`
 - `blocks/detail/detail-version/version-copy.ts`

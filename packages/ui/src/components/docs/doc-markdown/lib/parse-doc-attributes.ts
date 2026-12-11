@@ -1,3 +1,4 @@
+import { safeProps } from '../../../../utils/safe-props'
 import type {
   DocMarkdownAttributes,
   DocMarkdownData,
@@ -5,8 +6,6 @@ import type {
 } from '../parse-doc-markdown'
 
 const ATTRIBUTE_NAME = /[A-Za-z][A-Za-z0-9-]*/y
-
-const CODE_RUNNING_DOM_PROPERTY = /^(on|innerhtml$|outerhtml$|innertext$|textcontent$|srcdoc$)/i
 
 const parseList = (raw: string): string[] =>
   raw
@@ -99,6 +98,4 @@ const readAttributes = (raw: string): DocMarkdownAttributes => {
 }
 
 export const parseAttributes = (raw: string): DocMarkdownAttributes =>
-  Object.fromEntries(
-    Object.entries(readAttributes(raw)).filter(([name]) => !CODE_RUNNING_DOM_PROPERTY.test(name))
-  )
+  safeProps(readAttributes(raw))

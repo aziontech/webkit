@@ -51,11 +51,11 @@
    "doc": "Placeholder and accessible name of the search box. Empty uses the locale catalog (`Search language`)."
   },
   {
-   "name": "emptyTitle",
+   "name": "noMatch",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Shown in the list when no language matches the search. Empty uses the locale catalog (`No language found.`)."
+   "doc": "Shown in the list when no language matches the search, or when `options` is empty. Empty uses the locale catalog (`No language found.`)."
   },
   {
    "name": "modelValue",

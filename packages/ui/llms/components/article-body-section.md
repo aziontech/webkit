@@ -53,6 +53,7 @@
 - An assistant template that resolves to an unsafe URL (`javascript:`, `data:`, any non-web scheme, `//host`) opens nothing.
 - Byline: with `authors`, overlapping large avatars (photo, or initials without one) lead the byline; with `author`, the names sit above the date and read time
 - Prose: fenced code blocks render as `pre`/`code`; numbered lists as `ol`; a full `http` link opens in a new tab
+- New tabs: a full `http(s)` link in the prose or the community group opens a new tab with `rel="noopener noreferrer"` and the locale's `common.newTab` words; a path, `#hash` or `mailto:` community link stays in the tab
 - The eyebrow is plain text with no `//` prefix: that prefix belongs to the hero and the pricing sections only.
 
 ## Accessibility

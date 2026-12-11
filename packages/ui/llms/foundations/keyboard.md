@@ -57,6 +57,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 
   ```vue
   <script setup>
+    import Field from '@aziontech/ui/field'
     import Input from '@aziontech/ui/input'
     import PageHeader from '@aziontech/ui/page-header'
     import { onMounted, ref } from 'vue'
@@ -69,11 +70,13 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 
   <template>
     <PageHeader title="Create application" />
-    <Input
-      ref="nameEl"
-      v-model="name"
-      label="Name"
-    />
+    <Field>
+      <Field.Label>Name</Field.Label>
+      <Input
+        ref="nameEl"
+        v-model="name"
+      />
+    </Field>
   </template>
   ```
 

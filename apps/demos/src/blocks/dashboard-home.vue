@@ -85,7 +85,7 @@
     agentConnection?: AgentSetupCardConnection
     /** Home's data is loading; the tiles and the panels hold a skeleton. */
     loading?: boolean
-    /** Why Home's data could not load; the usage band and every panel show it in a danger alert with Retry. */
+    /** Why Home's data could not load; one danger alert under the heading shows it with Retry and every panel shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: HomeDashboardLabels
@@ -190,7 +190,7 @@
     <Alert
       v-if="error"
       severity="danger"
-      :label="`${copy.loadError} ${error}`"
+      :label="copy.loadError(error)"
       :action-label="copy.retry"
       data-testid="dashboard-home__error"
       class="mt-(--layout-group-gap)"

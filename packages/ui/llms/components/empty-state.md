@@ -68,7 +68,7 @@
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses the consumer-supplied controls in the `actions` slot in DOM order; the region itself is non-interactive.
-- ARIA: root uses `role="status"` so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`.
+- ARIA: root uses `role="status"` (`role="alert"` for `danger`) so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`. A `role` attribute the host passes replaces it: a host that already speaks the state through `useAnnouncer` (`ListState`) passes `role="none"`, so the message is spoken once, never by the announcer and a live region together.
 - Heading (owner decision OD-1129-3): the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or card the empty state sits in (`3` under an `h2`). The visual size stays on the `size` ramp whatever the level.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.

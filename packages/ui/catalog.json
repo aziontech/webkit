@@ -337,6 +337,16 @@
     "aliases": ["current","activated","isCurrent"]
    },
    {
+    "concept": "the item you are on, by id (v-model:activeKey)",
+    "canonical": "activeKey",
+    "aliases": ["activeId"]
+   },
+   {
+    "concept": "picked single key (v-model:selectedKey)",
+    "canonical": "selectedKey",
+    "aliases": ["selectedId"]
+   },
+   {
     "concept": "picked keys of a multi-selection (v-model:selectedKeys)",
     "canonical": "selectedKeys",
     "aliases": ["selectedIds","selectedValues","checkedKeys","selectedItems","rowSelection"]
@@ -1195,7 +1205,7 @@
    "parent": "prompt-input",
    "treeShakeableImport": "@aziontech/ui/prompt-input-attach-button",
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/prompt-input-attach-button.json"
   },
   "prompt-input-dictate-button": {
    "import": "@aziontech/ui/prompt-input-dictate-button",
@@ -1224,7 +1234,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-context-picker",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/prompt-input-context-picker.json"
   },
   "prompt-input-access-picker": {
    "import": "@aziontech/ui/prompt-input-access-picker",
@@ -1234,7 +1244,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-access-picker",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/prompt-input-access-picker.json"
   },
   "prompt-input-tools": {
    "import": "@aziontech/ui/prompt-input-tools",
@@ -1244,7 +1254,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-tools",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/prompt-input-tools.json"
   },
   "prompt-queue": {
    "import": "@aziontech/ui/prompt-queue",
@@ -1476,7 +1486,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-area",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-area.json"
   },
   "chart-axis": {
    "import": "@aziontech/ui/chart-axis",
@@ -1485,7 +1496,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-axis",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-axis.json"
   },
   "chart-bar": {
    "import": "@aziontech/ui/chart-bar",
@@ -1494,7 +1506,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-bar",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-bar.json"
   },
   "chart-brush": {
    "import": "@aziontech/ui/chart-brush",
@@ -1530,7 +1543,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-legend",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-legend.json"
   },
   "chart-line": {
    "import": "@aziontech/ui/chart-line",
@@ -1539,7 +1553,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-line",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-line.json"
   },
   "chart-reference": {
    "import": "@aziontech/ui/chart-reference",
@@ -1548,7 +1563,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-reference",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-reference.json"
   },
   "chart-scatter": {
    "import": "@aziontech/ui/chart-scatter",
@@ -1557,7 +1573,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-scatter",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-scatter.json"
   },
   "chart-tooltip": {
    "import": "@aziontech/ui/chart-tooltip",
@@ -1566,7 +1583,8 @@
    "parent": "chart",
    "treeShakeableImport": "@aziontech/ui/chart-tooltip",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-tooltip.json"
   },
   "chart-card": {
    "import": "@aziontech/ui/chart-card",
@@ -1599,7 +1617,8 @@
    "parent": "chart-card",
    "treeShakeableImport": "@aziontech/ui/chart-card-content",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-card-content.json"
   },
   "chart-card-controls": {
    "import": "@aziontech/ui/chart-card-controls",
@@ -1626,7 +1645,8 @@
    "parent": "chart-card",
    "treeShakeableImport": "@aziontech/ui/chart-card-drag-handle",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-card-drag-handle.json"
   },
   "chart-card-footer": {
    "import": "@aziontech/ui/chart-card-footer",
@@ -1653,7 +1673,8 @@
    "parent": "chart-card",
    "treeShakeableImport": "@aziontech/ui/chart-card-resize-handle",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/chart-card-resize-handle.json"
   },
   "chart-card-title": {
    "import": "@aziontech/ui/chart-card-title",
@@ -1866,7 +1887,8 @@
    "parent": "timeline",
    "treeShakeableImport": "@aziontech/ui/timeline-item",
    "stability": "preview",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/timeline-item.json"
   },
   "timeline-group": {
    "import": "@aziontech/ui/timeline-group",
@@ -1875,7 +1897,8 @@
    "parent": "timeline",
    "treeShakeableImport": "@aziontech/ui/timeline-group",
    "stability": "preview",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/timeline-group.json"
   },
   "countdown": {
    "import": "@aziontech/ui/countdown",
@@ -1976,8 +1999,8 @@
    "kind": "subcomponent",
    "parent": "accordion",
    "treeShakeableImport": "@aziontech/ui/accordion-item",
-   "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/accordion-item.json"
   },
   "accordion-trigger": {
    "import": "@aziontech/ui/accordion-trigger",
@@ -1985,8 +2008,8 @@
    "kind": "subcomponent",
    "parent": "accordion",
    "treeShakeableImport": "@aziontech/ui/accordion-trigger",
-   "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/accordion-trigger.json"
   },
   "accordion-content": {
    "import": "@aziontech/ui/accordion-content",
@@ -1994,8 +2017,8 @@
    "kind": "subcomponent",
    "parent": "accordion",
    "treeShakeableImport": "@aziontech/ui/accordion-content",
-   "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/accordion-content.json"
   },
   "card": {
    "import": "@aziontech/ui/card",
@@ -2060,7 +2083,8 @@
    "kind": "subcomponent",
    "parent": "help-panel",
    "treeShakeableImport": "@aziontech/ui/help-panel-header",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/help-panel-header.json"
   },
   "help-panel-group": {
    "import": "@aziontech/ui/help-panel-group",
@@ -2068,7 +2092,8 @@
    "kind": "subcomponent",
    "parent": "help-panel",
    "treeShakeableImport": "@aziontech/ui/help-panel-group",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/help-panel-group.json"
   },
   "help-panel-footer": {
    "import": "@aziontech/ui/help-panel-footer",
@@ -2076,7 +2101,8 @@
    "kind": "subcomponent",
    "parent": "help-panel",
    "treeShakeableImport": "@aziontech/ui/help-panel-footer",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/help-panel-footer.json"
   },
   "tutorial-panel": {
    "import": "@aziontech/ui/tutorial-panel",
@@ -2118,7 +2144,8 @@
    "parent": "tutorial-panel",
    "treeShakeableImport": "@aziontech/ui/tutorial-panel-hotspot",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/tutorial-panel-hotspot.json"
   },
   "hero-title": {
    "import": "@aziontech/ui/hero-title",
@@ -2127,7 +2154,8 @@
    "parent": "hero",
    "treeShakeableImport": "@aziontech/ui/hero-title",
    "surface": "site",
-   "examplesFile": "catalog/examples/hero-title.json"
+   "examplesFile": "catalog/examples/hero-title.json",
+   "docsFile": "catalog/components/hero-title.json"
   },
   "module-header": {
    "import": "@aziontech/ui/module-header",
@@ -2194,7 +2222,8 @@
    "kind": "subcomponent",
    "parent": "item",
    "treeShakeableImport": "@aziontech/ui/item-media",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/item-media.json"
   },
   "item-content": {
    "import": "@aziontech/ui/item-content",
@@ -2362,7 +2391,8 @@
    "kind": "subcomponent",
    "parent": "key-value-list",
    "treeShakeableImport": "@aziontech/ui/key-value-list-item",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/key-value-list-item.json"
   },
   "key-value-list-group": {
    "import": "@aziontech/ui/key-value-list-group",
@@ -2370,7 +2400,8 @@
    "kind": "subcomponent",
    "parent": "key-value-list",
    "treeShakeableImport": "@aziontech/ui/key-value-list-group",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/key-value-list-group.json"
   },
   "message-thread": {
    "import": "@aziontech/ui/message-thread",
@@ -2563,7 +2594,8 @@
    "parent": "data-table",
    "treeShakeableImport": "@aziontech/ui/data-table-load-more",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/data-table-load-more.json"
   },
   "data-table-empty": {
    "import": "@aziontech/ui/data-table-empty",
@@ -2572,7 +2604,8 @@
    "parent": "data-table",
    "treeShakeableImport": "@aziontech/ui/data-table-empty",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/data-table-empty.json"
   },
   "data-grid": {
    "import": "@aziontech/ui/data-grid",
@@ -2592,7 +2625,8 @@
    "kind": "subcomponent",
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-header",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-header.json"
   },
   "table-body": {
    "import": "@aziontech/ui/table-body",
@@ -2624,7 +2658,8 @@
    "kind": "subcomponent",
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-row",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-row.json"
   },
   "table-head-cell": {
    "import": "@aziontech/ui/table-head-cell",
@@ -2632,7 +2667,8 @@
    "kind": "subcomponent",
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-head-cell",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-head-cell.json"
   },
   "table-cell": {
    "import": "@aziontech/ui/table-cell",
@@ -2640,7 +2676,8 @@
    "kind": "subcomponent",
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell.json"
   },
   "table-cell-status": {
    "import": "@aziontech/ui/table-cell-status",
@@ -2649,7 +2686,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-status",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-status.json"
   },
   "table-cell-category": {
    "import": "@aziontech/ui/table-cell-category",
@@ -2658,7 +2696,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-category",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-category.json"
   },
   "table-cell-link": {
    "import": "@aziontech/ui/table-cell-link",
@@ -2667,7 +2706,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-link",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-link.json"
   },
   "table-cell-id": {
    "import": "@aziontech/ui/table-cell-id",
@@ -2676,7 +2716,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-id",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-id.json"
   },
   "table-cell-time": {
    "import": "@aziontech/ui/table-cell-time",
@@ -2685,7 +2726,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-time",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-time.json"
   },
   "table-cell-tags": {
    "import": "@aziontech/ui/table-cell-tags",
@@ -2694,7 +2736,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-tags",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-tags.json"
   },
   "table-cell-actions": {
    "import": "@aziontech/ui/table-cell-actions",
@@ -2703,7 +2746,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-cell-actions",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-cell-actions.json"
   },
   "table-sort-button": {
    "import": "@aziontech/ui/table-sort-button",
@@ -2711,7 +2755,8 @@
    "kind": "subcomponent",
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-sort-button",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-sort-button.json"
   },
   "table-toolbar": {
    "import": "@aziontech/ui/table-toolbar",
@@ -2729,7 +2774,7 @@
    "treeShakeableImport": "@aziontech/ui/table-search",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/table-search.json"
   },
   "table-filter": {
    "import": "@aziontech/ui/table-filter",
@@ -2739,7 +2784,7 @@
    "treeShakeableImport": "@aziontech/ui/table-filter",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/table-filter.json"
   },
   "table-export-button": {
    "import": "@aziontech/ui/table-export-button",
@@ -2748,7 +2793,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-export-button",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-export-button.json"
   },
   "table-refresh-button": {
    "import": "@aziontech/ui/table-refresh-button",
@@ -2757,7 +2803,8 @@
    "parent": "table",
    "treeShakeableImport": "@aziontech/ui/table-refresh-button",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/table-refresh-button.json"
   },
   "table-live-button": {
    "import": "@aziontech/ui/table-live-button",
@@ -2767,7 +2814,7 @@
    "treeShakeableImport": "@aziontech/ui/table-live-button",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/table-live-button.json"
   },
   "property-filter": {
    "import": "@aziontech/ui/property-filter",
@@ -2867,7 +2914,7 @@
    "parent": "pagination",
    "treeShakeableImport": "@aziontech/ui/pagination-page-size",
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/pagination-page-size.json"
   },
   "flow-diagram": {
    "import": "@aziontech/ui/flow-diagram",
@@ -2899,7 +2946,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-node",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-node.json"
   },
   "flow-diagram-group": {
    "import": "@aziontech/ui/flow-diagram-group",
@@ -2907,7 +2955,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-group",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-group.json"
   },
   "flow-diagram-anchor": {
    "import": "@aziontech/ui/flow-diagram-anchor",
@@ -2915,7 +2964,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-anchor",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-anchor.json"
   },
   "flow-diagram-header": {
    "import": "@aziontech/ui/flow-diagram-header",
@@ -2923,7 +2973,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-header",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-header.json"
   },
   "flow-diagram-title": {
    "import": "@aziontech/ui/flow-diagram-title",
@@ -2931,7 +2982,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-title",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-title.json"
   },
   "flow-diagram-description": {
    "import": "@aziontech/ui/flow-diagram-description",
@@ -2955,7 +3007,8 @@
    "kind": "subcomponent",
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-item",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-item.json"
   },
   "flow-diagram-bind": {
    "import": "@aziontech/ui/flow-diagram-bind",
@@ -2964,7 +3017,8 @@
    "parent": "flow-diagram",
    "treeShakeableImport": "@aziontech/ui/flow-diagram-bind",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/flow-diagram-bind.json"
   },
   "transfer-list": {
    "import": "@aziontech/ui/transfer-list",
@@ -2998,7 +3052,8 @@
    "kind": "subcomponent",
    "parent": "transfer-list",
    "treeShakeableImport": "@aziontech/ui/transfer-list-source",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/transfer-list-source.json"
   },
   "transfer-list-target": {
    "import": "@aziontech/ui/transfer-list-target",
@@ -3006,7 +3061,8 @@
    "kind": "subcomponent",
    "parent": "transfer-list",
    "treeShakeableImport": "@aziontech/ui/transfer-list-target",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/transfer-list-source.json"
   },
   "transfer-list-controls": {
    "import": "@aziontech/ui/transfer-list-controls",
@@ -3211,7 +3267,7 @@
    "kind": "component",
    "compoundRoot": true,
    "treeShakeableImport": "@aziontech/ui/doc-steps-root",
-   "subcomponents": [],
+   "subcomponents": ["@aziontech/ui/doc-steps-step"],
    "category": "docs",
    "structure": "composition",
    "surface": "docs",
@@ -3228,6 +3284,15 @@
    "structure": "composition",
    "surface": "docs",
    "docsFile": "catalog/components/doc-steps.json"
+  },
+  "doc-steps-step": {
+   "import": "@aziontech/ui/doc-steps-step",
+   "target": "./src/components/docs/doc-steps/doc-steps-step.vue",
+   "kind": "subcomponent",
+   "parent": "doc-steps",
+   "treeShakeableImport": "@aziontech/ui/doc-steps-step",
+   "surface": "docs",
+   "docsFile": "catalog/components/doc-steps-step.json"
   },
   "doc-changelog-entry": {
    "import": "@aziontech/ui/doc-changelog-entry",
@@ -3372,7 +3437,8 @@
    "kind": "subcomponent",
    "parent": "toast",
    "treeShakeableImport": "@aziontech/ui/toast-item",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/toast-item.json"
   },
   "toast-title": {
    "import": "@aziontech/ui/toast-title",
@@ -3396,7 +3462,8 @@
    "kind": "subcomponent",
    "parent": "toast",
    "treeShakeableImport": "@aziontech/ui/toast-action",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/toast-action.json"
   },
   "toast-close": {
    "import": "@aziontech/ui/toast-close",
@@ -3546,7 +3613,7 @@
    "parent": "input-group",
    "treeShakeableImport": "@aziontech/ui/input-group-input",
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/input-group-input.json"
   },
   "number-input": {
    "import": "@aziontech/ui/number-input",
@@ -3590,7 +3657,8 @@
    "kind": "subcomponent",
    "parent": "field",
    "treeShakeableImport": "@aziontech/ui/field-label",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/field-label.json"
   },
   "field-description": {
    "import": "@aziontech/ui/field-description",
@@ -3630,7 +3698,8 @@
    "kind": "subcomponent",
    "parent": "field",
    "treeShakeableImport": "@aziontech/ui/field-legend",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/field-legend.json"
   },
   "field-content": {
    "import": "@aziontech/ui/field-content",
@@ -3766,7 +3835,7 @@
    "treeShakeableImport": "@aziontech/ui/filter-menu-chip-group",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-feedback.json"
+   "docsFile": "catalog/components/filter-menu-chip-group.json"
   },
   "password-requirements": {
    "import": "@aziontech/ui/password-requirements",
@@ -3812,7 +3881,8 @@
    "kind": "subcomponent",
    "parent": "radio-group",
    "treeShakeableImport": "@aziontech/ui/radio-group-item",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/radio-group-item.json"
   },
   "radio-group-root": {
    "import": "@aziontech/ui/radio-group-root",
@@ -3999,7 +4069,8 @@
    "parent": "dropdown-menu",
    "treeShakeableImport": "@aziontech/ui/dropdown-menu-group",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dropdown-menu-group.json"
   },
   "dropdown-menu-item": {
    "import": "@aziontech/ui/dropdown-menu-item",
@@ -4008,7 +4079,8 @@
    "parent": "dropdown-menu",
    "treeShakeableImport": "@aziontech/ui/dropdown-menu-item",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dropdown-menu-item.json"
   },
   "dropdown-menu-sub": {
    "import": "@aziontech/ui/dropdown-menu-sub",
@@ -4017,7 +4089,8 @@
    "parent": "dropdown-menu",
    "treeShakeableImport": "@aziontech/ui/dropdown-menu-sub",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dropdown-menu-sub.json"
   },
   "dropdown-menu-sub-content": {
    "import": "@aziontech/ui/dropdown-menu-sub-content",
@@ -4035,7 +4108,8 @@
    "parent": "dropdown-menu",
    "treeShakeableImport": "@aziontech/ui/dropdown-menu-sub-trigger",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dropdown-menu-sub-trigger.json"
   },
   "multi-select": {
    "import": "@aziontech/ui/multi-select",
@@ -4079,7 +4153,8 @@
    "parent": "multi-select",
    "treeShakeableImport": "@aziontech/ui/multi-select-content",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/multi-select-content.json"
   },
   "multi-select-group": {
    "import": "@aziontech/ui/multi-select-group",
@@ -4088,7 +4163,8 @@
    "parent": "multi-select",
    "treeShakeableImport": "@aziontech/ui/multi-select-group",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/multi-select-group.json"
   },
   "multi-select-item": {
    "import": "@aziontech/ui/multi-select-item",
@@ -4097,7 +4173,8 @@
    "parent": "multi-select",
    "treeShakeableImport": "@aziontech/ui/multi-select-item",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/multi-select-item.json"
   },
   "select": {
    "import": "@aziontech/ui/select",
@@ -4132,7 +4209,8 @@
    "parent": "select",
    "treeShakeableImport": "@aziontech/ui/select-trigger",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/select-trigger.json"
   },
   "select-content": {
    "import": "@aziontech/ui/select-content",
@@ -4141,7 +4219,8 @@
    "parent": "select",
    "treeShakeableImport": "@aziontech/ui/select-content",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/select-content.json"
   },
   "select-group": {
    "import": "@aziontech/ui/select-group",
@@ -4150,7 +4229,8 @@
    "parent": "select",
    "treeShakeableImport": "@aziontech/ui/select-group",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/multi-select-group.json"
   },
   "select-item": {
    "import": "@aziontech/ui/select-item",
@@ -4159,7 +4239,8 @@
    "parent": "select",
    "treeShakeableImport": "@aziontech/ui/select-item",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/select-item.json"
   },
   "separator": {
    "import": "@aziontech/ui/separator",
@@ -4202,7 +4283,8 @@
    "kind": "subcomponent",
    "parent": "footer",
    "treeShakeableImport": "@aziontech/ui/footer-column",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/footer-column.json"
   },
   "footer-link": {
    "import": "@aziontech/ui/footer-link",
@@ -4210,7 +4292,8 @@
    "kind": "subcomponent",
    "parent": "footer",
    "treeShakeableImport": "@aziontech/ui/footer-link",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/footer-link.json"
   },
   "registration-frame": {
    "import": "@aziontech/ui/registration-frame",
@@ -4276,7 +4359,8 @@
    "kind": "subcomponent",
    "parent": "console-layout",
    "treeShakeableImport": "@aziontech/ui/console-layout-breadcrumb",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/console-layout-breadcrumb.json"
   },
   "console-layout-tools-trigger": {
    "import": "@aziontech/ui/console-layout-tools-trigger",
@@ -4284,7 +4368,8 @@
    "kind": "subcomponent",
    "parent": "console-layout",
    "treeShakeableImport": "@aziontech/ui/console-layout-tools-trigger",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/console-layout-tools-trigger.json"
   },
   "use-console-layout": {
    "import": "@aziontech/ui/use-console-layout",
@@ -4334,8 +4419,8 @@
    "kind": "subcomponent",
    "parent": "dashboard-grid",
    "treeShakeableImport": "@aziontech/ui/dashboard-grid-item",
-   "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dashboard-grid-item.json"
   },
   "resizable": {
    "import": "@aziontech/ui/resizable",
@@ -4367,8 +4452,8 @@
    "kind": "subcomponent",
    "parent": "resizable",
    "treeShakeableImport": "@aziontech/ui/resizable-handle",
-   "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/resizable-handle.json"
   },
   "resizable-pane": {
    "import": "@aziontech/ui/resizable-pane",
@@ -4376,7 +4461,6 @@
    "kind": "subcomponent",
    "parent": "resizable",
    "treeShakeableImport": "@aziontech/ui/resizable-pane",
-   "attached": false,
    "surface": "app",
    "docsFile": "catalog/components/resizable-pane.json"
   },
@@ -4452,7 +4536,7 @@
    "kind": "component",
    "compoundRoot": true,
    "treeShakeableImport": "@aziontech/ui/app-header-root",
-   "subcomponents": ["@aziontech/ui/app-header-account"],
+   "subcomponents": ["@aziontech/ui/app-header-account","@aziontech/ui/app-header-brand","@aziontech/ui/app-header-container","@aziontech/ui/app-header-start","@aziontech/ui/app-header-center","@aziontech/ui/app-header-end"],
    "category": "layout",
    "structure": "composition",
    "surface": "app",
@@ -4477,6 +4561,48 @@
    "parent": "app-header",
    "treeShakeableImport": "@aziontech/ui/app-header-account",
    "attached": false,
+   "surface": "app",
+   "docsFile": "catalog/components/app-header-account.json"
+  },
+  "app-header-brand": {
+   "import": "@aziontech/ui/app-header-brand",
+   "target": "./src/components/layout/app-header/app-header-brand.vue",
+   "kind": "subcomponent",
+   "parent": "app-header",
+   "treeShakeableImport": "@aziontech/ui/app-header-brand",
+   "surface": "app",
+   "docsFile": "catalog/components/app-header-brand.json"
+  },
+  "app-header-container": {
+   "import": "@aziontech/ui/app-header-container",
+   "target": "./src/components/layout/app-header/app-header-container.vue",
+   "kind": "subcomponent",
+   "parent": "app-header",
+   "treeShakeableImport": "@aziontech/ui/app-header-container",
+   "surface": "app"
+  },
+  "app-header-start": {
+   "import": "@aziontech/ui/app-header-start",
+   "target": "./src/components/layout/app-header/app-header-start.vue",
+   "kind": "subcomponent",
+   "parent": "app-header",
+   "treeShakeableImport": "@aziontech/ui/app-header-start",
+   "surface": "app"
+  },
+  "app-header-center": {
+   "import": "@aziontech/ui/app-header-center",
+   "target": "./src/components/layout/app-header/app-header-center.vue",
+   "kind": "subcomponent",
+   "parent": "app-header",
+   "treeShakeableImport": "@aziontech/ui/app-header-center",
+   "surface": "app"
+  },
+  "app-header-end": {
+   "import": "@aziontech/ui/app-header-end",
+   "target": "./src/components/layout/app-header/app-header-end.vue",
+   "kind": "subcomponent",
+   "parent": "app-header",
+   "treeShakeableImport": "@aziontech/ui/app-header-end",
    "surface": "app"
   },
   "sidebar": {
@@ -4593,7 +4719,8 @@
    "kind": "subcomponent",
    "parent": "bento-grid",
    "treeShakeableImport": "@aziontech/ui/bento-grid-cell",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/bento-grid-cell.json"
   },
   "call-to-action": {
    "import": "@aziontech/ui/call-to-action",
@@ -4660,7 +4787,8 @@
    "kind": "subcomponent",
    "parent": "carousel",
    "treeShakeableImport": "@aziontech/ui/carousel-item",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/carousel-item.json"
   },
   "carousel-previous": {
    "import": "@aziontech/ui/carousel-previous",
@@ -4668,7 +4796,8 @@
    "kind": "subcomponent",
    "parent": "carousel",
    "treeShakeableImport": "@aziontech/ui/carousel-previous",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/carousel-previous.json"
   },
   "carousel-next": {
    "import": "@aziontech/ui/carousel-next",
@@ -4676,7 +4805,8 @@
    "kind": "subcomponent",
    "parent": "carousel",
    "treeShakeableImport": "@aziontech/ui/carousel-next",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/carousel-next.json"
   },
   "backdrop": {
    "import": "@aziontech/ui/backdrop",
@@ -4799,7 +4929,8 @@
    "kind": "subcomponent",
    "parent": "link-directory",
    "treeShakeableImport": "@aziontech/ui/link-directory-column",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/link-directory-column.json"
   },
   "link-directory-item": {
    "import": "@aziontech/ui/link-directory-item",
@@ -4807,7 +4938,8 @@
    "kind": "subcomponent",
    "parent": "link-directory",
    "treeShakeableImport": "@aziontech/ui/link-directory-item",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/link-directory-item.json"
   },
   "breadcrumb": {
    "import": "@aziontech/ui/breadcrumb",
@@ -4815,7 +4947,7 @@
    "kind": "component",
    "compoundRoot": true,
    "treeShakeableImport": "@aziontech/ui/breadcrumb-root",
-   "subcomponents": ["@aziontech/ui/breadcrumb-item"],
+   "subcomponents": ["@aziontech/ui/breadcrumb-item","@aziontech/ui/breadcrumb-list","@aziontech/ui/breadcrumb-separator"],
    "category": "navigation",
    "structure": "composition",
    "surface": "app",
@@ -4844,6 +4976,22 @@
    "surface": "app",
    "examplesFile": "catalog/examples/breadcrumb-item.json",
    "docsFile": "catalog/components/breadcrumb-item.json"
+  },
+  "breadcrumb-list": {
+   "import": "@aziontech/ui/breadcrumb-list",
+   "target": "./src/components/navigation/breadcrumb/breadcrumb-list.vue",
+   "kind": "subcomponent",
+   "parent": "breadcrumb",
+   "treeShakeableImport": "@aziontech/ui/breadcrumb-list",
+   "surface": "app"
+  },
+  "breadcrumb-separator": {
+   "import": "@aziontech/ui/breadcrumb-separator",
+   "target": "./src/components/navigation/breadcrumb/breadcrumb-separator.vue",
+   "kind": "subcomponent",
+   "parent": "breadcrumb",
+   "treeShakeableImport": "@aziontech/ui/breadcrumb-separator",
+   "surface": "app"
   },
   "link": {
    "import": "@aziontech/ui/link",
@@ -4900,7 +5048,8 @@
    "parent": "sidebar-menu",
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-group",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/sidebar-menu-group.json"
   },
   "sidebar-menu-sub": {
    "import": "@aziontech/ui/sidebar-menu-sub",
@@ -4910,7 +5059,7 @@
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-sub",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/message-thread-group.json"
+   "docsFile": "catalog/components/sidebar-menu-sub.json"
   },
   "sidebar-menu-sub-trigger": {
    "import": "@aziontech/ui/sidebar-menu-sub-trigger",
@@ -4919,7 +5068,8 @@
    "parent": "sidebar-menu",
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-sub-trigger",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/sidebar-menu-sub-trigger.json"
   },
   "sidebar-menu-sub-content": {
    "import": "@aziontech/ui/sidebar-menu-sub-content",
@@ -4937,7 +5087,8 @@
    "parent": "sidebar-menu",
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-back",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/sidebar-menu-back.json"
   },
   "sidebar-menu-item": {
    "import": "@aziontech/ui/sidebar-menu-item",
@@ -4946,7 +5097,8 @@
    "parent": "sidebar-menu",
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-item",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/sidebar-menu-item.json"
   },
   "tabs": {
    "import": "@aziontech/ui/tabs",
@@ -4980,7 +5132,8 @@
    "kind": "subcomponent",
    "parent": "tabs",
    "treeShakeableImport": "@aziontech/ui/tabs-list",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/tabs-list.json"
   },
   "tabs-trigger": {
    "import": "@aziontech/ui/tabs-trigger",
@@ -4988,7 +5141,8 @@
    "kind": "subcomponent",
    "parent": "tabs",
    "treeShakeableImport": "@aziontech/ui/tabs-trigger",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/tabs-trigger.json"
   },
   "tabs-content": {
    "import": "@aziontech/ui/tabs-content",
@@ -4996,7 +5150,8 @@
    "kind": "subcomponent",
    "parent": "tabs",
    "treeShakeableImport": "@aziontech/ui/tabs-content",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/tabs-content.json"
   },
   "page-tabs": {
    "import": "@aziontech/ui/page-tabs",
@@ -5040,7 +5195,8 @@
    "kind": "subcomponent",
    "parent": "stepper",
    "treeShakeableImport": "@aziontech/ui/stepper-step",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/stepper-step.json"
   },
   "wizard": {
    "import": "@aziontech/ui/wizard",
@@ -5072,7 +5228,8 @@
    "kind": "subcomponent",
    "parent": "wizard",
    "treeShakeableImport": "@aziontech/ui/wizard-step",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/wizard-step.json"
   },
   "navigation-menu": {
    "import": "@aziontech/ui/navigation-menu",
@@ -5106,7 +5263,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-list",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-list.json"
   },
   "navigation-menu-item": {
    "import": "@aziontech/ui/navigation-menu-item",
@@ -5114,7 +5272,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-item",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-item.json"
   },
   "navigation-menu-trigger": {
    "import": "@aziontech/ui/navigation-menu-trigger",
@@ -5122,7 +5281,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-trigger",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-trigger.json"
   },
   "navigation-menu-content": {
    "import": "@aziontech/ui/navigation-menu-content",
@@ -5130,7 +5290,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-content",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-content.json"
   },
   "navigation-menu-link": {
    "import": "@aziontech/ui/navigation-menu-link",
@@ -5138,7 +5299,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-link",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-link.json"
   },
   "navigation-menu-viewport": {
    "import": "@aziontech/ui/navigation-menu-viewport",
@@ -5146,7 +5308,8 @@
    "kind": "subcomponent",
    "parent": "navigation-menu",
    "treeShakeableImport": "@aziontech/ui/navigation-menu-viewport",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/navigation-menu-viewport.json"
   },
   "tooltip": {
    "import": "@aziontech/ui/tooltip",
@@ -5193,7 +5356,8 @@
    "parent": "command",
    "treeShakeableImport": "@aziontech/ui/command-input",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/command-input.json"
   },
   "command-list": {
    "import": "@aziontech/ui/command-list",
@@ -5211,7 +5375,8 @@
    "parent": "command",
    "treeShakeableImport": "@aziontech/ui/command-group",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/command-group.json"
   },
   "command-item": {
    "import": "@aziontech/ui/command-item",
@@ -5220,7 +5385,8 @@
    "parent": "command",
    "treeShakeableImport": "@aziontech/ui/command-item",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/command-item.json"
   },
   "command-empty": {
    "import": "@aziontech/ui/command-empty",
@@ -5247,7 +5413,8 @@
    "parent": "command",
    "treeShakeableImport": "@aziontech/ui/command-page",
    "attached": false,
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/command-page.json"
   },
   "dialog": {
    "import": "@aziontech/ui/dialog",
@@ -5281,7 +5448,8 @@
    "kind": "subcomponent",
    "parent": "dialog",
    "treeShakeableImport": "@aziontech/ui/dialog-close",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dialog-close.json"
   },
   "dialog-content": {
    "import": "@aziontech/ui/dialog-content",
@@ -5383,7 +5551,8 @@
    "kind": "subcomponent",
    "parent": "drawer",
    "treeShakeableImport": "@aziontech/ui/drawer-close",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dialog-close.json"
   },
   "drawer-content": {
    "import": "@aziontech/ui/drawer-content",
@@ -5605,7 +5774,8 @@
    "kind": "subcomponent",
    "parent": "popover",
    "treeShakeableImport": "@aziontech/ui/popover-close",
-   "surface": "app"
+   "surface": "app",
+   "docsFile": "catalog/components/dialog-close.json"
   },
   "popover-footer": {
    "import": "@aziontech/ui/popover-footer",
@@ -8786,6 +8956,12 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/radio-list"
   },
+  "utils/format-bytes": {
+   "import": "@aziontech/ui/utils/format-bytes",
+   "target": "./src/utils/format-bytes.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/format-bytes"
+  },
   "styles/country-flags": {
    "import": "@aziontech/ui/styles/country-flags",
    "target": "./src/styles/country-flags.css",
@@ -8839,6 +9015,12 @@
    "target": "./src/composables/use-locale/index.ts",
    "kind": "composable",
    "treeShakeableImport": "@aziontech/ui/use-locale"
+  },
+  "use-media-query": {
+   "import": "@aziontech/ui/use-media-query",
+   "target": "./src/composables/use-media-query/index.ts",
+   "kind": "composable",
+   "treeShakeableImport": "@aziontech/ui/use-media-query"
   },
   "locales/pt-BR": {
    "import": "@aziontech/ui/locales/pt-BR",
@@ -8914,7 +9096,8 @@
    "kind": "subcomponent",
    "parent": "card-grid",
    "treeShakeableImport": "@aziontech/ui/card-grid-cell",
-   "surface": "site"
+   "surface": "site",
+   "docsFile": "catalog/components/card-grid-cell.json"
   },
   "texture": {
    "import": "@aziontech/ui/texture",
@@ -9336,7 +9519,7 @@
    "title": "Blocks/Account/AccountBilling",
    "source": "blocks/account/account-billing/account-billing.vue",
    "surface": "app",
-   "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, and a `DataTable` of cards (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`). Outcomes go through `toast`. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over `PageTabs` (Bills, Payment methods). Bills puts a Subscription plan `Card` (plan with a Current plan `Tag`, Change plan, and `KeyValueList` for plan start, next charge date and value as `CurrencyAmount`, and the default card with its `PaymentBrand`) beside an Upgrade to Enterprise `Card`, then Invoices on one `useCollection`: a controls row (`PropertyFilter`, Refresh, Download CSV, `CollectionPreferences`) over a `DataTable` with No., Invoice ID, Plan, Cycle, Seats, Billing date, Amount, Payment method, Status as `TableCellStatus` and a download `IconButton` per invoice. Payment methods shows Payment information as `KeyValueList` (billing email, auto-renewal as `StatusIndicator`, address, tax ID) with Update, and a `DataTable` of cards (holder with a Default `Tag`, brand and last four, expiry, `TableCellActions` with Set as default and Remove behind a `ConfirmDialog`), emitted for the app to apply. Outcomes go through `toast` once the app's request finishes. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": ["billing","billing page","invoices","invoice history","download invoice","subscription plan","current plan","payment methods","default card","billing email","faturamento","faturas","histórico de faturas","plano de assinatura","métodos de pagamento","cobrança"],
    "skills": ["azion-ui-lists","azion-ui-tables","azion-ui-states","azion-ui-navigation","azion-ui-microcopy"],
    "components": ["Alert","Button","Card","CollectionPreferences","ConfirmDialog","CurrencyAmount","DataTable","DataTablePagination","DropdownMenu","EmptyState","IconButton","KeyValueList","Link","PageHeader","PageTabs","PaymentBrand","PropertyFilter","Skeleton","StatusIndicator","Subheader","table","TableCellActions","TableCellStatus","Tabs","Tag","toast","Tooltip","use-collection","use-locale"],
@@ -9386,12 +9569,12 @@
    "title": "Blocks/Account/AccountDeploymentSettings",
    "source": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
    "surface": "app",
-   "summary": "The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.",
+   "summary": "The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; a failed load (`loadError`) draws a danger `Alert` with Retry; no services draws an `EmptyState`. Create, edit, clone and delete only emit: the app changes `settings`, and the toast waits for the app (`pending`, then `actionError` with Retry, or success). Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": ["build and deployment","deployment settings","deployment defaults","binding policy","deployment policy","environment bindings","rebind environment","shared deployment setting","build e deploy","configurações de deploy","padrões de deploy","política de deploy","vincular ambiente"],
    "products": ["Deployments"],
    "skills": ["azion-ui-form","azion-ui-tables","azion-ui-lists","azion-ui-states","azion-ui-microcopy"],
-   "components": ["Accordion","Alert","Button","Card","CollectionPreferences","ConfirmDialog","DataTable","DataTablePagination","DrawerContent","Drawer","DrawerTitle","DropdownMenu","EmptyState","Field","IconButton","Input","Item","Kbd","PageHeader","Pagination","PanelBody","PanelFooter","PanelHeader","PropertyFilter","RadioGroup","SaveBar","Select","SettingsGroup","SettingsRow","Skeleton","Switch","table","TableCellActions","TableCellCategory","TableCellLink","TableCellStatus","TableCellTime","Tag","Textarea","toast","Tooltip","use-collection","use-shortcuts"],
-   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/collection-preferences","@aziontech/ui/confirm-dialog","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/kbd","@aziontech/ui/page-header","@aziontech/ui/pagination-root","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/property-filter","@aziontech/ui/radio-group","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/switch","@aziontech/ui/table","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-shortcuts"],
+   "components": ["Accordion","Alert","Button","Card","CollectionPreferences","ConfirmDialog","DataTable","DataTablePagination","DrawerContent","Drawer","DrawerTitle","DropdownMenu","EmptyState","Field","IconButton","Input","Item","Kbd","PageHeader","Pagination","PanelBody","PanelFooter","PanelHeader","PropertyFilter","RadioGroup","SaveBar","Select","SettingsGroup","SettingsRow","Skeleton","Switch","table","TableCellActions","TableCellCategory","TableCellLink","TableCellStatus","TableCellTime","Tag","Textarea","toast","Tooltip","use-collection","use-locale","use-shortcuts"],
+   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/collection-preferences","@aziontech/ui/confirm-dialog","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/kbd","@aziontech/ui/page-header","@aziontech/ui/pagination-root","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/property-filter","@aziontech/ui/radio-group","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/switch","@aziontech/ui/table","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/use-shortcuts"],
    "primary": "Default",
    "guidelinesSummary": "How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
    "variants": [
@@ -9403,6 +9586,9 @@
     },
     {
      "name": "Loading"
+    },
+    {
+     "name": "Error"
     }
    ],
    "file": "catalog/blocks/account/account-deployment-settings.json"
@@ -10014,11 +10200,11 @@
    "title": "Blocks/Create/CreateHub",
    "source": "blocks/create/create-hub/create-hub.vue",
    "surface": "app",
-   "summary": "The Creation Center, where a project starts: the creation header with a single current crumb and a back control to Home, a large page heading whose lead offers to upload a file or a folder through the system picker, then two columns side by side from the large breakpoint. On the left, Import from GitHub: a bordered EmptyState with Continue with GitHub until an account is connected (a danger Alert under the button when the connection fails), then an account Select with an Add GitHub account option, a search that also takes a repository URL, and a flush list of the ten most recently pushed repositories with a named Import button each and Load more for the rest; skeleton rows with a status line while a scope loads, a danger Alert with Retry when the list fails to load, and a small EmptyState with Clear search when nothing matches. On the right, Start from template: a template search over a faded ScrollArea holding Recommended framework cards in three columns, then the starter templates, one per kind of resource, and every other framework as two-column `IntegrationCard`s with the vendor beside the title; each tile links to its deploy page, and a search with no match shows an EmptyState with Clear search. Each Recommended card turns its mark from grey to colour and lights a glow drawn from its mark on hover and focus. Built from `PageHeader`, `AppHeader`, `Breadcrumb`, `EmptyState`, `Alert`, `Link`, `Select`, `Input`, `Card`, `IntegrationCard`, `Item`, `Skeleton`, `ScrollArea` and `Button`.",
+   "summary": "The Creation Center, where a project starts: the creation header with a single current crumb and a back control to Home, a large page heading whose lead offers to upload a file or a folder through the system picker, then two columns side by side from the large breakpoint. On the left, Import from GitHub: a bordered EmptyState with Continue with GitHub until an account is connected (a danger Alert under the button when the connection fails), then an account Select with an Add GitHub account option, a search that also takes a repository URL, and a flush list of the ten most recently pushed repositories with a named Import button each and a small ListState under it for Load more and, when the search matches nothing, the no-match line with Clear search; skeleton rows with a status line while a scope loads, and a danger Alert with Retry when the list fails to load. On the right, Start from template: a template search over a faded ScrollArea holding Recommended framework cards in three columns, then the starter templates, one per kind of resource, and every other framework as two-column `IntegrationCard`s with the vendor beside the title; each tile links to its deploy page, and a search with no match shows an EmptyState with Clear search. Each Recommended card turns its mark from grey to colour and lights a glow drawn from its mark on hover and focus. Built from `PageHeader`, `AppHeader`, `Breadcrumb`, `EmptyState`, `Alert`, `Link`, `Select`, `Input`, `Card`, `IntegrationCard`, `Item`, `ListState`, `Skeleton`, `ScrollArea` and `Button`.",
    "intents": ["create hub","creation center","new project","start a project","import from github","import repository","start from template","template gallery","create from git","central de criação","novo projeto","importar repositório","começar de um template","create project","where to start","começar um projeto"],
    "skills": ["azion-ui-create-surface","azion-ui-states","azion-ui-microcopy"],
-   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","ConfigProvider","EmptyState","IconButton","Input","IntegrationCard","Item","Link","PageHeader","ScrollArea","Select","Skeleton","use-file-picker","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/empty-state","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/integration-card","@aziontech/ui/item","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/scroll-area","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/use-file-picker","@aziontech/ui/use-locale"],
+   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","ConfigProvider","EmptyState","IconButton","Input","IntegrationCard","Item","Link","ListState","PageHeader","ScrollArea","Select","Skeleton","use-file-picker","use-locale"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/empty-state","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/integration-card","@aziontech/ui/item","@aziontech/ui/link","@aziontech/ui/list-state","@aziontech/ui/page-header","@aziontech/ui/scroll-area","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/use-file-picker","@aziontech/ui/use-locale"],
    "primary": "Default",
    "guidelinesSummary": "The Creation Center, where a new project starts. The user arrives from Home or a Create action with something to deploy and needs to pick its source in one look: a repository from their Git account, a template, or a file or folder from their machine. The page puts the two main sources side by side, Import from GitHub and Start from template, under one heading, and offers file and folder upload in the heading.",
    "variants": [
@@ -10109,11 +10295,11 @@
    "source": "blocks/create/create-resource-picker/create-resource-picker.vue",
    "surface": "app",
    "kind": "fragment",
-   "summary": "The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a polite status line for screen readers, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `Button`.",
+   "summary": "The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.",
    "intents": ["resource picker","select existing or new","choose resource","bind resource","searchable picker","pick application","seletor de recurso","escolher recurso","existente ou novo","optional binding","opt-in binding","protect with firewall","bind firewall","vincular firewall"],
    "skills": ["azion-ui-form","azion-ui-states"],
-   "components": ["Button","Card","Field","FieldError","Input","Item","SettingsRow","Skeleton","Switch","ToggleGroup","utils/radio-list"],
-   "imports": ["@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/switch","@aziontech/ui/toggle-group","@aziontech/ui/utils/radio-list"],
+   "components": ["Card","Field","FieldError","Input","Item","ListState","SettingsRow","Skeleton","Switch","ToggleGroup","utils/radio-list"],
+   "imports": ["@aziontech/ui/card","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/list-state","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/switch","@aziontech/ui/toggle-group","@aziontech/ui/utils/radio-list"],
    "primary": "Existing",
    "guidelinesSummary": "The band a create flow uses when the resource being created needs another resource that may already exist. The user either reuses one of theirs or makes a new one on the spot, and answers it in one place: an Existing / New choice, then a searchable, paged list of what exists or the few fields that create a new one. The chosen row is marked, every search and load is announced, and a missing answer is flagged above the list where it is seen first. When the binding itself is optional (a firewall in front of a project), the same band sits behind an opt-in switch row and unfolds in place when it is turned on.",
    "variants": [
@@ -10175,12 +10361,12 @@
    "title": "Blocks/Create/CreateWizard",
    "source": "blocks/create/create-wizard/create-wizard.vue",
    "surface": "app",
-   "summary": "The page a first-level resource is created on one step at a time, built on the `Wizard` component: the creation header, a page heading, then the Wizard with its step rail on the start side (completed steps reachable, later ones locked), the current step's heading and fields, and its footer with Cancel, Previous and Next, Next turning into the create action on the last step. Next validates the step it leaves and stays put with the message under the field when it fails; a Review step shows the create's loading state and confirms it in a toast. Every create asks first where the resource runs: a chooser lists the hosts it can bind to, six at a time with a search, and tags the ones missing a module the resource needs; choosing one with that module off inserts a step that offers to turn it on. Each resource brings its own field steps, plus an Advanced step when the endpoint has optional settings. CreateAndDeploy is the same frame for a resource that is bound to another and deployed in one act (a service that serves a project on a domain): Project, then Domain and deployment, ending on Create and deploy. Built from `Wizard`, `PageHeader`, `SettingsRow`, `AppHeader`, `Input`, `Tag`, `Card`, `Alert`, `Field` with `Switch`, `RadioGroup` (`variant=\"card\"`), `Item`, `Textarea`, `FieldError` and `Button`.",
+   "summary": "The page a first-level resource is created on one step at a time, built on the `Wizard` component: the creation header, a page heading, then the Wizard with its step rail on the start side (completed steps reachable, later ones locked), the current step's heading and fields, and its footer with Cancel, Previous and Next, Next turning into the create action on the last step. Next validates the step it leaves and stays put with the message under the field when it fails; a Review step shows the create's loading state and confirms it in a toast. Every create asks first where the resource runs: a chooser lists the hosts it can bind to, six at a time with a search, and tags the ones missing a module the resource needs; choosing one with that module off inserts a step that offers to turn it on. Each resource brings its own field steps, plus an Advanced step when the endpoint has optional settings. CreateAndDeploy is the same frame for a resource that is bound to another and deployed in one act (a service that serves a project on a domain): Project, then Domain and deployment, ending on Create and deploy. Built from `Wizard`, `PageHeader`, `SettingsRow`, `AppHeader`, `Input`, `Tag`, `Card`, `Alert`, `Field` with `Switch`, `RadioGroup` (`variant=\"card\"`), `Item`, `ListState`, `Textarea`, `FieldError` and `Button`.",
    "intents": ["multipage create","multi-step create page","stepper create","create wizard","step by step form","criação em etapas","formulário em etapas","review step","review and create","confirm before create","wizard review","summary before submit","revisar","etapa de revisão","revisão antes de criar","review before create","summary step","revisar antes de criar","provision wizard","create service wizard","two-step wizard","create and deploy","bind domain and deployment","create resource in steps","assistente de criação","criar serviço","asistente de creación","crear en pasos"],
    "skills": ["azion-ui-create-surface","azion-ui-form","azion-ui-errors"],
    "steps": ["where-it-runs","module","general","settings","review"],
-   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","ConfirmDialog","Field","FieldDescription","FieldError","IconButton","Input","Item","PageHeader","RadioGroup","RadioGroup","Select","SettingsGroup","SettingsRow","Skeleton","Subheader","Switch","Tag","Textarea","toast","ToggleGroup","use-escape-to-cancel","use-shortcuts","use-unsaved-changes","utils/radio-list","Wizard","Wizard"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/confirm-dialog","@aziontech/ui/field","@aziontech/ui/field-description","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/page-header","@aziontech/ui/radio-group","@aziontech/ui/radio-group-root","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/subheader","@aziontech/ui/switch","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/use-escape-to-cancel","@aziontech/ui/use-shortcuts","@aziontech/ui/use-unsaved-changes","@aziontech/ui/utils/radio-list","@aziontech/ui/wizard","@aziontech/ui/wizard-root"],
+   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","ConfirmDialog","Field","FieldDescription","FieldError","IconButton","Input","Item","ListState","PageHeader","RadioGroup","RadioGroup","Select","SettingsGroup","SettingsRow","Skeleton","Subheader","Switch","Tag","Textarea","toast","ToggleGroup","use-escape-to-cancel","use-shortcuts","use-unsaved-changes","utils/radio-list","Wizard","Wizard"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/confirm-dialog","@aziontech/ui/field","@aziontech/ui/field-description","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/list-state","@aziontech/ui/page-header","@aziontech/ui/radio-group","@aziontech/ui/radio-group-root","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/subheader","@aziontech/ui/switch","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/use-escape-to-cancel","@aziontech/ui/use-shortcuts","@aziontech/ui/use-unsaved-changes","@aziontech/ui/utils/radio-list","@aziontech/ui/wizard","@aziontech/ui/wizard-root"],
    "primary": "WhereItRuns",
    "guidelinesSummary": "The page a first-level resource is created on one step at a time. It is the `Wizard` component in a creation page: the user first says where the resource runs, then answers each step's fields in order, and only reaches the create action on the last step. The Wizard's rail shows how far they are and lets them return to any step already passed; if the host they chose lacks a module the resource needs, a step is inserted that offers to turn it on, so nothing is created that would silently never be read. The same frame creates a resource that must be bound and deployed in one act (CreateAndDeploy).",
    "variants": [
@@ -10207,8 +10393,8 @@
    "summary": "An alerts dashboard: what is open, how severe it is, what kind it is and who is involved. A page heading with the period Select sits over four StatTiles (open, critical or high open, alerts in the period and the false positive rate), each with its delta and a Hint. Below, a ChartCard stacks the alerts raised each day by severity level, with every series colored from the severity ramp so the bars, the legend and the tooltip read the same scale as the tables. Beside it, Open by severity lists one SeverityTag per level with its open count and its share of the open alerts. A BarList ranks the alerts by type, the Highest risk table pairs each entity with its risk score and the SeverityTag of its worst open alert, and the Open alerts table leads every row with its SeverityTag, sortable from critical to info. Built from `BarList`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `PageHeader`, `Select`, `SeverityTag`, `Skeleton`, `StatTile`, `DataTable`, `TableCellCategory` and `Alert`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": ["alerts dashboard","open alerts","alerts by severity","incident dashboard","false positive rate","alert triage","painel de alertas","alertas abertos","alertas por severidade","triage open alerts"],
    "skills": ["azion-ui-data-viz","azion-ui-tables","azion-ui-states"],
-   "components": ["Alert","BarList","Button","Card","Chart","ChartCard","DataTable","DataTablePagination","EmptyState","Hint","PageHeader","Select","SeverityTag","Skeleton","StatTile","TableCellCategory","TableCellStatus","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/severity-tag","@aziontech/ui/skeleton","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-status","@aziontech/ui/use-locale"],
+   "components": ["Alert","BarList","Button","Card","Chart","ChartCard","DataTable","DataTablePagination","EmptyState","Hint","PageHeader","Select","SeverityTag","Skeleton","StatTile","TableCellCategory","TableCellStatus","TableCellTime","use-locale"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/severity-tag","@aziontech/ui/skeleton","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-category","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/use-locale"],
    "primary": "Default",
    "guidelinesSummary": "The page a security or operations lead opens to triage: what is open, how severe it is, what kind of alert it is and which entities are involved. It leads with the open counts, shows how many alerts were raised each day by severity, and ends in the open alerts table, ordered from critical to info, where the reader picks what to work on next. Severity reads on one scale everywhere: tiles, chart, tags and tables. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10233,8 +10419,8 @@
    "intents": ["metrics","metric panel","kpi tiles","sparkline","real-time metrics","analytics dashboard","painel de métricas","indicadores","analytics","traffic analytics","requests over time","period comparison","painel analítico","análise de tráfego","real-time metrics per product","product metrics","metrics by product","period filter","métricas por produto","métricas en tiempo real","expand chart","chart dialog","export csv","copy query","metrics overview","metrics landing","sub-dashboards","status class filter","visão geral de métricas","data dashboard","metrics dashboard","kpi dashboard","stat tiles","data transferred","usage dashboard","usage per project","consumption","breakdown charts","métricas","painel de dados","painel de uso","traffic and usage dashboard"],
    "products": ["Real-Time Metrics"],
    "skills": ["azion-ui-data-viz","azion-ui-tables","azion-ui-states"],
-   "components": ["Alert","Button","Chart","ChartCard","DataTable","DataTablePagination","DialogContent","DialogDescription","Dialog","DialogTitle","DropdownMenu","EmptyState","Hint","IconButton","Input","Link","PageHeader","PageTabs","PanelBody","PanelHeader","Select","Spinner","StatTile","StatTileGroup","Tabs","Tag","toast","ToggleGroup","Tooltip","use-collection","use-locale","utils/clipboard","utils/csv"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/dialog-content","@aziontech/ui/dialog-description","@aziontech/ui/dialog-root","@aziontech/ui/dialog-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-header","@aziontech/ui/select","@aziontech/ui/spinner","@aziontech/ui/stat-tile","@aziontech/ui/stat-tile-group","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/utils/clipboard","@aziontech/ui/utils/csv"],
+   "components": ["Alert","Button","Chart","ChartCard","DataTable","DataTablePagination","DialogContent","DialogDescription","Dialog","DialogTitle","DropdownMenu","EmptyState","Hint","IconButton","Input","Link","PageHeader","PageTabs","PanelBody","PanelHeader","Select","Spinner","StatTile","StatTileGroup","Tabs","Tag","toast","ToggleGroup","Tooltip","use-announcer","use-collection","use-locale","utils/clipboard","utils/csv","utils/format-bytes"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/dialog-content","@aziontech/ui/dialog-description","@aziontech/ui/dialog-root","@aziontech/ui/dialog-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-header","@aziontech/ui/select","@aziontech/ui/spinner","@aziontech/ui/stat-tile","@aziontech/ui/stat-tile-group","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-announcer","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/utils/clipboard","@aziontech/ui/utils/csv","@aziontech/ui/utils/format-bytes"],
    "primary": "Default",
    "guidelinesSummary": "The page a developer or operator opens to see how much traffic their services handled and how well they handled it: requests, data transferred, success rate and server errors for the period, then the charts and the table that explain those totals. Every tile, chart and the table read the same period, so one change of range moves every region together. It is the reference grammar for the other dashboards: KPI row first, a 12-column grid of `ChartCard`s below, one shared card header. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10276,8 +10462,8 @@
    "summary": "A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category. Under a page heading with the period Select and an Export button sits a row of four StatTiles, the total first and then its three largest categories, each with the change against the previous month and a 12-month sparkline; a rise reads as bad, so every tile is `inverse`. Below, a 12-column grid of ChartCards: the stacked Chart of spend by category over 12 months (Area or Bar from a ToggleGroup, crosshair, one tooltip for every category, a legend with range totals) beside a DonutChart of the current month’s split with the total in its center, and a ranked contributors DataTable across the full width: rank, the resource name behind its category glyph, the category Tag, the amount, its share of the total as a Progress with the percentage, and the change against last month as a Tag. Built from `PageHeader`, `StatTile`, `Chart`, `DonutChart`, `ChartCard`, `DataTable`, `Tag`, `Progress`, `Hint`, `ToggleGroup`, `Select`, `DropdownMenu`, `IconButton`, `Button` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": ["composition dashboard","spend breakdown","cost by category","donut chart dashboard","stacked area chart","top contributors","mix over time","painel de composição","gastos por categoria","custos por categoria","total by category over time","spend by category"],
    "skills": ["azion-ui-data-viz","azion-ui-tables","azion-ui-states"],
-   "components": ["Alert","Button","Chart","ChartCard","DataTable","DonutChart","DropdownMenu","EmptyState","Hint","IconButton","PageHeader","Progress","Select","StatTile","TableCellCategory","Tag","toast","ToggleGroup","use-locale","utils/csv"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/donut-chart","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/progress","@aziontech/ui/select","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-category","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/use-locale","@aziontech/ui/utils/csv"],
+   "components": ["Alert","Button","Chart","ChartCard","DataTable","DonutChart","DropdownMenu","EmptyState","Hint","IconButton","PageHeader","Progress","Select","StatTile","TableCellCategory","Tag","toast","ToggleGroup","use-locale","use-media-query","utils/csv"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/donut-chart","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/progress","@aziontech/ui/select","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-category","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/use-locale","@aziontech/ui/use-media-query","@aziontech/ui/utils/csv"],
    "primary": "Default",
    "guidelinesSummary": "The page that answers \"what is this total made of, and how did the mix move?\". The block's example is the organization's monthly spend: the total and its three largest categories first, then the mix over 12 months, the current month's split, and the resources that drive it, ranked. The same shape fits any total that breaks down into exclusive parts (storage by type, requests by product, seats by team). This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10301,8 +10487,8 @@
    "summary": "A configurable dashboard: the reader arranges the cards. The page binds its layout, an array of id, span and height in order, to a DashboardGrid with v-model:layout; an Edit layout Button turns on the board's editing, which shows the ChartCard drag handle and resize corner on every card. A card snaps to whole columns between 3 and 12 and to a height between 280 and 720 pixels; the board is twelve columns wide from a 48rem container and one column below it. Each card keeps its title with a Hint and nothing else in its header, and shows a Tag with its span while editing. Drop a card on another or press the arrow keys on its handle to move it; the board puts focus back on the moved handle and announces every move and resize in a polite live region. Reset layout appears once the layout differs from the default. Keep the layout wherever the product stores preferences. Built from `PageHeader`, `Button`, `DashboardGrid`, `ChartCard` (with its drag handle and resize corner), `Hint`, `Tag`, `DonutChart`, `BarList` and `Chart`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": ["configurable dashboard","custom dashboard","drag and drop dashboard","resizable cards","edit layout","dashboard-grid","dashboard grid","dashboard builder","painel configurável","painel personalizado","reorganizar cards","rearrange cards","resize dashboard cards"],
    "skills": ["azion-ui-data-viz","azion-ui-layout","azion-ui-states"],
-   "components": ["Alert","BarList","Button","Chart","ChartCard","DashboardGrid","DonutChart","EmptyState","Hint","IconButton","PageHeader","Tag","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/dashboard-grid","@aziontech/ui/donut-chart","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/tag","@aziontech/ui/use-locale"],
+   "components": ["Alert","BarList","Button","Chart","ChartCard","DashboardGrid","DonutChart","EmptyState","Hint","IconButton","PageHeader","Tag","use-announcer","use-locale","utils/format-bytes"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/dashboard-grid","@aziontech/ui/donut-chart","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/tag","@aziontech/ui/use-announcer","@aziontech/ui/use-locale","@aziontech/ui/utils/format-bytes"],
    "primary": "Default",
    "guidelinesSummary": "A dashboard the reader arranges: they move cards, change how many columns a card spans and how tall it is, and keep that layout. It serves readers who come back to the same page every day and care about different cards than the default puts first. The page owns the layout (an array of id, span and height, in order) and binds it to `DashboardGrid`, which moves, resizes, clamps and announces; the `ChartCard` inside each `DashboardGrid.Item` provides the drag handle and the resize corner. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10382,8 +10568,8 @@
    "summary": "The whole Home page body, in both of its states. **Populated** (once the account owns a resource): a greeting heading, a usage band with four chartless StatTiles joined in one StatTileGroup card (each label explained by a `Hint` in the tile’s aside slot, each figure beside its unit and delta Tag) under the dismissible `AgentSetupCard` (pick the coding agent, create a personal token, copy its MCP setup as the Azion docs write it and the first prompt that installs the CLI and runs `azion login`), and a five-column resources grid with the Projects, Resources, Domains and Recents panels, every row a whole-row `Item` link to the resource, each panel heading a `Link` to its list, and an empty panel an `EmptyState`. **Empty** (a brand-new account): the first-access screen, a greeting under a centred headline, the command prompt that opens the layout’s palette (useConsoleLayout({ optional: true }), then layout?.openSearch()) on click or Enter, the two doors (ship something new, add a domain with its availability check) and the same `AgentSetupCard` under them. While either screen arrives, the PageWires Overview and Onboarding wires (`state/state-page-skeleton`) hold the page. Built from `StatTileGroup`, `StatTile`, `Hint`, `Card`, `Link`, `EmptyState`, `Alert`, `Tooltip`, `IconButton`, `Item`, `SearchTrigger`, `Popover`, `Spinner`, `Illustration`, `Button` and `AgentSetupCard`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main. The populated root carries data-layout-fill and scrolls itself: from xl each resource panel scrolls its rows; below xl the page scrolls as one. The first-access screen does not fill.",
    "intents": ["home","home page","home dashboard","console home","usage overview","página inicial","início do console","first access","home empty state","new account home","welcome screen","first run","brand-new account","getting started home","primeiro acesso","tela de boas-vindas","home vazia","classic overview","overview dashboard","account summary","recent activity","monthly usage","visão geral","account landing overview"],
    "skills": ["azion-ui-layout","azion-ui-states","azion-ui-microcopy"],
-   "components": ["AgentSetupCard","Alert","Button","Card","DataTable","DropdownMenuGroup","DropdownMenuItem","EmptyState","Hint","IconButton","Illustration","Input","Item","Link","Popover","SearchTrigger","Skeleton","Spinner","StatTile","StatTileGroup","TableCellActions","TableCellLink","TableCellTime","Tag","toast","Tooltip","use-console-layout"],
-   "imports": ["@aziontech/ui/agent-setup-card","@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/data-table","@aziontech/ui/dropdown-menu-group","@aziontech/ui/dropdown-menu-item","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/illustration","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/link","@aziontech/ui/popover","@aziontech/ui/search-trigger","@aziontech/ui/skeleton","@aziontech/ui/spinner","@aziontech/ui/stat-tile","@aziontech/ui/stat-tile-group","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-console-layout"],
+   "components": ["AgentSetupCard","Alert","Button","Card","DataTable","DropdownMenuGroup","DropdownMenuItem","EmptyState","Hint","IconButton","Illustration","Input","Item","Link","Popover","SearchTrigger","Skeleton","Spinner","StatTile","StatTileGroup","TableCellActions","TableCellLink","TableCellTime","Tag","toast","Tooltip","use-announcer","use-console-layout"],
+   "imports": ["@aziontech/ui/agent-setup-card","@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/data-table","@aziontech/ui/dropdown-menu-group","@aziontech/ui/dropdown-menu-item","@aziontech/ui/empty-state","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/illustration","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/link","@aziontech/ui/popover","@aziontech/ui/search-trigger","@aziontech/ui/skeleton","@aziontech/ui/spinner","@aziontech/ui/stat-tile","@aziontech/ui/stat-tile-group","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-announcer","@aziontech/ui/use-console-layout"],
    "primary": "Default",
    "guidelinesSummary": "The Console's Home page: the first screen a signed-in user lands on. Its job is to get them back to work fast. For an account that owns resources it shows a short usage band and the resources they touch most (projects, resources, domains, recents), every row a link. For a brand-new account it becomes the first-access screen: a greeting, the command prompt and two doors to a first project and a first domain, with the coding agent setup card under them. It is not an analytics page; detail lives on each resource's own dashboard. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header, the search palette and the `main`. The populated Home fits the screen at `xl` (each resource panel scrolls its own rows), so its root carries `data-layout-fill` and scrolls itself (`overflow-y-auto`): below `xl` the root scrolls as one page, its content centred while it fits (`justify-center-safe`). The first-access screen (Empty) is a centred page with nothing pinned; it does not fill, and the layout's `main` scrolls it (`h-dvh` on the populated root only sizes a standalone preview).",
    "variants": [
@@ -10410,8 +10596,8 @@
    "summary": "A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting. A page heading with a Refresh IconButton sits over a row of six StatTiles (submitted, in analysis, last 24 hours, flagged, held for a verdict and open alerts), each with a Hint that defines it. Below, three cards share a row: a DonutChart of the verdicts (Clean, Suspicious, Flagged and Pending, in their status hues) with the item count in its center, a BarList of the sources the items came from, and a Card that sums up the deliveries held for a verdict and the items delivered before they were flagged, each with a Link to its list. A Submissions card across the full width holds the filter row (an Input search and Selects for status, verdict and source) over a paginated DataTable: name, the verdict Tag, category, score, type, size, source, first submitter and last seen. Built from `PageHeader`, `StatTile`, `DonutChart`, `BarList`, `ChartCard`, `Card`, `DataTable`, `TableCellStatus`, `Link`, `Input`, `Select`, `Hint`, `IconButton`, `Skeleton` and `EmptyState`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": ["scan results","scan dashboard","analysis verdicts","malware scan","flagged items","submissions in analysis","resultados da análise","painel de varredura","itens sinalizados","waiting for a verdict","asynchronous analysis results"],
    "skills": ["azion-ui-data-viz","azion-ui-tables","azion-ui-states"],
-   "components": ["Alert","BarList","Button","Card","ChartCard","DataTable","DataTablePagination","DonutChart","EmptyState","FileSize","Hint","IconButton","Input","Link","PageHeader","Select","Skeleton","StatTile","TableCellStatus","use-collection","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/donut-chart","@aziontech/ui/empty-state","@aziontech/ui/file-size","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-status","@aziontech/ui/use-collection","@aziontech/ui/use-locale"],
+   "components": ["Alert","BarList","Button","Card","ChartCard","DataTable","DataTablePagination","DonutChart","EmptyState","FileSize","Hint","IconButton","Input","Link","PageHeader","Select","Skeleton","StatTile","TableCellStatus","TableCellTime","use-collection","use-locale"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/chart-card","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/donut-chart","@aziontech/ui/empty-state","@aziontech/ui/file-size","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/stat-tile","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/use-collection","@aziontech/ui/use-locale"],
    "primary": "Default",
    "guidelinesSummary": "The page for a pipeline that sends items (files, attachments, packages) for analysis and gives each a verdict. The reader checks what was submitted, what is still waiting, what was flagged, and above all two exceptions: deliveries held until a verdict arrives, and items that were delivered before they were flagged. It ends in the submissions table, where the reader finds a specific item. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10494,8 +10680,8 @@
    "summary": "The dashboards hub: one page that switches between every dashboard of the account. A `PageHeader` named Dashboards sits over the controls row: a grouped `Select` of the dashboards (Platform, Security, Business and Yours) with a chart icon, a `FilterMenu` that sets the shared Period and counts it on its Filter button, and a Refresh `IconButton` in a `Tooltip` at the end. The applied period shows as a removable chip in `FilterMenu.ChipGroup`. Under the controls, a placeholder body for the chosen dashboard (in an app, render the real dashboard block there, and `dashboard-configurable` for Custom): four `StatTile`s with a `Hint` each and the comparison period, a `ChartCard` with the dashboard's `Chart` and its tooltip total, and a `ChartCard` with a ranked `BarList`. Switching the dashboard loads its body (Skeletons in place); changing the period or pressing Refresh refetches it, holding the previous render. A dashboard that owns its period (Executive summary, Spend, Project status) hides the shared filter and its chip and shows its own quarter `ToggleGroup` instead. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
    "intents": ["dashboards","dashboard switcher","dashboards hub","dashboard picker","choose a dashboard","observability dashboards","switch dashboard","shared period filter","painéis","seletor de painel","trocar de painel","tableros","selector de tablero"],
    "skills": ["azion-ui-data-viz","azion-ui-states","azion-ui-navigation"],
-   "components": ["Alert","BarList","Chart","ChartCard","FilterMenu","Hint","IconButton","PageHeader","Select","StatTile","ToggleGroup","Tooltip","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/filter-menu","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/stat-tile","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-locale"],
+   "components": ["Alert","BarList","Chart","ChartCard","FilterMenu","Hint","IconButton","PageHeader","Select","StatTile","ToggleGroup","Tooltip","use-locale","utils/format-bytes"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/bar-list","@aziontech/ui/chart","@aziontech/ui/chart-card","@aziontech/ui/filter-menu","@aziontech/ui/hint","@aziontech/ui/icon-button","@aziontech/ui/page-header","@aziontech/ui/select","@aziontech/ui/stat-tile","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-locale","@aziontech/ui/utils/format-bytes"],
    "primary": "Default",
    "guidelinesSummary": "The dashboards hub. The reader comes here to look at one of several prepared views of the account (traffic, usage, edge health, threats, business figures, or a layout of their own) without hunting for each page in the navigation. One control picks the dashboard, one shared period scopes it, and the body under them is the chosen dashboard. Switching keeps the period, so comparing traffic and threats over the same 7 days is two clicks. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
    "variants": [
@@ -10523,8 +10709,8 @@
    "summary": "The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization `Link`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `Link`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.",
    "intents": ["customer profile","customer details","contact profile","requester profile","customer tickets","customer activity","customer notes","support customer","end user profile","perfil do cliente","detalhes do cliente","perfil do contato","perfil do solicitante","tickets do cliente","atividade do cliente","notas do cliente"],
    "skills": ["azion-ui-layout","azion-ui-states","azion-ui-tables","azion-ui-form","azion-ui-lists","azion-ui-microcopy"],
-   "components": ["Alert","Avatar","Button","Card","ConfigProvider","CopyButton","Countdown","DataTable","DropdownMenu","EmptyState","Field","IconButton","KeyValueList","Link","MessageThread","PageHeader","PriorityTag","Rating","Skeleton","TableCellStatus","TableCellTime","Tabs","Tag","Textarea","Timeline","Tooltip","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/copy-button","@aziontech/ui/countdown","@aziontech/ui/data-table","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/icon-button","@aziontech/ui/key-value-list","@aziontech/ui/link","@aziontech/ui/message-thread","@aziontech/ui/page-header","@aziontech/ui/priority-tag","@aziontech/ui/rating","@aziontech/ui/skeleton","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/timeline","@aziontech/ui/tooltip","@aziontech/ui/use-locale"],
+   "components": ["Alert","Avatar","Button","Card","ConfigProvider","CopyButton","Countdown","DataTable","DropdownMenu","EmptyState","Field","IconButton","Kbd","KeyValueList","Link","MessageThread","PageHeader","PriorityTag","Rating","Skeleton","TableCellStatus","TableCellTime","Tabs","Tag","Textarea","Timeline","Tooltip","use-locale","use-shortcuts"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/copy-button","@aziontech/ui/countdown","@aziontech/ui/data-table","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/icon-button","@aziontech/ui/kbd","@aziontech/ui/key-value-list","@aziontech/ui/link","@aziontech/ui/message-thread","@aziontech/ui/page-header","@aziontech/ui/priority-tag","@aziontech/ui/rating","@aziontech/ui/skeleton","@aziontech/ui/table-cell-status","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/timeline","@aziontech/ui/tooltip","@aziontech/ui/use-locale","@aziontech/ui/use-shortcuts"],
    "primary": "Tickets",
    "guidelinesSummary": "The page a support agent opens to learn who is asking: how to reach the customer, how happy they have been, every ticket they opened, what happened on their account, and the notes other agents left. It reads from the person to the history. It is a page body for `ConsoleLayout`: the layout owns the rail, the header with the breadcrumb (Customers › Jane Doe) and the `main`.",
    "variants": [
@@ -10555,8 +10741,8 @@
    "intents": ["deployment logs","deploy logs","build logs","pipeline steps","log viewer","phased logs","logs do deploy","logs de build","etapas do pipeline","deployment progress","creation progress","deployment status","build pipeline","deploy failed","status da implantação","deploy flow","fluxo de deploy","first deploy","primeiro deploy","deployment detail","deployment failed","deployment queued","deployment page","página da implantação","implantação na fila"],
    "products": ["Deployments"],
    "skills": ["azion-ui-states","azion-ui-errors","azion-ui-layout"],
-   "components": ["Accordion","Alert","Avatar","Button","Card","CopyButton","DropdownMenu","EmptyState","IconButton","LogViewer","StatusIndicator","TableCellLink","Tag","ToggleGroup","Tooltip","use-locale"],
-   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/copy-button","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/icon-button","@aziontech/ui/log-viewer","@aziontech/ui/status-indicator","@aziontech/ui/table-cell-link","@aziontech/ui/tag","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-locale"],
+   "components": ["Accordion","Alert","Avatar","Button","Card","CopyButton","DropdownMenu","EmptyState","IconButton","LogViewer","Skeleton","StatusIndicator","TableCellLink","Tag","ToggleGroup","Tooltip","use-announcer","use-locale"],
+   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/copy-button","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/icon-button","@aziontech/ui/log-viewer","@aziontech/ui/skeleton","@aziontech/ui/status-indicator","@aziontech/ui/table-cell-link","@aziontech/ui/tag","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-announcer","@aziontech/ui/use-locale"],
    "primary": "Running",
    "guidelinesSummary": "The user started a deployment and wants to know where it is, whether it went live and, when it did not, exactly which step failed and why. This block shows the pipeline as ordered steps, each with its status, its one-line outcome, its time and its own log output, so the user can follow the run as it streams, then read the full output once it settles. It is the one deploy-log block: the same steps sit in the deploy card of a create flow and on a deployment's own page.",
    "variants": [
@@ -10586,6 +10772,12 @@
     },
     {
      "name": "DeploymentQueued"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "LoadError"
     }
    ],
    "file": "catalog/blocks/detail/detail-deployment-logs.json"
@@ -10717,8 +10909,8 @@
    "intents": ["function invocations","invocation detail","function run","request path","trace waterfall","function logs","replay invocation","invocações da função","detalhe da invocação","execução da função","caminho da requisição","rastreamento","one invocation","invocation summary","function invocation","invocação de função"],
    "products": ["Functions"],
    "skills": ["azion-ui-layout","azion-ui-states","azion-ui-data-viz"],
-   "components": ["Button","Card","CopyButton","DropdownMenu","FlowDiagram","IconButton","Link","LogViewerContent","LogViewer","PageHeader","StatusIndicator","Subheader","Tag","Tooltip","Trace","use-locale"],
-   "imports": ["@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/copy-button","@aziontech/ui/dropdown-menu","@aziontech/ui/flow-diagram","@aziontech/ui/icon-button","@aziontech/ui/link","@aziontech/ui/log-viewer-content","@aziontech/ui/log-viewer-root","@aziontech/ui/page-header","@aziontech/ui/status-indicator","@aziontech/ui/subheader","@aziontech/ui/tag","@aziontech/ui/tooltip","@aziontech/ui/trace","@aziontech/ui/use-locale"],
+   "components": ["Alert","Button","Card","CopyButton","DropdownMenu","EmptyState","FlowDiagram","IconButton","Link","LogViewerContent","LogViewer","PageHeader","Skeleton","StatusIndicator","Subheader","Tag","Tooltip","Trace","use-locale"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/copy-button","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/flow-diagram","@aziontech/ui/icon-button","@aziontech/ui/link","@aziontech/ui/log-viewer-content","@aziontech/ui/log-viewer-root","@aziontech/ui/page-header","@aziontech/ui/skeleton","@aziontech/ui/status-indicator","@aziontech/ui/subheader","@aziontech/ui/tag","@aziontech/ui/tooltip","@aziontech/ui/trace","@aziontech/ui/use-locale"],
    "primary": "Completed",
    "guidelinesSummary": "The page a user opens to understand one run of a function: did it work, how long did it take, where did the time go, and what did the code print. It reads top to bottom from the answer to the evidence: the invocation summary, the path the request travelled, the trace that measured each step, and the logs on the same clock. It is a page body for `ConsoleLayout`: the layout owns the rail, the header with the breadcrumb (Functions › the function › Invocations) and the `main`.",
    "variants": [
@@ -10727,6 +10919,12 @@
     },
     {
      "name": "Running"
+    },
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "LoadError"
     }
    ],
    "file": "catalog/blocks/detail/detail-invocations.json"
@@ -10740,11 +10938,17 @@
    "summary": "A production checklist on a resource overview: a card that names the gates between the generated hostname and production, counts how many are done and lists each as a row, with an expand button (named by a `Tooltip`) and clickable rows that open the same list as a drawer where every step carries its description and its action. Once every gate is done the card collapses to its title with a Ready for production Tag. Rendered on a resource’s Overview tab. Built from `Card`, `Item`, `Tag`, `IconButton`, `Tooltip`, `Drawer`, `PanelHeader`, `PanelBody`, `PanelFooter` and `Button`.",
    "intents": ["production checklist","go-live checklist","checklist","setup progress","launch steps","onboarding checklist","checklist de produção","lista de verificação","passos para produção"],
    "skills": ["azion-ui-states","azion-ui-microcopy"],
-   "components": ["Button","Card","DrawerContent","Drawer","DrawerTitle","IconButton","Item","PanelBody","PanelFooter","PanelHeader","Tag","Tooltip"],
-   "imports": ["@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/icon-button","@aziontech/ui/item","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/tag","@aziontech/ui/tooltip"],
+   "components": ["Alert","Button","Card","DrawerContent","Drawer","DrawerTitle","IconButton","Item","PanelBody","PanelFooter","PanelHeader","Skeleton","Tag","Tooltip"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/icon-button","@aziontech/ui/item","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/skeleton","@aziontech/ui/tag","@aziontech/ui/tooltip"],
    "primary": "Card",
    "guidelinesSummary": "A service that is live on its generated hostname is not yet ready for real traffic. This card tells the user what stands between the service and production (a custom domain, a security policy, custom error pages), how many of those gates are done and which one to take next. It expands into a drawer where each gate explains itself and offers its action, and it shrinks to a single line once every gate is done.",
    "variants": [
+    {
+     "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
     {
      "name": "Success"
     },
@@ -10762,8 +10966,8 @@
    "summary": "The Overview tab of a resource detail page: the full-bleed tab bar, sticky while the layout scrolls, then the column that opens on the resource summary card. The resource overview follows it with Get started for a resource made from the CLI, and the same page plots its Versions tab (the versions table) and its Build tab (repository, build configuration and token bands); the service overview follows the summary with the production checklist and the deployment topology. The summary card on its own, in its resource, service and policy shapes, is the Resource, Service and Policy variants: a subject band with the primary link and the actions, a band of labelled facts, and a state band on the canvas fill. A deployment's own page (success, failure, queued) is the `detail/detail-deployment-logs` block and one function run is the `detail/detail-invocations` block. The FirstDeploy variant draws the summary cards before and during the first deploy, ResourceBuildConnected the Build tab with a connected repository, and ApplicationBuild the application page with a Build tab and the project drop target. The Application variant is a whole application page with Overview, Versions, Deployments and a Topology tab built on `FlowDiagram`, whose staged binds deploy through a `Drawer` and the Edit and Redeploy toast. The version page of a resource is the `detail/detail-version` block and the deploy drawers opened from these pages are the `create/create-deploy-drawer` block. The Deployments tab of a resource and of a service is the TableView controls row over a deployments table, scoped to the resource (the resource tab adds a small Deployments heading with Documentation and an outlined Deploy action); the service Settings tab is a variant of `edit/edit-resource`. Built from `PageHeader`, `PageTabs`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `DataTable`, `EmptyState`, `PasswordInput`, `Card`, `DropdownMenu`, `Popover`, `Accordion`, `FlowDiagram`, `Item`, `Drawer`, `Alert`, `CodeBlock` and `ToggleGroup`; the summary card variants add `Button`, `IconButton`, `Tag`, `StatusIndicator`, `Avatar`, `CopyButton` and `Tooltip`. A page body for ConsoleLayout: the layout owns the rail, the header with the breadcrumb (a service's environment crumb is its `breadcrumbs` slot) and the main.",
    "intents": ["overview page","resource overview","detail page","summary page","application overview","página de visão geral","detalhe do recurso","página de resumo","details page with tabs","versions tab","build tab","detalhe com abas","resource summary","summary card","overview card","resource facts","status card","resumo do recurso","cartão de resumo","visão geral","details page","resource details","página de detalhes","application detail","application tabs","topology tab","deployment topology","detalhe da aplicação","topologia","first deploy","not deployed","connected repository","primeiro deploy","resource overview tabs","service details","policy details","resource loading","resource not found","load error","carregando recurso","recurso não encontrado"],
    "skills": ["azion-ui-layout","azion-ui-navigation","azion-ui-states"],
-   "components": ["Accordion","Alert","Avatar","Button","Card","CodeBlock","ConfigProvider","ConfirmDialog","ConsoleLayout","CopyButton","DataTable","DataTablePagination","DrawerContent","DrawerDescription","Drawer","DrawerTitle","DropdownMenu","EmptyState","FlowDiagramBind","FlowDiagram","IconButton","Input","Item","Item","Kbd","Link","PageHeader","PageTabs","PanelBody","PanelFooter","PanelHeader","PasswordInput","Popover","SaveBar","Select","SettingsGroup","SettingsRow","Skeleton","StatusIndicator","Subheader","TableCellLink","TableCellTime","Tabs","Tag","toast","ToggleGroup","Tooltip","use-collection","use-locale","use-shortcuts","use-unsaved-changes"],
-   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/code-block","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/console-layout","@aziontech/ui/copy-button","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-description","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/flow-diagram-bind","@aziontech/ui/flow-diagram-root","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/item-root","@aziontech/ui/kbd","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/password-input","@aziontech/ui/popover","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/status-indicator","@aziontech/ui/subheader","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/use-shortcuts","@aziontech/ui/use-unsaved-changes"],
+   "components": ["Accordion","Alert","Avatar","Button","Card","CodeBlock","ConfigProvider","ConfirmDialog","ConsoleLayout","CopyButton","DataTable","DataTablePagination","DrawerContent","DrawerDescription","Drawer","DrawerTitle","DropdownMenu","EmptyState","FlowDiagramBind","FlowDiagram","IconButton","Input","Item","Item","Kbd","Link","PageHeader","PageTabs","PanelBody","PanelFooter","PanelHeader","PasswordInput","Popover","SaveBar","Select","SettingsGroup","SettingsRow","Skeleton","StatusIndicator","Subheader","TableCellLink","TableCellTime","Tabs","Tag","toast","ToggleGroup","Tooltip","use-collection","use-locale","use-media-query","use-shortcuts","use-unsaved-changes"],
+   "imports": ["@aziontech/ui/accordion","@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/code-block","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/console-layout","@aziontech/ui/copy-button","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-description","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/flow-diagram-bind","@aziontech/ui/flow-diagram-root","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/item-root","@aziontech/ui/kbd","@aziontech/ui/link","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/password-input","@aziontech/ui/popover","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/status-indicator","@aziontech/ui/subheader","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/use-media-query","@aziontech/ui/use-shortcuts","@aziontech/ui/use-unsaved-changes"],
    "primary": "ResourceOverview",
    "guidelinesSummary": "The second-level page of one resource. The user arrives from a list row or a deploy flow to answer three questions about it: where it lives and whether it is serving, what it is made of, and what to do next. The page names the resource in the breadcrumb, splits its concerns into tabs, and opens the Overview tab on one summary card of facts, followed by whatever the resource needs next: Get started for a resource made from the CLI, the production checklist and topology for a service. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`.",
    "variants": [
@@ -10832,8 +11036,8 @@
    "summary": "The support agent's view of one ticket, as in Zendesk Agent Workspace, a Freshdesk ticket or a Help Scout conversation. A `PageHeader` carries the subject as the h1, the ticket number, the status `Tag`, a `PriorityTag` and the next SLA as a `Countdown` (paused while Pending or On hold), and its actions: the teammates who have the ticket open (an `Avatar` with presence each and Sam Lee is viewing), Merge and a More menu (Copy link, Print, Mark as spam, Delete ticket). The main column is a `MessageThread` of the conversation (customer emails with attachments and quoted text, agent replies, internal notes, system events, the middle of a long thread collapsed behind Show N earlier messages) over the composer: a `ToggleGroup` of Reply and Internal note, the To line and a Cc `MultiSelect` for a reply, a warning-edged card that says Only your team can see internal notes for a note, a `MarkdownEditor` with @mentions of teammates, and in its footer Attach files, Insert response (saved replies), the attached files and a `SplitButton` Send with Send and set Pending and Send and set Solved (Add note for a note); files dropped on the composer attach through a `FileDropzone`. The side column, under the thread on narrow screens, holds the ticket's properties (`Field` and `Select` for status, priority, type, group and the assignee with their `Avatar`, and a `MultiSelect` of tags), the requester card (avatar, name, email, organization, other tickets and View customer profile) and the ticket's activity as a small `Timeline`. A failed load is a danger `Alert` with Retry; a failed send keeps the draft and shows an `Alert` with Retry in the composer; a solved ticket replaces the composer with Reopen. A page body for ConsoleLayout, rendered in its default slot.",
    "intents": ["ticket detail","ticket view","support ticket","help desk ticket","agent workspace","support conversation","reply to customer","internal note","canned responses","saved replies","ticket properties","sla countdown","collision detection","requester card","detalhe do chamado","detalhe do ticket","conversa de suporte","responder ao solicitante","nota interna","respostas prontas","propriedades do chamado","espaço de trabalho do agente"],
    "skills": ["azion-ui-layout","azion-ui-form","azion-ui-states","azion-ui-microcopy","azion-ui-errors"],
-   "components": ["Alert","Avatar","Button","Card","ConfigProvider","Countdown","DropdownMenuGroup","DropdownMenuItem","DropdownMenuRoot","DropdownMenuTrigger","Field","FileDropzone","FileTokenGroup","IconButton","MarkdownEditor","MessageThread","MessageThreadItem","MultiSelect","PageHeader","PriorityTag","Select","Skeleton","SplitButton","Subheader","Tag","Timeline","ToggleGroup","Tooltip","use-file-picker"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/countdown","@aziontech/ui/dropdown-menu-group","@aziontech/ui/dropdown-menu-item","@aziontech/ui/dropdown-menu-root","@aziontech/ui/dropdown-menu-trigger","@aziontech/ui/field","@aziontech/ui/file-dropzone","@aziontech/ui/file-token-group","@aziontech/ui/icon-button","@aziontech/ui/markdown-editor","@aziontech/ui/message-thread","@aziontech/ui/message-thread-item","@aziontech/ui/multi-select","@aziontech/ui/page-header","@aziontech/ui/priority-tag","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/split-button","@aziontech/ui/subheader","@aziontech/ui/tag","@aziontech/ui/timeline","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-file-picker"],
+   "components": ["Alert","Avatar","Button","Card","ConfigProvider","Countdown","DropdownMenuGroup","DropdownMenuItem","DropdownMenuRoot","DropdownMenuTrigger","Field","FileDropzone","FileTokenGroup","IconButton","Kbd","MarkdownEditor","MessageThread","MessageThreadItem","MultiSelect","PageHeader","PriorityTag","Select","Skeleton","SplitButton","Subheader","Tag","Timeline","ToggleGroup","Tooltip","use-file-picker","use-shortcuts"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/config-provider","@aziontech/ui/countdown","@aziontech/ui/dropdown-menu-group","@aziontech/ui/dropdown-menu-item","@aziontech/ui/dropdown-menu-root","@aziontech/ui/dropdown-menu-trigger","@aziontech/ui/field","@aziontech/ui/file-dropzone","@aziontech/ui/file-token-group","@aziontech/ui/icon-button","@aziontech/ui/kbd","@aziontech/ui/markdown-editor","@aziontech/ui/message-thread","@aziontech/ui/message-thread-item","@aziontech/ui/multi-select","@aziontech/ui/page-header","@aziontech/ui/priority-tag","@aziontech/ui/select","@aziontech/ui/skeleton","@aziontech/ui/split-button","@aziontech/ui/subheader","@aziontech/ui/tag","@aziontech/ui/timeline","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-file-picker","@aziontech/ui/use-shortcuts"],
    "primary": "Default",
    "guidelinesSummary": "The support agent's view of one ticket. An agent reads the conversation with the customer, answers it or leaves a note for the team, sets the ticket's status, priority, group, assignee and tags, and checks who asked and what happened so far. It follows the Zendesk Agent Workspace, the Freshdesk ticket page and the Help Scout conversation, on the house detail page. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb and the `main`.",
    "variants": [
@@ -10867,8 +11071,8 @@
    "intents": ["version detail","resource version","draft version","version history","version switcher","versioned settings","detalhe da versão","histórico de versões","versão rascunho","revert version","rollback version","reverter versão","revertir versión","environment switcher","environment crumb","switch environment","seletor de ambiente","creating version","version not found","device groups","cache settings list","functions instances","version source files","criando versão","versão não encontrada","grupos de dispositivos","instâncias de função","version loading","version load error","carregando versão","erro ao carregar versão","read-only version","read-only settings","versão somente leitura","live version unknown","which version is deployed","no deployed version","versão em produção desconhecida","versión desplegada desconocida"],
    "products": ["Applications"],
    "skills": ["azion-ui-layout","azion-ui-navigation","azion-ui-states"],
-   "components": ["Alert","Avatar","Breadcrumb","Button","Card","CodeEditor","ConfigProvider","ConfirmDialog","ConsoleLayout","DataTable","DataTablePagination","DrawerContent","DrawerDescription","Drawer","DrawerTitle","DropdownMenu","EmptyState","Field","FieldError","FileSize","IconButton","Input","Item","Item","Kbd","Link","MultiSelect","NumberInput","PageHeader","PageTabs","PanelBody","PanelFooter","PanelHeader","Resizable","SchemaForm","ScrollArea","Select","SettingsGroup","SettingsRow","Skeleton","Spinner","SplitButton","StatusIndicator","Switch","TableCellLink","TableCellTime","Tabs","Tag","Textarea","toast","Tooltip","use-collection","use-locale","use-reference-labels","use-shortcuts"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/code-editor","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/console-layout","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-description","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/file-size","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/item-root","@aziontech/ui/kbd","@aziontech/ui/link","@aziontech/ui/multi-select","@aziontech/ui/number-input","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/resizable","@aziontech/ui/schema-form","@aziontech/ui/scroll-area","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/spinner","@aziontech/ui/split-button","@aziontech/ui/status-indicator","@aziontech/ui/switch","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/use-reference-labels","@aziontech/ui/use-shortcuts"],
+   "components": ["Alert","Avatar","Breadcrumb","Button","Card","CodeEditor","ConfigProvider","ConfirmDialog","ConsoleLayout","DataTable","DataTablePagination","DrawerContent","DrawerDescription","Drawer","DrawerTitle","DropdownMenu","EmptyState","Field","FieldError","FileSize","IconButton","Input","Item","Item","Kbd","Link","MultiSelect","NumberInput","PageHeader","PageTabs","PanelBody","PanelFooter","PanelHeader","Resizable","SchemaForm","ScrollArea","Select","SettingsGroup","SettingsRow","Skeleton","Spinner","SplitButton","StatusIndicator","Switch","TableCellLink","TableCellTime","Tabs","Tag","Textarea","toast","Tooltip","use-collection","use-locale","use-media-query","use-reference-labels","use-shortcuts"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/avatar","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/code-editor","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/console-layout","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-description","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/file-size","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/item-root","@aziontech/ui/kbd","@aziontech/ui/link","@aziontech/ui/multi-select","@aziontech/ui/number-input","@aziontech/ui/page-header","@aziontech/ui/page-tabs","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/resizable","@aziontech/ui/schema-form","@aziontech/ui/scroll-area","@aziontech/ui/select","@aziontech/ui/settings-group","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/spinner","@aziontech/ui/split-button","@aziontech/ui/status-indicator","@aziontech/ui/switch","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/tabs","@aziontech/ui/tag","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-locale","@aziontech/ui/use-media-query","@aziontech/ui/use-reference-labels","@aziontech/ui/use-shortcuts"],
    "primary": "Draft",
    "guidelinesSummary": "One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.",
    "variants": [
@@ -10925,7 +11129,7 @@
    "title": "Blocks/Edit/EditDeleteDialog",
    "source": "blocks/edit/edit-delete-dialog/edit-delete-dialog.vue",
    "surface": "app",
-   "summary": "The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast; a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row opens the same `ConfirmDialog` with the same typed name.",
+   "summary": "The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource and a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables. Every resource list, a folder of files and a table of records open it from the row Delete action; the title reads Delete plus the resource kind, and a container that holds other items passes its own consequence sentence. Delete shows its loading state while the request runs (Cancel and the input are locked, the dialog cannot be dismissed), then closes with a success toast; a refused delete keeps the dialog and the typed name and swaps the warning for a danger `Alert` saying why (Error). The typed confirmation resets each time the dialog opens, so the content stays put while it closes. Built from `ConfirmDialog` (the body in its default slot, `confirmation-phrase` for the typed name, its own Cancel and Delete buttons with `loading`), `Alert` and `Button`; closed by default behind a visible danger trigger. The SettingsRow variant is the settings-page delete: an outlined `Item` row renders the block itself, passing its own trash-icon trigger in the `#trigger` slot, so it opens the same `ConfirmDialog` with the same typed name.",
    "intents": ["delete","delete dialog","delete confirmation","delete resource","type to confirm","destructive confirmation","remove resource","excluir","confirmar exclusão","excluir recurso","apagar","delete with confirmation","excluir com confirmação","form in modal","dialog form","modal form","blocking decision","type name to delete","confirm in dialog","formulário em modal","formulário no diálogo","modal com formulário","type the name to delete","confirm deletion by name"],
    "skills": ["azion-ui-ux-heuristics","azion-ui-microcopy","azion-ui-form","azion-ui-errors"],
    "components": ["Alert","Button","ConfirmDialog","Item","Link","PageHeader","toast"],
@@ -11105,8 +11309,8 @@
    "intents": ["variables","environment variables","env vars","secrets","create variable","edit variable","variables list","variáveis","variáveis de ambiente","segredos","criar variável","key value editor","attribute editor",".env upload","editor de chave e valor","delete variable","clone variable","paste .env","paste env file","import .env","colar .env","importar variáveis","dotenv","network list","ip list","asn list","country list","bulk paste","lista de rede","lista de ips","lista de red","variables page","variables block","environment variables page","list of variables","página de variáveis"],
    "products": ["Variables"],
    "skills": ["azion-ui-lists","azion-ui-tables","azion-ui-form","azion-ui-create-surface"],
-   "components": ["Alert","AttributeEditor","Button","Card","Checkbox","CollectionControls","ConfigProvider","ConfirmDialog","DataTable","DataTablePagination","DrawerContent","Drawer","DrawerTitle","DrawerTrigger","DropdownMenu","EmptyState","Field","FieldDescription","FieldError","IconButton","Input","InputGroupAddon","InputGroupInput","InputGroupRoot","Kbd","MultiSelect","PageHeader","PanelBody","PanelFooter","PanelHeader","SettingsGroup","Switch","TableCellActions","TableCellId","TableCellLink","TableCellTime","Textarea","toast","ToggleGroup","Tooltip","use-collection","use-file-picker","use-shortcuts"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/attribute-editor","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/checkbox","@aziontech/ui/collection-controls","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/drawer-trigger","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/field-description","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/input-group-addon","@aziontech/ui/input-group-input","@aziontech/ui/input-group-root","@aziontech/ui/kbd","@aziontech/ui/multi-select","@aziontech/ui/page-header","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/settings-group","@aziontech/ui/switch","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-id","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-file-picker","@aziontech/ui/use-shortcuts"],
+   "components": ["Alert","AttributeEditor","Button","Card","Checkbox","CollectionControls","ConfigProvider","ConfirmDialog","DataTable","DataTablePagination","DrawerContent","Drawer","DrawerTitle","DrawerTrigger","DropdownMenu","EmptyState","Field","FieldDescription","FieldError","IconButton","Input","InputGroupAddon","InputGroupInput","InputGroupRoot","Kbd","MultiSelect","PageHeader","PanelBody","PanelFooter","PanelHeader","SettingsGroup","Switch","TableCellActions","TableCellId","TableCellLink","TableCellTime","Textarea","toast","ToggleGroup","Tooltip","use-collection","use-file-picker","use-locale","use-shortcuts"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/attribute-editor","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/checkbox","@aziontech/ui/collection-controls","@aziontech/ui/config-provider","@aziontech/ui/confirm-dialog","@aziontech/ui/data-table","@aziontech/ui/data-table-pagination","@aziontech/ui/drawer-content","@aziontech/ui/drawer-root","@aziontech/ui/drawer-title","@aziontech/ui/drawer-trigger","@aziontech/ui/dropdown-menu","@aziontech/ui/empty-state","@aziontech/ui/field","@aziontech/ui/field-description","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/input-group-addon","@aziontech/ui/input-group-input","@aziontech/ui/input-group-root","@aziontech/ui/kbd","@aziontech/ui/multi-select","@aziontech/ui/page-header","@aziontech/ui/panel-body","@aziontech/ui/panel-footer","@aziontech/ui/panel-header","@aziontech/ui/settings-group","@aziontech/ui/switch","@aziontech/ui/table-cell-actions","@aziontech/ui/table-cell-id","@aziontech/ui/table-cell-link","@aziontech/ui/table-cell-time","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/toggle-group","@aziontech/ui/tooltip","@aziontech/ui/use-collection","@aziontech/ui/use-file-picker","@aziontech/ui/use-locale","@aziontech/ui/use-shortcuts"],
    "primary": "List",
    "guidelinesSummary": "A list of key and value pairs and the drawer that edits them, here environment variables. The user scans the variables already defined, then opens Create variable to type or paste several pairs at once, mark the sensitive ones as secret, and select where they apply (the whole account, or specific environments, projects, services or policies) before saving them in one step. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.",
    "variants": [
@@ -11318,7 +11522,7 @@
    "title": "Blocks/Shell/ShellConsole",
    "source": "blocks/shell/shell-console/shell-console.vue",
    "surface": "app",
-   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `breadcrumbs` (the header trail), `active-id` (empty with its own `navigation`, so the active row follows the route), `create-href` and `agent-href` (plain links its router follows), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (the account menu's first group and Docs; every value but the theme radios and Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value but Switch theme arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
+   "summary": "The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body. Its `navigation` is the Azion console tree as data (Overview, Workloads, Deployments; Build, Secure, Store, Observe; Marketplace and the Settings drill-in), each row with an `href` the layout follows with the app's router, and the active row follows the route; it renders the resizable, collapsible rail with the wordmark and the account at its foot, the header with breadcrumbs, the search trigger, the app's actions and the avatar, the ⌘K palette listing every navigation page, and the single main. Below 768 px of its own width the rail becomes a drawer opened from the header's menu button. This block fills the slots: Create (`Button`) and Agent (`HighlightButton`), icon-only (`IconButton` with a `Tooltip`) while compact; Recents and Actions as `Command` groups; the account menu (`DropdownMenu` whose theme choice is a group of radio items and Upgrade to Pro an item, over a `StatusIndicator`). The body is a stand-in list page (`PageHeader` and a `Card`) for view/view-table, which owns the controls row and the table; a page opens the same palette with useConsoleLayout().openSearch(). An app wires it to its routes through props: `breadcrumbs` (the header trail), `active-key` (empty with its own `navigation`, so the active row follows the route), `create-href` and `agent-href` (plain links its router follows), `create-items` (Create becomes a `DropdownMenu` and emits `create-select`), `account-items` and `docs-href` (the account menu's first group and Docs; every value but the theme radios and Log out arrives as `account-select`, Log out as `sign-out`), and the `search` slot (its own `Command.Group`s before Recents; every palette value but Switch theme arrives as `search-select`). The shell renders no toast region: the app's entry installs the toast plugin, which mounts the one region, and the other states render it and fill its slots (the body, `actions`, `sidebar-header`, `header-leading`, `search`, `notifications`, `tools`, with `v-model:tools-open`) instead of copying it.",
    "intents": ["platform shell","console shell","app shell","sidebar layout","navigation rail","dashboard layout","admin layout","app layout with sidebar","estrutura do console","layout com menu lateral","menu lateral","console","console layout","layout do console","notifications panel","notifications drawer","notification center","central de notificações","painel de notificações","switch account","account switcher","organization switcher","change organization","trocar conta","trocar organização","selecionar conta","console layout component","ConsoleLayout","app layout with router view","layout do console com RouterView","account list failed to load","switch account error","erro ao carregar contas","page help","help panel","info link","contextual help","ajuda da página","painel de ajuda","agent chat history","agent conversation list","chat history sidebar","histórico de conversas","histórico do agente"],
    "skills": ["azion-ui-navigation","azion-ui-layout"],
    "components": ["Alert","Avatar","Badge","Button","Card","Command","ConsoleLayout","ConsoleLayoutRoot","ConversationHistory","DataTable","DataTablePagination","DialogContent","DialogDescription","Dialog","DialogTitle","DropdownMenu","EmptyState","HelpPanel","HighlightButton","IconButton","Input","Item","Item","Link","PageHeader","PageTabs","PanelBody","PanelFooter","PanelHeader","Select","StatusIndicator","TableCellId","Tabs","Tag","toast","Tooltip","use-color-mode","use-console-layout","use-shortcuts"],
@@ -11538,8 +11742,8 @@
    "summary": "A standalone form that walks through every state a submit can land in, one story per state, on a single Create variable page with no card around it: a heading, then `Field`s wrapping `Input`, `Select` and `Textarea` straight on the canvas in the form column, with Cancel and Create at the end of the column. Validation runs only on submit. A required field carries the Required marker from the start; on submit an empty or filled but wrong one takes `invalid`, and a `Field.Error` (danger text with a leading alert icon) adds the message under the description, which keeps its guidance; there is no summary. Submit moves focus to the first field in error. A rejected request that no field owns raises an error toast with Retry and keeps the entries. A rejection a field owns, a key already in use, lands on that field and in a danger `Alert` above the fields, and never toasts. A successful save raises a success toast and clears the form. Its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. While the form loads, `Skeleton` rows stand in for the fields and Create is disabled. The block fetches nothing: Create emits `submit` with the values, and the page passes back `submitting`, `error`, `takenKey` or `saved`. Below md the actions stack at full width. Its page-level parts are `PageHeader`; the Section variants add `Subheader`, `SettingsRow`, `SaveBar`, `AppHeader`, `Breadcrumb`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `Alert`. The Section variants move the same rules to a long sectioned Create service page (the creation header, section headings over flush `Card` groups of `Item` rows, a sticky `SaveBar`): another user deleted the linked origin, Save comes back with an error the Origin section owns, the page scrolls there, one danger `Alert` under the heading says what happened with the recovery action on it (Reload origins), and the Origin select turns invalid with its own reason and takes the focus; reloading swaps the select for a `Skeleton` and disables Save, and once reloaded the Alert closes and the select asks for another origin. Never a toast, never a summary. A page body for a create page: render it under the focused creation header (top-bar/top-bar-creation), not in ConsoleLayout.",
    "intents": ["form validation","validation errors","submit states","required fields","server error on submit","conflict error","saved state","validação de formulário","erros de validação","campos obrigatórios","submit outcomes","every submit outcome","server validation","server-side error","rejected save","field scoped error","section error","stale reference","linked resource deleted","api error on save","reload options","form error","erro de formulário","validação no servidor","erro da api","salvamento rejeitado","error de formulario","validación en el servidor"],
    "skills": ["azion-ui-form","azion-ui-errors","azion-ui-states"],
-   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","DropdownMenu","Field","FieldError","IconButton","Input","Item","Kbd","MultiSelect","NumberInput","PageHeader","RadioGroup","SaveBar","Select","SettingsRow","Skeleton","Subheader","Switch","Textarea","toast","Tooltip","use-shortcuts"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/dropdown-menu","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/kbd","@aziontech/ui/multi-select","@aziontech/ui/number-input","@aziontech/ui/page-header","@aziontech/ui/radio-group","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/subheader","@aziontech/ui/switch","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-shortcuts"],
+   "components": ["Alert","AppHeader","AppHeaderAccount","Brand","Breadcrumb","Button","Card","DropdownMenu","Field","FieldError","IconButton","Input","Item","Kbd","MultiSelect","NumberInput","PageHeader","RadioGroup","SaveBar","Select","SettingsRow","Skeleton","Subheader","Switch","Textarea","toast","Tooltip","use-escape-to-cancel","use-shortcuts"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/app-header","@aziontech/ui/app-header-account","@aziontech/ui/brand","@aziontech/ui/breadcrumb-root","@aziontech/ui/button","@aziontech/ui/card","@aziontech/ui/dropdown-menu","@aziontech/ui/field","@aziontech/ui/field-error","@aziontech/ui/icon-button","@aziontech/ui/input","@aziontech/ui/item","@aziontech/ui/kbd","@aziontech/ui/multi-select","@aziontech/ui/number-input","@aziontech/ui/page-header","@aziontech/ui/radio-group","@aziontech/ui/save-bar","@aziontech/ui/select","@aziontech/ui/settings-row","@aziontech/ui/skeleton","@aziontech/ui/subheader","@aziontech/ui/switch","@aziontech/ui/textarea","@aziontech/ui/toast","@aziontech/ui/tooltip","@aziontech/ui/use-escape-to-cancel","@aziontech/ui/use-shortcuts"],
    "primary": "Default",
    "guidelinesSummary": "Every state a submit can land in, on one create form. The user's job is to create a resource and, when something stops the save, to know exactly which control to touch and that nothing they typed was lost. The primary is a short Create variable page (heading, four fields straight on the canvas, Cancel and Create); the variants walk it through validation, the in-flight lock, an unscoped failure, a conflict, success and loading. The Section variants carry the same rules to a long sectioned create page, where the server rejects the save because of one section: another user deleted the origin the form links to, so the page takes the user to that section, says what happened and that nothing else was lost, offers the one action that recovers (Reload origins) and marks the field with its own reason. The Section variants are a focused create page with their own creation header and no rail. This block is a page body for a create page: render it under the focused creation header (`top-bar/top-bar-creation`), not in `ConsoleLayout`.",
    "variants": [
@@ -11615,8 +11819,8 @@
    "summary": "The surfaces a project passes through when it is dropped on the page: the drop target (`FileDropzone` with `directories`, its title saying what dropping does and Choose a folder and Choose files `Button`s as the keyboard way in, only Choose files on a phone), then the full-screen Initializing overlay: an `UploadProgress` card in the flow listing the received files with their status in words (Done, the percentage while uploading, Waiting), Cancel and Retry, over the upload summary. A large drop lists only the files still moving (at most 50 rows) while the heading keeps the counts. UploadError shows a file that failed: its row carries the reason and Retry, and a danger `Alert` above sums it up with Retry. A home page, its empty state, a creation hub and a project detail page render the drop target (the project page swaps the copy for “We build a new version of web-app, then you choose where it goes live.”); the home page, its empty state and the creation hub render Initializing over themselves. DropZone is a page body inside the default slot of ConsoleLayout; Initializing covers the whole screen.",
    "intents": ["drop zone","drag and drop upload","upload project","folder upload","initializing project","file drop","arrastar e soltar","enviar projeto","upload de arquivos"],
    "skills": ["azion-ui-states","azion-ui-motion-polish"],
-   "components": ["Alert","Button","FileDropzone","UploadProgress","use-file-picker","use-locale"],
-   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/file-dropzone","@aziontech/ui/upload-progress","@aziontech/ui/use-file-picker","@aziontech/ui/use-locale"],
+   "components": ["Alert","Button","FileDropzone","UploadProgress","use-file-picker","use-focus-trap","use-locale"],
+   "imports": ["@aziontech/ui/alert","@aziontech/ui/button","@aziontech/ui/file-dropzone","@aziontech/ui/upload-progress","@aziontech/ui/use-file-picker","@aziontech/ui/use-focus-trap","@aziontech/ui/use-locale"],
    "primary": "DropZone",
    "guidelinesSummary": "The surfaces a project passes through when the user drops it on the page. The user's job is to deploy a folder they already have without filling in a form: a drop target fills the page body and says what will happen, with Choose a folder and Choose files buttons for anyone not dragging (a phone, which has no folder picker, shows only Choose files); once it is dropped, a full-screen Initializing overlay lists the received files with their status until the upload is done and the deploy takes over. DropZone is a page-body overlay inside the default slot of `ConsoleLayout` (`shell/shell-console`); Initializing covers the whole screen.",
    "variants": [
@@ -11894,6 +12098,12 @@
     },
     {
      "name": "Loading"
+    },
+    {
+     "name": "Error"
+    },
+    {
+     "name": "Empty"
     },
     {
      "name": "SolutionPage"

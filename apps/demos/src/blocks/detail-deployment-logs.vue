@@ -1,5 +1,7 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import LogViewer, { type LogViewerStep, type LogViewerStepsView } from '@aziontech/ui/log-viewer'
+  import Skeleton from '@aziontech/ui/skeleton'
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
@@ -19,6 +21,10 @@
     steps?: DeploymentLogsStep[]
     /** How long the settled run took, shown beside its outcome. */
     duration?: string
+    /** The steps are loading: skeleton lines stand in for the log and the sample never shows. */
+    loading?: boolean
+    /** Why the steps could not load, shown in a danger alert with Retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeploymentLogsLabels
   }
@@ -26,15 +32,24 @@
   const props = withDefaults(defineProps<DeploymentLogsProps>(), {
     steps: undefined,
     duration: '',
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
 
   const view = defineModel<DeploymentLogsView>('view', { default: 'phased' })
   const openStepModel = defineModel<string | undefined>('openStep', { default: undefined })
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
-  const steps = computed<DeploymentLogsStep[]>(() => props.steps ?? sampleSteps)
+  const blocked = computed(() => props.loading || props.error !== '')
+  const steps = computed<DeploymentLogsStep[]>(
+    () => props.steps ?? (blocked.value ? [] : sampleSteps)
+  )
 
   const settled = computed(
     () =>
@@ -71,7 +86,43 @@
 </script>
 
 <template>
+  <div
+    v-if="blocked"
+    data-block="detail/detail-deployment-logs"
+    :aria-busy="loading || undefined"
+    class="flex w-full min-w-0 flex-col"
+  >
+    <div
+      class="flex min-h-12 items-center border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+    >
+      <h2 class="m-0 text-title-sm text-(--text-default)">{{ copy.title }}</h2>
+    </div>
+    <div class="p-(--spacing-md)">
+      <Alert
+        v-if="error"
+        severity="danger"
+        size="small"
+        :label="copy.loadError(error)"
+        :action-label="copy.retry"
+        data-testid="detail-deployment-logs__error"
+        @action="(event: MouseEvent) => emit('retry', event)"
+      />
+      <div
+        v-else
+        class="flex flex-col gap-(--spacing-sm)"
+        data-testid="detail-deployment-logs__loading"
+      >
+        <Skeleton
+          v-for="row in 5"
+          :key="row"
+          width="100%"
+          height="1.5rem"
+        />
+      </div>
+    </div>
+  </div>
   <LogViewer.Steps
+    v-else
     data-block="detail/detail-deployment-logs"
     v-model:view="view"
     v-model:open-step="openStep"

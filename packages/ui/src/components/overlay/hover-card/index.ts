@@ -13,4 +13,6 @@ HoverCard.Content = HoverCardContent
 
 export default HoverCard
 export { HoverCardContent, HoverCardTrigger }
+export { useHoverCardContext } from './composables/use-hover-card-context'
 export type { HoverCardAlign, HoverCardProps, HoverCardSide } from './hover-card.vue'
+export type { HoverCardContext } from './injection-key'

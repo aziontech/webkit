@@ -27,7 +27,7 @@ import {
 export type SidebarTree = {
   label: string
   groups: SidebarMenuGroupNode[]
-  activeId: string
+  activeKey: string
   path: string[]
 }
 
@@ -172,7 +172,7 @@ export function sidebarTree(
   return {
     label: roots[0]?.label ?? t.start,
     groups: withLang(groups, locale),
-    activeId: path ? current : '',
+    activeKey: path ? current : '',
     path: path ?? []
   }
 }

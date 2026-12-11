@@ -11,6 +11,7 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import Marquee from '../../marketing/marquee/marquee.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
+  import { LINKED_SURFACE_CLASS } from '../lib/linked-cell'
   import { sectionActions } from '../lib/section-actions'
   import SectionActions from '../parts/section-actions.vue'
   import SectionBand from '../parts/section-band.vue'
@@ -105,9 +106,7 @@
     '@min-[60rem]/template-gallery:not-data-[few]:mask-t-from-[calc(100%_-_2rem)] @min-[60rem]/template-gallery:not-data-[few]:mask-b-from-[calc(100%_-_6rem)]'
 
   const CARD_CLASS =
-    'group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) ' +
-    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
-    'data-[linked]:cursor-pointer has-[>a:hover]:bg-(--bg-hover) has-[>a:focus-visible]:bg-(--bg-hover)'
+    'group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) data-[linked]:cursor-pointer'
 
   const CARD_LINK_CLASS = 'absolute inset-0 focus-ring-inset'
 </script>
@@ -155,7 +154,7 @@
               >
                 <div
                   :data-linked="template.href ? true : null"
-                  :class="CARD_CLASS"
+                  :class="[CARD_CLASS, template.href ? LINKED_SURFACE_CLASS : '']"
                 >
                   <span
                     class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"

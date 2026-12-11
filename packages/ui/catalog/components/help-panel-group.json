@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The question this section answers; the section renders no heading when empty."
+  }
+ ]
+}

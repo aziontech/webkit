@@ -45,6 +45,7 @@
 | `shortcut` | `string` | `'K'` | false | Key that opens search with ⌘ or Ctrl: drawn in the keycap, announced through `aria-keyshortcuts` and bound on the window unless a mounted `Command` already listens for it; empty removes all three. |
 | `collapsible` | `boolean` | `false` | false | Folds to the magnifier alone while the nearest container is narrower than 47rem (752px, the `--container-2xl` token); the label stays the accessible name and shows as a tooltip on hover and focus. |
 | `disabled` | `boolean` | `false` | false | Disables the button and its shortcut; `open` is not emitted. |
+| `disabledReason` | `string` | `''` | false | Why search is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
 
 ## Events
 
@@ -67,6 +68,7 @@
 - Keyboard map: `Tab` focuses; `Enter` and `Space` activate; `⌘K` / `Ctrl K` anywhere on the page opens search (handled by `Command` when one is mounted, otherwise by the trigger, which emits `open`).
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Disabled: native `disabled` (out of the tab order, not announced as actionable); text and border keep ≥ 3:1 against the surface.
+- Disabled with a reason: with `disabledReason` on a `disabled` trigger, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; `open` is not emitted.
 - Contrast: muted label ≥ 4.5:1 on `--bg-surface` in light and dark; magnifier ≥ 3:1.
 - `motion-reduce:transition-none` on the colour transition.
 - Touch target: drawn 32 px tall in the wide form and 32 × 32 px folded on every pointer, the same box as the header's `IconButton` medium neighbours. On a coarse pointer an invisible `aria-hidden` span (`data-slot="touch-target"`, `inset-[min(0rem,calc(50%-22px))]`, the `IconButton` technique) grows the hit area to at least 44 × 44 px without changing the drawn size.

@@ -37,7 +37,7 @@ describe('create-hub', () => {
     const list = screen.getByRole('list', { name: 'Repositories in jane-doe' })
     expect(within(list).getAllByRole('listitem')).toHaveLength(10)
     expect(screen.getByRole('button', { name: 'Import docs-site' })).toBeTruthy()
-    await fireEvent.click(screen.getByRole('button', { name: 'Load more (2)' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
     expect(within(list).getAllByRole('listitem')).toHaveLength(12)
   })
 
@@ -49,13 +49,16 @@ describe('create-hub', () => {
     expect(first.textContent).toContain('2 hours ago')
   })
 
-  it('renders a no-match EmptyState with Clear search for the repository search', async () => {
+  it('renders the no-match ListState with Clear search for the repository search', async () => {
     render(CreateHubConnected)
     await fireEvent.update(
       screen.getByRole('textbox', { name: 'Search repositories or paste a repository URL' }),
       'nothing-like-this'
     )
-    expect(screen.getByText('No repositories match')).toBeTruthy()
+    const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
+    expect(state).toHaveAttribute('data-type', 'no-match')
+    expect(state.textContent).toContain('No repositories match')
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(screen.getByRole('button', { name: 'Import docs-site' })).toBeTruthy()
   })

@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The group's term, shown above its Items."
+  }
+ ]
+}

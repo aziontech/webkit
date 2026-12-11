@@ -1,0 +1,39 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Value the reference line is drawn at. Leave unset and set `from` and `to` for a band."
+  },
+  {
+   "name": "from",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "One bound of a reference band, used when `value` is unset."
+  },
+  {
+   "name": "to",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The other bound of a reference band, used when `value` is unset."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of the reference, drawn at the end of the line or inside the band and read in the chart summary."
+  },
+  {
+   "name": "severity",
+   "type": "ChartThresholdSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Colour of the line, band and label: neutral, the status that crossing it means, or a findings level; the same tone as a GaugeChart band."
+  }
+ ]
+}

@@ -71,6 +71,11 @@
   /** Value of the menu action the primary button mirrors when `updateLabelOnSelect` is set (v-model:selected-key); null shows the default label. */
   const selectedValue = defineModel<string | null>('selectedKey', { default: null })
 
+  defineSlots<{
+    /** Content drawn after the primary label, inside the primary button (a `Kbd` hint for its shortcut). */
+    trailing?(): unknown
+  }>()
+
   const attrs = useAttrs()
   const { t } = useTranslate({ splitButton: en.splitButton })
 
@@ -79,8 +84,11 @@
   const describedBy = computed(() =>
     typeof attrs['aria-describedby'] === 'string' ? attrs['aria-describedby'] : undefined
   )
+  const keyShortcuts = computed(() =>
+    typeof attrs['aria-keyshortcuts'] === 'string' ? attrs['aria-keyshortcuts'] : undefined
+  )
   const wrapperAttrs = computed(() => {
-    const { 'aria-describedby': _describedBy, ...rest } = attrs
+    const { 'aria-describedby': _describedBy, 'aria-keyshortcuts': _keyShortcuts, ...rest } = attrs
     return rest
   })
 
@@ -158,10 +166,19 @@
           :loading="loading"
           :disabled-reason="disabledReason"
           :aria-describedby="describedBy"
+          :aria-keyshortcuts="keyShortcuts"
           :data-testid="`${testId}__primary`"
           class="rounded-e-none! focus-visible:z-1"
           @click="onPrimaryClick"
-        />
+        >
+          <span
+            v-if="displayLabel"
+            data-slot="label"
+            class="min-w-0 overflow-x-clip text-ellipsis"
+            >{{ displayLabel }}</span
+          >
+          <slot name="trailing" />
+        </Button>
 
         <DropdownMenuTrigger :data-testid="`${testId}__toggle`">
           <IconButton
@@ -172,7 +189,7 @@
             :disabled="disabled || loading"
             :disabled-reason="loading ? '' : disabledReason"
             :aria-describedby="describedBy"
-            :data-testid="`${testId}__toggle-button`"
+            :data-testid="`${testId}__more`"
             class="rounded-s-none! -ms-px border-s border-(--border-default) focus-visible:z-1 pointer-coarse:min-w-11"
           />
         </DropdownMenuTrigger>

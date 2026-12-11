@@ -3,36 +3,74 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
-  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
-  import { serviceDomains as domains } from './resource-detail.sample'
+  import { sampleService } from './resource-detail.sample'
   import ServiceDeploymentSettings from './resource-detail-service-deployment-settings.vue'
   import SummaryFact from './resource-detail-summary-fact.vue'
   import SummaryFacts from './resource-detail-summary-facts.vue'
   import SummarySubjectBand from './resource-detail-summary-subject-band.vue'
 
+  /** The service the card sums up. */
+  export interface ServiceSummary {
+    /** The service ID. */
+    id: string
+    /** The generated hostnames; the first one is the primary link. */
+    domains: string[]
+    /** The custom domains bound to the service. */
+    customDomains: string[]
+    /** The environment names the switcher lists. */
+    environments: string[]
+    /** Who created the service. */
+    author: string
+    /** When the service was created, as an ISO string or a Date. */
+    createdAt: string | Date
+  }
+
   export interface ServiceSummaryCardProps {
+    /** The service; left out, the sample. */
+    service?: ServiceSummary
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceSummaryCardProps>(), {
+    service: undefined,
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** An item of the service actions menu was picked. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** Add custom domain was pressed. */
+    'add-domain': [event: MouseEvent]
+    /** Add environment was picked in the environment menu. */
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const environment = defineModel<string>('environment', { required: true })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const environments = [{ name: 'Production' }, { name: 'Preview' }]
-  const SERVICE_ID = '1020655'
-  const SERVICE_AUTHOR = 'Ethan Brooks'
-  const SERVICE_CREATED_AT = 'Sep 22'
+  const service = computed(() => props.service ?? sampleService)
+  const domains = computed(() => service.value.domains)
+  const { formatDate } = useLocale()
+  const created = computed(() =>
+    formatDate(service.value.createdAt, { month: 'short', day: 'numeric' })
+  )
+
+  const onEnvironmentSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
+    if (value === '__add-environment__') emit('add-environment', event)
+    else environment.value = String(value)
+  }
 
   const menu = computed(() => [
     [{ value: 'copy-url', label: copy.value.copyUrl, icon: 'az az-copy' }],
@@ -61,6 +99,7 @@
         :actions-label="copy.serviceActions"
         :menu="menu"
         :labels="labels"
+        @select="(event, value) => emit('select', event, value)"
       >
         <template #subject-trailing>
           <Popover
@@ -106,11 +145,7 @@
                 </Item>
               </div>
 
-              <span
-                class="sr-only"
-                role="status"
-                >{{ copy.generatedHostnames(domains.length) }}</span
-              >
+              <span class="sr-only">{{ copy.generatedHostnames(domains.length) }}</span>
             </Popover.Content>
           </Popover>
         </template>
@@ -120,11 +155,7 @@
               <DropdownMenu
                 side="bottom"
                 align="end"
-                @select="
-                  (_event, value) => {
-                    if (value !== '__add-environment__') environment = String(value)
-                  }
-                "
+                @select="onEnvironmentSelect"
               >
                 <DropdownMenu.Trigger>
                   <span :class="MENU_TRIGGER_CLASS">
@@ -142,11 +173,11 @@
 
                 <DropdownMenu.Group :label="copy.environmentsGroup">
                   <DropdownMenu.Item
-                    v-for="option in environments"
-                    :key="option.name"
-                    :value="option.name"
-                    :label="option.name"
-                    :selected="option.name === environment"
+                    v-for="name in service.environments"
+                    :key="name"
+                    :value="name"
+                    :label="name"
+                    :selected="name === environment"
                   />
                 </DropdownMenu.Group>
 
@@ -180,11 +211,21 @@
                   variant="ghost"
                   size="small"
                   :aria-label="copy.addCustomDomain"
+                  @click="(event: MouseEvent) => emit('add-domain', event)"
                 />
               </Tooltip>
             </span>
           </template>
-          <span class="truncate text-body-sm text-(--text-muted)"> {{ copy.none }} </span>
+          <span
+            v-if="service.customDomains.length"
+            class="truncate text-body-sm text-(--text-default)"
+            >{{ service.customDomains.join(', ') }}</span
+          >
+          <span
+            v-else
+            class="truncate text-body-sm text-(--text-muted)"
+            >{{ copy.none }}</span
+          >
         </SummaryFact>
 
         <SummaryFact
@@ -199,11 +240,11 @@
 
         <SummaryFact :label="copy.serviceId">
           <span class="truncate text-body-sm tabular-nums text-(--text-default)">
-            {{ SERVICE_ID }}
+            {{ service.id }}
           </span>
           <CopyButton
             variant="outline"
-            :value="SERVICE_ID"
+            :value="service.id"
             :aria-label="copy.copyServiceId"
             class="shrink-0"
             size="small"
@@ -212,11 +253,11 @@
 
         <SummaryFact :label="copy.created">
           <span class="truncate text-body-sm text-(--text-default)">
-            {{ copy.byline(SERVICE_CREATED_AT, SERVICE_AUTHOR) }}
+            {{ copy.byline(created, service.author) }}
           </span>
           <Avatar
-            :alt="SERVICE_AUTHOR"
-            :label="SERVICE_AUTHOR"
+            :alt="service.author"
+            :label="service.author"
             size="small"
             variant="square"
             class="shrink-0"

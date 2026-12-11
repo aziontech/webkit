@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Names the destination Back returns to, overriding the level below it on the stack. Set it to name the menu root, which has no trigger to name itself."
+  }
+ ]
+}

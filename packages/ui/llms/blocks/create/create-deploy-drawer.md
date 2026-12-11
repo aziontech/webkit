@@ -230,7 +230,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
 - `blocks/create/create-deploy-drawer/sample.ts`
-- `blocks/create/create-deploy-drawer/lib/list-format.ts`
 - `blocks/create/create-deploy-drawer/lib/deploy-drawer-copy.ts`
 - `blocks/create/create-deploy-drawer/composables/use-project-card-copy.ts`
 - `blocks/create/create-deploy-drawer/parts/build-item.vue`

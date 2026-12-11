@@ -4,6 +4,7 @@ import { defineComponent } from 'vue'
 
 import Default from '../../../../examples/split-button/default.vue'
 import DisabledReason from '../../../../examples/split-button/disabled-reason.vue'
+import WithShortcut from '../../../../examples/split-button/with-shortcut.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
 import type { SplitButtonItem } from './split-button.vue'
@@ -57,7 +58,7 @@ describe('SplitButton', () => {
       expect(root.hasAttribute('data-loading')).toBe(false)
 
       expect(getByTestId('split-button__primary').textContent).toContain('Deploy')
-      expect(getByTestId('split-button__toggle-button').getAttribute('aria-label')).toBe(
+      expect(getByTestId('split-button__more').getAttribute('aria-label')).toBe(
         'More actions for Deploy'
       )
       expect(panel()).toBeNull()
@@ -65,16 +66,12 @@ describe('SplitButton', () => {
 
     it('widens the menu segment to the 44px touch floor on a coarse pointer', () => {
       const { getByTestId } = render(host({ size: 'small' }))
-      expect(getByTestId('split-button__toggle-button').className).toContain(
-        'pointer-coarse:min-w-11'
-      )
+      expect(getByTestId('split-button__more').className).toContain('pointer-coarse:min-w-11')
     })
 
     it('falls back to the plain "More actions" toggle label when label is empty', () => {
       const { getByTestId } = render(host({ label: '' }))
-      expect(getByTestId('split-button__toggle-button').getAttribute('aria-label')).toBe(
-        'More actions'
-      )
+      expect(getByTestId('split-button__more').getAttribute('aria-label')).toBe('More actions')
     })
 
     it.each(['primary', 'secondary', 'outline'] as const)(
@@ -97,8 +94,8 @@ describe('SplitButton', () => {
       const { getByTestId } = render(host({ 'data-testid': 'deploy-actions' }))
       expect(getByTestId('deploy-actions')).toBeTruthy()
       expect(getByTestId('deploy-actions__primary')).toBeTruthy()
+      expect(getByTestId('deploy-actions__more')).toBeTruthy()
       expect(getByTestId('deploy-actions__toggle')).toBeTruthy()
-      expect(getByTestId('deploy-actions__toggle-button')).toBeTruthy()
     })
 
     // ---- Primary command --------------------------------------------------------
@@ -242,7 +239,7 @@ describe('SplitButton', () => {
       // Primary label + toggle aria-label now mirror the selected action.
       const primary = view.getByTestId('split-button__primary')
       await waitFor(() => expect(primary.textContent).toContain('Deploy to staging'))
-      expect(view.getByTestId('split-button__toggle-button').getAttribute('aria-label')).toBe(
+      expect(view.getByTestId('split-button__more').getAttribute('aria-label')).toBe(
         'More actions for Deploy to staging'
       )
 
@@ -309,7 +306,7 @@ describe('SplitButton', () => {
     it('puts the menu ARIA on the toggle button with a single tab stop', () => {
       const view = render(host())
       const toggle = view.getByTestId('split-button__toggle')
-      const button = view.getByTestId('split-button__toggle-button')
+      const button = view.getByTestId('split-button__more')
       expect(toggle.hasAttribute('role')).toBe(false)
       expect(toggle.hasAttribute('tabindex')).toBe(false)
       expect(button.getAttribute('aria-haspopup')).toBe('menu')
@@ -324,7 +321,7 @@ describe('SplitButton', () => {
       await waitFor(() =>
         expect(view.getByTestId('split-button__primary').textContent).toContain('Save')
       )
-      expect(view.getByTestId('split-button__toggle-button').getAttribute('aria-label')).toBe(
+      expect(view.getByTestId('split-button__more').getAttribute('aria-label')).toBe(
         'More actions for Save'
       )
     })
@@ -335,7 +332,7 @@ describe('SplitButton', () => {
       const reason = 'Publish is available after the first build succeeds.'
       const view = render(DisabledReason)
       const primary = view.getByTestId('split-button__primary')
-      const toggle = view.getByTestId('split-button__toggle-button')
+      const toggle = view.getByTestId('split-button__more')
       for (const segment of [primary, toggle]) {
         expect((segment as HTMLButtonElement).disabled).toBe(false)
         expect(segment.getAttribute('aria-disabled')).toBe('true')
@@ -350,6 +347,30 @@ describe('SplitButton', () => {
       await fireEvent.click(toggle)
       expect(document.querySelector('[role="menu"]')).toBeNull()
       await expectNoA11yViolations(view.container)
+    })
+  })
+
+  describe('shortcut on the primary action', () => {
+    it('draws the trailing slot after the label and names the shortcut on the primary only', async () => {
+      const view = render(WithShortcut)
+      await fireEvent.update(view.getByRole('textbox', { name: 'Reply' }), 'The fix is live.')
+      const primary = view.getByTestId('split-button__primary')
+      const toggle = view.getByTestId('split-button__toggle')
+      expect(primary.getAttribute('aria-keyshortcuts')).toContain('Meta+Enter')
+      expect(toggle.hasAttribute('aria-keyshortcuts')).toBe(false)
+      expect(view.getByTestId('split-button').hasAttribute('aria-keyshortcuts')).toBe(false)
+      const label = primary.querySelector('[data-slot="label"]')
+      expect(label?.textContent).toBe('Send')
+      expect(label?.nextElementSibling?.getAttribute('data-slot')).toBe('kbd')
+      expect(view.getByRole('button', { name: 'Send' })).toBe(primary)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('runs the primary action from the trailing-slot example', async () => {
+      const view = render(WithShortcut)
+      await fireEvent.update(view.getByRole('textbox', { name: 'Reply' }), 'The fix is live.')
+      await fireEvent.click(view.getByTestId('split-button__primary'))
+      expect(view.container.textContent).toContain('Replies sent: 1')
     })
   })
 })

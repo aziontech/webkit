@@ -67,6 +67,28 @@ describe('detail/detail-dns-zone', () => {
     expect(view.emitted<unknown[]>('create')).toHaveLength(1)
   })
 
+  it('keeps Add record and the row Edit focusable but disabled with the reasons it is given', async () => {
+    const view = render(DetailDnsZone, {
+      props: {
+        tab: 'records',
+        createDisabledReason: 'Adding records is coming soon.',
+        editDisabledReason: 'Editing records is coming soon.'
+      }
+    })
+    const root = view.container as HTMLElement
+    const add = buttonByText('Add record', root)
+    expect(add).toHaveAttribute('aria-disabled', 'true')
+    expect(add).toHaveAttribute('title', 'Adding records is coming soon.')
+    await fireEvent.click(add)
+    expect(view.emitted('create')).toBeUndefined()
+    await fireEvent.click(within(root).getAllByRole('button', { name: /^Actions for / })[0]!)
+    const edit = await screen.findByRole('menuitem', { name: /^Edit/ })
+    expect(edit).toHaveAttribute('aria-disabled', 'true')
+    expect(edit).toHaveAttribute('title', 'Editing records is coming soon.')
+    await fireEvent.click(edit)
+    expect(view.emitted('row-action')).toBeUndefined()
+  })
+
   it('shows the empty state for no records and the alert for an error', async () => {
     const view = render(DetailDnsZone, { props: { tab: 'records', records: [] } })
     await waitFor(() => expect(view.container.textContent).toContain('No records yet'))

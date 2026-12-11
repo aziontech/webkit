@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import CreateResourcePicker from '../../../../blocks/create/create-resource-picker/create-resource-picker.vue'
 import ResourcePickerEmpty from '../../../../blocks/create/create-resource-picker/variants/empty.vue'
 import OptionalBinding from '../../../../blocks/create/create-resource-picker/variants/optional-binding.vue'
+import { announced, clearAnnouncer } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 
 describe('create-resource-picker', () => {
@@ -33,7 +34,8 @@ describe('create-resource-picker', () => {
       }
     })
     expect(screen.queryByText('web-app')).toBeNull()
-    expect(screen.getByRole('status').textContent).toBe('2 projects')
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
     await fireEvent.click(screen.getByRole('radio', { name: /docs-site/ }))
     expect(view.emitted<unknown[]>('update:modelValue')).toEqual([['docs-site']])
   })
@@ -56,12 +58,32 @@ describe('create-resource-picker', () => {
     expect(view.emitted<unknown[]>('update:modelValue')).toEqual([['docs-site']])
   })
 
-  it('emits load-more and reveals the next batch', async () => {
+  it('emits load-more through ListState, outside the radiogroup, and reveals the next batch', async () => {
     const view = render(CreateResourcePicker)
-    expect(screen.getByRole('status').textContent).toBe('5 of 19 projects')
-    await fireEvent.click(screen.getByRole('button', { name: 'Load 5 more' }))
+    const group = screen.getByRole('radiogroup', { name: 'Projects' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(5)
+    const more = screen.getByRole('button', { name: 'Load more' })
+    expect(more.closest('[data-slot="list-state"]')).not.toBeNull()
+    expect(group.contains(more)).toBe(false)
+    await fireEvent.click(more)
     expect(view.emitted<unknown[]>('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
-    expect(screen.getByRole('status').textContent).toBe('10 of 19 projects')
+    expect(within(group).getAllByRole('radio')).toHaveLength(10)
+    await view.rerender({ loading: true })
+    expect(more.getAttribute('aria-busy')).toBe('true')
+    await fireEvent.click(more)
+    expect(view.emitted<unknown[]>('load-more')).toHaveLength(1)
+  })
+
+  it('shows the no-match line through ListState and announces it once', async () => {
+    clearAnnouncer()
+    render(CreateResourcePicker)
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Search projects' }), 'zzz')
+    const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
+    expect(state.getAttribute('data-type')).toBe('no-match')
+    expect(state.textContent).toContain('No project matches “zzz”')
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
+    expect(document.querySelectorAll('[role="status"]:not([data-azion-announcer])')).toHaveLength(0)
+    await waitFor(() => expect(announced()).toContain('No project matches “zzz”'))
   })
 
   it('keeps the sample and the Existing mode when loading or error is set without projects', () => {
@@ -90,11 +112,17 @@ describe('create-resource-picker#OptionalBinding', () => {
   it('switches to Existing and pages the firewalls with a search', async () => {
     render(OptionalBinding)
     await fireEvent.click(screen.getByRole('radio', { name: 'Existing firewall' }))
-    expect(screen.getByRole('status').textContent).toBe('5 of 7 firewalls')
+    const group = screen.getByRole('radiogroup', { name: 'Firewalls' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(5)
     await fireEvent.click(screen.getByRole('radio', { name: /api-firewall/ }))
     expect(screen.getByRole('radio', { name: /api-firewall/, checked: true })).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    await waitFor(() => expect(within(group).getAllByRole('radio')).toHaveLength(7))
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
     await fireEvent.update(screen.getByRole('textbox', { name: 'Search firewalls' }), 'zzz')
-    expect(screen.getByText(/No firewall matches “zzz”/)).toBeTruthy()
+    const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
+    expect(state).toHaveAttribute('data-type', 'no-match')
+    expect(state.textContent).toContain('No firewall matches “zzz”')
   })
 
   it('turning the switch off makes the binding inert', async () => {

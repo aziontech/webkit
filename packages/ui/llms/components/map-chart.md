@@ -112,6 +112,7 @@
 | `mapChart.roleDescription` | `map`                                                   | —                     |
 | `mapChart.name`            | `Name`                                                  | —                     |
 | `mapChart.value`           | `Value`                                                 | —                     |
+| `mapChart.reading`         | `{name}: {value}`                                       | —                     |
 | `mapChart.summary`         | `{count} places on the map, {total} in total.` (plural) | `ariaLabel` (caption) |
 | `mapChart.legend`          | `From {min} to {max}`                                   | —                     |
 

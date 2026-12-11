@@ -5,6 +5,8 @@ export const donutChart = {
   name: 'Name',
   value: 'Value',
   share: 'Share',
+  sliceCaption: '{name}, {share}',
+  sliceReading: '{name}: {value}, {share}',
   roleDescription: 'chart',
   otherSeries: 'Other'
 } as const

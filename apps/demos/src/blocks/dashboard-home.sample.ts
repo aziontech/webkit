@@ -110,20 +110,22 @@ export const sampleRecents: HomeDashboardResource[] = [
 
 export const sampleRegisteredDomains: string[] = ['example.com', 'example.org', 'example.net']
 
-export type SummaryOperation = 'Created' | 'Edited' | 'Deleted'
+export type SummaryOperation = 'created' | 'edited' | 'deleted'
+
+export type SummaryZoneStatus = 'active' | 'inactive'
 
 export interface SummaryZone {
   id: string
   name: string
   domain: string
-  status: 'Active' | 'Inactive'
+  status: SummaryZoneStatus
   author: string
   modifiedAt: string
 }
 
 export interface SummaryActivity {
   id: string
-  date: string
+  date: string | Date
   operation: SummaryOperation
   type: string
   resource: string
@@ -146,7 +148,7 @@ export const sampleSummaryZones: SummaryZone[] = [
     id: '4410203040',
     name: 'example-com',
     domain: 'example.com',
-    status: 'Active',
+    status: 'active',
     author: 'jane.doe@example.com',
     modifiedAt: '2026-07-18T09:12:00Z'
   },
@@ -154,7 +156,7 @@ export const sampleSummaryZones: SummaryZone[] = [
     id: '5520304060',
     name: 'acme-store',
     domain: 'store.example.com',
-    status: 'Active',
+    status: 'active',
     author: 'john.smith@example.com',
     modifiedAt: '2026-07-20T08:30:00Z'
   }
@@ -163,47 +165,53 @@ export const sampleSummaryZones: SummaryZone[] = [
 export const sampleSummaryActivity: SummaryActivity[] = [
   {
     id: 'act-1',
-    date: 'Jul 13, 1:52 PM',
-    operation: 'Created',
+    date: new Date(Date.UTC(2026, 6, 13, 13, 52)),
+    operation: 'created',
     type: 'User login',
     resource: 'User login for Jane Doe',
     email: 'jane.doe@example.com'
   },
   {
     id: 'act-2',
-    date: 'Jun 30, 6:54 PM',
-    operation: 'Deleted',
+    date: new Date(Date.UTC(2026, 5, 30, 18, 54)),
+    operation: 'deleted',
     type: 'DNS zone',
     resource: 'DNS zone example.org',
     email: 'jane.doe@example.com'
   },
   {
     id: 'act-3',
-    date: 'Jun 30, 6:54 PM',
-    operation: 'Created',
+    date: new Date(Date.UTC(2026, 5, 30, 18, 54)),
+    operation: 'created',
     type: 'DNS zone',
     resource: 'DNS zone example.org',
     email: 'jane.doe@example.com'
   },
   {
     id: 'act-4',
-    date: 'Jun 30, 6:53 PM',
-    operation: 'Created',
+    date: new Date(Date.UTC(2026, 5, 30, 18, 53)),
+    operation: 'created',
     type: 'User login',
     resource: 'User login for Jane Doe',
     email: 'jane.doe@example.com'
   },
   {
     id: 'act-5',
-    date: 'Jun 24, 1:55 AM',
-    operation: 'Edited',
+    date: new Date(Date.UTC(2026, 5, 24, 1, 55)),
+    operation: 'edited',
     type: 'Response rule',
     resource: 'Response rule Set storage origin for acme-store',
     email: 'jane.doe@example.com'
   }
 ]
 
-export const sampleSummaryUsage = [
+export interface SummaryUsage {
+  id: string
+  label: string
+  value: string
+}
+
+export const sampleSummaryUsage: SummaryUsage[] = [
   { id: 'dns-zones', label: 'DNS zones', value: '2' },
   { id: 'applications', label: 'Applications', value: '5' },
   { id: 'functions', label: 'Function invocations', value: '1.2M' }

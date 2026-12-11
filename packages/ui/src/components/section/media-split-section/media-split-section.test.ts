@@ -166,6 +166,18 @@ describe('MediaSplitSection', () => {
     )
   })
 
+  it('leaves the band unlinked when its lone action opens a new tab', () => {
+    const { getByTestId, getByRole } = band({
+      primaryAction: { ...primaryAction, target: '_blank' }
+    })
+
+    expect(getByTestId(SPLIT_TESTID).hasAttribute('data-media-href')).toBe(false)
+    expect(getByRole('link', { name: new RegExp(primaryAction.label) })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer'
+    )
+  })
+
   it('aligns the copy to the start at size medium and centres it at size large', () => {
     expect(band().getByTestId(SPLIT_TESTID)).toHaveAttribute('data-align', 'start')
     expect(band({ size: 'large' }).getAllByTestId(SPLIT_TESTID)[1]).toHaveAttribute(

@@ -12,14 +12,10 @@
     type ArgumentField,
     type Behavior,
     BEHAVIOR_ROW_CLASS,
-    behaviorArgument,
     behaviorArgumentNote,
-    behaviorLabel,
     DRAG_HANDLE_CLASS,
-    groupArgument,
-    type RuleForm,
-    selectArgument,
-    textArgument
+    type RuleCatalogLookup,
+    type RuleForm
   } from './view-rule-list.rule-builder'
   import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
   import type { UseBehaviorDragReturn } from './view-rule-list.use-behavior-drag'
@@ -36,6 +32,8 @@
     list: UseRuleBehaviorsReturn
     /** Dragging behaviors into a new order. */
     drag: UseBehaviorDragReturn
+    /** The behaviors catalog the rows read their labels and arguments from. */
+    lookup: RuleCatalogLookup
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<RuleListCopy>
   }
@@ -43,6 +41,11 @@
   const props = withDefaults(defineProps<RuleBehaviorsCardProps>(), { labels: () => ({}) })
 
   const copy = computed<RuleListCopy>(() => ({ ...RULE_LIST_COPY, ...props.labels }))
+  const behaviorLabel = (value: string) => props.lookup.behaviorLabel(value)
+  const behaviorArgument = (value: string) => props.lookup.behaviorArgument(value)
+  const textArgument = (value: string) => props.lookup.textArgument(value)
+  const selectArgument = (value: string) => props.lookup.selectArgument(value)
+  const groupArgument = (value: string) => props.lookup.groupArgument(value)
 
   const {
     behaviorQuery,

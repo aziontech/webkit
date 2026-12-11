@@ -1,3 +1,54 @@
 {
- "models": ["modelValue","mode","favoriteKeys"]
+ "models": ["modelValue","mode","favoriteKeys"],
+ "props": [
+  {
+   "name": "models",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The models to choose from, each with an optional provider, icon, shortcut or description."
+  },
+  {
+   "name": "providers",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Providers shown as a filter rail at the inline start of the panel."
+  },
+  {
+   "name": "modes",
+   "type": "PromptInputMenuOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The modes of the chosen model, such as thinking level or reasoning effort. Empty hides the mode column."
+  },
+  {
+   "name": "modeLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the mode column, such as `Thinking Level` or `Effort`. Empty uses the locale catalog (`Mode`)."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  },
+  {
+   "name": "mode",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model:mode`)."
+  },
+  {
+   "name": "favoriteKeys",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:favoriteKeys`)."
+  }
+ ]
 }

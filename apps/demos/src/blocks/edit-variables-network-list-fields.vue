@@ -8,6 +8,7 @@
   import MultiSelect from '@aziontech/ui/multi-select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import {
@@ -54,6 +55,9 @@
   }
 
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const { formatList } = useLocale()
+  const lineList = (lines: number[]) =>
+    copy.value.lineList(lines.length, formatList(lines.map(String)))
   const found = computed(() => copy.value.entriesCount(pasteReport.value.lines.length))
 </script>
 
@@ -125,7 +129,7 @@
               key="invalid"
               >{{
                 copy.networkInvalid(
-                  copy.lineList(pasteReport.invalid),
+                  lineList(pasteReport.invalid),
                   words.rule,
                   pasteReport.invalid.length
                 )
@@ -134,7 +138,7 @@
             <FieldDescription
               v-if="pasteReport.duplicates.length"
               key="duplicates"
-              >{{ copy.networkDuplicates(copy.lineList(pasteReport.duplicates)) }}</FieldDescription
+              >{{ copy.networkDuplicates(lineList(pasteReport.duplicates)) }}</FieldDescription
             >
             <FieldError
               v-if="pasteOverflow"

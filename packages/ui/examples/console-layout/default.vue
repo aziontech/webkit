@@ -76,7 +76,7 @@
     :navigation="navigation"
     :breadcrumbs="[{ label: 'Workloads', href: '/workloads' }, { label: 'edge-shop' }]"
     :account="{ name: 'Jane Doe', email: 'jane.doe@example.com' }"
-    active-id="workloads"
+    active-key="workloads"
     @account-select="onAccountSelect"
   >
     <template #actions="{ compact }">

@@ -39,5 +39,6 @@ export const uploadProgress = {
   close: 'Close',
   expand: 'Show files',
   collapse: 'Hide files',
-  itemProgress: '{name} progress'
+  itemProgress: '{name} progress',
+  outcomeWithFailures: '{outcome}, {failures}'
 } as const

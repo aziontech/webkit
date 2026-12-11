@@ -1,3 +1,47 @@
 {
- "models": ["basis","open"]
+ "models": ["basis","open"],
+ "props": [
+  {
+   "name": "min",
+   "type": "number",
+   "default": "96",
+   "required": "false",
+   "doc": "Smallest length in pixels a drag may set."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "720",
+   "required": "false",
+   "doc": "Largest length in pixels a drag may set."
+  },
+  {
+   "name": "collapsible",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Whether dragging past the minimum collapses the pane instead of stopping at it."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the region."
+  },
+  {
+   "name": "basis",
+   "type": "number | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:basis`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ]
 }

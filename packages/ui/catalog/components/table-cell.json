@@ -1,0 +1,46 @@
+{
+ "props": [
+  {
+   "name": "type",
+   "type": "TableCellType",
+   "default": "'default'",
+   "required": "false",
+   "doc": "checkbox holds the row checkbox; action holds the row menu trigger."
+  },
+  {
+   "name": "align",
+   "type": "TableCellAlign",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Text alignment."
+  },
+  {
+   "name": "grow",
+   "type": "TableCellGrow",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Flex weight; the principal column uses 2 (see `principal`)."
+  },
+  {
+   "name": "principal",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the principal column — defaults its weight to `grow: 2` when `grow` is not set."
+  },
+  {
+   "name": "frozen",
+   "type": "TableCellFrozen",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Pins the column to the start or end edge of the scroll container."
+  },
+  {
+   "name": "clickable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Underlines the cell text to signal it links somewhere."
+  }
+ ]
+}

@@ -20,7 +20,9 @@
     defaultOpen?: boolean
     /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
     usedBy?: DeleteDialogUsage
-    /** Copy that replaces the English defaults, key by key. */
+    /** Where the Help Center link in the consequence sentence goes. */
+    helpHref?: string
+    /** Copy that replaces the English defaults, key by key; consequence marks the Help Center link with {link}. */
     labels?: DeleteDialogLabels
   }
 
@@ -41,6 +43,7 @@
     error: '',
     defaultOpen: false,
     usedBy: undefined,
+    helpHref: 'https://example.com/docs',
     labels: () => ({})
   })
 
@@ -51,11 +54,20 @@
   const open = defineModel<boolean>('open', { default: false })
   if (props.defaultOpen) open.value = true
 
+  defineSlots<{
+    /** The control that opens the dialog; a danger Delete resource button when left out. */
+    trigger?(): unknown
+  }>()
+
   const copy = computed<DeleteDialogCopy>(() => ({ ...DELETE_DIALOG_COPY, ...props.labels }))
   const name = computed(() => props.name || sampleResourceName)
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
   const inUse = computed(() => Boolean(props.error && props.usedBy))
+  const consequence = computed(() => {
+    const [before = '', after = ''] = copy.value.consequence.split('{link}')
+    return { before, after }
+  })
 
   watch(
     () => props.loading,
@@ -86,11 +98,13 @@
     @confirm="confirm"
   >
     <template #trigger>
-      <Button
-        :label="copy.triggerLabel"
-        variant="danger"
-        size="medium"
-      />
+      <slot name="trigger">
+        <Button
+          :label="copy.triggerLabel"
+          variant="danger"
+          size="medium"
+        />
+      </slot>
     </template>
     <div class="flex flex-col gap-(--spacing-md)">
       <Alert
@@ -118,13 +132,12 @@
         :label="copy.warning"
       />
       <p class="m-0 text-body-sm text-(--text-muted)">
-        {{ copy.consequence }}
-        <Link
-          href="https://example.com/docs"
+        {{ consequence.before
+        }}<Link
+          :href="helpHref"
           inline
           >{{ copy.helpCenter }}</Link
-        >
-        {{ copy.moreDetails }}
+        >{{ consequence.after }}
       </p>
     </div>
   </ConfirmDialog>

@@ -1,0 +1,53 @@
+{
+ "props": [
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The options are loading: a loading row stands in for them."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load; non-empty replaces the options with it and a Try again button."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More options exist after the last one: a Load more button emits load-more."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next options are loading: a loading row replaces the Load more button."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when there are no options. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when typed text leaves no options. Empty uses the locale catalog."
+  }
+ ]
+}

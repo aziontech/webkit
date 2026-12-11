@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "variant",
+   "type": "CardGridCellVariant",
+   "default": "'surface'",
+   "required": "false",
+   "doc": "The cell's fill; `none` leaves the surface to the content composed inside it."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Pads the cell's content away from its rules; off for content that reaches the cell's edges."
+  }
+ ]
+}

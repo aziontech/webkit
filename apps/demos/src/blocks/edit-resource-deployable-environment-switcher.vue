@@ -12,11 +12,20 @@
   } from './edit-resource.sample'
 
   export interface DeployableEnvironmentSwitcherProps {
+    /** The resource name in the trail. Left out, the sample resource name. */
+    name?: string
+    /** Where the resources list links. */
+    listHref?: string
+    /** Where the resource itself links. */
+    resourceHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<DeployableEnvironmentSwitcherProps>(), {
+    name: '',
+    listHref: '/resources',
+    resourceHref: '/resources/1020655',
     labels: () => ({})
   })
 
@@ -33,8 +42,8 @@
 <template>
   <ConsoleLayout.Breadcrumb
     :items="[
-      { label: copy.breadcrumbResources, href: '/resources' },
-      { label: record.name, href: '/resources/1020655' }
+      { label: copy.breadcrumbResources, href: listHref },
+      { label: name || record.name, href: resourceHref }
     ]"
   >
     <Select

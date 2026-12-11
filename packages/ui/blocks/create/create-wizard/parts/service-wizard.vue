@@ -9,7 +9,6 @@
 
   import {
     filterOptions,
-    pickerSummary,
     type ServiceWizardOption,
     type ServiceWizardPickerInitial,
     type ServiceWizardPickerList,
@@ -86,11 +85,7 @@
     })
   }
 
-  const usePicker = (
-    list: ServiceWizardPickerList,
-    noun: 'projectNoun' | 'deploymentNoun',
-    initial: ServiceWizardPickerInitial = {}
-  ) => {
+  const usePicker = (list: ServiceWizardPickerList, initial: ServiceWizardPickerInitial = {}) => {
     const options = computed<ServiceWizardOption[]>(
       () => props[list] ?? (list === 'projects' ? sampleProjects : sampleDeployments)
     )
@@ -109,22 +104,6 @@
     const remaining = computed(() => Math.max(0, matches.value.length - visible.value.length))
     const nextBatch = computed(() => Math.min(PAGE_SIZE, remaining.value))
 
-    const summary = computed(() =>
-      pickerSummary(
-        {
-          noun: copy.value[noun],
-          total: options.value.length,
-          query: query.value,
-          loading: loading.value,
-          matches: matches.value.length,
-          visible: visible.value.length,
-          remaining: remaining.value,
-          nextBatch: nextBatch.value
-        },
-        copy.value
-      )
-    )
-
     const loadMore = async (event: MouseEvent) => {
       if (loading.value || !remaining.value) return
       emit('load-more', event, list)
@@ -142,7 +121,6 @@
       visible,
       remaining,
       nextBatch,
-      summary,
       loadMore
     })
   }
@@ -151,8 +129,8 @@
 
   const projectMode = ref('existing')
   const projectName = ref('')
-  const projectPicker = usePicker('projects', 'projectNoun', { chosen: '' })
-  const deploymentPicker = usePicker('deployments', 'deploymentNoun')
+  const projectPicker = usePicker('projects', { chosen: '' })
+  const deploymentPicker = usePicker('deployments')
   const scratch = reactive<ServiceWizardScratch>({
     cache: {
       images: {

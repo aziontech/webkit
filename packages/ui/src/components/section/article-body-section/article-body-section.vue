@@ -173,7 +173,7 @@
     )
   )
 
-  const activeId = computed(() => spiedId.value || headings.value[0]?.id || '')
+  const activeKey = computed(() => spiedId.value || headings.value[0]?.id || '')
 
   const authors = computed(() => props.article.authors ?? [])
 
@@ -328,7 +328,7 @@
             <ArticleBodySectionOutline
               v-if="headings.length > 0"
               :items="headings"
-              :active-id="activeId"
+              :active-key="activeKey"
               @select="goToHeading"
             />
 
@@ -449,7 +449,7 @@
               >
                 <DocTableOfContents
                   :items="headings"
-                  :active-id="activeId"
+                  :active-key="activeKey"
                   @select="goToHeading"
                 />
               </div>

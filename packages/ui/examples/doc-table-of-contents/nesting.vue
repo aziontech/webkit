@@ -12,7 +12,7 @@
         { id: 'domains', text: 'Domains', depth: 2 },
         { id: 'certificates', text: 'Certificates', depth: 3 }
       ]"
-      active-id="presets"
+      active-key="presets"
       :groups="[
         {
           label: 'Repository',

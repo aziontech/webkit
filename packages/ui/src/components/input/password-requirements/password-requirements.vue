@@ -89,6 +89,7 @@
 
 <template>
   <div
+    data-slot="password-requirements"
     v-bind="$attrs"
     role="group"
     :aria-labelledby="titleId"

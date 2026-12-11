@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-switcher")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [StatTile](../../components/stat-tile.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-locale`, `utils/format-bytes`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`, `azion-ui-navigation`
 
 ## Asked as

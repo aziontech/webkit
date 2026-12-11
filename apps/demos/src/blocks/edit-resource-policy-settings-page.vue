@@ -8,35 +8,51 @@
   import SettingsTabPage from './edit-resource-settings-tab-page.vue'
 
   export interface PolicySettingsPageProps {
+    /** The saved policy the form opens on. Left out, the sample renders. */
+    record?: PolicySettingsRecord
     /** Unsaved edits the form opens with, so the save bar is up. */
     defaultDraft?: Partial<PolicySettingsRecord>
-    /** Opens with the save in flight: the fields turn read-only, Discard locks and Save spins. */
-    defaultSaving?: boolean
+    /** The save is in flight: the fields turn read-only, Discard locks and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<PolicySettingsPageProps>(), {
+    record: undefined,
     defaultDraft: () => ({}),
-    defaultSaving: false,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** A valid policy to save. */
+    submit: [event: Event, values: PolicySettingsRecord]
+  }>()
+
+  const record = props.record ?? samplePolicy
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const activeTab = ref('main-settings')
+  const groupsEl = ref<InstanceType<typeof PolicyGroups> | null>(null)
   const nameError = ref(false)
 
   const validate = () => {
     if (form.name.trim()) return true
     nameError.value = true
-    nextTick(() => document.getElementById('resource-name')?.focus())
+    nextTick(() => groupsEl.value?.focusName())
     return false
   }
 
-  const { form, saving, dirty, save, discard, leave } = useSettingsDraft(samplePolicy, {
+  const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, {
     draft: props.defaultDraft,
-    saving: props.defaultSaving,
+    loading: () => props.loading,
+    error: () => props.error,
+    submit: (event, values) => emit('submit', event, values),
     validate
   })
 
@@ -53,7 +69,7 @@
     data-block="edit/edit-resource"
     v-model:tab="activeTab"
     :tabs="samplePolicyTabs"
-    :name="samplePolicy.name"
+    :name="record.name"
     :title="copy.settingsTitle"
     :description="copy.policyDescription"
     docs-href="https://example.com/docs/security-policies"
@@ -64,12 +80,10 @@
     @save="save"
     @discard="discard"
   >
-    <fieldset
-      v-if="defaultSaving"
-      class="m-0 flex min-w-0 flex-col border-0 p-0"
-    >
+    <fieldset class="m-0 flex min-w-0 flex-col border-0 p-0">
       <legend class="sr-only">{{ copy.settingsTitle }}</legend>
       <PolicyGroups
+        ref="groupsEl"
         v-model:name="form.name"
         v-model:active="form.active"
         v-model:debug-rules="form.debugRules"
@@ -80,16 +94,6 @@
         :labels="labels"
       />
     </fieldset>
-    <PolicyGroups
-      v-else
-      v-model:name="form.name"
-      v-model:active="form.active"
-      v-model:debug-rules="form.debugRules"
-      v-model:selected-keys="form.modules"
-      :modules="samplePolicyModules"
-      :name-invalid="nameError"
-      :labels="labels"
-    />
     <template #message> {{ copy.unsavedChanges }} </template>
   </SettingsTabPage>
 </template>

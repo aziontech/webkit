@@ -8,6 +8,7 @@ import { nextTick } from 'vue'
 import ComboboxDefault from '../../examples/combobox/default.vue'
 import ConversationHistoryProjects from '../../examples/conversation-history/projects.vue'
 import DropdownMenuStates from '../../examples/dropdown-menu/states.vue'
+import ItemOption from '../../examples/item/option.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import SelectDefault from '../../examples/select/default.vue'
 
@@ -108,6 +109,35 @@ describe('a selected row and a highlighted row keep a visible gap', () => {
     await userEvent.hover(neighbour)
     await waitForFill(neighbour)
     expectSeparatedFills(...orderByPosition(neighbour, selected))
+  })
+
+  it('Item option', async () => {
+    render(ItemOption)
+    await settle()
+    const rows = Array.from(
+      document.body.querySelectorAll<HTMLElement>('[data-slot="item"][data-variant="option"]')
+    )
+    const selected = rows.find((row) => row.getAttribute('aria-pressed') === 'true')!
+    const next = rows[rows.indexOf(selected) + 1]!
+    await userEvent.hover(next)
+    for (let i = 0; i < 40 && getComputedStyle(next, '::before').opacity !== '1'; i += 1)
+      await frame()
+
+    const a = selected.getBoundingClientRect()
+    const b = next.getBoundingClientRect()
+    const sa = getComputedStyle(selected)
+    const sb = getComputedStyle(next)
+    const hover = getComputedStyle(next, '::before')
+    expect(transparent(sa.backgroundColor)).toBe(false)
+    expect(sa.backgroundClip).toBe('padding-box')
+    expect(transparent(hover.backgroundColor)).toBe(false)
+    expect(hover.opacity).toBe('1')
+    expect(hover.position).toBe('absolute')
+    expect(Math.abs(b.top - a.bottom)).toBeLessThan(1)
+
+    const fillBottom = a.bottom - parseFloat(sa.borderBottomWidth)
+    const fillTop = b.top + parseFloat(sb.borderTopWidth) + parseFloat(hover.top)
+    expect(fillTop - fillBottom).toBeGreaterThanOrEqual(2)
   })
 
   it('ConversationHistory', async () => {

@@ -19,5 +19,8 @@ export const tagEditor = {
   keyDuplicate: 'This key is already used by another tag.',
   keyReserved: 'Keys cannot start with "{prefix}".',
   keyInvalid: 'Use letters, numbers, spaces and + - = . _ : / @ only.',
-  tooLong: 'Use {max} characters or fewer.'
+  tooLong: {
+    one: 'Use {count} character or fewer.',
+    other: 'Use {count} characters or fewer.'
+  }
 } as const

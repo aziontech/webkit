@@ -1,0 +1,46 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible row text."
+  },
+  {
+   "name": "type",
+   "type": "SidebarMenuSubType",
+   "default": "'inline'",
+   "required": "false",
+   "doc": "Whether the children expand in place or replace the menu."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Leading glyph class. Only a drill row takes one; an inline row heads the rows beneath it and leaves the column to them."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination of the row itself. Set it and the row splits into a link plus an arrow that reveals the children; leave it empty and the whole row reveals them."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Blocks toggling and pushing."
+  },
+  {
+   "name": "lang",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "BCP 47 language tag of the label when it differs from the page; rendered on the label element only."
+  }
+ ]
+}

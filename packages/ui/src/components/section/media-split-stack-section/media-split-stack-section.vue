@@ -7,6 +7,7 @@
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import SplitStack from '../../layout/split-stack/split-stack.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import { resolveMedia } from '../media-split-section/lib/media-split-media'
   import MediaSplitSectionMedia from '../media-split-section/parts/media-split-section-media.vue'
   import SectionBand from '../parts/section-band.vue'
@@ -92,7 +93,7 @@
      * where `eyebrow` is the band's overline, `href` the link the whole band follows (falling
      * back to the action's), `scene` an Azion UI scene asset other than `Diagram`, `widget` a
      * `ConsoleMockup` name, `illustration` a name of the illustration registry, and `action` `{
-     * label, href }` the outlined button.
+     * label, href, target? }` the outlined button.
      */
     bands?: MediaSplitStackSectionBand[]
   }
@@ -106,6 +107,7 @@
   })
 
   const attrs = useAttrs()
+  const newTabName = useNewTabName()
 
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
@@ -141,7 +143,8 @@
       { immediate: true }
     )
 
-  const bandHref = (band: MediaSplitStackSectionBandFields) => band.href || band.action?.href || ''
+  const bandHref = (band: MediaSplitStackSectionBandFields) =>
+    band.href || (band.action?.target === '_blank' ? '' : band.action?.href) || ''
 </script>
 
 <template>
@@ -200,7 +203,13 @@
           <Button
             :label="band.action.label"
             :href="band.action.href"
-            :aria-label="`${band.action.label}, ${band.title}`"
+            :target="band.action.target"
+            :aria-label="
+              newTabName({
+                label: `${band.action.label}, ${band.title}`,
+                target: band.action.target
+              }) ?? `${band.action.label}, ${band.title}`
+            "
             variant="outline"
             size="medium"
             icon="az az-chevron-right"

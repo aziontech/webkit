@@ -42,6 +42,20 @@ export const DEPLOYMENT_STATUS: Record<
   Canceled: { severity: 'neutral', loading: false }
 }
 
+export const deploymentStatusLabel = (copy: TableCopy, status: DeploymentStatus) =>
+  ({
+    Ready: copy.deploymentReady,
+    Building: copy.deploymentBuilding,
+    Failed: copy.deploymentFailed,
+    Queued: copy.deploymentQueued,
+    Canceled: copy.deploymentCanceled
+  })[status]
+
+export const promoteBlockedReason = (copy: TableCopy, row: Deployment) => {
+  if (row.environment === 'Production') return copy.promoteAlreadyProduction
+  return row.status === 'Ready' ? '' : copy.promoteNotReady
+}
+
 const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
 
 export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => [
@@ -49,7 +63,10 @@ export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => 
   {
     key: 'status',
     label: copy.propertyStatus,
-    options: (Object.keys(DEPLOYMENT_STATUS) as DeploymentStatus[]).map((value) => ({ value }))
+    options: (Object.keys(DEPLOYMENT_STATUS) as DeploymentStatus[]).map((value) => ({
+      value,
+      label: deploymentStatusLabel(copy, value)
+    }))
   },
   { key: 'project', label: copy.propertyProject },
   {

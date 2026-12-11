@@ -233,8 +233,8 @@ describe('SidebarMenu', () => {
       expect(view.getByTestId('sidebar-menu-sub-trigger').getAttribute('data-type')).toBe('drill')
     })
 
-    it('marks the activeId node as the current page', () => {
-      const view = render(SidebarMenu, { props: { groups: GROUPS, activeId: 'end-user' } })
+    it('marks the activeKey node as the current page', () => {
+      const view = render(SidebarMenu, { props: { groups: GROUPS, activeKey: 'end-user' } })
 
       expect(view.getByRole('link', { name: 'End User' }).getAttribute('aria-current')).toBe('page')
       expect(
@@ -242,10 +242,10 @@ describe('SidebarMenu', () => {
       ).toBeNull()
     })
 
-    it('moves the current page when activeId changes', async () => {
-      const view = render(SidebarMenu, { props: { groups: GROUPS, activeId: 'end-user' } })
+    it('moves the current page when activeKey changes', async () => {
+      const view = render(SidebarMenu, { props: { groups: GROUPS, activeKey: 'end-user' } })
 
-      await view.rerender({ groups: GROUPS, activeId: 'web-browser' })
+      await view.rerender({ groups: GROUPS, activeKey: 'web-browser' })
 
       expect(view.getByRole('link', { name: 'End User' }).getAttribute('aria-current')).toBeNull()
       expect(view.getByRole('link', { name: 'Web Browser' }).getAttribute('aria-current')).toBe(
@@ -810,7 +810,7 @@ describe('SidebarMenu', () => {
     })
 
     it('has no axe violations in data-driven mode', async () => {
-      const view = render(SidebarMenu, { props: { groups: GROUPS, activeId: 'end-user' } })
+      const view = render(SidebarMenu, { props: { groups: GROUPS, activeKey: 'end-user' } })
 
       await expectNoA11yViolations(view.container)
     })

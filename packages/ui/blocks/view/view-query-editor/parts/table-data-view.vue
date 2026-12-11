@@ -22,6 +22,10 @@
     error?: string
     /** The row filter the view opens with. */
     defaultFilter?: string
+    /** Why inserting a row is unavailable; set, Insert stays focusable, disabled, with this text as its reason. */
+    insertRowDisabledReason?: string
+    /** Why importing a CSV file is unavailable; set, Import stays focusable, disabled, with this text as its reason, and a dropped file is ignored. */
+    importCsvDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
@@ -30,6 +34,8 @@
     loading: false,
     error: '',
     defaultFilter: '',
+    insertRowDisabledReason: '',
+    importCsvDisabledReason: '',
     labels: () => ({})
   })
 
@@ -134,6 +140,8 @@
           variant="primary"
           size="medium"
           icon="az az-plus"
+          :disabled="Boolean(insertRowDisabledReason)"
+          :disabled-reason="insertRowDisabledReason"
           @click="(event: MouseEvent) => emit('insert-row', event, table)"
         />
       </div>
@@ -233,7 +241,11 @@
             v-if="!tableRows.length"
             size="small"
             @dragover.prevent
-            @drop.prevent="(event: DragEvent) => emit('import-csv', event, table)"
+            @drop.prevent="
+              (event: DragEvent) => {
+                if (!importCsvDisabledReason) emit('import-csv', event, table)
+              }
+            "
             icon="az az-table"
             :title="copy.emptyTableTitle"
             :description="copy.emptyTableDescription"
@@ -245,6 +257,8 @@
                   variant="secondary"
                   size="medium"
                   icon="az az-plus"
+                  :disabled="Boolean(insertRowDisabledReason)"
+                  :disabled-reason="insertRowDisabledReason"
                   @click="(event: MouseEvent) => emit('insert-row', event, table)"
                 />
                 <Button
@@ -252,6 +266,8 @@
                   variant="outline"
                   size="medium"
                   icon="az az-upload"
+                  :disabled="Boolean(importCsvDisabledReason)"
+                  :disabled-reason="importCsvDisabledReason"
                   @click="(event: MouseEvent) => emit('import-csv', event, table)"
                 />
               </div>

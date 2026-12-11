@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 16
 template: 2
-checksum: e55266d4b35f7ddd92c8b067503f6b918da107a760df1f4a0d4e597847a0839d
+checksum: c60845084e0ab797c96be34f613386b0a14497df9277c21b277c73d0fe71f474
 created: 2026-11-11
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # CodeEditor — Component Spec
@@ -209,6 +209,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 | `codeEditor.label`                      | Code editor                                                | `ariaLabel`   |
 | `codeEditor.original`                   | Original                                                   | —             |
 | `codeEditor.modified`                   | Modified                                                   | —             |
+| `codeEditor.sideLabel`                  | {name}, {side}                                             | —             |
 | `codeEditor.problems`                   | Problems                                                   | —             |
 | `codeEditor.problemCount`               | No problems / {count} problem / {count} problems (plural)  | —             |
 | `codeEditor.line`                       | Line {line}                                                | —             |

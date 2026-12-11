@@ -165,6 +165,17 @@ describe('MediaSplitStackSection', () => {
     expect(getByTestId(BAND_TESTID).hasAttribute('data-media-href')).toBe(true)
   })
 
+  it('opens a new-tab action in a new tab and keeps the band unlinked', () => {
+    const { getByTestId, getByRole } = run({
+      bands: [{ ...bands[0], action: { ...bands[0]!.action!, target: '_blank' } }]
+    })
+
+    expect(getByTestId(BAND_TESTID).hasAttribute('data-media-href')).toBe(false)
+    const link = getByRole('link', { name: /Learn more about apps, Modern applications/ })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
   it('draws a band scene ahead of its other media', async () => {
     const { findByTestId, getByTestId } = run({
       bands: [

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 7
 template: 2
-checksum: 963e1284bfa7dfe75c057922aa898cf97babcc6ea276c89d220edb96708ff13b
+checksum: 04b559b34f7d04f8b6310c2ea40e22e2a9e1d5012a4e70a32007128f857c050f
 created: 2026-11-14
 last_updated: 2026-12-11
 ---
@@ -82,6 +82,8 @@ Tree-shaking alternative — the same sub-components as standalone imports:
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — the card content.
+
+The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCardContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<HoverCard>`.
 
 ## Props
 

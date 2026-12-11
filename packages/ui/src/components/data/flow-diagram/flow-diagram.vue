@@ -213,6 +213,7 @@
 
 <template>
   <div
+    data-slot="flow-diagram"
     v-bind="rootAttrs"
     role="group"
     :aria-label="label"

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 2d8da0af60a50c7b6855fd66a6c5cb0453aba7ee4d7ea2dd51ea704c51c2fdcf
+checksum: 8eaec98441d58cb4dc484af035c418a6b7d496d3669b9a5f3242ee07c7cd1829
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # DocLayout — Component Spec
@@ -40,7 +40,7 @@ The documentation chrome, composed once in the app: a sticky header (at the inli
 ## Best practices
 
 - Compose the layout once, in the app's root; each route renders only its article. Never put a header, a rail or an inner scroll area in a page.
-- Give every navigation row an `id` and an `href` (an in-app path is followed with the router; never `to`); leave `activeId` empty so the current page follows the route.
+- Give every navigation row an `id` and an `href` (an in-app path is followed with the router; never `to`); leave `activeKey` empty so the current page follows the route.
 - Never hand the outline to the layout: give each section heading a `DocHeading` with an `anchor` and the layout lists it, in document order, with the heading's own text, and tracks which one is in view. A heading without `anchor` stays out of the outline.
 - Put the theme switch in `navigation-footer`, the GitHub and Console links in `actions`, a call to action (`DocCallToAction`) in `aside`, and the site footer (`Footer variant="content"`) in `footer`. The `aside` content shows only on pages with an outline, so a shared call to action never lands on the docs home.
 - The page renders no `<main>` and no `ScrollArea` around the article: the document scrolls.
@@ -93,7 +93,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 | Prop            | Type                        | Default | Required | JSDoc                                                                                                                                                                            |
 | --------------- | --------------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `navigation`    | `DocLayoutNavGroup[]`       | `[]`    | false    | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, defaultOpen?, children? }`; an in-app `href` is followed with the router.           |
-| `activeId`      | `string`                    | `''`    | false    | Id of the current row. Empty matches the current route against each row's `href`.                                                                                                |
+| `activeKey`     | `string`                    | `''`    | false    | Id of the current row. Empty matches the current route against each row's `href`.                                                                                                |
 | `sections`      | `DocLayoutSection[]`        | `[]`    | false    | The header's section links (`Reference`, `Guides`), each `{ label, href? }`; shown from `lg`.                                                                                    |
 | `home`          | `string`                    | `'/'`   | false    | Where the Azion Docs mark links.                                                                                                                                                 |
 | `outlineGroups` | `DocTableOfContentsGroup[]` | `[]`    | false    | Complementary link groups under the outline (GitHub, Community).                                                                                                                 |
@@ -135,14 +135,14 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                       |
-| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
+| Trigger                       | Animation / Transition                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
 | route path change             | `animate-page-enter` on the `<main>`, keyed on the path; not on the first load (`data-navigated`) | semantic (`page-enter`)                                | `motion-reduce:animate-none`                  |
-| rail collapse, expand, resize | `Sidebar` rail width and panel slide                    | component                                              | handled by `Sidebar`                          |
-| outline jump                  | smooth window scroll                                    | browser                                                | instant scroll under `prefers-reduced-motion` |
-| brand hover                   | `transition-opacity` on the `AppHeader.Brand` link      | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
-| drawer, palette               | `Drawer`, `Command`                                     | component                                              | handled by those components                   |
-| outline disclosure open       | `transition-[rotate]` on the chevron (`rotate-180`)     | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
+| rail collapse, expand, resize | `Sidebar` rail width and panel slide                                                              | component                                              | handled by `Sidebar`                          |
+| outline jump                  | smooth window scroll                                                                              | browser                                                | instant scroll under `prefers-reduced-motion` |
+| brand hover                   | `transition-opacity` on the `AppHeader.Brand` link                                                | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
+| drawer, palette               | `Drawer`, `Command`                                                                               | component                                              | handled by those components                   |
+| outline disclosure open       | `transition-[rotate]` on the chevron (`rotate-180`)                                               | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 
 ## Tokens
 

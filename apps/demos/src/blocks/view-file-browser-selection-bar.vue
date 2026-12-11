@@ -40,6 +40,7 @@
         variant="outline"
         size="small"
         :disabled="!movableSelection"
+        :disabled-reason="copy.moveFoldersOnly"
         @click="(event: MouseEvent) => emit('move', event)"
       />
     </div>

@@ -135,6 +135,12 @@
     error?: string
     /** A note is being saved; Add note shows its loading state. */
     saving?: boolean
+    /** Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason. */
+    editDisabledReason?: string
+    /** Why merging the customer is unavailable; set, Merge in the actions menu is disabled with this text as its reason. */
+    mergeDisabledReason?: string
+    /** Why deleting the customer is unavailable; set, Delete in the actions menu is disabled with this text as its reason. */
+    deleteDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DetailCustomerLabels
   }
@@ -149,6 +155,9 @@
     loading: false,
     error: '',
     saving: false,
+    editDisabledReason: '',
+    mergeDisabledReason: '',
+    deleteDisabledReason: '',
     labels: () => ({})
   })
 
@@ -219,7 +228,8 @@
               icon="az az-pencil"
               variant="outline"
               size="medium"
-              :disabled="loading"
+              :disabled="loading || Boolean(editDisabledReason)"
+              :disabled-reason="loading ? '' : editDisabledReason"
               @click="(event: MouseEvent) => emit('edit', event)"
             />
             <DropdownMenu
@@ -243,6 +253,8 @@
                 <DropdownMenu.Item
                   value="merge"
                   :label="copy.mergeCustomer"
+                  :disabled="Boolean(mergeDisabledReason)"
+                  :disabled-reason="mergeDisabledReason"
                 >
                   <template #leading>
                     <i
@@ -265,6 +277,8 @@
                 <DropdownMenu.Item
                   value="delete"
                   :label="copy.deleteCustomer"
+                  :disabled="Boolean(deleteDisabledReason)"
+                  :disabled-reason="deleteDisabledReason"
                   severity="danger"
                 >
                   <template #leading>

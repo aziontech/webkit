@@ -571,7 +571,7 @@ describe('MediaSplit', () => {
 
       await fireEvent.click(getByRole('heading', { level: 2 }), { metaKey: true })
 
-      expect(open).toHaveBeenCalledWith('/site/docs', '_blank', 'noopener')
+      expect(open).toHaveBeenCalledWith('/site/docs', '_blank', 'noopener,noreferrer')
     })
 
     it('leaves a link in the actions slot to its own destination', async () => {

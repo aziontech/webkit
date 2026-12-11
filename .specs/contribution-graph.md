@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 5479a4e9067b68b011cf7e9ac6283745b330c2b5c457f08f8c05dfe42885b082
+checksum: 66193920ddb158fd797a218dfd50b39b1a32f592c4a3d59a24d50599f282be2a
 created: 2026-11-24
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ContributionGraph — Component Spec
@@ -144,7 +144,7 @@ _No slots._
 
 - Visible focus: a 2 px focus ring in the ring color, offset from the cell (roving `tabindex`). The selected day has its own mark, a 2 px inset outline in the default text color, so focus and selection never look the same.
 - Keyboard map: `Tab` focuses the active/selected cell in the grid; `ArrowUp` / `ArrowDown` moves by 1 day; `ArrowRight` / `ArrowLeft` moves by 1 week (mirrored under `dir="rtl"` via `logicalArrowKey`); `Home` / `End` jumps to the first/last day; `Enter` / `Space` toggles selection of the focused day; `Escape` clears `selectedDate`.
-- ARIA: `role="grid"` with `aria-label` on the calendar grid, one `role="row"` per weekday, and each day a focusable `button` with `role="gridcell"`, a full localized `aria-label` (`"14 contributions on Oct 12, 2026"`) and `aria-selected` for selection; the padding days before the first and after the last day of the period are inert `aria-hidden` spacers, never cells; the selected day is announced through the page's one polite live region (`useAnnouncer`) (a focused cell already reads its own name, so focus and hover are not announced again); the grid is named by `ariaLabel`, else the locale's `Contributions`; `role="alert"` on error; `aria-busy="true"` and a hidden `role="status"` text (`Loading contributions`) while loading; the empty state is read once, by its own text.
+- ARIA: `role="grid"` with `aria-label` on the calendar grid, one `role="row"` per weekday, and each day a focusable `button` with `role="gridcell"`, a full localized `aria-label` (`"14 contributions on Oct 12, 2026"`) and `aria-selected` for selection; the padding days before the first and after the last day of the period are inert `aria-hidden` spacers, never cells; the selected day is announced through the page's one polite live region (`useAnnouncer`) (a focused cell already reads its own name, so focus and hover are not announced again); the grid is named by `ariaLabel`, else the locale's `Contributions`; `role="alert"` on error; `aria-busy="true"` while loading, and `Loading contributions` spoken through the page announcer (`useAnnouncer`); the empty state is read once, by its own text.
 - Contrast: all intensity steps use `--chart-sequential-*` tokens and `forced-color-adjust-none` so cells remain distinguishable in light, dark, and forced-colors modes.
 - `motion-reduce:transition-none` on cell transitions.
 - WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

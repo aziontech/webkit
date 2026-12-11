@@ -64,7 +64,7 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "The closing \"see more\" cell; `{ label, href }`. Omitted when absent."
+   "doc": "The closing \"see more\" cell; `{ label, href, target? }`. `target: '_blank'` opens a new tab with `rel=\"noopener noreferrer\"` and says so to screen readers. Omitted when absent."
   },
   {
    "name": "anchor",

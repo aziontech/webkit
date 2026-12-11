@@ -9,7 +9,7 @@
 
   defineProps<{
     items: DocTableOfContentsItem[]
-    activeId: string
+    activeKey: string
   }>()
 
   const emit = defineEmits<{
@@ -39,7 +39,7 @@
     <div class="px-(--spacing-md) pb-(--spacing-md) [&_[data-toc-title]]:sr-only">
       <DocTableOfContents
         :items="items"
-        :active-id="activeId"
+        :active-key="activeKey"
         @select="(event, item) => emit('select', event, item)"
       />
     </div>

@@ -1,6 +1,16 @@
 {
  "variants": [
   {
+   "name": "Loading",
+   "summary": "The gates are loading: the card keeps its title and holds skeleton rows; the progress tag, the expand button and the sample never show.",
+   "file": "blocks/detail/detail-production-checklist/variants/loading.vue"
+  },
+  {
+   "name": "Error",
+   "summary": "The gates could not load: a danger Alert with Retry takes the place of the rows and emits retry.",
+   "file": "blocks/detail/detail-production-checklist/variants/error.vue"
+  },
+  {
    "name": "Success",
    "summary": "Every gate done: the Tag turns into a success Ready for production, the rows are gone and the header loses its bottom border, so the card closes down to its title and the expand button.",
    "file": "blocks/detail/detail-production-checklist/variants/success.vue"

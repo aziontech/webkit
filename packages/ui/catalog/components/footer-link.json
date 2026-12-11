@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "href",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Destination URL of the link."
+  }
+ ]
+}

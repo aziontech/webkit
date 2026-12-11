@@ -266,6 +266,7 @@
 
 <template>
   <div
+    data-slot="date-picker"
     v-bind="$attrs"
     :data-testid="testId"
     :data-state="isOpen ? 'open' : 'closed'"

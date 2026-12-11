@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The panel a page closes with: one headline, one supporting sentence, and the two controls the reader is meant to choose between. The primary action leads and the secondary one is `outlined`, so the panel has a single obvious target. From `md` up the controls sit beside the copy; below it they stack and stretch full width.",
+   "summary": "The panel a page closes with: one headline, one supporting sentence, and the two controls the reader is meant to choose between. The primary action leads and the secondary one is `outline`, so the panel has a single obvious target. From `md` up the controls sit beside the copy; below it they stack and stretch full width.",
    "file": "examples/call-to-action/default.vue"
   },
   {

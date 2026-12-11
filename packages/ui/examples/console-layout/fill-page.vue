@@ -50,7 +50,7 @@
   <ConsoleLayoutRoot
     :navigation="navigation"
     :breadcrumbs="[{ label: 'Functions', href: '/functions' }, { label: 'edge-auth' }]"
-    active-id="functions"
+    active-key="functions"
   >
     <div
       data-layout-fill

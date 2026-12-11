@@ -3,9 +3,6 @@ import type { PromptInputStatus } from '@aziontech/ui/prompt-input'
 import { type AiChatMessage, hasAnswer } from '@aziontech/ui/utils/ai-chat'
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
-import type { AiChatCopy } from './ai-chat.ai-chat-copy'
-import { failureText } from './ai-chat.ai-chat-failure'
-
 export interface UseTurnStatusOptions {
   /** The user and assistant turns, oldest first. */
   turns: MaybeRefOrGetter<AiChatMessage[]>
@@ -13,8 +10,8 @@ export interface UseTurnStatusOptions {
   loading: MaybeRefOrGetter<boolean>
   /** Why the last response failed. */
   error: MaybeRefOrGetter<unknown>
-  /** The copy the failure sentence comes from. */
-  copy: MaybeRefOrGetter<AiChatCopy>
+  /** The sentence a failure without a message of its own shows. */
+  interruptedText: MaybeRefOrGetter<string>
   /** Ids of the turns the reader stopped. */
   stoppedIds: MaybeRefOrGetter<ReadonlySet<string>>
 }
@@ -41,7 +38,12 @@ export function useTurnStatus(options: UseTurnStatusOptions): UseTurnStatusRetur
     const turns = toValue(options.turns)
     return turns[turns.length - 1]
   })
-  const failure = computed(() => failureText(toValue(options.error), toValue(options.copy)))
+  const failure = computed(() => {
+    const error = toValue(options.error)
+    if (!error) return ''
+    if (typeof error === 'string') return error
+    return toValue(options.interruptedText)
+  })
   const waiting = computed(
     () => (toValue(options.loading) || !!failure.value) && last.value?.role === 'user'
   )

@@ -283,6 +283,8 @@ describe('DataTable', () => {
       expect(announced()).toBe('Sorted ascending')
       await fireEvent.click(sortBtn)
       expect(announced()).toBe('Sorted descending')
+      await fireEvent.click(sortBtn)
+      expect(announced()).toBe('Sort cleared')
       clearAnnouncer()
     })
 
@@ -342,6 +344,19 @@ describe('DataTable', () => {
       const events = emitted()['update:selectedKeys'] as unknown[][]
       expect(events).toBeTruthy()
       expect(events[events.length - 1][0]).toEqual(['1'])
+    })
+
+    it('announces the selected row count through the page announcer', async () => {
+      clearAnnouncer()
+      const { getByLabelText, getAllByLabelText } = render(DataTable, {
+        props: { data: rows, columns, selectable: true, rowKey: 'id' }
+      })
+      expect(announced()).toBe('')
+      await fireEvent.click(getAllByLabelText(/^Select row /)[0])
+      expect(announced()).toBe('1 row selected')
+      await fireEvent.click(getByLabelText('Select all rows'))
+      expect(announced()).toBe('3 rows selected')
+      clearAnnouncer()
     })
 
     it('select-all toggles every row via update:selectedKeys', async () => {

@@ -129,6 +129,7 @@ describe('TemplateGallerySection', () => {
       expect(link).toHaveAttribute('tabindex', '-1')
       expect(link).toHaveAttribute('aria-hidden', 'true')
       expect(link.parentElement).toHaveAttribute('data-linked', 'true')
+      expect(link.parentElement!.classList.contains('hover:bg-(--bg-hover)')).toBe(true)
     })
   })
 
@@ -158,6 +159,7 @@ describe('TemplateGallerySection', () => {
 
     expect(queryByTestId(`${TESTID}__card-link`)).toBeNull()
     expect(getByText('Bare').closest('[data-linked]')).toBeNull()
+    expect(document.querySelector('.hover\\:bg-\\(--bg-hover\\)')).toBeNull()
   })
 
   it('sets the anchor as the band id', () => {

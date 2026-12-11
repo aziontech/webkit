@@ -31,6 +31,6 @@
     v-model:open="builderOpen"
     :seed="editingRule"
     :new-phase="newRulePhase"
-    @apply="applyRule"
+    @apply="(_event, form) => applyRule(form)"
   />
 </template>

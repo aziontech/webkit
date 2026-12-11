@@ -7,7 +7,6 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
   import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from './create-page.page-copy'
@@ -19,12 +18,38 @@
     message: string
   }
 
-  export interface CreatePurgeFormProps {
-    /** Copy that replaces the English defaults, key by key. */
-    labels?: Partial<PageCopy>
+  /** The purge Create purge sends. */
+  export interface CreatePurgeValues {
+    /** The layer evicted: always the cache layer. */
+    layer: 'cache'
+    /** The purge type: `cachekey`, `url` or `wildcard`. */
+    type: string
+    /** One entry per non-empty line of the list. */
+    arguments: string[]
   }
 
-  const props = withDefaults(defineProps<CreatePurgeFormProps>(), { labels: () => ({}) })
+  export interface CreatePurgeFormProps {
+    /** The purge request is in flight: the form locks and Purge spins. */
+    loading?: boolean
+    /** Why the purge request failed, shown in an inline error with Retry under the page title. */
+    error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<PageCopy>
+    /** Where the Home breadcrumb links. */
+    homeHref?: string
+  }
+
+  const props = withDefaults(defineProps<CreatePurgeFormProps>(), {
+    loading: false,
+    error: '',
+    homeHref: '/home',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event, values: CreatePurgeValues]
+    cancel: [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
@@ -58,13 +83,13 @@
       helper: copy.value.wildcardHelper
     }
   ])
-  const form = reactive({ layer: 'cache', type: 'url', arguments: '' })
-  const error = reactive<PurgeError>({ type: 'required', message: '' })
+  const form = reactive({ layer: 'cache' as const, type: 'url', arguments: '' })
+  const purgeError = reactive<PurgeError>({ type: 'required', message: '' })
 
   watch(
     () => [form.type, form.arguments],
     () => {
-      error.message = ''
+      purgeError.message = ''
     }
   )
 
@@ -78,7 +103,7 @@
       .filter(Boolean)
   )
 
-  const guidance = computed(() => error.message || selectedType.value.helper)
+  const guidance = computed(() => purgeError.message || selectedType.value.helper)
 
   const lineIssue = (line: string, index: number) => {
     const at = entries.value.length > 1 ? copy.value.lineAt(index + 1) : copy.value.theArgument
@@ -90,14 +115,14 @@
 
   const validate = () => {
     if (!entries.value.length) {
-      error.type = 'required'
-      error.message = copy.value.required
+      purgeError.type = 'required'
+      purgeError.message = copy.value.required
       return false
     }
     const issue = entries.value.map(lineIssue).find(Boolean)
     if (issue) {
-      error.type = 'invalid'
-      error.message = issue
+      purgeError.type = 'invalid'
+      purgeError.message = issue
       return false
     }
     return true
@@ -111,7 +136,11 @@
     shortcutLabel: () => copy.value.purge,
     copy,
     validate,
-    onCreated: () => toast.success(copy.value.purgeStarted(entries.value.length))
+    loading: () => props.loading,
+    error: () => props.error,
+    onSubmit: (event) =>
+      emit('submit', event, { layer: form.layer, type: form.type, arguments: entries.value }),
+    onCancel: (event) => emit('cancel', event)
   })
 
   onMounted(() =>
@@ -121,6 +150,7 @@
 
 <template>
   <CreationFrame
+    :home-href="homeHref"
     data-block="create/create-page"
     :back-label="copy.backToRealTimePurge"
     :breadcrumb="breadcrumb"
@@ -193,7 +223,7 @@
                 :aria-label="copy.listAriaLabel(selectedType.label)"
                 :placeholder="selectedType.placeholder"
                 required
-                :invalid="!!error.message"
+                :invalid="!!purgeError.message"
                 aria-describedby="create-purge-arguments-message"
                 :spellcheck="false"
                 autocomplete="off"

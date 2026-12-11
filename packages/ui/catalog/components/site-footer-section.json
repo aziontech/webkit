@@ -51,6 +51,13 @@
    "doc": "Line of the system status indicator; the indicator is not rendered when empty."
   },
   {
+   "name": "statusSeverity",
+   "type": "StatusIndicatorSeverity",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status."
+  },
+  {
    "name": "languages",
    "type": "string[]",
    "default": "[]",

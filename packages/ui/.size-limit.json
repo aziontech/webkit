@@ -52,7 +52,7 @@
   {
     "name": "copy-prompt-button",
     "path": "src/components/action/copy-prompt-button/copy-prompt-button.vue",
-    "limit": "10.7 KB",
+    "limit": "10.85 KB",
     "entryOnly": true
   },
   {
@@ -179,6 +179,16 @@
     "limit": "0.86 KB"
   },
   {
+    "name": "use-media-query",
+    "path": "src/composables/use-media-query/index.ts",
+    "limit": "0.42 KB"
+  },
+  {
+    "name": "utils-format-bytes",
+    "path": "src/utils/format-bytes.ts",
+    "limit": "0.52 KB"
+  },
+  {
     "name": "registration-frame",
     "path": "src/components/layout/registration-frame/registration-frame.vue",
     "limit": "1.29 KB"
@@ -259,6 +269,11 @@
     "name": "doc-steps-root",
     "path": "src/components/docs/doc-steps/doc-steps.vue",
     "limit": "0.75 KB"
+  },
+  {
+    "name": "doc-steps-step",
+    "path": "src/components/docs/doc-steps/doc-steps-step.vue",
+    "limit": "1.15 KB"
   },
   {
     "name": "doc-frame",
@@ -1630,7 +1645,7 @@
   {
     "name": "copy-button",
     "path": "src/components/action/copy-button/copy-button.vue",
-    "limit": "5.75 KB",
+    "limit": "5.9 KB",
     "entryOnly": true
   },
   {
@@ -1652,7 +1667,7 @@
   {
     "name": "split-button",
     "path": "src/components/action/split-button/split-button.vue",
-    "limit": "23.85 KB",
+    "limit": "22.3 KB",
     "entryOnly": true
   },
   {
@@ -2360,6 +2375,31 @@
     "entryOnly": true
   },
   {
+    "name": "app-header-brand",
+    "path": "src/components/layout/app-header/app-header-brand.vue",
+    "limit": "2.05 KB"
+  },
+  {
+    "name": "app-header-container",
+    "path": "src/components/layout/app-header/app-header-container.vue",
+    "limit": "0.45 KB"
+  },
+  {
+    "name": "app-header-start",
+    "path": "src/components/layout/app-header/app-header-start.vue",
+    "limit": "0.45 KB"
+  },
+  {
+    "name": "app-header-center",
+    "path": "src/components/layout/app-header/app-header-center.vue",
+    "limit": "0.45 KB"
+  },
+  {
+    "name": "app-header-end",
+    "path": "src/components/layout/app-header/app-header-end.vue",
+    "limit": "0.45 KB"
+  },
+  {
     "name": "sidebar",
     "path": "src/components/layout/sidebar/index.ts",
     "limit": "28.6 KB"
@@ -2440,6 +2480,16 @@
     "name": "breadcrumb-item",
     "path": "src/components/navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue",
     "limit": "11.8 KB"
+  },
+  {
+    "name": "breadcrumb-list",
+    "path": "src/components/navigation/breadcrumb/breadcrumb-list.vue",
+    "limit": "10.55 KB"
+  },
+  {
+    "name": "breadcrumb-separator",
+    "path": "src/components/navigation/breadcrumb/breadcrumb-separator.vue",
+    "limit": "10.65 KB"
   },
   {
     "name": "link",

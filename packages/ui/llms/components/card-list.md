@@ -72,8 +72,8 @@
 ## Accessibility
 
 - Visible focus: owned by the checkbox, the radio and the links in the header slot.
-- Keyboard map: `Tab` moves through the select-all, each card's control and its content; `Space` toggles a control.
-- ARIA: the cards are a named `list` of `listitem`s; each checkbox is labelled by its card's header (`aria-labelledby`), and in single mode each card's `RadioGroup.Item` has no label text and forwards `aria-labelledby` (the header id) to its radio; the select-all has a visible label; the root sets `aria-busy` while loading.
+- Keyboard map: `Tab` moves through the select-all, each card's control and its content; `Space` toggles a control. In single mode the radios are one group with one tab stop: arrow keys move the selection from card to card (the APG radio group).
+- ARIA: the cards are a named `list` of `listitem`s; each checkbox is labelled by its card's header (`aria-labelledby`), and in single mode one `RadioGroup` (`role="radiogroup"`, named like the list by `ariaLabel` or `cardList.label`) wraps the list, and each card's `RadioGroup.Item` has no label text and forwards `aria-labelledby` (the header id) to its radio; the select-all has a visible label; the root sets `aria-busy` while loading.
 - Selection is never conveyed by color alone: the control is checked.
 - Contrast ≥4.5:1 (text) and ≥3:1 for the selected border.
 

@@ -24,9 +24,9 @@
   /** How a pushed branch name is matched. */
   export type EnvironmentBranchMode = 'branch_is' | 'branch_starts_with' | 'branch_ends_with'
   /** Where a deployment run stands. */
-  export type EnvironmentDeploymentStatus = 'Ready' | 'Building' | 'Queued' | 'Failed' | 'Canceled'
+  export type EnvironmentDeploymentStatus = 'success' | 'running' | 'pending' | 'error' | 'canceled'
   /** Whether a domain answers yet. */
-  export type EnvironmentDomainStatus = 'Active' | 'Pending validation' | 'Failed'
+  export type EnvironmentDomainStatus = 'active' | 'pending' | 'error'
   /** The tabs of the page. */
   export type DetailEnvironmentTab = 'overview' | 'settings'
 
@@ -187,7 +187,7 @@
 
   const servingVersion = computed(() => deployments.value.find((run) => run.current)?.version ?? '')
   const deployingVersion = computed(
-    () => deployments.value.find((run) => run.status === 'Building')?.version ?? ''
+    () => deployments.value.find((run) => run.status === 'running')?.version ?? ''
   )
 
   const settingsEl = ref<{ confirmLeave: () => Promise<boolean> } | null>(null)

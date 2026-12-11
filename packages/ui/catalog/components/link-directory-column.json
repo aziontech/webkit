@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The column's overline heading, which also names its list of rows."
+  }
+ ]
+}

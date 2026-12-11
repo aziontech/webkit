@@ -2,6 +2,8 @@ import type { TableColumn } from '@aziontech/ui/data-table'
 
 import type { EditResourceProject } from './edit-resource.vue'
 import type { PolicyModuleField, PolicySettingsRecord } from './edit-resource-policy-groups.vue'
+import type { ResourceSettingsRecord } from './edit-resource-resource-settings-page.vue'
+import type { WafRuleSet } from './edit-resource-waf-settings-page.vue'
 
 export const sampleProject: EditResourceProject = {
   name: 'web-app',
@@ -516,4 +518,26 @@ export const sampleDataStream = {
   secretKey: '',
   analyticsUrl: '',
   apiKey: ''
+}
+
+export const sampleWafRuleSet: WafRuleSet = {
+  name: 'Core protection',
+  active: true,
+  mode: 'blocking',
+  threats: [
+    { id: 'sql-injection', enabled: true, sensitivity: 'high' },
+    { id: 'remote-file-inclusion', enabled: true, sensitivity: 'high' },
+    { id: 'directory-traversal', enabled: true, sensitivity: 'high' },
+    { id: 'cross-site-scripting', enabled: true, sensitivity: 'high' },
+    { id: 'file-upload', enabled: false, sensitivity: 'medium' },
+    { id: 'evading-tricks', enabled: false, sensitivity: 'medium' },
+    { id: 'unwanted-access', enabled: false, sensitivity: 'medium' },
+    { id: 'identified-attack', enabled: true, sensitivity: 'high' }
+  ]
+}
+
+export const sampleAccessList: ResourceSettingsRecord = {
+  name: 'office-ranges',
+  type: 'ip_cidr',
+  items: '192.0.2.10\n198.51.100.24\n203.0.113.7 #comment'
 }

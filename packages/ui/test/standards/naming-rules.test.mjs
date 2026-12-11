@@ -15,6 +15,7 @@ import {
   checkFile,
   checkFillPairs,
   checkPartExports,
+  flatCompoundParts,
   countByRule,
   isBlocking,
   loadContext,
@@ -482,6 +483,25 @@ test('part-export: a part folder with no export of its own is reported', () => {
   )
 })
 
+test('part-export: a flat part file attached to the compound needs its own export too', () => {
+  const index =
+    "import AppHeaderRoot from './app-header.vue'\nimport AppHeaderBrand from './app-header-brand.vue'\n" +
+    "import AppHeaderEnd from './app-header-end.vue'\nimport ItemList from '../../content/item/item-list.vue'\n" +
+    'const AppHeader = Object.assign(AppHeaderRoot, { Brand: AppHeaderBrand, List: ItemList })\n' +
+    'AppHeader.End = AppHeaderEnd\nexport default AppHeader\n'
+  const parts = flatCompoundParts(
+    index,
+    'packages/ui/src/components/layout/app-header/index.ts',
+    'app-header'
+  )
+  assert.deepEqual(parts.map((p) => p.name).sort(), ['app-header-brand', 'app-header-end'])
+  const v = checkPartExports({ parts, exports: new Set(['app-header', 'app-header-brand']) })
+  assert.deepEqual(
+    v.map((x) => x.message.match(/"(\S+)"/)[1]),
+    ['app-header-end']
+  )
+})
+
 test('token-name: every fill colour needs a -foreground pair', () => {
   assert.deepEqual(
     checkFillPairs(ctx.tokenKeys).map((x) => x.message.match(/"--(\S+)"/)[1]),
@@ -851,6 +871,32 @@ test('testid: a public part that builds its test id from the parent context is f
   assert.ok(hits(`${C}/overlay/dialog/dialog-content.vue`, content, 'testid').length > 0)
   assert.deepEqual(hits(rel, good, 'testid'), [])
   assert.deepEqual(hits(`${C}/data/tree/parts/tree-node.vue`, inner, 'testid'), [])
+})
+
+test('testid: a fixed inner id and a -button part suffix are flagged', () => {
+  const rel = `${C}/navigation/navigation-menu/navigation-menu-trigger.vue`
+  const own =
+    "const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-trigger')"
+  const fixed = sfc(
+    own,
+    '<button :data-testid="testId"><i data-testid="navigation-menu__icon" /></button>'
+  )
+  const suffix = sfc(own, '<button :data-testid="`${testId}__expand-button`" />')
+  const good = sfc(
+    own,
+    '<button :data-testid="testId"><i :data-testid="`${testId}__icon`" /></button>'
+  )
+  assert.ok(hits(rel, fixed, 'testid').some((x) => x.message.includes('fixed string')))
+  assert.ok(hits(rel, suffix, 'testid').some((x) => x.message.includes('-button')))
+  assert.deepEqual(hits(rel, good, 'testid'), [])
+})
+
+test('prop-value: an examples.json summary that names a retired value is flagged', () => {
+  const rel = 'packages/ui/examples/chip/examples.json'
+  const index = (summary) =>
+    JSON.stringify({ examples: [{ name: 'Variants', summary, file: 'default.vue' }] })
+  assert.equal(hits(rel, index('The `outlined` chip sits on a surface.'), 'prop-value').length, 1)
+  assert.equal(hits(rel, index('An `outline` chip; the outlined look.'), 'prop-value').length, 0)
 })
 
 test('block-word flags a retired Templates path in a block summary or an examples.json field', () => {

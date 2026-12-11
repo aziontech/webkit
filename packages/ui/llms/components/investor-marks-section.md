@@ -43,7 +43,7 @@
 
 - Visible focus: each cell link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` and shows the same reveal as hover.
 - Keyboard map: `Tab` moves between investor links; `Enter` follows one (opens in a new tab).
-- ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)"; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
+- ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)", or "`name` (opens in a new tab)" when `linkLabel` is empty; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
 - Touch target ≥40×40 px — each link is a full 12rem-tall cell.

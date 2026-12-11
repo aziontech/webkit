@@ -109,7 +109,7 @@
             <VersionPicker
               v-model:open="versionOpen[row.key]"
               :row="row"
-              :selected-id="versionOf(row)?.id"
+              :selected-key="versionOf(row)?.id"
               :labels="labels"
               @pick="(id: string) => pickVersion(row, id)"
             />
@@ -234,7 +234,7 @@
                           <VersionPicker
                             v-model:open="versionOpen[dependency.key]"
                             :row="dependency"
-                            :selected-id="versionOf(dependency)?.id"
+                            :selected-key="versionOf(dependency)?.id"
                             :labels="labels"
                             @pick="(id: string) => pickVersion(dependency, id)"
                           />

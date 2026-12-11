@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Which kind the row is: an environment, a type or a tier. Empty renders a muted dash."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for a leading glyph, shared by the column or picked from one shared map."
+  }
+ ]
+}

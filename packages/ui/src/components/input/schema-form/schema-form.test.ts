@@ -84,6 +84,42 @@ describe('SchemaForm', () => {
       expect(validateNode(timeout!, 1.5)).toEqual({ key: 'integer' })
       expect(validateNode(paths!, ['a'])).toBeNull()
     })
+
+    it('names an exclusive bound as more than or less than the bound', () => {
+      const [low, high] = buildNodes({
+        type: 'object',
+        properties: {
+          low: { type: 'number', title: 'Low', exclusiveMinimum: 0 },
+          high: { type: 'number', title: 'High', exclusiveMaximum: 10 }
+        }
+      })
+      expect(validateNode(low!, 0)).toEqual({ key: 'greaterThan', params: { min: 0 } })
+      expect(validateNode(low!, 0.5)).toBeNull()
+      expect(validateNode(high!, 10)).toEqual({ key: 'lessThan', params: { max: 10 } })
+      expect(validateNode(high!, 9)).toBeNull()
+    })
+  })
+
+  it('reads a length bound of one in the singular', async () => {
+    const model = ref<Record<string, unknown>>({})
+    const view = render(
+      defineComponent(
+        () => () =>
+          h(SchemaForm, {
+            schema: {
+              type: 'object',
+              properties: { code: { type: 'string', title: 'Code', maxLength: 1 } }
+            },
+            validateOn: 'blur',
+            modelValue: model.value,
+            'onUpdate:modelValue': (v: Record<string, unknown>) => (model.value = v)
+          })
+      )
+    )
+    const code = view.getByLabelText(/Code/)
+    await fireEvent.update(code, 'ab')
+    await fireEvent.focusOut(code)
+    expect(view.getByText('Use at most 1 character.')).toBeTruthy()
   })
 
   it('renders one labelled Field per property and a fieldset per object', async () => {

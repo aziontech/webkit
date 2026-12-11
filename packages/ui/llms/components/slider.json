@@ -34,7 +34,7 @@
   "Keep the value inside `[min, max]` and on a `step` multiple; the component clamps the displayed fill but never rewrites the bound value on its own.",
   "Turn on `ticks` only when every step is meaningful and the range has at most 21 positions; above that the ticks are not rendered.",
   "Use `referenceValues` for a few landmarks (`[0, 50, 100]`), not for every step — labels need horizontal room.",
-  "Set `unit` when the number alone is ambiguous; it is appended verbatim to the reference labels and to the announced value, so include a leading space for word units (`' GB'`) and none for symbols (`'%'`).",
+  "Set `unit` when the number alone is ambiguous; it is appended verbatim to the locale-formatted number in the reference labels and the announced value, so include a leading space for word units (`' GB'`) and none for symbols (`'%'`).",
   "Listen to `change` for expensive side effects (saving a limit to the API); `v-model` updates on every movement.",
   "Use `readonly` to show a value the current user may not change but should still be able to focus and hear; use `disabled` when the control does not apply at all."
  ],

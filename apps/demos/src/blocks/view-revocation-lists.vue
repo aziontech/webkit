@@ -242,7 +242,7 @@
   )
 
   const rootEl = ref<HTMLElement | null>(null)
-  useRowMenuFocus(drawerOpen, rootEl, () => picked.value?.name ?? '')
+  useRowMenuFocus(drawerOpen, rootEl, () => picked.value?.id ?? '')
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: RevocationList) => {
     if (value === 'replace') {
@@ -391,6 +391,7 @@
               <template #cell-actions="{ row }">
                 <RevocationListRowActions
                   :name="row.name"
+                  :data-row-key="row.id"
                   :labels="labels"
                   @select="(event, value) => onRowAction(event, value, row)"
                 />

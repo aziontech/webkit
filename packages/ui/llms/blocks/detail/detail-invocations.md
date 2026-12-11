@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-invocations/detail-invocations.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-invocations")`
-- Components: [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [DropdownMenu](../../components/dropdown-menu.md), [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Link](../../components/link.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [FlowDiagram](../../components/flow-diagram.md), [IconButton](../../components/icon-button.md), [Link](../../components/link.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), [Trace](../../components/trace.md), `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`
 
 ## Asked as
@@ -50,9 +50,13 @@ A small `Subheader` over the `Trace` waterfall of the run, its spans nested by `
 
 A small `Subheader` over a copyable `LogViewer` whose lines are timed from the run's zero (+16 ms), the same clock as the trace. Warnings and errors use the warning line type and keep the level word in the message; the last line of a completed run is a success line. While the run is going the lines printed so far stay on screen and a loading `StatusIndicator` reading Streaming sits in the section header; the view shows its own loading state only while no line has arrived yet, and `LogViewerContent` holds the empty text.
 
+### F. Load states — `Skeleton`, `Alert`, `EmptyState` (required)
+
+While `loading` is set, the page heading stays over `Skeleton` blocks for the summary, the request path and the logs; when `error` is set, a danger `Alert` with the message and a Retry `Button` (it emits `retry`) takes their place; an `invocations` list set to `[]` shows an `EmptyState` saying the function has not run yet. The sample runs never show in these states.
+
 ## Data
 
-The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the sample function and runs the block renders when they are left out.
+The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the sample function and runs the block renders when they are left out (and never while `loading` or `error` is set).
 
 | Prop / model         | Type                      | What it does                                                                                       |
 | -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -60,11 +64,14 @@ The block takes the function and its recent invocations through props, owns the 
 | `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.            |
 | `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                   |
 | `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                   |
+| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                           |
+| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Retry under the heading.                        |
 
 | Event               | Payload               | When                                                                   |
 | ------------------- | --------------------- | ---------------------------------------------------------------------- |
 | `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.        |
 | `invocation-action` | `(event, value)`      | Open in Real-Time Events (`events`) or Function settings (`settings`). |
+| `retry`             | `(event)`             | Retry in the load error alert; fetch the runs again.                   |
 
 To go live, render the block from a page that owns the request and the route:
 
@@ -134,6 +141,10 @@ Then delete `sample.ts` and its import.
 
 ## States
 
+- Loading: `loading`; skeletons under the heading, no sample.
+- LoadError: `error`; a danger `Alert` with Retry, which emits `retry`.
+- Empty: `invocations` set to `[]`; an `EmptyState`, No invocations yet.
+
 - Completed: the open invocation (`invocation`, the first by default) is a run that served its response, every node tagged Active or Answered, the trace with no error and the logs ending on a success line.
 - Error: the open invocation (`invocation="inv_7d41be02"`, `span="response"`) is a run the origin timed out, the danger status and outcome, the function and origin nodes failed, the origin-response span selected with its message, and warning lines in the logs.
 - Running: the open invocation (`invocation="inv_6a90c3f7"`) is a run in progress, the loading status, Replay disabled, Completed reading Not yet, running spans, and the lines printed so far with a Streaming indicator in the Logs header.
@@ -150,6 +161,8 @@ Then delete `sample.ts` and its import.
 - `Completed` — primary (the files below)
 - `Error` — A run the origin timed out: the danger status, the outcome in danger color, the function and origin nodes tagged Failed and Timed out, the failing origin-response span selected in the trace with its message, and the warning lines in the logs.
 - `Running` — A run still in progress: a loading Running status, Replay disabled, Completed reading Not yet, the function and origin nodes tagged Running and Waiting, the spans running in the trace and the lines printed so far kept on screen, with a loading Streaming `StatusIndicator` in the Logs header.
+- `Loading` — The invocations are loading: under the heading, skeletons hold the summary, the request path and the logs; the sample never shows.
+- `LoadError` — The invocations could not load: under the heading, a danger Alert names the failure with Retry, which emits retry.
 
 Each variant is the same screen in another state: `get_block("detail/detail-invocations", { variant })`, or the file under `blocks/detail/detail-invocations/variants/`.
 

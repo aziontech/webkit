@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "What this step decides, in the reader's words; shown in the rail and as the step heading."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One line under the heading saying what the step is for; omitted when empty."
+  },
+  {
+   "name": "optional",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the step as skippable: shows Optional beside the title in the rail and in the header."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The step holds an error: the rail shows it in the error state and the step root carries data-invalid."
+  }
+ ]
+}

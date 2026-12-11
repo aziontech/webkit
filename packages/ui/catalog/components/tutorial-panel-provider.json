@@ -1,3 +1,26 @@
 {
- "models": ["activeKey","step"]
+ "models": ["activeKey","step"],
+ "props": [
+  {
+   "name": "tutorials",
+   "type": "TutorialPanelTutorial[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The tutorials the panel lists and the hotspots on the page belong to."
+  },
+  {
+   "name": "activeKey",
+   "type": "string | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:activeKey`)."
+  },
+  {
+   "name": "step",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Two-way value (`v-model:step`)."
+  }
+ ]
 }

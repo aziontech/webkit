@@ -58,6 +58,11 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    /** Redeploy was pressed on the failed deployment. */
+    redeploy: [event: MouseEvent]
+  }>()
+
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 </script>
 
@@ -82,6 +87,7 @@
               variant="secondary"
               size="medium"
               icon="az az-refresh"
+              @click="(event: MouseEvent) => emit('redeploy', event)"
             />
           </template>
         </Alert>

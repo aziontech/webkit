@@ -345,7 +345,11 @@ describe('create-wizard ServiceWizard data contract', () => {
     const view = render(ServiceWizard)
     const group = screen.getByRole('radiogroup', { name: 'Projects' })
     const before = within(group).getAllByRole('radio').length
-    await fireEvent.click(screen.getByRole('button', { name: /^Load \d+ more$/ }))
+    const more = within(group.parentElement as HTMLElement).getByRole('button', {
+      name: 'Load more'
+    })
+    expect(group.contains(more)).toBe(false)
+    await fireEvent.click(more)
     expect((view.emitted('load-more') as [[Event, string]])[0][1]).toBe('projects')
     await view.rerender({ loadingMore: 'projects' })
     await view.rerender({ loadingMore: '' })

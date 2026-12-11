@@ -1,3 +1,47 @@
 {
- "models": ["view","openStep"]
+ "models": ["view","openStep"],
+ "props": [
+  {
+   "name": "steps",
+   "type": "LogViewerStep[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The steps of the run, in order, each with its own log lines."
+  },
+  {
+   "name": "copyable",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the copy control on each step's log and on the complete log."
+  },
+  {
+   "name": "viewSwitch",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the Phased or Complete switch at the end of the toolbar row."
+  },
+  {
+   "name": "progress",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a flush progress bar on the bottom edge, valued by the share of steps done."
+  },
+  {
+   "name": "view",
+   "type": "LogViewerStepsView",
+   "default": "'phased'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:view`)."
+  },
+  {
+   "name": "openStep",
+   "type": "string | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:openStep`)."
+  }
+ ]
 }

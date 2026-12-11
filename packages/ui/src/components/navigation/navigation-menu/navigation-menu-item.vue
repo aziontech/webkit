@@ -46,6 +46,12 @@
   }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-item'
   )
@@ -91,6 +97,7 @@
 <template>
   <li
     v-if="!isEntry"
+    v-bind="passthroughAttrs"
     :class="cn(attrs.class as string | undefined)"
     :data-testid="testId"
     data-slot="navigation-menu-item"
@@ -103,6 +110,7 @@
     data-slot="navigation-menu-item"
   >
     <a
+      v-bind="passthroughAttrs"
       :href="safeHref(href) ?? undefined"
       :class="cn(ENTRY_CLASS, attrs.class as string | undefined)"
       :data-testid="`${testId}__link`"

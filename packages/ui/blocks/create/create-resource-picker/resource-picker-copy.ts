@@ -13,13 +13,8 @@ export const RESOURCE_PICKER_COPY = {
   nameHint: 'Lowercase letters, numbers, and hyphens.',
   searchProjects: 'Search projects',
   projectsLabel: 'Projects',
-  loadMore: (count: number) => `Load ${count} more`,
   projectNoMatch: (query: string) =>
     `No project matches “${query}”. Create one instead, or clear the search.`,
-  projectsLoading: (count: number) => `Loading ${count} more projects`,
-  projectStatusNoMatch: (query: string) => `No project matches ${query}`,
-  projectsShown: (shown: number, total: number) => `${shown} of ${total} projects`,
-  projectsCount: (count: number) => `${count} projects`,
 
   firewallToggle: 'Protect with a firewall',
   firewallToggleDescription:
@@ -34,10 +29,6 @@ export const RESOURCE_PICKER_COPY = {
   firewallsLabel: 'Firewalls',
   firewallNoMatch: (query: string) =>
     `No firewall matches “${query}”. Create one instead, or clear the search.`,
-  firewallsLoading: (count: number) => `Loading ${count} more firewalls`,
-  firewallStatusNoMatch: (query: string) => `No firewall matches ${query}`,
-  firewallsShown: (shown: number, total: number) => `${shown} of ${total} firewalls`,
-  firewallsCount: (count: number) => `${count} firewalls`,
   firewallModules: 'Firewall modules'
 }
 

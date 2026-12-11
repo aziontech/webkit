@@ -37,7 +37,7 @@ No bar and no border: the thread scrolls under it. On a phone it is round-corner
 
 ### A2. History — `Input`, `Popover`, `HoverCard`, `Drawer`
 
-The reader's threads, grouped by date (Today, Yesterday, Previous 7 days, Previous 30 days, Older), under a search field, a project filter, Add project and New thread. Each thread is one menu row (hover fill `--bg-hover`, the open thread `--bg-selected`, the inset fill of the menu rows): its project, its age, the title cut with an ellipsis on one line, and a meta line with the icon of the Azion product the thread started on, then how many products it touches or, when it edits one version, that version's id, then the model's provider. Resting on the meta line opens a `HoverCard` with every product, the environment, the model and the changes. Discard draft, Snooze and Settle sit outside the row button, fade in over the age on hover or focus and never move the row; snoozed and settled threads move to their own lists. Discard draft removes the thread at once and shows a `Draft discarded` toast with Undo, which puts it back where it was. A single-line view keeps only the title, the product icon and the age. From the md breakpoint a side panel at the inline start, open by default and folded away by the header toggle; on a phone a start-side `Drawer` the round menu button opens, with the same search field and project filter and New chat at its top, closed by picking a thread or New chat. The open thread is `v-model:activeKey`; the list comes from `sample.ts` until the app gives its own.
+The reader's threads, grouped by date (Today, Yesterday, Previous 7 days, Previous 30 days, Older), under a search field, a project filter, Add project and New thread. Each thread is one menu row (hover fill `--bg-hover`, the open thread `--bg-selected`, the inset fill of the menu rows): its project, its age, the title cut with an ellipsis on one line, and a meta line with the icon of the Azion product the thread started on, then how many products it touches or, when it edits one version, that version's id, then the model's provider. Resting on the meta line opens a `HoverCard` with every product, the environment, the model and the changes. Discard draft, Snooze and Settle sit outside the row button, fade in over the age on hover or focus and never move the row; snoozed and settled threads move to their own lists. Discard draft removes the thread at once and shows a `Draft discarded` toast with Undo, which puts it back where it was. A single-line view keeps only the title, the product icon and the age. From the md breakpoint a side panel at the inline start, open by default and folded away by the header toggle; on a phone a start-side `Drawer` the round menu button opens, with the same search field and project filter and New chat at its top, closed by picking a thread or New chat. The open thread is `v-model:activeKey`, and the header shows its title. The rows are the `threads` prop and the project filter the `projects` prop; left out, `sample.ts`. The block changes nothing on its own server-side: Snooze, Settle and Add project emit `snooze-chat`, `settle-chat` and `create-project`, and a discarded draft emits `discard-chat` only once its Undo toast closes, so Undo never reaches the app.
 
 ### B. Empty state — `SuggestionGroup`, `PromptInput`
 
@@ -191,8 +191,15 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `models`            | `PromptInputMenuOption[]`                 | The models the composer's model picker offers; left out, the sample models. The choice is `v-model:modelKey`.                                                                                                                 |
 | `toolOptions`       | `PromptInputMenuOption[]`                 | The tools the composer's "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`.                                                                                                            |
 | `history`           | `boolean`                                 | Shows the history panel and its header toggles (the phone menu and Show conversation history). `false` leaves them out, for an app that keeps the history elsewhere (a shell side menu). Default `true`.                      |
+| `threads`           | `AiChatThread[]`                          | The reader's conversations in the history panel (`id`, `title`, `projectId`, `updatedAt`, `age`, `products`, `draft`…); left out, the sample threads.                                                                         |
+| `projects`          | `AiChatProject[]`                         | The projects of the history's project filter; left out, the sample projects.                                                                                                                                                  |
+| `now`               | `string \| number \| Date`                | The clock the history groups by date against; left out, the reader's clock (or the sample clock with the sample threads).                                                                                                     |
+| `modes`             | `PromptInputMenuOption[]`                 | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`.                                                                                                                          |
+| `contexts`          | `PromptInputMenuOption[]`                 | The projects of the composer's context picker; left out, the sample projects; `[]` leaves the picker out. The choice is `v-model:contextKey`.                                                                                 |
+| `speeds`            | `PromptInputMenuOption[]`                 | The speeds in the model picker footer; left out, Standard and Fast; `[]` leaves the toggle out. The choice is `v-model:speedKey`.                                                                                             |
+| `accessModes`       | `PromptInputMenuOption[]`                 | The access modes in the model picker footer; left out, the sample modes; `[]` leaves the picker out. The choice is `v-model:accessKey`.                                                                                       |
 
-The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
+The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server. The rest of the composer's settings are models too, so the app owns them: `v-model:modeKey` (effort), `v-model:contextKey` (the project the question is about), `v-model:speedKey`, `v-model:ultracode`, `v-model:accessKey`, `v-model:favoriteKeys` (the starred models) and `v-model:voiceActive` (true from Start voice conversation until the app ends its audio session).
 
 Two slots let a state add to the shell without a second copy of it: `turn-end` (`{ turn }`) puts content after an assistant response, such as the `ArtifactPreview` of a file it wrote, and `canvas` puts a `Resizable.Handle` and `Resizable.Pane` beside the conversation (variant Artifact).
 
@@ -220,6 +227,11 @@ Two slots let a state add to the shell without a second copy of it: `turn-end` (
 | `answer-tool`      | `(event, answer)`           | The reader answered an `answerable` tool: call `addToolResult(answer)` (`{ toolCallId, tool, output }`).                                                                       |
 | `answer-interrupt` | `(event, interrupt, value)` | The reader answered an unbound interrupt: send `value` to whatever owns it.                                                                                                    |
 | `retry-interrupts` | `(event)`                   | Retry on the alert of `interruptErrors`: call `retryInterrupts()`.                                                                                                             |
+| `snooze-chat`      | `(event, key)`              | Snooze on a history row: snooze the conversation `key`.                                                                                                                        |
+| `settle-chat`      | `(event, key)`              | Settle on a history row: mark the conversation `key` settled.                                                                                                                  |
+| `discard-chat`     | `(event, key)`              | Discard draft on a history row, once its Undo toast closes without Undo: delete the draft `key`.                                                                               |
+| `create-project`   | `(event, project)`          | Add project in the history: create `project` (`AiChatProject`).                                                                                                                |
+| `pin-project`      | `(event, key)`              | The reader pinned or unpinned the project `key` in the project filter.                                                                                                         |
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
@@ -402,7 +414,10 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/sample.ts`
 - `blocks/ai/ai-chat/lib/ai-chat-failure.ts`
 - `blocks/ai/ai-chat/lib/ai-chat-thread-actions.ts`
+- `blocks/ai/ai-chat/lib/ai-chat-history.ts`
+- `blocks/ai/ai-chat/lib/ai-chat-bindings.ts`
 - `blocks/ai/ai-chat/composables/use-composer-focus.ts`
+- `blocks/ai/ai-chat/composables/use-model-bindings.ts`
 - `blocks/ai/ai-chat/composables/use-turn-status.ts`
 - `blocks/ai/ai-chat/composables/use-wide-screen.ts`
 - `blocks/ai/ai-chat/parts/ai-chat-artifact.vue`
@@ -421,7 +436,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/parts/ai-chat-start.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-tool-segment.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-turn.vue`
-- `blocks/ai/ai-chat/parts/ai-chat-voice.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-actions.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-row.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-project-filter.vue`

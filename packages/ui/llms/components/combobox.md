@@ -104,6 +104,7 @@ _none_ — one public `.vue` file. The list is rendered by the component itself 
 - `data-slot="combobox"` on the root; the panel carries `__panel`, the listbox keeps `__listbox`
 - `data-state` on the root: `open` | `closed`
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
+- `data-clearable` on the field's anchor while the clear button shows; the field then keeps room at its inline end for the button
 - Option rows: `data-active` (the keyboard/pointer highlight), `data-selected` (equals the committed value), `data-disabled`
 - The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge

@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "name",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Identifier an item opens with its `page` prop."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Page title shown in the back control. Empty falls back to `name`."
+  }
+ ]
+}

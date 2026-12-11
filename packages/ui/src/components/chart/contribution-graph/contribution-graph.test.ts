@@ -227,9 +227,12 @@ describe('ContributionGraph', () => {
     expect(frame.hasAttribute('data-overflow-start')).toBe(false)
   })
 
-  it('says it is loading to assistive tech', () => {
+  it('says it is loading to assistive tech through the page announcer', () => {
     const view = mount({ loading: true })
-    expect(view.getByRole('status').textContent).toContain('Loading contributions')
+    expect(view.getByTestId('contribution-graph').querySelector('[role="status"]')).toBeNull()
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+      'Loading contributions'
+    )
   })
 
   it('keeps the focused day in the readout when Escape clears the selection', async () => {

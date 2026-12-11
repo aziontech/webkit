@@ -142,7 +142,9 @@
     return actions.length === 1 ? (actions[0] ?? null) : null
   })
 
-  const bandHref = computed(() => (props.linked && lone.value ? lone.value.href : ''))
+  const bandHref = computed(() =>
+    props.linked && lone.value && lone.value.target !== '_blank' ? lone.value.href : ''
+  )
 
   if (dev)
     watch(

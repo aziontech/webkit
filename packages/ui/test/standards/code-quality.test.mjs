@@ -159,16 +159,101 @@ test('a role that stands in for a native element is reported, grids and native t
   ])
 })
 
-test('a hand-made aria-live node is reported', () => {
+test('a hand-made aria-live node or a hidden status, log or alert node is reported', () => {
   const findings = withPackage(
     {
       'src/components/feedback/status/status.vue': sfc('<p aria-live="polite">{{ text }}</p>'),
-      'src/components/feedback/quiet/quiet.vue': sfc('<p role="status">{{ text }}</p>')
+      'src/components/feedback/hidden/hidden.vue': sfc(
+        '<div><span role="status" class="sr-only">{{ text }}</span></div>'
+      ),
+      'src/components/feedback/bound/bound.vue': sfc(
+        `<div><p :role="'log'" class="sr-only">{{ text }}</p></div>`
+      ),
+      'src/components/feedback/loading/loading.vue': sfc(
+        '<div role="status" aria-busy="true" class="flex">Loading</div>'
+      ),
+      'src/components/input/error/error.vue': sfc('<p role="alert">{{ text }}</p>')
     },
     {},
     (dir) => measureContracts(dir, ['live-region'])
   )
-  assert.deepEqual(ids(findings), ['live-region:src/components/feedback/status/status.vue'])
+  assert.deepEqual(ids(findings), [
+    'live-region:src/components/feedback/bound/bound.vue',
+    'live-region:src/components/feedback/hidden/hidden.vue',
+    'live-region:src/components/feedback/status/status.vue'
+  ])
+})
+
+test('a compound root behind a -root export and an attached flat part carry their own data-slot', () => {
+  const files = {
+    'src/components/overlay/dialog/dialog.vue': sfc('<div data-testid="dialog" />'),
+    'src/components/overlay/dialog/dialog-header.vue': sfc('<div data-testid="dialog-header" />'),
+    'src/components/overlay/dialog/dialog-footer.vue': sfc('<div data-slot="dialog-footer" />'),
+    'src/components/overlay/dialog/index.ts':
+      "import Dialog from './dialog.vue'\nimport DialogFooter from './dialog-footer.vue'\nimport DialogHeader from './dialog-header.vue'\n" +
+      'export default Object.assign(Dialog, { Header: DialogHeader, Footer: DialogFooter })\n',
+    'src/components/overlay/popover/popover.vue': sfc('<div data-slot="popover" />'),
+    'src/components/overlay/popover/popover-close.vue': sfc('<button />'),
+    'src/components/overlay/popover/index.ts':
+      "import PopoverRoot from './popover.vue'\nimport PopoverClose from './popover-close.vue'\n" +
+      'const Popover = PopoverRoot\nPopover.Close = PopoverClose\nexport default Popover\n'
+  }
+  const exportsMap = {
+    './dialog': './src/components/overlay/dialog/index.ts',
+    './dialog-root': './src/components/overlay/dialog/dialog.vue',
+    './popover': './src/components/overlay/popover/index.ts',
+    './popover-root': './src/components/overlay/popover/popover.vue'
+  }
+  const findings = withPackage(files, exportsMap, (dir) => measureContracts(dir, ['data-slot']))
+  assert.deepEqual(ids(findings), [
+    'data-slot:dialog',
+    'data-slot:dialog-header',
+    'data-slot:popover-close'
+  ])
+})
+
+test('inheritAttrs false without forwarding the attributes is reported', () => {
+  const script = (extra = '') =>
+    `import { useAttrs } from 'vue'\ndefineOptions({ name: 'X', inheritAttrs: false })\nconst attrs = useAttrs()\n${extra}`
+  const files = {
+    'src/components/overlay/panel/panel.vue': sfc(
+      '<div data-slot="panel" :class="attrs.class"><slot /></div>',
+      script()
+    ),
+    'src/components/overlay/sheet/sheet.vue': sfc(
+      '<div v-bind="$attrs" data-slot="sheet"><slot /></div>',
+      script()
+    ),
+    'src/components/overlay/card/card.vue': sfc(
+      '<div v-bind="rootAttrs" data-slot="card"><slot /></div>',
+      script('const rootAttrs = computed(() => attrs)')
+    ),
+    'src/components/overlay/hidden/hidden.vue': sfc('<slot />', script())
+  }
+  const exportsMap = {
+    './panel': './src/components/overlay/panel/panel.vue',
+    './sheet': './src/components/overlay/sheet/sheet.vue',
+    './card': './src/components/overlay/card/card.vue',
+    './hidden': './src/components/overlay/hidden/hidden.vue'
+  }
+  const findings = withPackage(files, exportsMap, (dir) =>
+    measureContracts(dir, ['attrs-forwarding'])
+  )
+  assert.deepEqual(ids(findings), ['attrs-forwarding:panel'])
+})
+
+test('a compound with an injection key exports its context however it attaches its parts', () => {
+  const findings = withPackage(
+    {
+      'src/components/layout/resizable/resizable.vue': sfc('<div data-slot="resizable" />'),
+      'src/components/layout/resizable/injection-key.ts': 'export interface ResizableContext {}\n',
+      'src/components/layout/resizable/index.ts':
+        "import ResizableRoot from './resizable.vue'\nconst Resizable = ResizableRoot\nexport default Resizable\n"
+    },
+    { './resizable': './src/components/layout/resizable/index.ts' },
+    (dir) => measureContracts(dir, ['context-export'])
+  )
+  assert.deepEqual(ids(findings), ['context-export:resizable'])
 })
 
 test('action controls declare disabledReason', () => {
@@ -190,6 +275,29 @@ test('action controls declare disabledReason', () => {
     (dir) => measureContracts(dir, ['disabled-reason'])
   )
   assert.deepEqual(ids(findings), ['disabled-reason:icon-button'])
+})
+
+test('every action-folder control with a disabled prop declares disabledReason, selection controls excepted', () => {
+  const control = (name, body) =>
+    sfc(
+      `<button data-slot="${name}" />`,
+      `export interface ${name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}Props {\n  /** Disables it. */\n  disabled?: boolean\n}\nconst props = defineProps<${name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())}Props>()\n${body}`
+    )
+  const findings = withPackage(
+    {
+      'src/components/action/copy-button/copy-button.vue': control('copy-button', ''),
+      'src/components/action/toggle-group/toggle-group.vue': control(
+        'toggle-group',
+        'const model = defineModel<string>()'
+      )
+    },
+    {
+      './copy-button': './src/components/action/copy-button/copy-button.vue',
+      './toggle-group': './src/components/action/toggle-group/toggle-group.vue'
+    },
+    (dir) => measureContracts(dir, ['disabled-reason'])
+  )
+  assert.deepEqual(ids(findings), ['disabled-reason:copy-button'])
 })
 
 test('a list component takes the list as data and the whole state contract, across its parts', () => {

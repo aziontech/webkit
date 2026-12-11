@@ -7,7 +7,8 @@
   } from '@aziontech/ui/flow-diagram-root'
   import FlowDiagram from '@aziontech/ui/flow-diagram-root'
   import Subheader from '@aziontech/ui/subheader'
-  import { computed, onMounted, onScopeDispose, ref } from 'vue'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
+  import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
@@ -49,17 +50,7 @@
 
   const panelEl = ref<HTMLElement | null>(null)
 
-  const wide = ref(false)
-  let media: MediaQueryList | null = null
-  const onMediaChange = () => {
-    wide.value = Boolean(media?.matches)
-  }
-  onMounted(() => {
-    media = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
-    onMediaChange()
-    media?.addEventListener('change', onMediaChange)
-  })
-  onScopeDispose(() => media?.removeEventListener('change', onMediaChange))
+  const wide = useMediaQuery('(min-width: 64rem)')
   const orientation = computed<FlowDiagramOrientation>(() =>
     wide.value ? 'horizontal' : 'responsive'
   )

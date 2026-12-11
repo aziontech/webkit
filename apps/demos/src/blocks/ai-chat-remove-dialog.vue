@@ -3,11 +3,11 @@
   import { computed } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
-  import { sampleThreads } from './ai-chat.sample'
 
   const props = withDefaults(
     defineProps<{
-      conversationKey: string | null
+      /** The title of the conversation Delete removes; empty asks without a name. */
+      conversationTitle: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<AiChatCopy>
     }>(),
@@ -23,7 +23,7 @@
   const copy = computed<AiChatCopy>(() => ({ ...AI_CHAT_COPY, ...props.labels }))
 
   const title = computed(() => {
-    const name = sampleThreads.find((thread) => thread.id === props.conversationKey)?.title
+    const name = props.conversationTitle
     return name ? copy.value.deleteTitle(name) : copy.value.deleteUnnamedTitle
   })
 </script>

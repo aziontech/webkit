@@ -3,6 +3,7 @@ export const mapChart = {
   roleDescription: 'map',
   name: 'Name',
   value: 'Value',
+  reading: '{name}: {value}',
   summary: {
     one: '{count} place on the map, {total} in total.',
     other: '{count} places on the map, {total} in total.'

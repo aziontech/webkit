@@ -44,6 +44,16 @@
    "name": "DeploymentQueued",
    "summary": "A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and a not-started `EmptyState` in place of the steps, with no Phased or Complete switch.",
    "file": "blocks/detail/detail-deployment-logs/variants/deployment-queued.vue"
+  },
+  {
+   "name": "Loading",
+   "summary": "The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.",
+   "file": "blocks/detail/detail-deployment-logs/variants/loading.vue"
+  },
+  {
+   "name": "LoadError",
+   "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.",
+   "file": "blocks/detail/detail-deployment-logs/variants/load-error.vue"
   }
  ],
  "sfcFile": "blocks/detail/detail-deployment-logs/detail-deployment-logs.vue",

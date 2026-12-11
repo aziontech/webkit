@@ -120,7 +120,11 @@ a path written as not pinned yet waits on the roadmap item "pin the API v6 contr
 API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
 Each form ends in one create request, sent by the page that renders the block when the form
-submits; the block validates and shows the pending and failed states.
+submits; the block validates and shows the pending and failed states. The variant parts
+(`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same
+`loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
+`CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
+`cancel`; the variant files stand in for the request and its toast.
 
 | Variant / event           | API v6 (per the review)                   | Method                      |
 | ------------------------- | ----------------------------------------- | --------------------------- |
@@ -163,6 +167,7 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `lib/page-copy.ts`; pass `labels` with any key (`{ createDomain: 'Criar domínio' }`) to replace it. The CreateZone, CreateOrganization, CreatePurge and CreateService forms take the same `labels`.
+- **Point the links at your routes:** `home-href` (default `/home`) sets the Home crumb of every form, and `list-href` the module crumb of CreateZone (`/edge-dns`) and CreateService (`/services`); the block links nowhere else.
 - **Title and breadcrumb:** the create label, verb first in sentence case, e.g. "Create domain". Identical to the button that opened the page.
 - **Description:** one sentence on what the resource is, e.g. "A domain holds the DNS records that answer authoritatively for a hostname."
 - **Section titles:** the domain, not the widget, e.g. "General", "Target", "Delivery settings", "Advanced".
@@ -206,8 +211,8 @@ A create route with no create endpoint, or no form the API can fill, has no guid
 
 - `Default` — primary (the files below)
 - `CreateZone` — Create zone after importing a zone file: Import sits in the bar's leading slot (pasting a zone file into Domain name does the same), Name and Domain name take the zone origin, and a Records section lists each imported record with its type Tag, value and TTL, a Remove per row and a Discard import action in the card footer. The SOA and the nameservers are never imported; each import and failure confirms in a toast, and each Remove and Discard import in a toast with Undo. The Records section previews the first 50 records with an 'and N more' line, and a re-import skips records already listed.
-- `CreateOrganization` — Create organization: General with Name and a Mark picked from six compact RadioGroup card colors (three per row on a phone, one row of six from the small breakpoint) built from semantic tokens, each a marble Avatar seeded by the name, and an In the header preview that follows the name and the color; an Owner row with the signed-in user's Avatar and Owner and Active Tags; First workspace with its name prefilled; and a collapsed Advanced section of Selects. A name already in use is invalid on submit; Save shows its loading state and confirms in a success toast, and a failed request raises an error toast with Retry.
-- `CreatePurge` — Create purge: a Target section whose wide row chooses the Purge type with RadioGroup choice cards (the purge always evicts from the cache layer, the one layer API v6 offers), an Arguments section whose monospace Textarea follows the chosen type, a warning Alert, and a bar with only Cancel and Purge, which shows its loading state and confirms in a toast (or an error toast with Retry).
+- `CreateOrganization` — Create organization: General with Name and a Mark picked from six compact RadioGroup card colors (three per row on a phone, one row of six from the small breakpoint) built from semantic tokens, each a marble Avatar seeded by the name, and an In the header preview that follows the name and the color; an Owner row with the signed-in user's Avatar and Owner and Active Tags; First workspace with its name prefilled; and a collapsed Advanced section of Selects. A name already in use is invalid on submit; Save shows its loading state and confirms in a success toast, and a failed request shows the danger Alert with Retry under the page title, keeping the values.
+- `CreatePurge` — Create purge: a Target section whose wide row chooses the Purge type with RadioGroup choice cards (the purge always evicts from the cache layer, the one layer API v6 offers), an Arguments section whose monospace Textarea follows the chosen type, a warning Alert, and a bar with only Cancel and Purge, which shows its loading state and confirms in a toast; a failed request shows the danger Alert with Retry under the page title, keeping the values.
 - `CreateService` — A long create, Create service, under a small PageHeader, in five groups of Item rows (General, Delivery settings, Origins, Cache expiration policies and Debug rules, each under an h2) under the centred commit card with Cancel and Save: Name and Address empty, HTTP port 80 preselected, HTTPS ports disabled until a protocol with HTTPS is chosen, and the host header prefilled with ${host}.
 - `RequiredFields` — Create service after Save on the empty form: Name and Address turn invalid with This field is required. under them, and typing into either clears its own error.
 

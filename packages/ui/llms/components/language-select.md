@@ -46,7 +46,7 @@
 | `disabled` | `boolean` | `false` | false | Disables the trigger and keeps the list closed. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the trigger when no Field labels it. Empty uses the locale catalog (`Language`). |
 | `searchPlaceholder` | `string` | `''` | false | Placeholder and accessible name of the search box. Empty uses the locale catalog (`Search language`). |
-| `emptyTitle` | `string` | `''` | false | Shown in the list when no language matches the search. Empty uses the locale catalog (`No language found.`). |
+| `noMatch` | `string` | `''` | false | Shown in the list when no language matches the search, or when `options` is empty. Empty uses the locale catalog (`No language found.`). |
 | `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
 
 ## v-model
@@ -67,7 +67,7 @@
 - An empty `options` array: the trigger still opens, and the list shows only the empty line (`No language found.`).
 - Each row shows the round flag and the language name; the picked row carries the Select's check mark. The tag is not shown; the search still matches it.
 - Search shows only past 7 options (F12-PV-5, rule 3 of `azion-ui-ux-heuristics`: more than 7 options turns search on, 7 or fewer hides it). With 7 or fewer the list is a plain `Select` list: no search box, the selected option (else the first) takes focus on open, and typing jumps to the option whose name starts with the typed text, as in `Select`. The built-in three languages open without search.
-- Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the empty line as a `role="status"`.
+- Search (more than 7 options): typing in the open list filters by the language name, its tag, its country code, and its name in English and in the active locale (`Intl.DisplayNames`), accent-insensitive. No match shows the `noMatch` line through `SelectContent`'s list state (`ListState`), announced by the page's one announcer, never by an own `role="status"` node.
 - The flag sprite (`src/images/country-flags.webp`, shared with `phone-input`) loads with a dynamic `import()` after mount in the browser; until it arrives the flag boxes stay blank.
 
 ## Accessibility
@@ -95,7 +95,7 @@
 | ------------------------ | -------------------- | -------------------------- |
 | `languageSelect.label`   | `Language`           | `placeholder`, `ariaLabel` |
 | `languageSelect.search`  | `Search language`    | `searchPlaceholder`        |
-| `languageSelect.noMatch` | `No language found.` | `emptyTitle`               |
+| `languageSelect.noMatch` | `No language found.` | `noMatch`                  |
 
 - Formatting: `Intl.DisplayNames` (type `language`) in English and in the active locale, for search keywords only; option labels are never translated, since a language is named in itself.
 

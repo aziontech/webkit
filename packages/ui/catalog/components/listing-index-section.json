@@ -78,6 +78,13 @@
    "doc": "Accessible name of the search field."
   },
   {
+   "name": "defaultQuery",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Seeds the search field on first render; the visitor can edit or clear it like a typed search."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",

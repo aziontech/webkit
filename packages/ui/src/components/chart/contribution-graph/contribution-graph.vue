@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
@@ -135,10 +135,14 @@
   })
 
   const announcement = computed(() => {
-    if (props.loading || hasError.value) return ''
+    if (props.loading) return t('contributionGraph.loading')
+    if (hasError.value) return ''
     return selectedIndex.value >= 0 ? (dayLabels.value[selectedIndex.value] ?? '') : ''
   })
   watch(announcement, (text) => announce(text))
+  onMounted(() => {
+    if (props.loading) announce(t('contributionGraph.loading'))
+  })
 
   function onGridPointer(event: globalThis.PointerEvent | globalThis.FocusEvent) {
     const cell =
@@ -256,11 +260,6 @@
         height="9rem"
         :data-testid="`${testId}__loading`"
       />
-      <span
-        role="status"
-        class="sr-only"
-        >{{ t('contributionGraph.loading') }}</span
-      >
     </template>
     <div
       v-else-if="hasError || isEmpty"

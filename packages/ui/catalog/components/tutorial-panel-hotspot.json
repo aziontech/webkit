@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "hotspotId",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Matches the `hotspotId` of a tutorial step; the marker shows while that step's tutorial runs."
+  },
+  {
+   "name": "side",
+   "type": "TutorialPanelHotspotSide",
+   "default": "'end'",
+   "required": "false",
+   "doc": "Which side of the wrapped control the marker sits on, in reading direction."
+  }
+ ]
+}

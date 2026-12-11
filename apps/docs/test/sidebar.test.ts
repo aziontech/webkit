@@ -150,10 +150,10 @@ test('a page with children is a drill row whose level opens with that page', () 
 
 test('every page sits in its own sidebar, with the level that holds it open', () => {
   for (const route of ROUTES) {
-    const { activeId, path, groups } = tree(route)
+    const { activeKey, path, groups } = tree(route)
     if (route === '/ai') continue
-    assert.equal(activeId, route, `${route} is the active row`)
-    const top = rows(groups).find((node) => node.id === activeId)
+    assert.equal(activeKey, route, `${route} is the active row`)
+    const top = rows(groups).find((node) => node.id === activeKey)
     if (top) {
       assert.deepEqual(path, [], `${route} sits on level 1`)
       continue

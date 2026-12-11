@@ -58,6 +58,33 @@ describe('detail/detail-customer', () => {
     )
   })
 
+  it('disables Edit, Merge and Delete with the reasons it is given and still exports', async () => {
+    const view = render(DetailCustomer, {
+      props: {
+        editDisabledReason: 'Editing customers is coming soon.',
+        mergeDisabledReason: 'Merging customers is coming soon.',
+        deleteDisabledReason: 'Deleting customers is coming soon.'
+      }
+    })
+    const edit = screen.getByRole('button', { name: 'Edit' })
+    expect(edit).toHaveAttribute('aria-disabled', 'true')
+    expect(edit).toHaveAttribute('title', 'Editing customers is coming soon.')
+    await fireEvent.click(edit)
+    expect(view.emitted('edit')).toBeUndefined()
+    await fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    const merge = await screen.findByRole('menuitem', { name: /^Merge customer/ })
+    expect(merge).toHaveAttribute('title', 'Merging customers is coming soon.')
+    const remove = screen.getByRole('menuitem', { name: /^Delete customer/ })
+    expect(remove).toHaveAttribute('aria-disabled', 'true')
+    expect(remove).toHaveAttribute('title', 'Deleting customers is coming soon.')
+    await fireEvent.click(remove)
+    expect(view.emitted('customer-action')).toBeUndefined()
+    await fireEvent.click(screen.getByRole('menuitem', { name: 'Export data' }))
+    await waitFor(() =>
+      expect((view.emitted('customer-action') as [Event, string][])[0][1]).toBe('export')
+    )
+  })
+
   it('opens a ticket from its subject and gives every row its status, priority and deadline', async () => {
     const view = render(DetailCustomer)
     const table = screen.getByRole('table')

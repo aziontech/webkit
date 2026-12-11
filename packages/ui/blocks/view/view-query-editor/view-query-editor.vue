@@ -9,6 +9,7 @@
   import { computed, onMounted, ref, watch } from 'vue'
 
   import { useQueryEditorDeletes } from './composables/use-query-editor-deletes'
+  import { useQueryEditorHistory } from './composables/use-query-editor-history'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
@@ -73,6 +74,14 @@
     defaultSearch?: string
     /** The row filter the Data view opens with. */
     defaultRowFilter?: string
+    /** Why creating a table is unavailable; set, Create table stays focusable, disabled, with this text as its reason. */
+    createTableDisabledReason?: string
+    /** Why inserting a row is unavailable; set, Insert stays focusable, disabled, with this text as its reason. */
+    insertRowDisabledReason?: string
+    /** Why importing a CSV file is unavailable; set, Import stays focusable, disabled, with this text as its reason, and a dropped file is ignored. */
+    importCsvDisabledReason?: string
+    /** Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. */
+    addColumnDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: QueryEditorLabels
   }
@@ -92,6 +101,10 @@
     defaultTemplatesOpen: false,
     defaultSearch: '',
     defaultRowFilter: '',
+    createTableDisabledReason: '',
+    insertRowDisabledReason: '',
+    importCsvDisabledReason: '',
+    addColumnDisabledReason: '',
     labels: () => ({})
   })
 
@@ -182,16 +195,8 @@
     rows: (event, table, rows) => emit('delete-rows', event, { table, rows })
   })
 
-  const historySource = computed<QueryEditorHistoryEntry[]>(
+  const { historyList, removeHistory } = useQueryEditorHistory(
     () => props.history ?? (props.loading || props.error ? [] : sampleHistory)
-  )
-  const historyList = ref<QueryEditorHistoryEntry[]>([])
-  watch(
-    historySource,
-    (next) => {
-      historyList.value = [...next]
-    },
-    { immediate: true }
   )
   const running = computed(() => props.running)
   const templatesOpen = ref(props.defaultTemplatesOpen)
@@ -207,11 +212,6 @@
     editorSql.value = item.sql
     activeTab.value = 'editor'
   }
-  const deleteHistory = (event: Event, item: QueryEditorHistoryEntry) => {
-    historyList.value = historyList.value.filter((entry) => entry.id !== item.id)
-    emit('delete-query', event, item)
-  }
-
   const resultStatus = computed(() => {
     if (running.value) return copy.value.runningQuery
     if (!results.value) return ''
@@ -237,7 +237,8 @@
       runQuery(event)
       return
     }
-    deleteHistory(event, item)
+    removeHistory(item.id)
+    emit('delete-query', event, item)
   }
   const downloadResults = (event: MouseEvent) => {
     if (results.value) emit('download-results', event, results.value)
@@ -277,6 +278,7 @@
           :loading="loading"
           :unavailable="tablesUnavailable"
           :default-search="defaultSearch"
+          :create-table-disabled-reason="createTableDisabledReason"
           :labels="labels"
           @select="selectTable"
           @table-action="onTableAction"
@@ -288,6 +290,7 @@
           <NoTablesState
             v-if="!selectedTable"
             :unavailable-reason="tablesUnavailableReason"
+            :create-table-disabled-reason="createTableDisabledReason"
             :labels="labels"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
             @open-editor="activeTab = 'editor'"
@@ -338,6 +341,8 @@
               :loading="loading"
               :error="error"
               :default-filter="defaultRowFilter"
+              :insert-row-disabled-reason="insertRowDisabledReason"
+              :import-csv-disabled-reason="importCsvDisabledReason"
               :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
               @retry="(event: MouseEvent) => emit('retry', event)"
@@ -354,6 +359,7 @@
             <TableDefinition
               v-else
               :table="selectedTable"
+              :add-column-disabled-reason="addColumnDisabledReason"
               :labels="labels"
               @add-column="
                 (event: MouseEvent, table: QueryEditorTable) => emit('add-column', event, table)

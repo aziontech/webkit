@@ -180,6 +180,7 @@
 
 <template>
   <article
+    data-slot="chat-message"
     v-bind="$attrs"
     :aria-label="accessibleName"
     :aria-busy="busy || undefined"

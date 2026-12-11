@@ -11,6 +11,7 @@ import {
   sampleDeployments as environmentDeployments,
   sampleEnvironment
 } from '../blocks/detail-environment.sample'
+import type { EnvironmentDeploymentStatus } from '../blocks/detail-environment.vue'
 import {
   application,
   applicationDeployments,
@@ -42,6 +43,14 @@ const APPLICATION_STATUS: Record<string, Deployment['status']> = {
   Building: 'Building'
 }
 
+const ENVIRONMENT_STATUS: Record<EnvironmentDeploymentStatus, Deployment['status']> = {
+  success: 'Ready',
+  running: 'Building',
+  pending: 'Queued',
+  error: 'Failed',
+  canceled: 'Canceled'
+}
+
 const activeVersion = resourceVersions.find((row) => row.state === 'active')
 
 const linkedDeployments: Deployment[] = [
@@ -71,6 +80,7 @@ const linkedDeployments: Deployment[] = [
   })),
   ...environmentDeployments.map((row) => ({
     ...row,
+    status: ENVIRONMENT_STATUS[row.status],
     project: sampleEnvironment.service.name,
     projectId: sampleEnvironment.service.id,
     environment: sampleEnvironment.name.charAt(0).toUpperCase() + sampleEnvironment.name.slice(1)
@@ -81,6 +91,34 @@ const deployments = ref<Deployment[]>([
   ...sampleDeployments.map((row) => ({ ...row })),
   ...linkedDeployments.filter((row) => !sampleDeployments.some((own) => own.id === row.id))
 ])
+
+export function listDeployments(): Deployment[] {
+  return deployments.value
+}
+
+export function redeployDeployment(source: Deployment): Deployment {
+  const nextId = Math.max(...deployments.value.map((row) => Number(row.id) || 0)) + 1
+  const queued: Deployment = {
+    ...source,
+    id: String(nextId),
+    current: false,
+    status: 'Queued',
+    duration: '',
+    deployedAt: new Date()
+  }
+  deployments.value = [queued, ...deployments.value]
+  return queued
+}
+
+export function promoteDeployment(promoted: Deployment) {
+  deployments.value = deployments.value.map((row) => {
+    if (row.id === promoted.id) return { ...row, environment: 'Production', current: true }
+    if (row.project === promoted.project && row.environment === 'Production') {
+      return { ...row, current: false }
+    }
+    return row
+  })
+}
 
 export function findDeployment(id: unknown): Deployment | undefined {
   return deployments.value.find((row) => row.id === String(id))

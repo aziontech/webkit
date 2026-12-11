@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "type",
+   "type": "ChartAxisType",
+   "default": "—",
+   "required": "true",
+   "doc": "Which axis this is: the category axis or the value axis, by orientation."
+  },
+  {
+   "name": "ticks",
+   "type": "number",
+   "default": "6",
+   "required": "false",
+   "doc": "The most category labels drawn; the rest are thinned."
+  }
+ ]
+}

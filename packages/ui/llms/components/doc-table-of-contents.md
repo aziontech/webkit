@@ -19,7 +19,7 @@
 
 ## Don’t
 
-- Expecting it to track scroll. It is presentation only: `activeId` is a prop, because the page owns the scroll container and therefore owns which heading is active.
+- Expecting it to track scroll. It is presentation only: `activeKey` is a prop, because the page owns the scroll container and therefore owns which heading is active.
 - For navigation _between_ pages — that is `DocPreviousNext` at the foot, or the sidebar.
 - For an outline deeper than a couple of levels; the indent is legible for two, not for five.
 - Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
@@ -35,7 +35,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `DocTableOfContentsItem[]` | `[]` | false | The headings, in document order. |
-| `activeId` | `string` | `''` | false | The id of the heading currently in view. |
+| `activeKey` | `string` | `''` | false | The id of the heading currently in view. |
 | `title` | `string` | `''` | false | The rail's own heading. Empty uses the locale catalog (`On this page`). |
 | `groups` | `DocTableOfContentsGroup[]` | `[]` | false | Complementary groups rendered below the outline, in order. |
 

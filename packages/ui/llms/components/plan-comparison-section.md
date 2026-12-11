@@ -48,7 +48,7 @@
 - Visual states: `default`
 - The highlighted plan carries the accent bar and the secondary button; the others carry an outlined button
 - Below the large breakpoint only the picked plan's column shows (`data-folded` on the others); the picker opens on the highlighted plan, or the first
-- Picker search: the picker's list carries a search field that narrows the plans by name; with no match it shows a `role="status"` line from the locale catalog (`No results found.`); the query clears each time the list opens or closes
+- Picker search: the picker's list carries a search field that narrows the plans by name; with no match the select panel shows its no-match state (`SelectContent` `noMatch`, drawn by `ListState` outside the listbox and spoken through the page announcer) with the locale catalog's `No results found.`; the query clears each time the list opens or closes
 - Cells: an included cell is a `az az-circle-check` mark and a not-included cell an `az az-circle-minus` mark, each with a tooltip of its label on hover and the same label as `sr-only` text
 - Hint: a row with `hint` ends its label with a `hint` glyph, 4px after the last word and on its line, that opens the hint as a short note
 - Closing rule: when neither the last band nor the table carries a closing link, the last row draws a bottom rule (`data-closing`) so the table never ends open
@@ -63,7 +63,7 @@
 
 - Visible focus: owned by the composed `select`, `input`, `button`, `hint` and `link`.
 - Keyboard map: `Tab` reaches the picker (below `lg`), each plan button, each hint glyph and the closing link; the picker's keyboard map is `select`'s and its search field takes typing while the list is open; `Enter` or `Space` on a hint glyph opens its note and `Escape` closes it, returning focus to the glyph (`hint`'s map).
-- ARIA: the table carries a `caption`, `scope="col"` plan heads, a `scope="rowgroup"` head opening each band `tbody` and each category `tbody`, and a `scope="row"` head per feature, so each value is announced with its row and plan. The included and not-included marks are `aria-hidden` and carry their label as `sr-only` text (the tooltip repeats it for pointer users); each hint glyph is named `About <label>` from the locale catalog; the picker's search field is named `Search <picker name>` and its no-match line is a `status`; the accent bar is decorative; the plan names stay readable to screen readers below `lg`.
+- ARIA: the table carries a `caption`, `scope="col"` plan heads, a `scope="rowgroup"` head opening each band `tbody` and each category `tbody`, and a `scope="row"` head per feature, so each value is announced with its row and plan. The included and not-included marks are `aria-hidden` and carry their label as `sr-only` text (the tooltip repeats it for pointer users); each hint glyph is named `About <label>` from the locale catalog; the picker's search field is named `Search <picker name>` and its no-match state sits outside the listbox and is spoken through the page announcer; the accent bar is decorative; the plan names stay readable to screen readers below `lg`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text colours are the tokens above.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the composed controls carry their own reduced-motion fallback; this band adds no motion.
 - Touch target ≥40×40 px — the plan buttons and the picker are `large`.

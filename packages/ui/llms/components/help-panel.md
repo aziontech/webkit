@@ -114,6 +114,7 @@ inside the package): `skeleton` (root, `loading`), `divider` (`Links`).
 
 - Visual states: `default`, `loading`
 - `data-loading` on the root mirrors the `loading` prop
+- `data-slot="help-panel"` on the root (each part carries its own name), so an app can style any part from outside
 - No `data-state` — the panel has no open/closed state (the host owns it)
 - No `data-disabled` — nothing in the panel is interactive on its own; interactive content (`Link`, `Button`) is composed by the consumer and carries its own states
 

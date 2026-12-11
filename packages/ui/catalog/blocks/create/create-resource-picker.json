@@ -7,7 +7,7 @@
   },
   {
    "name": "Loading",
-   "summary": "Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the load button spins.",
+   "summary": "Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the Load more button spins.",
    "file": "blocks/create/create-resource-picker/variants/loading.vue"
   },
   {

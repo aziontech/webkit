@@ -27,7 +27,7 @@ export const sampleDeployments: EnvironmentDeployment[] = [
   {
     id: 'dpl-7731',
     version: 'AZ4K9QPL',
-    status: 'Building',
+    status: 'running',
     current: false,
     duration: '',
     author: 'Sam Lee',
@@ -36,7 +36,7 @@ export const sampleDeployments: EnvironmentDeployment[] = [
   {
     id: 'dpl-7724',
     version: 'AZ4K2MNB',
-    status: 'Ready',
+    status: 'success',
     current: true,
     duration: '1m 48s',
     author: 'Priya Patel',
@@ -45,7 +45,7 @@ export const sampleDeployments: EnvironmentDeployment[] = [
   {
     id: 'dpl-7719',
     version: 'AZ4JX7RC',
-    status: 'Failed',
+    status: 'error',
     current: false,
     duration: '42s',
     author: 'Priya Patel',
@@ -54,7 +54,7 @@ export const sampleDeployments: EnvironmentDeployment[] = [
   {
     id: 'dpl-7702',
     version: 'AZ4JQ3TD',
-    status: 'Ready',
+    status: 'success',
     current: false,
     duration: '1m 55s',
     author: 'Alex Morgan',
@@ -67,12 +67,12 @@ export const sampleDomains: EnvironmentDomain[] = [
     id: 'dom-501',
     name: 'staging.example.com',
     certificate: 'Azion managed (Let’s Encrypt)',
-    status: 'Active'
+    status: 'active'
   },
   {
     id: 'dom-502',
     name: 'qa.example.com',
     certificate: 'acme-wildcard-2026',
-    status: 'Pending validation'
+    status: 'pending'
   }
 ]

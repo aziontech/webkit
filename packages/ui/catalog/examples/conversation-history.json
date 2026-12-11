@@ -12,7 +12,7 @@
   },
   {
    "name": "Error",
-   "summary": "`error` holds the message of a failed load: the rows give way to a danger line with the message, announced as an alert and kept apart from the empty and no-match notes, and a Try again button that emits `retry` when the app listens to it.",
+   "summary": "`error` holds the message of a failed load: the rows give way to a danger line with the message, spoken through the page announcer and kept apart from the empty and no-match notes, and a Try again button that emits `retry` when the app listens to it.",
    "file": "examples/conversation-history/error.vue"
   }
  ]

@@ -64,14 +64,14 @@ const mount = (withAccessRules: boolean) =>
             ConsoleLayout,
             {
               navigation: navigation(withAccessRules),
-              activeId: withAccessRules ? 'access-rules' : 'policies',
+              activeKey: withAccessRules ? 'access-rules' : 'policies',
               breadcrumbs: [{ label: 'Policies', href: '/policies' }, { label: 'acme-default' }]
             },
             {
               default: () =>
                 h(SidebarMenu, {
                   groups: pageGroups,
-                  activeId: 'access-rules',
+                  activeKey: 'access-rules',
                   'aria-label': 'Private access'
                 })
             }

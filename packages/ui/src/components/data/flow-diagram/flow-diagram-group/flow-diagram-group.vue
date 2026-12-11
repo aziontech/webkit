@@ -21,6 +21,12 @@
   }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'flow-diagram-group'
@@ -29,6 +35,7 @@
 
 <template>
   <li
+    v-bind="passthroughAttrs"
     data-slot="flow-diagram-group"
     :data-testid="testId"
     class="flex flex-col"

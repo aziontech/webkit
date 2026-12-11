@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/state/state-project-intake/state-project-intake.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-project-intake")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [FileDropzone](../../components/file-dropzone.md), [UploadProgress](../../components/upload-progress.md), `use-file-picker`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [FileDropzone](../../components/file-dropzone.md), [UploadProgress](../../components/upload-progress.md), `use-file-picker`, `use-focus-trap`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-motion-polish`
 
 ## Asked as
@@ -114,6 +114,8 @@ Keep `uploads` `undefined` until the first file arrives, so the drop target show
 
 - The drop target names itself through its title and description; the choose buttons are the keyboard and screen reader path, and the number of received files is announced once.
 - `UploadProgress` announces the transfer summary in its own status region, without stealing focus; the overlay itself is not a live region, so rows changing are not re-announced.
+- When the overlay replaces the drop target, focus moves to its heading and Tab stays inside the overlay, so no control of the covered page is reachable behind it. An overlay already showing when the page loads takes no focus.
+- Counts read in the singular for one file (`1 file received.`, `1 file, 2 kB`) and are formatted with `formatNumber` from `useLocale`.
 - Each row says its status in words; glyphs are decorative.
 - Every fade and the row advance honour `prefers-reduced-motion`.
 

@@ -5,7 +5,7 @@
    "type": "BarListItem[]",
    "default": "[]",
    "required": "false",
-   "doc": "Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with `href` renders as a link."
+   "doc": "Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with a safe `href` renders as a link; a rejected one (`javascript:`) counts as no `href`."
   },
   {
    "name": "sort",

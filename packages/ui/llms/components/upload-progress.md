@@ -65,14 +65,14 @@
 
 ## States
 
-- Root `data-status`: `running` (some file pending or running) | `success` (all finished, none failed) | `error` (all finished, at least one error).
+- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed) | `error` (all finished, at least one error).
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
 ## Accessibility
 
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
-- The header text is mirrored in a visually hidden `role="status"` region (polite), so each file finishing and the final outcome are announced; percentages are not announced.
+- Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
 - Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Retry failed and Close, then each row's Cancel or Retry. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
@@ -87,27 +87,28 @@
 
 ## Internationalization
 
-| Key                           | English source                                 | Override prop |
-| ----------------------------- | ---------------------------------------------- | ------------- |
-| `uploadProgress.label`        | File transfers                                 | —             |
-| `uploadProgress.uploading`    | `Uploading {done} of {count} file(s)` (plural) | `title`       |
-| `uploadProgress.moving`       | `Moving {done} of {count} file(s)` (plural)    | `title`       |
-| `uploadProgress.deleting`     | `Deleting {done} of {count} file(s)` (plural)  | `title`       |
-| `uploadProgress.uploaded`     | `{count} file(s) uploaded` (plural)            | `title`       |
-| `uploadProgress.moved`        | `{count} file(s) moved` (plural)               | `title`       |
-| `uploadProgress.deleted`      | `{count} file(s) deleted` (plural)             | `title`       |
-| `uploadProgress.failed`       | `{count} failed` (plural)                      | —             |
-| `uploadProgress.queued`       | Waiting                                        | —             |
-| `uploadProgress.done`         | Done                                           | —             |
-| `uploadProgress.canceled`     | Canceled                                       | —             |
-| `uploadProgress.cancelAll`    | Cancel all                                     | —             |
-| `uploadProgress.cancelItem`   | Cancel {name}                                  | —             |
-| `uploadProgress.retryItem`    | Retry {name}                                   | —             |
-| `uploadProgress.retryFailed`  | Retry failed                                   | —             |
-| `uploadProgress.close`        | Close                                          | —             |
-| `uploadProgress.expand`       | Show files                                     | —             |
-| `uploadProgress.collapse`     | Hide files                                     | —             |
-| `uploadProgress.itemProgress` | {name} progress                                | —             |
+| Key                                  | English source                                 | Override prop |
+| ------------------------------------ | ---------------------------------------------- | ------------- |
+| `uploadProgress.label`               | File transfers                                 | —             |
+| `uploadProgress.uploading`           | `Uploading {done} of {count} file(s)` (plural) | `title`       |
+| `uploadProgress.moving`              | `Moving {done} of {count} file(s)` (plural)    | `title`       |
+| `uploadProgress.deleting`            | `Deleting {done} of {count} file(s)` (plural)  | `title`       |
+| `uploadProgress.uploaded`            | `{count} file(s) uploaded` (plural)            | `title`       |
+| `uploadProgress.moved`               | `{count} file(s) moved` (plural)               | `title`       |
+| `uploadProgress.deleted`             | `{count} file(s) deleted` (plural)             | `title`       |
+| `uploadProgress.failed`              | `{count} failed` (plural)                      | —             |
+| `uploadProgress.queued`              | Waiting                                        | —             |
+| `uploadProgress.done`                | Done                                           | —             |
+| `uploadProgress.canceled`            | Canceled                                       | —             |
+| `uploadProgress.cancelAll`           | Cancel all                                     | —             |
+| `uploadProgress.cancelItem`          | Cancel {name}                                  | —             |
+| `uploadProgress.retryItem`           | Retry {name}                                   | —             |
+| `uploadProgress.retryFailed`         | Retry failed                                   | —             |
+| `uploadProgress.close`               | Close                                          | —             |
+| `uploadProgress.expand`              | Show files                                     | —             |
+| `uploadProgress.collapse`            | Hide files                                     | —             |
+| `uploadProgress.itemProgress`        | {name} progress                                | —             |
+| `uploadProgress.outcomeWithFailures` | {outcome}, {failures}                          | —             |
 
 - Formatting: sizes with `formatFileSize`, percentages with `formatNumber` (`style: 'percent'`), plural rules with `Intl.PluralRules`, all from `useLocale`.
 

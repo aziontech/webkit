@@ -43,14 +43,14 @@
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link); a story cell has only `default`, its `link` carrying its own states
+- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link, the shared `linkedCell` of R1-N2-5: a `var(--bg-hover)` wash over its fill on hover and keyboard focus, and the inset ring; the `primary` tile darkens with `brightness-90` instead of the wash); a story cell has only `default`, its `link` carrying its own states
 - `data-cell` (`story` or `logo`), `data-span` and `data-rows` on every grid cell; `data-fill` on every cell face drives its fill; every mark is a `ThirdPartyLogo` with `data-treatment` and `data-variant` for its ink and `data-stacked` for a stacked lockup; `data-lead` sets the larger text of the first story (from `stories`) or of a story spanning two columns (from `cells`)
 - Empty: when `cells`, `stories` and `logos` are all empty the band renders nothing
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
 
 ## Accessibility
 
-- Visible focus: every mark cell is a link with `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`; the story link is a `link` with its own ring.
+- Visible focus: every mark cell is a link with the inset focus ring (`focus-ring-inset`, `var(--ring-color)`) and the hover wash while focused; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.

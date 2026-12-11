@@ -1,0 +1,33 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "fields",
+   "type": "TableFilterField[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Fields to filter on (id, label, value type, allowed operators, select options); `FilterMenu.ChipGroup` labels its chips with them."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Trigger text of the menu, accessible name of the property filter. Empty uses the locale catalog."
+  },
+  {
+   "name": "type",
+   "type": "TableFilterType",
+   "default": "'menu'",
+   "required": "false",
+   "doc": "`menu` hosts FilterMenu (facets picked from known values); `property` hosts PropertyFilter (typed conditions with operators)."
+  },
+  {
+   "name": "modelValue",
+   "type": "TableAppliedFilter[]",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

@@ -343,7 +343,9 @@
           <span
             v-if="label || status"
             class="line-clamp-2 text-body-sm text-(--text-muted)"
-            >{{ status && label ? `${label}, ${status}` : label || status }}</span
+            >{{
+              status && label ? t('gaugeChart.labelWithStatus', { label, status }) : label || status
+            }}</span
           >
         </slot>
       </div>

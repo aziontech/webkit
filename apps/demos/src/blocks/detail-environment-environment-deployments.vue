@@ -11,7 +11,7 @@
   import { computed } from 'vue'
 
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from './detail-environment.environment-copy'
-  import { DEPLOYMENT_STATUS } from './detail-environment.environment-vocabulary'
+  import { DEPLOYMENT_STATUS, deploymentStatusLabel } from './detail-environment.environment-vocabulary'
   import type {
     EnvironmentDeployment,
     EnvironmentDeploymentStatus
@@ -123,7 +123,7 @@
               <StatusIndicator
                 :severity="DEPLOYMENT_STATUS[row.status as EnvironmentDeploymentStatus].severity"
                 :loading="DEPLOYMENT_STATUS[row.status as EnvironmentDeploymentStatus].loading"
-                :label="row.status"
+                :label="deploymentStatusLabel(copy, row.status as EnvironmentDeploymentStatus)"
               />
               <bdi
                 v-if="row.duration"

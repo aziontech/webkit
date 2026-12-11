@@ -40,14 +40,14 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "The white button of the band, under the headline; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent."
+   "doc": "The white button of the band, under the headline; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent."
   },
   {
    "name": "secondaryAction",
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "The outlined button of the band, beside the primary one; `{ label, href, trailing? }`. Omitted when absent."
+   "doc": "The outlined button of the band, beside the primary one; `{ label, href, trailing?, target? }`. Omitted when absent."
   },
   {
    "name": "command",

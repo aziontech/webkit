@@ -25,7 +25,7 @@
   <ConsoleLayoutRoot
     v-model:navigation-open="navigationOpen"
     :navigation="navigation"
-    active-id="workloads"
+    active-key="workloads"
     @search-select="onSearchSelect"
   >
     <template #search>

@@ -63,6 +63,15 @@ describe('detail/detail-ticket block', () => {
     })
   })
 
+  it('shows the Command Enter key on the Send button itself and names it there', () => {
+    const view = render(DetailTicket, {
+      props: { draft: draft('The new certificate is live.'), 'onUpdate:draft': () => undefined }
+    })
+    const send = view.getByRole('button', { name: 'Send' })
+    expect(send.getAttribute('aria-keyshortcuts')).toBeTruthy()
+    expect(send.querySelector('[data-testid="composer-footer__send-key"]')).not.toBeNull()
+  })
+
   it('switches the composer to Internal note and says it is private in words', async () => {
     const view = render(DetailTicket)
     await fireEvent.click(view.getByRole('radio', { name: 'Internal note' }))

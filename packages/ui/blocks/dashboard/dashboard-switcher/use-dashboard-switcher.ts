@@ -1,6 +1,7 @@
 import { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
 import { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
 import { useLocale } from '@aziontech/ui/use-locale'
+import { formatBytes } from '@aziontech/ui/utils/format-bytes'
 import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
@@ -110,7 +111,7 @@ export function useDashboardSwitcher(
   const quarters = computed(() => quartersOf(copy()))
   const filterFields = computed(() => filterFieldsOf(copy()))
 
-  const { formatNumber } = useLocale()
+  const { formatNumber, locale } = useLocale()
   const fixed = (value: number, digits: number) =>
     formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
@@ -119,16 +120,7 @@ export function useDashboardSwitcher(
 
   const formatters: DashboardSwitcherFormatters = {
     count: formatCount,
-    bytes: (value) => {
-      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
-      let scaled = value
-      let unit = 0
-      while (scaled >= 1000 && unit < units.length - 1) {
-        scaled /= 1000
-        unit += 1
-      }
-      return `${fixed(scaled, scaled >= 100 ? 0 : 1)} ${units[unit]}`
-    },
+    bytes: (value) => formatBytes(value, locale.value),
     ms: (value) => `${Math.round(value)} ms`,
     percent: (value) => `${fixed(value, value < 1 ? 2 : 1)}%`,
     usd: (value) =>

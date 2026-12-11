@@ -22,7 +22,7 @@
   },
   {
    "name": "PaymentMethods",
-   "summary": "The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) are wired.",
+   "summary": "The Payment methods tab: Payment information with Update, then the cards with the default one tagged; Set as default and Remove (after confirmation) emit, and their toasts wait for the app's `pending` and `actionError`.",
    "file": "blocks/account/account-billing/variants/payment-methods.vue"
   }
  ],

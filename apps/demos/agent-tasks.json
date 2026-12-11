@@ -233,6 +233,17 @@
         "click button \"Install\"",
         "expect text \"Waiting Room is installed on docs.\""
       ]
+    },
+    {
+      "id": "billing-upgrade",
+      "flow": "billing → change plan → upgrade",
+      "path": "/app/settings/billing",
+      "steps": [
+        "click button \"Change plan\"",
+        "click button \"Continue with Pro\"",
+        "click button \"Upgrade\"",
+        "expect text \"The account was upgraded to Pro.\""
+      ]
     }
   ]
 }

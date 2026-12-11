@@ -51,6 +51,8 @@ export interface UseTopologyStagingOptions {
   dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
+  /** Sends the staged changes to the deployment API; the bindings apply and the live toast shows only once it resolves, and a rejection keeps them staged. */
+  request: (changes: TopologyStagedChange[]) => Promise<void>
   /** The copy of the staged notes and toasts; left out, the English defaults. */
   copy?: ResourceCopy
 }
@@ -72,8 +74,8 @@ export interface UseTopologyStagingReturn {
   unbind: (key: string) => void
   /** Announces the create flow of a slot. */
   createTarget: (key: string) => void
-  /** Deploys the staged changes to Production. */
-  deploy: () => void
+  /** Sends the staged changes through request; resolves once the deployment settled or failed. */
+  deploy: () => Promise<void>
 }
 
 const emptyTarget: TopologyTarget = { kind: '', icon: '', options: [] }
@@ -177,7 +179,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const stagedCount = computed(() => Object.keys(staged).length)
   const stagedNote = ref('')
   const deploying = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let disposed = false
 
   const slotNode = (key: string): FlowDiagramNodeData =>
     topologySlotNode(copy, key, targetOf(targets, key), staged[key], deployed[key])
@@ -198,24 +200,38 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
     options.onEdit()
   }
 
-  const deploy = () => {
+  const deploy = async () => {
+    if (deploying.value) return
     deploying.value = true
-    const changes = stagedChanges.value.length
+    const changes = stagedChanges.value
     toast.loading(copy.deployingToast(options.name), {
       id: options.toastId,
       description: copy.deployingToastDescription
     })
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      applyStaged(deployed, staged)
+    try {
+      await options.request(changes)
+    } catch (error) {
+      if (disposed) return
       deploying.value = false
-      stagedNote.value = ''
-      announceLive(copy, options, changes, editStaged, deploy)
-    }, 1500)
+      toast.error(copy.deployFailedToast(options.name), {
+        id: options.toastId,
+        description:
+          error instanceof Error && error.message ? error.message : copy.deployFailedHint,
+        duration: 0,
+        closable: true,
+        actions: [{ label: copy.retry, onClick: () => void deploy() }]
+      })
+      return
+    }
+    if (disposed) return
+    applyStaged(deployed, staged)
+    deploying.value = false
+    stagedNote.value = ''
+    announceLive(copy, options, changes.length, editStaged, () => void deploy())
   }
 
   onScopeDispose(() => {
-    clearTimeout(timer)
+    disposed = true
     if (options.dismissOnLeave) toast.dismiss(options.toastId)
   })
 

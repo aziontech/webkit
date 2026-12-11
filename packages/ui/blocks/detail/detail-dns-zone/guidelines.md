@@ -71,15 +71,17 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone and record the page renders when `zone` or `records` is left out (the records never while `loading` or `error` is set). The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
 
-| Prop          | Type                           | What it does                                                                                                      |
-| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `zone`        | `DnsZoneDetailZone`            | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy.             |
-| `records`     | `DnsZoneDetailRecord[]`        | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none. |
-| `loading`     | `boolean`                      | The records request is in flight: Refresh spins and the table shows its loading state.                            |
-| `error`       | `string`                       | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table.                       |
-| `saving`      | `boolean`                      | The save is in flight: the form locks and Save spins.                                                             |
-| `importable`  | `boolean`                      | Shows Import zone file beside Add record in the Records heading.                                                  |
-| `v-model:tab` | `'main-settings' \| 'records'` | The open tab.                                                                                                     |
+| Prop                   | Type                           | What it does                                                                                                                      |
+| ---------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `zone`                 | `DnsZoneDetailZone`            | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy.                             |
+| `records`              | `DnsZoneDetailRecord[]`        | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none.                 |
+| `loading`              | `boolean`                      | The records request is in flight: Refresh spins and the table shows its loading state.                                            |
+| `error`                | `string`                       | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table.                                       |
+| `saving`               | `boolean`                      | The save is in flight: the form locks and Save spins.                                                                             |
+| `importable`           | `boolean`                      | Shows Import zone file beside Add record in the Records heading.                                                                  |
+| `createDisabledReason` | `string`                       | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
+| `editDisabledReason`   | `string`                       | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason.                          |
+| `v-model:tab`          | `'main-settings' \| 'records'` | The open tab.                                                                                                                     |
 
 | Event        | Payload                      | When                                                                  |
 | ------------ | ---------------------------- | --------------------------------------------------------------------- |

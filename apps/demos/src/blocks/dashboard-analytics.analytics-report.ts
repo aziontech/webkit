@@ -2,6 +2,7 @@ import type { ChartLabel, ChartSeries } from '@aziontech/ui/chart'
 import { toast } from '@aziontech/ui/toast'
 import { copyText } from '@aziontech/ui/utils/clipboard'
 import { type CsvColumn, downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
+import { formatBytes } from '@aziontech/ui/utils/format-bytes'
 
 import type { AnalyticsCopy } from './dashboard-analytics.analytics-copy'
 
@@ -37,8 +38,6 @@ export interface CardExport {
   /** The CSV rows, read when the export runs. */
   rows: () => object[]
 }
-
-const byteUnits = ['B', 'KB', 'MB', 'GB', 'TB']
 
 const apiTime = (iso: string): string => iso.replace(/(\.\d+)?Z$/, '')
 
@@ -110,29 +109,16 @@ export const fixedFormatter =
   (value, digits) =>
     formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-export const formatBytes = (
-  value: number,
-  fixed: FormatFixed,
-  units: readonly string[] = byteUnits
-): string => {
-  let current = value
-  let index = 0
-  while (current >= 1000 && index < units.length - 1) {
-    current /= 1000
-    index += 1
-  }
-  return `${fixed(current, current >= 100 || index === 0 ? 0 : 1)} ${units[index]}`
-}
-
 export const metricFormatters = (
-  formatNumber: FormatNumber
+  formatNumber: FormatNumber,
+  locale: () => string
 ): Record<MetricFormat, (value: number) => string> => {
   const fixed = fixedFormatter(formatNumber)
   const compact = (value: number) =>
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
   return {
     count: (value) => compact(value),
-    bytes: (value) => formatBytes(value, fixed),
+    bytes: (value) => formatBytes(value, locale()),
     percentage: (value) => `${fixed(value, 1)}%`,
     ms: (value) => `${formatNumber(value, { maximumFractionDigits: 1 })} ms`,
     seconds: (value) => `${compact(value)} s`

@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: c19f279594d81b7ec6170266a1f59fae9344d8b584c1fb926560201d9dd92d36
+checksum: d992153635c44dcce71b36f3d776452538aa598f56638ee553e647ccf8760ec9
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # GaugeChart — Component Spec
@@ -182,6 +182,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | ---------------------------- | ---------------------- | -------------------- |
 | `gaugeChart.emptyTitle`      | `No data available`    | `emptyTitle`         |
 | `gaugeChart.valueWithStatus` | `{value}, {status}`    | `thresholds[].label` |
+| `gaugeChart.labelWithStatus` | `{label}, {status}`    | —                    |
 | `gaugeChart.range`           | `Range {min} to {max}` | —                    |
 
 - Formatting: `Intl.NumberFormat` compact values with the locale from `ConfigProvider`, unless `formatValue` is passed.

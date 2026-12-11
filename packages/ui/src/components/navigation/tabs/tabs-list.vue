@@ -34,6 +34,12 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest['data-testid']
+    return rest
+  })
   const context = inject(TabsInjectionKey) as TabsContext | null
 
   if (!context) {
@@ -193,6 +199,7 @@
 <template>
   <div class="relative w-full">
     <div
+      v-bind="passthroughAttrs"
       ref="listEl"
       role="tablist"
       :class="cn(LIST_CLASS, attrs.class as string | undefined)"

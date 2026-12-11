@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Inner padding; off for an edge-to-edge plot (the same name as Card)."
+  }
+ ]
+}

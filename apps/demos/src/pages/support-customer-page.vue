@@ -10,6 +10,7 @@
     type DetailCustomerTicket
   } from '../blocks/detail-customer.vue'
   import StateErrorPage from '../blocks/state-error-page.vue'
+  import { downloadFile } from '../lib/download'
   import {
     addCustomerNote,
     customerActivityOf,
@@ -49,7 +50,7 @@
     router.push(`/app/support/tickets/${ticket.id}`)
   }
 
-  const onAddNote = (_event: MouseEvent, text: string) => {
+  const onAddNote = (_event: Event, text: string) => {
     if (!record.value || !text.trim()) return
     const { id } = record.value
     saving.value = true
@@ -61,8 +62,12 @@
     }, 400)
   }
 
-  const notAvailable = () =>
-    toast.info('Editing customers is not part of this demo.', { closable: true })
+  const onCustomerAction = (_event: Event, value: unknown) => {
+    if (value !== 'export' || !record.value) return
+    const filename = `${record.value.id}.json`
+    downloadFile(filename, JSON.stringify(record.value, null, 2), 'application/json')
+    toast.success(`${filename} was downloaded.`, { closable: true })
+  }
 </script>
 
 <template>
@@ -80,8 +85,10 @@
     :saving="saving"
     @open-ticket="onOpenTicket"
     @new-ticket="router.push({ path: '/app/support/tickets/new', query: { requester: record.id } })"
-    @edit="notAvailable"
-    @customer-action="notAvailable"
+    edit-disabled-reason="Editing customers is coming soon."
+    merge-disabled-reason="Merging customers is coming soon."
+    delete-disabled-reason="Deleting customers is coming soon."
+    @customer-action="onCustomerAction"
     @add-note="onAddNote"
   />
   <StateErrorPage

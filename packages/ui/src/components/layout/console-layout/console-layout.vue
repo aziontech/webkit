@@ -72,7 +72,7 @@
     /** The navigation tree: groups of rows, each with an id, a label and an `href`. */
     navigation?: ConsoleLayoutNavGroup[]
     /** Id of the current row. Empty matches the current route against each row's `href`. */
-    activeId?: string
+    activeKey?: string
     /** The trail shown in the header on wide layouts; the last one is the current page. */
     breadcrumbs?: BreadcrumbItemData[]
     /** Where the brand mark links. */
@@ -89,7 +89,7 @@
 
   const props = withDefaults(defineProps<ConsoleLayoutProps>(), {
     navigation: () => [],
-    activeId: '',
+    activeKey: '',
     breadcrumbs: () => [],
     home: '/',
     account: undefined,
@@ -179,7 +179,7 @@
   const appMenu = proxyRefs(
     useAppNavigationMenu(appNavigation, {
       navigation: () => props.navigation,
-      activeId: () => props.activeId,
+      activeKey: () => props.activeKey,
       menuPath,
       menuExpanded,
       searchOpen,
@@ -292,7 +292,7 @@
               v-model:path="menuPath"
               v-model:open-keys="menuExpanded"
               :groups="appMenu.menuGroups"
-              :active-id="appMenu.currentId"
+              :active-key="appMenu.currentId"
               role="presentation"
               @navigate="(event, node) => onMenuNavigate(event, node, closeNavigation)"
             >

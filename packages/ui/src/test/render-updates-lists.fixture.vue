@@ -310,6 +310,6 @@
   <DocTableOfContents
     v-else-if="scenario === 'doc-table-of-contents'"
     :items="headings"
-    :active-id="state.selectedKey"
+    :active-key="state.selectedKey"
   />
 </template>

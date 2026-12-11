@@ -84,6 +84,13 @@
    "notes": "Fired when a menu action is selected. `event` is the pointer/keyboard event that activated the option; `item` is the matched `items` entry. The menu cannot open while `disabled` or `loading`, so it never fires in those states."
   }
  ],
+ "slots": [
+  {
+   "name": "trailing",
+   "scope": "—",
+   "notes": "Drawn after the primary label, inside the primary button: the `Kbd` hint of the shortcut that runs the primary action (pair it with `aria-keyshortcuts`). The menu toggle and the menu rows never show it."
+  }
+ ],
  "purpose": "A primary command button visually joined to a chevron toggle that opens an overlay menu of related actions defined by an `items` array. The primary button runs the default action; the joined toggle composes `dropdown-menu` to present the remaining actions. Opt into `updateLabelOnSelect` to have the primary segment mirror the last-chosen menu action (label + icon), turning the control into a \"default is the last selection\" pattern; the primary `click` then reports that mirrored action as its second argument, so a single handler can run whichever action is active. Use it when one action is the default and related actions belong in an attached menu; for a single action use `Button`, and for a standalone menu use `DropdownMenu`.",
  "useWhen": ["Use SplitButton when one default action has a few related alternatives; for a list of actions opened from a button use DropdownMenu, and for a toolbar of icon actions use ButtonGroup.","One default action with a few related alternatives (Save and Save as draft, Deploy and Deploy to staging).","A \"repeat the last choice\" control: set `updateLabelOnSelect` so the primary segment mirrors the last action picked."],
  "avoidWhen": ["A single action → use `button`.","A menu with no default action → use `dropdown-menu`.","Picking one of a few visible, mutually exclusive options → use `toggle-group`."],

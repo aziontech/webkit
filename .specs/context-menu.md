@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 6
 template: 2
-checksum: 7bfa560e02d7b037a9652058ea4c320f3da14dac7a1bcce35a6185af63f7288a
+checksum: 2e149bb68d0b0487cd8683b35624c468d04cb678404d16decaa333109cf505ae
 created: 2026-11-14
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # ContextMenu — Component Spec
@@ -114,6 +114,8 @@ Tree-shaking alternative — the root and trigger as standalone imports, with th
   - Events: _none_ (the root handles `update:open`).
   - Slots: `default` with scope `{ isOpen: boolean }` — the area's content.
 - Item parts, shared with `DropdownMenu` and attached to the compound under the same names: `ContextMenu.Group` (`dropdown-menu-group`), `ContextMenu.Item` (`dropdown-menu-item`, including `type="checkbox"` / `type="radio"` and `command`), `ContextMenu.Sub`, `ContextMenu.SubTrigger` and `ContextMenu.SubContent` (`dropdown-menu-sub*`). Their props, slots and behaviour are specified in `.specs/dropdown-menu.md`; inside a `ContextMenu` they emit through this root's `select`.
+
+The compound `./context-menu` also exports `useContextMenuContext` and the `ContextMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<ContextMenu>`.
 
 ## Props
 

@@ -53,7 +53,7 @@ When `status` is `no-match`, the grid gives way to a medium `EmptyState` with th
 
 ### F. Integration drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
 
-A large right `Drawer` controlled by `v-model:open`. Its content is a `form` named `Install <name>` with `novalidate`. `PanelHeader` holds the logo, the name as `DrawerTitle`, "by" the publisher and the drawer's own close button. `PanelBody` scrolls; `PanelFooter` holds, at the end, Configure (outlined, a link to the integration's settings) when it is installed somewhere, and the primary submit while an application is left: Install, or Reinstall while the application that just failed is still chosen. It is the drawer's only submit.
+A large right `Drawer` controlled by `v-model:open`. Its content is a `form` named `Install <name>` with `novalidate`. `PanelHeader` holds the logo, the name as `DrawerTitle`, "by" the publisher and the drawer's own close button. `PanelBody` scrolls; `PanelFooter` holds, at the end, Configure (outlined, a link to the integration's settings) when it is installed somewhere and has a settings page (`configurable` is not false), and the primary submit while an application is left: Install, or Reinstall while the application that just failed is still chosen. It is the drawer's only submit.
 
 ### G. Install outcome — `Alert` (required)
 
@@ -83,9 +83,13 @@ The settings of one installed integration on one application (the variant render
 
 While `loading` is set, the Featured row and the heading of All integrations give way to one band that is `aria-busy` and named Loading integrations: the disabled `PropertyFilter` over six `Card`s holding `Skeleton` shapes (mark, name, two lines, the badge and the action), in the grid of the tiles.
 
+### M. Failed and empty catalog — `Alert`, `EmptyState`, `Button` (required)
+
+When `loadError` is set, a danger `Alert` with the reason and Retry (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
+
 ### Install toast — through `toast`
 
-Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with the drawer open, the inline `Alert` and the Install button carry the run, so no toast covers the form; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure and Open application. Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer with the same choice) and Reinstall. Leaving the page dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Raised through `toast` with one id for the install, so progress turns into the outcome in place, and only while the drawer is closed: with the drawer open, the inline `Alert` and the Install button carry the run, so no toast covers the form; closing the drawer raises the toast for the run (an outcome once). Progress is `toast.loading` ("Installing Rate Guard on storefront…", "It keeps running while you work elsewhere."). Success is `toast.success`, closable, with Configure (reopens the drawer) and Open application (emits `open-application` with the integration and the application, for the app to navigate). Failure is `toast.error` with `duration: 0`, closable, with Edit (reopens the drawer with the same choice) and Reinstall. Leaving the page dismisses it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -96,6 +100,7 @@ The block takes its records through props and emits every action; it fetches not
 | `integrations`         | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser.                    |
 | `applications`         | `string[]`                 | The applications an integration can be installed on; the drawer's `Select` lists the ones it is not on yet.  |
 | `loading`              | `boolean`                  | The catalog is loading: the search disables and six skeleton tiles hold the grid.                            |
+| `loadError`            | `string`                   | Why the catalog could not load: a danger `Alert` with Retry replaces the catalog. Pass `[]` for none at all. |
 | `installing`           | `boolean`                  | The install request is in flight: Install spins, the field locks and the progress toast shows.               |
 | `error`                | `string`                   | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast.              |
 | `installedApplication` | `string`                   | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
@@ -103,10 +108,12 @@ The block takes its records through props and emits every action; it fetches not
 | `defaultIntegration`   | `string`                   | Id of the integration whose drawer starts open.                                                              |
 | `defaultApplication`   | `string`                   | Application the install field starts with.                                                                   |
 
-| Event     | Payload                                 | When                                                          |
-| --------- | --------------------------------------- | ------------------------------------------------------------- |
-| `select`  | `(event, integration)`                  | A tile, or its Install or Configure button, opens the drawer. |
-| `install` | `(event, { integration, application })` | Install (or Reinstall) with an application chosen.            |
+| Event              | Payload                                 | When                                                                                          |
+| ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `select`           | `(event, integration)`                  | A tile, or its Install or Configure button, opens the drawer.                                 |
+| `install`          | `(event, { integration, application })` | Install (or Reinstall) with an application chosen.                                            |
+| `open-application` | `(event, { integration, application })` | Open application in the success toast; the app opens the application the install finished on. |
+| `retry`            | `(event)`                               | Retry in the catalog load-error `Alert`.                                                      |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -183,6 +190,7 @@ Then delete `sample.ts` and its import.
 - **Progress toast:** "Installing <name> on <application>…" / "It keeps running if you close this panel."
 - **Success:** toast "<name> is installed on <application>." / "It runs from the next request to the application.", actions "Configure" and "Open application"; the inline `Alert` says the same in one line.
 - **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` carries the reason and "Choose another application", and the footer submit reads "Reinstall".
+- **Load error:** the reason as a full sentence, action "Retry". **Empty:** "No integrations yet", "Integrations published for your account show up here, ready to install on your applications."
 - **No match:** "No matching integrations", "No integration matches this search. Remove a filter to widen the results.", "Clear filters".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -206,6 +214,8 @@ Then delete `sample.ts` and its import.
 - Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
 - InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
+- Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
+- Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
 - Loading: `loading`; the search is disabled and six `Skeleton` integration tiles hold the grid in a band that is `aria-busy`.
 - SolutionPage: Waiting Room as a page, storefront on 1.3.0 (Update available) and checkout on 1.4.0.
 - Configure: Waiting Room settings on storefront, with the SaveBar after a change.
@@ -227,6 +237,8 @@ Then delete `sample.ts` and its import.
 - `InstallError` — The install failed on checkout: the danger Alert with the reason and Choose another application, the footer submit reading Reinstall, and the permanent failure toast with Edit and Reinstall.
 - `NoMatch` — The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium EmptyState offers Clear filters.
 - `Loading` — The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.
+- `Error` — The catalog could not load: the heading stays and a danger Alert with Retry takes the place of the Featured row, the filter and the tiles; Retry emits `retry`.
+- `Empty` — No integration is published for the account: the heading stays and a medium EmptyState with the marketplace glyph and Documentation takes the place of the Featured row, the filter and the tiles.
 - `SolutionPage` — The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` tags each application Installed or Update available. Install and Update are async runs that end in a toast with Configure and Open application.
 - `Configure` — The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) in `SettingsGroup`s, errors after Save with a summary `Alert`, and a `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.
 

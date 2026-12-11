@@ -1,0 +1,26 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the control (in addition to the injected loading state)."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover."
+  },
+  {
+   "name": "modelValue",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

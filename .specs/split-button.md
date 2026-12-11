@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: 4a79212aee3cbae170af2286dc6a77961dfb4b2877bddd2d8866cc437f5a7c1e
+checksum: 2a4660cf8ce84bdf53f517a6f203895b1be541ecfa9be2285dfaed07cb91c023
 created: 2026-06-30
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # Split Button — Component Spec
@@ -99,7 +99,9 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Slots
 
-| _none_ | — | — |
+| Slot       | Scope | Notes                                                                                                                                                                                                       |
+| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trailing` | —     | Drawn after the primary label, inside the primary button: the `Kbd` hint of the shortcut that runs the primary action (pair it with `aria-keyshortcuts`). The menu toggle and the menu rows never show it. |
 
 ## States
 
@@ -154,7 +156,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on both segments; the focused segment raises its z-index so the ring is not clipped by its neighbor.
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
-- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
+- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target ≥40×40 px at the large size.
@@ -197,6 +199,7 @@ Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every 
 - Disabled — `disabled` prop demonstrated.
 - UpdateLabelOnSelect — `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
 - DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
+- WithShortcut — the `trailing` slot holds the `Kbd` hint of the primary action's shortcut, and `aria-keyshortcuts` names it on the primary button.
 
 ## Constraints — DO NOT
 

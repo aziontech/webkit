@@ -513,6 +513,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [useFocusTrap](composables/use-focus-trap.md): `useFocusTrap` and 1 more exports (options, return, helpers and types).
 - [useHeadingNavigation](composables/use-heading-navigation.md): `useHeadingNavigation` and 7 more exports (options, return, helpers and types).
 - [useLocale](composables/use-locale.md): `useLocale` and 20 more exports (options, return, helpers and types).
+- [useMediaQuery](composables/use-media-query.md): `useMediaQuery`.
 - [usePinnedRow](composables/use-pinned-row.md): `usePinnedRow` and 2 more exports (options, return, helpers and types).
 - [usePlacement](composables/use-placement.md): `usePlacement` and 13 more exports (options, return, helpers and types).
 - [useReferenceLabels](composables/use-reference-labels.md): `useReferenceLabels` and 5 more exports (options, return, helpers and types).

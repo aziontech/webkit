@@ -134,7 +134,7 @@
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
-    label: copy.value.searchShortcut,
+    label: () => copy.value.searchShortcut,
     element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
     when: () => !props.loading,
     handler: () => searchEl.value?.focus()

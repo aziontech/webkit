@@ -1,12 +1,13 @@
 <script setup lang="ts">
   import { nextTick, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
   import { sampleIntegrations } from '../blocks/view-marketplace.sample'
   import ViewMarketplace, {
     type MarketplaceInstall,
     type MarketplaceIntegration
   } from '../blocks/view-marketplace.vue'
-  import { findSolution } from '../lib/products'
+  import { applications, findSolution } from '../lib/products'
 
   const integrations = ref<MarketplaceIntegration[]>(
     sampleIntegrations.map((integration) => ({
@@ -15,6 +16,7 @@
       configurable: Boolean(findSolution(integration.id))
     }))
   )
+  const router = useRouter()
   const installing = ref(false)
   const installedApplication = ref('')
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -34,6 +36,11 @@
       installedApplication.value = application
     }, 1500)
   }
+
+  const onOpenApplication = (_event: MouseEvent, { application }: MarketplaceInstall) => {
+    const match = applications.value.find((item) => item.name === application)
+    router.push(match ? `/app/applications/${match.id}` : '/app/applications')
+  }
 </script>
 
 <template>
@@ -42,5 +49,6 @@
     :installing="installing"
     :installed-application="installedApplication"
     @install="onInstall"
+    @open-application="onOpenApplication"
   />
 </template>

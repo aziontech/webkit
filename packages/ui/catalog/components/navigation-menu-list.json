@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Group heading for column lists inside content panels."
+  },
+  {
+   "name": "prefix",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Optional marker rendered before the group heading."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the group heading is itself a link to the section's own page."
+  },
+  {
+   "name": "showHighlight",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the sliding highlight on the root horizontal list."
+  }
+ ]
+}

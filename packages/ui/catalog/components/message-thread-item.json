@@ -1,3 +1,68 @@
 {
- "models": ["quotedOpen"]
+ "models": ["quotedOpen"],
+ "props": [
+  {
+   "name": "type",
+   "type": "MessageThreadItemType",
+   "default": "'reply'",
+   "required": "false",
+   "doc": "What the item is: a public reply, an internal note only agents read, or a system event line."
+  },
+  {
+   "name": "author",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of who wrote the message, shown in the header and read in the item's accessible name."
+  },
+  {
+   "name": "avatarSrc",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Image URL of the author's avatar. Empty shows the initials of the author."
+  },
+  {
+   "name": "from",
+   "type": "MessageThreadFrom",
+   "default": "'customer'",
+   "required": "false",
+   "doc": "Whether the author is the customer or an agent; shown as the role beside the name."
+  },
+  {
+   "name": "channel",
+   "type": "MessageThreadChannel",
+   "default": "undefined",
+   "required": "false",
+   "doc": "How a reply came in or went out, shown as \"via Email\" with its glyph. Unset shows no channel."
+  },
+  {
+   "name": "timestamp",
+   "type": "string | number | Date",
+   "default": "undefined",
+   "required": "false",
+   "doc": "When the item was sent: an ISO string, an epoch in milliseconds or a Date, rendered by Timestamp."
+  },
+  {
+   "name": "to",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Email addresses the reply was sent to, shown on the recipients line."
+  },
+  {
+   "name": "cc",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Email addresses copied on the reply, shown on the recipients line."
+  },
+  {
+   "name": "quotedOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:quotedOpen`)."
+  }
+ ]
 }

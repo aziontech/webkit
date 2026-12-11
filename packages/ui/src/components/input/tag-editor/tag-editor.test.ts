@@ -125,6 +125,12 @@ describe('TagEditor', () => {
     expect(errorOf(inputs[4] as HTMLElement)).toContain('Use 8 characters or fewer.')
   })
 
+  it('reads a length limit of one in the singular', async () => {
+    const view = render(Harness([{ key: 'ab', value: '' }], { keyMaxLength: 1 }))
+    await nextTick()
+    expect(errorOf(keys(view)[0] as HTMLElement)).toContain('Use 1 character or fewer.')
+  })
+
   it('does not flag an empty new row while typing', () => {
     const view = render(Harness([{ key: '', value: '' }]))
     expect(keys(view)[0]?.getAttribute('aria-invalid')).not.toBe('true')

@@ -67,10 +67,12 @@
     return t('schemaForm.addItem', { item: word })
   }
 
-  const itemLabelOf = (node: SchemaFormNode, index: number) =>
-    (node.schema.items as SchemaFormSchema | undefined)?.title
-      ? `${(node.schema.items as SchemaFormSchema).title} ${index + 1}`
+  const itemLabelOf = (node: SchemaFormNode, index: number) => {
+    const title = (node.schema.items as SchemaFormSchema | undefined)?.title
+    return title
+      ? t('schemaForm.itemTitled', { title, index: index + 1 })
       : t('schemaForm.item', { index: index + 1 })
+  }
 </script>
 
 <template>

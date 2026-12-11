@@ -97,7 +97,7 @@
     v-model:path="path"
     v-model:open-keys="openKeys"
     :groups="tree.groups"
-    :active-id="tree.activeId"
+    :active-key="tree.activeKey"
     :lang="lang"
     role="presentation"
     @navigate="onNavigate"
@@ -108,7 +108,7 @@
     v-else
     key="still"
     :groups="still.groups"
-    :active-id="tree.activeId"
+    :active-key="tree.activeKey"
     :lang="lang"
     role="presentation"
   >

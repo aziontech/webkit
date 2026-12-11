@@ -16,7 +16,7 @@
     /** Complementary link groups under the outline. */
     groups: DocTableOfContentsGroup[]
     /** Id of the heading in view. */
-    activeId: string
+    activeKey: string
   }
 
   defineProps<DocLayoutOutlineDisclosureProps>()
@@ -59,7 +59,7 @@
     <DocTableOfContents
       :items="items"
       :groups="groups"
-      :active-id="activeId"
+      :active-key="activeKey"
       class="pt-(--spacing-xs) pb-(--spacing-sm) [&_[data-toc-title]]:hidden"
       @select="onSelect"
     />

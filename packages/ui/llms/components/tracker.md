@@ -76,7 +76,7 @@
 
 ## Accessibility
 
-- The strip is one tab stop: `role="group"` named by `ariaLabel`, with `aria-roledescription="status history"`.
+- The strip is one tab stop: `role="group"` named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`), with `aria-roledescription="status history"`. Inside a ChartCard with a description it is also described by that description, before its own summary.
 - Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears.
 - Touch: a tap on the strip makes the block under it active and keeps the readout open until a tap outside the tracker; the strip takes `touch-action: pan-y`, so a sideways drag scrubs across the blocks while a vertical drag still scrolls the page.
 - The active block's `label` is announced through the page's one polite live region (`useAnnouncer`); the visual readout is `aria-hidden`.

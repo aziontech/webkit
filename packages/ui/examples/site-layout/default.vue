@@ -74,6 +74,7 @@
       { icon: 'az az-github', label: 'Azion on GitHub', href: 'https://github.com/aziontech' }
     ],
     statusLabel: 'All systems operational',
+    statusSeverity: 'success',
     languages: ['EN', 'PT-BR', 'ES']
   }
 </script>

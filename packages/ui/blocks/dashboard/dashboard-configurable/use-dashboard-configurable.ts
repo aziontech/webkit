@@ -3,6 +3,7 @@ import type { ChartSeries } from '@aziontech/ui/chart'
 import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
 import { useAnnouncer } from '@aziontech/ui/use-announcer'
 import { useLocale } from '@aziontech/ui/use-locale'
+import { formatBytes } from '@aziontech/ui/utils/format-bytes'
 import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
 import type { ConfigurableCopy } from './configurable-copy'
@@ -60,22 +61,12 @@ const defaultLayout: DashboardGridLayoutItem[] = Object.entries(defaultSpans).ma
 type NumberFormat = ReturnType<typeof useLocale>['formatNumber']
 
 const formattersFor = (
-  formatNumber: NumberFormat
+  formatNumber: NumberFormat,
+  locale: () => string
 ): Record<ConfigurableDashboardCardFormat, (value: number) => string> => {
-  const fixed = (value: number, digits: number) =>
-    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
   return {
     count: (value) => formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 }),
-    bytes: (value) => {
-      const steps = ['B', 'KB', 'MB', 'GB', 'TB']
-      let current = value
-      let index = 0
-      while (current >= 1000 && index < steps.length - 1) {
-        current /= 1000
-        index += 1
-      }
-      return `${fixed(current, current >= 100 || index === 0 ? 0 : 1)} ${steps[index]}`
-    },
+    bytes: (value) => formatBytes(value, locale()),
     ms: (value) => `${Math.round(value)} ms`
   }
 }
@@ -132,7 +123,8 @@ export function useDashboardConfigurable(
   }
   const seriesOf = (id: string) => chartSeries.value[id as ConfigurableDashboardChartId] ?? []
 
-  const formatters = formattersFor(useLocale().formatNumber)
+  const { formatNumber, locale } = useLocale()
+  const formatters = formattersFor(formatNumber, () => locale.value)
   const formatterOf = (id: string) => formatters[cardOf(id).format]
 
   const { announce } = useAnnouncer()

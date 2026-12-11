@@ -3,15 +3,15 @@ import { nextTick, type Ref, watch } from 'vue'
 export function useRowMenuFocus(
   open: Ref<boolean>,
   rootEl: Ref<HTMLElement | null>,
-  rowName: () => string
+  rowKey: () => string
 ): void {
   watch(open, async (isOpen) => {
-    const name = rowName()
-    if (isOpen || !name) return
+    const key = rowKey()
+    if (isOpen || !key) return
     await nextTick()
     await nextTick()
-    const triggers = rootEl.value?.querySelectorAll<HTMLElement>('button[aria-label]') ?? []
-    const label = `Actions for ${name}`
-    ;[...triggers].find((button) => button.getAttribute('aria-label') === label)?.focus()
+    const menus = rootEl.value?.querySelectorAll<HTMLElement>('[data-row-key]') ?? []
+    const menu = [...menus].find((el) => el.dataset.rowKey === key)
+    menu?.querySelector<HTMLElement>('button')?.focus()
   })
 }

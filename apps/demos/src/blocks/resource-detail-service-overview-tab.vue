@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
@@ -8,17 +9,31 @@
   import type { UseTopologyStagingReturn } from './resource-detail.use-topology-staging'
   import ProductionChecklistCard from './resource-detail-production-checklist-card.vue'
   import ProductionChecklistDrawer from './resource-detail-production-checklist-drawer.vue'
-  import ServiceSummaryCard from './resource-detail-service-summary-card.vue'
+  import ServiceSummaryCard, { type ServiceSummary } from './resource-detail-service-summary-card.vue'
   import TopologyPanel from './resource-detail-topology-panel.vue'
 
   export interface ServiceOverviewTabProps {
     /** The staged topology of the service. */
     staging: UseTopologyStagingReturn
+    /** The service the summary card sums up; left out, the sample. */
+    service?: ServiceSummary
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceOverviewTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceOverviewTabProps>(), {
+    service: undefined,
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** An item of the service actions menu was picked. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** Add custom domain was pressed. */
+    'add-domain': [event: MouseEvent]
+    /** Add environment was picked in the environment menu. */
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const environment = defineModel<string>('environment', { required: true })
 
@@ -59,7 +74,11 @@
       <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
         <ServiceSummaryCard
           v-model:environment="environment"
+          :service="service"
           :labels="labels"
+          @select="(event, value) => emit('select', event, value)"
+          @add-domain="(event) => emit('add-domain', event)"
+          @add-environment="(event) => emit('add-environment', event)"
         />
         <ProductionChecklistCard
           :steps="productionSteps"

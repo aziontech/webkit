@@ -7,7 +7,7 @@ spec_version: 22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: a0f83e438ff5e514b28f8cb18e778db89f0b8fe444ba499dc0f55da29ee9ff06
+checksum: 0000fcedbe44d60ccdd6a408e44401c12b88f6cbe2c6f81e113e6ee4d2dde684
 created: 2026-06-15
 last_updated: 2026-12-11
 ---
@@ -104,6 +104,8 @@ Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (option
 - `select-group/select-group.vue` — Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set. Groups never sit flush: `--spacing-sm` above every group but the first — the same rhythm DropdownMenu puts around its group divider and Command puts between two bare groups. No hairline: unlike DropdownMenu, this panel separates groups by space alone.
 - `select-item/select-item.vue` — Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS — the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them — so no option registry is needed for the column. Each option records its visible text with the root on mount and update, so the trigger names the selection by label; each mounted option also registers `{ value, label }` with the root through the shared item registry (`useItemRegistry`), which is how the content counts its rows. Labels of `options` entries are known from the data at once. While a selected value has no recorded label (an empty value `''` counts, for an Auto option) and the panel is closed, the content mounts only the selected options once in a `hidden` container (`<testId>__labels`), so they record their text and the container drops: the shared `findSlotItems` helper (`src/utils/slot-items.ts`) picks the selected `Select.Item` children out of the slot, through fragments, `v-for`, `v-if` and `Select.Group`, and the content reads no vnode itself. A part the helper cannot resolve (a consumer component wrapping an option, a plain element) renders in the container as it is, so the options inside it mount and record their text too. A 1,000-option list with a value mounts within the `select-1k` and `select-1k-preselected` budgets.
 - `select-group/select-group.vue` `label` defaults to `''` (no heading, no `aria-label`).
+
+The compound `./select` also exports `useSelectContext` and the `SelectContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Select>`.
 
 ## Props
 

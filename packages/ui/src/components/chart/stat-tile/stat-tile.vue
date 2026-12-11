@@ -94,7 +94,7 @@
     !failed.value && isFiniteNumber(props.value) ? valueText(props.value) : figure.value
   )
   const finalFigure = computed(() => {
-    if (failed.value) return `${t('statTile.loadError')}. ${props.error}`
+    if (failed.value) return t('statTile.loadErrorWithReason', { reason: props.error })
     return isFiniteNumber(props.value)
       ? [valueText(props.value), props.unit].filter(Boolean).join(' ')
       : t('statTile.noValue')

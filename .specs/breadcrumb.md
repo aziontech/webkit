@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6301
   node_id: 3374:6301
-checksum: dd4ca5d55396b0a3710c2b024be5c1d02f3414b557e54e635e5835ca0ebed527
+checksum: 2bf4e328aa7c943f899750e1740375bb48ee39ddd68f50b36baded363cebbe5d
 created: 2026-05-25
-last_updated: 2026-11-25
+last_updated: 2026-12-11
 ---
 
 # Breadcrumb — Component Spec
@@ -85,9 +85,9 @@ Shows the page hierarchy so users can navigate back to parent views. Composes `B
 ## Sub-components
 
 - `breadcrumb.vue` — Root `<nav>` with `aria-label` from `ariaLabel`, or the locale catalog (`Breadcrumb`) when empty; a consumer `aria-label` lands on the prop and wins.
-- `breadcrumb-list.vue` — Ordered list wrapper (`<ol>`) for segments.
+- `breadcrumb-list.vue` — `Breadcrumb.List`, the ordered list wrapper (`<ol>`) for segments; flat export `@aziontech/ui/breadcrumb-list`.
 - `breadcrumb-item/breadcrumb-item.vue` — `Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
-- `breadcrumb-separator.vue` — Decorative chevron between segments (`aria-hidden`).
+- `breadcrumb-separator.vue` — `Breadcrumb.Separator`, the decorative chevron between segments (`aria-hidden`); flat export `@aziontech/ui/breadcrumb-separator`.
 
 ## Props
 

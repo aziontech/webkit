@@ -6,8 +6,10 @@
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import FileTokenGroup from '@aziontech/ui/file-token-group'
   import IconButton from '@aziontech/ui/icon-button'
+  import Kbd from '@aziontech/ui/kbd'
   import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed } from 'vue'
 
   import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
@@ -30,11 +32,16 @@
     sending: boolean
     /** The composer cannot be used yet. */
     disabled: boolean
+    /** Command Enter sends the draft now, so the primary shows the key. */
+    shortcut?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<ComposerFooterProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ComposerFooterProps>(), {
+    shortcut: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     attach: [event: MouseEvent]
@@ -49,6 +56,11 @@
     { label: copy.value.sendAndSetPending, value: 'Pending', icon: 'az az-clock' },
     { label: copy.value.sendAndSetSolved, value: 'Solved', icon: 'az az-circle-check' }
   ])
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const keyshortcuts = computed(() =>
+    props.shortcut && shortcutsEnabled.value ? toAriaKeyshortcuts('meta+enter') : undefined
+  )
 
   const tokens = computed(() => props.files.map((file) => ({ file })))
   const busy = computed(() => props.disabled || props.sending)
@@ -106,7 +118,7 @@
           :label="response.label"
         />
       </DropdownMenuRoot>
-      <div class="ms-auto flex shrink-0 items-center">
+      <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
         <SplitButton
           v-if="mode === 'reply'"
           :label="copy.send"
@@ -115,9 +127,21 @@
           size="medium"
           :loading="sending"
           :disabled="disabled || empty"
+          :aria-keyshortcuts="keyshortcuts"
           @click="(event: MouseEvent) => emit('send', event, '')"
           @item-click="onSendItem"
-        />
+        >
+          <template #trailing>
+            <Kbd
+              v-if="shortcut"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+              data-testid="composer-footer__send-key"
+            />
+          </template>
+        </SplitButton>
         <Button
           v-else
           :label="copy.addNote"
@@ -128,8 +152,18 @@
           :loading-label="copy.addingNote"
           :disabled="disabled || empty"
           :disabled-reason="copy.noteMissing"
+          :aria-keyshortcuts="keyshortcuts"
           @click="(event: MouseEvent) => emit('send', event, '')"
-        />
+        >
+          {{ copy.addNote }}
+          <Kbd
+            v-if="shortcut"
+            meta
+            key-name="enter"
+            size="small"
+            aria-hidden="true"
+          />
+        </Button>
       </div>
     </div>
   </div>

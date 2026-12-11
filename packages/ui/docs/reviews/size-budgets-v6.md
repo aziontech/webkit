@@ -6027,3 +6027,7 @@ Budget-raise: table 10.9 KB → 10.95 KB (measured 10.91 KB): the compound Table
 Budget-raise: sidebar-menu-root 21.85 KB → 21.9 KB (measured 21.86 KB): SidebarMenu opens every section seeded with `defaultOpen` in the same tick: it keeps the keys pending in that tick instead of reading the model each one has not written yet.
 
 Budget-raise: css-console 25.7 KB → 25.8 KB (measured 25.73 KB gzip): the DataTable it imports adds the coarse-pointer head cell utilities that keep the sort button's 44px touch area clear of the resize handle (`pointer-coarse:data-[compact]:h-11`, the sortable resizable end padding) and the `max-w-full` caps that let a link cell truncate inside a narrow column.
+
+Budget-raise: copy-button 5.75 KB → 5.9 KB (measured 5.88 KB): the disabledReason surface (A8-C01-4): a disabled CopyButton stays focusable with `aria-disabled` and carries its reason as the title; it also speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3).
+
+Budget-raise: copy-prompt-button 10.7 KB → 10.85 KB (measured 10.84 KB): the disabledReason surface (A8-C01-4): `aria-disabled` and the reason as the title while disabled; useAnnouncer replaces its `role=status` region (A8-C01-3) and Intl.ListFormat joins the agent list (A8-C01-11).

@@ -1,0 +1,81 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string | number",
+   "default": "—",
+   "required": "true",
+   "doc": "Identifier emitted on the root select event when this option is activated."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Plain-text label; falls back to the default slot when omitted."
+  },
+  {
+   "name": "command",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Keyboard shortcut such as mod+P, drawn as a key hint on the trailing side; mod is Meta on macOS and Ctrl elsewhere. A shared window listener matches the shortcut and emits `select` for this option. Mutually exclusive with the trailing slot."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the item is disabled; the item stays reachable by the arrow keys and reads this as its description."
+  },
+  {
+   "name": "selected",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the option as checked: a radio-style check on a default option, the check or dot on a checkbox or radio option."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination URL; the option renders as a link that still emits select."
+  },
+  {
+   "name": "target",
+   "type": "DropdownMenuItemTarget",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Where the link opens; `_blank` adds `rel=\"noopener noreferrer\"`, the external-link glyph and the new-tab hint."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Secondary line under the label, cut at two lines; set, the row grows to fit both lines."
+  },
+  {
+   "name": "type",
+   "type": "DropdownMenuItemType",
+   "default": "'default'",
+   "required": "false",
+   "doc": "Item role: a plain action that closes the menu, or a checkbox or radio item that keeps it open."
+  },
+  {
+   "name": "severity",
+   "type": "DropdownMenuItemSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Colour meaning of the row: danger marks a destructive action such as Delete."
+  }
+ ]
+}

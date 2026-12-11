@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
@@ -88,13 +88,7 @@
   const usePicker = () => {
     const loading = computed(() => props.loading)
     const message = computed(() => props.error)
-    const summary = computed(() => ({
-      loading: copy.value.projectsLoading,
-      noMatch: copy.value.projectStatusNoMatch,
-      shown: copy.value.projectsShown,
-      count: copy.value.projectsCount
-    }))
-    const { showMore, ...list } = usePagedList(projects, summary, loading, chosen)
+    const { showMore, ...list } = usePagedList(projects, chosen)
 
     const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
@@ -191,114 +185,99 @@
             <FieldError v-if="projectPicker.message">{{ projectPicker.message }}</FieldError>
           </div>
 
-          <div
-            class="border-t border-(--border-default)"
-            role="radiogroup"
-            :aria-label="copy.projectsLabel"
-          >
-            <Item.List>
-              <Item
-                v-for="option in projectPicker.visible"
-                :key="option.value"
-                size="small"
-                clickable
-                role="radio"
-                @keydown="onRadioListKeydown"
-                :aria-checked="option.value === projectPicker.chosen"
-                :tabindex="
-                  radioListTabIndex(
-                    option.value,
-                    projectPicker.chosen,
-                    projectPicker.visible.map((entry) => entry.value)
-                  )
-                "
-                @click="projectPicker.chosen = option.value"
-              >
-                <Item.Media>
-                  <span
-                    class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
-                  >
-                    <i
-                      class="az az-box text-body-md leading-none text-(--text-default)"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </Item.Media>
-                <Item.Content>
-                  <Item.Title>{{ option.label }}</Item.Title>
-                  <Item.Description>{{ option.description }}</Item.Description>
-                </Item.Content>
-                <Item.Actions>
-                  <i
-                    v-if="option.value === projectPicker.chosen"
-                    class="az az-circle-on shrink-0 text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                  <i
-                    v-else
-                    class="az az-circle shrink-0 text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                </Item.Actions>
-              </Item>
-
-              <template v-if="projectPicker.loading">
+          <div class="border-t border-(--border-default)">
+            <div
+              role="radiogroup"
+              :aria-label="copy.projectsLabel"
+            >
+              <Item.List>
                 <Item
-                  v-for="index in projectPicker.nextBatch"
-                  :key="'wire-' + index"
+                  v-for="option in projectPicker.visible"
+                  :key="option.value"
                   size="small"
-                  aria-hidden="true"
+                  clickable
+                  role="radio"
+                  @keydown="onRadioListKeydown"
+                  :aria-checked="option.value === projectPicker.chosen"
+                  :tabindex="
+                    radioListTabIndex(
+                      option.value,
+                      projectPicker.chosen,
+                      projectPicker.visible.map((entry) => entry.value)
+                    )
+                  "
+                  @click="projectPicker.chosen = option.value"
                 >
                   <Item.Media>
-                    <Skeleton
-                      variant="rectangle"
-                      width="2rem"
-                      height="2rem"
-                    />
+                    <span
+                      class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                    >
+                      <i
+                        class="az az-box text-body-md leading-none text-(--text-default)"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </Item.Media>
                   <Item.Content>
-                    <div class="flex flex-col gap-(--spacing-xs)">
-                      <Skeleton
-                        :width="wireWidths[(index - 1) % wireWidths.length]"
-                        height="0.875rem"
-                      />
-                      <Skeleton
-                        :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
-                        height="0.75rem"
-                      />
-                    </div>
+                    <Item.Title>{{ option.label }}</Item.Title>
+                    <Item.Description>{{ option.description }}</Item.Description>
                   </Item.Content>
+                  <Item.Actions>
+                    <i
+                      v-if="option.value === projectPicker.chosen"
+                      class="az az-circle-on shrink-0 text-(--text-default)"
+                      aria-hidden="true"
+                    />
+                    <i
+                      v-else
+                      class="az az-circle shrink-0 text-(--text-muted)"
+                      aria-hidden="true"
+                    />
+                  </Item.Actions>
                 </Item>
-              </template>
-            </Item.List>
 
-            <div
-              v-if="projectPicker.remaining"
-              class="border-t border-(--border-default) p-(--spacing-2xs)"
-            >
-              <Button
-                type="button"
-                :label="copy.loadMore(projectPicker.nextBatch)"
-                variant="ghost"
-                size="small"
-                class="w-full"
-                :loading="projectPicker.loading"
-                @click="projectPicker.loadMore"
-              />
+                <template v-if="projectPicker.loading">
+                  <Item
+                    v-for="index in projectPicker.nextBatch"
+                    :key="'wire-' + index"
+                    size="small"
+                    aria-hidden="true"
+                  >
+                    <Item.Media>
+                      <Skeleton
+                        variant="rectangle"
+                        width="2rem"
+                        height="2rem"
+                      />
+                    </Item.Media>
+                    <Item.Content>
+                      <div class="flex flex-col gap-(--spacing-xs)">
+                        <Skeleton
+                          :width="wireWidths[(index - 1) % wireWidths.length]"
+                          height="0.875rem"
+                        />
+                        <Skeleton
+                          :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
+                          height="0.75rem"
+                        />
+                      </div>
+                    </Item.Content>
+                  </Item>
+                </template>
+              </Item.List>
             </div>
 
-            <p
-              v-if="!projectPicker.matches.length"
-              class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
-            >
-              {{ copy.projectNoMatch(projectPicker.query) }}
-            </p>
-
-            <span
-              class="sr-only"
-              role="status"
-              >{{ projectPicker.summary }}</span
-            >
+            <div class="px-(--spacing-sm) py-(--spacing-2xs) empty:hidden">
+              <ListState
+                size="small"
+                :count="projectPicker.visible.length"
+                :filtered="Boolean(projectPicker.query.trim())"
+                :no-match="copy.projectNoMatch(projectPicker.query)"
+                :more-rows="projectPicker.remaining > 0"
+                :loading-more="projectPicker.loading"
+                @load-more="projectPicker.loadMore"
+              />
+            </div>
           </div>
         </div>
       </template>

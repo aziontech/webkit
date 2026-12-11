@@ -65,7 +65,7 @@
     /** The rail's navigation tree. Left out, the sample console tree renders. */
     navigation?: ConsoleLayoutNavGroup[]
     /** Id of the current navigation row. Empty matches the current route against each row's href. */
-    activeId?: string
+    activeKey?: string
     /** The header trail; the last crumb is the current page and has no href. */
     breadcrumbs?: BreadcrumbItemData[]
     /** Where Create links when it has no menu. */
@@ -89,7 +89,7 @@
   const props = withDefaults(defineProps<ShellConsoleProps>(), {
     toolsLabel: '',
     navigation: () => sampleNavigation,
-    activeId: '',
+    activeKey: '',
     breadcrumbs: () => [],
     createHref: '/create',
     agentHref: '/assistant',
@@ -132,7 +132,7 @@
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
   const currentId = computed(
-    () => props.activeId || (props.navigation === sampleNavigation ? 'applications' : '')
+    () => props.activeKey || (props.navigation === sampleNavigation ? 'applications' : '')
   )
 
   const accountMenuItems = computed<ShellConsoleAccountItem[]>(
@@ -161,7 +161,7 @@
     data-block="shell/shell-console"
     :navigation="navigation"
     :account="account"
-    :active-id="currentId"
+    :active-key="currentId"
     :breadcrumbs="breadcrumbs"
     v-model:tools-open="toolsOpen"
     :tools-label="toolsLabel"

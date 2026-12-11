@@ -103,7 +103,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 - `data-state="closed"` on the root while the rail is collapsed (out of the layout, or down to the icon rail), `data-state="open"` otherwise
 - `data-rail` on the root while `collapsible="icon"` and collapsed; the rail stays in the layout at
   `var(--size-14)`, is **not** `inert` or `aria-hidden`, renders no edge affordance, and its footer
-  trigger becomes `__expand-button` (`Expand sidebar`). Menu rows inside it carry `data-rail` too:
+  trigger becomes `__expand` (`Expand sidebar`). Menu rows inside it carry `data-rail` too:
   labels become screen-reader-only and move into a `Tooltip`, tags and group labels step aside,
   rows without an icon and inline sub-menus are hidden.
 - `data-resizing` on the root and on the handle while a pointer drag is in flight
@@ -125,8 +125,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
   It is the motion driver; the root's `data-state` is the committed, reported state (gated on
   `!resizing`, like `inert`).
 - Region testids derived from the root: `__panel` (the fixed-width inner panel), `__header`, `__nav`, `__scroll`, `__footer`, `__collapse` (the
-  trigger), `__handle` (the drag separator), `__expand` / `__expand-button` (the collapsed
-  affordance)
+  trigger), `__handle` (the drag separator), `__expand-zone` (the collapsed
+  off-canvas edge) and `__expand` (the expand button, in the zone or the icon rail's footer)
 - A collapsed offcanvas rail carries `inert`, which also removes it from the accessibility tree, so it holds no tab stops while it is out; an icon rail keeps its rows reachable
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `shortcut` does nothing: Ctrl+B / Cmd+B is not bound and `aria-keyshortcuts` is dropped; the toggle buttons and the resize handle's arrow keys keep working.
 

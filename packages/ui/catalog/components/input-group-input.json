@@ -1,0 +1,61 @@
+{
+ "models": ["modelValue"],
+ "props": [
+  {
+   "name": "type",
+   "type": "InputGroupInputType",
+   "default": "'text'",
+   "required": "false",
+   "doc": "Native input type: the restricted set of Input, plus password to mask a secret value."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder shown when the input is empty."
+  },
+  {
+   "name": "autocomplete",
+   "type": "string",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Native autocomplete token; omitted when unset."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the input."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the input read-only."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Sets native required and aria-required."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Sets aria-invalid."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ]
+}

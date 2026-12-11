@@ -25,8 +25,8 @@ const NAVIGATION: AppNavGroup[] = [
   }
 ]
 
-function setup(activeId = '') {
-  const active = ref(activeId)
+function setup(activeKey = '') {
+  const active = ref(activeKey)
   const menuPath = ref<string[]>([])
   const menuExpanded = ref<string[]>([])
   const searchOpen = ref(false)
@@ -37,7 +37,7 @@ function setup(activeId = '') {
       setup() {
         api = useAppNavigationMenu(useAppNavigation(), {
           navigation: () => NAVIGATION,
-          activeId: active,
+          activeKey: active,
           menuPath,
           menuExpanded,
           searchOpen,

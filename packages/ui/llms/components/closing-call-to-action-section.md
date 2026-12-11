@@ -46,8 +46,8 @@
 | `eyebrow` | `string` | `''` | false | Short overline above the headline; not drawn in `primary`. |
 | `title` | `string` | `''` | false | Headline of the band, rendered by the call to action as its `h2`; the band renders nothing when empty. |
 | `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The white button of the band, under the headline; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent. |
-| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | The outlined button of the band, beside the primary one; `{ label, href, trailing? }`. Omitted when absent. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The white button of the band, under the headline; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | The outlined button of the band, beside the primary one; `{ label, href, trailing?, target? }`. Omitted when absent. |
 | `command` | `string` | `''` | false | Shell command on a copyable line before the actions, copied as written; drawn in `panel` and `primary`. |
 | `hatch` | `boolean` | `true` | false | Draws the hatched closing frame under the band; turn it off when another closing band stacks directly below and draws the shared frame. |
 | `audiences` | `ClosingCallToActionSectionAudience[]` | `[]` | false | The ways in of the `primary` close, in switch order; each is `{ value, label, copy?, actions? }` (`copy` is `{ label, text, shell? }`, `shell` drawing the `$` prompt; an action is `{ label, href, variant?, trailing? }`) and the first one opens. Replaces the command and the two actions; the switch renders only with two or more. |
@@ -77,7 +77,7 @@
 - Keyboard map: `Tab` reaches the command line and its copy button, then the primary and the secondary action; `Enter` follows an action. With `audiences`, `Tab` reaches the switch (arrow keys move it, owned by `toggle-group`), the copy button, each action and, with `typedWords`, the pause control; `Enter` / `Space` pauses or plays the typed line.
 - With `audiences`: the switch is a `radiogroup` named by `audiencesAriaLabel`; a swap announces the new line and action labels through `useAnnouncer`; the read-only field is named by `lineAriaLabel` and the copy button by the audience's `copy.label`. The typed line reads its whole sentence from a visually hidden copy while the animated letters are `aria-hidden`. The pause control is a real button whose label switches between "Pause animation" and "Play animation" (no `aria-pressed`).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the typed line loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start under a reduced-motion preference. The `primary` texture's waves are owned by `texture`.
-- ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative.
+- ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
 - Touch target ≥40×40 px — the actions are large buttons.

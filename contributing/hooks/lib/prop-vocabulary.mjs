@@ -72,6 +72,16 @@ const CONCEPTS = [
     aliases: ['current', 'activated', 'isCurrent']
   },
   {
+    concept: 'the item you are on, by id (v-model:activeKey)',
+    canonical: 'activeKey',
+    aliases: ['activeId']
+  },
+  {
+    concept: 'picked single key (v-model:selectedKey)',
+    canonical: 'selectedKey',
+    aliases: ['selectedId']
+  },
+  {
     concept: 'picked keys of a multi-selection (v-model:selectedKeys)',
     canonical: 'selectedKeys',
     aliases: ['selectedIds', 'selectedValues', 'checkedKeys', 'selectedItems', 'rowSelection']

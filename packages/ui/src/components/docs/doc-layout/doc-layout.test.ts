@@ -399,17 +399,17 @@ describe('DocLayout', () => {
       within(view.getByTestId('doc-layout__navigation')).getByTestId('sidebar-menu-back')
 
     it('names the docs root on the first drill level', async () => {
-      const view = mount({ navigation: drill, activeId: 'privacy' })
+      const view = mount({ navigation: drill, activeKey: 'privacy' })
       await waitFor(() => expect(back(view).textContent?.trim()).toBe('Back to Docs'))
     })
 
     it('takes rootLabel over the locale default', async () => {
-      const view = mount({ navigation: drill, activeId: 'privacy', rootLabel: 'API reference' })
+      const view = mount({ navigation: drill, activeKey: 'privacy', rootLabel: 'API reference' })
       await waitFor(() => expect(back(view).textContent?.trim()).toBe('Back to API reference'))
     })
 
     it('names the parent row on a deeper level', async () => {
-      const view = mount({ navigation: drill, activeId: 'privacy-2024' })
+      const view = mount({ navigation: drill, activeKey: 'privacy-2024' })
       await waitFor(() =>
         expect(back(view).textContent?.trim()).toBe('Back to Agreements and Policies')
       )

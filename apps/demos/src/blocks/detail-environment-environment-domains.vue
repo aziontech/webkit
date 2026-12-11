@@ -9,7 +9,7 @@
   import { computed } from 'vue'
 
   import { ENVIRONMENT_COPY, type EnvironmentCopy } from './detail-environment.environment-copy'
-  import { DOMAIN_STATUS } from './detail-environment.environment-vocabulary'
+  import { DOMAIN_STATUS, domainStatusLabel } from './detail-environment.environment-vocabulary'
   import type { EnvironmentDomain, EnvironmentDomainStatus } from './detail-environment.vue'
 
   export interface EnvironmentDomainsProps {
@@ -106,7 +106,7 @@
           </template>
           <template #cell-status="{ value }">
             <TableCellStatus
-              :label="value"
+              :label="domainStatusLabel(copy, value as EnvironmentDomainStatus)"
               :severity="DOMAIN_STATUS[value as EnvironmentDomainStatus]"
             />
           </template>

@@ -4,9 +4,9 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 71b18bfa270470c21a4f0faf32daab2a01832407dc2738cb5f1de1777191dbc6
+checksum: 500265a59b5ad4cde84424bcf8ea31036060977816047b27281dd23b1d0a626e
 created: 2026-08-22
-last_updated: 2026-11-29
+last_updated: 2026-12-11
 ---
 
 # DocTableOfContents — Component Spec
@@ -22,7 +22,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 
 ## When NOT to use
 
-- Expecting it to track scroll. It is presentation only: `activeId` is a prop, because the page owns the scroll container and therefore owns which heading is active.
+- Expecting it to track scroll. It is presentation only: `activeKey` is a prop, because the page owns the scroll container and therefore owns which heading is active.
 - For navigation _between_ pages — that is `DocPreviousNext` at the foot, or the sidebar.
 - For an outline deeper than a couple of levels; the indent is legible for two, not for five.
 
@@ -51,7 +51,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
       { id: 'deploy', text: 'Deploy an application', depth: 2 },
       { id: 'what-you-get', text: 'What you get', depth: 3 }
     ]"
-    :active-id="activeHeading"
+    :active-key="activeHeading"
     :groups="[
       {
         label: 'Repository',
@@ -67,12 +67,12 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 
 ## Props
 
-| Prop       | Type                        | Default | Required | JSDoc                                                                   |
-| ---------- | --------------------------- | ------- | -------- | ----------------------------------------------------------------------- |
-| `items`    | `DocTableOfContentsItem[]`  | `[]`    | false    | The headings, in document order.                                        |
-| `activeId` | `string`                    | `''`    | false    | The id of the heading currently in view.                                |
-| `title`    | `string`                    | `''`    | false    | The rail's own heading. Empty uses the locale catalog (`On this page`). |
-| `groups`   | `DocTableOfContentsGroup[]` | `[]`    | false    | Complementary groups rendered below the outline, in order.              |
+| Prop        | Type                        | Default | Required | JSDoc                                                                   |
+| ----------- | --------------------------- | ------- | -------- | ----------------------------------------------------------------------- |
+| `items`     | `DocTableOfContentsItem[]`  | `[]`    | false    | The headings, in document order.                                        |
+| `activeKey` | `string`                    | `''`    | false    | The id of the heading currently in view.                                |
+| `title`     | `string`                    | `''`    | false    | The rail's own heading. Empty uses the locale catalog (`On this page`). |
+| `groups`    | `DocTableOfContentsGroup[]` | `[]`    | false    | Complementary groups rendered below the outline, in order.              |
 
 ## Events
 

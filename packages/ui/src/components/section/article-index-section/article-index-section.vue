@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLoadMore } from '../../../composables/use-load-more'
   import { useMediaQuery } from '../../../composables/use-media-query'
   import { useTranslate } from '../../../composables/use-translate'
@@ -221,14 +222,14 @@
   const coarse = useMediaQuery('(pointer: coarse)')
   const controlSize = computed(() => (coarse.value ? 'large' : 'medium'))
 
-  const announcement = ref('')
+  const { announce, prepare: prepareAnnouncer } = useAnnouncer()
   watch([category, query, selection], () => {
     resetPages()
-    const count = matches.value.length
-    announcement.value = t('articleIndexSection.results', { count })
+    announce(t('articleIndexSection.results', { count: matches.value.length }))
   })
 
   onMounted(async () => {
+    prepareAnnouncer()
     if (faceted.value || !props.categoryParam) return
     const requested = new URLSearchParams(window.location.search).get(props.categoryParam)
     if (!requested || !props.categories.includes(requested)) return
@@ -478,12 +479,5 @@
       :action-label="emptyActionLabel"
       @clear="clearFilters"
     />
-    <p
-      role="status"
-      data-slot="result-count"
-      class="sr-only"
-    >
-      {{ announcement }}
-    </p>
   </SectionBand>
 </template>

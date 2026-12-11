@@ -68,6 +68,25 @@ describe('view/view-network-lists block', () => {
     expect(page.emitted('create')).toHaveLength(1)
   })
 
+  it('keeps Create focusable but disabled with the reason it is given, on the page and the empty card', async () => {
+    const reason = 'Creating network lists is coming soon.'
+    for (const networkLists of [undefined, []]) {
+      const view = render(ViewNetworkLists, {
+        props: { networkLists, createDisabledReason: reason }
+      })
+      const create = await waitFor(() => {
+        const found = button(view.container, 'Create network list')
+        expect(found).toBeTruthy()
+        return found!
+      })
+      expect(create).toHaveAttribute('aria-disabled', 'true')
+      expect(create).toHaveAttribute('title', reason)
+      await fireEvent.click(create)
+      expect(view.emitted('create')).toBeUndefined()
+      view.unmount()
+    }
+  })
+
   it('says no list matches the starting search', async () => {
     const view = render(NoMatch)
     await waitFor(() => expect(view.container.textContent).toContain('No matching network lists'))

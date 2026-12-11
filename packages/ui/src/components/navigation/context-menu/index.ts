@@ -25,9 +25,11 @@ ContextMenu.SubContent = DropdownMenuSubContent
 
 export default ContextMenu
 export { ContextMenuTrigger }
+export { useContextMenuContext } from './composables/use-context-menu-context'
 export type {
   DropdownMenuItemSeverity,
   DropdownMenuItemType,
   DropdownMenuItemValue
 } from './context-menu.vue'
 export type { ContextMenuProps } from './context-menu.vue'
+export type { ContextMenuContext } from './injection-key'

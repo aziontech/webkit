@@ -50,7 +50,7 @@
     v-model:navigation-open="open"
     v-model:navigation-width="width"
     :navigation="navigation"
-    active-id="first-deploy"
+    active-key="first-deploy"
   >
     <div class="layout-boundary">
       <div class="layout-column-content flex flex-col gap-(--spacing-lg)">

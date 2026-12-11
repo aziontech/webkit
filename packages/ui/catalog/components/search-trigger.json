@@ -27,6 +27,13 @@
    "default": "false",
    "required": "false",
    "doc": "Disables the button and its shortcut; `open` is not emitted."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why search is unavailable. While `disabled`, the button stays focusable and carries this text as its title."
   }
  ],
  "events": [

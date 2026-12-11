@@ -146,7 +146,10 @@
   const centerValue = computed(() => valueText(active.value ? active.value.total : total.value))
   const centerCaption = computed(() =>
     active.value
-      ? `${active.value.name}, ${shareText(active.value.total, total.value)}`
+      ? t('donutChart.sliceCaption', {
+          name: active.value.name,
+          share: shareText(active.value.total, total.value)
+        })
       : props.totalLabel || t('donutChart.total')
   )
 
@@ -180,7 +183,11 @@
 
   const announcement = computed(() =>
     active.value
-      ? `${active.value.name}: ${valueText(active.value.total)}, ${shareText(active.value.total, total.value)}`
+      ? t('donutChart.sliceReading', {
+          name: active.value.name,
+          value: valueText(active.value.total),
+          share: shareText(active.value.total, total.value)
+        })
       : ''
   )
 

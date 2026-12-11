@@ -15,7 +15,7 @@
   "To carry a page's peer links (repository, community) under the outline, each as its own named group."
  ],
  "avoidWhen": [
-  "Expecting it to track scroll. It is presentation only: `activeId` is a prop, because the page owns the scroll container and therefore owns which heading is active.",
+  "Expecting it to track scroll. It is presentation only: `activeKey` is a prop, because the page owns the scroll container and therefore owns which heading is active.",
   "For navigation _between_ pages — that is `DocPreviousNext` at the foot, or the sidebar.",
   "For an outline deeper than a couple of levels; the indent is legible for two, not for five."
  ],
@@ -38,7 +38,7 @@
    "doc": "The headings, in document order."
   },
   {
-   "name": "activeId",
+   "name": "activeKey",
    "type": "string",
    "default": "''",
    "required": "false",

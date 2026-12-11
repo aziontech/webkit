@@ -133,7 +133,7 @@
   <SidebarMenu
     v-else-if="scenario === 'sidebar-menu'"
     :groups="groups"
-    :active-id="state.selectedKey"
+    :active-key="state.selectedKey"
   />
   <Accordion
     v-else-if="scenario === 'accordion'"

@@ -18,5 +18,5 @@
  ],
  "sfcFile": "blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-breakdown/guidelines.md",
- "fileSources": ["sample.ts","breakdown-copy.ts","parts/contributors-table.vue","parts/spend-card.vue","composables/use-narrow-viewport.ts"]
+ "fileSources": ["sample.ts","breakdown-copy.ts","parts/contributors-table.vue","parts/spend-card.vue"]
 }

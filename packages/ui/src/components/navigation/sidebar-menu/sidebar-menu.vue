@@ -40,7 +40,7 @@
     /** Data-driven tree of groups and items; leave empty to compose the parts in the default slot. */
     groups?: SidebarMenuGroupNode[]
     /** Id of the node rendered as the current page. */
-    activeId?: string
+    activeKey?: string
     /** Plays the level enter motion on the first render. */
     enterOnMount?: boolean
     /** Accessible name of the navigation landmark; empty uses the locale catalog. */
@@ -49,7 +49,7 @@
 
   const props = withDefaults(defineProps<SidebarMenuProps>(), {
     groups: () => [],
-    activeId: '',
+    activeKey: '',
     enterOnMount: false,
     ariaLabel: ''
   })
@@ -160,7 +160,7 @@
   const isActiveRow = (id: string): boolean => {
     let row = activeRows.get(id)
     if (!row) {
-      row = computed(() => props.activeId !== '' && props.activeId === id)
+      row = computed(() => props.activeKey !== '' && props.activeKey === id)
       activeRows.set(id, row)
     }
     return row.value

@@ -1,0 +1,74 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label of the row."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the row as the page you are on: applies the selected surface and `aria-current`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading icon."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination URL; renders an anchor when set."
+  },
+  {
+   "name": "target",
+   "type": "'_self' | '_blank'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Link target when `href` is set."
+  },
+  {
+   "name": "tagValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Short text rendered in a trailing Tag when set."
+  },
+  {
+   "name": "tagVariant",
+   "type": "SidebarMenuItemTagVariant",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Brand look of the optional trailing Tag, used when `tagSeverity` is not set."
+  },
+  {
+   "name": "tagSeverity",
+   "type": "SidebarMenuItemTagSeverity",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Status colour of the optional trailing Tag; wins over `tagVariant`. With neither set the Tag is `info`."
+  },
+  {
+   "name": "lang",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "BCP 47 language tag of the label when it differs from the page; rendered on the label element only."
+  }
+ ]
+}

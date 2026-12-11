@@ -9,6 +9,7 @@ import { exportTarget } from './exports.mjs'
 export const SECTIONS = {
   'data-slot': '3.5',
   'props-type': '3.5',
+  'attrs-forwarding': '3.5',
   'context-export': '3.5',
   'slot-reading': '3.6',
   'vnode-props': '3.6',
@@ -21,7 +22,7 @@ export const SECTIONS = {
 }
 
 export const GATES = {
-  extension: ['data-slot', 'props-type', 'context-export'],
+  extension: ['data-slot', 'props-type', 'attrs-forwarding', 'context-export'],
   'slot-reading': ['slot-reading', 'vnode-props', 'dom-order'],
   contracts: ['list-options', 'list-state', 'live-region', 'disabled-reason', 'native-role']
 }
@@ -59,6 +60,8 @@ const LIST_STATE_PROPS = [
 ]
 const LIST_STATE_EVENTS = ['retry', 'load-more']
 const LIST_DATA_PROPS = ['options', 'items', 'data']
+
+const LIVE_ROLES = ['status', 'alert', 'log', 'marquee', 'timer']
 
 const ACTION_CONTROLS = [
   'button',
@@ -156,19 +159,74 @@ function exportedComponents(pkgDir) {
 const DATA_SLOT = (name) =>
   new RegExp(`(^|[\\s{,])['"]?data-slot['"]?\\s*[=:]\\s*['"]${name}['"]`, 'm')
 
+const baseName = (file) =>
+  file
+    .split('/')
+    .pop()
+    .replace(/\.vue$/, '')
+
+const FORWARDS_ATTRS = /v-bind\s*=\s*["'][^"']*\b(\$attrs|attrs|\w+Attrs)\b/
+
+function forwardsAttrs(text) {
+  if (/\.\.\.\s*(\$?attrs|useAttrs\(\))\b/.test(text)) return true
+  const template = text.match(/<template[^>]*>([\s\S]*)<\/template>/)?.[1]
+  if (template === undefined) return true
+  if (
+    !/<[a-zA-Z]/.test(
+      template.replace(/<template\b[^>]*>|<\/template>|<slot\b[^>]*>|<\/slot>/g, '')
+    )
+  )
+    return true
+  return FORWARDS_ATTRS.test(template)
+}
+
+function compoundMembers(pkgDir, file, read) {
+  const text = read(file)
+  const dir = dirname(file)
+  const imports = new Map()
+  for (const m of text.matchAll(/import\s+(\w+)\s+from\s+['"](\.{1,2}\/[^'"]+\.vue)['"]/g)) {
+    imports.set(m[1], posix(join(dir, m[2])))
+  }
+  const members = new Set()
+  for (const m of text.matchAll(/Object\.assign\(\s*\w+\s*,\s*\{([\s\S]*?)\}\s*\)/g)) {
+    for (const entry of m[1].split(',')) {
+      const value = entry.split(':').pop().trim()
+      if (imports.has(value)) members.add(imports.get(value))
+    }
+  }
+  for (const m of text.matchAll(/^\s*\w+\.\w+\s*=\s*(\w+)\s*$/gm)) {
+    if (imports.has(m[1])) members.add(imports.get(m[1]))
+  }
+  return [...members].filter((member) => existsSync(join(pkgDir, member)))
+}
+
 function extensionFindings(pkgDir, read) {
   const findings = []
   const { vue, compounds } = exportedComponents(pkgDir)
-  for (const { name, file } of vue) {
-    if (name.endsWith('-root')) continue
-    const own = file
-      .split('/')
-      .pop()
-      .replace(/\.vue$/, '')
+  const exportedFiles = new Set(vue.map((c) => c.file))
+  const checked = new Set()
+  const slotCheck = (file) => {
+    if (checked.has(file)) return
+    checked.add(file)
+    const own = baseName(file)
     const text = read(file)
     if (!DATA_SLOT(own).test(text)) {
       findings.push({ rule: 'data-slot', key: own, file, detail: `no data-slot="${own}"` })
     }
+    if (/inheritAttrs\s*:\s*false/.test(text) && !forwardsAttrs(text)) {
+      findings.push({
+        rule: 'attrs-forwarding',
+        key: own,
+        file,
+        detail:
+          'sets inheritAttrs: false but binds no v-bind of $attrs, so consumer attributes and listeners are dropped'
+      })
+    }
+  }
+  for (const { file } of vue) {
+    slotCheck(file)
+    const own = baseName(file)
+    const text = read(file)
     const generic = /<script\s[^>]*\bgeneric=/.test(text)
     const hasProps = /\bdefineProps\s*[<(]/.test(text)
     const exported = new RegExp(`export\\s+(interface|type)\\s+${pascal(own)}Props\\b`).test(text)
@@ -181,9 +239,13 @@ function extensionFindings(pkgDir, read) {
       })
     }
   }
+  for (const { file } of compounds) {
+    for (const member of compoundMembers(pkgDir, file, read)) {
+      if (!exportedFiles.has(member)) slotCheck(member)
+    }
+  }
   for (const { name, file } of compounds) {
     const text = read(file)
-    if (!/Object\.assign\(/.test(text)) continue
     if (!existsSync(join(pkgDir, dirname(file), 'injection-key.ts'))) continue
     const root = pascal(name)
     const missing = []
@@ -310,7 +372,12 @@ function contractFindings(pkgDir, files, read) {
   }
 
   const { vue } = exportedComponents(pkgDir)
-  for (const name of ACTION_CONTROLS) {
+  const actionFolder = vue
+    .filter((c) => c.file.startsWith('src/components/action/') && !c.name.endsWith('-root'))
+    .filter((c) => !/\bdefineModel\b/.test(read(c.file)))
+    .filter((c) => parseVueSfc(read(c.file)).props.some((p) => p.name === 'disabled'))
+    .map((c) => c.name)
+  for (const name of new Set([...ACTION_CONTROLS, ...actionFolder])) {
     const entry = vue.find((c) => c.name === name)
     if (!entry) continue
     const parsed = parseVueSfc(read(entry.file))
@@ -342,6 +409,8 @@ function contractFindings(pkgDir, files, read) {
         if (attr === 'aria-live') live.add(el.tag)
         if (attr !== 'role') continue
         const value = prop.type === 6 ? prop.value?.content : literalOf(prop.exp?.content ?? '')
+        if (value && LIVE_ROLES.includes(value) && hiddenText(el))
+          live.add(`${el.tag}[role=${value}].sr-only`)
         if (!value || !NATIVE_ROLES[value] || exempt?.includes(value)) continue
         if (el.tagType !== 0 || NATIVE_ROLES[value].includes(el.tag)) continue
         if (inGrid && TABLE_ROLES.includes(value)) continue
@@ -353,7 +422,7 @@ function contractFindings(pkgDir, files, read) {
         rule: 'live-region',
         key: file,
         file,
-        detail: 'writes its own aria-live region instead of useAnnouncer'
+        detail: `writes its own live region (${[...live].join(', ')}) instead of useAnnouncer`
       })
     }
     for (const [role, count] of roles) {
@@ -366,6 +435,15 @@ function contractFindings(pkgDir, files, read) {
     }
   }
   return findings
+}
+
+function hiddenText(el) {
+  return el.props.some(
+    (prop) =>
+      prop.type === 6 &&
+      prop.name === 'class' &&
+      /(^|\s)sr-only(\s|$)/.test(prop.value?.content ?? '')
+  )
 }
 
 function literalOf(expression) {

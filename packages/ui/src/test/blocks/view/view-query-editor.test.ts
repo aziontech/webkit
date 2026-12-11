@@ -180,6 +180,68 @@ describe('view/view-query-editor empty table drop', () => {
     expect(event.type).toBe('drop')
     expect(table.id).toBe('tbl-empty')
   })
+
+  it('disables Insert, Import, Create table and Add column with their reasons and ignores a drop', async () => {
+    const empty: QueryEditorTable = {
+      id: 'tbl-empty',
+      name: 'empty_table',
+      columns: [{ id: 'c-1', name: 'id', type: 'int8', primaryKey: true, notNull: true }],
+      rows: []
+    }
+    const reasons = {
+      createTableDisabledReason: 'Run CREATE TABLE in the editor.',
+      insertRowDisabledReason: 'Run INSERT in the editor.',
+      importCsvDisabledReason: 'Importing CSV files is coming soon.',
+      addColumnDisabledReason: 'Run ALTER TABLE in the editor.'
+    }
+    const view = render(ViewQueryEditor, { props: { tables: [empty], ...reasons } })
+    const target = await waitFor(() => {
+      const found = view.container.querySelector('[data-testid="empty-state"]')
+      expect(found?.textContent).toContain('This table is empty')
+      return found as HTMLElement
+    })
+    const byLabel = (label: string) =>
+      Array.from(view.container.querySelectorAll('button')).filter(
+        (item) => labelOf(item) === label || item.getAttribute('aria-label') === label
+      )
+    const expectReason = (label: string, reason: string) => {
+      const found = byLabel(label)
+      expect(found.length).toBeGreaterThan(0)
+      for (const item of found) {
+        expect(item).toHaveAttribute('aria-disabled', 'true')
+        expect(item).toHaveAttribute('title', reason)
+      }
+    }
+    expectReason('Insert', reasons.insertRowDisabledReason)
+    expectReason('Insert row', reasons.insertRowDisabledReason)
+    expectReason('Import data from CSV', reasons.importCsvDisabledReason)
+    expectReason('Create table', reasons.createTableDisabledReason)
+    for (const item of byLabel('Insert row')) await fireEvent.click(item)
+    await fireEvent.drop(target)
+    expect(view.emitted('insert-row')).toBeUndefined()
+    expect(view.emitted('import-csv')).toBeUndefined()
+    view.unmount()
+
+    const definition = render(ViewQueryEditor, {
+      props: { tables: [empty], defaultTableView: 'definition', ...reasons }
+    })
+    const add = Array.from(definition.container.querySelectorAll('button')).find(
+      (item) => labelOf(item) === 'Add column'
+    )!
+    expect(add).toHaveAttribute('aria-disabled', 'true')
+    expect(add).toHaveAttribute('title', reasons.addColumnDisabledReason)
+    await fireEvent.click(add)
+    expect(definition.emitted('add-column')).toBeUndefined()
+    definition.unmount()
+
+    const none = render(ViewQueryEditor, { props: { tables: [], ...reasons } })
+    const create = Array.from(none.container.querySelectorAll('button')).filter(
+      (item) => labelOf(item) === 'Create table'
+    )
+    expect(create.length).toBeGreaterThan(0)
+    for (const item of create)
+      expect(item).toHaveAttribute('title', reasons.createTableDisabledReason)
+  })
 })
 
 describe('view/view-query-editor block', () => {

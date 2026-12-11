@@ -76,5 +76,5 @@
  ],
  "sfcFile": "blocks/detail/detail-version/detail-version.vue",
  "guidelinesFile": "blocks/detail/detail-version/guidelines.md",
- "fileSources": ["sample.ts","detail-version-cache.ts","detail-version-states.ts","azion-version.ts","parts/creating-wire.vue","parts/environment-switcher.vue","parts/external-tab.vue","parts/revert-diff.vue","parts/settings-panel.vue","parts/version-load-state.vue","parts/version-phone-nav.vue","parts/version-bar.vue","parts/version-history.vue","parts/version-switcher.vue","parts/version-tab-bar.vue","composables/use-phone-width.ts","version-copy.ts"]
+ "fileSources": ["sample.ts","detail-version-cache.ts","detail-version-states.ts","azion-version.ts","parts/creating-wire.vue","parts/environment-switcher.vue","parts/external-tab.vue","parts/revert-diff.vue","parts/settings-panel.vue","parts/version-load-state.vue","parts/version-phone-nav.vue","parts/version-bar.vue","parts/version-history.vue","parts/version-switcher.vue","parts/version-tab-bar.vue","version-copy.ts"]
 }

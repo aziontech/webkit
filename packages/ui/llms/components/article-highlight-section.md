@@ -48,7 +48,7 @@
 
 ## States
 
-- Visual states: `default`, `hover` (a wall title lights, the panel cover scales up), `focus-visible` (inset ring), `selected` (`data-active` on the selected wall title)
+- Visual states: `default`, `hover` (a wall title lights, the panel cover scales up and the panel copy fills with `var(--bg-hover)`), `focus-visible` (inset ring; while the panel headline link has focus its copy keeps the same `var(--bg-hover)` fill, the shared linked-cell look R1-N2-5), `selected` (`data-active` on the selected wall title)
 - `data-columns` on the wall: one column per article from `lg`, three at least and five at most
 - Empty: when `items` is empty the band renders nothing
 - Without `autoplay` the band has no timer: the selected article changes only on a click, an arrow key or a bound `modelValue`
@@ -61,7 +61,7 @@
 ## Accessibility
 
 - Autoplay (WCAG 2.2.2): off by default; when on, a visible pause control ("Pause rotation" / "Resume rotation") stops and resumes it for touch and screen-reader users, and it also pauses while the pointer is over the band or keyboard focus is inside it, never runs under `prefers-reduced-motion: reduce`, and the panel is not a live region, so an advance is never announced.
-- Visible focus: the panel headline link and every wall title show an inset `focus-visible` ring.
+- Visible focus: the panel headline link (the shared `STRETCHED_LINK_CLASS`) and every wall title show an inset `focus-visible` ring; the panel copy also fills with `var(--bg-hover)` while its link has focus.
 - Keyboard map: on the wall, `ArrowRight` / `ArrowDown` select the next title, `ArrowLeft` / `ArrowUp` the previous one (wrapping), `Home` the first and `End` the last; selection follows focus and only the selected title is in the tab order (roving `tabindex`).
 - ARIA: the wall is a `tablist` named by `ariaLabel`, each title a `tab` with `aria-selected` and `aria-controls`; the panel is a `tabpanel` labelled by the selected tab; the panel headline is an `h2` whose link covers the article; the invisible sizer is `aria-hidden` and `inert`; covers are decorative (`alt=""`). Ids come from `useId`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted` on the canvas.

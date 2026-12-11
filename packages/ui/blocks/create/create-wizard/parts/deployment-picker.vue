@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
@@ -112,114 +112,99 @@
             <FieldError v-if="deploymentPicker.message">{{ deploymentPicker.message }}</FieldError>
           </div>
 
-          <div
-            class="border-t border-(--border-default)"
-            role="radiogroup"
-            :aria-label="copy.deployments"
-          >
-            <Item.List>
-              <Item
-                v-for="option in deploymentPicker.visible"
-                :key="option.value"
-                size="small"
-                clickable
-                role="radio"
-                @keydown="onRadioListKeydown"
-                :aria-checked="option.value === deploymentPicker.chosen"
-                :tabindex="
-                  radioListTabIndex(
-                    option.value,
-                    deploymentPicker.chosen,
-                    deploymentPicker.visible.map((entry) => entry.value)
-                  )
-                "
-                @click="deploymentPicker.chosen = option.value"
-              >
-                <Item.Media>
-                  <span
-                    class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
-                  >
-                    <i
-                      class="az az-cloud-upload text-body-md leading-none text-(--text-default)"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </Item.Media>
-                <Item.Content>
-                  <Item.Title>{{ option.label }}</Item.Title>
-                  <Item.Description>{{ option.description }}</Item.Description>
-                </Item.Content>
-                <Item.Actions>
-                  <i
-                    v-if="option.value === deploymentPicker.chosen"
-                    class="az az-circle-on shrink-0 text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                  <i
-                    v-else
-                    class="az az-circle shrink-0 text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                </Item.Actions>
-              </Item>
-
-              <template v-if="deploymentPicker.loading">
+          <div class="border-t border-(--border-default)">
+            <div
+              role="radiogroup"
+              :aria-label="copy.deployments"
+            >
+              <Item.List>
                 <Item
-                  v-for="index in deploymentPicker.nextBatch"
-                  :key="'wire-' + index"
+                  v-for="option in deploymentPicker.visible"
+                  :key="option.value"
                   size="small"
-                  aria-hidden="true"
+                  clickable
+                  role="radio"
+                  @keydown="onRadioListKeydown"
+                  :aria-checked="option.value === deploymentPicker.chosen"
+                  :tabindex="
+                    radioListTabIndex(
+                      option.value,
+                      deploymentPicker.chosen,
+                      deploymentPicker.visible.map((entry) => entry.value)
+                    )
+                  "
+                  @click="deploymentPicker.chosen = option.value"
                 >
                   <Item.Media>
-                    <Skeleton
-                      variant="rectangle"
-                      width="2rem"
-                      height="2rem"
-                    />
+                    <span
+                      class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                    >
+                      <i
+                        class="az az-cloud-upload text-body-md leading-none text-(--text-default)"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </Item.Media>
                   <Item.Content>
-                    <div class="flex flex-col gap-(--spacing-xs)">
-                      <Skeleton
-                        :width="wireWidths[(index - 1) % wireWidths.length]"
-                        height="0.875rem"
-                      />
-                      <Skeleton
-                        :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
-                        height="0.75rem"
-                      />
-                    </div>
+                    <Item.Title>{{ option.label }}</Item.Title>
+                    <Item.Description>{{ option.description }}</Item.Description>
                   </Item.Content>
+                  <Item.Actions>
+                    <i
+                      v-if="option.value === deploymentPicker.chosen"
+                      class="az az-circle-on shrink-0 text-(--text-default)"
+                      aria-hidden="true"
+                    />
+                    <i
+                      v-else
+                      class="az az-circle shrink-0 text-(--text-muted)"
+                      aria-hidden="true"
+                    />
+                  </Item.Actions>
                 </Item>
-              </template>
-            </Item.List>
 
-            <div
-              v-if="deploymentPicker.remaining"
-              class="border-t border-(--border-default) p-(--spacing-2xs)"
-            >
-              <Button
-                type="button"
-                :label="copy.loadMore(deploymentPicker.nextBatch)"
-                variant="ghost"
-                size="small"
-                class="w-full"
-                :loading="deploymentPicker.loading"
-                @click="deploymentPicker.loadMore"
-              />
+                <template v-if="deploymentPicker.loading">
+                  <Item
+                    v-for="index in deploymentPicker.nextBatch"
+                    :key="'wire-' + index"
+                    size="small"
+                    aria-hidden="true"
+                  >
+                    <Item.Media>
+                      <Skeleton
+                        variant="rectangle"
+                        width="2rem"
+                        height="2rem"
+                      />
+                    </Item.Media>
+                    <Item.Content>
+                      <div class="flex flex-col gap-(--spacing-xs)">
+                        <Skeleton
+                          :width="wireWidths[(index - 1) % wireWidths.length]"
+                          height="0.875rem"
+                        />
+                        <Skeleton
+                          :width="wireSubWidths[(index - 1) % wireSubWidths.length]"
+                          height="0.75rem"
+                        />
+                      </div>
+                    </Item.Content>
+                  </Item>
+                </template>
+              </Item.List>
             </div>
 
-            <p
-              v-if="!deploymentPicker.matches.length"
-              class="px-(--spacing-md) py-(--spacing-md) text-body-sm text-(--text-muted)"
-            >
-              {{ copy.noDeploymentMatch(deploymentPicker.query) }}
-            </p>
-
-            <span
-              class="sr-only"
-              role="status"
-              >{{ deploymentPicker.summary }}</span
-            >
+            <div class="px-(--spacing-sm) py-(--spacing-2xs) empty:hidden">
+              <ListState
+                size="small"
+                :count="deploymentPicker.visible.length"
+                :filtered="Boolean(deploymentPicker.query.trim())"
+                :no-match="copy.noDeploymentMatch(deploymentPicker.query)"
+                :more-rows="deploymentPicker.remaining > 0"
+                :loading-more="deploymentPicker.loading"
+                @load-more="deploymentPicker.loadMore"
+              />
+            </div>
           </div>
         </div>
       </template>

@@ -68,6 +68,8 @@
     deleting?: boolean
     /** Why the delete was refused, shown in the dialog in place of the warning. */
     deleteError?: string
+    /** Why creating a list is unavailable; set, Create network list stays focusable, disabled, with this text as its reason. */
+    createDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ViewNetworkListsLabels
   }
@@ -79,6 +81,7 @@
     defaultText: '',
     deleting: false,
     deleteError: '',
+    createDisabledReason: '',
     labels: () => ({})
   })
 
@@ -192,6 +195,8 @@
             icon="az az-plus"
             variant="primary"
             size="medium"
+            :disabled="Boolean(createDisabledReason)"
+            :disabled-reason="createDisabledReason"
             @click="(event: MouseEvent) => emit('create', event)"
           />
         </template>
@@ -216,6 +221,7 @@
         <NetworkListsEmpty
           v-else-if="status === 'empty' && !loading"
           key="lists-empty"
+          :create-disabled-reason="createDisabledReason"
           :labels="labels"
           @create="(event: MouseEvent) => emit('create', event)"
         />

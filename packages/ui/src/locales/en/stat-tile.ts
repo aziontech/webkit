@@ -3,6 +3,7 @@ export const statTile = {
   noData: 'No data',
   notEnoughData: 'Not enough data',
   loadError: "Couldn't load",
+  loadErrorWithReason: "Couldn't load. {reason}",
   better: 'better',
   worse: 'worse',
   unchanged: 'unchanged'

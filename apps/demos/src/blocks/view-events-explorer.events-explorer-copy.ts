@@ -114,6 +114,7 @@ export const EVENTS_EXPLORER_COPY = {
   rename: 'Rename',
   duplicate: 'Duplicate',
   closeInvestigation: 'Close investigation',
+  closeLastInvestigation: 'Keep at least one investigation open.',
   investigationName: 'Investigation name',
   sessionLimit: (limit: number) =>
     `Up to ${limit} investigations stay open. Close one to start another.`,

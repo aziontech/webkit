@@ -43,10 +43,11 @@
 - `data-size`: `small` | `medium` | `large`.
 - `data-version` on the root: the QR version the encoder picked (1–40); `data-modules`: the module count per side.
 - An empty value draws no code: the plate keeps its size and `data-version` is absent. A value too long for version 40 at the chosen level draws no code either and logs one warning.
+- `data-empty` marks a plate that draws no code (empty or unencodable value). That plate is `aria-hidden` and carries no `role` or name, so a screen reader never hears an image that is not there; the app shows its own message beside it.
 
 ## Accessibility
 
-- The root is `role="img"` named by `ariaLabel` (the consumer writes `aria-label`; catalog `QR code` when empty); the SVG inside is `aria-hidden` and not focusable; the code takes no focus.
+- When a code is drawn, the root is `role="img"` named by `ariaLabel` (the consumer writes `aria-label`; catalog `QR code` when empty); the SVG inside is `aria-hidden` and not focusable; the code takes no focus.
 - The code is never the only way: the page puts the value or its secret beside it as text.
 - Contrast: dark modules on a light plate in both themes (the plate sets `data-theme="light"`); `forced-color-adjust: none` keeps the code dark on light in forced colors, so a scanner still reads it.
 

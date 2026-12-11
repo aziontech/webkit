@@ -204,8 +204,8 @@
     labels: () => {
       const name = accessibleName()
       return {
-        original: `${name}, ${t('codeEditor.original')}`,
-        modified: `${name}, ${t('codeEditor.modified')}`
+        original: t('codeEditor.sideLabel', { name, side: t('codeEditor.original') }),
+        modified: t('codeEditor.sideLabel', { name, side: t('codeEditor.modified') })
       }
     },
     a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled, keyShortcuts },

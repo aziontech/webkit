@@ -34,7 +34,7 @@
 <template>
   <ConsoleLayoutRoot
     :navigation="navigation"
-    active-id="workloads"
+    active-key="workloads"
   >
     <div class="layout-boundary">
       <div class="layout-column flex flex-col gap-(--layout-group-gap)">

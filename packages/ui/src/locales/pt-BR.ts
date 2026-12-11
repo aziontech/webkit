@@ -398,6 +398,7 @@ export const ptBR: Messages = {
     label: 'Editor de código',
     original: 'Original',
     modified: 'Modificado',
+    sideLabel: '{name}, {side}',
     problems: 'Problemas',
     problemCount: {
       zero: 'Nenhum problema',
@@ -736,12 +737,15 @@ export const ptBR: Messages = {
     name: 'Nome',
     value: 'Valor',
     share: 'Participação',
+    sliceCaption: '{name}, {share}',
+    sliceReading: '{name}: {value}, {share}',
     roleDescription: 'gráfico',
     otherSeries: 'Outros'
   },
   gaugeChart: {
     emptyTitle: 'Nenhum dado disponível',
     valueWithStatus: '{value}, {status}',
+    labelWithStatus: '{label}, {status}',
     range: 'Intervalo de {min} a {max}'
   },
   meter: {
@@ -754,6 +758,7 @@ export const ptBR: Messages = {
     roleDescription: 'mapa',
     name: 'Nome',
     value: 'Valor',
+    reading: '{name}: {value}',
     summary: {
       one: '{count} local no mapa, {total} no total.',
       other: '{count} locais no mapa, {total} no total.'
@@ -907,7 +912,8 @@ export const ptBR: Messages = {
     close: 'Fechar',
     expand: 'Mostrar arquivos',
     collapse: 'Ocultar arquivos',
-    itemProgress: 'Progresso de {name}'
+    itemProgress: 'Progresso de {name}',
+    outcomeWithFailures: '{outcome}, {failures}'
   },
   footer: {
     label: 'Rodapé',
@@ -1216,17 +1222,31 @@ export const ptBR: Messages = {
   },
   schemaForm: {
     required: 'Este campo é obrigatório.',
-    minLength: 'Use pelo menos {min} caracteres.',
-    maxLength: 'Use no máximo {max} caracteres.',
+    minLength: {
+      one: 'Use pelo menos {count} caractere.',
+      other: 'Use pelo menos {count} caracteres.'
+    },
+    maxLength: {
+      one: 'Use no máximo {count} caractere.',
+      other: 'Use no máximo {count} caracteres.'
+    },
     pattern: 'Este valor não segue o formato esperado.',
     patternRule: 'Confira o formato: {rule}',
     minimum: 'Informe {min} ou mais.',
     maximum: 'Informe {max} ou menos.',
+    greaterThan: 'Informe um valor maior que {min}.',
+    lessThan: 'Informe um valor menor que {max}.',
     number: 'Informe um número.',
     integer: 'Informe um número inteiro.',
     enum: 'Escolha uma das opções.',
-    minItems: 'Adicione pelo menos {min} valores.',
-    maxItems: 'Adicione no máximo {max} valores.',
+    minItems: {
+      one: 'Adicione pelo menos {count} item.',
+      other: 'Adicione pelo menos {count} itens.'
+    },
+    maxItems: {
+      one: 'Adicione no máximo {count} item.',
+      other: 'Adicione no máximo {count} itens.'
+    },
     listItem: 'Linha {line}: {message}',
     json: 'Informe um JSON válido.',
     selectPlaceholder: 'Selecione uma opção',
@@ -1241,6 +1261,7 @@ export const ptBR: Messages = {
     optionsError: 'Não foi possível carregar as opções.',
     writeOnlyPlaceholder: 'Deixe vazio para manter o valor atual',
     item: 'Item {index}',
+    itemTitled: '{title} {index}',
     addItem: 'Adicionar {item}',
     advanced: 'Configurações avançadas',
     mapKey: 'Chave',
@@ -1299,6 +1320,7 @@ export const ptBR: Messages = {
     noData: 'Sem dados',
     notEnoughData: 'Dados insuficientes',
     loadError: 'Não foi possível carregar',
+    loadErrorWithReason: 'Não foi possível carregar. {reason}',
     better: 'melhor',
     worse: 'pior',
     unchanged: 'sem alteração'
@@ -1352,7 +1374,8 @@ export const ptBR: Messages = {
     noMatch: 'Nenhuma linha corresponde',
     noMatchDescription:
       'Nenhuma linha corresponde à busca ou aos filtros. Limpe-os para ver todas as linhas.',
-    clearFilters: 'Limpar filtros'
+    clearFilters: 'Limpar filtros',
+    selectedCount: { one: '{count} linha selecionada', other: '{count} linhas selecionadas' }
   },
   tableExportButton: {
     label: 'Exportar CSV'
@@ -1398,7 +1421,8 @@ export const ptBR: Messages = {
   tableSortButton: {
     ascending: 'Ordenado em ordem crescente',
     descending: 'Ordenado em ordem decrescente',
-    unsorted: 'Ordenar coluna'
+    unsorted: 'Ordenar coluna',
+    cleared: 'Ordenação removida'
   },
   tabs: {
     close: 'Fechar aba',
@@ -1425,7 +1449,10 @@ export const ptBR: Messages = {
     keyDuplicate: 'Esta chave já é usada por outra tag.',
     keyReserved: 'As chaves não podem começar com "{prefix}".',
     keyInvalid: 'Use apenas letras, números, espaços e + - = . _ : / @.',
-    tooLong: 'Use até {max} caracteres.'
+    tooLong: {
+      one: 'Use até {count} caractere.',
+      other: 'Use até {count} caracteres.'
+    }
   },
   themeSwitcher: {
     label: 'Tema',

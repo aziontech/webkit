@@ -1,7 +1,5 @@
 import type { SelectOptionItem } from '@aziontech/ui/select'
 
-import type { WizardCopy } from './wizard-copy'
-
 export interface ServiceWizardOption extends SelectOptionItem {
   description?: string
 }
@@ -62,7 +60,6 @@ export interface ServiceWizardPicker {
   visible: ServiceWizardOption[]
   remaining: number
   nextBatch: number
-  summary: string
   loadMore: (event: MouseEvent) => Promise<void>
 }
 
@@ -106,26 +103,6 @@ export interface ServiceWizardValues extends ServiceWizardForm {
   deployment: string
   /** The names the service, its deployment and its domain get. */
   names: ServiceWizardNames
-}
-
-/** What a picker's summary line is computed from. */
-export interface PickerSummaryInput {
-  noun: string
-  total: number
-  query: string
-  loading: boolean
-  matches: number
-  visible: number
-  remaining: number
-  nextBatch: number
-}
-
-export function pickerSummary(input: PickerSummaryInput, copy: WizardCopy): string {
-  const { noun, total, query, loading, matches, visible, remaining, nextBatch } = input
-  if (loading) return copy.pickerLoading(nextBatch, noun)
-  if (query.trim() && !matches) return copy.pickerNoMatch(noun, query)
-  if (remaining) return copy.pickerPage(visible, matches, noun)
-  return query.trim() ? copy.pickerPage(matches, total, noun) : copy.pickerTotal(total, noun)
 }
 
 export function filterOptions(

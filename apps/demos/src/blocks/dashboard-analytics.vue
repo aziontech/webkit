@@ -126,7 +126,7 @@
     defaultExpanded?: AnalyticsDashboardCardId | ''
     /** The figures for the period are loading; every tile, chart and the table hold a skeleton. */
     loading?: boolean
-    /** Why the period could not load; each card shows it in a danger alert with Retry. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
@@ -193,14 +193,14 @@
   const hosts = computed(() => fallback(props.hosts, sampleHosts, []))
   const range = computed(() => props.range ?? sampleRange)
 
-  const { formatNumber } = useLocale()
+  const { formatNumber, locale } = useLocale()
   const fixed = fixedFormatter(formatNumber)
 
   const changes = computed(() =>
     fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })
   )
 
-  const formatters = figureFormatters(formatNumber)
+  const formatters = figureFormatters(formatNumber, () => locale.value)
 
   const requestsForm = ref('line')
   const statusForm = ref('bar')
@@ -284,7 +284,7 @@
       <Alert
         v-if="error"
         severity="danger"
-        :label="`${copy.loadError} ${error}`"
+        :label="copy.loadError(error)"
         :action-label="copy.retry"
         data-testid="dashboard-analytics__error"
         @action="(event: MouseEvent) => emit('retry', event)"

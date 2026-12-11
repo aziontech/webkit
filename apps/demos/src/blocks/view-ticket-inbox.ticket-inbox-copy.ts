@@ -23,6 +23,11 @@ export const TICKET_INBOX_COPY = {
   priorityMedium: 'Medium',
   priorityLow: 'Low',
   priorityNone: 'No priority',
+  statusNew: 'New',
+  statusOpen: 'Open',
+  statusPending: 'Pending',
+  statusOnHold: 'On hold',
+  statusSolved: 'Solved',
 
   columnSubject: 'Subject',
   columnStatus: 'Status',

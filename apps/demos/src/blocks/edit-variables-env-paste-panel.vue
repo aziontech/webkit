@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import FieldDescription from '@aziontech/ui/field-description'
   import FieldError from '@aziontech/ui/field-error'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { useVariablesFormContext } from './edit-variables.use-variables-form'
@@ -26,6 +27,9 @@
 
   const { filledEntries } = useVariablesFormContext()
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
+  const { formatList } = useLocale()
+  const lineList = (lines: number[]) =>
+    copy.value.lineList(lines.length, formatList(lines.map(String)))
 
   const report = computed(() =>
     envPasteReport(
@@ -56,7 +60,7 @@
       <FieldError
         v-if="report.invalidLines.length"
         key="invalid"
-        >{{ copy.envInvalid(copy.lineList(report.invalidLines)) }}</FieldError
+        >{{ copy.envInvalid(lineList(report.invalidLines)) }}</FieldError
       >
       <FieldDescription
         v-if="report.repeated.length"

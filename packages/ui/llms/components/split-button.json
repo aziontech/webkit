@@ -116,7 +116,13 @@
    "notes": "Fired when a menu action is selected. `event` is the pointer/keyboard event that activated the option; `item` is the matched `items` entry. The menu cannot open while `disabled` or `loading`, so it never fires in those states."
   }
  ],
- "slots": [],
+ "slots": [
+  {
+   "name": "trailing",
+   "scope": "—",
+   "notes": "Drawn after the primary label, inside the primary button: the `Kbd` hint of the shortcut that runs the primary action (pair it with `aria-keyshortcuts`). The menu toggle and the menu rows never show it."
+  }
+ ],
  "styleSeam": false,
  "assets": [
   {

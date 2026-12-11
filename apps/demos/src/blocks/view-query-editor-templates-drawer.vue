@@ -11,20 +11,24 @@
   import { computed, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
-  import { type QueryEditorTemplate, sampleTemplates } from './view-query-editor.sample'
+  import { sampleTemplates } from './view-query-editor.sample'
+  import type { QueryEditorTemplate } from './view-query-editor.types'
 
   export interface TemplatesDrawerProps {
+    /** The templates to offer. Left out, the sample renders. */
+    templates?: QueryEditorTemplate[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TemplatesDrawerProps>(), {
+    templates: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    /** A template was picked; carries its SQL. */
-    choose: [sql: string]
+    /** A template was picked. */
+    choose: [event: MouseEvent, template: QueryEditorTemplate]
   }>()
 
   /** Whether the drawer is open. */
@@ -32,11 +36,12 @@
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
 
+  const templateList = computed(() => props.templates ?? sampleTemplates)
   const templateQuery = ref('')
   const filteredTemplates = computed(() => {
     const term = templateQuery.value.trim().toLowerCase()
-    if (!term) return sampleTemplates
-    return sampleTemplates.filter(
+    if (!term) return templateList.value
+    return templateList.value.filter(
       (template) =>
         template.title.toLowerCase().includes(term) ||
         template.description.toLowerCase().includes(term)
@@ -45,8 +50,8 @@
   watch(open, (value) => {
     if (value) templateQuery.value = ''
   })
-  const choose = (template: QueryEditorTemplate) => {
-    emit('choose', template.sql)
+  const choose = (event: MouseEvent, template: QueryEditorTemplate) => {
+    emit('choose', event, template)
     open.value = false
   }
 </script>
@@ -95,7 +100,7 @@
               :key="template.title"
               variant="outline"
               clickable
-              @click="choose(template)"
+              @click="(event: MouseEvent) => choose(event, template)"
             >
               <Item.Media>
                 <i

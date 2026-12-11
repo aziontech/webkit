@@ -168,7 +168,7 @@
           class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-sm)"
         >
           <span
-            v-if="!error"
+            v-if="!error && !loading"
             class="text-body-xs text-(--text-muted)"
             >{{ countLabel }}</span
           >

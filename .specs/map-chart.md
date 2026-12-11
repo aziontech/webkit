@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: f195371235c59ab2cfc12959984bba857cfb3ab478a92f04601fef6c1326d268
+checksum: 3ef8c419846c8824f130bb720f8e63ceb1c8e5be0284b19725ca782839e7e266
 created: 2026-11-11
-last_updated: 2026-12-05
+last_updated: 2026-12-11
 ---
 
 # MapChart — Component Spec
@@ -171,6 +171,7 @@ The function props (`formatValue`) and the events stay Vue; `valueFormat` names 
 | `mapChart.roleDescription` | `map`                                                   | —                     |
 | `mapChart.name`            | `Name`                                                  | —                     |
 | `mapChart.value`           | `Value`                                                 | —                     |
+| `mapChart.reading`         | `{name}: {value}`                                       | —                     |
 | `mapChart.summary`         | `{count} places on the map, {total} in total.` (plural) | `ariaLabel` (caption) |
 | `mapChart.legend`          | `From {min} to {max}`                                   | —                     |
 

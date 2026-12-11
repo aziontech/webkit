@@ -70,7 +70,7 @@ const lowerBound = (schema: SchemaFormSchema, value: number): SchemaFormIssue | 
   if (schema.minimum !== undefined && value < schema.minimum)
     return { key: 'minimum', params: { min: schema.minimum } }
   if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum)
-    return { key: 'minimum', params: { min: schema.exclusiveMinimum } }
+    return { key: 'greaterThan', params: { min: schema.exclusiveMinimum } }
   return null
 }
 
@@ -78,7 +78,7 @@ const upperBound = (schema: SchemaFormSchema, value: number): SchemaFormIssue | 
   if (schema.maximum !== undefined && value > schema.maximum)
     return { key: 'maximum', params: { max: schema.maximum } }
   if (schema.exclusiveMaximum !== undefined && value >= schema.exclusiveMaximum)
-    return { key: 'maximum', params: { max: schema.exclusiveMaximum } }
+    return { key: 'lessThan', params: { max: schema.exclusiveMaximum } }
   return null
 }
 

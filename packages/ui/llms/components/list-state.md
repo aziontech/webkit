@@ -94,7 +94,8 @@
 
 - Role: none. The root is a plain container, not a `status` region: announcements go through the
   shared `useAnnouncer` region (one polite region per page) and the part writes no `aria-live` of
-  its own (§ 3.8).
+  its own (§ 3.8). The `EmptyState` it draws at size `medium` takes `role="none"`, so its own
+  `status` / `alert` role does not speak the state a second time.
 - Focus: Try again is replaced by the loading row when the host starts loading again, so focus
   moves to the root (`tabindex="-1"`, ring on `focus-visible`) instead of dropping to the page.
   Load more keeps focus (see States). When the part leaves after the last rows arrive, the host

@@ -8,7 +8,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
-  import type { AiChatProject } from './ai-chat.sample'
+  import type { AiChatProject } from './ai-chat.ai-chat-history'
 
   const props = withDefaults(
     defineProps<{
@@ -20,7 +20,7 @@
   )
 
   const emit = defineEmits<{
-    'toggle-pin': [id: string]
+    'toggle-pin': [event: MouseEvent, id: string]
   }>()
 
   const selected = defineModel<string>({ default: '' })
@@ -157,7 +157,7 @@
                 "
                 variant="ghost"
                 size="small"
-                @click.stop="emit('toggle-pin', project.id)"
+                @click.stop="(event: MouseEvent) => emit('toggle-pin', event, project.id)"
               />
             </span>
           </div>

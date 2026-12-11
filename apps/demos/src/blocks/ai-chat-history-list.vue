@@ -4,8 +4,8 @@
   } from '@aziontech/ui/conversation-history'
 
   import type { AiChatCopy } from './ai-chat.ai-chat-copy'
+  import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
   import type { AiChatThreadActionEmits } from './ai-chat.ai-chat-thread-actions'
-  import { type AiChatProject, type AiChatThread, sampleHistoryNow } from './ai-chat.sample'
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
 
@@ -17,10 +17,12 @@
       threadMap: Map<string, AiChatThread>
       projectMap: Map<string, AiChatProject>
       viewMode: 'detailed' | 'compact'
+      /** Reference time the list groups by; empty uses the current time. */
+      now?: string | number | Date
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<AiChatCopy>
     }>(),
-    { labels: () => ({}) }
+    { now: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<AiChatThreadActionEmits>()
@@ -37,7 +39,7 @@
       v-bind="$attrs"
       v-model="active"
       :items="items"
-      :now="sampleHistoryNow"
+      :now="now"
     >
       <template #item="{ item }">
         <AiChatHistoryRow

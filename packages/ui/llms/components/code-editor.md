@@ -127,6 +127,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 | `codeEditor.label`                      | Code editor                                                | `ariaLabel`   |
 | `codeEditor.original`                   | Original                                                   | —             |
 | `codeEditor.modified`                   | Modified                                                   | —             |
+| `codeEditor.sideLabel`                  | {name}, {side}                                             | —             |
 | `codeEditor.problems`                   | Problems                                                   | —             |
 | `codeEditor.problemCount`               | No problems / {count} problem / {count} problems (plural)  | —             |
 | `codeEditor.line`                       | Line {line}                                                | —             |

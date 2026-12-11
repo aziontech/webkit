@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "sortDirection",
+   "type": "TableSortDirection",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Current sort direction shown by the glyph."
+  }
+ ]
+}

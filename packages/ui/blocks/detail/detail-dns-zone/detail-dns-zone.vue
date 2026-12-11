@@ -81,6 +81,10 @@
     saving?: boolean
     /** Shows Import zone file in the Records heading. */
     importable?: boolean
+    /** Why Add record is unavailable; set, Add record stays focusable, disabled, with this text as its reason. */
+    createDisabledReason?: string
+    /** Why editing a record is unavailable; set, the row menu Edit is disabled with this text as its reason. */
+    editDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DnsZoneDetailLabels
   }
@@ -92,6 +96,8 @@
     error: '',
     saving: false,
     importable: false,
+    createDisabledReason: '',
+    editDisabledReason: '',
     labels: () => ({})
   })
 
@@ -260,6 +266,8 @@
         :error="error"
         :importable="importable"
         :blocked="blocked"
+        :create-disabled-reason="createDisabledReason"
+        :edit-disabled-reason="editDisabledReason"
         :labels="labels"
         @create="(event: MouseEvent) => emit('create', event)"
         @import="(event: MouseEvent) => emit('import', event)"

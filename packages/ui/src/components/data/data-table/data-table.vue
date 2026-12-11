@@ -207,7 +207,7 @@
     slotsVersion.value++
   })
   const core = useDataTableCore(host)
-  useDataTableAnnounce(core.state.sorting)
+  useDataTableAnnounce(core.state)
   const view = useDataTableView({ ...host, core, testId, t, tableAttrs, rootEl, slotsVersion })
   const { exposed, toolbarScope } = useDataTableProvide({
     ...host,

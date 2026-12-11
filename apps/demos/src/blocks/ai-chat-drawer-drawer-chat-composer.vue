@@ -12,10 +12,10 @@
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './ai-chat-drawer.chat-drawer-copy'
-  import { sampleAccessModes, sampleProviders, sampleSpeeds, sampleWorkload } from './ai-chat-drawer.sample'
+  import { sampleProviders } from './ai-chat-drawer.sample'
 
   const props = withDefaults(
     defineProps<{
@@ -31,7 +31,11 @@
       models: PromptInputMenuOption[]
       modes: PromptInputMenuOption[]
       contexts: PromptInputMenuOption[]
+      speeds: PromptInputMenuOption[]
+      accessModes: PromptInputMenuOption[]
       tools: PromptInputMenuOption[]
+      /** The field's placeholder, naming what the conversation is about. */
+      placeholder: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<ChatDrawerCopy>
     }>(),
@@ -50,16 +54,25 @@
   const modeKey = defineModel<string>('modeKey', { required: true })
   const contextKey = defineModel<string>('contextKey', { required: true })
   const toolKeys = defineModel<string[]>('toolKeys', { required: true })
+  const accessKey = defineModel<string>('accessKey', { required: true })
+  const speedKey = defineModel<string>('speedKey', { required: true })
+  const ultracode = defineModel<boolean>('ultracode', { required: true })
+  const favoriteKeys = defineModel<string[]>('favoriteKeys', { required: true })
+  const voiceActive = defineModel<boolean>('voiceActive', { required: true })
 
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
 
-  const accessKey = ref('full')
-  const speedKey = ref('standard')
-  const ultracode = ref(false)
-  const favoriteKeys = ref<string[]>(['gemini-4-neon', 'claude-opus-4-5'])
-
   const inputEl = ref<InstanceType<typeof PromptInput> | null>(null)
-  const voiceActive = ref(false)
+
+  function startVoice(event: MouseEvent) {
+    voiceActive.value = true
+    emit('voice-start', event)
+  }
+
+  function endVoice() {
+    voiceActive.value = false
+    void nextTick(() => inputEl.value?.focus())
+  }
 
   defineExpose({ focus: () => inputEl.value?.focus() })
 </script>
@@ -78,16 +91,11 @@
     :max-rows="4"
     :voice="voice"
     :voice-active="voiceActive"
-    :placeholder="copy.askAbout(sampleWorkload.name)"
+    :placeholder="placeholder"
     @submit="(event, { value }) => emit('submit', event, value)"
     @stop="emit('stop', $event)"
-    @voice-start="
-      (event) => {
-        voiceActive = true
-        emit('voice-start', event)
-      }
-    "
-    @voice-end="voiceActive = false"
+    @voice-start="startVoice"
+    @voice-end="endVoice"
   >
     <template
       v-if="attachable"
@@ -111,8 +119,9 @@
       >
         <template #footer>
           <ToggleGroup
+            v-if="speeds.length"
             v-model="speedKey"
-            :options="sampleSpeeds"
+            :options="speeds"
             size="small"
             :aria-label="copy.responseSpeed"
           />
@@ -125,8 +134,9 @@
             @click="ultracode = !ultracode"
           />
           <PromptInputAccessPicker
+            v-if="accessModes.length"
             v-model="accessKey"
-            :options="sampleAccessModes"
+            :options="accessModes"
           />
         </template>
       </PromptInputModelPicker>
@@ -137,7 +147,6 @@
       #footer
     >
       <PromptInputContextPicker
-        v-if="contexts.length"
         v-model="contextKey"
         :options="contexts"
         :placeholder="copy.chooseProject"

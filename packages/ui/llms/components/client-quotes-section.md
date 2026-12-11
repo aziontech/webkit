@@ -39,7 +39,7 @@
 | `title` | `string` | `''` | false | Headline over the client cards; the band draws no header when empty. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the quote carousel. |
 | `items` | `ClientQuotesSectionItem[]` | `[]` | false | The quotes, in order; each is `{ text, name?, jobTitle?, mark?, logo?, clientName?, photo? }` where `mark` is a registry mark name and `logo` a mark URL named by `clientName`. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button under the quotes; `{ label, href, trailing? }`. Omitted when absent. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button under the quotes; `{ label, href, trailing?, target? }`. Omitted when absent. |
 | `autoplay` | `boolean` | `true` | false | Advances to the next quote on a timer, as `quote-tabs` does, with its visible pause control; pauses under the pointer or keyboard focus and never runs under reduced motion. |
 | `autoplayInterval` | `number` | `5000` | false | Milliseconds each quote is held before the band advances. |
 | `modelValue` | `number` | `0` | false | Two-way value (`v-model`). |
@@ -67,7 +67,7 @@
 - Keyboard map: `Tab` reaches each link or button; `Enter` follows it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - Touch target ≥40×40 px — every affordance is a large `button` or spans its cell.
-- ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`.
+- ARIA: without a title the band is an unnamed `section`; `ariaLabel` names `quote-tabs`' tablist, which is not a landmark. With a `title` the band root is a region named by it (`SectionBand` `label`), its one landmark, with the headline as its `h2`. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the tab transition belongs to `quote-tabs`; this band adds no motion.
 
 ## Examples

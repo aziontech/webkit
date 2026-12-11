@@ -28,7 +28,6 @@ export const HUB_COPY = {
   repositoriesIn: (scope: string) => `Repositories in ${scope}`,
   import: 'Import',
   importRepository: (name: string) => `Import ${name}`,
-  loadMore: (count: number) => `Load more (${count})`,
   noRepositories: 'No repositories match',
   noRepositoriesDescription: (scope: string, query: string) =>
     `Nothing in ${scope} is named like “${query}”.`,

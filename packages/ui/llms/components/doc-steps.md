@@ -43,6 +43,10 @@
 | --- | --- | --- |
 | `default` | — | The `DocSteps.Step` children, in the order they should be numbered. |
 
+## Sub-component imports
+
+- `@aziontech/ui/doc-steps-step`
+
 ## Sub-components
 
 - `doc-steps.vue` — the root column; provides the numbering context. The compound `./doc-steps` exports `useDocStepsContext` and the `DocStepsContext` type (`CODE_QUALITY.md` § 3.5).

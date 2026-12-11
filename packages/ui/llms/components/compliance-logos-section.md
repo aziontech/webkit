@@ -33,7 +33,7 @@
 | `description` | `string` | `''` | false | Supporting sentence under the headline. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the badge list. |
 | `certifications` | `ComplianceLogosSectionCertification[]` | `[]` | false | The badges, in order; each is `{ label, badge, alt }` where `badge` is the picture URL and `label` the pill text. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The closing "see more" cell; `{ label, href }`. Omitted when absent. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The closing "see more" cell; `{ label, href, target? }`. `target: '_blank'` opens a new tab with `rel="noopener noreferrer"` and says so to screen readers. Omitted when absent. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 
 ## Assets
@@ -47,7 +47,7 @@
 
 ## Accessibility
 
-- Visible focus: the see-more cell carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
+- Visible focus: the see-more cell is a shared linked cell (`linkedCell`): the inset focus ring (`focus-ring-inset`) and the `var(--bg-hover)` fill on hover and keyboard focus.
 - Keyboard map: `Tab` reaches the see-more link; `Enter` follows it.
 - ARIA: the band is a plain `div`; the named landmark is `media-split`'s own section (labelled by `title`), so no second landmark is added; the badge grid is a list (`role="list"` named by `ariaLabel`) of list items; each badge image carries its `alt`; the check bubble and chevron are `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): pill `var(--text-default)` on `var(--bg-surface-raised)`; see-more `var(--text-muted)` rising to `var(--text-default)` on hover.

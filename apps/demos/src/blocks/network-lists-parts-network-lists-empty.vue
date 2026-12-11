@@ -7,11 +7,14 @@
   import { NETWORK_LISTS_COPY, type NetworkListsCopy } from './network-lists.network-lists-copy'
 
   export interface NetworkListsEmptyProps {
+    /** Why creating a list is unavailable; set, the button stays focusable, disabled, with this text. */
+    createDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<NetworkListsCopy>
   }
 
   const props = withDefaults(defineProps<NetworkListsEmptyProps>(), {
+    createDisabledReason: '',
     labels: () => ({})
   })
 
@@ -40,6 +43,8 @@
             icon="az az-plus"
             variant="primary"
             size="medium"
+            :disabled="Boolean(createDisabledReason)"
+            :disabled-reason="createDisabledReason"
             @click="(event: MouseEvent) => emit('create', event)"
           />
         </template>

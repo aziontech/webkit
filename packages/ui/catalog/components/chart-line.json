@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "ids",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Ids of the series drawn as lines; empty draws every visible series."
+  },
+  {
+   "name": "curve",
+   "type": "ChartCurve",
+   "default": "'linear'",
+   "required": "false",
+   "doc": "Line interpolation between points."
+  },
+  {
+   "name": "markers",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws a marker on every point, not only at the active index."
+  }
+ ]
+}

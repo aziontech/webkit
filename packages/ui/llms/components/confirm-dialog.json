@@ -81,7 +81,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears."
+   "doc": "Shows a spinner on the confirm button while the action runs; Cancel and `Esc` stop closing the dialog until it clears."
   },
   {
    "name": "disabled",

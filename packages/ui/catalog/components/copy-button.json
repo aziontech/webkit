@@ -43,6 +43,13 @@
    "doc": "Disables interaction and applies disabled tokens."
   },
   {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title."
+  },
+  {
    "name": "icon",
    "type": "string",
    "default": "'az az-copy'",

@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Input placeholder text. Empty uses the locale catalog (`Search everything`)."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the search field. Falls back to the placeholder text."
+  }
+ ]
+}

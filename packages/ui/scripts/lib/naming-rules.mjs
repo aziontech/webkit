@@ -696,6 +696,26 @@ function checkTestid(rel, text) {
         `"${stem}" builds its test id from its parent's context — fall back to its own name "${stem}" and let the consumer's data-testid win (${RULE_DOC}).`
       )
     )
+  for (const m of text.matchAll(/(?<![:\w-])data-testid="([a-z0-9-]+__[a-z0-9-]+)"/g)) {
+    out.push(
+      v(
+        'testid',
+        rel,
+        lineOf(text, m.index),
+        `inner test id "${m[1]}" is a fixed string — build it on the root's id, \`\${testId}__<part>\`, so a consumer data-testid carries to it (${RULE_DOC}).`
+      )
+    )
+  }
+  for (const m of text.matchAll(/\$\{\s*[\w.]*[tT]est[iI]d\s*\}__([a-z0-9-]+)-button\b/g)) {
+    out.push(
+      v(
+        'testid',
+        rel,
+        lineOf(text, m.index),
+        `inner test id "__${m[1]}-button" names the element, not its job — drop the "-button" suffix (${RULE_DOC}).`
+      )
+    )
+  }
   for (const m of text.matchAll(/\$\{\s*[\w.]*[tT]est[iI]d\s*\}-(?=[a-z])/g)) {
     out.push(
       v(
@@ -1507,6 +1527,32 @@ function checkExampleIndex(rel, text, ctx = {}) {
   if (/^(Templates|Patterns)\//.test(json.title || ''))
     out.push(v('block-word', rel, 1, `title "${json.title}" — the word is "Blocks" (${RULE_DOC}).`))
   out.push(...retiredPathWords(rel, json))
+  out.push(...retiredSummaryValues(rel, json))
+  return out
+}
+
+const RETIRED_SUMMARY_VALUES = {
+  outlined: 'outline',
+  transparent: 'ghost',
+  destructive: 'danger',
+  cancelled: 'canceled'
+}
+
+function retiredSummaryValues(rel, json) {
+  const out = []
+  for (const example of json.examples || []) {
+    for (const m of String(example.summary || '').matchAll(/`([a-z-]+)`/g)) {
+      if (!Object.hasOwn(RETIRED_SUMMARY_VALUES, m[1])) continue
+      out.push(
+        v(
+          'prop-value',
+          rel,
+          1,
+          `example "${example.name}" summary names the retired value \`${m[1]}\` — say \`${RETIRED_SUMMARY_VALUES[m[1]]}\` (${RULE_DOC}).`
+        )
+      )
+    }
+  }
   return out
 }
 
@@ -2035,6 +2081,24 @@ function checkEnforcedExports(rel, text, ctx = {}) {
   return out
 }
 
+export function flatCompoundParts(text, rel, root) {
+  const imports = new Map()
+  for (const m of text.matchAll(/import\s+(\w+)\s+from\s+['"]\.\/([a-z0-9-]+)\.vue['"]/g))
+    imports.set(m[1], m[2])
+  const attached = new Set()
+  for (const m of text.matchAll(/Object\.assign\(\s*\w+\s*,\s*\{([\s\S]*?)\}\s*\)/g))
+    for (const entry of m[1].split(',')) attached.add(entry.split(':').pop().trim())
+  for (const m of text.matchAll(/^\s*\w+\.\w+\s*=\s*(\w+)\s*$/gm)) attached.add(m[1])
+  const dir = rel.replace(/\/index\.ts$/, '')
+  return [...attached]
+    .filter((binding) => imports.has(binding) && imports.get(binding) !== root)
+    .map((binding) => ({
+      name: imports.get(binding),
+      rel: `${dir}/${imports.get(binding)}.vue`,
+      root
+    }))
+}
+
 export function checkPartExports(ctx) {
   const out = []
   if (!ctx?.parts || !ctx?.exports) return out
@@ -2241,6 +2305,11 @@ export function loadContext(root) {
     if (cp.segs[cp.segs.length - 2] !== stem) continue
     componentNames.add(stem)
     if (stem !== cp.root && cp.segs.length >= 4) parts.push({ name: stem, rel, root: cp.root })
+  }
+  for (const rel of walk(compRoot, root, [])) {
+    const cp = componentPath(rel)
+    if (!cp || !cp.root || cp.segs.length !== 3 || cp.file !== 'index.ts') continue
+    parts.push(...flatCompoundParts(readFileSync(join(root, rel), 'utf8'), rel, cp.root))
   }
   const cssVarReaders = new Map()
   const types = new Map()

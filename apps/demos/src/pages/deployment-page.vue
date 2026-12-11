@@ -1,17 +1,27 @@
 <script setup lang="ts">
   import type { AlertSeverity } from '@aziontech/ui/alert'
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
+  import { toast } from '@aziontech/ui/toast'
   import { computed } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
   import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
   import type { Deployment } from '../blocks/table-view.deployments'
-  import { deploymentSteps, findDeployment } from '../lib/products'
+  import { deploymentSteps, findDeployment, redeployDeployment } from '../lib/products'
   import { findResource } from '../lib/store'
   import NotFoundPage from './not-found-page.vue'
 
   const route = useRoute()
+  const router = useRouter()
   const deployment = computed(() => findDeployment(route.params.id))
+
+  const onRedeploy = () => {
+    const row = deployment.value
+    if (!row) return
+    const queued = redeployDeployment(row)
+    toast.success(`${row.version} queued for redeploy.`, { description: row.project })
+    router.push(`/app/deployments/${queued.id}`)
+  }
 
   const BANNER: Record<
     Deployment['status'],
@@ -87,6 +97,7 @@
   <DeploymentPage
     v-if="page"
     v-bind="page"
+    @redeploy="onRedeploy"
   />
   <NotFoundPage v-else />
 </template>

@@ -67,6 +67,8 @@
   - Slots: `default` with scope `{ isOpen: boolean }` — the area's content.
 - Item parts, shared with `DropdownMenu` and attached to the compound under the same names: `ContextMenu.Group` (`dropdown-menu-group`), `ContextMenu.Item` (`dropdown-menu-item`, including `type="checkbox"` / `type="radio"` and `command`), `ContextMenu.Sub`, `ContextMenu.SubTrigger` and `ContextMenu.SubContent` (`dropdown-menu-sub*`). Their props, slots and behaviour are specified in `.specs/dropdown-menu.md`; inside a `ContextMenu` they emit through this root's `select`.
 
+The compound `./context-menu` also exports `useContextMenuContext` and the `ContextMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<ContextMenu>`.
+
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                                                                                                                                              |

@@ -11,9 +11,9 @@
   } from 'vue'
 
   import { isBackdropScene, resolveScene } from '../../../assets/scene-registry'
+  import { safeProps } from '../../../utils/safe-props'
   import Container from '../../layout/container/container.vue'
   import Spacer from '../../layout/spacer/spacer.vue'
-  import { safeProps } from './lib/safe-props'
   import { devWarnings, resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
 
   defineOptions({ name: 'SitePage', inheritAttrs: false })

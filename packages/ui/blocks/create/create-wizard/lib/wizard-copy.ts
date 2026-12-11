@@ -7,7 +7,6 @@ export const WIZARD_COPY = {
   required: 'This field is required.',
   retry: 'Retry',
   edit: 'Edit',
-  loadMore: (count: number) => `Load ${count} more`,
 
   accessLists: 'Access Lists',
   title: 'Create access list',
@@ -112,14 +111,6 @@ export const WIZARD_COPY = {
   serviceNameMissing: 'Name the service.',
   domainPrefixMissing: 'Enter the prefix for the platform domain.',
   deploymentMissing: 'Select the deployment the first release lands in.',
-
-  projectNoun: 'project',
-  deploymentNoun: 'deployment',
-  pickerLoading: (count: number, noun: string) => `Loading ${count} more ${noun}s`,
-  pickerNoMatch: (noun: string, query: string) => `No ${noun} matches ${query}`,
-  pickerPage: (visible: number, matches: number, noun: string) =>
-    `${visible} of ${matches} ${noun}s`,
-  pickerTotal: (count: number, noun: string) => `${count} ${noun}s`,
 
   projectIntro:
     'What this service serves on each environment, so one service can serve different projects on Production and Preview.',

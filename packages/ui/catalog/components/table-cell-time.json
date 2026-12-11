@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string | number | Date",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The moment: a `Date`, an epoch in milliseconds or an ISO string. Empty or unparseable renders a muted dash."
+  },
+  {
+   "name": "author",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Who made the change: a name or an email (`jane.doe@example.com` reads `Jane Doe`). Shows an avatar with the name on its tooltip."
+  },
+  {
+   "name": "avatarSrc",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Avatar image for `author`."
+  }
+ ]
+}

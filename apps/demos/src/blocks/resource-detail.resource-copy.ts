@@ -54,14 +54,11 @@ export const RESOURCE_COPY = {
   environmentMenuHint:
     'Select an environment to see its deployment and settings, or add another one',
 
-  deployHintLead: 'To deploy to Production,',
-  deployHintDrop: 'drop your project anywhere on this page,',
-  deployHintRun: 'connect Git, or run',
-  viaCli: 'via the CLI.',
-  buildHintLead: 'Every push to',
-  buildHintMiddle: 'deploys this application to Production. To ship from your machine,',
-  buildHintDrop: 'drop your project anywhere on this page or',
-  buildHintRun: 'run',
+  deployHint: 'To deploy to Production, {drop}connect Git, or run {command} via the CLI.',
+  deployHintDrop: 'drop your project anywhere on this page, ',
+  buildHint:
+    'Every push to {branch} deploys this application to Production. To ship from your machine, {drop}run {command} via the CLI.',
+  buildHintDrop: 'drop your project anywhere on this page or ',
   openVersionHint:
     'Settings, cache and rules live on a version. Open the active version to change them, then deploy it.',
   openActiveVersion: 'Open active version',
@@ -206,6 +203,8 @@ export const RESOURCE_COPY = {
   deployingToast: (name: string) => `Deploying ${name}…`,
   deployingToastDescription: 'It keeps running if you leave this page.',
   liveToast: (name: string) => `${name} is live.`,
+  deployFailedToast: (name: string) => `Couldn't deploy ${name}.`,
+  deployFailedHint: 'The staged changes are kept. Retry when you are ready.',
   liveToastBuilt: (source: string) => `A new version built from ${source} serves Production.`,
   liveActiveVersion: 'Production serves the active version.',
   topologyChangesLive: (count: number) =>
@@ -222,6 +221,7 @@ export const RESOURCE_COPY = {
   changeFromTo: (from: string, to: string) => `${from} to ${to}`,
   staged: 'Staged',
   active: 'Active',
+  draft: 'Draft',
   notBound: 'Not bound',
   removed: 'Removed',
   deployToRemove: (kind: string) => `Deploy to remove this ${kind}.`,
@@ -251,3 +251,23 @@ export const resourceTabsOf = (
   { value: 'build', label: copy.tabBuild },
   { value: 'deployments', label: copy.tabDeployments }
 ]
+
+/** One run of a hint sentence: plain text, or the slot a placeholder marks. */
+export interface ResourceHintSegment {
+  /** The placeholder this run stands for, or text for plain words. */
+  slot: 'text' | 'drop' | 'command' | 'branch'
+  /** The words of a text run. */
+  text: string
+}
+
+const HINT_SLOTS = new Set(['drop', 'command', 'branch'])
+
+export const hintSegments = (sentence: string): ResourceHintSegment[] =>
+  sentence
+    .split(/\{(drop|command|branch)\}/)
+    .map((text, index) =>
+      index % 2 === 1 && HINT_SLOTS.has(text)
+        ? { slot: text as ResourceHintSegment['slot'], text: '' }
+        : { slot: 'text' as const, text }
+    )
+    .filter((segment) => segment.slot !== 'text' || segment.text !== '')

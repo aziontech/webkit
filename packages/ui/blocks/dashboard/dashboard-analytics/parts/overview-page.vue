@@ -40,7 +40,8 @@
 
   const emit = defineEmits<{ refresh: [event: MouseEvent] }>()
 
-  const formatters = metricFormatters(useLocale().formatNumber)
+  const { formatNumber, locale } = useLocale()
+  const formatters = metricFormatters(formatNumber, () => locale.value)
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
   const periods = computed(() => metricPeriods(copy.value))

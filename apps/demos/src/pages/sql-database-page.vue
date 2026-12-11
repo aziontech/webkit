@@ -79,8 +79,6 @@
     )
     toast.success(`${filename} was downloaded.`, { closable: true })
   }
-
-  const notInMock = (action: string) => () => toast.info(`${action} is not part of this mock.`)
 </script>
 
 <template>
@@ -97,10 +95,10 @@
     @refresh-tables="refresh"
     @delete-table="onDeleteTable"
     @delete-query="onDeleteQuery"
-    @create-table="notInMock('Creating a table')"
-    @insert-row="notInMock('Inserting a row')"
-    @import-csv="notInMock('Importing a CSV file')"
-    @add-column="notInMock('Adding a column')"
+    create-table-disabled-reason="Creating tables here is coming soon. Run CREATE TABLE in the editor."
+    insert-row-disabled-reason="Inserting rows here is coming soon. Run INSERT in the editor."
+    import-csv-disabled-reason="Importing CSV files is coming soon."
+    add-column-disabled-reason="Adding columns here is coming soon. Run ALTER TABLE in the editor."
     @delete-rows="onDeleteRows"
     @download-results="onDownloadResults"
   />

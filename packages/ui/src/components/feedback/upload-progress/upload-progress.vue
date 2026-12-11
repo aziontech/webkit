@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useId, useSlots } from 'vue'
+  import { computed, useAttrs, useId, useSlots, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import * as en from '../../../locales/en'
@@ -123,9 +124,15 @@
     }
     const outcome = t(`uploadProgress.${DONE_KEY[props.operation]}`, { count: succeeded.value })
     return failed.value
-      ? `${outcome}, ${t('uploadProgress.failed', { count: failed.value })}`
+      ? t('uploadProgress.outcomeWithFailures', {
+          outcome,
+          failures: t('uploadProgress.failed', { count: failed.value })
+        })
       : outcome
   })
+
+  const { announce } = useAnnouncer()
+  watch(heading, (text) => announce(text))
 
   const percentText = computed<string>(() =>
     formatNumber(percent.value / 100, { style: 'percent' })
@@ -171,11 +178,6 @@
     :data-floating="floating || null"
     :class="ROOT_CLASS"
   >
-    <span
-      role="status"
-      class="sr-only"
-      >{{ heading }}</span
-    >
     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
       <OutcomeIcon
         v-if="status !== 'running'"

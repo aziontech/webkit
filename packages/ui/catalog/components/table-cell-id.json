@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "value",
+   "type": "string | number",
+   "default": "''",
+   "required": "false",
+   "doc": "The identifier shown and copied."
+  },
+  {
+   "name": "resource",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "What the identifier belongs to, for the copy button's name (`Copy workload ID`)."
+  }
+ ]
+}

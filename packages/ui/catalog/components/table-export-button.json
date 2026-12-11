@@ -1,0 +1,39 @@
+{
+ "props": [
+  {
+   "name": "filename",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Download filename; empty writes `export.csv`."
+  },
+  {
+   "name": "scope",
+   "type": "TableExportButtonScope",
+   "default": "'filtered'",
+   "required": "false",
+   "doc": "Which rows to export."
+  },
+  {
+   "name": "rows",
+   "type": "(scope: 'filtered' | 'all') => object[] | Promise<object[]>",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Rows the `filtered` and `all` scopes write in place of the rows the table holds: `useCollection().exportItems` writes every match, not only the page. A promise is awaited before the `export` event and the download."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the control."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover."
+  }
+ ]
+}

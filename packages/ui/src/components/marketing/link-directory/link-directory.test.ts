@@ -228,6 +228,14 @@ describe('LinkDirectory', () => {
       expect(row.hasAttribute('data-linked')).toBe(true)
     })
 
+    it('fills a linked row on keyboard focus as on hover, with the inset ring', () => {
+      const { getAllByTestId } = render(host())
+
+      const row = getAllByTestId(ROW_TESTID)[0]
+      expect(row.classList.contains('data-[linked]:focus-visible:bg-(--bg-hover)')).toBe(true)
+      expect(row.classList.contains('focus-ring-inset')).toBe(true)
+    })
+
     it('renders a row with nowhere to go as a plain, unfocusable row', () => {
       const { getByTestId } = render(
         defineComponent({

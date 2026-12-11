@@ -83,9 +83,9 @@ Resulting layout:
 
 ```
 packages/ui/src/components/layout/dashboard-grid/
-├── board.vue
-├── board.test.ts
-├── index.ts
+├── dashboard-grid.vue
+├── dashboard-grid.test.ts
+├── index.ts                  (Object.assign compound; exports useDashboardGridContext)
 ├── injection-key.ts          (DashboardGridContext, DashboardGridItemContext, DashboardGridLayoutItem)
 ├── composables/
 │   └── use-dashboard-grid-context.ts  (injects; throws outside a DashboardGrid)
@@ -102,7 +102,9 @@ Exports:
 ```
 
 Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: number }`,
-`DashboardGridMoveDirection = 'up' | 'down' | 'left' | 'right'`.
+`DashboardGridMoveDirection = 'up' | 'down' | 'left' | 'right'`. `./dashboard-grid` also exports
+`useDashboardGridContext` and the `DashboardGridContext` type, so an app can write its own
+context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<DashboardGrid>`.
 
 ## v-model
 

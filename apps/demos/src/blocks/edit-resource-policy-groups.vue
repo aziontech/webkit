@@ -7,7 +7,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
   import { samplePolicyProjectName } from './edit-resource.sample'
@@ -65,6 +65,14 @@
       .map((field) => field.key)
       .filter((fieldKey) => (fieldKey === key ? on : selectedKeys.value.includes(fieldKey)))
   }
+
+  const nameId = useId()
+  const nameEl = ref<InstanceType<typeof Input> | null>(null)
+
+  defineExpose({
+    /** Moves focus to the Name field. */
+    focusName: (): void => nameEl.value?.focus()
+  })
 </script>
 
 <template>
@@ -79,7 +87,8 @@
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <Input
-                id="resource-name"
+                :id="nameId"
+                ref="nameEl"
                 v-model="name"
                 size="large"
                 :readonly="readonly"
@@ -88,11 +97,11 @@
                 autocomplete="off"
                 required
                 :invalid="nameInvalid"
-                :aria-describedby="nameInvalid ? 'resource-name-message' : undefined"
+                :aria-describedby="nameInvalid ? `${nameId}-message` : undefined"
               />
               <FieldError
                 v-if="nameInvalid"
-                id="resource-name-message"
+                :id="`${nameId}-message`"
                 >{{ copy.requiredError }}</FieldError
               >
             </div>

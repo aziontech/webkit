@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { TableColumn } from '@aziontech/ui/data-table'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { formatBytes } from '@aziontech/ui/utils/format-bytes'
   import { computed, ref } from 'vue'
 
   import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
@@ -9,7 +10,6 @@
     comparedPeriod,
     comparedPeriods,
     fixedFormatter,
-    formatBytes,
     metricQuery,
     periodSlug,
     runCardOption,
@@ -45,12 +45,11 @@
   const period = ref('24h')
   const current = computed(() => comparedPeriod(periods.value, period.value))
 
-  const { formatNumber } = useLocale()
+  const { formatNumber, locale } = useLocale()
   const fixed = fixedFormatter(formatNumber)
   const formatCount = (value: number) =>
     formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
-  const formatUsageBytes = (value: number) =>
-    formatBytes(value, fixed, ['B', 'KB', 'MB', 'GB', 'TB', 'PB'])
+  const formatUsageBytes = (value: number) => formatBytes(value, locale.value)
 
   const tiles = sampleUsageFigures.map((figure) => ({
     ...figure,

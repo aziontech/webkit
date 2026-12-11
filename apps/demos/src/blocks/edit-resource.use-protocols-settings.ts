@@ -14,6 +14,7 @@ import { sampleProtocolSettings, sampleTrustedCas } from './edit-resource.sample
 import {
   type DeployToastText,
   type FieldProblems,
+  type SettingsRequest,
   useDeployOnSave,
   type UseDeployOnSaveReturn
 } from './edit-resource.use-deploy-on-save'
@@ -72,9 +73,10 @@ function checkProtocols(
 }
 
 export function provideProtocolsSettings(
-  copy: MaybeRefOrGetter<ResourceCopy>
+  copy: MaybeRefOrGetter<ResourceCopy>,
+  request: SettingsRequest<ProtocolSettingsRecord>
 ): ProtocolsSettingsContext {
-  const draft = useDeployOnSave(sampleProtocolSettings, {
+  const draft = useDeployOnSave(request, {
     toastId: 'protocols-deploy',
     fieldPrefix: 'protocols',
     fieldOrder: ['httpPorts', 'httpsPorts', 'http3Ports', 'trustedCa'],

@@ -974,7 +974,7 @@ function docLayoutCase(): Case {
             DocLayout,
             {
               navigation,
-              activeId: 'g0-i0',
+              activeKey: 'g0-i0',
               searchOpen: searchOpen.value,
               'onUpdate:searchOpen': (value: boolean) => (searchOpen.value = value)
             },

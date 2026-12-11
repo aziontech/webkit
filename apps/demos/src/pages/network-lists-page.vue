@@ -28,7 +28,7 @@
   <NetworkLists
     :network-lists="networkLists"
     :loading="loading"
-    @create="toast.info('Creating a network list is not part of this mock.')"
+    create-disabled-reason="Creating network lists is coming soon. Duplicate a list to start from its entries."
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"

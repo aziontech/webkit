@@ -4,9 +4,9 @@ category: marketing
 structure: composition
 status: implemented
 spec_version: 4
-checksum: c6907beae24dde26a6ef9c5e027cf34ca820a50409f18f05e57859ea805ed051
+checksum: bc15b409434fa66799839a5d9a0f5bfdb80359a72cad88dcd9c22fc6111e91ad
 created: 2026-09-24
-last_updated: 2026-11-18
+last_updated: 2026-12-11
 ---
 
 # Column Navigation — Component Spec
@@ -120,16 +120,16 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`, `hover`, `focus-visible`
 - `data-columns` and `data-mobile-columns` on the block mirror the track counts it lays out at each breakpoint
-- `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover plate and its brand glyph, so a row with nowhere to go never answers the pointer
+- `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answers the pointer
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
 - Empty: a block with no columns draws no rules, so an unfilled block leaves no hairline on the page
 
 ## Motion & Animations
 
-| Trigger                                      | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| row hover / focus (plate surface + hairline) | `transition-colors duration-fast-02 ease-productive-entrance` | semantic duration + easing                             | `motion-reduce:transition-none` |
-| row hover (glyph takes the brand ink)        | `transition-colors duration-fast-02 ease-productive-entrance` | semantic duration + easing                             | `motion-reduce:transition-none` |
+| Trigger                                       | Animation / Transition                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| row hover / focus (plate surface)             | `transition-colors duration-fast-02 ease-productive-entrance` | semantic duration + easing                             | `motion-reduce:transition-none` |
+| row hover / focus (glyph takes the brand ink) | `transition-colors duration-fast-02 ease-productive-entrance` | semantic duration + easing                             | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -146,8 +146,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | row description ink                 | `var(--text-muted)`                                                            |
 | typography (row glyph)              | `text-(length:--size-5)`                                                       |
 | row glyph box                       | `var(--size-5)`                                                                |
-| row hover plate                     | `var(--bg-hover)`                                                              |
-| row hover hairline                  | `var(--border-default)`                                                        |
+| row hover / focus plate             | `var(--bg-hover)`                                                              |
 | row hover glyph ink                 | `var(--primary)`                                                               |
 | shape (row hover plate)             | `var(--shape-card)`                                                            |
 | spacing (column inset)              | `var(--spacing-lg)`                                                            |
@@ -165,7 +164,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: a row with an `href` carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; a row with nowhere to go is not a link and is not focusable.
+- Visible focus: a row with an `href` takes the shared linked-cell look (roadmap 2.13): keyboard focus fills it with the same `var(--bg-hover)` plate as hover and draws `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` (`focus-ring-inset`) inside that plate, so the ring never spills onto the neighbouring rows; a row with nowhere to go is not a link and is not focusable.
 - Keyboard map: `Tab` moves through the rows in DOM order and `Enter` follows one. The block is a set of links, not a composite widget, so it declares no arrow-key model and traps nothing.
 - ARIA: the block is a `nav` landmark named by `ariaLabel`; each column's rows are a list named by that column's heading through `aria-labelledby` (id from `useId`), so the group and its length are announced before the rows; the glyph is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the row's title is `var(--text-default)` and its description `var(--text-muted)` on `var(--bg-canvas)`, and the hover plate keeps both on `var(--bg-hover)`.

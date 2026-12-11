@@ -4,9 +4,9 @@ category: docs
 structure: composition
 status: implemented
 spec_version: 5
-checksum: 48e0324b29a898d2553c40a012154f07a63a491db5864444e4e0d19d8042228d
+checksum: 831936e00ffa8dc009cdfd541bef3c54cd14a5780a6f9bae4904d976bd913bd1
 created: 2026-08-22
-last_updated: 2026-11-29
+last_updated: 2026-12-11
 ---
 
 # DocSteps — Component Spec
@@ -57,7 +57,7 @@ The ordered walkthrough from the docs frame: a column of `DocSteps.Step` childre
 ```
 
 `@aziontech/ui/doc-steps-root` is the root alone, without `Step` attached, for an app that
-only renders steps through `DocMarkdown`.
+only renders steps through `DocMarkdown`; `@aziontech/ui/doc-steps-step` is the `Step` part alone.
 
 ## Sub-components
 

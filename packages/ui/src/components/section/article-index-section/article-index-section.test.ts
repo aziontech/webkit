@@ -136,22 +136,22 @@ describe('ArticleIndexSection', () => {
 
     it('announces the number of matches after a filter or a search changes them', async () => {
       const { getByRole, getByTestId } = band()
-      const status = getByTestId(TESTID).querySelector('[data-slot="result-count"]')
+      const region = () => document.querySelector('[data-azion-announcer]')
 
-      expect(status).toHaveAttribute('role', 'status')
-      expect(status?.textContent?.trim()).toBe('')
+      expect(getByTestId(TESTID).querySelector('[data-slot="result-count"]')).toBeNull()
+      expect(region()).not.toBeNull()
       await userEvent.click(getByRole('radio', { name: 'Serverless' }))
-      expect(status?.textContent?.trim()).toBe('1 result')
+      await expect.poll(() => region()?.textContent?.trim()).toBe('1 result')
       await userEvent.click(getByRole('radio', { name: 'All articles' }))
-      expect(status?.textContent?.trim()).toBe(`${items.length} results`)
+      await expect.poll(() => region()?.textContent?.trim()).toBe(`${items.length} results`)
     })
 
     it('announces that nothing matches when a search leaves no rows', async () => {
-      const { getByRole, getByTestId } = band()
-      const status = getByTestId(TESTID).querySelector('[data-slot="result-count"]')
+      const { getByRole } = band()
+      const region = () => document.querySelector('[data-azion-announcer]')
 
       await userEvent.type(getByRole('textbox'), 'zzzz-no-such-article')
-      await expect.poll(() => status?.textContent?.trim()).toBe('No results')
+      await expect.poll(() => region()?.textContent?.trim()).toBe('No results')
     })
 
     it.skipIf(server.browser !== 'chromium')(

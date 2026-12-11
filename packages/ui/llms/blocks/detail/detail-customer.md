@@ -6,7 +6,7 @@
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-customer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [CopyButton](../../components/copy-button.md), [Countdown](../../components/countdown.md), [DataTable](../../components/data-table.md), [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MessageThread](../../components/message-thread.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [Rating](../../components/rating.md), [Skeleton](../../components/skeleton.md), `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Timeline](../../components/timeline.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-lists`, `azion-ui-microcopy`
 
 ## Asked as
@@ -64,34 +64,37 @@ A `Timeline` with one `Timeline.Group` per day, labelled with the long date, new
 
 ### I. Notes — `MessageThread`, `Field`, `Textarea`, `Button`
 
-The internal notes, oldest first, as a `MessageThread` of `type="note"` items written by agents, each with the Internal note band and a relative time, like the Activity timeline beside it. Under it a `Field` labelled Add a note with an auto-resizing `Textarea`, the description "Only agents can read notes." and a secondary Add note `Button`. Add note stays enabled: with an empty field it shows the `Field.Error`; otherwise it emits `add-note` and shows its loading state while `saving`.
+The internal notes, oldest first, as a `MessageThread` of `type="note"` items written by agents, each with the Internal note band and a relative time, like the Activity timeline beside it. Under it a `Field` labelled Add a note with an auto-resizing `Textarea`, the description "Only agents can read notes." and a secondary Add note `Button`. Add note stays enabled: with an empty field it shows the `Field.Error`; otherwise it emits `add-note` and shows its loading state while `saving`. `⌘ Enter` (`Ctrl Enter` off Apple) adds the note while focus is in the field and it holds text; the button then shows the key in a `Kbd` and carries `aria-keyshortcuts`, and both follow the keyboard-shortcuts switch.
 
 ## Data
 
 The block takes the customer and their history through props, owns the open tab and the note draft as models, and emits its actions; it fetches nothing. `DetailCustomerCustomer`, `DetailCustomerSatisfaction`, `DetailCustomerTicket`, `DetailCustomerEvent`, `DetailCustomerNote` and `DetailCustomerProps` are exported from `detail-customer.vue`, and `sample.ts` holds the sample customer the block renders when they are left out.
 
-| Prop / model    | Type                                 | What it does                                                                                     |
-| --------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `customer`      | `DetailCustomerCustomer`             | Name, email, phone, time zone, language, organization and its link, tags, customer since, photo. |
-| `satisfaction`  | `DetailCustomerSatisfaction`         | The average score and how many surveys were answered.                                            |
-| `tickets`       | `DetailCustomerTicket[]`             | The customer's tickets, open ones first; `[]` shows the empty state.                             |
-| `activity`      | `DetailCustomerEvent[]`              | Account events, newest first; grouped by day on screen.                                          |
-| `notes`         | `DetailCustomerNote[]`               | Internal notes, oldest first.                                                                    |
-| `now`           | `string \| number \| Date`           | A fixed reference time; leave it out in an app so the countdowns read the real clock.            |
-| `loading`       | `boolean`                            | Skeletons in place of the data; the sample never shows.                                          |
-| `error`         | `string`                             | Why the load failed, shown in the Alert with Retry.                                              |
-| `saving`        | `boolean`                            | A note is being saved; Add note shows its loading state.                                         |
-| `v-model:tab`   | `'tickets' \| 'activity' \| 'notes'` | The open tab, Tickets by default; bind it to the route to deep-link a tab.                       |
-| `v-model:draft` | `string`                             | The note being written; clear it after the note is saved.                                        |
+| Prop / model           | Type                                 | What it does                                                                                                |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `customer`             | `DetailCustomerCustomer`             | Name, email, phone, time zone, language, organization and its link, tags, customer since, photo.            |
+| `satisfaction`         | `DetailCustomerSatisfaction`         | The average score and how many surveys were answered.                                                       |
+| `tickets`              | `DetailCustomerTicket[]`             | The customer's tickets, open ones first; `[]` shows the empty state.                                        |
+| `activity`             | `DetailCustomerEvent[]`              | Account events, newest first; grouped by day on screen.                                                     |
+| `notes`                | `DetailCustomerNote[]`               | Internal notes, oldest first.                                                                               |
+| `now`                  | `string \| number \| Date`           | A fixed reference time; leave it out in an app so the countdowns read the real clock.                       |
+| `loading`              | `boolean`                            | Skeletons in place of the data; the sample never shows.                                                     |
+| `error`                | `string`                             | Why the load failed, shown in the Alert with Retry.                                                         |
+| `saving`               | `boolean`                            | A note is being saved; Add note shows its loading state.                                                    |
+| `editDisabledReason`   | `string`                             | Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason. |
+| `mergeDisabledReason`  | `string`                             | Why merging is unavailable; set, Merge in More actions is disabled with this text as its reason.            |
+| `deleteDisabledReason` | `string`                             | Why deleting is unavailable; set, Delete in More actions is disabled with this text as its reason.          |
+| `v-model:tab`          | `'tickets' \| 'activity' \| 'notes'` | The open tab, Tickets by default; bind it to the route to deep-link a tab.                                  |
+| `v-model:draft`        | `string`                             | The note being written; clear it after the note is saved.                                                   |
 
-| Event             | Payload           | When                                                                                             |
-| ----------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
-| `open-ticket`     | `(event, ticket)` | A ticket subject is activated; prevent the default and route to the ticket in a single-page app. |
-| `new-ticket`      | `(event)`         | New ticket, in the heading or the empty state; open the create flow for this customer.           |
-| `edit`            | `(event)`         | Edit; open the customer's edit page.                                                             |
-| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.      |
-| `add-note`        | `(event, text)`   | Add note with a non-empty field; save it, append it to `notes` and clear the draft.              |
-| `retry`           | `(event)`         | Retry in the error state; load the customer again.                                               |
+| Event             | Payload           | When                                                                                                            |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `open-ticket`     | `(event, ticket)` | A ticket subject is activated; prevent the default and route to the ticket in a single-page app.                |
+| `new-ticket`      | `(event)`         | New ticket, in the heading or the empty state; open the create flow for this customer.                          |
+| `edit`            | `(event)`         | Edit; open the customer's edit page.                                                                            |
+| `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.                     |
+| `add-note`        | `(event, text)`   | Add note (or `⌘ Enter` in the field) with a non-empty field; save it, append it to `notes` and clear the draft. |
+| `retry`           | `(event)`         | Retry in the error state; load the customer again.                                                              |
 
 To go live, render the block from a page that owns the requests and the route:
 

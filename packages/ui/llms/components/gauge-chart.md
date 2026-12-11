@@ -100,6 +100,7 @@
 | ---------------------------- | ---------------------- | -------------------- |
 | `gaugeChart.emptyTitle`      | `No data available`    | `emptyTitle`         |
 | `gaugeChart.valueWithStatus` | `{value}, {status}`    | `thresholds[].label` |
+| `gaugeChart.labelWithStatus` | `{label}, {status}`    | —                    |
 | `gaugeChart.range`           | `Range {min} to {max}` | —                    |
 
 - Formatting: `Intl.NumberFormat` compact values with the locale from `ConfigProvider`, unless `formatValue` is passed.

@@ -11,11 +11,14 @@
   export interface TableDefinitionProps {
     /** The table whose columns the view lists. */
     table: QueryEditorTable
+    /** Why adding a column is unavailable; set, Add column stays focusable, disabled, with this text as its reason. */
+    addColumnDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<TableDefinitionProps>(), {
+    addColumnDisabledReason: '',
     labels: () => ({})
   })
 
@@ -51,6 +54,8 @@
         variant="outline"
         size="medium"
         icon="az az-plus"
+        :disabled="Boolean(addColumnDisabledReason)"
+        :disabled-reason="addColumnDisabledReason"
         @click="(event: MouseEvent) => emit('add-column', event, table)"
       />
     </div>

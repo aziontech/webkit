@@ -1,11 +1,11 @@
 # CreateResourcePicker (`create/create-resource-picker`)
 
-> The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a polite status line for screen readers, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `Button`.
+> The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty. The ToggleGroup disappears and the card opens on New when nothing exists to bind. The CreateAndDeploy variant of MultipageCreate binds its project with it on the first step, and its second step reuses the same paged list to pick an existing deployment. The OptionalBinding variant wraps the picker in an opt-in band: a compact `SettingsRow` with a `Switch` that unfolds the Existing / New choice in place, where New shows a Name field over module switches with one locked on, its row description saying it is always on. Built from `Card`, `ToggleGroup`, `Field`, `Input`, `FieldError`, `Item`, `Skeleton` and `ListState`.
 
 - Surface: app
 - Source: `blocks/create/create-resource-picker/create-resource-picker.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-resource-picker")`
-- Components: [Button](../../components/button.md), [Card](../../components/card.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [ToggleGroup](../../components/toggle-group.md), `utils/radio-list`
+- Components: [Card](../../components/card.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [ToggleGroup](../../components/toggle-group.md), `utils/radio-list`
 - Skills: `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -53,9 +53,9 @@ A large `Input` with a search icon, placeholder and matching `aria-label`, shown
 
 `Item.List` of small `clickable` `Item`s (native `button`s), one per resource: an icon in `Item.Media`, name in `Item.Title`, a secondary fact in `Item.Description`, and a radio circle in `Item.Actions`, filled on the chosen row. The rows are one named `radiogroup`; each row takes `role="radio"` and `aria-checked`, which fills the chosen one. While a batch loads, `Skeleton` rows in the same shape follow the visible ones, `aria-hidden`, with staggered widths. A value chosen beyond the first batch is revealed on open, never hidden behind Load more.
 
-### F. Load more — `Button` (optional)
+### F. Load more and no match — `ListState` (optional)
 
-A transparent small full-width `Button` under the list while more matches remain, labelled with the size of the next batch and spinning with `:loading` while it fetches. The list pages five at a time. A no-match line replaces the rows when the search finds nothing, and a visually hidden `role="status"` line reports the count after every search and load.
+A `ListState` at `size="small"` under the list and outside the `radiogroup`: Load more while more matches remain (`more-rows`), spinning while the next batch loads (`loading-more`), and the no-match line when the search finds nothing (`no-match`, `filtered`). The list pages five at a time. `ListState` speaks through the page's one announcer: the no-match line, the result count while a search narrows the list, and the count once a batch has loaded.
 
 ## Data
 
@@ -128,7 +128,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 - **Lead:** one sentence on what the binding does, e.g. "What this service serves on each environment, so one service can serve different projects on Production and Preview."
 - **Toggle options:** `Existing <noun>` and `New <noun>`, e.g. "Existing project", "New project".
 - **Search:** placeholder and `aria-label` name the collection, e.g. "Search projects".
-- **Load more:** the verb and the batch size, e.g. "Load 5 more".
+- **Load more:** `ListState` draws "Load more" and "Loading more" from the locale catalog, so they follow the app's language.
 - **No match:** the fact, then both ways out, e.g. "No project matches “api”. Create one instead, or clear the search."
 - **Required:** what to do, as a sentence, e.g. "Select the project this service serves, or create a new one."
 - **Name guidance:** the allowed characters, e.g. "Lowercase letters, numbers, and hyphens."
@@ -140,8 +140,8 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 - The `ToggleGroup` has an `aria-label` that states the question, e.g. "Where the project comes from".
 - Each row is a native `button` with `role="radio"` and `aria-checked` reflecting the selection, inside a `radiogroup` named for the list; the radio circle is `aria-hidden`.
 - Search has an `aria-label` that matches its placeholder.
-- A `role="status"` region announces the count after every search, load and no-match, e.g. "5 of 19 projects".
-- Skeleton rows are `aria-hidden`; the Load more `Button` carries `:loading` so its busy state is announced.
+- `ListState` announces the no-match line and the result count after a search or a load through the shared announcer; the block adds no live region of its own.
+- Skeleton rows are `aria-hidden`; the Load more button of `ListState` spins and says Loading more while the batch loads.
 - The required message is tied to the search group by `data-field-invalid`, and focus stays where it was when it appears.
 - The opt-in `Switch` and every module `Switch` carry an `aria-label` equal to their row title; the folded body is `inert`, so its controls leave the tab order while the switch is off; the reveal honours reduced motion.
 
@@ -149,7 +149,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 - Existing: `projects` holds resources; the toggle sits on Existing with the `v-model` row chosen in the first batch.
 - New: `mode` is `new` (the user switched to New); the list gives way to the Name field with the allowed characters as helper text.
-- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the button spins.
+- Loading: `loading` is set after Load more; five skeleton rows follow the visible ones and the Load more button of `ListState` spins.
 - Required: `error` holds the required message after Next was pressed with nothing chosen; the required message sits under the search, above the list.
 - Empty: `projects` is `[]`, nothing exists to bind; no toggle, one line saying a new project is created, and the Name field.
 - OptionalBinding: the Protect with a firewall switch is on and New firewall is selected; the Name is prefilled from the project and the Firewall modules list has DDoS Protection locked on.
@@ -166,7 +166,7 @@ Then delete `sample.ts` and its import. Set `error` when Next is pressed with no
 
 - `Existing` — primary (the files below)
 - `New` — New project: the list gives way to a Name field with the allowed characters as helper text. It only reads as required once Next is pressed with it empty.
-- `Loading` — Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the load button spins.
+- `Loading` — Loading the next page: five skeleton rows with staggered wire widths follow the visible projects while the Load more button spins.
 - `Required` — Next pressed with no project selected: the required message sits under the search, above the list.
 - `Empty` — Nothing exists to bind: the ToggleGroup is not rendered, one line says a new project is created with the service, and the card opens on the Name field.
 - `OptionalBinding` — An opt-in binding: a Protect with a firewall switch row, turned on, unfolds the Existing / New choice; New firewall shows the Name prefilled from the project and the Firewall modules switches, DDoS Protection disabled and always on with a tooltip that says why.

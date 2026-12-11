@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -109,8 +109,8 @@ label and value lines, so the deciding figure never sits off-screen.
 
 ### M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 
-The status of an alert in the Open alerts table (`Open`, `Investigating`). It is a state,
-so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
+The status of an alert in the Open alerts table (the keys `open` and `investigating`, read as `statusOpen` and `statusInvestigating` from the copy catalog, so `labels` translates them). It is a state,
+so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The Opened column takes an ISO 8601 string or a `Date` and draws a `TableCellTime`, so the time follows the reader's locale. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 

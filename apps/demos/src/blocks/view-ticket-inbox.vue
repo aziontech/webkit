@@ -24,6 +24,8 @@
     optionsOf,
     priorityOptionsOf,
     slaPaused,
+    statusLabel,
+    statusOptionsOf,
     statusSeverity,
     TICKET_STATUSES,
     ticketComparators,
@@ -180,7 +182,7 @@
     {
       key: 'status',
       label: copy.value.propertyStatus,
-      options: TICKET_STATUSES.map((value) => ({ value }))
+      options: statusOptionsOf(copy.value)
     },
     { key: 'priority', label: copy.value.propertyPriority, options: priorityOptionsOf(copy.value) },
     {
@@ -406,7 +408,7 @@
                 </template>
                 <template #cell-status="{ row }">
                   <TableCellStatus
-                    :label="row.status"
+                    :label="statusLabel(copy, row.status)"
                     :severity="statusSeverity[row.status]"
                   />
                 </template>

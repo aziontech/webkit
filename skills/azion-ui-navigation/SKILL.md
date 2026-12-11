@@ -232,7 +232,7 @@ What each part of the layout takes:
   external URL loads normally. `type: 'drill'` with `groups` opens level 2 in place (Settings): use it for a product with more than
   3 resources, list 3 or fewer right on level 1, and never nest a third level (see "Navigation levels");
   `tagValue` adds a badge (`Preview`). Never `to`, `path` or `route` on a row (lint
-  `azion-ui/prefer-href-in-menu-node`). Leave `active-id` empty: the active row follows the route.
+  `azion-ui/prefer-href-in-menu-node`). Leave `active-key` empty: the active row follows the route.
 - **`breadcrumbs`** — the trail, `{ label, href? }[]`, derived from the route meta; empty on a
   first-level page (see "Breadcrumb" below). Hidden while compact. The `breadcrumbs` slot replaces it
   only when a crumb is a control (an environment `Select`).
@@ -730,7 +730,7 @@ The breadcrumb is not a level; it names where the reader is (below).
 levels: the header picks the part of the site, the sidebar's level 1 lists that part's pages, and a
 page with children drills into level 2. The header is never a sidebar level, and the sidebar never
 grows a third level under it. Build the tree as `SidebarMenu` data (`groups`, `type: 'drill'` with
-`groups`), derive `active-id` and `v-model:path` from the route, and route in `@navigate`.
+`groups`), derive `active-key` and `v-model:path` from the route, and route in `@navigate`.
 
 **The counter-example.** A policy's Private access tab rendered four navigations at once: the rail
 drilled into "Private access" with 12 rows (App segments, Segment groups, Server groups, Access
@@ -984,7 +984,7 @@ With Vue Router, keep the rows real links and let the router do the navigation:
       ]
     }
   ]
-  const activeId = computed(
+  const activeKey = computed(
     () =>
       groups.flatMap((group) => group.items).find((node) => route.path.startsWith(node.href))?.id ??
       ''
@@ -1000,7 +1000,7 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 <template>
   <SidebarMenuRoot
     :groups="groups"
-    :active-id="activeId"
+    :active-key="activeKey"
     @navigate="(event: MouseEvent, node: SidebarMenuNode) => follow(event, node.href ?? '')"
   />
   <BreadcrumbRoot
@@ -1011,7 +1011,7 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 ```
 
 - A named route becomes `href` through `router.resolve(to).href`; never put the route object on the node.
-- `active-id` follows the route, not the click, so Back / Forward and deep links select the right row.
+- `active-key` follows the route, not the click, so Back / Forward and deep links select the right row.
 - A modified click (Ctrl, ⌘, Shift, middle button) is left to the browser, so open-in-new-tab works.
 - The layouts do the same for their own rows: they push in-app hrefs through the router, match the
   active row against the route and leave a modified click to the browser.
@@ -1038,7 +1038,7 @@ With Vue Router, keep the rows real links and let the router do the navigation:
 - **Focused flows have a back way out.** The creation bar without a working back button (or a
   terminal screen that justifies dropping it) strands the user.
 - **The navigation is data.** Rows of `navigation` carry an `href` (never `to` / `path` / `route`);
-  the active row follows the route, so `active-id` stays empty.
+  the active row follows the route, so `active-key` stays empty.
 - **The breadcrumb names the level.** No trail at first level; `module › resource name` at second
   level; every non-last crumb links; a tab is never a crumb.
 - **One search palette.** The layout's; add groups through its `search` slot and open it from a page

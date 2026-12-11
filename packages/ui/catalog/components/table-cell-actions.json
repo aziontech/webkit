@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The row's name, for the trigger's accessible name (`Actions for edge-app`). Empty uses `Row actions`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the trigger."
+  }
+ ]
+}

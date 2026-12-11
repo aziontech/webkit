@@ -53,6 +53,8 @@ export const CUSTOMER_COPY = {
   notesHint: 'Only agents can read notes.',
   noteMissing: 'Write the note first.',
   addNote: 'Add note',
+  addNoteShortcut: 'Add the note',
+  shortcutGroup: 'Customer',
   savingNote: 'Saving the note'
 }
 

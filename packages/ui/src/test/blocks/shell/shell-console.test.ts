@@ -419,7 +419,7 @@ describe('shell/shell-console app wiring', () => {
 
     const picked = render(ConsoleShell, {
       container: wide(),
-      props: { navigation, activeId: 'reports' }
+      props: { navigation, activeKey: 'reports' }
     })
     expect(
       within(picked.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {

@@ -119,6 +119,7 @@
 
 <template>
   <div
+    data-slot="tutorial-panel"
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"

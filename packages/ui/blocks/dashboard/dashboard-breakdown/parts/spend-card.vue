@@ -4,10 +4,10 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import { computed } from 'vue'
 
   import { BREAKDOWN_COPY, type BreakdownCopy } from '../breakdown-copy'
-  import { useNarrowViewport } from '../composables/use-narrow-viewport'
 
   export interface SpendCardProps {
     /** Columns of the 12-column grid the card spans. */
@@ -41,7 +41,7 @@
 
   const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
 
-  const narrow = useNarrowViewport('(width < 40rem)')
+  const narrow = useMediaQuery('(width < 40rem)')
 
   const FORM_PREFIX = 'form:'
 

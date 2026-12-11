@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More rows exist after the last one: `load-more` fires as the end of the rows nears the viewport, and a Load more button is offered. False shows the end line once more rows were requested."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next rows are loading: the button shows a spinner and `Loading more rows` (it stays mounted, so focus stays on it) and further requests wait."
+  }
+ ]
+}

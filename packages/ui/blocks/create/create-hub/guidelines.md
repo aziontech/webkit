@@ -36,9 +36,9 @@ Under the Import from GitHub heading, a medium `bordered` `EmptyState` (it draws
 
 A large `Select` of the connected scopes with the provider glyph in the trigger and Add GitHub account as the last option, beside a large search `Input` that filters by name and also accepts a repository URL. Picking a scope reloads the list.
 
-### E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `EmptyState` (required once connected)
+### E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `ListState` (required once connected)
 
-A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and a transparent Load more adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region with one `role="status"` line. A failed load replaces the list with a danger `Alert` and a Retry action; a search with no match shows a small `EmptyState` with Clear search.
+A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and the Load more of a small `ListState` under the list adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region with one `role="status"` line. A failed load replaces the list with a danger `Alert` and a Retry action; a search with no match shows the no-match line of the same `ListState`, with the scope and the search in its description and Clear search beside it.
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
 
@@ -110,7 +110,7 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 - Let the search accept a pasted repository URL, so the user does not have to find it in the list.
 - Keep template sections in the same order on every visit; Recommended first.
 - Offer file and folder buttons in the heading so uploading works without a mouse.
-- Show a failed connection or a failed load with a danger `Alert` and a way to retry, and a search with no match with an `EmptyState` and Clear search.
+- Show a failed connection or a failed load with a danger `Alert` and a way to retry, a repository search with no match with the `ListState` no-match line and Clear search, and a template search with no match with an `EmptyState` and Clear search.
 
 ## Don't
 

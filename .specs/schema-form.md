@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: ddbaeca2be63a4f0731f292e76cde55dddfa7b0aadfefee177528e77c7d9b6cd
+checksum: 513b3b15a8ef48c57e023a3f8cdddc07f86132994a8fa012c3a47c265f593588
 created: 2026-11-11
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # SchemaForm — Component Spec
@@ -229,17 +229,19 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 | Key                               | English source                                 | Override prop          |
 | --------------------------------- | ---------------------------------------------- | ---------------------- |
 | `schemaForm.required`             | This field is required.                        | —                      |
-| `schemaForm.minLength`            | Use at least {min} characters.                 | —                      |
-| `schemaForm.maxLength`            | Use at most {max} characters.                  | —                      |
+| `schemaForm.minLength`            | Use at least {count} character(s). (plural)    | —                      |
+| `schemaForm.maxLength`            | Use at most {count} character(s). (plural)     | —                      |
 | `schemaForm.pattern`              | This value doesn't match the expected format.  | —                      |
 | `schemaForm.patternRule`          | Check the format: {rule}                       | —                      |
 | `schemaForm.minimum`              | Enter {min} or more.                           | —                      |
 | `schemaForm.maximum`              | Enter {max} or less.                           | —                      |
+| `schemaForm.greaterThan`          | Enter more than {min}.                         | —                      |
+| `schemaForm.lessThan`             | Enter less than {max}.                         | —                      |
 | `schemaForm.number`               | Enter a number.                                | —                      |
 | `schemaForm.integer`              | Enter a whole number.                          | —                      |
 | `schemaForm.enum`                 | Choose one of the options.                     | —                      |
-| `schemaForm.minItems`             | Add at least {min} values.                     | —                      |
-| `schemaForm.maxItems`             | Add at most {max} values.                      | —                      |
+| `schemaForm.minItems`             | Add at least {count} item(s). (plural)         | —                      |
+| `schemaForm.maxItems`             | Add at most {count} item(s). (plural)          | —                      |
 | `schemaForm.listItem`             | Line {line}: {message}                         | —                      |
 | `schemaForm.json`                 | Enter valid JSON.                              | —                      |
 | `schemaForm.selectPlaceholder`    | Select an option                               | `ui[path].placeholder` |
@@ -254,6 +256,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 | `schemaForm.optionsError`         | Couldn't load the options.                     | —                      |
 | `schemaForm.writeOnlyPlaceholder` | Leave empty to keep the current value          | `ui[path].placeholder` |
 | `schemaForm.item`                 | Item {index}                                   | item schema `title`    |
+| `schemaForm.itemTitled`           | {title} {index}                                | —                      |
 | `schemaForm.addItem`              | Add {item}                                     | —                      |
 | `schemaForm.advanced`             | Advanced settings                              | section `title`        |
 | `schemaForm.mapKey`               | Key                                            | —                      |

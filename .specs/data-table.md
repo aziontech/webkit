@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 055b546216c966db911622fb45e6fa1a116137bc73e95a00a09de14799702438
+checksum: fe3a264733e5f6a4b2a8cc4f32355f8238cbc125522830b2c848155693c516a2
 created: 2026-11-15
 last_updated: 2026-12-11
 ---
@@ -352,7 +352,7 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 - Tree rows follow the APG treegrid row-focus pattern: `Tab` enters the grid on one row (the last one focused, else the first); `Arrow Down` / `Arrow Up` move between visible rows; `Home` / `End` go to the first / last row; `Arrow Right` (inline end, mirrored in RTL) opens a closed row or moves to the first child of an open one; `Arrow Left` closes an open row or moves to the parent; `Enter` toggles the row; `Space` toggles its selection when `selectable` allows it. Interactive content inside the row (checkbox, menus) stays reachable with `Tab`. The pointer toggle is `aria-hidden` (the row's `aria-expanded` is the accessible state), and when a row collapses while one of its descendants holds focus, focus moves to that row.
 - Stacked layout: the select-all is a visible checkbox with a `<label>`, not a screen-reader-only header cell (WCAG 2.5.3, label in name).
 - Row checkboxes are named after the row: `table.selectRow` (`Select row {row}`) filled with the principal column's value, else the row key.
-- Announcements (`CODE_QUALITY.md` § 3.8): a new sort direction is spoken through `useAnnouncer` (`tableSortButton.ascending` / `descending`, Sorted ascending / Sorted descending); a page or rows-per-page change in `DataTablePagination` speaks the new range through its `Pagination` (`pagination.info`). The table renders no live region of its own.
+- Announcements (`CODE_QUALITY.md` § 3.8): a new sort direction is spoken through `useAnnouncer` (`tableSortButton.ascending` / `descending`, Sorted ascending / Sorted descending), and a cleared sort as `tableSortButton.cleared` (Sort cleared); a change in the number of selected rows is spoken as `table.selectedCount` ({count} row selected / {count} rows selected); a page or rows-per-page change in `DataTablePagination` speaks the new range through its `Pagination` (`pagination.info`). The table renders no live region of its own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px on the sort button and row action controls.
@@ -370,6 +370,8 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 | `table.noMatchDescription`                                                                                                             | `No rows match the search or filters. Clear them to see every row.`          | `empty` slot  |
 | `table.clearFilters`                                                                                                                   | `Clear filters`                                                              | `empty` slot  |
 | `table.errorTitle`                                                                                                                     | `Could not load the data`                                                    | `error` slot  |
+| `table.selectedCount`                                                                                                                  | `{count} row selected` / `{count} rows selected`                             | —             |
+| `tableSortButton.cleared`                                                                                                              | `Sort cleared`                                                               | —             |
 | `dataTable.reorderColumn` / `reorderHandle` / `reorderHint` / `reorderLocked` / `reorderMoved` / `reorderDropped` / `reorderCancelled` | `Order`, the grip name, the hint, the lock reason and the move announcements | —             |
 | `dataTable.loadMore` / `dataTable.loadingMore` / `dataTable.noMoreRows`                                                                | `Load more` · `Loading more rows` · `No more rows`                           | —             |
 

@@ -81,7 +81,7 @@
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
 - `data-size` on the motion wrapper mirrors `size`, reactively (a later `size` change resizes an open dialog).
-- Attributes: the `Dialog` root forwards every consumer attribute (`id`, `class`, `aria-*`, `data-*`) to its root element; `DialogContent` forwards its attributes to the `role="dialog"` element.
+- Attributes: the `Dialog` root forwards every consumer attribute (`id`, `class`, `aria-*`, `data-*`) to its root element; `DialogContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Dialog.Trigger`, `Dialog.Close` (a consumer `@click` runs beside the close), `Dialog.Title`, `Dialog.Description`, `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="dialog"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
 
 #### Mobile sheet, height and scroll
 

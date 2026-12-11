@@ -4,6 +4,7 @@ import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatInterrupt, AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 import type { GenerativeNode, GenerativeTree } from '@aziontech/ui/utils/generative'
 
+import type { AiChatProduct, AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
 import type { AiChatMetrics } from './ai-chat-metrics-view.vue'
 import type { AiChatStructuredField } from './ai-chat-structured-fields.vue'
 
@@ -321,43 +322,6 @@ export const sampleAgentInterrupts: AiChatInterrupt[] = [
     errors: []
   }
 ]
-
-export interface AiChatProject {
-  id: string
-  code: string
-  title: string
-  kind: 'workload' | 'dns' | 'firewall' | 'function' | 'storage'
-  icon: string
-  pinned?: boolean
-  inCloud?: boolean
-}
-
-export interface AiChatProduct {
-  label: string
-  icon: string
-}
-
-export interface AiChatThreadChange {
-  ref: string
-  title: string
-}
-
-export interface AiChatThread {
-  id: string
-  title: string
-  projectId: string
-  updatedAt: string
-  age: string
-  environment: string
-  modelLabel: string
-  providerIcon: string
-  products: string[]
-  version?: string
-  draft?: boolean
-  snoozed?: boolean
-  settled?: boolean
-  changes?: AiChatThreadChange[]
-}
 
 export const sampleHistoryNow = '2026-11-19T12:00:00Z'
 

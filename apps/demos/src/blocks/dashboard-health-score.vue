@@ -24,7 +24,7 @@
   import OpenIncidentsCard from './dashboard-health-score-open-incidents-card.vue'
 
   /** The period every region reads. */
-  export type HealthScorePeriod = 'Last hour' | 'Last 24 hours' | 'Last 7 days'
+  export type HealthScorePeriod = '1h' | '24h' | '7d'
 
   /** A score band in words with its color. */
   export interface HealthScoreBand {
@@ -102,7 +102,7 @@
     incidents?: HealthScoreIncident[]
     /** The period is loading. */
     loading?: boolean
-    /** Why the period could not load, shown after what did not load in each danger alert. */
+    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: HealthScoreDashboardLabels
@@ -123,7 +123,7 @@
     retry: [event: MouseEvent]
   }>()
 
-  const period = defineModel<HealthScorePeriod>('period', { default: 'Last 24 hours' })
+  const period = defineModel<HealthScorePeriod>('period', { default: '24h' })
 
   const blocked = computed(() => props.loading || props.error !== '')
   const noScore: HealthScoreOverall = { score: null, band: null, cause: '', labels: [], series: [] }
@@ -141,9 +141,9 @@
 
   const periodKeys: { value: HealthScorePeriod; key: 'lastHour' | 'last24Hours' | 'last7Days' }[] =
     [
-      { value: 'Last hour', key: 'lastHour' },
-      { value: 'Last 24 hours', key: 'last24Hours' },
-      { value: 'Last 7 days', key: 'last7Days' }
+      { value: '1h', key: 'lastHour' },
+      { value: '24h', key: 'last24Hours' },
+      { value: '7d', key: 'last7Days' }
     ]
 
   const periods = computed(() =>
@@ -177,20 +177,16 @@
         <template #actions>
           <div class="shrink-0">
             <Select
+              :options="periods"
               variant="ghost"
               v-model="period"
               size="medium"
+              :display-value="
+                (value) => periods.find((option) => option.value === value)?.label ?? String(value)
+              "
             >
               <Select.Trigger :aria-label="copy.period" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in periods"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </div>
         </template>

@@ -86,7 +86,7 @@
   >
     <DocTableOfContents
       :items="items"
-      :active-id="active"
+      :active-key="active"
       :title="t.onThisPage"
       @select="onSelect"
     />

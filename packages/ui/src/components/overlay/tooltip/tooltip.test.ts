@@ -701,23 +701,23 @@ describe('Tooltip', () => {
       }
     })
   })
-})
 
-describe('LazyTooltip', () => {
-  it('sets lang on the panel, never on the trigger', async () => {
-    const { getByTestId } = render(LazyTooltip, {
-      props: { content: 'Brand', lang: 'en' },
-      slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
-    })
-    await settle()
-    const trigger = getByTestId('tooltip')
-    expect(trigger.getAttribute('lang')).toBeNull()
+  describe('LazyTooltip', () => {
+    it('sets lang on the panel, never on the trigger', async () => {
+      const { getByTestId } = render(LazyTooltip, {
+        props: { content: 'Brand', lang: 'en' },
+        slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
+      })
+      await settle()
+      const trigger = getByTestId('tooltip')
+      expect(trigger.getAttribute('lang')).toBeNull()
 
-    await vi.waitFor(async () => {
-      await fireEvent.focusIn(trigger)
-      expect(panel()).not.toBeNull()
+      await vi.waitFor(async () => {
+        await fireEvent.focusIn(trigger)
+        expect(panel()).not.toBeNull()
+      })
+      expect(panel()?.getAttribute('lang')).toBe('en')
     })
-    expect(panel()?.getAttribute('lang')).toBe('en')
   })
 })
 

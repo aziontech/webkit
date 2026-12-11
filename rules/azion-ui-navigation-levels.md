@@ -75,7 +75,7 @@ the row's own page.
 - Do not use the header as a sidebar level, or the sidebar as a third level under it.
 - Do not add rail rows that route into one resource, not even as shortcuts into a default resource.
   The rail opens the resource list; the resource's own pages are its tabs.
-- Do not set an active row by hand (`activeId`, a hard-coded `aria-current`) on a page whose route
+- Do not set an active row by hand (`activeKey`, a hard-coded `aria-current`) on a page whose route
   already matches a row.
 - Do not open a drawer as the first surface of a product or a resource, or over a screen that does
   not own its item (configuring a product from the product list, a dashboard or the rail).

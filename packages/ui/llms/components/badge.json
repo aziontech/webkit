@@ -55,7 +55,7 @@
    "type": "'small' | 'medium' | 'large'",
    "default": "'medium'",
    "required": "false",
-   "doc": "Size token; `small` is 20px tall, `medium` is 24px, `large` is 30px."
+   "doc": "Size token; `small` is 20px tall, `medium` is 24px, `large` is 30px (at the default text size; every size scales with it)."
   }
  ],
  "events": [],

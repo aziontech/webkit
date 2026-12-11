@@ -74,7 +74,6 @@
   "card-grid::key:Tab",
   "card-list::key:Space",
   "card-list::key:Tab",
-  "card-list::prop:ariaLabel",
   "card-list::prop:itemKey",
   "card-list::state:data-selection",
   "card-list::state:data-state",

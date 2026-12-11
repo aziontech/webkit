@@ -1,0 +1,39 @@
+{
+ "props": [
+  {
+   "name": "span",
+   "type": "BentoGridCellSpan",
+   "default": "'1'",
+   "required": "false",
+   "doc": "How many columns the cell claims from the medium breakpoint up; below it every cell claims one, and only `full` takes the whole row."
+  },
+  {
+   "name": "rows",
+   "type": "BentoGridCellRows",
+   "default": "'1'",
+   "required": "false",
+   "doc": "How many rows the cell claims from the medium breakpoint up."
+  },
+  {
+   "name": "variant",
+   "type": "BentoGridCellVariant",
+   "default": "'surface'",
+   "required": "false",
+   "doc": "The cell's fill; `none` leaves the surface to the content composed inside it."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Pads the cell's content away from its rules; off for content that reaches the cell's edges."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the whole tile is one link to this URL: the cell's surface renders as an anchor."
+  }
+ ]
+}

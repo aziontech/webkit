@@ -1,0 +1,81 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The resource name shown in the cell."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "An absolute address outside the app (`https:`, `http:`, `mailto:`, `tel:`); opens in a new tab with the external mark. A relative address is treated as an in-app link. Any other scheme (`javascript:`, `data:`) or a protocol-relative `//host` renders the label as plain text."
+  },
+  {
+   "name": "to",
+   "type": "string | Record<string, unknown>",
+   "default": "undefined",
+   "required": "false",
+   "doc": "An in-app route; rendered with the app's `RouterLink` when one is registered, otherwise as a plain link. A string route with an unsafe scheme renders the label as plain text."
+  },
+  {
+   "name": "destination",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Where an in-app link leads (`Workloads`), for the tooltip `Open <label> in <destination>`."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Glyph class drawn before the name, muted (the provider or resource type: `az az-git-branch`, `az az-workloads`)."
+  },
+  {
+   "name": "copyable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Adds a copy button pinned to the cell's end edge."
+  },
+  {
+   "name": "copyValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text the copy button copies; defaults to `label`."
+  },
+  {
+   "name": "more",
+   "type": "OverflowCountItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "More values of the same type, shown as a `+N` chip after the name."
+  },
+  {
+   "name": "noun",
+   "type": "OverflowCountNoun",
+   "default": "undefined",
+   "required": "false",
+   "doc": "What the `more` values are (`{ one: 'domain', other: 'domains' }`), the same name as CellTags."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Muted second line under the name (the requester, the region), outside the link."
+  },
+  {
+   "name": "wrapLines",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Lets the name wrap onto two lines, breaking a long address anywhere, instead of truncating to one."
+  }
+ ]
+}

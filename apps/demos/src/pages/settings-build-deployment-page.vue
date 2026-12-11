@@ -68,6 +68,7 @@
     :pending="pending"
     @save="onSave"
     @refresh="onRefresh"
+    @retry="onRefresh"
     @create="onCreate"
     @update="onUpdate"
     @clone="onClone"

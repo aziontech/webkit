@@ -25,6 +25,8 @@
     unavailable?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
+    /** Why creating a table is unavailable; set, Create table stays focusable, disabled, with this text as its reason. */
+    createTableDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
@@ -33,6 +35,7 @@
     loading: false,
     unavailable: false,
     defaultSearch: '',
+    createTableDisabledReason: '',
     labels: () => ({})
   })
 
@@ -87,13 +90,15 @@
               </Tooltip>
               <Tooltip
                 v-if="!unavailable"
-                :content="copy.createTable"
+                :content="createTableDisabledReason || copy.createTable"
               >
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
                   size="small"
                   :aria-label="copy.createTable"
+                  :disabled="Boolean(createTableDisabledReason)"
+                  :disabled-reason="createTableDisabledReason"
                   @click="(event: MouseEvent) => emit('create-table', event)"
                 />
               </Tooltip>

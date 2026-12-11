@@ -14,7 +14,7 @@
 ## Do
 
 - Compose the layout once, in the app's root; each route renders only its article. Never put a header, a rail or an inner scroll area in a page.
-- Give every navigation row an `id` and an `href` (an in-app path is followed with the router; never `to`); leave `activeId` empty so the current page follows the route.
+- Give every navigation row an `id` and an `href` (an in-app path is followed with the router; never `to`); leave `activeKey` empty so the current page follows the route.
 - Never hand the outline to the layout: give each section heading a `DocHeading` with an `anchor` and the layout lists it, in document order, with the heading's own text, and tracks which one is in view. A heading without `anchor` stays out of the outline.
 - Put the theme switch in `navigation-footer`, the GitHub and Console links in `actions`, a call to action (`DocCallToAction`) in `aside`, and the site footer (`Footer variant="content"`) in `footer`. The `aside` content shows only on pages with an outline, so a shared call to action never lands on the docs home.
 - The page renders no `<main>` and no `ScrollArea` around the article: the document scrolls.
@@ -43,7 +43,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `navigation` | `DocLayoutNavGroup[]` | `[]` | false | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, defaultOpen?, children? }`; an in-app `href` is followed with the router. |
-| `activeId` | `string` | `''` | false | Id of the current row. Empty matches the current route against each row's `href`. |
+| `activeKey` | `string` | `''` | false | Id of the current row. Empty matches the current route against each row's `href`. |
 | `sections` | `DocLayoutSection[]` | `[]` | false | The header's section links (`Reference`, `Guides`), each `{ label, href? }`; shown from `lg`. |
 | `home` | `string` | `'/'` | false | Where the Azion Docs mark links. |
 | `outlineGroups` | `DocTableOfContentsGroup[]` | `[]` | false | Complementary link groups under the outline (GitHub, Community). |

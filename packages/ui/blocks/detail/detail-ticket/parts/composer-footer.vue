@@ -119,14 +119,6 @@
         />
       </DropdownMenuRoot>
       <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
-        <Kbd
-          v-if="mode === 'reply' && shortcut"
-          meta
-          key-name="enter"
-          size="small"
-          aria-hidden="true"
-          data-testid="composer-footer__send-key"
-        />
         <SplitButton
           v-if="mode === 'reply'"
           :label="copy.send"
@@ -135,9 +127,21 @@
           size="medium"
           :loading="sending"
           :disabled="disabled || empty"
+          :aria-keyshortcuts="keyshortcuts"
           @click="(event: MouseEvent) => emit('send', event, '')"
           @item-click="onSendItem"
-        />
+        >
+          <template #trailing>
+            <Kbd
+              v-if="shortcut"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+              data-testid="composer-footer__send-key"
+            />
+          </template>
+        </SplitButton>
         <Button
           v-else
           :label="copy.addNote"

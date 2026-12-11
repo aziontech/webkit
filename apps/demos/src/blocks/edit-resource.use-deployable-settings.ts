@@ -16,6 +16,7 @@ import {
   sampleDeployableDomains,
   sampleDeployableResource
 } from './edit-resource.sample'
+import type { SettingsRequest } from './edit-resource.use-deploy-on-save'
 import { useSettingsDraft, type UseSettingsDraftReturn } from './edit-resource.use-settings-draft'
 
 export type DeployableResourceRecord = typeof sampleDeployableResource
@@ -33,22 +34,31 @@ export interface DeployableSettingsContext extends UseSettingsDraftReturn<Deploy
   setHttps: (value: boolean) => void
   /** Turns HTTP/3 on or off; on also turns HTTPS on. */
   setHttp3: (value: boolean) => void
-  /** Removes one domain from the resource. */
+  /** Drops one sample domain from the list; an app passes its own domains and removes it there. */
   removeDomain: (id: string) => void
 }
 
 const DeployableSettingsInjectionKey: InjectionKey<DeployableSettingsContext> =
   Symbol('DeployableSettings')
 
-export function provideDeployableSettings(): DeployableSettingsContext {
+export function provideDeployableSettings(
+  request: SettingsRequest<DeployableResourceRecord>,
+  domains: () => DeployableDomainRow[] | undefined,
+  focusName: () => void
+): DeployableSettingsContext {
   const nameError = ref(false)
   const validate = () => {
     if (draft.form.name.trim()) return true
     nameError.value = true
-    nextTick(() => document.getElementById('resource-name')?.focus())
+    nextTick(focusName)
     return false
   }
-  const draft = useSettingsDraft(sampleDeployableResource, { validate })
+  const draft = useSettingsDraft(request.record, {
+    loading: request.loading,
+    error: request.error,
+    submit: request.submit,
+    validate
+  })
   const { form } = draft
   const rows = ref<DeployableDomainRow[]>(structuredClone(sampleDeployableDomains))
 
@@ -64,7 +74,7 @@ export function provideDeployableSettings(): DeployableSettingsContext {
     nameError: readonly(nameError),
     secure: computed(() => form.protocols.useHttps || form.protocols.useHttp3),
     armed: computed(() => form.protocols.useHttps && form.mtls.enabled),
-    domains: computed(() => rows.value),
+    domains: computed(() => domains() ?? rows.value),
     setHttps: (value) => {
       form.protocols.useHttps = value
       if (!value) form.protocols.useHttp3 = false

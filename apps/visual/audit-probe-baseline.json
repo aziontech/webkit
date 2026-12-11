@@ -2615,22 +2615,15 @@
       "tap-target|a[data-testid=\"footer__home\"] \"Azion home\""
     ],
     "/frame/example/footer/default @phone": [
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on Discord\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on GitHub\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on Instagram\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on LinkedIn\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on Reddit\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on X\"",
-      "new-tab-unannounced|a[data-testid=\"icon-button\"] \"Azion on YouTube\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"Blog\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"Docs\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"Legal\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on Discord\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on GitHub\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on Instagram\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on LinkedIn\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on X\"",
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on YouTube\""
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on Discord (opens in a new tab)\"",
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on GitHub (opens in a new tab)\"",
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on Instagram (opens in a new tab)\"",
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on LinkedIn (opens in a new tab)\"",
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on X (opens in a new tab)\"",
+      "tap-target-touch|a[data-testid=\"icon-button\"] \"Azion on YouTube (opens in a new tab)\""
     ],
     "/frame/example/gauge-chart/default @phone-rtl": [
       "unisolated-value|span \"00%\""
@@ -2689,9 +2682,6 @@
     ],
     "/frame/example/overflow-count/default @desktop": [
       "tap-target|span[data-testid=\"overflow-count__trigger\"][role=button] \"Show all 3 domains\""
-    ],
-    "/frame/example/page-header/default @phone": [
-      "new-tab-unannounced|a[data-testid=\"button\"] \"Documentation\""
     ],
     "/frame/example/pagination/default @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",

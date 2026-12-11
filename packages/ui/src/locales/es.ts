@@ -398,6 +398,7 @@ export const es: Messages = {
     label: 'Editor de código',
     original: 'Original',
     modified: 'Modificado',
+    sideLabel: '{name}, {side}',
     problems: 'Problemas',
     problemCount: {
       zero: 'Ningún problema',
@@ -736,12 +737,15 @@ export const es: Messages = {
     name: 'Nombre',
     value: 'Valor',
     share: 'Proporción',
+    sliceCaption: '{name}, {share}',
+    sliceReading: '{name}: {value}, {share}',
     roleDescription: 'gráfico',
     otherSeries: 'Otros'
   },
   gaugeChart: {
     emptyTitle: 'No hay datos disponibles',
     valueWithStatus: '{value}, {status}',
+    labelWithStatus: '{label}, {status}',
     range: 'Rango de {min} a {max}'
   },
   meter: {
@@ -754,6 +758,7 @@ export const es: Messages = {
     roleDescription: 'mapa',
     name: 'Nombre',
     value: 'Valor',
+    reading: '{name}: {value}',
     summary: {
       one: '{count} lugar en el mapa, {total} en total.',
       other: '{count} lugares en el mapa, {total} en total.'
@@ -908,7 +913,8 @@ export const es: Messages = {
     close: 'Cerrar',
     expand: 'Mostrar archivos',
     collapse: 'Ocultar archivos',
-    itemProgress: 'Progreso de {name}'
+    itemProgress: 'Progreso de {name}',
+    outcomeWithFailures: '{outcome}, {failures}'
   },
   footer: {
     label: 'Pie de página',
@@ -1217,17 +1223,28 @@ export const es: Messages = {
   },
   schemaForm: {
     required: 'Este campo es obligatorio.',
-    minLength: 'Usa al menos {min} caracteres.',
-    maxLength: 'Usa como máximo {max} caracteres.',
+    minLength: { one: 'Usa al menos {count} carácter.', other: 'Usa al menos {count} caracteres.' },
+    maxLength: {
+      one: 'Usa como máximo {count} carácter.',
+      other: 'Usa como máximo {count} caracteres.'
+    },
     pattern: 'Este valor no sigue el formato esperado.',
     patternRule: 'Revisa el formato: {rule}',
     minimum: 'Ingresa {min} o más.',
     maximum: 'Ingresa {max} o menos.',
+    greaterThan: 'Ingresa un valor mayor que {min}.',
+    lessThan: 'Ingresa un valor menor que {max}.',
     number: 'Ingresa un número.',
     integer: 'Ingresa un número entero.',
     enum: 'Elige una de las opciones.',
-    minItems: 'Agrega al menos {min} valores.',
-    maxItems: 'Agrega como máximo {max} valores.',
+    minItems: {
+      one: 'Agrega al menos {count} elemento.',
+      other: 'Agrega al menos {count} elementos.'
+    },
+    maxItems: {
+      one: 'Agrega como máximo {count} elemento.',
+      other: 'Agrega como máximo {count} elementos.'
+    },
     listItem: 'Línea {line}: {message}',
     json: 'Ingresa un JSON válido.',
     selectPlaceholder: 'Selecciona una opción',
@@ -1242,6 +1259,7 @@ export const es: Messages = {
     optionsError: 'No se pudieron cargar las opciones.',
     writeOnlyPlaceholder: 'Déjalo vacío para conservar el valor actual',
     item: 'Elemento {index}',
+    itemTitled: '{title} {index}',
     addItem: 'Añadir {item}',
     advanced: 'Configuración avanzada',
     mapKey: 'Clave',
@@ -1300,6 +1318,7 @@ export const es: Messages = {
     noData: 'Sin datos',
     notEnoughData: 'Datos insuficientes',
     loadError: 'No se pudo cargar',
+    loadErrorWithReason: 'No se pudo cargar. {reason}',
     better: 'mejor',
     worse: 'peor',
     unchanged: 'sin cambios'
@@ -1353,7 +1372,8 @@ export const es: Messages = {
     noMatch: 'Ninguna fila coincide',
     noMatchDescription:
       'Ninguna fila coincide con la búsqueda o los filtros. Bórralos para ver todas las filas.',
-    clearFilters: 'Borrar filtros'
+    clearFilters: 'Borrar filtros',
+    selectedCount: { one: '{count} fila seleccionada', other: '{count} filas seleccionadas' }
   },
   tableExportButton: {
     label: 'Exportar CSV'
@@ -1399,7 +1419,8 @@ export const es: Messages = {
   tableSortButton: {
     ascending: 'Orden ascendente',
     descending: 'Orden descendente',
-    unsorted: 'Ordenar columna'
+    unsorted: 'Ordenar columna',
+    cleared: 'Orden eliminado'
   },
   tabs: {
     close: 'Cerrar pestaña',
@@ -1426,7 +1447,10 @@ export const es: Messages = {
     keyDuplicate: 'Otra etiqueta ya usa esta clave.',
     keyReserved: 'Las claves no pueden empezar con "{prefix}".',
     keyInvalid: 'Usa solo letras, números, espacios y + - = . _ : / @.',
-    tooLong: 'Usa {max} caracteres o menos.'
+    tooLong: {
+      one: 'Usa {count} carácter o menos.',
+      other: 'Usa {count} caracteres o menos.'
+    }
   },
   themeSwitcher: {
     label: 'Tema',

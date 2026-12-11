@@ -91,6 +91,7 @@
 
 <template>
   <div
+    data-slot="input-group"
     v-bind="$attrs"
     role="group"
     :data-testid="testId"

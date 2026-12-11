@@ -7,6 +7,7 @@
   import MultiSelect from '@aziontech/ui/multi-select'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, useId } from 'vue'
 
   import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
@@ -122,6 +123,21 @@
     lastStatus.value = status
     emit('send', event, { ...draft.value, status: isNote.value ? '' : status })
   }
+
+  const composerEl = ref<HTMLElement | null>(null)
+  const canSend = computed(() => !props.solved && !empty.value && !busy.value)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => (isNote.value ? copy.value.noteShortcut : copy.value.sendShortcut),
+    group: () => copy.value.shortcutGroup,
+    element: composerEl,
+    when: () =>
+      canSend.value &&
+      typeof document !== 'undefined' &&
+      !!composerEl.value?.contains(document.activeElement),
+    handler: (event) => send(event, '')
+  })
 </script>
 
 <template>
@@ -154,6 +170,7 @@
 
     <div
       v-else
+      ref="composerEl"
       class="relative flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) data-[mode=note]:border-(--warning-border)"
       :data-mode="draft.mode"
       :aria-busy="sending || undefined"
@@ -243,6 +260,7 @@
             :files="draft.files"
             :responses="responses"
             :empty="empty"
+            :shortcut="canSend"
             :sending="sending"
             :disabled="disabled"
             :labels="labels"

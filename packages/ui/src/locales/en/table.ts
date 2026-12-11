@@ -7,5 +7,6 @@ export const table = {
   retry: 'Try again',
   noMatch: 'No matching rows',
   noMatchDescription: 'No rows match the search or filters. Clear them to see every row.',
-  clearFilters: 'Clear filters'
+  clearFilters: 'Clear filters',
+  selectedCount: { one: '{count} row selected', other: '{count} rows selected' }
 } as const

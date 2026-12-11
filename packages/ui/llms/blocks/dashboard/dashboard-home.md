@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-home/dashboard-home.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-home")`
-- Components: [AgentSetupCard](../../components/agent-setup-card.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-console-layout`
+- Components: [AgentSetupCard](../../components/agent-setup-card.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -81,12 +81,17 @@ resource panels. A main column and, from `xl`, an aside rail of `--container-xs`
   resources changed last (name, domain as `TableCellLink`, status as a small `Tag`, `TableCellTime`
   with the author, `TableCellActions`), and a `View all DNS zones` `Link` in the card footer.
 - **Recent activity**: an unpadded `Card` around a compact `DataTable` of the last five operations
-  (date, operation, type, resource, author email); `Created` and `Deleted` read as small success and
-  danger `Tag`s, any other operation as plain text. `View all activity` in the footer.
+  (date as `TableCellTime`, operation, type, resource, author email); the operation is a key
+  (`created`, `edited`, `deleted`) whose word comes from the copy catalog, as a small success, neutral
+  or danger `Tag`. `View all activity` in the footer.
 - **Aside**: a `Monthly usage` `Card` with a key and value list and `View all usage`, then a
   `Marketplace trends` `Card` featuring one template (mark, name `Link`, one sentence, vendor and
   version) with Previous and Next `IconButton`s and position dots in the footer; the position is
-  announced politely (`Template 2 of 3: Image optimizer`).
+  announced through `useAnnouncer` (`Template 2 of 3: Image optimizer`).
+- **Data**: every summary part takes its records as a prop (`metrics` and `range`, `zones`,
+  `activity`, `usage`, `templates`) and reads no sample; the variant passes `sample.ts`. A zone's row
+  menu emits `row-action (event, { value, zone })`, and the zone status is a key (`active`,
+  `inactive`) read from the catalog.
 
 ### F. Loading — `Skeleton` (required)
 

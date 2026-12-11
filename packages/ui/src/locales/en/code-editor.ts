@@ -2,6 +2,7 @@ export const codeEditor = {
   label: 'Code editor',
   original: 'Original',
   modified: 'Modified',
+  sideLabel: '{name}, {side}',
   problems: 'Problems',
   problemCount: {
     zero: 'No problems',

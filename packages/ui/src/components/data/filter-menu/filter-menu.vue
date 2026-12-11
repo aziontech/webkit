@@ -222,6 +222,7 @@
 
 <template>
   <Popover
+    data-slot="filter-menu"
     v-bind="$attrs"
     v-model:open="open"
     :data-testid="testId"

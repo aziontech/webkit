@@ -51,7 +51,8 @@
     dismissOnLeave: true,
     onEdit: () => {
       activeTab.value = 'topology'
-    }
+    },
+    request: () => new Promise((resolve) => setTimeout(resolve, 1500))
   })
   const { stagedCount, stagedChanges, stagedNote, deploying, slotNode } = staging
 
@@ -65,7 +66,7 @@
 
   const runDeploy = () => {
     deployOpen.value = false
-    staging.deploy()
+    void staging.deploy()
   }
 </script>
 
@@ -127,8 +128,8 @@
       @deploy="runDeploy"
     >
       <template #description>
-        Version {{ current.version }} goes to Production. The version that is live keeps serving until
-        the new one is ready.
+        Version {{ current.version }} goes to Production. The version that is live keeps serving
+        until the new one is ready.
       </template>
       <TopologyChanges
         heading-id="application-deploy-changes"

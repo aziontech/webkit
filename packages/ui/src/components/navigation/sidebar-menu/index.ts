@@ -33,12 +33,14 @@ export {
   SidebarMenuSubContent,
   SidebarMenuSubTrigger
 }
+export { useSidebarMenuContext } from './composables/use-sidebar-menu-context'
 export type {
   SidebarMenuGroupNode,
   SidebarMenuLevel,
   SidebarMenuNode,
   SidebarMenuSubType
 } from './injection-key'
+export type { SidebarMenuContext } from './injection-key'
 export type { SidebarMenuProps } from './sidebar-menu.vue'
 export type { SidebarMenuBackProps } from './sidebar-menu-back/sidebar-menu-back.vue'
 export type { SidebarMenuGroupProps } from './sidebar-menu-group/sidebar-menu-group.vue'

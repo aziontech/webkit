@@ -111,6 +111,13 @@
    "doc": "Accessible name of the search field."
   },
   {
+   "name": "defaultQuery",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Seeds the search field on first render; the visitor can edit or clear it like a typed search."
+  },
+  {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
@@ -147,6 +154,10 @@
   {
    "name": "Default",
    "file": "examples/listing-index-section/default.vue"
+  },
+  {
+   "name": "NoResults",
+   "file": "examples/listing-index-section/no-results.vue"
   }
  ],
  "docs": "components/listing-index-section.md"

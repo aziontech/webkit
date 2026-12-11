@@ -130,9 +130,9 @@ describe('ConsoleLayout', () => {
       expect(getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull()
     })
 
-    it('prefers an explicit activeId over the route', () => {
+    it('prefers an explicit activeKey over the route', () => {
       const router = fakeRouter('/workloads')
-      const { getByRole } = mount({ activeId: 'firewall' }, { router })
+      const { getByRole } = mount({ activeKey: 'firewall' }, { router })
       expect(getByRole('link', { name: /Firewall/ }).getAttribute('aria-current')).toBe('page')
     })
 
@@ -698,11 +698,11 @@ describe('ConsoleLayout', () => {
       const pageScroll = document.scrollingElement?.scrollTop ?? 0
       const { getByTestId, rerender } = render(ConsoleLayout, {
         container: wideContainer(),
-        props: { navigation: longNavigation, activeId: 'row-0' }
+        props: { navigation: longNavigation, activeKey: 'row-0' }
       })
       const scroller = scrollerOf(getByTestId)
       expect(scroller.scrollTop).toBe(0)
-      await rerender({ navigation: longNavigation, activeId: 'row-38' })
+      await rerender({ navigation: longNavigation, activeKey: 'row-38' })
       await nextTick()
       expect(scroller.scrollTop).toBeGreaterThan(0)
       expect(currentRow(scroller).textContent).toContain('Resource 38')
@@ -716,10 +716,10 @@ describe('ConsoleLayout', () => {
         host.dir = dir
         const { getByTestId, rerender, unmount } = render(ConsoleLayout, {
           container: host,
-          props: { navigation: longNavigation, activeId: 'row-0' }
+          props: { navigation: longNavigation, activeKey: 'row-0' }
         })
         const scroller = scrollerOf(getByTestId)
-        await rerender({ navigation: longNavigation, activeId: 'row-20' })
+        await rerender({ navigation: longNavigation, activeKey: 'row-20' })
         await nextTick()
         const fade = Math.min(64, Math.round(scroller.clientHeight / 6))
         const box = scroller.getBoundingClientRect()
@@ -734,13 +734,13 @@ describe('ConsoleLayout', () => {
     it('scrolls back up to a current row above the visible part', async () => {
       const { getByTestId, rerender } = render(ConsoleLayout, {
         container: wideContainer(),
-        props: { navigation: longNavigation, activeId: 'row-0' }
+        props: { navigation: longNavigation, activeKey: 'row-0' }
       })
       const scroller = scrollerOf(getByTestId)
-      await rerender({ navigation: longNavigation, activeId: 'row-38' })
+      await rerender({ navigation: longNavigation, activeKey: 'row-38' })
       await nextTick()
       const low = scroller.scrollTop
-      await rerender({ navigation: longNavigation, activeId: 'row-2' })
+      await rerender({ navigation: longNavigation, activeKey: 'row-2' })
       await nextTick()
       expect(scroller.scrollTop).toBeLessThan(low)
       expect(inView(scroller, currentRow(scroller))).toBe(true)
@@ -750,7 +750,7 @@ describe('ConsoleLayout', () => {
       await withShortRail(async () => {
         const { getByTestId } = render(ConsoleLayout, {
           container: wideContainer(),
-          props: { navigation: longNavigation, activeId: 'row-36' }
+          props: { navigation: longNavigation, activeKey: 'row-36' }
         })
         const scroller = getByTestId('console-layout__navigation__scroll')
         await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0))
@@ -761,10 +761,10 @@ describe('ConsoleLayout', () => {
     it('leaves the rail where it is when the current row is already visible', async () => {
       const { getByTestId, rerender } = render(ConsoleLayout, {
         container: wideContainer(),
-        props: { navigation: longNavigation, activeId: 'row-0' }
+        props: { navigation: longNavigation, activeKey: 'row-0' }
       })
       const scroller = scrollerOf(getByTestId)
-      await rerender({ navigation: longNavigation, activeId: 'row-1' })
+      await rerender({ navigation: longNavigation, activeKey: 'row-1' })
       await nextTick()
       expect(scroller.scrollTop).toBe(0)
     })

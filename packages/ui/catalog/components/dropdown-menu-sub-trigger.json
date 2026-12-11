@@ -1,0 +1,18 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Plain-text label; falls back to the default slot when omitted."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prevents the row from opening its sub-menu and applies disabled tokens."
+  }
+ ]
+}

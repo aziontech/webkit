@@ -36,7 +36,7 @@
       { label: 'Guides', href: '/docs' },
       { label: 'Reference', href: '/docs/reference' }
     ]"
-    active-id="first-deploy"
+    active-key="first-deploy"
   >
     <template #actions>
       <Button

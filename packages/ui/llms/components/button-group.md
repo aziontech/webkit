@@ -91,7 +91,6 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 | Key                       | English source | Override prop   |
 | ------------------------- | -------------- | --------------- |
 | `buttonGroup.moreActions` | `More actions` | `overflowLabel` |
-| `buttonGroup.pressed`     | `On`           | —               |
 
 - Item labels are consumer copy.
 

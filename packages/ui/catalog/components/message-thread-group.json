@@ -1,3 +1,19 @@
 {
- "models": ["open"]
+ "models": ["open"],
+ "props": [
+  {
+   "name": "count",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "How many items the group holds, read in the button. 0 reads \"Show earlier messages\"."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ]
 }

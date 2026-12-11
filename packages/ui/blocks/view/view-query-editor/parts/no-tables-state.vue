@@ -10,12 +10,15 @@
   export interface NoTablesStateProps {
     /** Why the tables cannot be listed; set, the pane says the tables are not available instead of claiming none exist. */
     unavailableReason?: string
+    /** Why creating a table is unavailable; set, Create table stays focusable, disabled, with this text as its reason. */
+    createTableDisabledReason?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
   }
 
   const props = withDefaults(defineProps<NoTablesStateProps>(), {
     unavailableReason: '',
+    createTableDisabledReason: '',
     labels: () => ({})
   })
 
@@ -70,6 +73,8 @@
             variant="secondary"
             size="medium"
             class="w-full"
+            :disabled="Boolean(createTableDisabledReason)"
+            :disabled-reason="createTableDisabledReason"
             @click="(event: MouseEvent) => emit('create-table', event)"
           />
         </div>

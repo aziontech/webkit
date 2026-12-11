@@ -870,11 +870,13 @@
   },
   "console-layout": {
     "navigationExpanded": "navigationOpen",
-    "#header-start": "header-leading"
+    "#header-start": "header-leading",
+    "activeId": "activeKey"
   },
   "console-layout-root": {
     "navigationExpanded": "navigationOpen",
-    "#header-start": "header-leading"
+    "#header-start": "header-leading",
+    "activeId": "activeKey"
   },
   "conversation-history": {
     "label": "ariaLabel"
@@ -1008,11 +1010,13 @@
   },
   "sidebar-menu": {
     "selected": "active",
-    "expanded": "openKeys"
+    "expanded": "openKeys",
+    "activeId": "activeKey"
   },
   "sidebar-menu-root": {
     "selected": "active",
-    "expanded": "openKeys"
+    "expanded": "openKeys",
+    "activeId": "activeKey"
   },
   "sidebar-menu-item": {
     "selected": "active",
@@ -1057,7 +1061,8 @@
     "navigationExpanded": "navigationOpen",
     "outline": {
       "removed": "delete the prop: give each section DocHeading an anchor (level 2 or 3) inside the page and the layout lists it in the On this page rail by itself; a page with no anchored heading shows no outline rail"
-    }
+    },
+    "activeId": "activeKey"
   },
   "app-layout": {
     "navigationLabel": "navigationAriaLabel"
@@ -1966,5 +1971,8 @@
     "anchor": {
       "removed": "citations open a card over the source and the Sources pill opens a panel, so no in-page anchor is needed; drop the prop."
     }
+  },
+  "doc-table-of-contents": {
+    "activeId": "activeKey"
   }
 }

@@ -5,7 +5,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-detail.resource-copy'
+  import { hintSegments, RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from './resource-detail.resource-copy'
   import { sampleResource } from './resource-detail.sample'
   import ResourceGetStarted from './resource-detail-resource-get-started.vue'
   import ResourceLoadState from './resource-detail-resource-load-state.vue'
@@ -152,11 +152,22 @@
                   <p
                     class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
                   >
-                    {{ copy.deployHintLead }}
-                    <span class="hidden pointer-fine:inline">{{ copy.deployHintDrop }} </span>
-                    {{ copy.deployHintRun }}
-                    <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-                    {{ copy.viaCli }}
+                    <template
+                      v-for="(segment, index) in hintSegments(copy.deployHint)"
+                      :key="index"
+                    >
+                      <span
+                        v-if="segment.slot === 'drop'"
+                        class="hidden pointer-fine:inline"
+                        >{{ copy.deployHintDrop }}</span
+                      >
+                      <code
+                        v-else-if="segment.slot === 'command'"
+                        class="text-body-code-sm text-(--text-default)"
+                        >platform deploy</code
+                      >
+                      <template v-else>{{ segment.text }}</template>
+                    </template>
                   </p>
                 </ResourceSummaryCard>
 

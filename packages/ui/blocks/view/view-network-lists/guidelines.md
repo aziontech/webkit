@@ -63,7 +63,7 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 
 ## Data
 
-`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`.
+`networkLists` takes `NetworkList` records (`id`, `name`, `type`, `entries`, `active`, `modifiedAt`, `modifiedBy`); left out, the sample in `sample.ts` renders and Delete removes a sample row. With records passed the block only emits: `create`, `delete`, `refresh`, `retry` and `row-action` (`view`, `duplicate`). The detail part takes one record as `list` and emits `delete` and `retry`. Both read `loading` and `error`; Delete reads `deleting` and `deleteError`. `createDisabledReason` disables Create network list (heading and empty state) with its text as the reason, still focusable, for an app where creating is not available.
 
 ## Do
 

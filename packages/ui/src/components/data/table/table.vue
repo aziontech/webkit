@@ -169,6 +169,7 @@
 
 <template>
   <div
+    data-slot="table"
     v-bind="frameAttrs"
     :data-testid="testId"
     :data-bordered="bordered || null"

@@ -8,10 +8,10 @@ import {
   type WritableComputedRef
 } from 'vue'
 
-import { type RuleForm, type RuleSeed, seedFor } from './view-rule-list.rule-builder'
+import type { RuleDetails, RuleForm, RuleSeed } from './view-rule-list.rule-builder'
 import { phaseLabel } from './view-rule-list.rule-list'
 import { RULE_LIST_COPY, type RuleListCopy } from './view-rule-list.rule-list-copy'
-import { sampleApplicationRules } from './view-rule-list.sample'
+import { sampleApplicationRules, sampleRuleDetails } from './view-rule-list.sample'
 import type { RuleListPhase, RuleListRule } from './view-rule-list.vue'
 
 /** The rules of the Edit rule variant and the rule open in the builder. */
@@ -35,6 +35,23 @@ export interface UseRuleEditingReturn {
   /** Takes what the builder saved. */
   applyRule: (form: RuleForm) => void
 }
+
+const fallbackDetails = (row: RuleListRule): RuleDetails => ({
+  criteria: [
+    {
+      conditions: [{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/' }]
+    }
+  ],
+  behaviors: [{ type: row.phase === 'response' ? 'enable-gzip' : 'deliver' }]
+})
+
+const seedFor = (row: RuleListRule): RuleSeed => ({
+  name: row.name,
+  description: row.description,
+  phase: row.phase,
+  ...(sampleRuleDetails[row.id] ?? fallbackDetails(row)),
+  status: row.active ? 'Active' : 'Inactive'
+})
 
 const updatedRule = (row: RuleListRule, form: RuleForm, author: string): RuleListRule => ({
   ...row,

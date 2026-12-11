@@ -140,7 +140,7 @@
 
   const pageId = ref('')
   provide(ShellDocsInjectionKey, pageId)
-  const activeId = () => pageId.value || (slots.default ? '' : 'functions-getting-started')
+  const activeKey = () => pageId.value || (slots.default ? '' : 'functions-getting-started')
 
   const { mode: theme } = useColorMode()
 </script>
@@ -149,7 +149,7 @@
   <DocLayout
     data-block="shell/shell-docs"
     :navigation="navigation"
-    :active-id="activeId()"
+    :active-key="activeKey()"
     :sections="sections"
     home="/docs"
     :outline-groups="outlineGroups"

@@ -13,7 +13,7 @@
    "type": "SiteLayoutFooter",
    "default": "undefined",
    "required": "false",
-   "doc": "The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, languages? }`; `variant` defaults to `site`. No footer when absent."
+   "doc": "The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, statusSeverity?, languages? }`; `variant` defaults to `site`. No footer when absent."
   },
   {
    "name": "searchPlaceholder",

@@ -70,7 +70,7 @@
    "type": "ModuleHeaderAction",
    "default": "undefined",
    "required": "false",
-   "doc": "Button under the quotes; `{ label, href, trailing? }`. Omitted when absent."
+   "doc": "Button under the quotes; `{ label, href, trailing?, target? }`. Omitted when absent."
   },
   {
    "name": "autoplay",

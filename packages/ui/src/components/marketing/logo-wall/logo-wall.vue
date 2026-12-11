@@ -7,6 +7,7 @@
   import CardGrid from '../../layout/card-grid/card-grid.vue'
   import CardGridCell from '../../layout/card-grid/card-grid-cell/card-grid-cell.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
+  import { LINKED_FILL_CLASS } from '../../section/lib/linked-cell'
   import LogoWallImage from './parts/logo-wall-image.vue'
 
   defineOptions({
@@ -88,11 +89,10 @@
     'group-data-[variant=rectangle]/logo-wall:group-data-[aside]/logo-wall:lg:grid-cols-3!'
 
   const LOGO_LINK_CLASS =
-    'group/logo relative isolate flex aspect-square ' +
+    'group/logo flex aspect-square ' +
     'group-data-[variant=rectangle]/logo-wall:aspect-3/2 ' +
-    'items-center justify-center px-(--spacing-md) focus-ring-inset before:pointer-events-none ' +
-    'before:absolute before:inset-0 before:-z-10 before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance ' +
-    'hover:before:opacity-100 motion-reduce:before:transition-none'
+    'items-center justify-center px-(--spacing-md) ' +
+    `${LINKED_FILL_CLASS} hover:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
   const LOGO_MARK_CLASS =
     'flex h-8 max-w-full items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +

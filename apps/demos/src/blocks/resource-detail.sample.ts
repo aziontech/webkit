@@ -7,6 +7,7 @@ import type { ResourceDetailResource, ResourceDetailTab } from './resource-detai
 import type { ApplicationDeploymentRow } from './resource-detail-application-deployments-tab.vue'
 import type { ApplicationVersionRow } from './resource-detail-application-versions-tab.vue'
 import type { ProductionStep } from './resource-detail-production-progress-tag.vue'
+import type { ServiceSummary } from './resource-detail-service-summary-card.vue'
 
 const referenceTime = Date.UTC(2026, 10, 10, 12)
 
@@ -77,6 +78,15 @@ export const serviceDomains = [
   'service-01-alias-6.example.com',
   'service-01-alias-7.example.com'
 ]
+
+export const sampleService: ServiceSummary = {
+  id: '1020655',
+  domains: serviceDomains,
+  customDomains: [],
+  environments: ['Production', 'Preview'],
+  author: 'Ethan Brooks',
+  createdAt: new Date(Date.UTC(2026, 8, 22, 14, 0))
+}
 
 export const serviceEnvironments = [
   { name: 'Production', policy: 'Single' },
@@ -289,21 +299,21 @@ export const applicationVersions: ApplicationVersionRow[] = [
     id: 'BX7Q2LMA',
     name: 'BX7Q2LMA',
     description: 'Cache product images for 7 days',
-    state: 'Active',
+    state: 'active',
     createdAt: '2026-11-10T09:00:00Z'
   },
   {
     id: 'BW1K8RTE',
     name: 'BW1K8RTE',
     description: 'Add rule "Redirect old checkout"',
-    state: 'Ready',
+    state: 'ready',
     createdAt: '2026-11-09T12:00:00Z'
   },
   {
     id: 'BV4N6PXD',
     name: 'BV4N6PXD',
     description: 'Bypass cache for /api/*',
-    state: 'Ready',
+    state: 'ready',
     createdAt: '2026-11-06T12:00:00Z'
   }
 ]
@@ -406,21 +416,21 @@ export const buildApplicationVersions: ApplicationVersionRow[] = [
     id: 'BX7Q2LMA',
     name: 'BX7Q2LMA',
     description: 'Cache product images for 7 days',
-    state: 'Active',
+    state: 'active',
     createdAt: '2026-11-10T09:00:00Z'
   },
   {
     id: 'BW1K8RTE',
     name: 'BW1K8RTE',
     description: 'Redirect the old checkout path',
-    state: 'Ready',
+    state: 'ready',
     createdAt: '2026-11-09T12:00:00Z'
   },
   {
     id: 'BV4N6PXD',
     name: 'BV4N6PXD',
     description: 'Bypass cache for /api/*',
-    state: 'Ready',
+    state: 'ready',
     createdAt: '2026-11-06T12:00:00Z'
   }
 ]

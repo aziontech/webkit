@@ -23,7 +23,7 @@
   <ConsoleLayout
     v-model:tools-open="helpOpen"
     :navigation="navigation"
-    active-id="workloads"
+    active-key="workloads"
     tools-label="Help"
   >
     <div class="layout-boundary">

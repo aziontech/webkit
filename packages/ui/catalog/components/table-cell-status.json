@@ -1,0 +1,25 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The status text. Empty renders a muted dash."
+  },
+  {
+   "name": "severity",
+   "type": "StatusIndicatorSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Semantic colour of the status dot; keep it from one shared helper per status set."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Transitional status (Deploying): a spinner replaces the dot and the label gains an ellipsis."
+  }
+ ]
+}

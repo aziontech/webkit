@@ -39,7 +39,8 @@
 
   const props = withDefaults(defineProps<MetricsPageProps>(), { labels: () => ({}) })
 
-  const formatters = metricFormatters(useLocale().formatNumber)
+  const { formatNumber, locale } = useLocale()
+  const formatters = metricFormatters(formatNumber, () => locale.value)
 
   const activeProduct = ref<TabsValue | null>('applications')
   const view = ref('overview')

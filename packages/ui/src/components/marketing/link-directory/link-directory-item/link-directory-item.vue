@@ -53,14 +53,14 @@
 
   const ROW_CLASS =
     'group mx-[calc((var(--spacing-md)+1px)*-1)] flex min-h-(--size-11) items-center gap-[calc(var(--spacing-md)+var(--spacing-2xs))] rounded-(--shape-card) border border-transparent ' +
-    'px-(--spacing-md) py-(--spacing-sm) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'focus-ring-offset ' +
-    'data-[linked]:hover:border-(--border-default) data-[linked]:hover:bg-(--bg-hover) ' +
+    'bg-clip-padding forced-colors:border-0 px-(--spacing-md) py-(--spacing-sm) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'focus-ring-inset ' +
+    'data-[linked]:hover:bg-(--bg-hover) data-[linked]:focus-visible:bg-(--bg-hover) ' +
     'motion-reduce:transition-none'
 
   const ICON_CLASS =
     'flex size-(--size-5) shrink-0 items-center justify-center text-(length:--size-5) text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'group-[[data-linked]:hover]:text-(--primary) ' +
+    'group-[[data-linked]:hover]:text-(--primary) group-[[data-linked]:focus-visible]:text-(--primary) ' +
     'motion-reduce:transition-none'
 </script>
 

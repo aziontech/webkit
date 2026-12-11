@@ -31,7 +31,7 @@ export interface AppNavigationMenuEmit {
 
 export interface UseAppNavigationMenuOptions {
   navigation: MaybeRefOrGetter<AppNavGroup[]>
-  activeId: MaybeRefOrGetter<string>
+  activeKey: MaybeRefOrGetter<string>
   menuPath: Ref<string[]>
   menuExpanded: Ref<string[]>
   searchOpen: Ref<boolean>
@@ -82,7 +82,7 @@ export function useAppNavigationMenu(
   const leaves = computed(() => leafIndex(navigation()))
 
   const currentId = computed(
-    () => toValue(options.activeId) || matchActiveId(navigation(), currentPath.value, hrefOf)
+    () => toValue(options.activeKey) || matchActiveId(navigation(), currentPath.value, hrefOf)
   )
 
   const menuGroups = computed(() => toMenuGroups(navigation(), hrefOf))

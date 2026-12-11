@@ -90,6 +90,14 @@ describe('LogoWall', () => {
     expect(anchor).toHaveAttribute('href', '/customers/contoso')
   })
 
+  it('gives a linked cell the shared linked-cell fill on keyboard focus and the inset ring', () => {
+    const { getByAltText } = render(LogoWall, { props: { items } })
+    const anchor = getByAltText('Contoso').closest('a')!
+
+    expect(anchor.classList.contains('focus-visible:before:opacity-100')).toBe(true)
+    expect(anchor.classList.contains('focus-ring-inset')).toBe(true)
+  })
+
   it('names a linked cell with the link label and the company', () => {
     const { getByRole } = render(LogoWall, { props: { items } })
 

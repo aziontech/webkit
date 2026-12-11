@@ -253,6 +253,7 @@
 
 <template>
   <div
+    data-slot="prompt-input"
     v-bind="$attrs"
     :data-testid="testId"
     :data-status="status"

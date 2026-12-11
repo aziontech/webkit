@@ -8,22 +8,30 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { sampleWafRuleSet } from './edit-resource.sample'
   import { useSettingsDraft } from './edit-resource.use-settings-draft'
   import SettingsTabPage from './edit-resource-settings-tab-page.vue'
 
-  type WafMode = 'blocking' | 'learning'
-  type Sensitivity = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
+  /** Whether the WAF blocks matched requests or only logs them. */
+  export type WafMode = 'blocking' | 'learning'
+  /** How readily a threat family matches. */
+  export type WafSensitivity = 'highest' | 'high' | 'medium' | 'low' | 'lowest'
 
-  interface Threat {
-    id: ThreatId
+  /** One threat family of the rule set. */
+  export interface WafThreat {
+    /** The threat family. */
+    id: WafThreatId
+    /** Whether the family is checked. */
     enabled: boolean
-    sensitivity: Sensitivity
+    /** How readily it matches. */
+    sensitivity: WafSensitivity
   }
 
-  type ThreatId =
+  /** The threat families a WAF rule set checks. */
+  export type WafThreatId =
     | 'sql-injection'
     | 'remote-file-inclusion'
     | 'directory-traversal'
@@ -33,21 +41,40 @@
     | 'unwanted-access'
     | 'identified-attack'
 
-  interface RuleSet {
+  /** A WAF rule set as the settings form edits it. */
+  export interface WafRuleSet {
+    /** The rule set name. */
     name: string
+    /** Whether the rule set runs. */
     active: boolean
+    /** Blocking or learning. */
     mode: WafMode
-    threats: Threat[]
+    /** The threat families, in reading order. */
+    threats: WafThreat[]
   }
 
   export interface WafSettingsPageProps {
+    /** The saved rule set the form opens on. Left out, the sample renders. */
+    record?: WafRuleSet
+    /** The save is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the save failed; the edits are kept for a retry. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<WafSettingsPageProps>(), {
+    record: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** A valid rule set to save. */
+    submit: [event: Event, values: WafRuleSet]
+  }>()
 
   const THREAT_KEYS = {
     'sql-injection': ['wafThreatSqlInjection', 'wafThreatSqlInjectionHint'],
@@ -58,31 +85,11 @@
     'evading-tricks': ['wafThreatEvadingTricks', 'wafThreatEvadingTricksHint'],
     'unwanted-access': ['wafThreatUnwantedAccess', 'wafThreatUnwantedAccessHint'],
     'identified-attack': ['wafThreatIdentifiedAttack', 'wafThreatIdentifiedAttackHint']
-  } as const satisfies Record<ThreatId, readonly [keyof ResourceCopy, keyof ResourceCopy]>
+  } as const satisfies Record<WafThreatId, readonly [keyof ResourceCopy, keyof ResourceCopy]>
 
   const activeTab = ref('main-settings')
 
-  const threat = (id: ThreatId, enabled: boolean, sensitivity: Sensitivity = 'medium'): Threat => ({
-    id,
-    enabled,
-    sensitivity
-  })
-
-  const record: RuleSet = {
-    name: 'Core protection',
-    active: true,
-    mode: 'blocking',
-    threats: [
-      threat('sql-injection', true, 'high'),
-      threat('remote-file-inclusion', true, 'high'),
-      threat('directory-traversal', true, 'high'),
-      threat('cross-site-scripting', true, 'high'),
-      threat('file-upload', false),
-      threat('evading-tricks', false),
-      threat('unwanted-access', false),
-      threat('identified-attack', true, 'high')
-    ]
-  }
+  const record = props.record ?? sampleWafRuleSet
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const tabs = computed(() => [
@@ -94,7 +101,7 @@
     { value: 'blocking', label: copy.value.wafModeBlocking },
     { value: 'learning', label: copy.value.wafModeLearning }
   ])
-  const sensitivities = computed<{ value: Sensitivity; label: string }[]>(() => [
+  const sensitivities = computed<{ value: WafSensitivity; label: string }[]>(() => [
     { value: 'highest', label: copy.value.wafSensitivityHighest },
     { value: 'high', label: copy.value.wafSensitivityHigh },
     { value: 'medium', label: copy.value.wafSensitivityMedium },
@@ -104,21 +111,26 @@
   const modeLabel = (value: string) => modes.value.find((mode) => mode.value === value)?.label ?? ''
   const sensitivityLabel = (value: string) =>
     sensitivities.value.find((level) => level.value === value)?.label ?? ''
-  const threatCopy = (id: ThreatId) => {
+  const threatCopy = (id: WafThreatId) => {
     const [label, hint] = THREAT_KEYS[id]
     return { label: copy.value[label] as string, hint: copy.value[hint] as string }
   }
 
   const nameError = ref(false)
+  const nameId = useId()
+  const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
   const validate = () => {
     if (form.name.trim()) return true
     nameError.value = true
-    nextTick(() => document.getElementById('waf-name')?.focus())
+    nextTick(() => nameEl.value?.focus())
     return false
   }
 
   const { form, saving, dirty, save, discard, leave } = useSettingsDraft(record, {
+    loading: () => props.loading,
+    error: () => props.error,
+    submit: (event, values) => emit('submit', event, values),
     validate,
     onSaved: () =>
       toast.success(copy.value.wafSavedTitle, {
@@ -165,7 +177,8 @@
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <Input
-                  id="waf-name"
+                  :id="nameId"
+                  ref="nameEl"
                   v-model="form.name"
                   size="large"
                   class="w-full"
@@ -174,11 +187,11 @@
                   :readonly="saving"
                   required
                   :invalid="nameError"
-                  :aria-describedby="nameError ? 'waf-name-message' : undefined"
+                  :aria-describedby="nameError ? `${nameId}-message` : undefined"
                 />
                 <FieldError
                   v-if="nameError"
-                  id="waf-name-message"
+                  :id="`${nameId}-message`"
                   >{{ copy.requiredError }}</FieldError
                 >
               </div>

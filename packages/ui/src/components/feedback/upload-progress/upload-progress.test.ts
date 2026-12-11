@@ -26,7 +26,7 @@ describe('UploadProgress', () => {
     expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe(
       'Uploading 1 of 3 files'
     )
-    expect(view.getByRole('status').textContent).toBe('Uploading 1 of 3 files')
+    expect(view.queryByRole('status')).toBeNull()
     const overall = view.getByRole('progressbar', { name: 'Uploading 1 of 3 files' })
     expect(overall.getAttribute('aria-valuenow')).toBe('50')
     expect(view.getByRole('progressbar', { name: 'app.js progress' })).toBeTruthy()
@@ -59,7 +59,9 @@ describe('UploadProgress', () => {
     const view = render(Finished)
     const region = view.getByRole('region')
     expect(region.getAttribute('data-status')).toBe('error')
-    expect(view.getByRole('status').textContent).toBe('3 files uploaded, 1 failed')
+    expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe(
+      '3 files uploaded, 1 failed'
+    )
     expect(view.getByRole('img', { name: 'Failed' })).toBeTruthy()
     expect(view.getByText('Connection lost')).toBeTruthy()
     expect(view.getByRole('button', { name: 'Retry intro.mp4' })).toBeTruthy()
@@ -75,7 +77,7 @@ describe('UploadProgress', () => {
     expect(region.getAttribute('data-status')).toBe('running')
     expect(region.querySelector('[data-slot="outcome-icon"]')).toBeNull()
     expect(view.queryByRole('button', { name: 'Close' })).toBeNull()
-    expect(view.getByRole('status').textContent).not.toMatch(/uploaded/)
+    expect(view.getByTestId('upload-progress__title').textContent).not.toMatch(/uploaded/)
   })
 
   it('colours the row error with the danger text and mark tokens', () => {
@@ -191,7 +193,19 @@ describe('UploadProgress', () => {
     })
     const view = render(Host)
     expect(view.getByRole('region', { name: 'Transferências de arquivos' })).toBeTruthy()
-    expect(view.getByRole('status').textContent).toBe('Enviando 1 de 3 arquivos')
+    expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe(
+      'Enviando 1 de 3 arquivos'
+    )
+  })
+
+  it('speaks each new header through the page announcer', async () => {
+    const view = render(UploadProgress, { props: { items: running(), floating: false } })
+    await view.rerender({
+      items: running().map((item) => ({ ...item, status: 'success', progress: 100 }))
+    })
+    await expect
+      .poll(() => document.querySelector('[data-azion-announcer]')?.textContent)
+      .toBe('3 files uploaded')
   })
 
   it('anchors at the inline end under rtl', () => {

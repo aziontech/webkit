@@ -1,3 +1,40 @@
 {
- "models": ["page","pageSize"]
+ "models": ["page","pageSize"],
+ "props": [
+  {
+   "name": "pageSizeOptions",
+   "type": "number[]",
+   "default": "[10, 25, 50, 100]",
+   "required": "false",
+   "doc": "Page-size options shown in the selector (the same name as Pagination)."
+  },
+  {
+   "name": "total",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Rows across every page of a `manual` table; the table counts its own rows otherwise."
+  },
+  {
+   "name": "manual",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The app pages the rows itself (server side): the table renders `data` as one page and only reports the page."
+  },
+  {
+   "name": "page",
+   "type": "number",
+   "default": "1",
+   "required": "false",
+   "doc": "Two-way value (`v-model:page`)."
+  },
+  {
+   "name": "pageSize",
+   "type": "number",
+   "default": "10",
+   "required": "false",
+   "doc": "Two-way value (`v-model:pageSize`)."
+  }
+ ]
 }

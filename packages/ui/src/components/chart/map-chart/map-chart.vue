@@ -174,7 +174,9 @@
     t('mapChart.summary', { count: items.value.length, total: valueText(sumOf(items.value)) })
   )
   const announcement = computed(() =>
-    active.value ? `${active.value.name}: ${valueText(active.value.value)}` : ''
+    active.value
+      ? t('mapChart.reading', { name: active.value.name, value: valueText(active.value.value) })
+      : ''
   )
 
   const readout = computed(() => {

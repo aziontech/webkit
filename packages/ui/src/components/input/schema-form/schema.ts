@@ -146,6 +146,8 @@ export interface SchemaFormIssue {
     | 'pattern'
     | 'minimum'
     | 'maximum'
+    | 'greaterThan'
+    | 'lessThan'
     | 'number'
     | 'integer'
     | 'enum'

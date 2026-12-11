@@ -1,0 +1,19 @@
+{
+ "models": ["open"],
+ "props": [
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial state when uncontrolled; ignored for a drill trigger, whose visibility is the root's stack."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ]
+}

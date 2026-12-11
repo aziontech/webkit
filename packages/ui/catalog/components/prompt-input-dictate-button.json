@@ -1,3 +1,40 @@
 {
- "models": ["listening"]
+ "models": ["listening"],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name while idle. Empty uses the locale catalog (`Dictate`)."
+  },
+  {
+   "name": "lang",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Language to listen in, a BCP 47 tag. Empty uses the provider locale."
+  },
+  {
+   "name": "transcriber",
+   "type": "PromptInputDictateTranscriber",
+   "default": "'browser'",
+   "required": "false",
+   "doc": "`browser` uses the Web Speech API and hides the control where it is missing; `app` only toggles `listening` and the app writes the text."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why dictation is unavailable during a voice conversation. The control then stays focusable and carries this text as its description."
+  },
+  {
+   "name": "listening",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:listening`)."
+  }
+ ]
 }

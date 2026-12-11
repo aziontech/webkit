@@ -89,6 +89,11 @@
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'toast')
+  const regionAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest['data-testid']
+    return rest
+  })
 
   const progressOf = (entry: ToastEntry) => Math.min(100, Math.max(0, entry.progress ?? 0))
 
@@ -256,6 +261,7 @@
       <div
         v-for="region in regions"
         :key="region.position"
+        v-bind="regionAttrs"
         :dir="portalLocale.dir"
         :lang="portalLocale.lang"
         :data-testid="`${testId}__${region.position}`"

@@ -57,13 +57,15 @@
 ## Sub-component imports
 
 - `@aziontech/ui/breadcrumb-item`
+- `@aziontech/ui/breadcrumb-list`
+- `@aziontech/ui/breadcrumb-separator`
 
 ## Sub-components
 
 - `breadcrumb.vue` — Root `<nav>` with `aria-label` from `ariaLabel`, or the locale catalog (`Breadcrumb`) when empty; a consumer `aria-label` lands on the prop and wins.
-- `breadcrumb-list.vue` — Ordered list wrapper (`<ol>`) for segments.
+- `breadcrumb-list.vue` — `Breadcrumb.List`, the ordered list wrapper (`<ol>`) for segments; flat export `@aziontech/ui/breadcrumb-list`.
 - `breadcrumb-item/breadcrumb-item.vue` — `Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
-- `breadcrumb-separator.vue` — Decorative chevron between segments (`aria-hidden`).
+- `breadcrumb-separator.vue` — `Breadcrumb.Separator`, the decorative chevron between segments (`aria-hidden`); flat export `@aziontech/ui/breadcrumb-separator`.
 
 ## States
 

@@ -980,7 +980,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 662 entries.
+`v6-props.json`, 668 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1286,8 +1286,10 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | combobox | `emptyText` | `noMatch` |
 | console-layout | `navigationExpanded` | `navigationOpen` |
 | console-layout | `#header-start` | `header-leading` |
+| console-layout | `activeId` | `activeKey` |
 | console-layout-root | `navigationExpanded` | `navigationOpen` |
 | console-layout-root | `#header-start` | `header-leading` |
+| console-layout-root | `activeId` | `activeKey` |
 | conversation-history | `label` | `ariaLabel` |
 | response-branches | `label` | `ariaLabel` |
 | payment-brand | `label` | `ariaLabel` |
@@ -1338,8 +1340,10 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | breadcrumb-item | `current` | `active` |
 | sidebar-menu | `selected` | `active` |
 | sidebar-menu | `expanded` | `openKeys` |
+| sidebar-menu | `activeId` | `activeKey` |
 | sidebar-menu-root | `selected` | `active` |
 | sidebar-menu-root | `expanded` | `openKeys` |
+| sidebar-menu-root | `activeId` | `activeKey` |
 | sidebar-menu-item | `selected` | `active` |
 | sidebar-menu-item | `tagSeverity` | `tagSeverity` |
 | pagination | `selected` | `active` |
@@ -1355,6 +1359,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | navigation-menu-positioner › side › value | `right` | `end` |
 | doc-layout | `navigationExpanded` | `navigationOpen` |
 | doc-layout | `outline` | (removed) |
+| doc-layout | `activeId` | `activeKey` |
 | app-layout | `navigationLabel` | `navigationAriaLabel` |
 | drawer | `side` | `side` |
 | drawer › side › value | `left` | `start` |
@@ -1646,6 +1651,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | citation | `title` | (removed) |
 | sources | `anchor` | (removed) |
 | streaming-response | `anchor` | (removed) |
+| doc-table-of-contents | `activeId` | `activeKey` |
 
 ## Block ids
 

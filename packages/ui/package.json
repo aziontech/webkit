@@ -1092,6 +1092,10 @@
       "types": "./types/components/docs/doc-steps/doc-steps.vue.d.ts",
       "default": "./src/components/docs/doc-steps/doc-steps.vue"
     },
+    "./doc-steps-step": {
+      "types": "./types/components/docs/doc-steps/doc-steps-step.vue.d.ts",
+      "default": "./src/components/docs/doc-steps/doc-steps-step.vue"
+    },
     "./doc-changelog-entry": {
       "types": "./types/components/docs/doc-changelog-entry/doc-changelog-entry.vue.d.ts",
       "default": "./src/components/docs/doc-changelog-entry/doc-changelog-entry.vue"
@@ -1564,6 +1568,26 @@
       "types": "./types/components/layout/app-header/app-header-account.vue.d.ts",
       "default": "./src/components/layout/app-header/app-header-account.vue"
     },
+    "./app-header-brand": {
+      "types": "./types/components/layout/app-header/app-header-brand.vue.d.ts",
+      "default": "./src/components/layout/app-header/app-header-brand.vue"
+    },
+    "./app-header-container": {
+      "types": "./types/components/layout/app-header/app-header-container.vue.d.ts",
+      "default": "./src/components/layout/app-header/app-header-container.vue"
+    },
+    "./app-header-start": {
+      "types": "./types/components/layout/app-header/app-header-start.vue.d.ts",
+      "default": "./src/components/layout/app-header/app-header-start.vue"
+    },
+    "./app-header-center": {
+      "types": "./types/components/layout/app-header/app-header-center.vue.d.ts",
+      "default": "./src/components/layout/app-header/app-header-center.vue"
+    },
+    "./app-header-end": {
+      "types": "./types/components/layout/app-header/app-header-end.vue.d.ts",
+      "default": "./src/components/layout/app-header/app-header-end.vue"
+    },
     "./sidebar": {
       "types": "./types/components/layout/sidebar/index.d.ts",
       "default": "./src/components/layout/sidebar/index.ts"
@@ -1699,6 +1723,14 @@
     "./breadcrumb-item": {
       "types": "./types/components/navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue.d.ts",
       "default": "./src/components/navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue"
+    },
+    "./breadcrumb-list": {
+      "types": "./types/components/navigation/breadcrumb/breadcrumb-list.vue.d.ts",
+      "default": "./src/components/navigation/breadcrumb/breadcrumb-list.vue"
+    },
+    "./breadcrumb-separator": {
+      "types": "./types/components/navigation/breadcrumb/breadcrumb-separator.vue.d.ts",
+      "default": "./src/components/navigation/breadcrumb/breadcrumb-separator.vue"
     },
     "./link": {
       "types": "./types/components/navigation/link/link.vue.d.ts",
@@ -2647,6 +2679,10 @@
       "types": "./types/utils/radio-list.d.ts",
       "default": "./src/utils/radio-list.ts"
     },
+    "./utils/format-bytes": {
+      "types": "./types/utils/format-bytes.d.ts",
+      "default": "./src/utils/format-bytes.ts"
+    },
     "./styles/country-flags": {
       "types": "./types/css.d.ts",
       "default": "./src/styles/country-flags.css"
@@ -2682,6 +2718,10 @@
     "./use-locale": {
       "types": "./types/composables/use-locale/index.d.ts",
       "default": "./src/composables/use-locale/index.ts"
+    },
+    "./use-media-query": {
+      "types": "./types/composables/use-media-query/index.d.ts",
+      "default": "./src/composables/use-media-query/index.ts"
     },
     "./locales/pt-BR": {
       "types": "./types/locales/pt-BR.d.ts",
@@ -3513,6 +3553,9 @@
       "doc-steps-root": [
         "./types/components/docs/doc-steps/doc-steps.vue.d.ts"
       ],
+      "doc-steps-step": [
+        "./types/components/docs/doc-steps/doc-steps-step.vue.d.ts"
+      ],
       "doc-changelog-entry": [
         "./types/components/docs/doc-changelog-entry/doc-changelog-entry.vue.d.ts"
       ],
@@ -3867,6 +3910,21 @@
       "app-header-account": [
         "./types/components/layout/app-header/app-header-account.vue.d.ts"
       ],
+      "app-header-brand": [
+        "./types/components/layout/app-header/app-header-brand.vue.d.ts"
+      ],
+      "app-header-container": [
+        "./types/components/layout/app-header/app-header-container.vue.d.ts"
+      ],
+      "app-header-start": [
+        "./types/components/layout/app-header/app-header-start.vue.d.ts"
+      ],
+      "app-header-center": [
+        "./types/components/layout/app-header/app-header-center.vue.d.ts"
+      ],
+      "app-header-end": [
+        "./types/components/layout/app-header/app-header-end.vue.d.ts"
+      ],
       "sidebar": [
         "./types/components/layout/sidebar/index.d.ts"
       ],
@@ -3968,6 +4026,12 @@
       ],
       "breadcrumb-item": [
         "./types/components/navigation/breadcrumb/breadcrumb-item/breadcrumb-item.vue.d.ts"
+      ],
+      "breadcrumb-list": [
+        "./types/components/navigation/breadcrumb/breadcrumb-list.vue.d.ts"
+      ],
+      "breadcrumb-separator": [
+        "./types/components/navigation/breadcrumb/breadcrumb-separator.vue.d.ts"
       ],
       "link": [
         "./types/components/navigation/link/link.vue.d.ts"
@@ -4410,6 +4474,9 @@
       "utils/radio-list": [
         "./types/utils/radio-list.d.ts"
       ],
+      "utils/format-bytes": [
+        "./types/utils/format-bytes.d.ts"
+      ],
       "styles/country-flags": [
         "./types/css.d.ts"
       ],
@@ -4436,6 +4503,9 @@
       ],
       "use-locale": [
         "./types/composables/use-locale/index.d.ts"
+      ],
+      "use-media-query": [
+        "./types/composables/use-media-query/index.d.ts"
       ],
       "locales/pt-BR": [
         "./types/locales/pt-BR.d.ts"

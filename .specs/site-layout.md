@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 1ea0be5d373843752b8b51311010eb5154a06648195b38011aafda08b22eaf43
+checksum: 5fb879088fb91095b2f9cdd295fc25b2434ce466c2ef4644cb6602097c83e739
 created: 2026-11-12
-last_updated: 2026-12-04
+last_updated: 2026-12-11
 ---
 
 # SiteLayout — Component Spec
@@ -64,12 +64,12 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 ## Props
 
-| Prop                | Type                   | Default     | Required | JSDoc                                                                                                                                                                 |
-| ------------------- | ---------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation`        | `SiteLayoutNavigation` | `—`         | true     | The bar, bound onto `SiteHeaderSection`: `{ menus, home?, links?, contact?, primaryAction?, secondaryAction?, secondaryActionOnPhones? }`.                            |
-| `footer`            | `SiteLayoutFooter`     | `undefined` | false    | The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, languages? }`; `variant` defaults to `site`. No footer when absent. |
-| `searchPlaceholder` | `string`               | `''`        | false    | Placeholder of the palette's input. Empty uses the locale catalog (`Search the site`).                                                                                |
-| `navOverlay`        | `boolean`              | `false`     | false    | Floats the bar over the page's first band instead of stacking it above; the bar stays sticky over the whole page.                                                     |
+| Prop                | Type                   | Default     | Required | JSDoc                                                                                                                                                                                  |
+| ------------------- | ---------------------- | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`        | `SiteLayoutNavigation` | `—`         | true     | The bar, bound onto `SiteHeaderSection`: `{ menus, home?, links?, contact?, primaryAction?, secondaryAction?, secondaryActionOnPhones? }`.                                             |
+| `footer`            | `SiteLayoutFooter`     | `undefined` | false    | The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, statusSeverity?, languages? }`; `variant` defaults to `site`. No footer when absent. |
+| `searchPlaceholder` | `string`               | `''`        | false    | Placeholder of the palette's input. Empty uses the locale catalog (`Search the site`).                                                                                                 |
+| `navOverlay`        | `boolean`              | `false`     | false    | Floats the bar over the page's first band instead of stacking it above; the bar stays sticky over the whole page.                                                                      |
 
 ## v-model
 
@@ -100,10 +100,10 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback      |
-| ------------------ | ------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
+| Trigger            | Animation / Transition                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback      |
+| ------------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
 | route path change  | `animate-page-enter` on the `<main>`, keyed on the path; not on the first load (`data-navigated`) | semantic (`page-enter`)                                | `motion-reduce:animate-none` |
-| palette, mega-menu | `Command`, `SiteHeaderSection`                          | component                                              | handled by those components  |
+| palette, mega-menu | `Command`, `SiteHeaderSection`                                                                    | component                                              | handled by those components  |
 
 ## Tokens
 

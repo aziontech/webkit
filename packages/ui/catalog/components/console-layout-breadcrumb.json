@@ -1,0 +1,11 @@
+{
+ "props": [
+  {
+   "name": "items",
+   "type": "BreadcrumbItemData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The page's crumbs; without a control crumb the last one is the current page."
+  }
+ ]
+}

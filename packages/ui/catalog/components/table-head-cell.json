@@ -1,0 +1,74 @@
+{
+ "props": [
+  {
+   "name": "type",
+   "type": "TableHeadCellType",
+   "default": "'default'",
+   "required": "false",
+   "doc": "checkbox = select-all column; action = 40px header matching an action body cell; slot = free-form."
+  },
+  {
+   "name": "sortable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders the sort button and the sort affordance."
+  },
+  {
+   "name": "sortDirection",
+   "type": "TableSortDirection",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Current sort direction; controlled."
+  },
+  {
+   "name": "align",
+   "type": "TableHeadCellAlign",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Text alignment."
+  },
+  {
+   "name": "grow",
+   "type": "TableHeadCellGrow",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Flex weight; the principal column uses 2 (see `principal`)."
+  },
+  {
+   "name": "principal",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the principal column — defaults its weight to `grow: 2` when `grow` is not set."
+  },
+  {
+   "name": "frozen",
+   "type": "TableHeadCellFrozen",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Pins the column to the start or end edge of the scroll container."
+  },
+  {
+   "name": "resizable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders a drag-to-resize handle on the right edge."
+  },
+  {
+   "name": "resizing",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Whether this column is currently being resized (drag active)."
+  },
+  {
+   "name": "resizeHandler",
+   "type": "(event: MouseEvent | globalThis.TouchEvent) => void",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Pointer handler (mousedown/touchstart) that starts the resize drag."
+  }
+ ]
+}

@@ -2,8 +2,8 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
@@ -130,10 +130,13 @@
             </Item.List>
           </div>
           <div
-            v-else-if="repositories.length"
+            v-else
             key="repos-list"
           >
-            <Item.List :aria-label="copy.repositoriesIn(scope)">
+            <Item.List
+              v-if="shown.length"
+              :aria-label="copy.repositoriesIn(scope)"
+            >
               <Item
                 v-for="repo in shown"
                 :key="repo.name"
@@ -173,34 +176,27 @@
                 </Item.Actions>
               </Item>
             </Item.List>
-            <div
-              v-if="hidden > 0"
-              class="flex justify-center border-t border-(--border-muted) p-(--spacing-sm)"
-            >
-              <Button
-                :label="copy.loadMore(hidden)"
-                variant="ghost"
+            <div class="p-(--spacing-xs) empty:hidden">
+              <ListState
                 size="small"
-                @click="showMore"
-              />
+                :count="shown.length"
+                :filtered="Boolean(query.trim())"
+                :no-match="copy.noRepositories"
+                :no-match-description="copy.noRepositoriesDescription(scope, query)"
+                :more-rows="hidden > 0"
+                @load-more="showMore"
+              >
+                <template #no-match-actions>
+                  <Button
+                    :label="copy.clearSearch"
+                    variant="outline"
+                    size="small"
+                    @click="emit('clear-search')"
+                  />
+                </template>
+              </ListState>
             </div>
           </div>
-          <EmptyState
-            v-else
-            size="small"
-            icon="az az-search"
-            :title="copy.noRepositories"
-            :description="copy.noRepositoriesDescription(scope, query)"
-          >
-            <template #actions>
-              <Button
-                :label="copy.clearSearch"
-                variant="outline"
-                size="small"
-                @click="emit('clear-search')"
-              />
-            </template>
-          </EmptyState>
         </div>
       </template>
     </Card>

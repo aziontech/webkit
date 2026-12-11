@@ -1,3 +1,89 @@
 {
- "models": ["feedback"]
+ "models": ["feedback"],
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the action group. Empty uses the locale catalog (`Message actions`)."
+  },
+  {
+   "name": "copyable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Copy first in the row; it copies `copyText`, or the text of the message when that is empty."
+  },
+  {
+   "name": "copyText",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text Copy puts on the clipboard. Empty copies the text of the message's `StreamingResponse` content."
+  },
+  {
+   "name": "editable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Edit after Copy on a user message: it opens the bubble as a field with Cancel and Send."
+  },
+  {
+   "name": "showFeedback",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the Feedback button, a menu with Good response and Bad response bound to `v-model:feedback`; in a narrow row the two move into More."
+  },
+  {
+   "name": "showReadAloud",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Read aloud after the thumbs: it speaks the response with the browser's speech synthesis, turns into Stop while speaking, and is hidden where the browser has none."
+  },
+  {
+   "name": "readAloudText",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text Read aloud speaks. Empty reads the text of the message's `StreamingResponse` content."
+  },
+  {
+   "name": "shareable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Share after Read aloud; it emits `share` and the app makes the link."
+  },
+  {
+   "name": "retryable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Try again after Share; it emits `retry`. In a narrow row it moves into More."
+  },
+  {
+   "name": "branchable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Adds Branch in new chat to More; it emits `branch`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Locks the actions that start a response (Edit, Try again, Branch in new chat), for example while another response runs."
+  },
+  {
+   "name": "feedback",
+   "type": "ChatMessageFeedbackValue | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:feedback`)."
+  }
+ ]
 }

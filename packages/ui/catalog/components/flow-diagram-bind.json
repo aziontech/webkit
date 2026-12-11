@@ -1,0 +1,32 @@
+{
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Resource type named in the control labels, e.g. `Policy`."
+  },
+  {
+   "name": "options",
+   "type": "FlowDiagramBindOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Existing resources the menu offers."
+  },
+  {
+   "name": "value",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The option the node is bound to; empty when the slot is unbound."
+  },
+  {
+   "name": "removable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Offers Remove while the node is bound."
+  }
+ ]
+}

@@ -10,7 +10,7 @@
       { id: 'build-command', text: 'Build command', depth: 3 },
       { id: 'bind-a-domain', text: 'Bind a domain', depth: 2 }
     ]"
-    active-id="what-you-get"
+    active-key="what-you-get"
     :groups="[
       {
         label: 'Repository',

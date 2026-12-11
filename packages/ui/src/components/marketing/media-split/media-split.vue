@@ -10,6 +10,7 @@
   } from '../../content/texture/texture.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import { SplitStackInjectionKey } from '../../layout/split-stack/injection-key'
+  import { LINKED_FILL_CLASS } from '../../section/lib/linked-cell'
 
   defineOptions({
     name: 'MediaSplit',
@@ -171,7 +172,7 @@
       return
     if (globalThis.getSelection()?.toString()) return
     if (event.metaKey || event.ctrlKey) {
-      globalThis.open(href, '_blank', 'noopener')
+      globalThis.open(href, '_blank', 'noopener,noreferrer')
       return
     }
     globalThis.location.assign(href)
@@ -196,10 +197,10 @@
     'rtl:group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:-translate-x-0.5'
 
   const MEDIA_CLASS =
-    'group/media relative flex h-full min-w-0 items-center justify-center overflow-hidden ' +
+    'group/media flex h-full min-w-0 items-center justify-center overflow-hidden ' +
     'group-data-[media-fill=surface]/split:bg-(--bg-surface) group-data-[media-fill=canvas]/split:bg-(--bg-canvas) ' +
     'group-data-[media-padded]/split:p-(--spacing-xl) ' +
-    'focus-ring-inset'
+    `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
 
   const MEDIA_AFFORDANCE_CLASS =
     'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +

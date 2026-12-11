@@ -4,6 +4,7 @@
   import { useAppNavigation } from '../../../composables/use-app-navigation'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import type { StatusIndicatorSeverity } from '../../feedback/status-indicator/status-indicator.vue'
   import SkipLink from '../../navigation/skip-link/skip-link.vue'
   import Command from '../../overlay/command/command.vue'
   import CommandEmpty from '../../overlay/command/command-empty/command-empty.vue'
@@ -60,6 +61,8 @@
     socials?: SiteFooterSectionSocial[]
     /** Line of the system status indicator. */
     statusLabel?: string
+    /** The live system status, drawn as a coloured dot beside `statusLabel`. Omitted, the line shows a neutral glyph and claims no status. */
+    statusSeverity?: StatusIndicatorSeverity
     /** Options of the language select. */
     languages?: string[]
     /** Accessible name of the language select. */
