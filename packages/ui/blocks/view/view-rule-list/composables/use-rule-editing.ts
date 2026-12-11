@@ -57,9 +57,10 @@ const createdRule = (id: string, form: RuleForm, author: string): RuleListRule =
 })
 
 export function useRuleEditing(
-  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY
+  copy: MaybeRefOrGetter<RuleListCopy> = RULE_LIST_COPY,
+  initialRules: readonly RuleListRule[] = sampleApplicationRules
 ): UseRuleEditingReturn {
-  const rules = ref<RuleListRule[]>(sampleApplicationRules.map((item) => ({ ...item })))
+  const rules = ref<RuleListRule[]>(initialRules.map((item) => ({ ...item })))
   const saving = ref(false)
   const builderOpen = ref(false)
   const editingRule = ref<RuleSeed | null>(null)

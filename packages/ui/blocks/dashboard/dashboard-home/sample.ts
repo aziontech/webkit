@@ -45,8 +45,8 @@ const resourceOne: HomeDashboardResource = {
 
 const appDomain: HomeDashboardResource = {
   id: 'domain-1020655',
-  name: 'app.example.com',
-  href: '/domains/domain-1020655',
+  name: 'resource-01.example.com',
+  href: '/resources/1020655',
   typeLabel: 'Domain'
 }
 
@@ -74,28 +74,28 @@ export const sampleProjects: HomeDashboardResource[] = [
 
 export const sampleResources: HomeDashboardResource[] = [
   resourceOne,
-  { id: '1031410003', name: 'resource-02', href: '/resources/1031410003', typeLabel: 'Resource' },
-  { id: '1031410001', name: 'resource-03', href: '/resources/1031410001', typeLabel: 'Resource' }
+  { id: '1020828', name: 'resource-02', href: '/resources/1020828', typeLabel: 'Resource' },
+  { id: '1021001', name: 'resource-03', href: '/resources/1021001', typeLabel: 'Resource' }
 ]
 
 export const sampleDomains: HomeDashboardResource[] = [
   appDomain,
   {
-    id: 'domain-1031410003',
-    name: '*.preview.example.com',
-    href: '/domains/domain-1031410003',
+    id: 'domain-1020828',
+    name: 'resource-02.example.com',
+    href: '/resources/1020828',
     typeLabel: 'Domain'
   },
   {
-    id: 'domain-1031410001',
-    name: 'www.example.com',
-    href: '/domains/domain-1031410001',
+    id: 'domain-1021001',
+    name: 'resource-03.example.com',
+    href: '/resources/1021001',
     typeLabel: 'Domain'
   },
   {
-    id: 'domain-1031410002',
-    name: 'api.example.com',
-    href: '/domains/domain-1031410002',
+    id: 'domain-1021174',
+    name: 'resource-04.example.com',
+    href: '/resources/1021174',
     typeLabel: 'Domain'
   }
 ]

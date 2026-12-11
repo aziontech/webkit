@@ -14,6 +14,15 @@
   import { computed } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
+  import { sampleDeploymentLinks } from '../sample'
+
+  /** A named link to another console page. */
+  export interface DeploymentDetailsLink {
+    /** The name the link shows. */
+    label: string
+    /** Where the link goes. */
+    href: string
+  }
 
   export interface DeploymentDetailsCardProps {
     /** The deployment serves traffic, so Visit opens its address. */
@@ -34,11 +43,22 @@
     trigger: { label: string; icon: string; command: string }
     /** The storage prefix the assets were uploaded under. */
     storagePrefix: string
+    /** The service the deployment serves, linked to its page. */
+    service?: DeploymentDetailsLink
+    /** The resource the deployment was built from, linked to its page. */
+    resource?: DeploymentDetailsLink
+    /** Where the Deployment Settings band links, the build and deployment settings page. */
+    settingsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DeploymentLogsCopy>
   }
 
-  const props = withDefaults(defineProps<DeploymentDetailsCardProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<DeploymentDetailsCardProps>(), {
+    service: () => sampleDeploymentLinks.service,
+    resource: () => sampleDeploymentLinks.resource,
+    settingsHref: sampleDeploymentLinks.settingsHref,
+    labels: () => ({})
+  })
 
   const copy = computed<DeploymentLogsCopy>(() => ({ ...DEPLOYMENT_LOGS_COPY, ...props.labels }))
 
@@ -48,7 +68,6 @@
   const DOMAIN = 'web-app-mh2saq.example.com'
   const URL = `https://${DOMAIN}`
 
-  const SERVICE_NAME = 'web-app'
   const STORAGE_BUCKET = 'web-app-assets'
   const PRESET = 'vue'
 
@@ -198,16 +217,16 @@
         <div class="flex flex-col gap-(--spacing-2xs)">
           <span class="text-label-sm text-(--text-muted)">{{ copy.service }}</span>
           <TableCellLink
-            :label="SERVICE_NAME"
-            href="/services/1784675753"
+            :label="service.label"
+            :href="service.href"
             :destination="copy.services"
           />
         </div>
         <div class="flex flex-col gap-(--spacing-2xs)">
           <span class="text-label-sm text-(--text-muted)">{{ copy.resource }}</span>
           <TableCellLink
-            :label="SERVICE_NAME"
-            href="/resources/1784552864"
+            :label="resource.label"
+            :href="resource.href"
             :destination="copy.resources"
           />
         </div>
@@ -299,7 +318,7 @@
                 <div class="pointer-events-auto">
                   <TableCellLink
                     :label="copy.settingsDefault"
-                    href="/account/build-deployment"
+                    :href="settingsHref"
                     :destination="copy.settingsDestination"
                   />
                 </div>

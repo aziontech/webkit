@@ -6,7 +6,7 @@
   import { computed } from 'vue'
 
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
-  import DeploymentDetailsCard from './deployment-details-card.vue'
+  import DeploymentDetailsCard, { type DeploymentDetailsLink } from './deployment-details-card.vue'
   import DeploymentLogsCard from './deployment-logs-card.vue'
 
   export interface DeploymentPageProps {
@@ -34,6 +34,12 @@
     trigger: { label: string; icon: string; command: string }
     /** The storage prefix the assets were uploaded under. */
     storagePrefix: string
+    /** The service the deployment serves, linked to its page; left out, the sample's. */
+    service?: DeploymentDetailsLink
+    /** The resource the deployment was built from, linked to its page; left out, the sample's. */
+    resource?: DeploymentDetailsLink
+    /** Where the Deployment Settings band links; left out, the sample's. */
+    settingsHref?: string
     /** The steps of the run; left empty, the logs card reads not started. */
     steps?: LogViewerStep[]
     /** Copy that replaces the English defaults, key by key. */
@@ -44,6 +50,9 @@
     redeployable: false,
     live: false,
     duration: '',
+    service: undefined,
+    resource: undefined,
+    settingsHref: undefined,
     steps: () => [],
     labels: () => ({})
   })
@@ -87,6 +96,9 @@
         :environment="environment"
         :trigger="trigger"
         :storage-prefix="storagePrefix"
+        :service="service"
+        :resource="resource"
+        :settings-href="settingsHref"
         :labels="labels"
       />
 

@@ -28,7 +28,7 @@
 
   const copy = computed<PageCopy>(() => ({ ...PAGE_COPY, ...props.labels }))
   const breadcrumb = computed(() => [
-    { label: copy.value.cache, href: '/cache' },
+    { label: copy.value.realTimePurge, href: '/real-time-purge' },
     { label: copy.value.createPurge }
   ])
   const urlType = computed(() => ({
@@ -122,7 +122,7 @@
 <template>
   <CreationFrame
     data-block="create/create-page"
-    :back-label="copy.backToCache"
+    :back-label="copy.backToRealTimePurge"
     :breadcrumb="breadcrumb"
     :title="copy.createPurge"
     :description="copy.purgeDescription"

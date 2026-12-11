@@ -34,12 +34,12 @@ describe('dashboard/dashboard-health-score', () => {
     expect(hours.textContent).toContain('23:00')
   })
 
-  it('links every open incident to its page', () => {
+  it('links every open incident to the page its record names', () => {
     const view = render(Health)
     const links = view
       .getAllByRole('link')
-      .filter((link) => link.getAttribute('href')?.startsWith('/incidents/'))
-    expect(links.length).toBeGreaterThan(0)
+      .filter((link) => link.getAttribute('href') === '/real-time-events')
+    expect(links).toHaveLength(3)
   })
 
   it('renames its heading, cards and incidents through labels', () => {
@@ -100,6 +100,7 @@ describe('dashboard/dashboard-health-score', () => {
   it('renders the incidents it is given instead of the sample', () => {
     const incident: HealthScoreIncident = {
       id: 'incident-acme',
+      href: '/incidents/incident-acme',
       name: 'Acme portal',
       scope: 'Application',
       icon: 'az az-layout-grid',

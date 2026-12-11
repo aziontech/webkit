@@ -51,6 +51,7 @@
     { label: copy.value.resultViewJson, value: 'json' }
   ])
   const resultSearch = ref('')
+  const messageSeverity = computed(() => (props.results?.type === 'error' ? 'danger' : 'success'))
   const resultRows = computed<QueryEditorResultRow[]>(() =>
     props.results?.type === 'rows' ? props.results.rows : []
   )
@@ -179,7 +180,7 @@
         class="p-(--spacing-md)"
       >
         <Alert
-          :severity="results.type === 'error' ? 'danger' : 'success'"
+          :severity="messageSeverity"
           :label="results.text"
         />
       </div>

@@ -62,8 +62,10 @@
 
   /** One open incident. */
   export interface HealthScoreIncident {
-    /** Stable key, used in the incident link. */
+    /** Stable key. */
     id: string
+    /** The page that investigates the incident; the whole row links to it. */
+    href: string
     /** The application or location affected. */
     name: string
     /** Application or Location. */

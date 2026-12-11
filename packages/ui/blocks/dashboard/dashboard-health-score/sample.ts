@@ -891,6 +891,7 @@ export const sampleHourly: HealthScoreHourlyRow[] = [
 export const sampleIncidents: HealthScoreIncident[] = [
   {
     id: 'incident-03',
+    href: '/real-time-events',
     name: 'Video calls',
     scope: 'Application',
     icon: 'az az-layout-grid',
@@ -906,6 +907,7 @@ export const sampleIncidents: HealthScoreIncident[] = [
   },
   {
     id: 'incident-02',
+    href: '/real-time-events',
     name: 'Travel',
     scope: 'Location',
     icon: 'az az-map-pin',
@@ -921,6 +923,7 @@ export const sampleIncidents: HealthScoreIncident[] = [
   },
   {
     id: 'incident-01',
+    href: '/real-time-events',
     name: 'File storage',
     scope: 'Application',
     icon: 'az az-layout-grid',

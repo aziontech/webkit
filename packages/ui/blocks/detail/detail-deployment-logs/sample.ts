@@ -1,4 +1,5 @@
 import type { DeploymentLogsStep } from './detail-deployment-logs.vue'
+import type { DeploymentDetailsLink } from './parts/deployment-details-card.vue'
 
 const tokenStep: DeploymentLogsStep = {
   id: 'token',
@@ -734,3 +735,13 @@ export const sampleDeploymentFailedSteps: DeploymentLogsStep[] = deploymentSteps
     ? { ...step, duration }
     : notRun(step, 'skipped', 'Never ran. The deployment stopped at Rules')
 })
+
+export const sampleDeploymentLinks: {
+  service: DeploymentDetailsLink
+  resource: DeploymentDetailsLink
+  settingsHref: string
+} = {
+  service: { label: 'storefront', href: '/workloads/storefront' },
+  resource: { label: 'resource-01', href: '/resources/1020655' },
+  settingsHref: '/settings/build-deployment'
+}

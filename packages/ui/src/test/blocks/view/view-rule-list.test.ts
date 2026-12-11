@@ -2,6 +2,8 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { useRuleEditing } from '../../../../blocks/view/view-rule-list/composables/use-rule-editing'
+import { sampleFirewallRules } from '../../../../blocks/view/view-rule-list/sample'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
@@ -318,6 +320,21 @@ describe('view/view-rule-list block', () => {
     expect(grips.length).toBeGreaterThan(0)
     expect(grips.every((grip) => grip.hasAttribute('disabled'))).toBe(true)
     expect(view.getByTestId('rule-list__count-response').textContent?.trim()).toBe('1 of 3')
+  })
+
+  it('edits the rules it is seeded with, such as the firewall rules, instead of the application sample', () => {
+    const { rules, addRule, applyRule } = useRuleEditing(undefined, sampleFirewallRules)
+    expect(rules.value.map((rule) => rule.id)).toEqual(sampleFirewallRules.map((rule) => rule.id))
+    addRule('request')
+    applyRule({
+      name: 'Block bad bots',
+      description: '',
+      phase: 'request',
+      criteria: [],
+      behaviors: [],
+      active: true
+    })
+    expect(rules.value.at(-1)?.name).toBe('Block bad bots')
   })
 
   it('opens on the rule builder with a rule loaded (EditRule)', async () => {

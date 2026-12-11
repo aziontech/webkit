@@ -36,6 +36,8 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 A page body for `ConsoleLayout`, with no tabs: a status banner (success; danger with Redeploy; info while queued), the Deployment details card with every fact and its Deployment Settings band, then the Deployment logs card. The logs card header carries the duration or the status and the Phased or Complete switch; the steps drop their own toolbar row and progress. Visit stays disabled until the deployment is live. A queued run shows a not-started `EmptyState` in place of the steps, with no switch.
 
+The details card links the service and the resource the deployment belongs to, and its Deployment Settings band links the build and deployment settings page: the page part takes them as `service` and `resource` (`{ label, href }`) and `settingsHref`, and left out they read `sampleDeploymentLinks` from `sample.ts`, console paths (`/workloads/storefront`, `/resources/1020655`, `/settings/build-deployment`) so a copied page never links to nothing.
+
 ## Data
 
 The block takes the run through props; it fetches nothing and has no actions of its own. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and the step tags all follow from the step statuses.

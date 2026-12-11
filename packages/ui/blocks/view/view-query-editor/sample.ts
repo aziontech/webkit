@@ -87,7 +87,7 @@ const invoices: QueryEditorTable = {
 }
 
 const eventKinds = ['page_view', 'sign_in', 'checkout', 'search']
-const eventPaths = ['/', '/pricing', '/docs/start', '/cart', '/account']
+const eventPaths = ['/', '/pricing', '/blog/launch', '/cart', '/account']
 
 const events: QueryEditorTable = {
   id: 'tbl-events',

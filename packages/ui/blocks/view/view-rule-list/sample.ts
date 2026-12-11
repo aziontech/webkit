@@ -405,7 +405,7 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
   're-docs': {
     criteria: [
       {
-        conditions: [{ join: null, variable: '${uri}', operator: 'matches', argument: '/docs/*' }]
+        conditions: [{ join: null, variable: '${uri}', operator: 'matches', argument: '^/docs/' }]
       }
     ],
     behaviors: [

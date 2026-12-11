@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import DetailDeploymentLogs, {
   type DeploymentLogsStep
 } from '../../../../blocks/detail/detail-deployment-logs/detail-deployment-logs.vue'
+import DeploymentPage from '../../../../blocks/detail/detail-deployment-logs/parts/deployment-page.vue'
 import {
   sampleFailedSteps,
   sampleSteps,
@@ -151,6 +152,40 @@ describe('detail/detail-deployment-logs', () => {
     const view = render(DeploymentQueued)
     expect(view.container.textContent).toContain('Queued, not started')
     expect(view.queryByLabelText('Log view')).toBeNull()
+  })
+
+  it('links the service, the resource and the settings the page is given, else the sample console paths', () => {
+    const sample = render(DeploymentDetail)
+    expect(sample.getByRole('link', { name: /storefront/ }).getAttribute('href')).toBe(
+      '/workloads/storefront'
+    )
+    expect(sample.getByRole('link', { name: /resource-01/ }).getAttribute('href')).toBe(
+      '/resources/1020655'
+    )
+    sample.unmount()
+    const view = render(DeploymentPage, {
+      props: {
+        severity: 'success',
+        message: 'Live.',
+        author: 'Jane Doe',
+        createdAt: 'November 3, 2026, 12:00:00 PM',
+        createdOn: '2026-11-03T12:00:00Z',
+        status: { severity: 'success', label: 'Ready' },
+        environment: 'Production',
+        trigger: { label: 'CLI', icon: 'az az-code', command: 'platform deploy' },
+        storagePrefix: '20261103120000',
+        service: { label: 'checkout', href: '/workloads/checkout' },
+        resource: { label: 'acme-store', href: '/resources/1020711' },
+        settingsHref: '/settings/deployments'
+      }
+    })
+    expect(view.getByRole('link', { name: /checkout/ }).getAttribute('href')).toBe(
+      '/workloads/checkout'
+    )
+    expect(view.getByRole('link', { name: /acme-store/ }).getAttribute('href')).toBe(
+      '/resources/1020711'
+    )
+    expect(view.container.querySelector('a[href="/settings/deployments"]')).not.toBeNull()
   })
 
   it('keeps a running step free of its finished output and duration', () => {

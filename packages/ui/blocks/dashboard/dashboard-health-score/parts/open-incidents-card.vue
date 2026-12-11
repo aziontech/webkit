@@ -80,7 +80,7 @@
         <Item
           v-for="incident in incidents"
           :key="incident.id"
-          :href="`/incidents/${incident.id}`"
+          :href="incident.href"
           size="small"
         >
           <Item.Media type="icon">
