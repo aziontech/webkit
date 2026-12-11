@@ -43,17 +43,5 @@
  ],
  "sfcFile": "blocks/account/account-user-profile/account-user-profile.vue",
  "guidelinesFile": "blocks/account/account-user-profile/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "user-profile-model.ts",
-  "user-profile-copy.ts",
-  "parts/profile-header.vue",
-  "parts/profile-about.vue",
-  "parts/profile-overview.vue",
-  "parts/profile-bio-tab.vue",
-  "parts/profile-security-tab.vue",
-  "parts/profile-notifications-tab.vue",
-  "parts/profile-preferences-tab.vue",
-  "parts/profile-select.vue"
- ]
+ "fileSources": ["sample.ts","user-profile-model.ts","user-profile-copy.ts","parts/profile-header.vue","parts/profile-about.vue","parts/profile-overview.vue","parts/profile-bio-tab.vue","parts/profile-security-tab.vue","parts/profile-notifications-tab.vue","parts/profile-preferences-tab.vue","parts/profile-select.vue"]
 }

@@ -107,7 +107,8 @@ test('catalog/demos.json is the index of the demo routes', () => {
     list.blocks.map((block) => block.id),
     ['shell/shell-console', 'view/view-table']
   )
-  assert.ok(list.blocks.every((block) => block.guidelines?.endsWith('/guidelines.md')))
+  assert.ok(list.blocks.every((block) => block.docs === `/blocks/${block.id}`))
+  assert.ok(['app', 'site', 'docs'].every((area) => committed.starters[area]))
   assert.ok(list.tests.some((entry) => entry.kind === 'agent-task'))
   for (const route of routes) {
     assert.ok(['app', 'site', 'docs'].includes(route.area), route.path)
@@ -123,6 +124,11 @@ test('searchDemos ranks the demo page for a request and lists the starter', () =
   assert.equal(answer.matches[0].path, '/app/resources/:id/delete')
   assert.equal(answer.matches[0].url, '/app/resources/1020655/delete')
   assert.match(answer.matches[0].starter, /--template app$/)
+  assert.ok(
+    answer.matches[0].blocks.every(
+      (block) => block.guidelines === `blocks/${block.id}/guidelines.md`
+    )
+  )
   const all = searchDemos(catalog, '', { area: 'app' })
   assert.equal(all.count, all.matches.length)
   assert.ok(all.matches.every((match) => match.area === 'app'))

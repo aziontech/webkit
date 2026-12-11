@@ -48,10 +48,5 @@
  ],
  "sfcFile": "blocks/settings/settings-form/settings-form.vue",
  "guidelinesFile": "blocks/settings/settings-form/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "form-copy.ts",
-  "composables/use-form-copy.ts",
-  "lib/profile-group.ts"
- ]
+ "fileSources": ["sample.ts","form-copy.ts","composables/use-form-copy.ts","lib/profile-group.ts"]
 }

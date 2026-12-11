@@ -28,13 +28,5 @@
  ],
  "sfcFile": "blocks/account/account-billing/account-billing.vue",
  "guidelinesFile": "blocks/account/account-billing/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "billing-format.ts",
-  "billing-copy.ts",
-  "parts/billing-invoices.vue",
-  "parts/billing-payment-details.vue",
-  "parts/billing-payment-methods.vue",
-  "parts/billing-plan-cards.vue"
- ]
+ "fileSources": ["sample.ts","billing-format.ts","billing-copy.ts","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue"]
 }

@@ -1159,7 +1159,24 @@ export function splitCatalog(full) {
   return { catalog: { ...full, tokens, imports, assets, blocks }, files }
 }
 
-const serialize = (value) => JSON.stringify(value, null, 1) + '\n'
+const isScalar = (value) => value === null || typeof value !== 'object'
+
+function layout(value, indent) {
+  if (isScalar(value)) return JSON.stringify(value)
+  const inner = `${indent} `
+  if (Array.isArray(value)) {
+    if (!value.length || value.every(isScalar)) return JSON.stringify(value)
+    return `[\n${value.map((item) => inner + layout(item, inner)).join(',\n')}\n${indent}]`
+  }
+  const entries = Object.entries(value)
+  if (!entries.length) return '{}'
+  const lines = entries.map(
+    ([key, item]) => `${inner}${JSON.stringify(key)}: ${layout(item, inner)}`
+  )
+  return `{\n${lines.join(',\n')}\n${indent}}`
+}
+
+const serialize = (value) => layout(JSON.parse(JSON.stringify(value)), '') + '\n'
 
 function listParts(dir, out = []) {
   if (!existsSync(dir)) return out

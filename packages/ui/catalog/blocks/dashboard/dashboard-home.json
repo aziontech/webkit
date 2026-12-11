@@ -23,13 +23,5 @@
  ],
  "sfcFile": "blocks/dashboard/dashboard-home/dashboard-home.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-home/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "home-copy.ts",
-  "home-metrics.ts",
-  "parts/home-domain-check.vue",
-  "parts/home-first-access.vue",
-  "parts/home-panels.vue",
-  "parts/home-usage-band.vue"
- ]
+ "fileSources": ["sample.ts","home-copy.ts","home-metrics.ts","parts/home-domain-check.vue","parts/home-first-access.vue","parts/home-panels.vue","parts/home-usage-band.vue"]
 }

@@ -33,17 +33,5 @@
  ],
  "sfcFile": "blocks/detail/detail-ticket/detail-ticket.vue",
  "guidelinesFile": "blocks/detail/detail-ticket/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/ticket-fields.ts",
-  "parts/ticket-header-actions.vue",
-  "parts/ticket-conversation.vue",
-  "parts/ticket-message.vue",
-  "parts/ticket-composer.vue",
-  "parts/composer-footer.vue",
-  "parts/ticket-properties.vue",
-  "parts/ticket-requester.vue",
-  "parts/ticket-activity.vue",
-  "lib/ticket-copy.ts"
- ]
+ "fileSources": ["sample.ts","lib/ticket-fields.ts","parts/ticket-header-actions.vue","parts/ticket-conversation.vue","parts/ticket-message.vue","parts/ticket-composer.vue","parts/composer-footer.vue","parts/ticket-properties.vue","parts/ticket-requester.vue","parts/ticket-activity.vue","lib/ticket-copy.ts"]
 }

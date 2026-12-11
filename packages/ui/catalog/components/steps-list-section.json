@@ -58,25 +58,8 @@
   }
  ],
  "purpose": "The numbered-stages band of a marketing page: a header, then a framed ordered list where each stage is one row with its two-digit number, name and sentence, and an optional scene beside the list. It is a page section: the site places it from a `{ _id: 'steps-list-section', props, scenes? }` entry and binds `props` straight onto it. It composes the shared `SectionBand` part (`module`, `module-header` and `registration-frame`), with `label` set to `title` and `marks=\"bottom\"`. Unlike `process-scroll-section`, the stages stay in one static column that reads top to bottom, with no horizontal track and no pinning.",
- "useWhen": [
-  "Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.",
-  "Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.",
-  "Three to six stages that each fit one sentence, with an optional scene filling the other half."
- ],
- "avoidWhen": [
-  "For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.",
-  "For steps a reader follows in a document, with code under each step → use `doc-steps`.",
-  "For unordered capabilities or benefits → use `capability-grid-section`."
- ],
- "related": [
-  "`process-scroll-section` — the stages as tall cards on a horizontal track.",
-  "`capability-grid-section` — a grid of capabilities with no order.",
-  "`doc-steps` — numbered steps in a documentation page."
- ],
- "bestPractices": [
-  "Name each stage with a noun phrase and keep its sentence to one line of intent.",
-  "Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.",
-  "`descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.",
-  "Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\")."
- ]
+ "useWhen": ["Use StepsListSection to list the stages of a process in order, such as a hiring process, an onboarding path or a migration plan, placed from page JSON.","Rendering page JSON, or you need a whole band with no custom content → the section (`steps-list-section`). Building an SFC by hand → compose `Module`, `ModuleHeader` and `RegistrationFrame` yourself.","Three to six stages that each fit one sentence, with an optional scene filling the other half."],
+ "avoidWhen": ["For stages that each carry a picture or a long text and should scroll sideways as tall cards → use `process-scroll-section`.","For steps a reader follows in a document, with code under each step → use `doc-steps`.","For unordered capabilities or benefits → use `capability-grid-section`."],
+ "related": ["`process-scroll-section` — the stages as tall cards on a horizontal track.","`capability-grid-section` — a grid of capabilities with no order.","`doc-steps` — numbered steps in a documentation page."],
+ "bestPractices": ["Name each stage with a noun phrase and keep its sentence to one line of intent.","Give the band a scene (a registered scene in the entry's `scenes.scene`) when the list is short; the list runs full width without one.","`descriptionWidth` from the sample is left out on purpose: no page data sets it, and the header keeps its default measure.","Set `ariaLabel` to name the list for screen readers (\"Hiring process stages\")."]
 }

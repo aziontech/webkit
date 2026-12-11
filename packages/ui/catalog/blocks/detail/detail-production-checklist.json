@@ -13,8 +13,5 @@
  ],
  "sfcFile": "blocks/detail/detail-production-checklist/detail-production-checklist.vue",
  "guidelinesFile": "blocks/detail/detail-production-checklist/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "production-checklist-copy.ts"
- ]
+ "fileSources": ["sample.ts","production-checklist-copy.ts"]
 }

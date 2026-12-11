@@ -13,11 +13,5 @@
  ],
  "sfcFile": "blocks/account/account-payment-method-card/account-payment-method-card.vue",
  "guidelinesFile": "blocks/account/account-payment-method-card/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "payment-method-card-copy.ts",
-  "use-account-payment-method-card.ts",
-  "parts/card-on-file.vue",
-  "parts/payment-method-form.vue"
- ]
+ "fileSources": ["sample.ts","payment-method-card-copy.ts","use-account-payment-method-card.ts","parts/card-on-file.vue","parts/payment-method-form.vue"]
 }

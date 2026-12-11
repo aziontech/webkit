@@ -1,8 +1,5 @@
 {
- "models": [
-  "open",
-  "agent"
- ],
+ "models": ["open","agent"],
  "props": [
   {
    "name": "title",
@@ -93,26 +90,8 @@
   }
  ],
  "purpose": "The console card that connects the coding agent a person already uses (Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Devin Desktop, OpenCode) to their Azion account, in four short steps on one card: pick the agent, create a personal token, run the command or add the config that registers the `azion-docs` MCP server, and copy a first-task prompt. Every command and file is the one the Azion Agent Setup guides give (https://www.azion.com/en/documentation/agent-setup/): the server is `https://docs-mcp.azion.com/mcp`, it authenticates with the header `Authorization: Token <personal token>` (the `Bearer` scheme fails), and it goes in the agent's user configuration, never a committed file. The snippet writes `token` when the app passes one and `[TOKEN VALUE]` otherwise, as the docs do; the token step links Azion Console › Personal Tokens. The prompt never carries the token: it makes the agent load `docs-llms.txt` and the MCP docs, check the connection (and add the build, secure, observe or storage servers through the docs' `prompt.md` if asked), install the Azion CLI with the curl script, run `azion login` (browser login), read the repository, propose the resources, wait for a go before anything that bills, run `azion link`, `azion deploy --dry-run` and `azion deploy`, and write an `# Azion` section into the agent's context file (`AGENTS.md`, `CLAUDE.md` or `GEMINI.md`). A Dismiss button hides the card for good through `v-model:open`, which the app persists as the `ui.onboarding` preference. An optional status row waits for the agent's first call and turns into Connected. It replaces the agent onboarding block of 2026-12 (decision AOB-1).",
- "useWhen": [
-  "The first-access Home of a new account (`dashboard/dashboard-home` Empty) and the populated Home until the person dismisses it.",
-  "Any console screen whose fastest path is \"connect your agent\", with the same agents and commands."
- ],
- "avoidWhen": [
-  "A documentation home that hands the agent the docs → use `DocAgentCard`.",
-  "Only a prompt to copy, with no setup → use `CopyPromptButton`.",
-  "Every flag and troubleshooting step for each agent → link the Agent setup article of the docs."
- ],
- "related": [
-  "`CopyPromptButton` — the Copy first prompt action.",
-  "`CodeBlock` — the setup command or config file for the picked agent.",
-  "`RadioGroup` — the agent picker (`variant=\"card\"`).",
-  "`DocAgentCard` — the docs counterpart, a prompt with no setup steps."
- ],
- "bestPractices": [
-  "Persist `open` as the `ui.onboarding` preference so Dismiss holds on every device.",
-  "Pass `connection` only when the app watches for the agent's first call; leave it unset otherwise.",
-  "Keep the default prompt and snippets: they follow the Azion Agent Setup guides word for word; when the docs change, change `lib/agents.ts` with them.",
-  "Pass `token` only when the app has just created one for the person; never store it in the page.",
-  "Show it once per screen."
- ]
+ "useWhen": ["The first-access Home of a new account (`dashboard/dashboard-home` Empty) and the populated Home until the person dismisses it.","Any console screen whose fastest path is \"connect your agent\", with the same agents and commands."],
+ "avoidWhen": ["A documentation home that hands the agent the docs → use `DocAgentCard`.","Only a prompt to copy, with no setup → use `CopyPromptButton`.","Every flag and troubleshooting step for each agent → link the Agent setup article of the docs."],
+ "related": ["`CopyPromptButton` — the Copy first prompt action.","`CodeBlock` — the setup command or config file for the picked agent.","`RadioGroup` — the agent picker (`variant=\"card\"`).","`DocAgentCard` — the docs counterpart, a prompt with no setup steps."],
+ "bestPractices": ["Persist `open` as the `ui.onboarding` preference so Dismiss holds on every device.","Pass `connection` only when the app watches for the agent's first call; leave it unset otherwise.","Keep the default prompt and snippets: they follow the Azion Agent Setup guides word for word; when the docs change, change `lib/agents.ts` with them.","Pass `token` only when the app has just created one for the person; never store it in the page.","Show it once per screen."]
 }

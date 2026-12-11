@@ -28,11 +28,5 @@
  ],
  "sfcFile": "blocks/detail/detail-dns-zone/detail-dns-zone.vue",
  "guidelinesFile": "blocks/detail/detail-dns-zone/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "dns-zone-policy.ts",
-  "parts/dns-zone-records-tab.vue",
-  "parts/dns-zone-settings-tab.vue",
-  "dns-zone-copy.ts"
- ]
+ "fileSources": ["sample.ts","dns-zone-policy.ts","parts/dns-zone-records-tab.vue","parts/dns-zone-settings-tab.vue","dns-zone-copy.ts"]
 }

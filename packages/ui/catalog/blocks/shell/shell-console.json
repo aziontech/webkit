@@ -33,11 +33,5 @@
  ],
  "sfcFile": "blocks/shell/shell-console/shell-console.vue",
  "guidelinesFile": "blocks/shell/shell-console/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "console-copy.ts",
-  "parts/console-header-actions.vue",
-  "parts/console-account-menu.vue",
-  "parts/agent-history.vue"
- ]
+ "fileSources": ["sample.ts","console-copy.ts","parts/console-header-actions.vue","parts/console-account-menu.vue","parts/agent-history.vue"]
 }

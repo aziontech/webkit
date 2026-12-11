@@ -33,9 +33,5 @@
  ],
  "sfcFile": "blocks/shell/shell-docs/shell-docs.vue",
  "guidelinesFile": "blocks/shell/shell-docs/guidelines.md",
- "fileSources": [
-  "injection-key.ts",
-  "sample.ts",
-  "docs-copy.ts"
- ]
+ "fileSources": ["injection-key.ts","sample.ts","docs-copy.ts"]
 }

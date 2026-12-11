@@ -56,7 +56,9 @@ test('a product name finds the block and the variant that draws it', () => {
   assert.equal(top('custom pages'), 'view/view-custom-pages')
   assert.equal(top('firewall rules'), 'view/view-rule-list#Firewall')
   assert.equal(top('waf'), 'view/view-waf-tuning')
-  assert.equal(top('network lists'), 'edit/edit-variables#NetworkList')
+  assert.equal(top('network lists'), 'view/view-network-lists')
+  assert.equal(top('create network list'), 'edit/edit-variables#NetworkList')
+  assert.equal(top('edit network list'), 'edit/edit-variables#NetworkList')
   assert.equal(top('real-time purge'), 'create/create-page#CreatePurge')
   assert.equal(top('certificate revocation lists'), 'view/view-revocation-lists')
   const certificate = searchBlocks(catalog, 'certificates').matches[0]

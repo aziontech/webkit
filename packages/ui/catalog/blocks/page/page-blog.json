@@ -2,7 +2,5 @@
  "variants": [],
  "sfcFile": "blocks/page/page-blog/page-blog.vue",
  "guidelinesFile": "blocks/page/page-blog/guidelines.md",
- "fileSources": [
-  "sample.ts"
- ]
+ "fileSources": ["sample.ts"]
 }

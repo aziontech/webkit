@@ -162,3 +162,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
 - `blocks/detail/detail-deployment-logs/sample.ts`
 - `blocks/detail/detail-deployment-logs/deployment-logs-copy.ts`
+- `blocks/detail/detail-deployment-logs/deployment-details.ts`

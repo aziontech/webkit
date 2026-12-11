@@ -33,9 +33,5 @@
  ],
  "sfcFile": "blocks/view/view-waf-tuning/view-waf-tuning.vue",
  "guidelinesFile": "blocks/view/view-waf-tuning/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "waf-tuning-copy.ts",
-  "parts/allow-dialog.vue"
- ]
+ "fileSources": ["sample.ts","waf-tuning-copy.ts","parts/allow-dialog.vue"]
 }

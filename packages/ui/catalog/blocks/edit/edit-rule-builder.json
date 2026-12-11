@@ -8,13 +8,5 @@
  ],
  "sfcFile": "blocks/edit/edit-rule-builder/edit-rule-builder.vue",
  "guidelinesFile": "blocks/edit/edit-rule-builder/guidelines.md",
- "fileSources": [
-  "lib/rule-builder-copy.ts",
-  "sample.ts",
-  "lib/rule-behavior-data.ts",
-  "lib/rule-catalog.ts",
-  "lib/rule-form.ts",
-  "parts/rule-behaviors.vue",
-  "parts/rule-criteria.vue"
- ]
+ "fileSources": ["lib/rule-builder-copy.ts","sample.ts","lib/rule-behavior-data.ts","lib/rule-catalog.ts","lib/rule-form.ts","parts/rule-behaviors.vue","parts/rule-criteria.vue"]
 }

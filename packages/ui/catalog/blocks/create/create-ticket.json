@@ -33,19 +33,5 @@
  ],
  "sfcFile": "blocks/create/create-ticket/create-ticket.vue",
  "guidelinesFile": "blocks/create/create-ticket/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/ticket-form.ts",
-  "lib/ticket-copy.ts",
-  "parts/ticket-creation-header.vue",
-  "parts/ticket-requester-band.vue",
-  "parts/ticket-requester-field.vue",
-  "parts/ticket-person-option.vue",
-  "parts/ticket-request-band.vue",
-  "parts/ticket-description-field.vue",
-  "parts/ticket-assignment-band.vue",
-  "parts/ticket-loading-bands.vue",
-  "parts/ticket-save-actions.vue",
-  "parts/ticket-discard-dialog.vue"
- ]
+ "fileSources": ["sample.ts","lib/ticket-form.ts","lib/ticket-copy.ts","parts/ticket-creation-header.vue","parts/ticket-requester-band.vue","parts/ticket-requester-field.vue","parts/ticket-person-option.vue","parts/ticket-request-band.vue","parts/ticket-description-field.vue","parts/ticket-assignment-band.vue","parts/ticket-loading-bands.vue","parts/ticket-save-actions.vue","parts/ticket-discard-dialog.vue"]
 }

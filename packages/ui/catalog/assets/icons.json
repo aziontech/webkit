@@ -8,14 +8,7 @@
    "category": "product",
    "label": "AI Gateway",
    "product": "AI Gateway",
-   "keywords": [
-    "artificial intelligence",
-    "llm",
-    "model",
-    "proxy",
-    "api",
-    "routing"
-   ]
+   "keywords": ["artificial intelligence","llm","model","proxy","api","routing"]
   },
   {
    "name": "az-ai-inference",
@@ -25,13 +18,7 @@
    "category": "product",
    "label": "AI Inference",
    "product": "AI Inference",
-   "keywords": [
-    "artificial intelligence",
-    "llm",
-    "model",
-    "serverless ai",
-    "edge ai"
-   ]
+   "keywords": ["artificial intelligence","llm","model","serverless ai","edge ai"]
   },
   {
    "name": "az-application-accelerator",
@@ -41,12 +28,7 @@
    "category": "product",
    "label": "Application Accelerator",
    "product": "Application Accelerator",
-   "keywords": [
-    "performance",
-    "speed",
-    "product",
-    "app accelerator"
-   ]
+   "keywords": ["performance","speed","product","app accelerator"]
   },
   {
    "name": "az-applications",
@@ -56,13 +38,7 @@
    "category": "product",
    "label": "Applications",
    "product": "Applications",
-   "keywords": [
-    "app",
-    "delivery",
-    "cache",
-    "rules",
-    "edge application"
-   ]
+   "keywords": ["app","delivery","cache","rules","edge application"]
   },
   {
    "name": "az-bot-manager",
@@ -72,11 +48,7 @@
    "category": "product",
    "label": "Bot Manager",
    "product": "Bot Manager",
-   "keywords": [
-    "robot",
-    "automation",
-    "security"
-   ]
+   "keywords": ["robot","automation","security"]
   },
   {
    "name": "az-certificate-manager",
@@ -86,12 +58,7 @@
    "category": "product",
    "label": "Certificate Manager",
    "product": "Certificate Manager",
-   "keywords": [
-    "tls",
-    "ssl",
-    "security",
-    "https"
-   ]
+   "keywords": ["tls","ssl","security","https"]
   },
   {
    "name": "az-connectors",
@@ -101,11 +68,7 @@
    "category": "product",
    "label": "Connectors",
    "product": "Connectors",
-   "keywords": [
-    "integration",
-    "origin",
-    "edge connectors"
-   ]
+   "keywords": ["integration","origin","edge connectors"]
   },
   {
    "name": "az-custom-pages",
@@ -115,9 +78,7 @@
    "category": "product",
    "label": "Custom Pages",
    "product": "Custom Pages",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-data-stream",
@@ -127,10 +88,7 @@
    "category": "product",
    "label": "Data Stream",
    "product": "Data Stream",
-   "keywords": [
-    "logs",
-    "events"
-   ]
+   "keywords": ["logs","events"]
   },
   {
    "name": "az-durable-objects",
@@ -140,9 +98,7 @@
    "category": "product",
    "label": "Durable Objects",
    "product": "Durable Objects",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-edge-dns",
@@ -152,14 +108,7 @@
    "category": "product",
    "label": "Edge DNS",
    "product": "Edge DNS",
-   "keywords": [
-    "network",
-    "distributed",
-    "domain",
-    "name server",
-    "zone",
-    "records"
-   ]
+   "keywords": ["network","distributed","domain","name server","zone","records"]
   },
   {
    "name": "az-orchestrator",
@@ -169,11 +118,7 @@
    "category": "product",
    "label": "Orchestrator",
    "product": "Orchestrator",
-   "keywords": [
-    "infrastructure",
-    "deploy",
-    "edge orchestrator"
-   ]
+   "keywords": ["infrastructure","deploy","edge orchestrator"]
   },
   {
    "name": "az-edge-pulse",
@@ -183,10 +128,7 @@
    "category": "product",
    "label": "Edge Pulse",
    "product": "Edge Pulse",
-   "keywords": [
-    "network",
-    "distributed"
-   ]
+   "keywords": ["network","distributed"]
   },
   {
    "name": "az-firewall",
@@ -196,12 +138,7 @@
    "category": "product",
    "label": "Firewall",
    "product": "Firewall",
-   "keywords": [
-    "security",
-    "waf",
-    "protection",
-    "edge firewall"
-   ]
+   "keywords": ["security","waf","protection","edge firewall"]
   },
   {
    "name": "az-functions",
@@ -211,12 +148,7 @@
    "category": "product",
    "label": "Functions",
    "product": "Functions",
-   "keywords": [
-    "serverless",
-    "compute",
-    "code",
-    "edge functions"
-   ]
+   "keywords": ["serverless","compute","code","edge functions"]
   },
   {
    "name": "az-image-processor",
@@ -226,11 +158,7 @@
    "category": "product",
    "label": "Image Processor",
    "product": "Image Processor",
-   "keywords": [
-    "picture",
-    "photo",
-    "media"
-   ]
+   "keywords": ["picture","photo","media"]
   },
   {
    "name": "az-kv-store",
@@ -240,13 +168,7 @@
    "category": "product",
    "label": "KV Store",
    "product": "KV Store",
-   "keywords": [
-    "key value",
-    "storage",
-    "shop",
-    "marketplace",
-    "edge kv"
-   ]
+   "keywords": ["key value","storage","shop","marketplace","edge kv"]
   },
   {
    "name": "az-live-ingest",
@@ -256,9 +178,7 @@
    "category": "product",
    "label": "Live Ingest",
    "product": "Live Ingest",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-load-balancer",
@@ -268,11 +188,7 @@
    "category": "product",
    "label": "Load Balancer",
    "product": "Load Balancer",
-   "keywords": [
-    "traffic",
-    "distribution",
-    "origin"
-   ]
+   "keywords": ["traffic","distribution","origin"]
   },
   {
    "name": "az-marketplace",
@@ -282,11 +198,7 @@
    "category": "product",
    "label": "Marketplace",
    "product": "Marketplace",
-   "keywords": [
-    "templates",
-    "store",
-    "integrations"
-   ]
+   "keywords": ["templates","store","integrations"]
   },
   {
    "name": "az-network-lists",
@@ -296,9 +208,7 @@
    "category": "product",
    "label": "Network Lists",
    "product": "Network Lists",
-   "keywords": [
-    "connectivity"
-   ]
+   "keywords": ["connectivity"]
   },
   {
    "name": "az-object-storage",
@@ -308,11 +218,7 @@
    "category": "product",
    "label": "Object Storage",
    "product": "Object Storage",
-   "keywords": [
-    "bucket",
-    "files",
-    "edge storage"
-   ]
+   "keywords": ["bucket","files","edge storage"]
   },
   {
    "name": "az-real-time-events",
@@ -322,9 +228,7 @@
    "category": "product",
    "label": "Real-Time Events",
    "product": "Real-Time Events",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-real-time-metrics",
@@ -334,11 +238,7 @@
    "category": "product",
    "label": "Real-Time Metrics",
    "product": "Real-Time Metrics",
-   "keywords": [
-    "analytics",
-    "observability",
-    "charts"
-   ]
+   "keywords": ["analytics","observability","charts"]
   },
   {
    "name": "az-real-time-purge",
@@ -348,11 +248,7 @@
    "category": "product",
    "label": "Real-Time Purge",
    "product": "Real-Time Purge",
-   "keywords": [
-    "cache",
-    "clear",
-    "invalidate"
-   ]
+   "keywords": ["cache","clear","invalidate"]
   },
   {
    "name": "az-sql-database",
@@ -362,12 +258,7 @@
    "category": "product",
    "label": "SQL Database",
    "product": "SQL Database",
-   "keywords": [
-    "query",
-    "data",
-    "storage",
-    "edge sql"
-   ]
+   "keywords": ["query","data","storage","edge sql"]
   },
   {
    "name": "az-variables",
@@ -377,11 +268,7 @@
    "category": "product",
    "label": "Variables",
    "product": "Variables",
-   "keywords": [
-    "environment",
-    "env",
-    "config"
-   ]
+   "keywords": ["environment","env","config"]
   },
   {
    "name": "az-waf",
@@ -391,12 +278,7 @@
    "category": "product",
    "label": "WAF",
    "product": "WAF",
-   "keywords": [
-    "web application firewall",
-    "security",
-    "rules",
-    "waf rules"
-   ]
+   "keywords": ["web application firewall","security","rules","waf rules"]
   },
   {
    "name": "az-workloads",
@@ -406,11 +288,7 @@
    "category": "product",
    "label": "Workloads",
    "product": "Workloads",
-   "keywords": [
-    "domains",
-    "deploy",
-    "traffic"
-   ]
+   "keywords": ["domains","deploy","traffic"]
   },
   {
    "name": "az-domains",
@@ -420,11 +298,7 @@
    "category": "feature",
    "label": "Domains (inside Workloads)",
    "product": "Workloads",
-   "keywords": [
-    "dns",
-    "url",
-    "workload"
-   ]
+   "keywords": ["dns","url","workload"]
   },
   {
    "name": "az-edge-libraries",
@@ -434,10 +308,7 @@
    "category": "feature",
    "label": "Edge Libraries, where Orchestrator keeps the services it can install",
    "product": "Orchestrator",
-   "keywords": [
-    "network",
-    "distributed"
-   ]
+   "keywords": ["network","distributed"]
   },
   {
    "name": "az-edge-nodes",
@@ -447,11 +318,7 @@
    "category": "feature",
    "label": "Edge Nodes, the servers Orchestrator manages",
    "product": "Orchestrator",
-   "keywords": [
-    "network",
-    "distributed",
-    "infrastructure"
-   ]
+   "keywords": ["network","distributed","infrastructure"]
   },
   {
    "name": "az-edge-services",
@@ -461,10 +328,7 @@
    "category": "feature",
    "label": "Edge Services, the services Orchestrator installs on an edge node",
    "product": "Orchestrator",
-   "keywords": [
-    "network",
-    "distributed"
-   ]
+   "keywords": ["network","distributed"]
   },
   {
    "name": "az-rules-engine",
@@ -474,11 +338,7 @@
    "category": "feature",
    "label": "Rules Engine (part of Applications)",
    "product": "Applications",
-   "keywords": [
-    "logic",
-    "conditions",
-    "behavior"
-   ]
+   "keywords": ["logic","conditions","behavior"]
   },
   {
    "name": "az-ask-azion",
@@ -487,13 +347,7 @@
    "group": "azion",
    "category": "platform",
    "label": "Ask Azion (the Azion assistant)",
-   "keywords": [
-    "question",
-    "chat",
-    "brand",
-    "logo",
-    "company"
-   ]
+   "keywords": ["question","chat","brand","logo","company"]
   },
   {
    "name": "az-azion",
@@ -502,11 +356,7 @@
    "group": "azion",
    "category": "platform",
    "label": "Azion",
-   "keywords": [
-    "brand",
-    "logo",
-    "company"
-   ]
+   "keywords": ["brand","logo","company"]
   },
   {
    "name": "az-azion-api",
@@ -515,14 +365,7 @@
    "group": "azion",
    "category": "platform",
    "label": "Azion API",
-   "keywords": [
-    "brand",
-    "logo",
-    "company",
-    "endpoint",
-    "integration",
-    "developer"
-   ]
+   "keywords": ["brand","logo","company","endpoint","integration","developer"]
   },
   {
    "name": "az-azion-cli",
@@ -531,14 +374,7 @@
    "group": "azion",
    "category": "platform",
    "label": "Azion CLI",
-   "keywords": [
-    "brand",
-    "logo",
-    "company",
-    "terminal",
-    "command line",
-    "console"
-   ]
+   "keywords": ["brand","logo","company","terminal","command line","console"]
   },
   {
    "name": "az-build-pillar",
@@ -547,9 +383,7 @@
    "group": "azion",
    "category": "platform",
    "label": "The Build pillar of the platform",
-   "keywords": [
-    "product family"
-   ]
+   "keywords": ["product family"]
   },
   {
    "name": "az-deploy-pillar",
@@ -558,12 +392,7 @@
    "group": "azion",
    "category": "platform",
    "label": "The Deploy pillar of the platform",
-   "keywords": [
-    "release",
-    "publish",
-    "ship",
-    "product family"
-   ]
+   "keywords": ["release","publish","ship","product family"]
   },
   {
    "name": "az-observe-pillar",
@@ -572,11 +401,7 @@
    "group": "azion",
    "category": "platform",
    "label": "The Observe pillar of the platform",
-   "keywords": [
-    "observability",
-    "monitoring",
-    "product family"
-   ]
+   "keywords": ["observability","monitoring","product family"]
   },
   {
    "name": "az-secure-pillar",
@@ -585,11 +410,7 @@
    "group": "azion",
    "category": "platform",
    "label": "The Secure pillar of the platform",
-   "keywords": [
-    "security",
-    "protection",
-    "product family"
-   ]
+   "keywords": ["security","protection","product family"]
   },
   {
    "name": "az-store-pillar",
@@ -598,11 +419,7 @@
    "group": "azion",
    "category": "platform",
    "label": "The Store pillar of the platform",
-   "keywords": [
-    "shop",
-    "marketplace",
-    "product family"
-   ]
+   "keywords": ["shop","marketplace","product family"]
   },
   {
    "name": "az-application-development",
@@ -611,12 +428,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Build and run applications (Application Development)",
-   "keywords": [
-    "web apps",
-    "websites",
-    "apis",
-    "serverless"
-   ]
+   "keywords": ["web apps","websites","apis","serverless"]
   },
   {
    "name": "az-performance-and-reliability",
@@ -625,13 +437,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Improve application performance and reliability (Performance and Reliability)",
-   "keywords": [
-    "content delivery",
-    "speed",
-    "availability",
-    "uptime",
-    "cdn"
-   ]
+   "keywords": ["content delivery","speed","availability","uptime","cdn"]
   },
   {
    "name": "az-artificial-intelligence",
@@ -640,11 +446,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Build and run AI workloads (Artificial Intelligence)",
-   "keywords": [
-    "inference",
-    "agents",
-    "machine learning"
-   ]
+   "keywords": ["inference","agents","machine learning"]
   },
   {
    "name": "az-application-security",
@@ -653,16 +455,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Secure applications and networks (Application Security)",
-   "keywords": [
-    "protection",
-    "shield",
-    "abuse prevention",
-    "adaptive security",
-    "sase",
-    "network security",
-    "fraud",
-    "zero trust"
-   ]
+   "keywords": ["protection","shield","abuse prevention","adaptive security","sase","network security","fraud","zero trust"]
   },
   {
    "name": "az-media-and-streaming",
@@ -671,11 +464,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Deliver media and streaming content (Media and Streaming)",
-   "keywords": [
-    "video",
-    "live streaming",
-    "broadcast"
-   ]
+   "keywords": ["video","live streaming","broadcast"]
   },
   {
    "name": "az-retail",
@@ -684,11 +473,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Retail (industry solution)",
-   "keywords": [
-    "ecommerce",
-    "commerce",
-    "store"
-   ]
+   "keywords": ["ecommerce","commerce","store"]
   },
   {
    "name": "az-technology",
@@ -697,11 +482,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Technology (industry solution)",
-   "keywords": [
-    "tech companies",
-    "saas",
-    "software"
-   ]
+   "keywords": ["tech companies","saas","software"]
   },
   {
    "name": "az-financial-services",
@@ -710,12 +491,7 @@
    "group": "azion",
    "category": "solution",
    "label": "Financial Services (industry solution)",
-   "keywords": [
-    "banking",
-    "fintech",
-    "payments",
-    "finance"
-   ]
+   "keywords": ["banking","fintech","payments","finance"]
   },
   {
    "name": "az-business-support",
@@ -724,10 +500,7 @@
    "group": "azion",
    "category": "service",
    "label": "Business support plan",
-   "keywords": [
-    "help",
-    "service"
-   ]
+   "keywords": ["help","service"]
   },
   {
    "name": "az-configuration-service",
@@ -736,10 +509,7 @@
    "group": "azion",
    "category": "service",
    "label": "Configuration service (professional service)",
-   "keywords": [
-    "settings",
-    "preferences"
-   ]
+   "keywords": ["settings","preferences"]
   },
   {
    "name": "az-integration-services",
@@ -748,9 +518,7 @@
    "group": "azion",
    "category": "service",
    "label": "Integration services (professional service)",
-   "keywords": [
-    "service"
-   ]
+   "keywords": ["service"]
   },
   {
    "name": "az-practices-review",
@@ -759,10 +527,7 @@
    "group": "azion",
    "category": "service",
    "label": "Best practices review (professional service)",
-   "keywords": [
-    "audit",
-    "pratices review"
-   ]
+   "keywords": ["audit","pratices review"]
   },
   {
    "name": "az-professional-services",
@@ -771,9 +536,7 @@
    "group": "azion",
    "category": "service",
    "label": "Professional services",
-   "keywords": [
-    "service"
-   ]
+   "keywords": ["service"]
   },
   {
    "name": "az-security-team",
@@ -782,10 +545,7 @@
    "group": "azion",
    "category": "service",
    "label": "Security team (managed service)",
-   "keywords": [
-    "protection",
-    "shield"
-   ]
+   "keywords": ["protection","shield"]
   },
   {
    "name": "az-technical-account",
@@ -794,9 +554,7 @@
    "group": "azion",
    "category": "service",
    "label": "Technical account manager",
-   "keywords": [
-    "service"
-   ]
+   "keywords": ["service"]
   },
   {
    "name": "az-technical-support",
@@ -805,10 +563,7 @@
    "group": "azion",
    "category": "service",
    "label": "Technical support",
-   "keywords": [
-    "help",
-    "service"
-   ]
+   "keywords": ["help","service"]
   },
   {
    "name": "az-arrow-down",
@@ -817,11 +572,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move down or go down",
-   "keywords": [
-    "direction",
-    "navigate",
-    "sort down"
-   ]
+   "keywords": ["direction","navigate","sort down"]
   },
   {
    "name": "az-arrow-down-0-1",
@@ -830,12 +581,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, 0 to 9",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort numeric down"
-   ]
+   "keywords": ["direction","navigate","move","sort numeric down"]
   },
   {
    "name": "az-arrow-down-1-0",
@@ -844,12 +590,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending, 9 to 0",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort numeric down alt"
-   ]
+   "keywords": ["direction","navigate","move","sort numeric down alt"]
   },
   {
    "name": "az-arrow-down-a-z",
@@ -858,12 +599,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, A to Z",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort alpha down"
-   ]
+   "keywords": ["direction","navigate","move","sort alpha down"]
   },
   {
    "name": "az-arrow-down-left",
@@ -872,10 +608,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move toward the lower left",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-down-narrow-wide",
@@ -884,12 +617,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, smallest first",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort amount down alt"
-   ]
+   "keywords": ["direction","navigate","move","sort amount down alt"]
   },
   {
    "name": "az-arrow-down-right",
@@ -898,10 +626,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move toward the lower right",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-down-wide-narrow",
@@ -910,12 +635,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending, largest first",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort amount down"
-   ]
+   "keywords": ["direction","navigate","move","sort amount down"]
   },
   {
    "name": "az-arrow-down-z-a",
@@ -924,12 +644,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending, Z to A",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort alpha down alt"
-   ]
+   "keywords": ["direction","navigate","move","sort alpha down alt"]
   },
   {
    "name": "az-arrow-left",
@@ -938,10 +653,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go back or move left",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-right",
@@ -950,10 +662,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go forward or move right",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-left-to-line",
@@ -962,10 +671,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move all the way to the start",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-right-to-line",
@@ -974,10 +680,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move all the way to the end",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-right-left",
@@ -986,11 +689,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Swap or exchange",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move"
-   ]
+   "keywords": ["direction","navigate","move"]
   },
   {
    "name": "az-arrow-up",
@@ -999,11 +698,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move up or go up",
-   "keywords": [
-    "direction",
-    "navigate",
-    "sort up"
-   ]
+   "keywords": ["direction","navigate","sort up"]
   },
   {
    "name": "az-arrow-up-0-1",
@@ -1012,12 +707,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, 0 to 9",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort numeric up"
-   ]
+   "keywords": ["direction","navigate","move","sort numeric up"]
   },
   {
    "name": "az-arrow-up-1-0",
@@ -1026,12 +716,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending, 9 to 0",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort numeric up alt"
-   ]
+   "keywords": ["direction","navigate","move","sort numeric up alt"]
   },
   {
    "name": "az-arrow-up-a-z",
@@ -1040,12 +725,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, A to Z",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort alpha up"
-   ]
+   "keywords": ["direction","navigate","move","sort alpha up"]
   },
   {
    "name": "az-arrow-up-left",
@@ -1054,10 +734,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move toward the upper left",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-up-narrow-wide",
@@ -1066,12 +743,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending, smallest first",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort amount up alt"
-   ]
+   "keywords": ["direction","navigate","move","sort amount up alt"]
   },
   {
    "name": "az-arrow-up-right",
@@ -1080,10 +752,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Open externally or move toward the upper right",
-   "keywords": [
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["direction","navigate"]
   },
   {
    "name": "az-arrow-up-wide-narrow",
@@ -1092,12 +761,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending, largest first",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort amount up"
-   ]
+   "keywords": ["direction","navigate","move","sort amount up"]
   },
   {
    "name": "az-arrow-up-z-a",
@@ -1106,12 +770,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort Z to A, upwards",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move",
-    "sort alpha up alt"
-   ]
+   "keywords": ["direction","navigate","move","sort alpha up alt"]
   },
   {
    "name": "az-caret-down",
@@ -1120,10 +779,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Expand or open a dropdown",
-   "keywords": [
-    "arrow",
-    "triangle"
-   ]
+   "keywords": ["arrow","triangle"]
   },
   {
    "name": "az-caret-left",
@@ -1132,11 +788,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Previous or collapse left",
-   "keywords": [
-    "arrow",
-    "dropdown",
-    "triangle"
-   ]
+   "keywords": ["arrow","dropdown","triangle"]
   },
   {
    "name": "az-caret-right",
@@ -1145,11 +797,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Next or expand right",
-   "keywords": [
-    "arrow",
-    "dropdown",
-    "triangle"
-   ]
+   "keywords": ["arrow","dropdown","triangle"]
   },
   {
    "name": "az-caret-up",
@@ -1158,11 +806,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Collapse or move up",
-   "keywords": [
-    "arrow",
-    "dropdown",
-    "triangle"
-   ]
+   "keywords": ["arrow","dropdown","triangle"]
   },
   {
    "name": "az-chevron-down",
@@ -1171,13 +815,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Expand or open a menu downward",
-   "keywords": [
-    "arrow",
-    "collapse",
-    "direction",
-    "angle",
-    "angle down"
-   ]
+   "keywords": ["arrow","collapse","direction","angle","angle down"]
   },
   {
    "name": "az-chevron-left",
@@ -1186,14 +824,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go back or previous",
-   "keywords": [
-    "arrow",
-    "expand",
-    "collapse",
-    "direction",
-    "angle",
-    "angle left"
-   ]
+   "keywords": ["arrow","expand","collapse","direction","angle","angle left"]
   },
   {
    "name": "az-chevron-right",
@@ -1202,14 +833,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go forward or next",
-   "keywords": [
-    "arrow",
-    "expand",
-    "collapse",
-    "direction",
-    "angle",
-    "angle right"
-   ]
+   "keywords": ["arrow","expand","collapse","direction","angle","angle right"]
   },
   {
    "name": "az-chevron-up",
@@ -1218,13 +842,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Collapse or move up",
-   "keywords": [
-    "arrow",
-    "expand",
-    "direction",
-    "angle",
-    "angle up"
-   ]
+   "keywords": ["arrow","expand","direction","angle","angle up"]
   },
   {
    "name": "az-chevrons-down",
@@ -1233,14 +851,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Expand all or jump down",
-   "keywords": [
-    "double",
-    "arrow",
-    "first",
-    "last",
-    "direction",
-    "angle double down"
-   ]
+   "keywords": ["double","arrow","first","last","direction","angle double down"]
   },
   {
    "name": "az-chevrons-left",
@@ -1249,13 +860,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go to the first item or page",
-   "keywords": [
-    "double",
-    "arrow",
-    "last",
-    "direction",
-    "angle double left"
-   ]
+   "keywords": ["double","arrow","last","direction","angle double left"]
   },
   {
    "name": "az-chevrons-right",
@@ -1264,13 +869,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go to the last item or page",
-   "keywords": [
-    "double",
-    "arrow",
-    "first",
-    "direction",
-    "angle double right"
-   ]
+   "keywords": ["double","arrow","first","direction","angle double right"]
   },
   {
    "name": "az-chevrons-up",
@@ -1279,14 +878,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Collapse all or jump to the top",
-   "keywords": [
-    "double",
-    "arrow",
-    "first",
-    "last",
-    "direction",
-    "angle double up"
-   ]
+   "keywords": ["double","arrow","first","last","direction","angle double up"]
   },
   {
    "name": "az-circle-arrow-down",
@@ -1295,12 +887,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move down or download",
-   "keywords": [
-    "status",
-    "shape",
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["status","shape","direction","navigate"]
   },
   {
    "name": "az-circle-arrow-left",
@@ -1309,12 +896,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go back or move left",
-   "keywords": [
-    "status",
-    "shape",
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["status","shape","direction","navigate"]
   },
   {
    "name": "az-circle-arrow-right",
@@ -1323,13 +905,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Go forward or proceed",
-   "keywords": [
-    "status",
-    "shape",
-    "direction",
-    "navigate",
-    "move"
-   ]
+   "keywords": ["status","shape","direction","navigate","move"]
   },
   {
    "name": "az-circle-arrow-up",
@@ -1338,12 +914,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move up or upload",
-   "keywords": [
-    "status",
-    "shape",
-    "direction",
-    "navigate"
-   ]
+   "keywords": ["status","shape","direction","navigate"]
   },
   {
    "name": "az-circle-chevron-down",
@@ -1352,14 +923,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Expand or show more below",
-   "keywords": [
-    "status",
-    "shape",
-    "arrow",
-    "collapse",
-    "direction",
-    "angle"
-   ]
+   "keywords": ["status","shape","arrow","collapse","direction","angle"]
   },
   {
    "name": "az-circle-chevron-left",
@@ -1368,15 +932,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Previous",
-   "keywords": [
-    "status",
-    "shape",
-    "arrow",
-    "expand",
-    "collapse",
-    "direction",
-    "angle"
-   ]
+   "keywords": ["status","shape","arrow","expand","collapse","direction","angle"]
   },
   {
    "name": "az-circle-chevron-right",
@@ -1385,15 +941,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Next",
-   "keywords": [
-    "status",
-    "shape",
-    "arrow",
-    "expand",
-    "collapse",
-    "direction",
-    "angle"
-   ]
+   "keywords": ["status","shape","arrow","expand","collapse","direction","angle"]
   },
   {
    "name": "az-circle-chevron-up",
@@ -1402,14 +950,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Collapse or show less",
-   "keywords": [
-    "status",
-    "shape",
-    "arrow",
-    "expand",
-    "direction",
-    "angle"
-   ]
+   "keywords": ["status","shape","arrow","expand","direction","angle"]
   },
   {
    "name": "az-move",
@@ -1418,11 +959,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move or drag in any direction",
-   "keywords": [
-    "reposition",
-    "arrows",
-    "arrows alt"
-   ]
+   "keywords": ["reposition","arrows","arrows alt"]
   },
   {
    "name": "az-move-horizontal",
@@ -1431,12 +968,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move or resize horizontally",
-   "keywords": [
-    "drag",
-    "reposition",
-    "arrows",
-    "arrows h"
-   ]
+   "keywords": ["drag","reposition","arrows","arrows h"]
   },
   {
    "name": "az-move-vertical",
@@ -1445,12 +977,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Move or resize vertically",
-   "keywords": [
-    "drag",
-    "reposition",
-    "arrows",
-    "arrows v"
-   ]
+   "keywords": ["drag","reposition","arrows","arrows v"]
   },
   {
    "name": "az-sort",
@@ -1459,11 +986,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort",
-   "keywords": [
-    "order",
-    "arrange",
-    "sort alt"
-   ]
+   "keywords": ["order","arrange","sort alt"]
   },
   {
    "name": "az-sort-down-fill",
@@ -1472,10 +995,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort descending",
-   "keywords": [
-    "order",
-    "arrange"
-   ]
+   "keywords": ["order","arrange"]
   },
   {
    "name": "az-sort-off",
@@ -1484,11 +1004,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sorting off, not sorted",
-   "keywords": [
-    "order",
-    "arrange",
-    "sort alt slash"
-   ]
+   "keywords": ["order","arrange","sort alt slash"]
   },
   {
    "name": "az-sort-up-fill",
@@ -1497,10 +1013,7 @@
    "group": "interface",
    "category": "arrow",
    "label": "Sort ascending",
-   "keywords": [
-    "order",
-    "arrange"
-   ]
+   "keywords": ["order","arrange"]
   },
   {
    "name": "az-arrow-up-from-line",
@@ -1509,11 +1022,7 @@
    "group": "interface",
    "category": "action",
    "label": "Eject",
-   "keywords": [
-    "direction",
-    "navigate",
-    "move"
-   ]
+   "keywords": ["direction","navigate","move"]
   },
   {
    "name": "az-circle-plus",
@@ -1522,11 +1031,7 @@
    "group": "interface",
    "category": "action",
    "label": "Add or create",
-   "keywords": [
-    "status",
-    "shape",
-    "new"
-   ]
+   "keywords": ["status","shape","new"]
   },
   {
    "name": "az-cloud-download",
@@ -1535,12 +1040,7 @@
    "group": "interface",
    "category": "action",
    "label": "Download from the cloud",
-   "keywords": [
-    "hosting",
-    "storage",
-    "save",
-    "export"
-   ]
+   "keywords": ["hosting","storage","save","export"]
   },
   {
    "name": "az-cloud-upload",
@@ -1549,12 +1049,7 @@
    "group": "interface",
    "category": "action",
    "label": "Upload to the cloud",
-   "keywords": [
-    "hosting",
-    "storage",
-    "import",
-    "send"
-   ]
+   "keywords": ["hosting","storage","import","send"]
   },
   {
    "name": "az-copy",
@@ -1563,11 +1058,7 @@
    "group": "interface",
    "category": "action",
    "label": "Copy",
-   "keywords": [
-    "duplicate",
-    "clipboard",
-    "clone"
-   ]
+   "keywords": ["duplicate","clipboard","clone"]
   },
   {
    "name": "az-delete-left",
@@ -1576,10 +1067,7 @@
    "group": "interface",
    "category": "action",
    "label": "Backspace, delete the previous character",
-   "keywords": [
-    "remove",
-    "erase"
-   ]
+   "keywords": ["remove","erase"]
   },
   {
    "name": "az-download",
@@ -1588,10 +1076,7 @@
    "group": "interface",
    "category": "action",
    "label": "Download",
-   "keywords": [
-    "save",
-    "export"
-   ]
+   "keywords": ["save","export"]
   },
   {
    "name": "az-eraser",
@@ -1600,9 +1085,7 @@
    "group": "interface",
    "category": "action",
    "label": "Erase or clear",
-   "keywords": [
-    "action"
-   ]
+   "keywords": ["action"]
   },
   {
    "name": "az-external-link",
@@ -1611,12 +1094,7 @@
    "group": "interface",
    "category": "action",
    "label": "Open in a new tab or external site",
-   "keywords": [
-    "link out",
-    "url",
-    "chain",
-    "hyperlink"
-   ]
+   "keywords": ["link out","url","chain","hyperlink"]
   },
   {
    "name": "az-eye",
@@ -1625,10 +1103,7 @@
    "group": "interface",
    "category": "action",
    "label": "Show or view",
-   "keywords": [
-    "visible",
-    "preview"
-   ]
+   "keywords": ["visible","preview"]
   },
   {
    "name": "az-eye-off",
@@ -1637,15 +1112,7 @@
    "group": "interface",
    "category": "action",
    "label": "Hide",
-   "keywords": [
-    "hidden",
-    "invisible",
-    "view",
-    "show",
-    "visible",
-    "preview",
-    "eye slash"
-   ]
+   "keywords": ["hidden","invisible","view","show","visible","preview","eye slash"]
   },
   {
    "name": "az-filter",
@@ -1654,12 +1121,7 @@
    "group": "interface",
    "category": "action",
    "label": "Filter a list",
-   "keywords": [
-    "funnel",
-    "refine",
-    "narrow",
-    "filter alt"
-   ]
+   "keywords": ["funnel","refine","narrow","filter alt"]
   },
   {
    "name": "az-filter-fill",
@@ -1668,11 +1130,7 @@
    "group": "interface",
    "category": "action",
    "label": "Filter (active filter applied)",
-   "keywords": [
-    "funnel",
-    "refine",
-    "narrow"
-   ]
+   "keywords": ["funnel","refine","narrow"]
   },
   {
    "name": "az-filter-off",
@@ -1681,12 +1139,7 @@
    "group": "interface",
    "category": "action",
    "label": "Remove the filter",
-   "keywords": [
-    "funnel",
-    "refine",
-    "narrow",
-    "filter slash"
-   ]
+   "keywords": ["funnel","refine","narrow","filter slash"]
   },
   {
    "name": "az-history",
@@ -1695,10 +1148,7 @@
    "group": "interface",
    "category": "action",
    "label": "History or recent activity",
-   "keywords": [
-    "audit",
-    "log"
-   ]
+   "keywords": ["audit","log"]
   },
   {
    "name": "az-link",
@@ -1707,10 +1157,7 @@
    "group": "interface",
    "category": "action",
    "label": "Link or URL",
-   "keywords": [
-    "chain",
-    "hyperlink"
-   ]
+   "keywords": ["chain","hyperlink"]
   },
   {
    "name": "az-log-in",
@@ -1719,10 +1166,7 @@
    "group": "interface",
    "category": "action",
    "label": "Sign in",
-   "keywords": [
-    "login",
-    "enter"
-   ]
+   "keywords": ["login","enter"]
   },
   {
    "name": "az-log-out",
@@ -1731,10 +1175,7 @@
    "group": "interface",
    "category": "action",
    "label": "Sign out",
-   "keywords": [
-    "logout",
-    "exit"
-   ]
+   "keywords": ["logout","exit"]
   },
   {
    "name": "az-minus",
@@ -1743,9 +1184,7 @@
    "group": "interface",
    "category": "action",
    "label": "Remove, subtract or collapse",
-   "keywords": [
-    "action"
-   ]
+   "keywords": ["action"]
   },
   {
    "name": "az-pencil",
@@ -1754,10 +1193,7 @@
    "group": "interface",
    "category": "action",
    "label": "Edit",
-   "keywords": [
-    "write",
-    "rename"
-   ]
+   "keywords": ["write","rename"]
   },
   {
    "name": "az-plus",
@@ -1766,9 +1202,7 @@
    "group": "interface",
    "category": "action",
    "label": "Add or create",
-   "keywords": [
-    "new"
-   ]
+   "keywords": ["new"]
   },
   {
    "name": "az-power-off",
@@ -1777,9 +1211,7 @@
    "group": "interface",
    "category": "action",
    "label": "Power off or shut down",
-   "keywords": [
-    "logout"
-   ]
+   "keywords": ["logout"]
   },
   {
    "name": "az-refresh",
@@ -1788,10 +1220,7 @@
    "group": "interface",
    "category": "action",
    "label": "Refresh or reload",
-   "keywords": [
-    "sync",
-    "update"
-   ]
+   "keywords": ["sync","update"]
   },
   {
    "name": "az-replay",
@@ -1800,10 +1229,7 @@
    "group": "interface",
    "category": "action",
    "label": "Replay or restart from the beginning",
-   "keywords": [
-    "repeat",
-    "retry"
-   ]
+   "keywords": ["repeat","retry"]
   },
   {
    "name": "az-save",
@@ -1812,10 +1238,7 @@
    "group": "interface",
    "category": "action",
    "label": "Save changes",
-   "keywords": [
-    "disk",
-    "store"
-   ]
+   "keywords": ["disk","store"]
   },
   {
    "name": "az-scissors",
@@ -1824,9 +1247,7 @@
    "group": "interface",
    "category": "action",
    "label": "Cut",
-   "keywords": [
-    "scizors"
-   ]
+   "keywords": ["scizors"]
   },
   {
    "name": "az-search",
@@ -1835,11 +1256,7 @@
    "group": "interface",
    "category": "action",
    "label": "Search",
-   "keywords": [
-    "find",
-    "magnifier",
-    "lookup"
-   ]
+   "keywords": ["find","magnifier","lookup"]
   },
   {
    "name": "az-settings",
@@ -1848,12 +1265,7 @@
    "group": "interface",
    "category": "action",
    "label": "Open settings",
-   "keywords": [
-    "gear",
-    "cog",
-    "preferences",
-    "configuration"
-   ]
+   "keywords": ["gear","cog","preferences","configuration"]
   },
   {
    "name": "az-share",
@@ -1862,11 +1274,7 @@
    "group": "interface",
    "category": "action",
    "label": "Share",
-   "keywords": [
-    "send",
-    "social",
-    "share alt"
-   ]
+   "keywords": ["send","social","share alt"]
   },
   {
    "name": "az-square-pen",
@@ -1875,10 +1283,7 @@
    "group": "interface",
    "category": "action",
    "label": "Edit",
-   "keywords": [
-    "write",
-    "pen to square"
-   ]
+   "keywords": ["write","pen to square"]
   },
   {
    "name": "az-sync",
@@ -1887,9 +1292,7 @@
    "group": "interface",
    "category": "action",
    "label": "Synchronize",
-   "keywords": [
-    "refresh"
-   ]
+   "keywords": ["refresh"]
   },
   {
    "name": "az-trash",
@@ -1898,10 +1301,7 @@
    "group": "interface",
    "category": "action",
    "label": "Delete",
-   "keywords": [
-    "remove",
-    "bin"
-   ]
+   "keywords": ["remove","bin"]
   },
   {
    "name": "az-undo",
@@ -1910,10 +1310,7 @@
    "group": "interface",
    "category": "action",
    "label": "Undo",
-   "keywords": [
-    "revert",
-    "back"
-   ]
+   "keywords": ["revert","back"]
   },
   {
    "name": "az-upload",
@@ -1922,10 +1319,7 @@
    "group": "interface",
    "category": "action",
    "label": "Upload",
-   "keywords": [
-    "import",
-    "send"
-   ]
+   "keywords": ["import","send"]
   },
   {
    "name": "az-x",
@@ -1934,10 +1328,7 @@
    "group": "interface",
    "category": "action",
    "label": "Close or dismiss",
-   "keywords": [
-    "cancel",
-    "times"
-   ]
+   "keywords": ["cancel","times"]
   },
   {
    "name": "az-zoom-in",
@@ -1946,11 +1337,7 @@
    "group": "interface",
    "category": "action",
    "label": "Zoom in",
-   "keywords": [
-    "magnify",
-    "scale",
-    "search plus"
-   ]
+   "keywords": ["magnify","scale","search plus"]
   },
   {
    "name": "az-zoom-out",
@@ -1959,11 +1346,7 @@
    "group": "interface",
    "category": "action",
    "label": "Zoom out",
-   "keywords": [
-    "magnify",
-    "scale",
-    "search minus"
-   ]
+   "keywords": ["magnify","scale","search minus"]
   },
   {
    "name": "az-attack",
@@ -1972,10 +1355,7 @@
    "group": "interface",
    "category": "status",
    "label": "An attack or threat",
-   "keywords": [
-    "security",
-    "ddos"
-   ]
+   "keywords": ["security","ddos"]
   },
   {
    "name": "az-ban",
@@ -1984,11 +1364,7 @@
    "group": "interface",
    "category": "status",
    "label": "Not allowed or blocked",
-   "keywords": [
-    "block",
-    "forbidden",
-    "deny"
-   ]
+   "keywords": ["block","forbidden","deny"]
   },
   {
    "name": "az-check",
@@ -1997,11 +1373,7 @@
    "group": "interface",
    "category": "status",
    "label": "Done, confirmed or selected",
-   "keywords": [
-    "success",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["success","confirm","ok"]
   },
   {
    "name": "az-circle",
@@ -2010,10 +1382,7 @@
    "group": "interface",
    "category": "status",
    "label": "Unselected or inactive state",
-   "keywords": [
-    "status",
-    "shape"
-   ]
+   "keywords": ["status","shape"]
   },
   {
    "name": "az-circle-alert",
@@ -2022,13 +1391,7 @@
    "group": "interface",
    "category": "status",
    "label": "Warning or error alert",
-   "keywords": [
-    "exclamation",
-    "status",
-    "shape",
-    "notification",
-    "exclamation circle"
-   ]
+   "keywords": ["exclamation","status","shape","notification","exclamation circle"]
   },
   {
    "name": "az-circle-check",
@@ -2037,13 +1400,7 @@
    "group": "interface",
    "category": "status",
    "label": "Success or completed",
-   "keywords": [
-    "status",
-    "shape",
-    "done",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["status","shape","done","confirm","ok"]
   },
   {
    "name": "az-circle-fill",
@@ -2052,9 +1409,7 @@
    "group": "interface",
    "category": "status",
    "label": "Active or status dot",
-   "keywords": [
-    "shape"
-   ]
+   "keywords": ["shape"]
   },
   {
    "name": "az-circle-half",
@@ -2063,10 +1418,7 @@
    "group": "interface",
    "category": "status",
    "label": "Partial, half done; also light and dark contrast",
-   "keywords": [
-    "status",
-    "shape"
-   ]
+   "keywords": ["status","shape"]
   },
   {
    "name": "az-circle-help",
@@ -2075,13 +1427,7 @@
    "group": "interface",
    "category": "status",
    "label": "Help or more information",
-   "keywords": [
-    "question",
-    "faq",
-    "status",
-    "shape",
-    "question circle"
-   ]
+   "keywords": ["question","faq","status","shape","question circle"]
   },
   {
    "name": "az-circle-info",
@@ -2090,12 +1436,7 @@
    "group": "interface",
    "category": "status",
    "label": "Information",
-   "keywords": [
-    "status",
-    "shape",
-    "help",
-    "about"
-   ]
+   "keywords": ["status","shape","help","about"]
   },
   {
    "name": "az-circle-minus",
@@ -2104,11 +1445,7 @@
    "group": "interface",
    "category": "status",
    "label": "Remove, collapse",
-   "keywords": [
-    "status",
-    "shape",
-    "subtract"
-   ]
+   "keywords": ["status","shape","subtract"]
   },
   {
    "name": "az-circle-off",
@@ -2117,10 +1454,7 @@
    "group": "interface",
    "category": "status",
    "label": "Off, disabled or not available",
-   "keywords": [
-    "status",
-    "shape"
-   ]
+   "keywords": ["status","shape"]
   },
   {
    "name": "az-circle-on",
@@ -2129,10 +1463,7 @@
    "group": "interface",
    "category": "status",
    "label": "On or selected (radio state)",
-   "keywords": [
-    "status",
-    "shape"
-   ]
+   "keywords": ["status","shape"]
   },
   {
    "name": "az-circle-x",
@@ -2141,13 +1472,7 @@
    "group": "interface",
    "category": "status",
    "label": "Error, cancel or clear",
-   "keywords": [
-    "close",
-    "times",
-    "status",
-    "shape",
-    "times circle"
-   ]
+   "keywords": ["close","times","status","shape","times circle"]
   },
   {
    "name": "az-disabled",
@@ -2156,10 +1481,7 @@
    "group": "interface",
    "category": "status",
    "label": "Disabled status",
-   "keywords": [
-    "off",
-    "inactive"
-   ]
+   "keywords": ["off","inactive"]
   },
   {
    "name": "az-enabled",
@@ -2168,10 +1490,7 @@
    "group": "interface",
    "category": "status",
    "label": "Enabled status",
-   "keywords": [
-    "on",
-    "active"
-   ]
+   "keywords": ["on","active"]
   },
   {
    "name": "az-hourglass",
@@ -2180,9 +1499,7 @@
    "group": "interface",
    "category": "status",
    "label": "Waiting, pending or time running",
-   "keywords": [
-    "wait"
-   ]
+   "keywords": ["wait"]
   },
   {
    "name": "az-info",
@@ -2191,10 +1508,7 @@
    "group": "interface",
    "category": "status",
    "label": "Information",
-   "keywords": [
-    "help",
-    "about"
-   ]
+   "keywords": ["help","about"]
   },
   {
    "name": "az-question",
@@ -2203,10 +1517,7 @@
    "group": "interface",
    "category": "status",
    "label": "Help or question",
-   "keywords": [
-    "faq",
-    "support"
-   ]
+   "keywords": ["faq","support"]
   },
   {
    "name": "az-spinner",
@@ -2215,9 +1526,7 @@
    "group": "interface",
    "category": "status",
    "label": "Loading in progress",
-   "keywords": [
-    "busy"
-   ]
+   "keywords": ["busy"]
   },
   {
    "name": "az-spinner-dotted",
@@ -2226,9 +1535,7 @@
    "group": "interface",
    "category": "status",
    "label": "Loading in progress",
-   "keywords": [
-    "busy"
-   ]
+   "keywords": ["busy"]
   },
   {
    "name": "az-square-check",
@@ -2237,13 +1544,7 @@
    "group": "interface",
    "category": "status",
    "label": "Checked or selected",
-   "keywords": [
-    "checkbox",
-    "done",
-    "success",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["checkbox","done","success","confirm","ok"]
   },
   {
    "name": "az-triangle-alert",
@@ -2252,12 +1553,7 @@
    "group": "interface",
    "category": "status",
    "label": "Warning",
-   "keywords": [
-    "exclamation",
-    "caution",
-    "notification",
-    "exclamation triangle"
-   ]
+   "keywords": ["exclamation","caution","notification","exclamation triangle"]
   },
   {
    "name": "az-verified",
@@ -2266,12 +1562,7 @@
    "group": "interface",
    "category": "status",
    "label": "Verified",
-   "keywords": [
-    "check",
-    "approved",
-    "badge",
-    "digital certificates"
-   ]
+   "keywords": ["check","approved","badge","digital certificates"]
   },
   {
    "name": "az-clipboard",
@@ -2280,9 +1571,7 @@
    "group": "interface",
    "category": "file",
    "label": "Clipboard or paste",
-   "keywords": [
-    "copy"
-   ]
+   "keywords": ["copy"]
   },
   {
    "name": "az-file",
@@ -2291,10 +1580,7 @@
    "group": "interface",
    "category": "file",
    "label": "File or document",
-   "keywords": [
-    "page",
-    "file o"
-   ]
+   "keywords": ["page","file o"]
   },
   {
    "name": "az-file-arrow-up",
@@ -2303,13 +1589,7 @@
    "group": "interface",
    "category": "file",
    "label": "Upload a file",
-   "keywords": [
-    "document",
-    "page",
-    "direction",
-    "navigate",
-    "move"
-   ]
+   "keywords": ["document","page","direction","navigate","move"]
   },
   {
    "name": "az-file-check",
@@ -2318,14 +1598,7 @@
    "group": "interface",
    "category": "file",
    "label": "File approved or verified",
-   "keywords": [
-    "document",
-    "page",
-    "done",
-    "success",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["document","page","done","success","confirm","ok"]
   },
   {
    "name": "az-file-excel",
@@ -2334,10 +1607,7 @@
    "group": "interface",
    "category": "file",
    "label": "Spreadsheet or Excel file",
-   "keywords": [
-    "document",
-    "page"
-   ]
+   "keywords": ["document","page"]
   },
   {
    "name": "az-file-export",
@@ -2346,10 +1616,7 @@
    "group": "interface",
    "category": "file",
    "label": "Export to a file",
-   "keywords": [
-    "document",
-    "page"
-   ]
+   "keywords": ["document","page"]
   },
   {
    "name": "az-file-import",
@@ -2358,10 +1625,7 @@
    "group": "interface",
    "category": "file",
    "label": "Import from a file",
-   "keywords": [
-    "document",
-    "page"
-   ]
+   "keywords": ["document","page"]
   },
   {
    "name": "az-file-pdf",
@@ -2370,10 +1634,7 @@
    "group": "interface",
    "category": "file",
    "label": "PDF file",
-   "keywords": [
-    "document",
-    "page"
-   ]
+   "keywords": ["document","page"]
   },
   {
    "name": "az-file-pen",
@@ -2382,11 +1643,7 @@
    "group": "interface",
    "category": "file",
    "label": "Edit a file",
-   "keywords": [
-    "document",
-    "page",
-    "write"
-   ]
+   "keywords": ["document","page","write"]
   },
   {
    "name": "az-file-plus",
@@ -2395,11 +1652,7 @@
    "group": "interface",
    "category": "file",
    "label": "Create a new file",
-   "keywords": [
-    "document",
-    "page",
-    "add"
-   ]
+   "keywords": ["document","page","add"]
   },
   {
    "name": "az-file-word",
@@ -2408,9 +1661,7 @@
    "group": "interface",
    "category": "file",
    "label": "Word document file",
-   "keywords": [
-    "page"
-   ]
+   "keywords": ["page"]
   },
   {
    "name": "az-folder",
@@ -2419,10 +1670,7 @@
    "group": "interface",
    "category": "file",
    "label": "Folder",
-   "keywords": [
-    "directory",
-    "files"
-   ]
+   "keywords": ["directory","files"]
   },
   {
    "name": "az-folder-open",
@@ -2431,10 +1679,7 @@
    "group": "interface",
    "category": "file",
    "label": "Open folder",
-   "keywords": [
-    "directory",
-    "files"
-   ]
+   "keywords": ["directory","files"]
   },
   {
    "name": "az-folder-plus",
@@ -2443,11 +1688,7 @@
    "group": "interface",
    "category": "file",
    "label": "Create a new folder",
-   "keywords": [
-    "directory",
-    "files",
-    "add"
-   ]
+   "keywords": ["directory","files","add"]
   },
   {
    "name": "az-json",
@@ -2456,10 +1697,7 @@
    "group": "interface",
    "category": "file",
    "label": "JSON or code object",
-   "keywords": [
-    "data",
-    "format"
-   ]
+   "keywords": ["data","format"]
   },
   {
    "name": "az-markdown",
@@ -2468,9 +1706,7 @@
    "group": "interface",
    "category": "file",
    "label": "Markdown text or file",
-   "keywords": [
-    "file"
-   ]
+   "keywords": ["file"]
   },
   {
    "name": "az-json-text",
@@ -2479,11 +1715,7 @@
    "group": "interface",
    "category": "file",
    "label": "JSON as a file type",
-   "keywords": [
-    "data",
-    "format",
-    "code"
-   ]
+   "keywords": ["data","format","code"]
   },
   {
    "name": "az-paperclip",
@@ -2492,9 +1724,7 @@
    "group": "interface",
    "category": "file",
    "label": "Attachment",
-   "keywords": [
-    "attach"
-   ]
+   "keywords": ["attach"]
   },
   {
    "name": "az-backward",
@@ -2503,9 +1733,7 @@
    "group": "interface",
    "category": "media",
    "label": "Rewind or skip back",
-   "keywords": [
-    "previous"
-   ]
+   "keywords": ["previous"]
   },
   {
    "name": "az-camera",
@@ -2514,9 +1742,7 @@
    "group": "interface",
    "category": "media",
    "label": "Take a photo",
-   "keywords": [
-    "picture"
-   ]
+   "keywords": ["picture"]
   },
   {
    "name": "az-circle-pause",
@@ -2525,12 +1751,7 @@
    "group": "interface",
    "category": "media",
    "label": "Pause",
-   "keywords": [
-    "status",
-    "shape",
-    "stop",
-    "hold"
-   ]
+   "keywords": ["status","shape","stop","hold"]
   },
   {
    "name": "az-circle-play",
@@ -2539,12 +1760,7 @@
    "group": "interface",
    "category": "media",
    "label": "Play or start",
-   "keywords": [
-    "status",
-    "shape",
-    "run",
-    "video"
-   ]
+   "keywords": ["status","shape","run","video"]
   },
   {
    "name": "az-circle-stop",
@@ -2553,12 +1769,7 @@
    "group": "interface",
    "category": "media",
    "label": "Stop",
-   "keywords": [
-    "status",
-    "shape",
-    "halt",
-    "end"
-   ]
+   "keywords": ["status","shape","halt","end"]
   },
   {
    "name": "az-forward",
@@ -2567,9 +1778,7 @@
    "group": "interface",
    "category": "media",
    "label": "Fast forward or skip ahead",
-   "keywords": [
-    "next"
-   ]
+   "keywords": ["next"]
   },
   {
    "name": "az-image",
@@ -2578,10 +1787,7 @@
    "group": "interface",
    "category": "media",
    "label": "Image or photo",
-   "keywords": [
-    "picture",
-    "media"
-   ]
+   "keywords": ["picture","media"]
   },
   {
    "name": "az-images",
@@ -2590,11 +1796,7 @@
    "group": "interface",
    "category": "media",
    "label": "Image gallery or multiple images",
-   "keywords": [
-    "pictures",
-    "photos",
-    "media"
-   ]
+   "keywords": ["pictures","photos","media"]
   },
   {
    "name": "az-microphone",
@@ -2603,10 +1805,7 @@
    "group": "interface",
    "category": "media",
    "label": "Microphone, voice input or recording",
-   "keywords": [
-    "audio",
-    "record"
-   ]
+   "keywords": ["audio","record"]
   },
   {
    "name": "az-microphone-off",
@@ -2615,11 +1814,7 @@
    "group": "interface",
    "category": "media",
    "label": "Muted or disabled microphone",
-   "keywords": [
-    "audio",
-    "voice",
-    "record"
-   ]
+   "keywords": ["audio","voice","record"]
   },
   {
    "name": "az-audio-lines",
@@ -2628,9 +1823,7 @@
    "group": "interface",
    "category": "media",
    "label": "Live voice conversation or audio waveform",
-   "keywords": [
-    "media"
-   ]
+   "keywords": ["media"]
   },
   {
    "name": "az-pause",
@@ -2639,10 +1832,7 @@
    "group": "interface",
    "category": "media",
    "label": "Pause",
-   "keywords": [
-    "stop",
-    "hold"
-   ]
+   "keywords": ["stop","hold"]
   },
   {
    "name": "az-play",
@@ -2651,11 +1841,7 @@
    "group": "interface",
    "category": "media",
    "label": "Play",
-   "keywords": [
-    "start",
-    "run",
-    "video"
-   ]
+   "keywords": ["start","run","video"]
   },
   {
    "name": "az-skip-back",
@@ -2664,11 +1850,7 @@
    "group": "interface",
    "category": "media",
    "label": "Skip to the start or previous track",
-   "keywords": [
-    "next",
-    "fast backward",
-    "step backward alt"
-   ]
+   "keywords": ["next","fast backward","step backward alt"]
   },
   {
    "name": "az-skip-forward",
@@ -2677,11 +1859,7 @@
    "group": "interface",
    "category": "media",
    "label": "Skip to the end or next track",
-   "keywords": [
-    "previous",
-    "fast forward",
-    "step forward alt"
-   ]
+   "keywords": ["previous","fast forward","step forward alt"]
   },
   {
    "name": "az-step-back",
@@ -2690,9 +1868,7 @@
    "group": "interface",
    "category": "media",
    "label": "Skip back or previous",
-   "keywords": [
-    "step backward"
-   ]
+   "keywords": ["step backward"]
   },
   {
    "name": "az-step-forward",
@@ -2701,9 +1877,7 @@
    "group": "interface",
    "category": "media",
    "label": "Skip forward or next",
-   "keywords": [
-    "media"
-   ]
+   "keywords": ["media"]
   },
   {
    "name": "az-stop",
@@ -2712,10 +1886,7 @@
    "group": "interface",
    "category": "media",
    "label": "Stop playback",
-   "keywords": [
-    "halt",
-    "end"
-   ]
+   "keywords": ["halt","end"]
   },
   {
    "name": "az-video",
@@ -2724,10 +1895,7 @@
    "group": "interface",
    "category": "media",
    "label": "Video",
-   "keywords": [
-    "movie",
-    "media"
-   ]
+   "keywords": ["movie","media"]
   },
   {
    "name": "az-volume-down",
@@ -2736,10 +1904,7 @@
    "group": "interface",
    "category": "media",
    "label": "Lower the volume",
-   "keywords": [
-    "sound",
-    "audio"
-   ]
+   "keywords": ["sound","audio"]
   },
   {
    "name": "az-volume-off",
@@ -2748,10 +1913,7 @@
    "group": "interface",
    "category": "media",
    "label": "Mute",
-   "keywords": [
-    "sound",
-    "audio"
-   ]
+   "keywords": ["sound","audio"]
   },
   {
    "name": "az-volume-up",
@@ -2760,10 +1922,7 @@
    "group": "interface",
    "category": "media",
    "label": "Raise the volume",
-   "keywords": [
-    "sound",
-    "audio"
-   ]
+   "keywords": ["sound","audio"]
   },
   {
    "name": "az-at",
@@ -2772,9 +1931,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Email address or mention",
-   "keywords": [
-    "communication"
-   ]
+   "keywords": ["communication"]
   },
   {
    "name": "az-bell",
@@ -2783,10 +1940,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Notifications",
-   "keywords": [
-    "notification",
-    "alert"
-   ]
+   "keywords": ["notification","alert"]
   },
   {
    "name": "az-bell-off",
@@ -2795,11 +1949,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Notifications turned off",
-   "keywords": [
-    "notification",
-    "alert",
-    "bell slash"
-   ]
+   "keywords": ["notification","alert","bell slash"]
   },
   {
    "name": "az-comment",
@@ -2808,10 +1958,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Comment or message",
-   "keywords": [
-    "chat",
-    "feedback"
-   ]
+   "keywords": ["chat","feedback"]
   },
   {
    "name": "az-comments",
@@ -2820,10 +1967,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Conversation or discussion",
-   "keywords": [
-    "chat",
-    "messages"
-   ]
+   "keywords": ["chat","messages"]
   },
   {
    "name": "az-inbox",
@@ -2832,11 +1976,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Inbox or received items",
-   "keywords": [
-    "messages",
-    "mail",
-    "empty"
-   ]
+   "keywords": ["messages","mail","empty"]
   },
   {
    "name": "az-mail",
@@ -2845,10 +1985,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Email",
-   "keywords": [
-    "envelope",
-    "message"
-   ]
+   "keywords": ["envelope","message"]
   },
   {
    "name": "az-megaphone",
@@ -2857,9 +1994,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Announcement or marketing",
-   "keywords": [
-    "news"
-   ]
+   "keywords": ["news"]
   },
   {
    "name": "az-phone",
@@ -2868,9 +2003,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Phone call",
-   "keywords": [
-    "contact"
-   ]
+   "keywords": ["contact"]
   },
   {
    "name": "az-reply",
@@ -2879,10 +2012,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Reply to a message",
-   "keywords": [
-    "answer",
-    "respond"
-   ]
+   "keywords": ["answer","respond"]
   },
   {
    "name": "az-rss",
@@ -2891,10 +2021,7 @@
    "group": "interface",
    "category": "communication",
    "label": "RSS feed",
-   "keywords": [
-    "subscribe",
-    "news"
-   ]
+   "keywords": ["subscribe","news"]
   },
   {
    "name": "az-send",
@@ -2903,10 +2030,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Send a message",
-   "keywords": [
-    "submit",
-    "paper plane"
-   ]
+   "keywords": ["submit","paper plane"]
   },
   {
    "name": "az-webhook",
@@ -2915,11 +2039,7 @@
    "group": "interface",
    "category": "communication",
    "label": "Webhook",
-   "keywords": [
-    "integration",
-    "callback",
-    "events"
-   ]
+   "keywords": ["integration","callback","events"]
   },
   {
    "name": "az-barcode",
@@ -2928,9 +2048,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Barcode or product code",
-   "keywords": [
-    "scan"
-   ]
+   "keywords": ["scan"]
   },
   {
    "name": "az-cart-arrow-down",
@@ -2939,14 +2057,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Add to cart",
-   "keywords": [
-    "shopping",
-    "commerce",
-    "buy",
-    "direction",
-    "navigate",
-    "move"
-   ]
+   "keywords": ["shopping","commerce","buy","direction","navigate","move"]
   },
   {
    "name": "az-cart-minus",
@@ -2955,13 +2066,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Remove from cart",
-   "keywords": [
-    "shopping",
-    "commerce",
-    "buy",
-    "subtract",
-    "collapse"
-   ]
+   "keywords": ["shopping","commerce","buy","subtract","collapse"]
   },
   {
    "name": "az-cart-plus",
@@ -2970,13 +2075,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Add to cart",
-   "keywords": [
-    "shopping",
-    "commerce",
-    "buy",
-    "create",
-    "new"
-   ]
+   "keywords": ["shopping","commerce","buy","create","new"]
   },
   {
    "name": "az-credit-card",
@@ -2985,9 +2084,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Payment or billing",
-   "keywords": [
-    "commerce"
-   ]
+   "keywords": ["commerce"]
   },
   {
    "name": "az-dollar",
@@ -2996,10 +2093,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Money, price or USD",
-   "keywords": [
-    "billing",
-    "currency"
-   ]
+   "keywords": ["billing","currency"]
   },
   {
    "name": "az-euro",
@@ -3008,9 +2102,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Money, price or EUR",
-   "keywords": [
-    "currency"
-   ]
+   "keywords": ["currency"]
   },
   {
    "name": "az-gift",
@@ -3019,9 +2111,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Gift, reward or promotion",
-   "keywords": [
-    "present"
-   ]
+   "keywords": ["present"]
   },
   {
    "name": "az-indian-rupee",
@@ -3030,9 +2120,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Indian rupee currency",
-   "keywords": [
-    "commerce"
-   ]
+   "keywords": ["commerce"]
   },
   {
    "name": "az-money-bill",
@@ -3041,9 +2129,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Money, payment or cash",
-   "keywords": [
-    "billing"
-   ]
+   "keywords": ["billing"]
   },
   {
    "name": "az-pound",
@@ -3052,10 +2138,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "British pound currency",
-   "keywords": [
-    "money",
-    "gbp"
-   ]
+   "keywords": ["money","gbp"]
   },
   {
    "name": "az-receipt",
@@ -3064,9 +2147,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Receipt, invoice or billing",
-   "keywords": [
-    "payment"
-   ]
+   "keywords": ["payment"]
   },
   {
    "name": "az-shop",
@@ -3075,9 +2156,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "A shop or store",
-   "keywords": [
-    "commerce"
-   ]
+   "keywords": ["commerce"]
   },
   {
    "name": "az-shopping-bag",
@@ -3086,10 +2165,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Shopping bag or purchases",
-   "keywords": [
-    "commerce",
-    "buy"
-   ]
+   "keywords": ["commerce","buy"]
   },
   {
    "name": "az-shopping-cart",
@@ -3098,10 +2174,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Shopping cart",
-   "keywords": [
-    "commerce",
-    "buy"
-   ]
+   "keywords": ["commerce","buy"]
   },
   {
    "name": "az-ticket",
@@ -3110,10 +2183,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "A ticket or pass",
-   "keywords": [
-    "support",
-    "issue"
-   ]
+   "keywords": ["support","issue"]
   },
   {
    "name": "az-turkish-lira",
@@ -3122,9 +2192,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Turkish lira currency",
-   "keywords": [
-    "commerce"
-   ]
+   "keywords": ["commerce"]
   },
   {
    "name": "az-wallet",
@@ -3133,9 +2201,7 @@
    "group": "interface",
    "category": "commerce",
    "label": "Wallet or payment method",
-   "keywords": [
-    "money"
-   ]
+   "keywords": ["money"]
   },
   {
    "name": "az-address-book",
@@ -3144,12 +2210,7 @@
    "group": "interface",
    "category": "person",
    "label": "Contacts or address book",
-   "keywords": [
-    "people",
-    "docs",
-    "documentation",
-    "read"
-   ]
+   "keywords": ["people","docs","documentation","read"]
   },
   {
    "name": "az-face-smile",
@@ -3158,9 +2219,7 @@
    "group": "interface",
    "category": "person",
    "label": "Happy, emoji or positive feedback",
-   "keywords": [
-    "person"
-   ]
+   "keywords": ["person"]
   },
   {
    "name": "az-id-card",
@@ -3169,9 +2228,7 @@
    "group": "interface",
    "category": "person",
    "label": "Identity, profile or account details",
-   "keywords": [
-    "person"
-   ]
+   "keywords": ["person"]
   },
   {
    "name": "az-mars",
@@ -3180,9 +2237,7 @@
    "group": "interface",
    "category": "person",
    "label": "Male gender",
-   "keywords": [
-    "person"
-   ]
+   "keywords": ["person"]
   },
   {
    "name": "az-user",
@@ -3191,10 +2246,7 @@
    "group": "interface",
    "category": "person",
    "label": "A user or account",
-   "keywords": [
-    "person",
-    "profile"
-   ]
+   "keywords": ["person","profile"]
   },
   {
    "name": "az-user-minus",
@@ -3203,13 +2255,7 @@
    "group": "interface",
    "category": "person",
    "label": "Remove a user",
-   "keywords": [
-    "person",
-    "account",
-    "profile",
-    "subtract",
-    "collapse"
-   ]
+   "keywords": ["person","account","profile","subtract","collapse"]
   },
   {
    "name": "az-user-pen",
@@ -3218,12 +2264,7 @@
    "group": "interface",
    "category": "person",
    "label": "Edit a user",
-   "keywords": [
-    "person",
-    "account",
-    "profile",
-    "write"
-   ]
+   "keywords": ["person","account","profile","write"]
   },
   {
    "name": "az-user-plus",
@@ -3232,13 +2273,7 @@
    "group": "interface",
    "category": "person",
    "label": "Add a user",
-   "keywords": [
-    "person",
-    "account",
-    "profile",
-    "create",
-    "new"
-   ]
+   "keywords": ["person","account","profile","create","new"]
   },
   {
    "name": "az-users",
@@ -3247,11 +2282,7 @@
    "group": "interface",
    "category": "person",
    "label": "Users or a group",
-   "keywords": [
-    "people",
-    "team",
-    "members"
-   ]
+   "keywords": ["people","team","members"]
   },
   {
    "name": "az-venus",
@@ -3260,9 +2291,7 @@
    "group": "interface",
    "category": "person",
    "label": "Female",
-   "keywords": [
-    "gender"
-   ]
+   "keywords": ["gender"]
   },
   {
    "name": "az-desktop",
@@ -3271,10 +2300,7 @@
    "group": "interface",
    "category": "device",
    "label": "Desktop computer or desktop view",
-   "keywords": [
-    "screen",
-    "device"
-   ]
+   "keywords": ["screen","device"]
   },
   {
    "name": "az-headphones",
@@ -3283,9 +2309,7 @@
    "group": "interface",
    "category": "device",
    "label": "Audio, listening or support",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-microchip",
@@ -3294,9 +2318,7 @@
    "group": "interface",
    "category": "device",
    "label": "Processor or hardware",
-   "keywords": [
-    "compute"
-   ]
+   "keywords": ["compute"]
   },
   {
    "name": "az-microchip-ai",
@@ -3305,13 +2327,7 @@
    "group": "interface",
    "category": "device",
    "label": "AI processing or AI model",
-   "keywords": [
-    "hardware",
-    "processor",
-    "compute",
-    "artificial intelligence",
-    "llm"
-   ]
+   "keywords": ["hardware","processor","compute","artificial intelligence","llm"]
   },
   {
    "name": "az-mobile",
@@ -3320,10 +2336,7 @@
    "group": "interface",
    "category": "device",
    "label": "Mobile device",
-   "keywords": [
-    "phone",
-    "smartphone"
-   ]
+   "keywords": ["phone","smartphone"]
   },
   {
    "name": "az-print",
@@ -3332,9 +2345,7 @@
    "group": "interface",
    "category": "device",
    "label": "Print",
-   "keywords": [
-    "printer"
-   ]
+   "keywords": ["printer"]
   },
   {
    "name": "az-server",
@@ -3343,10 +2354,7 @@
    "group": "interface",
    "category": "device",
    "label": "A server or host",
-   "keywords": [
-    "infrastructure",
-    "compute"
-   ]
+   "keywords": ["infrastructure","compute"]
   },
   {
    "name": "az-tablet",
@@ -3355,9 +2363,7 @@
    "group": "interface",
    "category": "device",
    "label": "A tablet device",
-   "keywords": [
-    "ipad"
-   ]
+   "keywords": ["ipad"]
   },
   {
    "name": "az-wifi",
@@ -3366,9 +2372,7 @@
    "group": "interface",
    "category": "device",
    "label": "Wi-Fi or wireless connection",
-   "keywords": [
-    "network"
-   ]
+   "keywords": ["network"]
   },
   {
    "name": "az-calculator",
@@ -3377,10 +2381,7 @@
    "group": "interface",
    "category": "data",
    "label": "Calculate or estimate",
-   "keywords": [
-    "math",
-    "pricing"
-   ]
+   "keywords": ["math","pricing"]
   },
   {
    "name": "az-chart-bar",
@@ -3389,11 +2390,7 @@
    "group": "interface",
    "category": "data",
    "label": "Bar chart",
-   "keywords": [
-    "graph",
-    "analytics",
-    "metrics"
-   ]
+   "keywords": ["graph","analytics","metrics"]
   },
   {
    "name": "az-chart-line",
@@ -3402,11 +2399,7 @@
    "group": "interface",
    "category": "data",
    "label": "Line chart or trend",
-   "keywords": [
-    "graph",
-    "analytics",
-    "metrics"
-   ]
+   "keywords": ["graph","analytics","metrics"]
   },
   {
    "name": "az-chart-pie",
@@ -3415,11 +2408,7 @@
    "group": "interface",
    "category": "data",
    "label": "Pie chart or share",
-   "keywords": [
-    "graph",
-    "analytics",
-    "metrics"
-   ]
+   "keywords": ["graph","analytics","metrics"]
   },
   {
    "name": "az-chart-scatter",
@@ -3428,11 +2417,7 @@
    "group": "interface",
    "category": "data",
    "label": "Scatter plot",
-   "keywords": [
-    "graph",
-    "analytics",
-    "metrics"
-   ]
+   "keywords": ["graph","analytics","metrics"]
   },
   {
    "name": "az-database",
@@ -3441,11 +2426,7 @@
    "group": "interface",
    "category": "data",
    "label": "A database in general (not a product)",
-   "keywords": [
-    "data",
-    "storage",
-    "sql"
-   ]
+   "keywords": ["data","storage","sql"]
   },
   {
    "name": "az-gauge",
@@ -3454,9 +2435,7 @@
    "group": "interface",
    "category": "data",
    "label": "Gauge, performance or speed metric",
-   "keywords": [
-    "meter"
-   ]
+   "keywords": ["meter"]
   },
   {
    "name": "az-list",
@@ -3465,10 +2444,7 @@
    "group": "interface",
    "category": "data",
    "label": "List or list view",
-   "keywords": [
-    "items",
-    "bullets"
-   ]
+   "keywords": ["items","bullets"]
   },
   {
    "name": "az-list-check",
@@ -3477,15 +2453,7 @@
    "group": "interface",
    "category": "data",
    "label": "Checklist or completed tasks",
-   "keywords": [
-    "todo",
-    "items",
-    "bullets",
-    "done",
-    "success",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["todo","items","bullets","done","success","confirm","ok"]
   },
   {
    "name": "az-sheet",
@@ -3494,11 +2462,7 @@
    "group": "interface",
    "category": "data",
    "label": "A table or spreadsheet",
-   "keywords": [
-    "grid",
-    "cells",
-    "datasheet"
-   ]
+   "keywords": ["grid","cells","datasheet"]
   },
   {
    "name": "az-sql",
@@ -3507,10 +2471,7 @@
    "group": "interface",
    "category": "data",
    "label": "SQL as a language (not the product)",
-   "keywords": [
-    "database",
-    "query"
-   ]
+   "keywords": ["database","query"]
   },
   {
    "name": "az-table",
@@ -3519,11 +2480,7 @@
    "group": "interface",
    "category": "data",
    "label": "A table",
-   "keywords": [
-    "grid",
-    "data",
-    "rows"
-   ]
+   "keywords": ["grid","data","rows"]
   },
   {
    "name": "az-wave-pulse",
@@ -3532,9 +2489,7 @@
    "group": "interface",
    "category": "data",
    "label": "Activity or monitoring",
-   "keywords": [
-    "health"
-   ]
+   "keywords": ["health"]
   },
   {
    "name": "az-align-center",
@@ -3543,10 +2498,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Center-align text",
-   "keywords": [
-    "alignment",
-    "format"
-   ]
+   "keywords": ["alignment","format"]
   },
   {
    "name": "az-align-justify",
@@ -3555,10 +2507,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Justify text",
-   "keywords": [
-    "alignment",
-    "format"
-   ]
+   "keywords": ["alignment","format"]
   },
   {
    "name": "az-bold",
@@ -3567,9 +2516,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Bold text",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-italic",
@@ -3578,9 +2525,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Italic text",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-list-ordered",
@@ -3589,10 +2534,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Numbered list",
-   "keywords": [
-    "items",
-    "bullets"
-   ]
+   "keywords": ["items","bullets"]
   },
   {
    "name": "az-quote",
@@ -3601,9 +2543,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Quoted text or a block quote",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-align-left",
@@ -3612,10 +2552,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Left-align text",
-   "keywords": [
-    "alignment",
-    "format"
-   ]
+   "keywords": ["alignment","format"]
   },
   {
    "name": "az-align-right",
@@ -3624,10 +2561,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Right-align text",
-   "keywords": [
-    "alignment",
-    "format"
-   ]
+   "keywords": ["alignment","format"]
   },
   {
    "name": "az-columns-3",
@@ -3636,9 +2570,7 @@
    "group": "interface",
    "category": "layout",
    "label": "A column layout, show or hide columns",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-ellipsis",
@@ -3647,12 +2579,7 @@
    "group": "interface",
    "category": "layout",
    "label": "More options",
-   "keywords": [
-    "menu",
-    "actions",
-    "overflow",
-    "ellipsis h"
-   ]
+   "keywords": ["menu","actions","overflow","ellipsis h"]
   },
   {
    "name": "az-ellipsis-vertical",
@@ -3661,11 +2588,7 @@
    "group": "interface",
    "category": "layout",
    "label": "More options menu",
-   "keywords": [
-    "actions",
-    "overflow",
-    "ellipsis v"
-   ]
+   "keywords": ["actions","overflow","ellipsis v"]
   },
   {
    "name": "az-expand",
@@ -3674,10 +2597,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Expand or full screen",
-   "keywords": [
-    "fullscreen",
-    "maximize"
-   ]
+   "keywords": ["fullscreen","maximize"]
   },
   {
    "name": "az-layers",
@@ -3686,9 +2606,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Layers or stacked levels",
-   "keywords": [
-    "stack"
-   ]
+   "keywords": ["stack"]
   },
   {
    "name": "az-layout-grid",
@@ -3697,12 +2615,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Grid view",
-   "keywords": [
-    "tiles",
-    "dashboard",
-    "objects column",
-    "th large"
-   ]
+   "keywords": ["tiles","dashboard","objects column","th large"]
   },
   {
    "name": "az-maximize",
@@ -3711,12 +2624,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Maximize or enter full screen",
-   "keywords": [
-    "fullscreen",
-    "expand",
-    "enlarge",
-    "arrow up right and arrow down left from center"
-   ]
+   "keywords": ["fullscreen","expand","enlarge","arrow up right and arrow down left from center"]
   },
   {
    "name": "az-menu",
@@ -3725,11 +2633,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Open the menu",
-   "keywords": [
-    "hamburger",
-    "navigation",
-    "bars"
-   ]
+   "keywords": ["hamburger","navigation","bars"]
   },
   {
    "name": "az-minimize",
@@ -3738,12 +2642,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Minimize or exit full screen",
-   "keywords": [
-    "exit fullscreen",
-    "collapse",
-    "shrink",
-    "arrow down left and arrow up right to center"
-   ]
+   "keywords": ["exit fullscreen","collapse","shrink","arrow down left and arrow up right to center"]
   },
   {
    "name": "az-sitemap",
@@ -3752,10 +2651,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Sitemap or hierarchy",
-   "keywords": [
-    "tree",
-    "structure"
-   ]
+   "keywords": ["tree","structure"]
   },
   {
    "name": "az-sliders-horizontal",
@@ -3764,10 +2660,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Adjust settings or filters",
-   "keywords": [
-    "controls",
-    "sliders h"
-   ]
+   "keywords": ["controls","sliders h"]
   },
   {
    "name": "az-sliders-vertical",
@@ -3776,11 +2669,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Adjust settings or levels",
-   "keywords": [
-    "controls",
-    "filters",
-    "sliders v"
-   ]
+   "keywords": ["controls","filters","sliders v"]
   },
   {
    "name": "az-app-window",
@@ -3789,10 +2678,7 @@
    "group": "interface",
    "category": "layout",
    "label": "A window or an app; open something in a window",
-   "keywords": [
-    "browser",
-    "window maximize"
-   ]
+   "keywords": ["browser","window maximize"]
   },
   {
    "name": "az-window-minimize",
@@ -3801,13 +2687,7 @@
    "group": "interface",
    "category": "layout",
    "label": "Minimize the window",
-   "keywords": [
-    "browser",
-    "app",
-    "exit fullscreen",
-    "collapse",
-    "shrink"
-   ]
+   "keywords": ["browser","app","exit fullscreen","collapse","shrink"]
   },
   {
    "name": "az-asterisk",
@@ -3816,9 +2696,7 @@
    "group": "interface",
    "category": "object",
    "label": "Required field or wildcard",
-   "keywords": [
-    "star"
-   ]
+   "keywords": ["star"]
   },
   {
    "name": "az-bolt",
@@ -3827,10 +2705,7 @@
    "group": "interface",
    "category": "object",
    "label": "Power, energy or speed",
-   "keywords": [
-    "fast",
-    "lightning"
-   ]
+   "keywords": ["fast","lightning"]
   },
   {
    "name": "az-book",
@@ -3839,10 +2714,7 @@
    "group": "interface",
    "category": "object",
    "label": "Documentation or reading",
-   "keywords": [
-    "docs",
-    "read"
-   ]
+   "keywords": ["docs","read"]
   },
   {
    "name": "az-bookmark",
@@ -3851,9 +2723,7 @@
    "group": "interface",
    "category": "object",
    "label": "Save for later",
-   "keywords": [
-    "favorite"
-   ]
+   "keywords": ["favorite"]
   },
   {
    "name": "az-bookmark-fill",
@@ -3862,10 +2732,7 @@
    "group": "interface",
    "category": "object",
    "label": "Saved item",
-   "keywords": [
-    "save",
-    "favorite"
-   ]
+   "keywords": ["save","favorite"]
   },
   {
    "name": "az-box",
@@ -3874,9 +2741,7 @@
    "group": "interface",
    "category": "object",
    "label": "Package, product or bundle",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-briefcase",
@@ -3885,9 +2750,7 @@
    "group": "interface",
    "category": "object",
    "label": "Work or business",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-building",
@@ -3896,9 +2759,7 @@
    "group": "interface",
    "category": "object",
    "label": "Company or organization",
-   "keywords": [
-    "office"
-   ]
+   "keywords": ["office"]
   },
   {
    "name": "az-building-columns",
@@ -3907,11 +2768,7 @@
    "group": "interface",
    "category": "object",
    "label": "Bank or institution",
-   "keywords": [
-    "company",
-    "organization",
-    "office"
-   ]
+   "keywords": ["company","organization","office"]
   },
   {
    "name": "az-bullseye",
@@ -3920,9 +2777,7 @@
    "group": "interface",
    "category": "object",
    "label": "Goal or target",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-calendar",
@@ -3931,9 +2786,7 @@
    "group": "interface",
    "category": "object",
    "label": "Date or schedule",
-   "keywords": [
-    "time"
-   ]
+   "keywords": ["time"]
   },
   {
    "name": "az-calendar-clock",
@@ -3942,10 +2795,7 @@
    "group": "interface",
    "category": "object",
    "label": "Scheduled date and time",
-   "keywords": [
-    "schedule",
-    "history"
-   ]
+   "keywords": ["schedule","history"]
   },
   {
    "name": "az-calendar-minus",
@@ -3954,12 +2804,7 @@
    "group": "interface",
    "category": "object",
    "label": "Remove an event or date",
-   "keywords": [
-    "schedule",
-    "time",
-    "subtract",
-    "collapse"
-   ]
+   "keywords": ["schedule","time","subtract","collapse"]
   },
   {
    "name": "az-calendar-plus",
@@ -3968,12 +2813,7 @@
    "group": "interface",
    "category": "object",
    "label": "Add an event or date",
-   "keywords": [
-    "schedule",
-    "time",
-    "create",
-    "new"
-   ]
+   "keywords": ["schedule","time","create","new"]
   },
   {
    "name": "az-calendar-x",
@@ -3982,11 +2822,7 @@
    "group": "interface",
    "category": "object",
    "label": "Cancel an event or clear a date",
-   "keywords": [
-    "schedule",
-    "time",
-    "calendar times"
-   ]
+   "keywords": ["schedule","time","calendar times"]
   },
   {
    "name": "az-car",
@@ -3995,9 +2831,7 @@
    "group": "interface",
    "category": "object",
    "label": "Vehicle or transport",
-   "keywords": [
-    "automotive"
-   ]
+   "keywords": ["automotive"]
   },
   {
    "name": "az-clock",
@@ -4006,9 +2840,7 @@
    "group": "interface",
    "category": "object",
    "label": "Time, schedule or history",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-cloud",
@@ -4017,10 +2849,7 @@
    "group": "interface",
    "category": "object",
    "label": "Cloud or hosted service",
-   "keywords": [
-    "hosting",
-    "storage"
-   ]
+   "keywords": ["hosting","storage"]
   },
   {
    "name": "az-code",
@@ -4029,10 +2858,7 @@
    "group": "interface",
    "category": "object",
    "label": "Code or source view",
-   "keywords": [
-    "developer",
-    "snippet"
-   ]
+   "keywords": ["developer","snippet"]
   },
   {
    "name": "az-compass",
@@ -4041,9 +2867,7 @@
    "group": "interface",
    "category": "object",
    "label": "Explore or navigate",
-   "keywords": [
-    "navigation"
-   ]
+   "keywords": ["navigation"]
   },
   {
    "name": "az-crown",
@@ -4052,10 +2876,7 @@
    "group": "interface",
    "category": "object",
    "label": "Premium, owner or top rank",
-   "keywords": [
-    "plan",
-    "pro"
-   ]
+   "keywords": ["plan","pro"]
   },
   {
    "name": "az-directions",
@@ -4064,10 +2885,7 @@
    "group": "interface",
    "category": "object",
    "label": "Directions or route",
-   "keywords": [
-    "navigation",
-    "map"
-   ]
+   "keywords": ["navigation","map"]
   },
   {
    "name": "az-equals",
@@ -4076,9 +2894,7 @@
    "group": "interface",
    "category": "object",
    "label": "Equals or equal to",
-   "keywords": [
-    "math"
-   ]
+   "keywords": ["math"]
   },
   {
    "name": "az-flag",
@@ -4087,9 +2903,7 @@
    "group": "interface",
    "category": "object",
    "label": "Flag, mark or report an item",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-flag-fill",
@@ -4098,10 +2912,7 @@
    "group": "interface",
    "category": "object",
    "label": "Flagged item",
-   "keywords": [
-    "report",
-    "mark"
-   ]
+   "keywords": ["report","mark"]
   },
   {
    "name": "az-globe",
@@ -4110,10 +2921,7 @@
    "group": "interface",
    "category": "object",
    "label": "World, internet or language/region",
-   "keywords": [
-    "global",
-    "web"
-   ]
+   "keywords": ["global","web"]
   },
   {
    "name": "az-graduation-cap",
@@ -4122,11 +2930,7 @@
    "group": "interface",
    "category": "object",
    "label": "Education, learning or courses",
-   "keywords": [
-    "learn",
-    "course",
-    "instructor"
-   ]
+   "keywords": ["learn","course","instructor"]
   },
   {
    "name": "az-hammer",
@@ -4135,9 +2939,7 @@
    "group": "interface",
    "category": "object",
    "label": "Build, tools or settings",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-hash",
@@ -4146,10 +2948,7 @@
    "group": "interface",
    "category": "object",
    "label": "Number, ID or hashtag",
-   "keywords": [
-    "tag",
-    "channel"
-   ]
+   "keywords": ["tag","channel"]
   },
   {
    "name": "az-heart",
@@ -4158,9 +2957,7 @@
    "group": "interface",
    "category": "object",
    "label": "Favorite or like",
-   "keywords": [
-    "love"
-   ]
+   "keywords": ["love"]
   },
   {
    "name": "az-heart-fill",
@@ -4169,11 +2966,7 @@
    "group": "interface",
    "category": "object",
    "label": "Favorited or liked",
-   "keywords": [
-    "like",
-    "favorite",
-    "love"
-   ]
+   "keywords": ["like","favorite","love"]
   },
   {
    "name": "az-home",
@@ -4182,11 +2975,7 @@
    "group": "interface",
    "category": "object",
    "label": "Home, overview",
-   "keywords": [
-    "house",
-    "start",
-    "dashboard"
-   ]
+   "keywords": ["house","start","dashboard"]
   },
   {
    "name": "az-key",
@@ -4195,12 +2984,7 @@
    "group": "interface",
    "category": "object",
    "label": "Key, credentials or access",
-   "keywords": [
-    "password",
-    "token",
-    "secret",
-    "credential"
-   ]
+   "keywords": ["password","token","secret","credential"]
   },
   {
    "name": "az-language",
@@ -4209,11 +2993,7 @@
    "group": "interface",
    "category": "object",
    "label": "Language or translation",
-   "keywords": [
-    "translate",
-    "locale",
-    "i18n"
-   ]
+   "keywords": ["translate","locale","i18n"]
   },
   {
    "name": "az-lightbulb",
@@ -4222,9 +3002,7 @@
    "group": "interface",
    "category": "object",
    "label": "Idea, tip or hint",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-lock",
@@ -4233,10 +3011,7 @@
    "group": "interface",
    "category": "object",
    "label": "Locked or secure",
-   "keywords": [
-    "private",
-    "password"
-   ]
+   "keywords": ["private","password"]
   },
   {
    "name": "az-lock-open",
@@ -4245,14 +3020,7 @@
    "group": "interface",
    "category": "object",
    "label": "Unlocked",
-   "keywords": [
-    "unlock",
-    "public",
-    "secure",
-    "private",
-    "password",
-    "locked"
-   ]
+   "keywords": ["unlock","public","secure","private","password","locked"]
   },
   {
    "name": "az-map",
@@ -4261,10 +3029,7 @@
    "group": "interface",
    "category": "object",
    "label": "Map",
-   "keywords": [
-    "location",
-    "geo"
-   ]
+   "keywords": ["location","geo"]
   },
   {
    "name": "az-map-pin",
@@ -4273,15 +3038,7 @@
    "group": "interface",
    "category": "object",
    "label": "Location",
-   "keywords": [
-    "marker",
-    "place",
-    "geo",
-    "thumbtack",
-    "pushpin",
-    "fixed",
-    "map marker"
-   ]
+   "keywords": ["marker","place","geo","thumbtack","pushpin","fixed","map marker"]
   },
   {
    "name": "az-moon",
@@ -4290,9 +3047,7 @@
    "group": "interface",
    "category": "object",
    "label": "Dark mode or night",
-   "keywords": [
-    "theme"
-   ]
+   "keywords": ["theme"]
   },
   {
    "name": "az-palette",
@@ -4301,10 +3056,7 @@
    "group": "interface",
    "category": "object",
    "label": "Colors, theme or appearance",
-   "keywords": [
-    "color",
-    "design"
-   ]
+   "keywords": ["color","design"]
   },
   {
    "name": "az-percentage",
@@ -4313,10 +3065,7 @@
    "group": "interface",
    "category": "object",
    "label": "Percentage or discount",
-   "keywords": [
-    "percent",
-    "rate"
-   ]
+   "keywords": ["percent","rate"]
   },
   {
    "name": "az-pin",
@@ -4325,11 +3074,7 @@
    "group": "interface",
    "category": "object",
    "label": "Pin an item",
-   "keywords": [
-    "thumbtack",
-    "pushpin",
-    "fixed"
-   ]
+   "keywords": ["thumbtack","pushpin","fixed"]
   },
   {
    "name": "az-qrcode",
@@ -4338,9 +3083,7 @@
    "group": "interface",
    "category": "object",
    "label": "QR code",
-   "keywords": [
-    "scan"
-   ]
+   "keywords": ["scan"]
   },
   {
    "name": "az-route",
@@ -4349,11 +3092,7 @@
    "group": "interface",
    "category": "object",
    "label": "A route or path",
-   "keywords": [
-    "routing",
-    "directions",
-    "gateway"
-   ]
+   "keywords": ["routing","directions","gateway"]
   },
   {
    "name": "az-shield",
@@ -4362,9 +3101,7 @@
    "group": "interface",
    "category": "object",
    "label": "Security or protection",
-   "keywords": [
-    "safe"
-   ]
+   "keywords": ["safe"]
   },
   {
    "name": "az-signpost",
@@ -4373,10 +3110,7 @@
    "group": "interface",
    "category": "object",
    "label": "Directions, routing or navigation",
-   "keywords": [
-    "route",
-    "directions alt"
-   ]
+   "keywords": ["route","directions alt"]
   },
   {
    "name": "az-sparkles",
@@ -4385,11 +3119,7 @@
    "group": "interface",
    "category": "object",
    "label": "AI features and generated content; also the AI pillar of the platform",
-   "keywords": [
-    "magic",
-    "new",
-    "generate"
-   ]
+   "keywords": ["magic","new","generate"]
   },
   {
    "name": "az-star",
@@ -4398,9 +3128,7 @@
    "group": "interface",
    "category": "object",
    "label": "Favorite or rating",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-star-fill",
@@ -4409,9 +3137,7 @@
    "group": "interface",
    "category": "object",
    "label": "Favorited or full rating",
-   "keywords": [
-    "favorite"
-   ]
+   "keywords": ["favorite"]
   },
   {
    "name": "az-star-half",
@@ -4420,9 +3146,7 @@
    "group": "interface",
    "category": "object",
    "label": "Half-star rating",
-   "keywords": [
-    "favorite"
-   ]
+   "keywords": ["favorite"]
   },
   {
    "name": "az-star-half-fill",
@@ -4431,9 +3155,7 @@
    "group": "interface",
    "category": "object",
    "label": "Half a point in a rating",
-   "keywords": [
-    "favorite"
-   ]
+   "keywords": ["favorite"]
   },
   {
    "name": "az-stopwatch",
@@ -4442,9 +3164,7 @@
    "group": "interface",
    "category": "object",
    "label": "Timer or elapsed time",
-   "keywords": [
-    "duration"
-   ]
+   "keywords": ["duration"]
   },
   {
    "name": "az-sun",
@@ -4453,10 +3173,7 @@
    "group": "interface",
    "category": "object",
    "label": "Light mode or daytime",
-   "keywords": [
-    "day",
-    "theme"
-   ]
+   "keywords": ["day","theme"]
   },
   {
    "name": "az-tag",
@@ -4465,9 +3182,7 @@
    "group": "interface",
    "category": "object",
    "label": "A tag or label",
-   "keywords": [
-    "category"
-   ]
+   "keywords": ["category"]
   },
   {
    "name": "az-tags",
@@ -4476,9 +3191,7 @@
    "group": "interface",
    "category": "object",
    "label": "Tags or labels",
-   "keywords": [
-    "categories"
-   ]
+   "keywords": ["categories"]
   },
   {
    "name": "az-thumbs-down",
@@ -4487,9 +3200,7 @@
    "group": "interface",
    "category": "object",
    "label": "Dislike or negative feedback",
-   "keywords": [
-    "bad"
-   ]
+   "keywords": ["bad"]
   },
   {
    "name": "az-thumbs-down-fill",
@@ -4498,11 +3209,7 @@
    "group": "interface",
    "category": "object",
    "label": "Disliked",
-   "keywords": [
-    "dislike",
-    "bad",
-    "feedback"
-   ]
+   "keywords": ["dislike","bad","feedback"]
   },
   {
    "name": "az-thumbs-up",
@@ -4511,9 +3218,7 @@
    "group": "interface",
    "category": "object",
    "label": "Like or positive feedback",
-   "keywords": [
-    "good"
-   ]
+   "keywords": ["good"]
   },
   {
    "name": "az-thumbs-up-fill",
@@ -4522,11 +3227,7 @@
    "group": "interface",
    "category": "object",
    "label": "Liked",
-   "keywords": [
-    "like",
-    "good",
-    "feedback"
-   ]
+   "keywords": ["like","good","feedback"]
   },
   {
    "name": "az-trophy",
@@ -4535,9 +3236,7 @@
    "group": "interface",
    "category": "object",
    "label": "Achievement or winner",
-   "keywords": [
-    "award"
-   ]
+   "keywords": ["award"]
   },
   {
    "name": "az-truck",
@@ -4546,9 +3245,7 @@
    "group": "interface",
    "category": "object",
    "label": "Shipping or delivery",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-warehouse",
@@ -4557,9 +3254,7 @@
    "group": "interface",
    "category": "object",
    "label": "A warehouse or storage",
-   "keywords": [
-    "inventory"
-   ]
+   "keywords": ["inventory"]
   },
   {
    "name": "az-wrench",
@@ -4568,11 +3263,7 @@
    "group": "interface",
    "category": "object",
    "label": "Tools or configuration",
-   "keywords": [
-    "settings",
-    "fix",
-    "maintenance"
-   ]
+   "keywords": ["settings","fix","maintenance"]
   },
   {
    "name": "az-git-branch",
@@ -4581,12 +3272,7 @@
    "group": "interface",
    "category": "git",
    "label": "A git branch",
-   "keywords": [
-    "version control",
-    "source",
-    "repository",
-    "version"
-   ]
+   "keywords": ["version control","source","repository","version"]
   },
   {
    "name": "az-git-branch-delete",
@@ -4595,14 +3281,7 @@
    "group": "interface",
    "category": "git",
    "label": "Delete a branch",
-   "keywords": [
-    "version control",
-    "source",
-    "repository",
-    "version",
-    "remove",
-    "erase"
-   ]
+   "keywords": ["version control","source","repository","version","remove","erase"]
   },
   {
    "name": "az-git-branch-plus",
@@ -4611,14 +3290,7 @@
    "group": "interface",
    "category": "git",
    "label": "Create a branch",
-   "keywords": [
-    "version control",
-    "source",
-    "repository",
-    "version",
-    "add",
-    "new"
-   ]
+   "keywords": ["version control","source","repository","version","add","new"]
   },
   {
    "name": "az-git-cherry-pick",
@@ -4627,11 +3299,7 @@
    "group": "interface",
    "category": "git",
    "label": "Cherry-pick a commit",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-commit",
@@ -4640,11 +3308,7 @@
    "group": "interface",
    "category": "git",
    "label": "A commit",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-compare",
@@ -4653,11 +3317,7 @@
    "group": "interface",
    "category": "git",
    "label": "Compare two versions",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-diff",
@@ -4666,11 +3326,7 @@
    "group": "interface",
    "category": "git",
    "label": "A diff",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-fork",
@@ -4679,11 +3335,7 @@
    "group": "interface",
    "category": "git",
    "label": "A fork",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-graph",
@@ -4692,11 +3344,7 @@
    "group": "interface",
    "category": "git",
    "label": "A commit graph",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-merge",
@@ -4705,11 +3353,7 @@
    "group": "interface",
    "category": "git",
    "label": "A merge",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-merge-conflict",
@@ -4718,11 +3362,7 @@
    "group": "interface",
    "category": "git",
    "label": "A merge conflict",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-pull-request",
@@ -4731,11 +3371,7 @@
    "group": "interface",
    "category": "git",
    "label": "A pull request",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-pull-request-closed",
@@ -4744,11 +3380,7 @@
    "group": "interface",
    "category": "git",
    "label": "A closed pull request",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-pull-request-draft",
@@ -4757,11 +3389,7 @@
    "group": "interface",
    "category": "git",
    "label": "A draft pull request",
-   "keywords": [
-    "version control",
-    "source",
-    "repository"
-   ]
+   "keywords": ["version control","source","repository"]
   },
   {
    "name": "az-git-repository",
@@ -4770,11 +3398,7 @@
    "group": "interface",
    "category": "git",
    "label": "A repository",
-   "keywords": [
-    "version control",
-    "source",
-    "code"
-   ]
+   "keywords": ["version control","source","code"]
   },
   {
    "name": "az-angular",
@@ -4783,10 +3407,7 @@
    "group": "external",
    "category": "framework",
    "label": "Angular (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-astro",
@@ -4795,10 +3416,7 @@
    "group": "external",
    "category": "framework",
    "label": "Astro (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-docusaurus",
@@ -4807,10 +3425,7 @@
    "group": "external",
    "category": "framework",
    "label": "Docusaurus (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-eleventy",
@@ -4819,10 +3434,7 @@
    "group": "external",
    "category": "framework",
    "label": "Eleventy (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-gatsby",
@@ -4831,10 +3443,7 @@
    "group": "external",
    "category": "framework",
    "label": "Gatsby (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hexo",
@@ -4843,10 +3452,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hexo (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hono",
@@ -4855,10 +3461,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hono (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hugo",
@@ -4867,10 +3470,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hugo (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-jekyll",
@@ -4879,10 +3479,7 @@
    "group": "external",
    "category": "framework",
    "label": "Jekyll (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-nextjs",
@@ -4891,10 +3488,7 @@
    "group": "external",
    "category": "framework",
    "label": "Next.js (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-nitro",
@@ -4903,12 +3497,7 @@
    "group": "external",
    "category": "framework",
    "label": "Nitro (framework)",
-   "keywords": [
-    "server",
-    "unjs",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["server","unjs","brand","logo"]
   },
   {
    "name": "az-nuxt",
@@ -4917,10 +3506,7 @@
    "group": "external",
    "category": "framework",
    "label": "Nuxt (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-preact",
@@ -4929,10 +3515,7 @@
    "group": "external",
    "category": "framework",
    "label": "Preact (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-qwik",
@@ -4941,10 +3524,7 @@
    "group": "external",
    "category": "framework",
    "label": "Qwik (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-react",
@@ -4953,10 +3533,7 @@
    "group": "external",
    "category": "framework",
    "label": "React (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-remix",
@@ -4965,10 +3542,7 @@
    "group": "external",
    "category": "framework",
    "label": "Remix (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-stencil",
@@ -4977,12 +3551,7 @@
    "group": "external",
    "category": "framework",
    "label": "Stencil (framework)",
-   "keywords": [
-    "web components",
-    "compiler",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["web components","compiler","brand","logo"]
   },
   {
    "name": "az-svelte",
@@ -4991,10 +3560,7 @@
    "group": "external",
    "category": "framework",
    "label": "Svelte (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vitepress",
@@ -5003,10 +3569,7 @@
    "group": "external",
    "category": "framework",
    "label": "VitePress (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vue",
@@ -5015,10 +3578,7 @@
    "group": "external",
    "category": "framework",
    "label": "Vue (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vuepress",
@@ -5027,10 +3587,7 @@
    "group": "external",
    "category": "framework",
    "label": "VuePress (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-claude",
@@ -5039,10 +3596,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Claude (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-deepseek",
@@ -5051,10 +3605,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "DeepSeek (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-gemini",
@@ -5063,10 +3614,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Gemini (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-grok",
@@ -5075,10 +3623,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Grok (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-meta",
@@ -5087,10 +3632,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Meta (AI models)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-microsoft-copilot",
@@ -5099,10 +3641,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Microsoft Copilot",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-mistral",
@@ -5111,10 +3650,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Mistral (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-openai",
@@ -5123,13 +3659,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "OpenAI",
-   "keywords": [
-    "chatgpt",
-    "gpt",
-    "brand",
-    "logo",
-    "open"
-   ]
+   "keywords": ["chatgpt","gpt","brand","logo","open"]
   },
   {
    "name": "az-perplexity",
@@ -5138,10 +3668,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Perplexity (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-qwen",
@@ -5150,10 +3677,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Qwen (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-cursor",
@@ -5162,10 +3686,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Cursor (code editor)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-github",
@@ -5174,10 +3695,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "GitHub",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-mcp",
@@ -5186,13 +3704,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Model Context Protocol",
-   "keywords": [
-    "agent",
-    "integration",
-    "brand",
-    "logo",
-    "mcp logo"
-   ]
+   "keywords": ["agent","integration","brand","logo","mcp logo"]
   },
   {
    "name": "az-redis",
@@ -5201,10 +3713,7 @@
    "group": "external",
    "category": "database",
    "label": "Redis",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-terraform",
@@ -5213,12 +3722,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Terraform",
-   "keywords": [
-    "infrastructure as code",
-    "iac",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["infrastructure as code","iac","brand","logo"]
   },
   {
    "name": "az-turso",
@@ -5227,10 +3731,7 @@
    "group": "external",
    "category": "database",
    "label": "Turso (database)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vite",
@@ -5239,10 +3740,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Vite (build tool)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-windsurf",
@@ -5251,10 +3749,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Windsurf (code editor)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-graphql",
@@ -5263,10 +3758,7 @@
    "group": "external",
    "category": "language",
    "label": "GraphQL",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-html",
@@ -5275,11 +3767,7 @@
    "group": "external",
    "category": "language",
    "label": "HTML",
-   "keywords": [
-    "markup",
-    "web",
-    "brand"
-   ]
+   "keywords": ["markup","web","brand"]
   },
   {
    "name": "az-discord",
@@ -5288,10 +3776,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Discord (community)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-facebook",
@@ -5300,10 +3785,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Facebook (social network)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google",
@@ -5312,10 +3794,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Google (search and cloud services)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-instagram",
@@ -5324,10 +3803,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Instagram (photo social network)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-linkedin",
@@ -5336,10 +3812,7 @@
    "group": "external",
    "category": "online-service",
    "label": "LinkedIn (professional social network)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-medium",
@@ -5348,10 +3821,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Medium (blog)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-reddit",
@@ -5360,10 +3830,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Reddit (online discussion community)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-slack",
@@ -5372,10 +3839,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Slack (team messaging app)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-twitch",
@@ -5384,10 +3848,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Twitch",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-whatsapp",
@@ -5396,10 +3857,7 @@
    "group": "external",
    "category": "online-service",
    "label": "WhatsApp (messaging app)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-x-brand",
@@ -5408,10 +3866,7 @@
    "group": "external",
    "category": "online-service",
    "label": "X (social network)",
-   "keywords": [
-    "twitter",
-    "logo"
-   ]
+   "keywords": ["twitter","logo"]
   },
   {
    "name": "az-youtube",
@@ -5420,10 +3875,7 @@
    "group": "external",
    "category": "online-service",
    "label": "YouTube",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-angular",
@@ -5432,10 +3884,7 @@
    "group": "external",
    "category": "framework",
    "label": "Angular (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-astro",
@@ -5444,10 +3893,7 @@
    "group": "external",
    "category": "framework",
    "label": "Astro (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-flutter",
@@ -5456,10 +3902,7 @@
    "group": "external",
    "category": "framework",
    "label": "Flutter (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-nextjs",
@@ -5468,10 +3911,7 @@
    "group": "external",
    "category": "framework",
    "label": "Next.js (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-nuxt",
@@ -5480,10 +3920,7 @@
    "group": "external",
    "category": "framework",
    "label": "Nuxt (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-react",
@@ -5492,10 +3929,7 @@
    "group": "external",
    "category": "framework",
    "label": "React (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-redwood",
@@ -5504,10 +3938,7 @@
    "group": "external",
    "category": "framework",
    "label": "RedwoodJS (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-solidjs",
@@ -5516,10 +3947,7 @@
    "group": "external",
    "category": "framework",
    "label": "SolidJS (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-svelte",
@@ -5528,10 +3956,7 @@
    "group": "external",
    "category": "framework",
    "label": "Svelte (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vue",
@@ -5540,10 +3965,7 @@
    "group": "external",
    "category": "framework",
    "label": "Vue (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-claude",
@@ -5552,10 +3974,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Claude (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-deepseek",
@@ -5564,10 +3983,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "DeepSeek (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-gemini",
@@ -5576,10 +3992,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Gemini (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-grok",
@@ -5588,10 +4001,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Grok (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-meta",
@@ -5600,10 +4010,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Meta (AI models)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-microsoft-copilot",
@@ -5612,10 +4019,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Microsoft Copilot",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-mistral",
@@ -5624,10 +4028,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Mistral (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-openai",
@@ -5636,13 +4037,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "OpenAI",
-   "keywords": [
-    "chatgpt",
-    "gpt",
-    "brand",
-    "logo",
-    "open"
-   ]
+   "keywords": ["chatgpt","gpt","brand","logo","open"]
   },
   {
    "name": "az-perplexity",
@@ -5651,10 +4046,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Perplexity (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-qwen",
@@ -5663,10 +4055,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Qwen (AI model)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-devops",
@@ -5675,11 +4064,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Azure DevOps",
-   "keywords": [
-    "brand",
-    "logo",
-    "azuredevops"
-   ]
+   "keywords": ["brand","logo","azuredevops"]
   },
   {
    "name": "az-bitbucket",
@@ -5688,10 +4073,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Bitbucket",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-cursor",
@@ -5700,10 +4082,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Cursor (code editor)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-gitlab",
@@ -5712,10 +4091,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "GitLab",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-terraform",
@@ -5724,12 +4100,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Terraform",
-   "keywords": [
-    "infrastructure as code",
-    "iac",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["infrastructure as code","iac","brand","logo"]
   },
   {
    "name": "az-windsurf",
@@ -5738,10 +4109,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Windsurf (code editor)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-graphql",
@@ -5750,10 +4118,7 @@
    "group": "external",
    "category": "language",
    "label": "GraphQL",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-html",
@@ -5762,11 +4127,7 @@
    "group": "external",
    "category": "language",
    "label": "HTML",
-   "keywords": [
-    "markup",
-    "web",
-    "brand"
-   ]
+   "keywords": ["markup","web","brand"]
   },
   {
    "name": "az-javascript",
@@ -5775,11 +4136,7 @@
    "group": "external",
    "category": "language",
    "label": "JavaScript",
-   "keywords": [
-    "brand",
-    "logo",
-    "js"
-   ]
+   "keywords": ["brand","logo","js"]
   },
   {
    "name": "az-kotlin",
@@ -5788,10 +4145,7 @@
    "group": "external",
    "category": "language",
    "label": "Kotlin",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-typescript",
@@ -5800,11 +4154,7 @@
    "group": "external",
    "category": "language",
    "label": "TypeScript",
-   "keywords": [
-    "brand",
-    "logo",
-    "ts"
-   ]
+   "keywords": ["brand","logo","ts"]
   },
   {
    "name": "az-discord",
@@ -5813,10 +4163,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Discord (community)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google",
@@ -5825,10 +4172,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Google",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-x-brand",
@@ -5837,10 +4181,7 @@
    "group": "external",
    "category": "online-service",
    "label": "X (social network)",
-   "keywords": [
-    "twitter",
-    "logo"
-   ]
+   "keywords": ["twitter","logo"]
   },
   {
    "name": "az-youtube",
@@ -5849,10 +4190,7 @@
    "group": "external",
    "category": "online-service",
    "label": "YouTube",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-cache",
@@ -5862,9 +4200,7 @@
    "category": "product",
    "label": "Cache",
    "product": "Cache",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-tiered-cache",
@@ -5874,9 +4210,7 @@
    "category": "feature",
    "label": "Tiered Cache (Cache feature)",
    "product": "Cache",
-   "keywords": [
-    "feature"
-   ]
+   "keywords": ["feature"]
   },
   {
    "name": "az-network-shield",
@@ -5886,12 +4220,7 @@
    "category": "product",
    "label": "Network Shield",
    "product": "Network Shield",
-   "keywords": [
-    "connectivity",
-    "security",
-    "protection",
-    "safe"
-   ]
+   "keywords": ["connectivity","security","protection","safe"]
   },
   {
    "name": "az-ddos-protection",
@@ -5901,9 +4230,7 @@
    "category": "product",
    "label": "DDoS Protection",
    "product": "DDoS Protection",
-   "keywords": [
-    "product"
-   ]
+   "keywords": ["product"]
   },
   {
    "name": "az-secure-internet-access",
@@ -5913,10 +4240,7 @@
    "category": "product",
    "label": "Secure Internet Access",
    "product": "Secure Internet Access",
-   "keywords": [
-    "security",
-    "protection"
-   ]
+   "keywords": ["security","protection"]
   },
   {
    "name": "az-lora-fine-tune",
@@ -5926,11 +4250,7 @@
    "category": "product",
    "label": "LoRA Fine-Tune",
    "product": "LoRA Fine-Tune",
-   "keywords": [
-    "fine-tuning",
-    "ai",
-    "model"
-   ]
+   "keywords": ["fine-tuning","ai","model"]
   },
   {
    "name": "az-origin-shield",
@@ -5940,13 +4260,7 @@
    "category": "product",
    "label": "Origin Shield",
    "product": "Origin Shield",
-   "keywords": [
-    "backend",
-    "server",
-    "security",
-    "protection",
-    "safe"
-   ]
+   "keywords": ["backend","server","security","protection","safe"]
   },
   {
    "name": "az-langgraph",
@@ -5955,9 +4269,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "LangGraph (agent framework)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-neon",
@@ -5966,9 +4278,7 @@
    "group": "external",
    "category": "database",
    "label": "Neon (serverless Postgres)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-nodejs",
@@ -5977,9 +4287,7 @@
    "group": "external",
    "category": "language",
    "label": "Node.js (runtime)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-python",
@@ -5988,9 +4296,7 @@
    "group": "external",
    "category": "language",
    "label": "Python",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-upstash",
@@ -5999,9 +4305,7 @@
    "group": "external",
    "category": "database",
    "label": "Upstash (serverless data)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-wordpress",
@@ -6010,9 +4314,7 @@
    "group": "external",
    "category": "cms",
    "label": "WordPress (CMS)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-terminal",
@@ -6021,9 +4323,7 @@
    "group": "interface",
    "category": "object",
    "label": "A terminal or command line",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-laptop",
@@ -6032,9 +4332,7 @@
    "group": "interface",
    "category": "device",
    "label": "A laptop or a work computer",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-factory",
@@ -6043,9 +4341,7 @@
    "group": "interface",
    "category": "object",
    "label": "A factory or industrial site",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-hexagon",
@@ -6054,9 +4350,7 @@
    "group": "interface",
    "category": "object",
    "label": "Another provider: any vendor that is not Azion, such as another CDN, cloud or security service",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-shield-check",
@@ -6065,14 +4359,7 @@
    "group": "interface",
    "category": "status",
    "label": "A protection that is on, such as a WAF from any vendor",
-   "keywords": [
-    "security",
-    "safe",
-    "done",
-    "success",
-    "confirm",
-    "ok"
-   ]
+   "keywords": ["security","safe","done","success","confirm","ok"]
   },
   {
    "name": "az-shield-exclamation-point",
@@ -6081,10 +4368,7 @@
    "group": "interface",
    "category": "status",
    "label": "A security alert or threat detection (SIEM)",
-   "keywords": [
-    "protection",
-    "safe"
-   ]
+   "keywords": ["protection","safe"]
   },
   {
    "name": "az-bug",
@@ -6093,9 +4377,7 @@
    "group": "interface",
    "category": "status",
    "label": "A vulnerability or a defect",
-   "keywords": [
-    "status"
-   ]
+   "keywords": ["status"]
   },
   {
    "name": "az-waypoints",
@@ -6104,9 +4386,7 @@
    "group": "interface",
    "category": "layout",
    "label": "An API gateway or a route between services",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-router",
@@ -6115,9 +4395,7 @@
    "group": "interface",
    "category": "device",
    "label": "A router or a network gateway",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-globe-lock",
@@ -6126,15 +4404,7 @@
    "group": "interface",
    "category": "object",
    "label": "A private network, VPN or zero-trust access",
-   "keywords": [
-    "world",
-    "global",
-    "language",
-    "web",
-    "secure",
-    "password",
-    "locked"
-   ]
+   "keywords": ["world","global","language","web","secure","password","locked"]
   },
   {
    "name": "az-radio-tower",
@@ -6143,9 +4413,7 @@
    "group": "interface",
    "category": "device",
    "label": "A mobile network or telecom link",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-container",
@@ -6154,9 +4422,7 @@
    "group": "interface",
    "category": "object",
    "label": "A container",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-boxes",
@@ -6165,9 +4431,7 @@
    "group": "interface",
    "category": "object",
    "label": "Microservices",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-server-settings",
@@ -6176,15 +4440,7 @@
    "group": "interface",
    "category": "device",
    "label": "A background job or worker",
-   "keywords": [
-    "host",
-    "infrastructure",
-    "compute",
-    "gear",
-    "cog",
-    "preferences",
-    "configuration"
-   ]
+   "keywords": ["host","infrastructure","compute","gear","cog","preferences","configuration"]
   },
   {
    "name": "az-cloud-settings",
@@ -6193,14 +4449,7 @@
    "group": "interface",
    "category": "object",
    "label": "A managed cloud service",
-   "keywords": [
-    "hosting",
-    "storage",
-    "gear",
-    "cog",
-    "preferences",
-    "configuration"
-   ]
+   "keywords": ["hosting","storage","gear","cog","preferences","configuration"]
   },
   {
    "name": "az-database-zap",
@@ -6209,11 +4458,7 @@
    "group": "interface",
    "category": "data",
    "label": "A cache or an in-memory store",
-   "keywords": [
-    "data",
-    "storage",
-    "sql"
-   ]
+   "keywords": ["data","storage","sql"]
   },
   {
    "name": "az-waves",
@@ -6222,9 +4467,7 @@
    "group": "interface",
    "category": "data",
    "label": "A data stream or a data lake",
-   "keywords": [
-    "data"
-   ]
+   "keywords": ["data"]
   },
   {
    "name": "az-hard-drive",
@@ -6233,9 +4476,7 @@
    "group": "interface",
    "category": "device",
    "label": "A disk or block storage",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-archive",
@@ -6244,9 +4485,7 @@
    "group": "interface",
    "category": "file",
    "label": "A backup or an archive",
-   "keywords": [
-    "file"
-   ]
+   "keywords": ["file"]
   },
   {
    "name": "az-brain",
@@ -6255,9 +4494,7 @@
    "group": "interface",
    "category": "object",
    "label": "A vector database or AI memory",
-   "keywords": [
-    "object"
-   ]
+   "keywords": ["object"]
   },
   {
    "name": "az-fingerprint-pattern",
@@ -6266,9 +4503,7 @@
    "group": "interface",
    "category": "person",
    "label": "An identity provider or sign-in",
-   "keywords": [
-    "person"
-   ]
+   "keywords": ["person"]
   },
   {
    "name": "az-scroll-text",
@@ -6277,9 +4512,7 @@
    "group": "interface",
    "category": "file",
    "label": "Logs",
-   "keywords": [
-    "file"
-   ]
+   "keywords": ["file"]
   },
   {
    "name": "az-workflow",
@@ -6288,9 +4521,7 @@
    "group": "interface",
    "category": "layout",
    "label": "A pipeline: CI/CD, ETL or a workflow",
-   "keywords": [
-    "layout"
-   ]
+   "keywords": ["layout"]
   },
   {
    "name": "az-contact",
@@ -6299,9 +4530,7 @@
    "group": "interface",
    "category": "person",
    "label": "A CRM or a customer record",
-   "keywords": [
-    "person"
-   ]
+   "keywords": ["person"]
   },
   {
    "name": "az-tv",
@@ -6310,9 +4539,7 @@
    "group": "interface",
    "category": "device",
    "label": "A TV or a streaming screen",
-   "keywords": [
-    "device"
-   ]
+   "keywords": ["device"]
   },
   {
    "name": "az-gamepad",
@@ -6321,9 +4548,7 @@
    "group": "interface",
    "category": "media",
    "label": "Games",
-   "keywords": [
-    "media"
-   ]
+   "keywords": ["media"]
   },
   {
    "name": "az-music",
@@ -6332,9 +4557,7 @@
    "group": "interface",
    "category": "media",
    "label": "Music or audio streaming",
-   "keywords": [
-    "media"
-   ]
+   "keywords": ["media"]
   },
   {
    "name": "az-docusaurus",
@@ -6343,10 +4566,7 @@
    "group": "external",
    "category": "framework",
    "label": "Docusaurus (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-eleventy",
@@ -6355,10 +4575,7 @@
    "group": "external",
    "category": "framework",
    "label": "Eleventy (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-gatsby",
@@ -6367,10 +4584,7 @@
    "group": "external",
    "category": "framework",
    "label": "Gatsby (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hexo",
@@ -6379,10 +4593,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hexo (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hono",
@@ -6391,10 +4602,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hono (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-hugo",
@@ -6403,10 +4611,7 @@
    "group": "external",
    "category": "framework",
    "label": "Hugo (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-jekyll",
@@ -6415,10 +4620,7 @@
    "group": "external",
    "category": "framework",
    "label": "Jekyll (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-langgraph",
@@ -6427,9 +4629,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "LangGraph (agent framework)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-neon",
@@ -6438,9 +4638,7 @@
    "group": "external",
    "category": "database",
    "label": "Neon (serverless Postgres)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-nodejs",
@@ -6449,9 +4647,7 @@
    "group": "external",
    "category": "language",
    "label": "Node.js (runtime)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-preact",
@@ -6460,10 +4656,7 @@
    "group": "external",
    "category": "framework",
    "label": "Preact (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-python",
@@ -6472,9 +4665,7 @@
    "group": "external",
    "category": "language",
    "label": "Python",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-qwik",
@@ -6483,10 +4674,7 @@
    "group": "external",
    "category": "framework",
    "label": "Qwik (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-remix",
@@ -6495,10 +4683,7 @@
    "group": "external",
    "category": "framework",
    "label": "Remix (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-turso",
@@ -6507,10 +4692,7 @@
    "group": "external",
    "category": "database",
    "label": "Turso (edge database)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-upstash",
@@ -6519,9 +4701,7 @@
    "group": "external",
    "category": "database",
    "label": "Upstash (serverless data)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-vite",
@@ -6530,10 +4710,7 @@
    "group": "external",
    "category": "framework",
    "label": "Vite (build tool)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vitepress",
@@ -6542,10 +4719,7 @@
    "group": "external",
    "category": "framework",
    "label": "VitePress (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-vuepress",
@@ -6554,10 +4728,7 @@
    "group": "external",
    "category": "framework",
    "label": "VuePress (framework)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-wordpress",
@@ -6566,9 +4737,7 @@
    "group": "external",
    "category": "cms",
    "label": "WordPress (CMS)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-stencil",
@@ -6577,12 +4746,7 @@
    "group": "external",
    "category": "framework",
    "label": "Stencil (framework)",
-   "keywords": [
-    "web components",
-    "compiler",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["web components","compiler","brand","logo"]
   },
   {
    "name": "az-htmx",
@@ -6591,9 +4755,7 @@
    "group": "external",
    "category": "framework",
    "label": "htmx (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-rust",
@@ -6602,9 +4764,7 @@
    "group": "external",
    "category": "language",
    "label": "Rust (language)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-webassembly",
@@ -6613,9 +4773,7 @@
    "group": "external",
    "category": "language",
    "label": "WebAssembly (language)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-kimi",
@@ -6624,9 +4782,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Kimi by Moonshot AI (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-zhipu",
@@ -6635,9 +4791,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Zhipu AI, maker of GLM (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-minimax",
@@ -6646,9 +4800,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "MiniMax (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-ernie",
@@ -6657,9 +4809,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "ERNIE by Baidu (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-hunyuan",
@@ -6668,9 +4818,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Hunyuan by Tencent (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-doubao",
@@ -6679,9 +4827,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Doubao by ByteDance (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-yi",
@@ -6690,9 +4836,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Yi by 01.AI (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-stepfun",
@@ -6701,9 +4845,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "StepFun (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-baichuan",
@@ -6712,9 +4854,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Baichuan (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-iflytek-spark",
@@ -6723,9 +4863,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Spark by iFlytek (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-sensenova",
@@ -6734,9 +4872,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "SenseNova by SenseTime (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-internlm",
@@ -6745,9 +4881,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "InternLM and InternVL by Shanghai AI Laboratory (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-baai",
@@ -6756,9 +4890,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "BAAI, maker of the BGE embedding and reranker models (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-nanonets",
@@ -6767,9 +4899,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Nanonets, maker of Nanonets-OCR (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-hugging-face",
@@ -6778,9 +4908,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Hugging Face (AI model hub)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-suno",
@@ -6789,9 +4917,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Suno, maker of the Bark audio model (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-fish-audio",
@@ -6800,9 +4926,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Fish Audio, maker of Fish Speech (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-stability-ai",
@@ -6811,10 +4935,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Stability AI, maker of Stable Audio Open (AI model)",
-   "keywords": [
-    "artificial intelligence",
-    "llm"
-   ]
+   "keywords": ["artificial intelligence","llm"]
   },
   {
    "name": "az-nvidia",
@@ -6823,9 +4944,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "NVIDIA, maker of the Parakeet and Canary speech models (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-coqui",
@@ -6834,9 +4953,7 @@
    "group": "external",
    "category": "ai-model",
    "label": "Coqui, maker of the XTTS speech model (AI model)",
-   "keywords": [
-    "ai model"
-   ]
+   "keywords": ["ai model"]
   },
   {
    "name": "az-mcp",
@@ -6845,12 +4962,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Model Context Protocol (AI tool)",
-   "keywords": [
-    "agent",
-    "integration",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["agent","integration","brand","logo"]
   },
   {
    "name": "az-github-copilot",
@@ -6859,10 +4971,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "GitHub Copilot (AI tool)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-codex",
@@ -6871,9 +4980,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Codex by OpenAI (AI tool)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-opencode",
@@ -6882,9 +4989,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "OpenCode (AI tool)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-devin",
@@ -6893,10 +4998,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Devin (AI coding agent)",
-   "keywords": [
-    "cognition",
-    "devin desktop"
-   ]
+   "keywords": ["cognition","devin desktop"]
   },
   {
    "name": "az-warp",
@@ -6905,9 +5007,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Warp (AI tool)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-kiro",
@@ -6916,9 +5016,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Kiro (AI tool)",
-   "keywords": [
-    "ai tool"
-   ]
+   "keywords": ["ai tool"]
   },
   {
    "name": "az-datadog",
@@ -6927,9 +5025,7 @@
    "group": "external",
    "category": "observability",
    "label": "Datadog (observability)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-splunk",
@@ -6938,9 +5034,7 @@
    "group": "external",
    "category": "observability",
    "label": "Splunk (observability)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-bigquery",
@@ -6949,9 +5043,7 @@
    "group": "external",
    "category": "observability",
    "label": "Google BigQuery (data warehouse)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-kafka",
@@ -6960,9 +5052,7 @@
    "group": "external",
    "category": "observability",
    "label": "Apache Kafka (event streaming)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-elasticsearch",
@@ -6971,9 +5061,7 @@
    "group": "external",
    "category": "observability",
    "label": "Elasticsearch (observability)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-grafana",
@@ -6982,9 +5070,7 @@
    "group": "external",
    "category": "observability",
    "label": "Grafana (observability)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-apache-kafka",
@@ -6993,9 +5079,7 @@
    "group": "external",
    "category": "observability",
    "label": "Apache Kafka (data streaming)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-amazon-kinesis",
@@ -7004,11 +5088,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon Kinesis Data Firehose (data streaming)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-s3",
@@ -7017,11 +5097,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon S3 (storage)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-microsoft-azure",
@@ -7030,10 +5106,7 @@
    "group": "external",
    "category": "observability",
    "label": "Microsoft Azure: Azure Monitor and Azure Blob Storage",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-bigquery",
@@ -7042,10 +5115,7 @@
    "group": "external",
    "category": "observability",
    "label": "Google BigQuery (analytics)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-amazon-ec2",
@@ -7054,11 +5124,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon EC2 (virtual machines)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-lambda",
@@ -7067,9 +5133,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Lambda (serverless functions)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-amazon-ecs",
@@ -7078,11 +5142,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Elastic Container Service (containers)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-eks",
@@ -7091,11 +5151,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Elastic Kubernetes Service (Kubernetes)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-fargate",
@@ -7104,9 +5160,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Fargate (serverless containers)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-amazon-ecr",
@@ -7115,11 +5169,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Amazon Elastic Container Registry (container images)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-elastic-beanstalk",
@@ -7128,9 +5178,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Elastic Beanstalk (app hosting)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-amazon-lightsail",
@@ -7139,11 +5187,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Lightsail (virtual private servers)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-rds",
@@ -7152,11 +5196,7 @@
    "group": "external",
    "category": "database",
    "label": "Amazon RDS (relational databases)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-aurora",
@@ -7165,11 +5205,7 @@
    "group": "external",
    "category": "database",
    "label": "Amazon Aurora (relational database)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-dynamodb",
@@ -7178,11 +5214,7 @@
    "group": "external",
    "category": "database",
    "label": "Amazon DynamoDB (key-value database)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-elasticache",
@@ -7191,11 +5223,7 @@
    "group": "external",
    "category": "database",
    "label": "Amazon ElastiCache (in-memory cache)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-redshift",
@@ -7204,11 +5232,7 @@
    "group": "external",
    "category": "database",
    "label": "Amazon Redshift (data warehouse)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-opensearch-service",
@@ -7217,11 +5241,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon OpenSearch Service (search and log analytics)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-athena",
@@ -7230,11 +5250,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon Athena (SQL queries on S3)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-glue",
@@ -7243,9 +5259,7 @@
    "group": "external",
    "category": "observability",
    "label": "AWS Glue (data integration)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-amazon-msk",
@@ -7254,11 +5268,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon Managed Streaming for Apache Kafka (event streaming)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-s3-glacier",
@@ -7267,11 +5277,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon S3 Glacier (archive storage)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-efs",
@@ -7280,11 +5286,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon EFS (file storage)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-sqs",
@@ -7293,11 +5295,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon Simple Queue Service (message queue)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-sns",
@@ -7306,11 +5304,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon Simple Notification Service (pub/sub messages)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-eventbridge",
@@ -7319,11 +5313,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon EventBridge (event bus)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-step-functions",
@@ -7332,11 +5322,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Step Functions (workflows)",
-   "keywords": [
-    "serverless",
-    "compute",
-    "code"
-   ]
+   "keywords": ["serverless","compute","code"]
   },
   {
    "name": "az-amazon-api-gateway",
@@ -7345,16 +5331,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon API Gateway (APIs)",
-   "keywords": [
-    "aws",
-    "brand",
-    "endpoint",
-    "integration",
-    "developer",
-    "proxy",
-    "routing",
-    "logo"
-   ]
+   "keywords": ["aws","brand","endpoint","integration","developer","proxy","routing","logo"]
   },
   {
    "name": "az-amazon-vpc",
@@ -7363,11 +5340,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Virtual Private Cloud (private network)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-elastic-load-balancing",
@@ -7376,9 +5349,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Elastic Load Balancing (load balancer)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-amazon-route-53",
@@ -7387,14 +5358,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Route 53 (DNS)",
-   "keywords": [
-    "aws",
-    "brand",
-    "path",
-    "routing",
-    "directions",
-    "logo"
-   ]
+   "keywords": ["aws","brand","path","routing","directions","logo"]
   },
   {
    "name": "az-aws-direct-connect",
@@ -7403,9 +5367,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Direct Connect (private link to AWS)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-aws-transit-gateway",
@@ -7414,11 +5376,7 @@
    "group": "external",
    "category": "cloud",
    "label": "AWS Transit Gateway (network hub)",
-   "keywords": [
-    "proxy",
-    "api",
-    "routing"
-   ]
+   "keywords": ["proxy","api","routing"]
   },
   {
    "name": "az-amazon-cloudwatch",
@@ -7427,11 +5385,7 @@
    "group": "external",
    "category": "observability",
    "label": "Amazon CloudWatch (metrics and logs)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-cloudtrail",
@@ -7440,9 +5394,7 @@
    "group": "external",
    "category": "observability",
    "label": "AWS CloudTrail (audit log)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-aws-iam",
@@ -7451,9 +5403,7 @@
    "group": "external",
    "category": "identity",
    "label": "AWS Identity and Access Management (permissions)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-amazon-cognito",
@@ -7462,11 +5412,7 @@
    "group": "external",
    "category": "identity",
    "label": "Amazon Cognito (sign-in)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-aws-secrets-manager",
@@ -7475,9 +5421,7 @@
    "group": "external",
    "category": "security",
    "label": "AWS Secrets Manager (secrets)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-aws-kms",
@@ -7486,9 +5430,7 @@
    "group": "external",
    "category": "security",
    "label": "AWS Key Management Service (encryption keys)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-amazon-bedrock",
@@ -7497,11 +5439,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Amazon Bedrock (AI models)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-amazon-sagemaker",
@@ -7510,11 +5448,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Amazon SageMaker (machine learning)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-azure-virtual-machines",
@@ -7523,10 +5457,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Virtual Machines",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-functions",
@@ -7535,12 +5466,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Functions (serverless functions)",
-   "keywords": [
-    "compute",
-    "code",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["compute","code","brand","logo"]
   },
   {
    "name": "az-azure-app-service",
@@ -7549,10 +5475,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure App Service (app hosting)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-static-web-apps",
@@ -7561,10 +5484,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Static Web Apps (static sites)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-kubernetes-service",
@@ -7573,10 +5493,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Kubernetes Service (Kubernetes)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-container-instances",
@@ -7585,10 +5502,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Container Instances (containers)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-container-apps",
@@ -7597,10 +5511,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Container Apps (serverless containers)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-container-registry",
@@ -7609,10 +5520,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Azure Container Registry (container images)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-sql-database",
@@ -7621,13 +5529,7 @@
    "group": "external",
    "category": "database",
    "label": "Azure SQL Database (relational database)",
-   "keywords": [
-    "query",
-    "data",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["query","data","storage","brand","logo"]
   },
   {
    "name": "az-azure-cosmos-db",
@@ -7636,10 +5538,7 @@
    "group": "external",
    "category": "database",
    "label": "Azure Cosmos DB (document database)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-database-for-postgresql",
@@ -7648,13 +5547,7 @@
    "group": "external",
    "category": "database",
    "label": "Azure Database for PostgreSQL",
-   "keywords": [
-    "data",
-    "storage",
-    "sql",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["data","storage","sql","brand","logo"]
   },
   {
    "name": "az-azure-database-for-mysql",
@@ -7663,13 +5556,7 @@
    "group": "external",
    "category": "database",
    "label": "Azure Database for MySQL",
-   "keywords": [
-    "data",
-    "storage",
-    "sql",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["data","storage","sql","brand","logo"]
   },
   {
    "name": "az-azure-cache-for-redis",
@@ -7678,10 +5565,7 @@
    "group": "external",
    "category": "database",
    "label": "Azure Cache for Redis (in-memory cache)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-storage",
@@ -7690,12 +5574,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Storage (blobs, files and queues)",
-   "keywords": [
-    "bucket",
-    "object storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["bucket","object storage","brand","logo"]
   },
   {
    "name": "az-azure-synapse-analytics",
@@ -7704,10 +5583,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Synapse Analytics (data warehouse)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-data-factory",
@@ -7716,10 +5592,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Data Factory (data integration)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-service-bus",
@@ -7728,10 +5601,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Service Bus (message queue)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-event-hubs",
@@ -7740,10 +5610,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Event Hubs (event streaming)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-event-grid",
@@ -7752,10 +5619,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Event Grid (event routing)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-logic-apps",
@@ -7764,10 +5628,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Logic Apps (workflows)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-api-management",
@@ -7776,13 +5637,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure API Management (APIs)",
-   "keywords": [
-    "endpoint",
-    "integration",
-    "developer",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["endpoint","integration","developer","brand","logo"]
   },
   {
    "name": "az-azure-virtual-network",
@@ -7791,11 +5646,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Virtual Network (private network)",
-   "keywords": [
-    "connectivity",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["connectivity","brand","logo"]
   },
   {
    "name": "az-azure-load-balancer",
@@ -7804,13 +5655,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Load Balancer (load balancer)",
-   "keywords": [
-    "traffic",
-    "distribution",
-    "origin",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["traffic","distribution","origin","brand","logo"]
   },
   {
    "name": "az-azure-application-gateway",
@@ -7819,13 +5664,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure Application Gateway (load balancer)",
-   "keywords": [
-    "proxy",
-    "api",
-    "routing",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["proxy","api","routing","brand","logo"]
   },
   {
    "name": "az-azure-dns",
@@ -7834,14 +5673,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure DNS (DNS)",
-   "keywords": [
-    "domain",
-    "name server",
-    "zone",
-    "records",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["domain","name server","zone","records","brand","logo"]
   },
   {
    "name": "az-azure-expressroute",
@@ -7850,10 +5682,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure ExpressRoute (private link to Azure)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-vpn-gateway",
@@ -7862,13 +5691,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Azure VPN Gateway (network gateway)",
-   "keywords": [
-    "proxy",
-    "api",
-    "routing",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["proxy","api","routing","brand","logo"]
   },
   {
    "name": "az-azure-monitor",
@@ -7877,10 +5700,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Monitor (metrics and logs)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-application-insights",
@@ -7889,10 +5709,7 @@
    "group": "external",
    "category": "observability",
    "label": "Azure Application Insights (app monitoring)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-azure-key-vault",
@@ -7901,14 +5718,7 @@
    "group": "external",
    "category": "security",
    "label": "Azure Key Vault (secrets and keys)",
-   "keywords": [
-    "password",
-    "token",
-    "secret",
-    "credential",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["password","token","secret","credential","brand","logo"]
   },
   {
    "name": "az-azure-openai",
@@ -7917,12 +5727,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Azure OpenAI (AI models)",
-   "keywords": [
-    "chatgpt",
-    "gpt",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["chatgpt","gpt","brand","logo"]
   },
   {
    "name": "az-google-compute-engine",
@@ -7931,10 +5736,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Compute Engine (virtual machines)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-cloud-run",
@@ -7943,12 +5745,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud Run (serverless containers)",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-kubernetes-engine",
@@ -7957,10 +5754,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Kubernetes Engine (Kubernetes)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-cloud-sql",
@@ -7969,13 +5763,7 @@
    "group": "external",
    "category": "database",
    "label": "Google Cloud SQL (relational database)",
-   "keywords": [
-    "hosting",
-    "storage",
-    "query",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","query","brand","logo"]
   },
   {
    "name": "az-google-cloud-spanner",
@@ -7984,12 +5772,7 @@
    "group": "external",
    "category": "database",
    "label": "Google Cloud Spanner (distributed database)",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-alloydb",
@@ -7998,10 +5781,7 @@
    "group": "external",
    "category": "database",
    "label": "Google AlloyDB (PostgreSQL-compatible database)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-cloud-storage",
@@ -8010,13 +5790,7 @@
    "group": "external",
    "category": "observability",
    "label": "Google Cloud Storage (object storage)",
-   "keywords": [
-    "hosting",
-    "bucket",
-    "files",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","bucket","files","brand","logo"]
   },
   {
    "name": "az-google-looker",
@@ -8025,10 +5799,7 @@
    "group": "external",
    "category": "observability",
    "label": "Google Looker (business intelligence)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-vertex-ai",
@@ -8037,13 +5808,7 @@
    "group": "external",
    "category": "ai-tool",
    "label": "Google Vertex AI (AI models)",
-   "keywords": [
-    "artificial intelligence",
-    "llm",
-    "model",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["artificial intelligence","llm","model","brand","logo"]
   },
   {
    "name": "az-google-apigee",
@@ -8052,10 +5817,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Apigee (API management)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-anthos",
@@ -8064,10 +5826,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Anthos (hybrid Kubernetes)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-distributed-cloud",
@@ -8076,12 +5835,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Distributed Cloud (on-premises cloud)",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-hyperdisk",
@@ -8090,10 +5844,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Hyperdisk (block storage)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-google-cloud-category-compute",
@@ -8102,12 +5853,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud compute: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-serverless",
@@ -8116,12 +5862,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud serverless computing: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-containers",
@@ -8130,12 +5871,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud containers: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-databases",
@@ -8144,12 +5880,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud databases: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-storage",
@@ -8158,14 +5889,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud storage: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "bucket",
-    "files",
-    "object storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","bucket","files","object storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-networking",
@@ -8174,12 +5898,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud networking: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-data-analytics",
@@ -8188,12 +5907,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud data analytics: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-ai-machine-learning",
@@ -8202,15 +5916,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud AI and machine learning: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "artificial intelligence",
-    "llm",
-    "model",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","artificial intelligence","llm","model","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-integration-services",
@@ -8219,12 +5925,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud integration services, such as Pub/Sub: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-observability",
@@ -8233,12 +5934,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud observability: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-security-identity",
@@ -8247,14 +5943,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud security and identity: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "protection",
-    "shield",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","protection","shield","brand","logo"]
   },
   {
    "name": "az-google-cloud-category-developer-tools",
@@ -8263,12 +5952,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud developer tools: a Google Cloud product without its own icon",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-ibm",
@@ -8277,9 +5961,7 @@
    "group": "external",
    "category": "observability",
    "label": "IBM, maker of IBM QRadar (security analytics)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-supabase",
@@ -8288,9 +5970,7 @@
    "group": "external",
    "category": "database",
    "label": "Supabase (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-postgresql",
@@ -8299,9 +5979,7 @@
    "group": "external",
    "category": "database",
    "label": "PostgreSQL (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-mysql",
@@ -8310,9 +5988,7 @@
    "group": "external",
    "category": "database",
    "label": "MySQL (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-mongodb",
@@ -8321,9 +5997,7 @@
    "group": "external",
    "category": "database",
    "label": "MongoDB (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-tidb",
@@ -8332,9 +6006,7 @@
    "group": "external",
    "category": "database",
    "label": "TiDB (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-drizzle",
@@ -8343,9 +6015,7 @@
    "group": "external",
    "category": "database",
    "label": "Drizzle ORM (database tool)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-sanity",
@@ -8354,9 +6024,7 @@
    "group": "external",
    "category": "cms",
    "label": "Sanity (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-cosmic",
@@ -8365,9 +6033,7 @@
    "group": "external",
    "category": "cms",
    "label": "Cosmic (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-buttercms",
@@ -8376,9 +6042,7 @@
    "group": "external",
    "category": "cms",
    "label": "ButterCMS (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-okta",
@@ -8387,9 +6051,7 @@
    "group": "external",
    "category": "identity",
    "label": "Okta (identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-microsoft-entra",
@@ -8398,10 +6060,7 @@
    "group": "external",
    "category": "identity",
    "label": "Microsoft Entra ID (identity provider)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-auth0",
@@ -8410,9 +6069,7 @@
    "group": "external",
    "category": "identity",
    "label": "Auth0 by Okta (identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-jwt",
@@ -8421,9 +6078,7 @@
    "group": "external",
    "category": "identity",
    "label": "JSON Web Token (signed tokens)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-keycloak",
@@ -8432,9 +6087,7 @@
    "group": "external",
    "category": "identity",
    "label": "Keycloak (open source identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-authentik",
@@ -8443,9 +6096,7 @@
    "group": "external",
    "category": "identity",
    "label": "authentik (open source identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-authelia",
@@ -8454,9 +6105,7 @@
    "group": "external",
    "category": "identity",
    "label": "Authelia (open source identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-ory",
@@ -8465,9 +6114,7 @@
    "group": "external",
    "category": "identity",
    "label": "Ory (open source identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-zitadel",
@@ -8476,9 +6123,7 @@
    "group": "external",
    "category": "identity",
    "label": "ZITADEL (open source identity provider)",
-   "keywords": [
-    "identity"
-   ]
+   "keywords": ["identity"]
   },
   {
    "name": "az-hcaptcha",
@@ -8487,9 +6132,7 @@
    "group": "external",
    "category": "security",
    "label": "hCaptcha (bot protection)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-recaptcha",
@@ -8498,9 +6141,7 @@
    "group": "external",
    "category": "security",
    "label": "reCAPTCHA by Google (bot protection)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-fingerprint-brand",
@@ -8509,9 +6150,7 @@
    "group": "external",
    "category": "security",
    "label": "Fingerprint, the device identification service (security)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-datadome",
@@ -8520,9 +6159,7 @@
    "group": "external",
    "category": "security",
    "label": "DataDome (bot protection)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-radware",
@@ -8531,9 +6168,7 @@
    "group": "external",
    "category": "security",
    "label": "Radware (bot manager)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-ipqualityscore",
@@ -8542,9 +6177,7 @@
    "group": "external",
    "category": "security",
    "label": "IPQualityScore, IPQS (IP, phone and URL validation)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-axur",
@@ -8553,9 +6186,7 @@
    "group": "external",
    "category": "security",
    "label": "Axur (Cardstream and Leakstream, leak and fraud detection)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-github",
@@ -8564,10 +6195,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "GitHub (developer tool)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-github-actions",
@@ -8576,10 +6204,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "GitHub Actions (developer tool)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-visual-studio-code",
@@ -8588,10 +6213,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Visual Studio Code (developer tool)",
-   "keywords": [
-    "source",
-    "snippet"
-   ]
+   "keywords": ["source","snippet"]
   },
   {
    "name": "az-stripe",
@@ -8600,9 +6222,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Stripe (payments)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-resend",
@@ -8611,9 +6231,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Resend (email)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-browserless",
@@ -8622,9 +6240,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Browserless (headless browsers)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-amazon-web-services",
@@ -8633,11 +6249,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Web Services (cloud)",
-   "keywords": [
-    "aws",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["aws","brand","logo"]
   },
   {
    "name": "az-google-cloud",
@@ -8646,12 +6258,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Google Cloud (cloud)",
-   "keywords": [
-    "hosting",
-    "storage",
-    "brand",
-    "logo"
-   ]
+   "keywords": ["hosting","storage","brand","logo"]
   },
   {
    "name": "az-aws",
@@ -8660,9 +6267,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Amazon Web Services (cloud)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-azure",
@@ -8671,10 +6276,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Microsoft Azure (cloud)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-oracle",
@@ -8683,9 +6285,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Oracle (cloud and databases)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-digitalocean",
@@ -8694,9 +6294,7 @@
    "group": "external",
    "category": "cloud",
    "label": "DigitalOcean (cloud)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-kubernetes",
@@ -8705,9 +6303,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Kubernetes (containers)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-openshift",
@@ -8716,9 +6312,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Red Hat OpenShift (containers)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-docker",
@@ -8727,9 +6321,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Docker (containers)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-redis",
@@ -8738,10 +6330,7 @@
    "group": "external",
    "category": "database",
    "label": "Redis (database and cache)",
-   "keywords": [
-    "brand",
-    "logo"
-   ]
+   "keywords": ["brand","logo"]
   },
   {
    "name": "az-mariadb",
@@ -8750,9 +6339,7 @@
    "group": "external",
    "category": "database",
    "label": "MariaDB (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-clickhouse",
@@ -8761,9 +6348,7 @@
    "group": "external",
    "category": "database",
    "label": "ClickHouse (analytics database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-snowflake",
@@ -8772,9 +6357,7 @@
    "group": "external",
    "category": "database",
    "label": "Snowflake (data warehouse)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-databricks",
@@ -8783,9 +6366,7 @@
    "group": "external",
    "category": "database",
    "label": "Databricks (data platform)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-rabbitmq",
@@ -8794,9 +6375,7 @@
    "group": "external",
    "category": "observability",
    "label": "RabbitMQ (message queue)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-nginx",
@@ -8805,9 +6384,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "NGINX (web server and proxy)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-apache-http-server",
@@ -8816,11 +6393,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Apache HTTP Server (web server)",
-   "keywords": [
-    "host",
-    "infrastructure",
-    "compute"
-   ]
+   "keywords": ["host","infrastructure","compute"]
   },
   {
    "name": "az-istio",
@@ -8829,9 +6402,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Istio (service mesh)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-kong",
@@ -8840,9 +6411,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Kong (API gateway)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-haproxy",
@@ -8851,9 +6420,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "HAProxy (load balancer)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-helm",
@@ -8862,9 +6429,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Helm (Kubernetes packages)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-podman",
@@ -8873,9 +6438,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Podman (containers)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-jenkins",
@@ -8884,9 +6447,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Jenkins (CI/CD)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-hashicorp-vault",
@@ -8895,9 +6456,7 @@
    "group": "external",
    "category": "security",
    "label": "HashiCorp Vault (secrets)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-saffe",
@@ -8906,9 +6465,7 @@
    "group": "external",
    "category": "security",
    "label": "Saffe (identity verification)",
-   "keywords": [
-    "security"
-   ]
+   "keywords": ["security"]
   },
   {
    "name": "az-consul",
@@ -8917,9 +6474,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Consul (service discovery)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-cassandra",
@@ -8928,9 +6483,7 @@
    "group": "external",
    "category": "database",
    "label": "Apache Cassandra (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-couchbase",
@@ -8939,9 +6492,7 @@
    "group": "external",
    "category": "database",
    "label": "Couchbase (database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-elastic",
@@ -8950,9 +6501,7 @@
    "group": "external",
    "category": "observability",
    "label": "Elastic (search and logs)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-minio",
@@ -8961,9 +6510,7 @@
    "group": "external",
    "category": "database",
    "label": "MinIO (object storage)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-nats",
@@ -8972,9 +6519,7 @@
    "group": "external",
    "category": "observability",
    "label": "NATS (messaging)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-dbt",
@@ -8983,9 +6528,7 @@
    "group": "external",
    "category": "database",
    "label": "dbt (data transformation)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-tableau",
@@ -8994,9 +6537,7 @@
    "group": "external",
    "category": "observability",
    "label": "Tableau (analytics)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-looker",
@@ -9005,9 +6546,7 @@
    "group": "external",
    "category": "observability",
    "label": "Looker (analytics)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-kibana",
@@ -9016,9 +6555,7 @@
    "group": "external",
    "category": "observability",
    "label": "Kibana (log analytics)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-prometheus",
@@ -9027,9 +6564,7 @@
    "group": "external",
    "category": "observability",
    "label": "Prometheus (metrics)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-opentelemetry",
@@ -9038,9 +6573,7 @@
    "group": "external",
    "category": "observability",
    "label": "OpenTelemetry (telemetry)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-sentry",
@@ -9049,9 +6582,7 @@
    "group": "external",
    "category": "observability",
    "label": "Sentry (error tracking)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-fluentd",
@@ -9060,9 +6591,7 @@
    "group": "external",
    "category": "observability",
    "label": "Fluentd (log collection)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-pagerduty",
@@ -9071,9 +6600,7 @@
    "group": "external",
    "category": "online-service",
    "label": "PagerDuty (incident alerts)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-jira",
@@ -9082,9 +6609,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Jira (work tracking)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-confluence",
@@ -9093,9 +6618,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Confluence (team docs)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-java",
@@ -9104,9 +6627,7 @@
    "group": "external",
    "category": "language",
    "label": "Java (language)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-go",
@@ -9115,9 +6636,7 @@
    "group": "external",
    "category": "language",
    "label": "Go (language)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-dotnet",
@@ -9126,9 +6645,7 @@
    "group": "external",
    "category": "framework",
    "label": ".NET (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-laravel",
@@ -9137,9 +6654,7 @@
    "group": "external",
    "category": "framework",
    "label": "Laravel (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-rails",
@@ -9148,9 +6663,7 @@
    "group": "external",
    "category": "framework",
    "label": "Ruby on Rails (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-drupal",
@@ -9159,9 +6672,7 @@
    "group": "external",
    "category": "cms",
    "label": "Drupal (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-strapi",
@@ -9170,9 +6681,7 @@
    "group": "external",
    "category": "cms",
    "label": "Strapi (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-shopify",
@@ -9181,9 +6690,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Shopify (e-commerce)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-vtex",
@@ -9192,9 +6699,7 @@
    "group": "external",
    "category": "online-service",
    "label": "VTEX (e-commerce)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-salesforce",
@@ -9203,9 +6708,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Salesforce (CRM)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-zendesk",
@@ -9214,9 +6717,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Zendesk (customer support)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-sap",
@@ -9225,9 +6726,7 @@
    "group": "external",
    "category": "online-service",
    "label": "SAP (ERP)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-airflow",
@@ -9236,9 +6735,7 @@
    "group": "external",
    "category": "observability",
    "label": "Apache Airflow (data pipelines)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-linux",
@@ -9247,9 +6744,7 @@
    "group": "external",
    "category": "language",
    "label": "Linux (operating system)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-php",
@@ -9258,9 +6753,7 @@
    "group": "external",
    "category": "language",
    "label": "PHP (language)",
-   "keywords": [
-    "language"
-   ]
+   "keywords": ["language"]
   },
   {
    "name": "az-contentful",
@@ -9269,9 +6762,7 @@
    "group": "external",
    "category": "cms",
    "label": "Contentful (content management)",
-   "keywords": [
-    "cms"
-   ]
+   "keywords": ["cms"]
   },
   {
    "name": "az-magento",
@@ -9280,9 +6771,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Adobe Commerce (Magento) (e-commerce)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-argo",
@@ -9291,9 +6780,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Argo (delivery on Kubernetes)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-envoy",
@@ -9302,9 +6789,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "Envoy (service proxy)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-new-relic",
@@ -9313,9 +6798,7 @@
    "group": "external",
    "category": "observability",
    "label": "New Relic (monitoring)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-opensearch",
@@ -9324,9 +6807,7 @@
    "group": "external",
    "category": "database",
    "label": "OpenSearch (search)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-sendgrid",
@@ -9335,9 +6816,7 @@
    "group": "external",
    "category": "online-service",
    "label": "SendGrid (email delivery)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-spring",
@@ -9346,9 +6825,7 @@
    "group": "external",
    "category": "framework",
    "label": "Spring (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-twilio",
@@ -9357,9 +6834,7 @@
    "group": "external",
    "category": "online-service",
    "label": "Twilio (messages and calls)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-hubspot",
@@ -9368,9 +6843,7 @@
    "group": "external",
    "category": "online-service",
    "label": "HubSpot (CRM and marketing)",
-   "keywords": [
-    "online service"
-   ]
+   "keywords": ["online service"]
   },
   {
    "name": "az-neo4j",
@@ -9379,9 +6852,7 @@
    "group": "external",
    "category": "database",
    "label": "Neo4j (graph database)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-django",
@@ -9390,9 +6861,7 @@
    "group": "external",
    "category": "framework",
    "label": "Django (framework)",
-   "keywords": [
-    "framework"
-   ]
+   "keywords": ["framework"]
   },
   {
    "name": "az-mqtt",
@@ -9401,9 +6870,7 @@
    "group": "external",
    "category": "developer-tool",
    "label": "MQTT (device messaging protocol)",
-   "keywords": [
-    "developer tool"
-   ]
+   "keywords": ["developer tool"]
   },
   {
    "name": "az-rancher",
@@ -9412,9 +6879,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Rancher (Kubernetes management)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-apache-spark",
@@ -9423,9 +6888,7 @@
    "group": "external",
    "category": "database",
    "label": "Apache Spark (data processing)",
-   "keywords": [
-    "database"
-   ]
+   "keywords": ["database"]
   },
   {
    "name": "az-apache-pulsar",
@@ -9434,9 +6897,7 @@
    "group": "external",
    "category": "observability",
    "label": "Apache Pulsar (messaging)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   },
   {
    "name": "az-linkerd",
@@ -9445,9 +6906,7 @@
    "group": "external",
    "category": "cloud",
    "label": "Linkerd (service mesh)",
-   "keywords": [
-    "cloud"
-   ]
+   "keywords": ["cloud"]
   },
   {
    "name": "az-apache-flink",
@@ -9456,9 +6915,7 @@
    "group": "external",
    "category": "observability",
    "label": "Apache Flink (stream processing)",
-   "keywords": [
-    "observability"
-   ]
+   "keywords": ["observability"]
   }
  ]
 }

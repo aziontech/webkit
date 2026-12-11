@@ -43,21 +43,5 @@
  ],
  "sfcFile": "blocks/create/create-deploy-drawer/create-deploy-drawer.vue",
  "guidelinesFile": "blocks/create/create-deploy-drawer/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/list-format.ts",
-  "lib/deploy-drawer-copy.ts",
-  "composables/use-project-card-copy.ts",
-  "parts/build-item.vue",
-  "parts/deploy-loading.vue",
-  "parts/deploy-resources-card.vue",
-  "parts/domain-group-item.vue",
-  "parts/environment-choices.vue",
-  "parts/impacted-projects.vue",
-  "parts/project-card.vue",
-  "parts/version-picker.vue",
-  "types.ts",
-  "parts/deploy-drawer-frame.vue",
-  "parts/project-media.vue"
- ]
+ "fileSources": ["sample.ts","lib/list-format.ts","lib/deploy-drawer-copy.ts","composables/use-project-card-copy.ts","parts/build-item.vue","parts/deploy-loading.vue","parts/deploy-resources-card.vue","parts/domain-group-item.vue","parts/environment-choices.vue","parts/impacted-projects.vue","parts/project-card.vue","parts/version-picker.vue","types.ts","parts/deploy-drawer-frame.vue","parts/project-media.vue"]
 }

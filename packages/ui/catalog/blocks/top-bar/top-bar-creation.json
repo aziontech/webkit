@@ -13,8 +13,5 @@
  ],
  "sfcFile": "blocks/top-bar/top-bar-creation/top-bar-creation.vue",
  "guidelinesFile": "blocks/top-bar/top-bar-creation/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "creation-copy.ts"
- ]
+ "fileSources": ["sample.ts","creation-copy.ts"]
 }

@@ -28,9 +28,5 @@
  ],
  "sfcFile": "blocks/create/create-resource-picker/create-resource-picker.vue",
  "guidelinesFile": "blocks/create/create-resource-picker/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "composables/use-paged-list.ts",
-  "resource-picker-copy.ts"
- ]
+ "fileSources": ["sample.ts","composables/use-paged-list.ts","resource-picker-copy.ts"]
 }

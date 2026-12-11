@@ -28,10 +28,7 @@
   {
    "name": "Settings",
    "summary": "A custom page set's settings, titled with its name, its Active tag and ID: five rows (404, 500, 502, 503 and 504) served from the site-assets connector, the 404 cached for 300 seconds and two codes answered as 503; Discard and Save appear only once a field changes.",
-   "products": [
-    "Custom Pages",
-    "Connectors"
-   ],
+   "products": ["Custom Pages","Connectors"],
    "file": "blocks/view/view-custom-pages/variants/settings.vue"
   },
   {
@@ -47,12 +44,5 @@
  ],
  "sfcFile": "blocks/view/view-custom-pages/view-custom-pages.vue",
  "guidelinesFile": "blocks/view/view-custom-pages/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/custom-page-resource.ts",
-  "lib/custom-pages-copy.ts",
-  "parts/custom-page-row-actions.vue",
-  "parts/custom-page-form.vue",
-  "parts/custom-page-entries-group.vue"
- ]
+ "fileSources": ["sample.ts","lib/custom-page-resource.ts","lib/custom-pages-copy.ts","parts/custom-page-row-actions.vue","parts/custom-page-form.vue","parts/custom-page-entries-group.vue"]
 }

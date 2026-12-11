@@ -8,8 +8,5 @@
  ],
  "sfcFile": "blocks/detail/detail-get-started/detail-get-started.vue",
  "guidelinesFile": "blocks/detail/detail-get-started/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "get-started-copy.ts"
- ]
+ "fileSources": ["sample.ts","get-started-copy.ts"]
 }

@@ -44,22 +44,8 @@
   }
  ],
  "purpose": "The analyst-recognition band: a section title over a framed strip of signed quotes — one per report, marked by the firm's logo — that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section — the site places it from a `{ _id: 'recognition-marquee-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `quote`, `tag` and `button`.",
- "useWhen": [
-  "Use RecognitionMarqueeSection only for a looping row of analyst or press quotes.",
-  "To list analyst reports and awards on a page that needs third-party proof."
- ],
- "avoidWhen": [
-  "For office photos → use `photo-marquee-section`.",
-  "For customer quotes → use `client-quotes-section`."
- ],
- "related": [
-  "`quote` — the signed card each recognition renders with.",
-  "`photo-marquee-section` — the sibling strip of pictures with the same loop."
- ],
- "bestPractices": [
-  "Five to eight items; the loop needs enough width to read as continuous.",
-  "Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.",
-  "Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).",
-  "Take each firm's logo from the Recognitions group, the analyst firms and review sites of the kit: `import { recognition } from '@aziontech/ui/assets/recognition-registry'`, then `logo` and `logoLight` from `recognition('gigaom')`, or import one file such as `@aziontech/ui/assets/gigaom-extended-color.svg`. The group is for the Azion team (Marketing › Recognitions) and stays out of the public Brand marks gallery; the G2 Leader and High Performer badge files are not in it yet, so sign a G2 recognition with the G2 logo."
- ]
+ "useWhen": ["Use RecognitionMarqueeSection only for a looping row of analyst or press quotes.","To list analyst reports and awards on a page that needs third-party proof."],
+ "avoidWhen": ["For office photos → use `photo-marquee-section`.","For customer quotes → use `client-quotes-section`."],
+ "related": ["`quote` — the signed card each recognition renders with.","`photo-marquee-section` — the sibling strip of pictures with the same loop."],
+ "bestPractices": ["Five to eight items; the loop needs enough width to read as continuous.","Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.","Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).","Take each firm's logo from the Recognitions group, the analyst firms and review sites of the kit: `import { recognition } from '@aziontech/ui/assets/recognition-registry'`, then `logo` and `logoLight` from `recognition('gigaom')`, or import one file such as `@aziontech/ui/assets/gigaom-extended-color.svg`. The group is for the Azion team (Marketing › Recognitions) and stays out of the public Brand marks gallery; the G2 Leader and High Performer badge files are not in it yet, so sign a G2 recognition with the G2 logo."]
 }

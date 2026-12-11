@@ -63,26 +63,8 @@
   }
  ],
  "purpose": "The controls row above a collection: a `PropertyFilter` that takes the free width, then Refresh, Download CSV and the `CollectionPreferences` cog, in that order. It binds the two `useCollection` bindings (`propertyFilterProps`, `preferencesProps`) and reports Refresh and Download as events, so the host decides what a refresh fetches and how the CSV is written (`DataTable`'s `exportCsv`, `exportItems`). It works in both modes of `useCollection`. In client mode every control acts on the whole list. In server mode the host says what the server cannot do, and the row shows the reduced control instead of dropping it: `downloadScope=\"page\"` labels Download \"Download this page as CSV\" (no `exportAll`, so only the loaded page is written), `downloadScope=\"none\"` keeps the button disabled and focusable with the reason, and `filterableKeys` takes the properties the server cannot filter out of the suggestions and names them in a note under the row. It never edits the query: a token already on such a property (from the URL or a default query) stays visible, so nothing the person set disappears without a word. It replaces the controls part four blocks copied (`view/view-table`, `view/view-connectors`, `view/view-custom-pages`, `edit/edit-variables`); `TableToolbar`, `TableRefreshButton` and `TableExportButton` stay the controls that sit inside a `DataTable` toolbar and read its context.",
- "useWhen": [
-  "The filter, refresh, download and preferences row above a table or card list driven by `useCollection`.",
-  "A list read from a paged API (server mode) that cannot export every match or filter every property, and must say so.",
-  "A console list page that needs the standard collection controls without wiring four components."
- ],
- "avoidWhen": [
-  "Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.",
-  "A list with one free-text search and no properties → use `table-search` or `search-input`.",
-  "A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly."
- ],
- "related": [
-  "`use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export).",
-  "`property-filter` — the filter field this row places first.",
-  "`collection-preferences` — the cog this row places last.",
-  "`table-export-button` — the export control for inside a `DataTable` toolbar.",
-  "`data-table` — the table this row usually sits above; its `exportCsv` writes the CSV on `download`."
- ],
- "bestPractices": [
-  "Name the filter after the list (`label=\"Filter connectors\"`): it is the placeholder and the accessible name.",
-  "In server mode, pass `downloadScope=\"page\"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters; never let a control promise what the server does not do.",
-  "Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again."
- ]
+ "useWhen": ["The filter, refresh, download and preferences row above a table or card list driven by `useCollection`.","A list read from a paged API (server mode) that cannot export every match or filter every property, and must say so.","A console list page that needs the standard collection controls without wiring four components."],
+ "avoidWhen": ["Controls inside a `DataTable` toolbar slot that read the table's context → use `table-toolbar` with `table-refresh-button` and `table-export-button`.","A list with one free-text search and no properties → use `table-search` or `search-input`.","A list with no saved preferences (no `useCollection`) → compose `property-filter` and the buttons directly."],
+ "related": ["`use-collection` — supplies `propertyFilterProps`, `preferencesProps`, `refresh` and `exportItems`; server mode is `fetch` (and `exportAll` for a full export).","`property-filter` — the filter field this row places first.","`collection-preferences` — the cog this row places last.","`table-export-button` — the export control for inside a `DataTable` toolbar.","`data-table` — the table this row usually sits above; its `exportCsv` writes the CSV on `download`."],
+ "bestPractices": ["Name the filter after the list (`label=\"Filter connectors\"`): it is the placeholder and the accessible name.","In server mode, pass `downloadScope=\"page\"` when the API has no `exportAll`, and `filterableKeys` with the properties the API filters; never let a control promise what the server does not do.","Set `disabled` while the first load runs or after it fails; Refresh stays enabled so the person can try again."]
 }

@@ -28,13 +28,5 @@
  ],
  "sfcFile": "blocks/view/view-ticket-inbox/view-ticket-inbox.vue",
  "guidelinesFile": "blocks/view/view-ticket-inbox/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/ticket-fields.ts",
-  "lib/ticket-inbox-copy.ts",
-  "parts/inbox-controls.vue",
-  "parts/ticket-bulk-actions.vue",
-  "parts/ticket-subject-cell.vue",
-  "parts/ticket-assignee-cell.vue"
- ]
+ "fileSources": ["sample.ts","lib/ticket-fields.ts","lib/ticket-inbox-copy.ts","parts/inbox-controls.vue","parts/ticket-bulk-actions.vue","parts/ticket-subject-cell.vue","parts/ticket-assignee-cell.vue"]
 }

@@ -1,6 +1,3 @@
 {
- "models": [
-  "activeKey",
-  "step"
- ]
+ "models": ["activeKey","step"]
 }

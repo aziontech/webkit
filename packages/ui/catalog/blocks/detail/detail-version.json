@@ -53,25 +53,19 @@
   {
    "name": "DeviceGroups",
    "summary": "The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.",
-   "products": [
-    "Applications"
-   ],
+   "products": ["Applications"],
    "file": "blocks/detail/detail-version/variants/device-groups.vue"
   },
   {
    "name": "CacheSettings",
    "summary": "The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.",
-   "products": [
-    "Cache"
-   ],
+   "products": ["Cache"],
    "file": "blocks/detail/detail-version/variants/cache-settings.vue"
   },
   {
    "name": "FunctionsInstances",
    "summary": "The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.",
-   "products": [
-    "Functions"
-   ],
+   "products": ["Functions"],
    "file": "blocks/detail/detail-version/variants/functions-instances.vue"
   },
   {
@@ -82,23 +76,5 @@
  ],
  "sfcFile": "blocks/detail/detail-version/detail-version.vue",
  "guidelinesFile": "blocks/detail/detail-version/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "detail-version-cache.ts",
-  "detail-version-states.ts",
-  "azion-version.ts",
-  "parts/creating-wire.vue",
-  "parts/environment-switcher.vue",
-  "parts/external-tab.vue",
-  "parts/revert-diff.vue",
-  "parts/settings-panel.vue",
-  "parts/version-load-state.vue",
-  "parts/version-phone-nav.vue",
-  "parts/version-bar.vue",
-  "parts/version-history.vue",
-  "parts/version-switcher.vue",
-  "parts/version-tab-bar.vue",
-  "composables/use-phone-width.ts",
-  "version-copy.ts"
- ]
+ "fileSources": ["sample.ts","detail-version-cache.ts","detail-version-states.ts","azion-version.ts","parts/creating-wire.vue","parts/environment-switcher.vue","parts/external-tab.vue","parts/revert-diff.vue","parts/settings-panel.vue","parts/version-load-state.vue","parts/version-phone-nav.vue","parts/version-bar.vue","parts/version-history.vue","parts/version-switcher.vue","parts/version-tab-bar.vue","composables/use-phone-width.ts","version-copy.ts"]
 }

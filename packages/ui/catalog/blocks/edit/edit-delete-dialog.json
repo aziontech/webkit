@@ -13,8 +13,5 @@
  ],
  "sfcFile": "blocks/edit/edit-delete-dialog/edit-delete-dialog.vue",
  "guidelinesFile": "blocks/edit/edit-delete-dialog/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "delete-dialog-copy.ts"
- ]
+ "fileSources": ["sample.ts","delete-dialog-copy.ts"]
 }

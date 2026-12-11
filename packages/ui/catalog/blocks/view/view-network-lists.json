@@ -38,13 +38,5 @@
  ],
  "sfcFile": "blocks/view/view-network-lists/view-network-lists.vue",
  "guidelinesFile": "blocks/view/view-network-lists/guidelines.md",
- "fileSources": [
-  "lib/network-list-table.ts",
-  "lib/network-lists-copy.ts",
-  "parts/delete-network-list-dialog.vue",
-  "parts/network-list-detail.vue",
-  "parts/network-list-row-actions.vue",
-  "parts/network-lists-empty.vue",
-  "sample.ts"
- ]
+ "fileSources": ["lib/network-list-table.ts","lib/network-lists-copy.ts","parts/delete-network-list-dialog.vue","parts/network-list-detail.vue","parts/network-list-row-actions.vue","parts/network-lists-empty.vue","sample.ts"]
 }

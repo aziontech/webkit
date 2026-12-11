@@ -33,13 +33,5 @@
  ],
  "sfcFile": "blocks/account/account-users/account-users.vue",
  "guidelinesFile": "blocks/account/account-users/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "account-users-format.ts",
-  "users-copy.ts",
-  "parts/invite-user-drawer.vue",
-  "parts/user-profile-dialog.vue",
-  "parts/user-role-dialog.vue",
-  "parts/users-table.vue"
- ]
+ "fileSources": ["sample.ts","account-users-format.ts","users-copy.ts","parts/invite-user-drawer.vue","parts/user-profile-dialog.vue","parts/user-role-dialog.vue","parts/users-table.vue"]
 }

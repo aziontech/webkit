@@ -18,14 +18,5 @@
  ],
  "sfcFile": "blocks/account/account-deployment-settings/account-deployment-settings.vue",
  "guidelinesFile": "blocks/account/account-deployment-settings/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "deployment-policies.ts",
-  "deployment-settings-copy.ts",
-  "parts/deployment-defaults-group.vue",
-  "parts/deployment-save-bar.vue",
-  "parts/deployment-services-group.vue",
-  "parts/deployment-setting-drawer.vue",
-  "parts/deployment-settings-table.vue"
- ]
+ "fileSources": ["sample.ts","deployment-policies.ts","deployment-settings-copy.ts","parts/deployment-defaults-group.vue","parts/deployment-save-bar.vue","parts/deployment-services-group.vue","parts/deployment-setting-drawer.vue","parts/deployment-settings-table.vue"]
 }

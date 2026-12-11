@@ -23,15 +23,5 @@
  ],
  "sfcFile": "blocks/account/account-hierarchy/account-hierarchy.vue",
  "guidelinesFile": "blocks/account/account-hierarchy/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "hierarchy-model.ts",
-  "hierarchy-copy.ts",
-  "parts/hierarchy-details.vue",
-  "parts/hierarchy-labels-dialog.vue",
-  "parts/hierarchy-move-dialog.vue",
-  "parts/hierarchy-resources-table.vue",
-  "parts/hierarchy-resources.vue",
-  "parts/hierarchy-toolbar.vue"
- ]
+ "fileSources": ["sample.ts","hierarchy-model.ts","hierarchy-copy.ts","parts/hierarchy-details.vue","parts/hierarchy-labels-dialog.vue","parts/hierarchy-move-dialog.vue","parts/hierarchy-resources-table.vue","parts/hierarchy-resources.vue","parts/hierarchy-toolbar.vue"]
 }

@@ -23,12 +23,5 @@
  ],
  "sfcFile": "blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-scan-results/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "parts/filter-select.vue",
-  "parts/held-flagged-card.vue",
-  "parts/submissions-table.vue",
-  "scan-results-config.ts",
-  "scan-results-copy.ts"
- ]
+ "fileSources": ["sample.ts","parts/filter-select.vue","parts/held-flagged-card.vue","parts/submissions-table.vue","scan-results-config.ts","scan-results-copy.ts"]
 }

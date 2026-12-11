@@ -28,16 +28,5 @@
  ],
  "sfcFile": "blocks/account/account-team-permissions/account-team-permissions.vue",
  "guidelinesFile": "blocks/account/account-team-permissions/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "parts/create-team-page.vue",
-  "parts/edit-team-page.vue",
-  "parts/team-form-header.vue",
-  "parts/team-leave-dialog.vue",
-  "parts/team-permissions-field.vue",
-  "parts/team-status-group.vue",
-  "composables/use-team-leave-guard.ts",
-  "lib/team-form.ts",
-  "lib/team-permissions-copy.ts"
- ]
+ "fileSources": ["sample.ts","parts/create-team-page.vue","parts/edit-team-page.vue","parts/team-form-header.vue","parts/team-leave-dialog.vue","parts/team-permissions-field.vue","parts/team-status-group.vue","composables/use-team-leave-guard.ts","lib/team-form.ts","lib/team-permissions-copy.ts"]
 }

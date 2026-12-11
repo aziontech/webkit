@@ -2,8 +2,5 @@
  "variants": [],
  "sfcFile": "blocks/shell/shell-site/shell-site.vue",
  "guidelinesFile": "blocks/shell/shell-site/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "site-copy.ts"
- ]
+ "fileSources": ["sample.ts","site-copy.ts"]
 }

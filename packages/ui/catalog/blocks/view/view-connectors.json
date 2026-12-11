@@ -28,19 +28,13 @@
   {
    "name": "Settings",
    "summary": "An HTTP connector's settings page, titled with its name, its Active tag and ID: three addresses (two primaries with weights 3 and 1, a backup on port 8443), the load balancer on with Least connections, HTTPS only under Connection; the type is locked, and Discard and Save appear only once a field changes.",
-   "products": [
-    "Connectors",
-    "Load Balancer"
-   ],
+   "products": ["Connectors","Load Balancer"],
    "file": "blocks/view/view-connectors/variants/settings.vue"
   },
   {
    "name": "StorageSettings",
    "summary": "An Object Storage connector's settings: the Origin band holds the bucket Select and the /public prefix in place of the addresses and the load balancer.",
-   "products": [
-    "Connectors",
-    "Object Storage"
-   ],
+   "products": ["Connectors","Object Storage"],
    "file": "blocks/view/view-connectors/variants/storage-settings.vue"
   },
   {
@@ -56,14 +50,5 @@
  ],
  "sfcFile": "blocks/view/view-connectors/view-connectors.vue",
  "guidelinesFile": "blocks/view/view-connectors/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/connectors-copy.ts",
-  "lib/connector-resource.ts",
-  "parts/connector-row-actions.vue",
-  "parts/connector-form.vue",
-  "parts/connector-general-group.vue",
-  "parts/connector-origin-group.vue",
-  "parts/connector-connection-group.vue"
- ]
+ "fileSources": ["sample.ts","lib/connectors-copy.ts","lib/connector-resource.ts","parts/connector-row-actions.vue","parts/connector-form.vue","parts/connector-general-group.vue","parts/connector-origin-group.vue","parts/connector-connection-group.vue"]
 }

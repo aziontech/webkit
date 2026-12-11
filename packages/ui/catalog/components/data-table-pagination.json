@@ -1,6 +1,3 @@
 {
- "models": [
-  "page",
-  "pageSize"
- ]
+ "models": ["page","pageSize"]
 }

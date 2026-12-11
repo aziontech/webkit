@@ -63,19 +63,5 @@
  ],
  "sfcFile": "blocks/view/view-query-editor/view-query-editor.vue",
  "guidelinesFile": "blocks/view/view-query-editor/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/sidebar-frame.ts",
-  "lib/query-editor-copy.ts",
-  "parts/editor-toolbar.vue",
-  "parts/history-sidebar.vue",
-  "parts/query-results.vue",
-  "parts/table-data-view.vue",
-  "parts/table-definition.vue",
-  "parts/tables-sidebar.vue",
-  "parts/templates-drawer.vue",
-  "types.ts",
-  "parts/no-tables-state.vue",
-  "composables/use-query-editor-deletes.ts"
- ]
+ "fileSources": ["sample.ts","lib/sidebar-frame.ts","lib/query-editor-copy.ts","parts/editor-toolbar.vue","parts/history-sidebar.vue","parts/query-results.vue","parts/table-data-view.vue","parts/table-definition.vue","parts/tables-sidebar.vue","parts/templates-drawer.vue","types.ts","parts/no-tables-state.vue","composables/use-query-editor-deletes.ts"]
 }

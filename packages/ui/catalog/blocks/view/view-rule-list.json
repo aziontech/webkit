@@ -3,9 +3,7 @@
   {
    "name": "Firewall",
    "summary": "A firewall's rules: one Request phase, five rules and no locked rule, so every rule moves; the page says rules run until one refuses the request.",
-   "products": [
-    "Firewall"
-   ],
+   "products": ["Firewall"],
    "file": "blocks/view/view-rule-list/variants/firewall.vue"
   },
   {
@@ -56,27 +54,5 @@
  ],
  "sfcFile": "blocks/view/view-rule-list/view-rule-list.vue",
  "guidelinesFile": "blocks/view/view-rule-list/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "azion-rules.ts",
-  "composables/use-behavior-drag.ts",
-  "composables/use-narrow-viewport.ts",
-  "composables/use-rule-behaviors.ts",
-  "composables/use-rule-builder-form.ts",
-  "composables/use-rule-editing.ts",
-  "composables/use-rule-list-announcement.ts",
-  "composables/use-rule-list-draft.ts",
-  "composables/use-rule-list-position.ts",
-  "composables/use-rule-list-reorder.ts",
-  "lib/rule-builder.ts",
-  "lib/rule-list.ts",
-  "lib/rule-list-copy.ts",
-  "parts/rule-behaviors-card.vue",
-  "parts/rule-builder-drawer.vue",
-  "parts/rule-criteria-editor.vue",
-  "parts/rule-move-cell.vue",
-  "parts/rule-phase-table.vue",
-  "parts/rule-review-dialog.vue",
-  "parts/rule-phases-card.vue"
- ]
+ "fileSources": ["sample.ts","azion-rules.ts","composables/use-behavior-drag.ts","composables/use-narrow-viewport.ts","composables/use-rule-behaviors.ts","composables/use-rule-builder-form.ts","composables/use-rule-editing.ts","composables/use-rule-list-announcement.ts","composables/use-rule-list-draft.ts","composables/use-rule-list-position.ts","composables/use-rule-list-reorder.ts","lib/rule-builder.ts","lib/rule-list.ts","lib/rule-list-copy.ts","parts/rule-behaviors-card.vue","parts/rule-builder-drawer.vue","parts/rule-criteria-editor.vue","parts/rule-move-cell.vue","parts/rule-phase-table.vue","parts/rule-review-dialog.vue","parts/rule-phases-card.vue"]
 }

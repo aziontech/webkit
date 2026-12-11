@@ -18,8 +18,5 @@
  ],
  "sfcFile": "blocks/detail/detail-domains-card/detail-domains-card.vue",
  "guidelinesFile": "blocks/detail/detail-domains-card/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "domains-card-copy.ts"
- ]
+ "fileSources": ["sample.ts","domains-card-copy.ts"]
 }

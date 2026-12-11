@@ -8,12 +8,5 @@
  ],
  "sfcFile": "blocks/create/create-deploy-success/create-deploy-success.vue",
  "guidelinesFile": "blocks/create/create-deploy-success/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/connect-paths.ts",
-  "lib/deploy-success-copy.ts",
-  "parts/connect-paths.vue",
-  "parts/deployment-card.vue",
-  "types.ts"
- ]
+ "fileSources": ["sample.ts","lib/connect-paths.ts","lib/deploy-success-copy.ts","parts/connect-paths.vue","parts/deployment-card.vue","types.ts"]
 }

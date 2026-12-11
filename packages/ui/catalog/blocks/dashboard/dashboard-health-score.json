@@ -23,10 +23,5 @@
  ],
  "sfcFile": "blocks/dashboard/dashboard-health-score/dashboard-health-score.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-health-score/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "health-score-copy.ts",
-  "parts/hourly-score-card.vue",
-  "parts/open-incidents-card.vue"
- ]
+ "fileSources": ["sample.ts","health-score-copy.ts","parts/hourly-score-card.vue","parts/open-incidents-card.vue"]
 }

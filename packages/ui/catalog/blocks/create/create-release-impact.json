@@ -28,13 +28,5 @@
  ],
  "sfcFile": "blocks/create/create-release-impact/create-release-impact.vue",
  "guidelinesFile": "blocks/create/create-release-impact/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "lib/release-impact.ts",
-  "lib/release-impact-copy.ts",
-  "parts/release-impact-panel.vue",
-  "parts/release-resource-card.vue",
-  "types.ts",
-  "parts/outcome-actions.vue"
- ]
+ "fileSources": ["sample.ts","lib/release-impact.ts","lib/release-impact-copy.ts","parts/release-impact-panel.vue","parts/release-resource-card.vue","types.ts","parts/outcome-actions.vue"]
 }

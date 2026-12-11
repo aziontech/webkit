@@ -35,16 +35,20 @@ function scoreRoute(catalog, route, expanded) {
   return Math.round(Math.max(0, ...blockScores) + words + phrase)
 }
 
-function card(route, score) {
+function card(catalog, index, route, score) {
   return {
     path: route.path,
     title: route.title,
     area: route.area,
     url: route.url,
-    blocks: route.blocks,
+    blocks: route.blocks.map((block) =>
+      catalog.blocks?.[block.id]?.guidelinesSummary
+        ? { ...block, guidelines: `blocks/${block.id}/guidelines.md` }
+        : block
+    ),
     files: route.files,
     tests: route.tests,
-    starter: route.starter,
+    starter: route.starter ?? index.starters?.[route.area],
     ...(score === undefined ? {} : { score })
   }
 }
@@ -58,14 +62,19 @@ export function searchDemos(catalog, query, { area } = {}) {
   const raw = String(query || '').trim()
   const head = { ok: true, available: true, query: raw, base: index.base, howToUse: HOW_TO_USE }
   if (wanted) head.area = wanted
-  if (!raw) return { ...head, count: routes.length, matches: routes.map((route) => card(route)) }
+  if (!raw)
+    return {
+      ...head,
+      count: routes.length,
+      matches: routes.map((route) => card(catalog, index, route))
+    }
   const expanded = expandQuery(raw)
   const matches = routes
     .map((route) => ({ route, score: scoreRoute(catalog, route, expanded) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.route.path.localeCompare(b.route.path))
     .slice(0, LIMIT)
-    .map((entry) => card(entry.route, entry.score))
+    .map((entry) => card(catalog, index, entry.route, entry.score))
   return {
     ...head,
     count: matches.length,

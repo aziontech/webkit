@@ -9,35 +9,24 @@
     "properties": {
      "type": {
       "type": "string",
-      "enum": [
-       "single",
-       "multiple"
-      ]
+      "enum": ["single","multiple"]
      },
      "collapsible": {
       "type": "boolean"
      },
      "size": {
       "type": "string",
-      "enum": [
-       "medium",
-       "large"
-      ]
+      "enum": ["medium","large"]
      },
      "iconPosition": {
       "type": "string",
-      "enum": [
-       "leading",
-       "trailing"
-      ]
+      "enum": ["leading","trailing"]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "AccordionItem"
-    ]
+    "components": ["AccordionItem"]
    }
   },
   "AccordionItem": {
@@ -54,16 +43,11 @@
       "type": "boolean"
      }
     },
-    "required": [
-     "value"
-    ],
+    "required": ["value"],
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "AccordionTrigger",
-     "AccordionContent"
-    ]
+    "components": ["AccordionTrigger","AccordionContent"]
    }
   },
   "AccordionTrigger": {
@@ -74,13 +58,7 @@
     "properties": {
      "headingLevel": {
       "type": "number",
-      "enum": [
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
+      "enum": [2,3,4,5,6]
      }
     },
     "additionalProperties": false
@@ -100,64 +78,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree"
-    ]
+    "components": ["text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree"]
    }
   },
   "Alert": {
@@ -168,19 +89,11 @@
     "properties": {
      "severity": {
       "type": "string",
-      "enum": [
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["info","success","warning","danger"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "title": {
       "type": "string",
@@ -207,28 +120,15 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "primary",
-       "secondary"
-      ]
+      "enum": ["primary","secondary"]
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["neutral","info","success","warning","danger"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      }
     },
     "additionalProperties": false
@@ -304,46 +204,17 @@
          "type": "number"
         }
        },
-       "required": [
-        "name",
-        "value"
-       ],
+       "required": ["name","value"],
        "additionalProperties": false
       }
      },
      "sort": {
       "type": "string",
-      "enum": [
-       "descending",
-       "ascending",
-       "none"
-      ]
+      "enum": ["descending","ascending","none"]
      },
      "color": {
-      "type": [
-       "number",
-       "string"
-      ],
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8,
-       "other",
-       "info",
-       "success",
-       "warning",
-       "danger",
-       "severity-critical",
-       "severity-high",
-       "severity-medium",
-       "severity-low",
-       "severity-info"
-      ]
+      "type": ["number","string"],
+      "enum": [1,2,3,4,5,6,7,8,"other","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
      },
      "error": {
       "type": "string",
@@ -378,22 +249,11 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "primary",
-       "secondary",
-       "outline",
-       "ghost",
-       "danger",
-       "link"
-      ]
+      "enum": ["primary","secondary","outline","ghost","danger","link"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "icon": {
       "type": "string",
@@ -402,10 +262,7 @@
      },
      "iconPosition": {
       "type": "string",
-      "enum": [
-       "leading",
-       "trailing"
-      ]
+      "enum": ["leading","trailing"]
      },
      "disabled": {
       "type": "boolean"
@@ -415,9 +272,7 @@
       "maxLength": 300
      }
     },
-    "required": [
-     "label"
-    ],
+    "required": ["label"],
     "additionalProperties": false
    },
    "children": "none",
@@ -440,64 +295,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree"
-    ]
+    "components": ["text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree"]
    }
   },
   "Chart": {
@@ -524,44 +322,15 @@
          "type": "array",
          "maxItems": 366,
          "items": {
-          "type": [
-           "number",
-           "null"
-          ]
+          "type": ["number","null"]
          }
         },
         "color": {
-         "type": [
-          "number",
-          "string"
-         ],
-         "enum": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          "other",
-          "info",
-          "success",
-          "warning",
-          "danger",
-          "severity-critical",
-          "severity-high",
-          "severity-medium",
-          "severity-low",
-          "severity-info"
-         ]
+         "type": ["number","string"],
+         "enum": [1,2,3,4,5,6,7,8,"other","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
         }
        },
-       "required": [
-        "id",
-        "name",
-        "values"
-       ],
+       "required": ["id","name","values"],
        "additionalProperties": false
       }
      },
@@ -569,26 +338,17 @@
       "type": "array",
       "maxItems": 366,
       "items": {
-       "type": [
-        "string",
-        "number"
-       ],
+       "type": ["string","number"],
        "maxLength": 300
       }
      },
      "orientation": {
       "type": "string",
-      "enum": [
-       "vertical",
-       "horizontal"
-      ]
+      "enum": ["vertical","horizontal"]
      },
      "labelScale": {
       "type": "string",
-      "enum": [
-       "category",
-       "linear"
-      ]
+      "enum": ["category","linear"]
      },
      "min": {
       "type": "number"
@@ -630,18 +390,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "ChartGrid",
-     "ChartAxis",
-     "ChartLine",
-     "ChartArea",
-     "ChartBar",
-     "ChartScatter",
-     "ChartReference",
-     "ChartCrosshair",
-     "ChartTooltip",
-     "ChartLegend"
-    ]
+    "components": ["ChartGrid","ChartAxis","ChartLine","ChartArea","ChartBar","ChartScatter","ChartReference","ChartCrosshair","ChartTooltip","ChartLegend"]
    },
    "capReasons": {
     "series.values": "a year of daily points is 366 values",
@@ -667,10 +416,7 @@
      },
      "curve": {
       "type": "string",
-      "enum": [
-       "linear",
-       "monotone"
-      ]
+      "enum": ["linear","monotone"]
      }
     },
     "additionalProperties": false
@@ -685,10 +431,7 @@
     "properties": {
      "type": {
       "type": "string",
-      "enum": [
-       "x",
-       "y"
-      ]
+      "enum": ["x","y"]
      },
      "ticks": {
       "type": "number",
@@ -696,9 +439,7 @@
       "maximum": 24
      }
     },
-    "required": [
-     "type"
-    ],
+    "required": ["type"],
     "additionalProperties": false
    },
    "children": "none"
@@ -725,10 +466,7 @@
      },
      "type": {
       "type": "string",
-      "enum": [
-       "default",
-       "histogram"
-      ]
+      "enum": ["default","histogram"]
      }
     },
     "additionalProperties": false
@@ -785,10 +523,7 @@
      },
      "curve": {
       "type": "string",
-      "enum": [
-       "linear",
-       "monotone"
-      ]
+      "enum": ["linear","monotone"]
      },
      "markers": {
       "type": "boolean"
@@ -819,18 +554,7 @@
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger",
-       "severity-critical",
-       "severity-high",
-       "severity-medium",
-       "severity-low",
-       "severity-info"
-      ]
+      "enum": ["neutral","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
      }
     },
     "additionalProperties": false
@@ -886,10 +610,7 @@
      },
      "type": {
       "type": "string",
-      "enum": [
-       "code",
-       "output"
-      ]
+      "enum": ["code","output"]
      },
      "title": {
       "type": "string",
@@ -906,10 +627,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      }
     },
     "additionalProperties": false
@@ -940,61 +658,25 @@
          "type": "array",
          "maxItems": 366,
          "items": {
-          "type": [
-           "number",
-           "null"
-          ]
+          "type": ["number","null"]
          }
         },
         "color": {
-         "type": [
-          "number",
-          "string"
-         ],
-         "enum": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          "other",
-          "info",
-          "success",
-          "warning",
-          "danger",
-          "severity-critical",
-          "severity-high",
-          "severity-medium",
-          "severity-low",
-          "severity-info"
-         ]
+         "type": ["number","string"],
+         "enum": [1,2,3,4,5,6,7,8,"other","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
         }
        },
-       "required": [
-        "id",
-        "name",
-        "values"
-       ],
+       "required": ["id","name","values"],
        "additionalProperties": false
       }
      },
      "type": {
       "type": "string",
-      "enum": [
-       "donut",
-       "pie"
-      ]
+      "enum": ["donut","pie"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "cap": {
       "type": "number",
@@ -1054,36 +736,21 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "bordered": {
       "type": "boolean"
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "danger"
-      ]
+      "enum": ["neutral","danger"]
      },
      "headingLevel": {
       "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
+      "enum": [1,2,3,4,5,6]
      }
     },
-    "required": [
-     "title"
-    ],
+    "required": ["title"],
     "additionalProperties": false
    },
    "children": "none"
@@ -1122,9 +789,7 @@
       "maxLength": 300
      }
     },
-    "required": [
-     "fileName"
-    ],
+    "required": ["fileName"],
     "additionalProperties": false
    },
    "children": "none"
@@ -1151,79 +816,7 @@
         },
         "type": {
          "type": "string",
-         "enum": [
-          "internet",
-          "user",
-          "employee",
-          "device",
-          "browser",
-          "sensor",
-          "vehicle",
-          "machine",
-          "store",
-          "partner",
-          "api-client",
-          "ai-agent",
-          "bot",
-          "attacker",
-          "tv",
-          "azion",
-          "provider",
-          "dns",
-          "firewall",
-          "waf",
-          "load-balancer",
-          "api-gateway",
-          "router",
-          "vpn",
-          "mobile-network",
-          "cloud",
-          "region",
-          "data-center",
-          "network",
-          "cluster",
-          "server",
-          "container",
-          "microservices",
-          "function",
-          "worker",
-          "managed-service",
-          "application",
-          "api",
-          "database",
-          "cache",
-          "warehouse",
-          "data-lake",
-          "storage",
-          "disk",
-          "backup",
-          "queue",
-          "stream",
-          "search",
-          "vector-database",
-          "ai-model",
-          "identity",
-          "identity-provider",
-          "secret",
-          "siem",
-          "vulnerability",
-          "monitoring",
-          "logs",
-          "alerting",
-          "pipeline",
-          "repository",
-          "registry",
-          "payment",
-          "email",
-          "crm",
-          "commerce",
-          "analytics",
-          "cms",
-          "saas",
-          "media",
-          "game",
-          "music"
-         ]
+         "enum": ["internet","user","employee","device","browser","sensor","vehicle","machine","store","partner","api-client","ai-agent","bot","attacker","tv","azion","provider","dns","firewall","waf","load-balancer","api-gateway","router","vpn","mobile-network","cloud","region","data-center","network","cluster","server","container","microservices","function","worker","managed-service","application","api","database","cache","warehouse","data-lake","storage","disk","backup","queue","stream","search","vector-database","ai-model","identity","identity-provider","secret","siem","vulnerability","monitoring","logs","alerting","pipeline","repository","registry","payment","email","crm","commerce","analytics","cms","saas","media","game","music"]
         },
         "group": {
          "type": "string",
@@ -1255,13 +848,7 @@
         },
         "severity": {
          "type": "string",
-         "enum": [
-          "neutral",
-          "info",
-          "success",
-          "warning",
-          "danger"
-         ]
+         "enum": ["neutral","info","success","warning","danger"]
         },
         "metrics": {
          "type": "array",
@@ -1278,10 +865,7 @@
             "maxLength": 300
            }
           },
-          "required": [
-           "label",
-           "value"
-          ],
+          "required": ["label","value"],
           "additionalProperties": false
          }
         },
@@ -1304,10 +888,7 @@
             "maxLength": 300
            }
           },
-          "required": [
-           "label",
-           "value"
-          ],
+          "required": ["label","value"],
           "additionalProperties": false
          }
         },
@@ -1321,9 +902,7 @@
          "type": "boolean"
         }
        },
-       "required": [
-        "id"
-       ],
+       "required": ["id"],
        "additionalProperties": false
       }
      },
@@ -1343,79 +922,7 @@
         },
         "type": {
          "type": "string",
-         "enum": [
-          "internet",
-          "user",
-          "employee",
-          "device",
-          "browser",
-          "sensor",
-          "vehicle",
-          "machine",
-          "store",
-          "partner",
-          "api-client",
-          "ai-agent",
-          "bot",
-          "attacker",
-          "tv",
-          "azion",
-          "provider",
-          "dns",
-          "firewall",
-          "waf",
-          "load-balancer",
-          "api-gateway",
-          "router",
-          "vpn",
-          "mobile-network",
-          "cloud",
-          "region",
-          "data-center",
-          "network",
-          "cluster",
-          "server",
-          "container",
-          "microservices",
-          "function",
-          "worker",
-          "managed-service",
-          "application",
-          "api",
-          "database",
-          "cache",
-          "warehouse",
-          "data-lake",
-          "storage",
-          "disk",
-          "backup",
-          "queue",
-          "stream",
-          "search",
-          "vector-database",
-          "ai-model",
-          "identity",
-          "identity-provider",
-          "secret",
-          "siem",
-          "vulnerability",
-          "monitoring",
-          "logs",
-          "alerting",
-          "pipeline",
-          "repository",
-          "registry",
-          "payment",
-          "email",
-          "crm",
-          "commerce",
-          "analytics",
-          "cms",
-          "saas",
-          "media",
-          "game",
-          "music"
-         ]
+         "enum": ["internet","user","employee","device","browser","sensor","vehicle","machine","store","partner","api-client","ai-agent","bot","attacker","tv","azion","provider","dns","firewall","waf","load-balancer","api-gateway","router","vpn","mobile-network","cloud","region","data-center","network","cluster","server","container","microservices","function","worker","managed-service","application","api","database","cache","warehouse","data-lake","storage","disk","backup","queue","stream","search","vector-database","ai-model","identity","identity-provider","secret","siem","vulnerability","monitoring","logs","alerting","pipeline","repository","registry","payment","email","crm","commerce","analytics","cms","saas","media","game","music"]
         },
         "icon": {
          "type": "string",
@@ -1430,10 +937,7 @@
          "type": "boolean"
         }
        },
-       "required": [
-        "id",
-        "title"
-       ],
+       "required": ["id","title"],
        "additionalProperties": false
       }
      },
@@ -1457,13 +961,7 @@
         },
         "severity": {
          "type": "string",
-         "enum": [
-          "neutral",
-          "info",
-          "success",
-          "warning",
-          "danger"
-         ]
+         "enum": ["neutral","info","success","warning","danger"]
         },
         "step": {
          "type": "number"
@@ -1472,10 +970,7 @@
          "type": "boolean"
         }
        },
-       "required": [
-        "from",
-        "to"
-       ],
+       "required": ["from","to"],
        "additionalProperties": false
       }
      },
@@ -1489,10 +984,7 @@
      },
      "align": {
       "type": "string",
-      "enum": [
-       "start",
-       "center"
-      ]
+      "enum": ["start","center"]
      },
      "uniform": {
       "type": "boolean"
@@ -1520,10 +1012,7 @@
     "type": "object",
     "properties": {
      "value": {
-      "type": [
-       "number",
-       "null"
-      ]
+      "type": ["number","null"]
      },
      "min": {
       "type": "number"
@@ -1546,38 +1035,20 @@
         },
         "severity": {
          "type": "string",
-         "enum": [
-          "neutral",
-          "info",
-          "success",
-          "warning",
-          "danger",
-          "severity-critical",
-          "severity-high",
-          "severity-medium",
-          "severity-low",
-          "severity-info"
-         ]
+         "enum": ["neutral","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
         },
         "label": {
          "type": "string",
          "maxLength": 500
         }
        },
-       "required": [
-        "value",
-        "severity"
-       ],
+       "required": ["value","severity"],
        "additionalProperties": false
       }
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "error": {
       "type": "string",
@@ -1630,9 +1101,7 @@
          "maxLength": 300
         }
        },
-       "required": [
-        "src"
-       ],
+       "required": ["src"],
        "additionalProperties": false
       }
      },
@@ -1661,19 +1130,11 @@
     "properties": {
      "variant": {
       "type": "string",
-      "enum": [
-       "stacked",
-       "split"
-      ]
+      "enum": ["stacked","split"]
      },
      "columns": {
       "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4
-      ]
+      "enum": [1,2,3,4]
      },
      "ariaLabel": {
       "type": "string",
@@ -1683,10 +1144,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "KeyValueListItem",
-     "KeyValueListGroup"
-    ]
+    "components": ["KeyValueListItem","KeyValueListGroup"]
    }
   },
   "KeyValueListGroup": {
@@ -1700,15 +1158,11 @@
       "maxLength": 500
      }
     },
-    "required": [
-     "label"
-    ],
+    "required": ["label"],
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "KeyValueListItem"
-    ]
+    "components": ["KeyValueListItem"]
    }
   },
   "KeyValueListItem": {
@@ -1722,29 +1176,11 @@
       "maxLength": 500
      }
     },
-    "required": [
-     "label"
-    ],
+    "required": ["label"],
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "Progress": {
@@ -1761,28 +1197,15 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "rounded",
-       "flat"
-      ]
+      "enum": ["rounded","flat"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["neutral","info","success","warning","danger"]
      }
     },
     "additionalProperties": false
@@ -1797,13 +1220,7 @@
     "properties": {
      "severity": {
       "type": "string",
-      "enum": [
-       "critical",
-       "high",
-       "medium",
-       "low",
-       "info"
-      ]
+      "enum": ["critical","high","medium","low","info"]
      },
      "label": {
       "type": "string",
@@ -1811,10 +1228,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      }
     },
     "additionalProperties": false
@@ -1831,53 +1245,20 @@
       "type": "array",
       "maxItems": 366,
       "items": {
-       "type": [
-        "number",
-        "null"
-       ]
+       "type": ["number","null"]
       }
      },
      "type": {
       "type": "string",
-      "enum": [
-       "area",
-       "line",
-       "bar"
-      ]
+      "enum": ["area","line","bar"]
      },
      "color": {
-      "type": [
-       "number",
-       "string"
-      ],
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6,
-       7,
-       8,
-       "other",
-       "info",
-       "success",
-       "warning",
-       "danger",
-       "severity-critical",
-       "severity-high",
-       "severity-medium",
-       "severity-low",
-       "severity-info"
-      ]
+      "type": ["number","string"],
+      "enum": [1,2,3,4,5,6,7,8,"other","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "fromZero": {
       "type": "boolean"
@@ -1905,27 +1286,18 @@
       "maxLength": 500
      },
      "value": {
-      "type": [
-       "number",
-       "null"
-      ]
+      "type": ["number","null"]
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "mono",
-       "sans"
-      ]
+      "enum": ["mono","sans"]
      },
      "unit": {
       "type": "string",
       "maxLength": 300
      },
      "delta": {
-      "type": [
-       "number",
-       "null"
-      ]
+      "type": ["number","null"]
      },
      "deltaLabel": {
       "type": "string",
@@ -1938,10 +1310,7 @@
       "type": "array",
       "maxItems": 366,
       "items": {
-       "type": [
-        "number",
-        "null"
-       ]
+       "type": ["number","null"]
       }
      },
      "error": {
@@ -1970,9 +1339,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "StatTile"
-    ]
+    "components": ["StatTile"]
    }
   },
   "StatusIndicator": {
@@ -1983,13 +1350,7 @@
     "properties": {
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["neutral","info","success","warning","danger"]
      },
      "label": {
       "type": "string",
@@ -2011,10 +1372,7 @@
      },
      "density": {
       "type": "string",
-      "enum": [
-       "comfortable",
-       "compact"
-      ]
+      "enum": ["comfortable","compact"]
      },
      "wrapLines": {
       "type": "boolean"
@@ -2035,11 +1393,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TableCaption",
-     "TableHeader",
-     "TableBody"
-    ]
+    "components": ["TableCaption","TableHeader","TableBody"]
    }
   },
   "TableBody": {
@@ -2051,9 +1405,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TableRow"
-    ]
+    "components": ["TableRow"]
    }
   },
   "TableCaption": {
@@ -2074,19 +1426,11 @@
     "properties": {
      "align": {
       "type": "string",
-      "enum": [
-       "start",
-       "center",
-       "end"
-      ]
+      "enum": ["start","center","end"]
      },
      "grow": {
       "type": "number",
-      "enum": [
-       1,
-       2,
-       3
-      ]
+      "enum": [1,2,3]
      },
      "principal": {
       "type": "boolean"
@@ -2095,23 +1439,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "TableHeadCell": {
@@ -2122,19 +1450,11 @@
     "properties": {
      "align": {
       "type": "string",
-      "enum": [
-       "start",
-       "center",
-       "end"
-      ]
+      "enum": ["start","center","end"]
      },
      "grow": {
       "type": "number",
-      "enum": [
-       1,
-       2,
-       3
-      ]
+      "enum": [1,2,3]
      },
      "principal": {
       "type": "boolean"
@@ -2152,18 +1472,13 @@
     "properties": {
      "density": {
       "type": "string",
-      "enum": [
-       "comfortable",
-       "compact"
-      ]
+      "enum": ["comfortable","compact"]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TableRow"
-    ]
+    "components": ["TableRow"]
    }
   },
   "TableRow": {
@@ -2175,10 +1490,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TableHeadCell",
-     "TableCell"
-    ]
+    "components": ["TableHeadCell","TableCell"]
    }
   },
   "Tag": {
@@ -2193,28 +1505,15 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "primary",
-       "accent",
-       "contrast"
-      ]
+      "enum": ["primary","accent","contrast"]
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["neutral","info","success","warning","danger"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "icon": {
       "type": "string",
@@ -2234,18 +1533,11 @@
     "properties": {
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "timeFormat": {
       "type": "string",
-      "enum": [
-       "relative",
-       "local",
-       "utc"
-      ]
+      "enum": ["relative","local","utc"]
      },
      "ariaLabel": {
       "type": "string",
@@ -2265,23 +1557,13 @@
      },
      "headingLevel": {
       "type": "number",
-      "enum": [
-       1,
-       2,
-       3,
-       4,
-       5,
-       6
-      ]
+      "enum": [1,2,3,4,5,6]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TimelineItem",
-     "TimelineGroup"
-    ]
+    "components": ["TimelineItem","TimelineGroup"]
    }
   },
   "TimelineGroup": {
@@ -2298,9 +1580,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TimelineItem"
-    ]
+    "components": ["TimelineItem"]
    }
   },
   "TimelineItem": {
@@ -2322,21 +1602,12 @@
       "maxLength": 300
      },
      "time": {
-      "type": [
-       "string",
-       "number"
-      ],
+      "type": ["string","number"],
       "maxLength": 300
      },
      "severity": {
       "type": "string",
-      "enum": [
-       "neutral",
-       "info",
-       "success",
-       "warning",
-       "danger"
-      ]
+      "enum": ["neutral","info","success","warning","danger"]
      },
      "icon": {
       "type": "string",
@@ -2366,21 +1637,14 @@
         },
         "severity": {
          "type": "string",
-         "enum": [
-          "info",
-          "success",
-          "warning",
-          "danger"
-         ]
+         "enum": ["info","success","warning","danger"]
         },
         "label": {
          "type": "string",
          "maxLength": 500
         }
        },
-       "required": [
-        "label"
-       ],
+       "required": ["label"],
        "additionalProperties": false
       }
      },
@@ -2426,34 +1690,19 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "circle",
-       "square"
-      ]
+      "enum": ["circle","square"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "pattern": {
       "type": "string",
-      "enum": [
-       "marble"
-      ]
+      "enum": ["marble"]
      },
      "presence": {
       "type": "string",
-      "enum": [
-       "online",
-       "away",
-       "busy",
-       "offline",
-       ""
-      ]
+      "enum": ["online","away","busy","offline",""]
      }
     },
     "additionalProperties": false
@@ -2486,9 +1735,7 @@
          "maxLength": 500
         }
        },
-       "required": [
-        "name"
-       ],
+       "required": ["name"],
        "additionalProperties": false
       }
      },
@@ -2499,18 +1746,11 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "orientation": {
       "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
+      "enum": ["horizontal","vertical"]
      },
      "ariaLabel": {
       "type": "string",
@@ -2533,26 +1773,17 @@
      },
      "columns": {
       "type": "number",
-      "enum": [
-       2,
-       3,
-       4
-      ]
+      "enum": [2,3,4]
      },
      "mobileColumns": {
       "type": "number",
-      "enum": [
-       1,
-       2
-      ]
+      "enum": [1,2]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "BentoGridCell"
-    ]
+    "components": ["BentoGridCell"]
    }
   },
   "BentoGridCell": {
@@ -2563,28 +1794,15 @@
     "properties": {
      "span": {
       "type": "string",
-      "enum": [
-       "1",
-       "2",
-       "3",
-       "4",
-       "full"
-      ]
+      "enum": ["1","2","3","4","full"]
      },
      "rows": {
       "type": "string",
-      "enum": [
-       "1",
-       "2"
-      ]
+      "enum": ["1","2"]
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "surface",
-       "canvas",
-       "none"
-      ]
+      "enum": ["surface","canvas","none"]
      },
      "padded": {
       "type": "boolean"
@@ -2593,65 +1811,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree",
-     "Card"
-    ]
+    "components": ["text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree","Card"]
    }
   },
   "CardGrid": {
@@ -2662,106 +1822,29 @@
     "properties": {
      "variant": {
       "type": "string",
-      "enum": [
-       "gap",
-       "divider",
-       "frame"
-      ]
+      "enum": ["gap","divider","frame"]
      },
      "columns": {
       "type": "number",
-      "enum": [
-       2,
-       3,
-       4,
-       5
-      ]
+      "enum": [2,3,4,5]
      },
      "mobileColumns": {
       "type": "number",
-      "enum": [
-       1,
-       2
-      ]
+      "enum": [1,2]
      },
      "dividerColor": {
       "type": "string",
-      "enum": [
-       "default",
-       "muted"
-      ]
+      "enum": ["default","muted"]
      },
      "layout": {
       "type": "string",
-      "enum": [
-       "balanced",
-       "fixed"
-      ]
+      "enum": ["balanced","fixed"]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "CardGridCell",
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree",
-     "Card"
-    ]
+    "components": ["CardGridCell","text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree","Card"]
    }
   },
   "CardGridCell": {
@@ -2772,11 +1855,7 @@
     "properties": {
      "variant": {
       "type": "string",
-      "enum": [
-       "surface",
-       "canvas",
-       "none"
-      ]
+      "enum": ["surface","canvas","none"]
      },
      "padded": {
       "type": "boolean"
@@ -2785,65 +1864,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree",
-     "Card"
-    ]
+    "components": ["text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree","Card"]
    }
   },
   "CopyButton": {
@@ -2866,21 +1887,11 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "primary",
-       "secondary",
-       "outline",
-       "ghost",
-       "danger"
-      ]
+      "enum": ["primary","secondary","outline","ghost","danger"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "disabled": {
       "type": "boolean"
@@ -2891,9 +1902,7 @@
       "pattern": "^$|^az az-[a-z0-9-]+$"
      }
     },
-    "required": [
-     "value"
-    ],
+    "required": ["value"],
     "additionalProperties": false
    },
    "children": "none"
@@ -2914,18 +1923,13 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "wrapLines": {
       "type": "boolean"
      }
     },
-    "required": [
-     "value"
-    ],
+    "required": ["value"],
     "additionalProperties": false
    },
    "children": "none"
@@ -2950,11 +1954,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      }
     },
     "additionalProperties": false
@@ -2972,12 +1972,7 @@
      },
      "prefix": {
       "type": "string",
-      "enum": [
-       "",
-       "//",
-       "<>",
-       "</>"
-      ]
+      "enum": ["","//","<>","</>"]
      }
     },
     "additionalProperties": false
@@ -2992,32 +1987,17 @@
     "properties": {
      "variant": {
       "type": "string",
-      "enum": [
-       "default",
-       "outline",
-       "muted",
-       "inline",
-       "option"
-      ]
+      "enum": ["default","outline","muted","inline","option"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "ItemHeader",
-     "ItemMedia",
-     "ItemContent",
-     "ItemActions",
-     "ItemFooter"
-    ]
+    "components": ["ItemHeader","ItemMedia","ItemContent","ItemActions","ItemFooter"]
    }
   },
   "ItemActions": {
@@ -3029,15 +2009,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "Button",
-     "CopyButton",
-     "Link",
-     "Tag",
-     "Badge",
-     "StatusIndicator",
-     "StatusCode"
-    ]
+    "components": ["Button","CopyButton","Link","Tag","Badge","StatusIndicator","StatusCode"]
    }
   },
   "ItemContent": {
@@ -3049,10 +2021,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "ItemTitle",
-     "ItemDescription"
-    ]
+    "components": ["ItemTitle","ItemDescription"]
    }
   },
   "ItemDescription": {
@@ -3064,23 +2033,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "ItemFooter": {
@@ -3092,23 +2045,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "ItemGroup": {
@@ -3120,9 +2057,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "Item"
-    ]
+    "components": ["Item"]
    }
   },
   "ItemHeader": {
@@ -3134,23 +2069,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "ItemList": {
@@ -3162,9 +2081,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "Item"
-    ]
+    "components": ["Item"]
    }
   },
   "ItemMedia": {
@@ -3176,12 +2093,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "Avatar",
-     "ThirdPartyLogo",
-     "PaymentBrand",
-     "OutcomeIcon"
-    ]
+    "components": ["Avatar","ThirdPartyLogo","PaymentBrand","OutcomeIcon"]
    }
   },
   "ItemTitle": {
@@ -3193,23 +2105,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Tag",
-     "Badge",
-     "SeverityTag",
-     "StatusIndicator",
-     "Avatar",
-     "CopyText",
-     "CurrencyAmount",
-     "Kbd",
-     "Link",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "StatusCode",
-     "Timestamp"
-    ]
+    "components": ["text","Tag","Badge","SeverityTag","StatusIndicator","Avatar","CopyText","CurrencyAmount","Kbd","Link","OutcomeIcon","PaymentBrand","PriorityTag","StatusCode","Timestamp"]
    }
   },
   "Kbd": {
@@ -3232,30 +2128,11 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "keyName": {
       "type": "string",
-      "enum": [
-       "",
-       "ctrl",
-       "alt",
-       "shift",
-       "escape",
-       "enter",
-       "space",
-       "tab",
-       "backspace",
-       "delete",
-       "return",
-       "arrowUp",
-       "arrowDown",
-       "arrowLeft",
-       "arrowRight"
-      ]
+      "enum": ["","ctrl","alt","shift","escape","enter","space","tab","backspace","delete","return","arrowUp","arrowDown","arrowLeft","arrowRight"]
      },
      "keys": {
       "type": "array",
@@ -3267,10 +2144,7 @@
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "combined",
-       "separate"
-      ]
+      "enum": ["combined","separate"]
      }
     },
     "additionalProperties": false
@@ -3285,12 +2159,7 @@
     "properties": {
      "timestampFormat": {
       "type": "string",
-      "enum": [
-       "relative",
-       "local",
-       "utc",
-       "time"
-      ]
+      "enum": ["relative","local","utc","time"]
      },
      "loading": {
       "type": "boolean"
@@ -3303,10 +2172,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "MessageThreadItem",
-     "MessageThreadGroup"
-    ]
+    "components": ["MessageThreadItem","MessageThreadGroup"]
    }
   },
   "MessageThreadGroup": {
@@ -3324,9 +2190,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "MessageThreadItem"
-    ]
+    "components": ["MessageThreadItem"]
    }
   },
   "MessageThreadItem": {
@@ -3337,11 +2201,7 @@
     "properties": {
      "type": {
       "type": "string",
-      "enum": [
-       "reply",
-       "note",
-       "event"
-      ]
+      "enum": ["reply","note","event"]
      },
      "author": {
       "type": "string",
@@ -3354,26 +2214,14 @@
      },
      "from": {
       "type": "string",
-      "enum": [
-       "customer",
-       "agent"
-      ]
+      "enum": ["customer","agent"]
      },
      "channel": {
       "type": "string",
-      "enum": [
-       "email",
-       "chat",
-       "phone",
-       "web",
-       "api"
-      ]
+      "enum": ["email","chat","phone","web","api"]
      },
      "timestamp": {
-      "type": [
-       "string",
-       "number"
-      ],
+      "type": ["string","number"],
       "maxLength": 300
      },
      "to": {
@@ -3405,20 +2253,11 @@
     "properties": {
      "severity": {
       "type": "string",
-      "enum": [
-       "success",
-       "danger",
-       "warning",
-       "neutral"
-      ]
+      "enum": ["success","danger","warning","neutral"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "ariaLabel": {
       "type": "string",
@@ -3441,10 +2280,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      },
      "ariaLabel": {
       "type": "string",
@@ -3466,13 +2302,7 @@
     "properties": {
      "priority": {
       "type": "string",
-      "enum": [
-       "urgent",
-       "high",
-       "medium",
-       "low",
-       "none"
-      ]
+      "enum": ["urgent","high","medium","low","none"]
      },
      "label": {
       "type": "string",
@@ -3480,10 +2310,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      }
     },
     "additionalProperties": false
@@ -3498,10 +2325,7 @@
     "properties": {
      "orientation": {
       "type": "string",
-      "enum": [
-       "horizontal",
-       "vertical"
-      ]
+      "enum": ["horizontal","vertical"]
      },
      "label": {
       "type": "string",
@@ -3522,10 +2346,7 @@
     "type": "object",
     "properties": {
      "code": {
-      "type": [
-       "number",
-       "string"
-      ],
+      "type": ["number","string"],
       "maxLength": 10
      },
      "method": {
@@ -3534,10 +2355,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium"
-      ]
+      "enum": ["small","medium"]
      }
     },
     "additionalProperties": false
@@ -3556,20 +2374,11 @@
      },
      "artwork": {
       "type": "string",
-      "enum": [
-       "color",
-       "light",
-       "dark"
-      ]
+      "enum": ["color","light","dark"]
      },
      "variant": {
       "type": "string",
-      "enum": [
-       "color",
-       "monochrome",
-       "current",
-       "knockout"
-      ]
+      "enum": ["color","monochrome","current","knockout"]
      },
      "ariaLabel": {
       "type": "string",
@@ -3577,19 +2386,13 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "decorative": {
       "type": "boolean"
      }
     },
-    "required": [
-     "name"
-    ],
+    "required": ["name"],
     "additionalProperties": false
    },
    "children": "none"
@@ -3601,20 +2404,12 @@
     "type": "object",
     "properties": {
      "value": {
-      "type": [
-       "string",
-       "number"
-      ],
+      "type": ["string","number"],
       "maxLength": 300
      },
      "format": {
       "type": "string",
-      "enum": [
-       "relative",
-       "local",
-       "utc",
-       "time"
-      ]
+      "enum": ["relative","local","utc","time"]
      },
      "timeZone": {
       "type": "string",
@@ -3632,21 +2427,14 @@
     "type": "object",
     "properties": {
      "defaultValue": {
-      "type": [
-       "string",
-       "number",
-       "null"
-      ],
+      "type": ["string","number","null"],
       "maxLength": 300
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TabsList",
-     "TabsContent"
-    ]
+    "components": ["TabsList","TabsContent"]
    }
   },
   "TabsList": {
@@ -3657,18 +2445,13 @@
     "properties": {
      "align": {
       "type": "string",
-      "enum": [
-       "start",
-       "center"
-      ]
+      "enum": ["start","center"]
      }
     },
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "TabsTrigger"
-    ]
+    "components": ["TabsTrigger"]
    }
   },
   "TabsTrigger": {
@@ -3678,10 +2461,7 @@
     "type": "object",
     "properties": {
      "value": {
-      "type": [
-       "string",
-       "number"
-      ],
+      "type": ["string","number"],
       "maxLength": 300
      },
      "label": {
@@ -3692,10 +2472,7 @@
       "type": "boolean"
      }
     },
-    "required": [
-     "value",
-     "label"
-    ],
+    "required": ["value","label"],
     "additionalProperties": false
    },
    "children": "none"
@@ -3707,78 +2484,15 @@
     "type": "object",
     "properties": {
      "value": {
-      "type": [
-       "string",
-       "number"
-      ],
+      "type": ["string","number"],
       "maxLength": 300
      }
     },
-    "required": [
-     "value"
-    ],
+    "required": ["value"],
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "text",
-     "Alert",
-     "AudioPlayer",
-     "BarList",
-     "Badge",
-     "Button",
-     "Chart",
-     "CodeBlock",
-     "DonutChart",
-     "EmptyState",
-     "FilePreview",
-     "FlowDiagram",
-     "GaugeChart",
-     "ImageGallery",
-     "KeyValueList",
-     "Progress",
-     "SeverityTag",
-     "SparkChart",
-     "StatTile",
-     "StatTileGroup",
-     "StatusIndicator",
-     "Table",
-     "Tag",
-     "Timeline",
-     "Tracker",
-     "VideoPlayer",
-     "Avatar",
-     "AvatarGroup",
-     "BentoGrid",
-     "CardGrid",
-     "ChartCard",
-     "ContributionGraph",
-     "CopyButton",
-     "CopyText",
-     "CurrencyAmount",
-     "Eyebrow",
-     "IntegrationCard",
-     "ItemGroup",
-     "ItemList",
-     "Kbd",
-     "Link",
-     "LogViewer",
-     "MapChart",
-     "MessageThread",
-     "OutcomeIcon",
-     "PaymentBrand",
-     "PriorityTag",
-     "QrCode",
-     "Separator",
-     "StatusCode",
-     "Stepper",
-     "Tabs",
-     "ThirdPartyLogo",
-     "Timestamp",
-     "Trace",
-     "Tree",
-     "Card"
-    ]
+    "components": ["text","Alert","AudioPlayer","BarList","Badge","Button","Chart","CodeBlock","DonutChart","EmptyState","FilePreview","FlowDiagram","GaugeChart","ImageGallery","KeyValueList","Progress","SeverityTag","SparkChart","StatTile","StatTileGroup","StatusIndicator","Table","Tag","Timeline","Tracker","VideoPlayer","Avatar","AvatarGroup","BentoGrid","CardGrid","ChartCard","ContributionGraph","CopyButton","CopyText","CurrencyAmount","Eyebrow","IntegrationCard","ItemGroup","ItemList","Kbd","Link","LogViewer","MapChart","MessageThread","OutcomeIcon","PaymentBrand","PriorityTag","QrCode","Separator","StatusCode","Stepper","Tabs","ThirdPartyLogo","Timestamp","Trace","Tree","Card"]
    }
   },
   "Stepper": {
@@ -3799,9 +2513,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "StepperStep"
-    ]
+    "components": ["StepperStep"]
    }
   },
   "StepperStep": {
@@ -3824,12 +2536,7 @@
      },
      "status": {
       "type": "string",
-      "enum": [
-       "pending",
-       "running",
-       "success",
-       "error"
-      ]
+      "enum": ["pending","running","success","error"]
      },
      "disabled": {
       "type": "boolean"
@@ -3950,34 +2657,22 @@
                   "type": "boolean"
                  }
                 },
-                "required": [
-                 "id",
-                 "label"
-                ],
+                "required": ["id","label"],
                 "additionalProperties": false
                }
               }
              },
-             "required": [
-              "id",
-              "label"
-             ],
+             "required": ["id","label"],
              "additionalProperties": false
             }
            }
           },
-          "required": [
-           "id",
-           "label"
-          ],
+          "required": ["id","label"],
           "additionalProperties": false
          }
         }
        },
-       "required": [
-        "id",
-        "label"
-       ],
+       "required": ["id","label"],
        "additionalProperties": false
       }
      },
@@ -3990,11 +2685,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "emptyTitle": {
       "type": "string",
@@ -4054,11 +2745,7 @@
         },
         "status": {
          "type": "string",
-         "enum": [
-          "success",
-          "error",
-          "running"
-         ]
+         "enum": ["success","error","running"]
         },
         "message": {
          "type": "string",
@@ -4078,20 +2765,12 @@
             "maxLength": 300
            }
           },
-          "required": [
-           "at",
-           "name"
-          ],
+          "required": ["at","name"],
           "additionalProperties": false
          }
         }
        },
-       "required": [
-        "id",
-        "name",
-        "start",
-        "duration"
-       ],
+       "required": ["id","name","start","duration"],
        "additionalProperties": false
       }
      },
@@ -4142,12 +2821,7 @@
         },
         "type": {
          "type": "string",
-         "enum": [
-          "text",
-          "folder",
-          "framework-version",
-          "success"
-         ]
+         "enum": ["text","folder","framework-version","success"]
         },
         "message": {
          "type": "string",
@@ -4171,20 +2845,10 @@
         },
         "level": {
          "type": "string",
-         "enum": [
-          "debug",
-          "info",
-          "warn",
-          "error"
-         ]
+         "enum": ["debug","info","warn","error"]
         }
        },
-       "required": [
-        "id",
-        "time",
-        "type",
-        "message"
-       ],
+       "required": ["id","time","type","message"],
        "additionalProperties": false
       }
      },
@@ -4227,23 +2891,14 @@
         },
         "level": {
          "type": "number",
-         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4
-         ]
+         "enum": [0,1,2,3,4]
         },
         "label": {
          "type": "string",
          "maxLength": 500
         }
        },
-       "required": [
-        "date",
-        "count"
-       ],
+       "required": ["date","count"],
        "additionalProperties": false
       }
      },
@@ -4295,20 +2950,14 @@
          "maxLength": 300
         },
         "value": {
-         "type": [
-          "number",
-          "null"
-         ]
+         "type": ["number","null"]
         },
         "name": {
          "type": "string",
          "maxLength": 300
         }
        },
-       "required": [
-        "id",
-        "value"
-       ],
+       "required": ["id","value"],
        "additionalProperties": false
       }
      },
@@ -4336,62 +2985,21 @@
          "type": "number"
         },
         "color": {
-         "type": [
-          "number",
-          "string"
-         ],
-         "enum": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          "other",
-          "info",
-          "success",
-          "warning",
-          "danger",
-          "severity-critical",
-          "severity-high",
-          "severity-medium",
-          "severity-low",
-          "severity-info"
-         ]
+         "type": ["number","string"],
+         "enum": [1,2,3,4,5,6,7,8,"other","info","success","warning","danger","severity-critical","severity-high","severity-medium","severity-low","severity-info"]
         }
        },
-       "required": [
-        "id",
-        "name",
-        "lat",
-        "lon",
-        "value"
-       ],
+       "required": ["id","name","lat","lon","value"],
        "additionalProperties": false
       }
      },
      "view": {
       "type": "string",
-      "enum": [
-       "world",
-       "americas",
-       "north-america",
-       "south-america",
-       "europe",
-       "africa",
-       "asia",
-       "oceania"
-      ]
+      "enum": ["world","americas","north-america","south-america","europe","africa","asia","oceania"]
      },
      "valueFormat": {
       "type": "string",
-      "enum": [
-       "number",
-       "percent",
-       "bytes"
-      ]
+      "enum": ["number","percent","bytes"]
      },
      "loading": {
       "type": "boolean"
@@ -4434,17 +3042,7 @@
     "additionalProperties": false
    },
    "children": {
-    "components": [
-     "Chart",
-     "BarList",
-     "ContributionGraph",
-     "DonutChart",
-     "GaugeChart",
-     "MapChart",
-     "SparkChart",
-     "StatTile",
-     "Tracker"
-    ]
+    "components": ["Chart","BarList","ContributionGraph","DonutChart","GaugeChart","MapChart","SparkChart","StatTile","Tracker"]
    }
   },
   "Link": {
@@ -4459,11 +3057,7 @@
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      },
      "disabled": {
       "type": "boolean"
@@ -4477,9 +3071,7 @@
       "type": "boolean"
      }
     },
-    "required": [
-     "label"
-    ],
+    "required": ["label"],
     "additionalProperties": false
    },
    "children": "none",
@@ -4502,25 +3094,14 @@
      },
      "errorCorrection": {
       "type": "string",
-      "enum": [
-       "L",
-       "M",
-       "Q",
-       "H"
-      ]
+      "enum": ["L","M","Q","H"]
      },
      "size": {
       "type": "string",
-      "enum": [
-       "small",
-       "medium",
-       "large"
-      ]
+      "enum": ["small","medium","large"]
      }
     },
-    "required": [
-     "value"
-    ],
+    "required": ["value"],
     "additionalProperties": false
    },
    "children": "none"
@@ -4564,26 +3145,14 @@
         },
         "variant": {
          "type": "string",
-         "enum": [
-          "primary",
-          "accent",
-          "contrast"
-         ]
+         "enum": ["primary","accent","contrast"]
         },
         "severity": {
          "type": "string",
-         "enum": [
-          "neutral",
-          "info",
-          "success",
-          "warning",
-          "danger"
-         ]
+         "enum": ["neutral","info","success","warning","danger"]
         }
        },
-       "required": [
-        "label"
-       ],
+       "required": ["label"],
        "additionalProperties": false
       }
      },
@@ -4594,9 +3163,7 @@
       "type": "boolean"
      }
     },
-    "required": [
-     "title"
-    ],
+    "required": ["title"],
     "additionalProperties": false
    },
    "children": "none",
@@ -4645,22 +3212,13 @@
          "type": "boolean"
         }
        },
-       "required": [
-        "src",
-        "srclang",
-        "label"
-       ],
+       "required": ["src","srclang","label"],
        "additionalProperties": false
       }
      },
      "status": {
       "type": "string",
-      "enum": [
-       "pending",
-       "running",
-       "success",
-       "error"
-      ]
+      "enum": ["pending","running","success","error"]
      },
      "progress": {
       "type": "number",

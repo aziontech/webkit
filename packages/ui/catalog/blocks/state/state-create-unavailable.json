@@ -8,8 +8,5 @@
  ],
  "sfcFile": "blocks/state/state-create-unavailable/state-create-unavailable.vue",
  "guidelinesFile": "blocks/state/state-create-unavailable/guidelines.md",
- "fileSources": [
-  "create-unavailable-copy.ts",
-  "parts/create-unavailable-cli.vue"
- ]
+ "fileSources": ["create-unavailable-copy.ts","parts/create-unavailable-cli.vue"]
 }

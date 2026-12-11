@@ -33,10 +33,5 @@
  ],
  "sfcFile": "blocks/state/state-page-skeleton/state-page-skeleton.vue",
  "guidelinesFile": "blocks/state/state-page-skeleton/guidelines.md",
- "fileSources": [
-  "parts/session-fields.vue",
-  "parts/session-header.vue",
-  "parts/session-wire.vue",
-  "page-skeleton-copy.ts"
- ]
+ "fileSources": ["parts/session-fields.vue","parts/session-header.vue","parts/session-wire.vue","page-skeleton-copy.ts"]
 }

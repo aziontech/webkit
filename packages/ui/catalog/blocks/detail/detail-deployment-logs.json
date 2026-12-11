@@ -48,8 +48,5 @@
  ],
  "sfcFile": "blocks/detail/detail-deployment-logs/detail-deployment-logs.vue",
  "guidelinesFile": "blocks/detail/detail-deployment-logs/guidelines.md",
- "fileSources": [
-  "sample.ts",
-  "deployment-logs-copy.ts"
- ]
+ "fileSources": ["sample.ts","deployment-logs-copy.ts","deployment-details.ts"]
 }

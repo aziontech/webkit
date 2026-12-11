@@ -13,10 +13,5 @@
  ],
  "sfcFile": "blocks/state/state-first-use/state-first-use.vue",
  "guidelinesFile": "blocks/state/state-first-use/guidelines.md",
- "fileSources": [
-  "parts/first-use-loading.vue",
-  "parts/first-use-methods.vue",
-  "parts/first-use-promos.vue",
-  "first-use-copy.ts"
- ]
+ "fileSources": ["parts/first-use-loading.vue","parts/first-use-methods.vue","parts/first-use-promos.vue","first-use-copy.ts"]
 }

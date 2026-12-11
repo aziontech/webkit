@@ -1,6 +1,3 @@
 {
- "models": [
-  "basis",
-  "open"
- ]
+ "models": ["basis","open"]
 }

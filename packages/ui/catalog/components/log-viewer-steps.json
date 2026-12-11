@@ -1,6 +1,3 @@
 {
- "models": [
-  "view",
-  "openStep"
- ]
+ "models": ["view","openStep"]
 }
