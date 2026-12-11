@@ -943,6 +943,12 @@ Tailwind, or a page that shows every logo, imports the whole set:
 The brand mark `workers-cloudflare` (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`,
 `HeroSection` `carouselMarks`) is `cloudflare-workers`; rename the string by hand.
 
+The brand-mark name `zoop` is removed: Zoop is an Azion client, not a partner or an integration, so
+it has no mark or text wordmark. Where a `Marquee` `marks`, `QuoteTabs` `mark` or
+`ClientQuotesSection` `mark` named `zoop`, use the client logo instead
+(`import zoop from '@aziontech/ui/assets/zoop-extended-color.svg'`, then `logo: zoop` with
+`clientName: 'Zoop'`), or drop it from a row of partner marks. Rename it by hand.
+
 The RTL mirror of `@aziontech/ui/styles` targets the `az` names (`az-chevron-left`,
 `az-arrow-right`, `az-log-out`, …).
 

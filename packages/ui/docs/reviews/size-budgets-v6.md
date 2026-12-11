@@ -5991,3 +5991,9 @@ Budget-raise: site-footer-section 50.2 KB → 50.4 KB (measured 50.33 KB), site-
 Budget-raise: console-application-scene 126.45 KB → 127.05 KB (measured 127.00 KB): its deployments table renders TableCellStatus, now a StatusIndicator with its spinner and locale fallback label (F12-CC-7), and its settings drawer's Select carries the panel style writer (F12-LP-3) and the Cmd Enter pass-through (F12-PV-2).
 
 Budget-raise: code-editor 13.45 KB → 13.55 KB (measured 13.49 KB): the Monaco theme maps the base vs and vs-dark rules that miss WCAG AA to code syntax tokens (F12-MK-2, F12-MK-3) and colours its six bracket pairs with the punctuation token (F12-AX-3).
+
+## Run phase 1-2, lane zoop-client (2026-12-10)
+
+The brand-mark registry gains six consented marks (Splunk, Google BigQuery, Amazon S3, Amazon Kinesis, Rust, Datadog) as lazy loaders with their labels, and reads the G2 badge labels from the Recognitions names (F12-ZC-2, F12-ZC-4). The artwork stays in lazy chunks; the entries grow by the registry table only.
+
+Budget-raise: marquee 8.9 KB → 9 KB (measured 8.93 KB), quote-tabs 25.75 KB → 25.9 KB (measured 25.83 KB), client-quotes-section 28.95 KB → 29.1 KB (measured 29.04 KB): the brand-mark registry they import holds six more lazy mark loaders and labels, and the Recognitions names that label the G2 badges (F12-ZC-2, F12-ZC-4).

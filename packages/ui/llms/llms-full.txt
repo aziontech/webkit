@@ -2387,17 +2387,17 @@ Descriptions: foundations/diagrams.md.
 
 # Brand marks
 
-> Client, analyst and framework marks drawn as theme-aware SVG.
+> Client, analyst, partner and framework marks drawn as theme-aware SVG.
 
-Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
+Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.
 
-69 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
+68 names. These are the only values the components accept. An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark. The MCP tool `list_assets({ kind: "brandMarks" })` returns the same list (with a `query` to filter), and `catalog.json#assets.brandMarks` points at it as data.
 
 Used by: ClientQuotesSection, Hero, HeroFormSection, HeroSection, Marquee, QuoteTabs, SitePage, TemplateGallerySection.
 
 ## Names
 
-`agibank` · `amazon-kinesis` · `amazon-s3` · `america-movil` · `angular` · `anthropic` · `astro` · `aws` · `axur` · `azure` · `bigquery` · `caixa` · `cloudflare-workers` · `coca-cola` · `contabilizei` · `dafiti` · `datadog` · `docusaurus` · `drizzle` · `elastic` · `eleventy` · `equinix` · `exame` · `forrester` · `fourbank` · `frost-and-sullivan` · `g2` · `g2-high-performer` · `g2-leader` · `gartner` · `gatsby` · `gcp` · `gigaom` · `github` · `global-fashion-group` · `gpa` · `grafana` · `graphql` · `groq` · `herospark` · `hexo` · `hono` · `hugo` · `itau` · `jekyll` · `kafka` · `madeiramadeira` · `magalu` · `netshoes` · `nextjs` · `nodejs` · `nuxt` · `nzn` · `openai` · `preact` · `prime-video` · `qwik` · `radware` · `react` · `remix` · `renner` · `rust` · `splunk` · `sqlite` · `terraform` · `vite` · `vitepress` · `vue` · `zoop`
+`agibank` · `amazon-kinesis` · `amazon-s3` · `america-movil` · `angular` · `anthropic` · `astro` · `aws` · `axur` · `azure` · `bigquery` · `caixa` · `cloudflare-workers` · `coca-cola` · `contabilizei` · `dafiti` · `datadog` · `docusaurus` · `drizzle` · `elastic` · `eleventy` · `equinix` · `exame` · `forrester` · `fourbank` · `frost-and-sullivan` · `g2` · `g2-high-performer` · `g2-leader` · `gartner` · `gatsby` · `gcp` · `gigaom` · `github` · `global-fashion-group` · `gpa` · `grafana` · `graphql` · `groq` · `herospark` · `hexo` · `hono` · `hugo` · `itau` · `jekyll` · `kafka` · `madeiramadeira` · `magalu` · `netshoes` · `nextjs` · `nodejs` · `nuxt` · `nzn` · `openai` · `preact` · `prime-video` · `qwik` · `radware` · `react` · `remix` · `renner` · `rust` · `splunk` · `sqlite` · `terraform` · `vite` · `vitepress` · `vue`
 
 Descriptions: foundations/brand-marks.md.
 

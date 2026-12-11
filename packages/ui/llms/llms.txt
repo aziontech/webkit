@@ -26,7 +26,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Generative UI](foundations/generative-ui.md): A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.
 - [Illustrations](foundations/illustrations.md): Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme.
 - [Diagrams](foundations/diagrams.md): The registered product architecture diagrams.
-- [Brand marks](foundations/brand-marks.md): Client, analyst and framework marks drawn as theme-aware SVG.
+- [Brand marks](foundations/brand-marks.md): Client, analyst, partner and framework marks drawn as theme-aware SVG.
 - [Product visuals](foundations/product-visuals.md): The official product visuals: small, animated mocks of an Azion Console screen or fragment, built from real Azion UI components and sample data, that a marketing band or a feature card shows next to its claim.
 - [Scenes](foundations/scenes.md): The large, choreographed product compositions: a whole console page, a trace or the runtime hero, playing a scripted sequence of moves.
 - [Backdrops](foundations/backdrops.md): The ambient layers that sit behind content: the `Texture` patterns, the dotted world map (`NetworkMap`) and the globe.

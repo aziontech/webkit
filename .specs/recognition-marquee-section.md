@@ -6,7 +6,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-10
-checksum: 4f0cdd8719b3aa2ec381b7de74e6bc8217dbb429eb2f13ee9bb1e92d5eb83043
+checksum: e87e8339105c3ee5cae73adc02a84eae969a6ac735669fc99ff07fee14e131c7
 template: 2
 ---
 
@@ -36,6 +36,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 - Five to eight items; the loop needs enough width to read as continuous.
 - Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.
 - Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).
+- Take each firm's logo from the Recognitions group, the analyst firms and review sites of the kit: `import { recognition } from '@aziontech/ui/assets/recognition-registry'`, then `logo` and `logoLight` from `recognition('gigaom')`, or import one file such as `@aziontech/ui/assets/gigaom-extended-color.svg`. The group is for the Azion team (Marketing › Recognitions) and stays out of the public Brand marks gallery; the G2 Leader and High Performer badge files are not in it yet, so sign a G2 recognition with the G2 logo.
 
 ## Usage
 

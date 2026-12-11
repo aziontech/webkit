@@ -25,7 +25,8 @@
  "bestPractices": [
   "Five to eight items; the loop needs enough width to read as continuous.",
   "Give an item a `tag` only to say what kind of proof it is (a ranking, an award), and an `action` only when the report has a page to read.",
-  "Leave `duration` at `0` to let the strip pace itself (twelve seconds per item)."
+  "Leave `duration` at `0` to let the strip pace itself (twelve seconds per item).",
+  "Take each firm's logo from the Recognitions group, the analyst firms and review sites of the kit: `import { recognition } from '@aziontech/ui/assets/recognition-registry'`, then `logo` and `logoLight` from `recognition('gigaom')`, or import one file such as `@aziontech/ui/assets/gigaom-extended-color.svg`. The group is for the Azion team (Marketing › Recognitions) and stays out of the public Brand marks gallery; the G2 Leader and High Performer badge files are not in it yet, so sign a G2 recognition with the G2 logo."
  ],
  "props": [
   {

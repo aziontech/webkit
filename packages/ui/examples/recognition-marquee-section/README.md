@@ -10,7 +10,7 @@ The band is the `RecognitionMarqueeSection` component from `@aziontech/ui/recogn
 
 ### Default
 
-The seven recognitions Home runs, at twelve seconds per card. Each firm's logo has a reversed file for dark and a color file for light; G2 uses one color file on both.
+The seven recognitions Home runs, at twelve seconds per card. Each firm's logo has a reversed file for dark and a color file for light; G2 uses one color file on both. The files are the Recognitions group of the kit (`@aziontech/ui/assets/recognition-registry`, Marketing › Recognitions for the Azion team).
 
 Example: [`site-default.vue`](./site-default.vue)
 

@@ -336,7 +336,7 @@
   {
     "name": "marquee",
     "path": "src/components/marketing/marquee/marquee.vue",
-    "limit": "8.9 KB",
+    "limit": "9 KB",
     "entryOnly": true
   },
   {
@@ -463,7 +463,7 @@
   {
     "name": "quote-tabs",
     "path": "src/components/marketing/quote-tabs/quote-tabs.vue",
-    "limit": "25.75 KB",
+    "limit": "25.9 KB",
     "entryOnly": true
   },
   {
@@ -646,7 +646,7 @@
   {
     "name": "client-quotes-section",
     "path": "src/components/section/client-quotes-section/client-quotes-section.vue",
-    "limit": "28.95 KB",
+    "limit": "29.1 KB",
     "entryOnly": true
   },
   {

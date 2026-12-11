@@ -2149,19 +2149,19 @@
     "./assets/fauna-extended-color.svg": "./src/assets/logos/clients/fauna-extended-color.svg",
     "./assets/fauna-extended-mono.svg": "./src/assets/logos/clients/fauna-extended-mono.svg",
     "./assets/fauna-extended-reversed.svg": "./src/assets/logos/clients/fauna-extended-reversed.svg",
-    "./assets/forrester-extended-color.svg": "./src/assets/logos/analysts/forrester-extended-color.svg",
-    "./assets/forrester-extended-mono.svg": "./src/assets/logos/analysts/forrester-extended-mono.svg",
-    "./assets/forrester-extended-reversed.svg": "./src/assets/logos/analysts/forrester-extended-reversed.svg",
+    "./assets/forrester-extended-color.svg": "./src/assets/logos/recognitions/forrester-extended-color.svg",
+    "./assets/forrester-extended-mono.svg": "./src/assets/logos/recognitions/forrester-extended-mono.svg",
+    "./assets/forrester-extended-reversed.svg": "./src/assets/logos/recognitions/forrester-extended-reversed.svg",
     "./assets/fourbank-extended-color.svg": "./src/assets/logos/clients/fourbank-extended-color.svg",
     "./assets/fourbank-extended-mono.svg": "./src/assets/logos/clients/fourbank-extended-mono.svg",
     "./assets/fourbank-extended-reversed.svg": "./src/assets/logos/clients/fourbank-extended-reversed.svg",
-    "./assets/frost-and-sullivan-extended-color.svg": "./src/assets/logos/analysts/frost-and-sullivan-extended-color.svg",
-    "./assets/frost-and-sullivan-extended-mono.svg": "./src/assets/logos/analysts/frost-and-sullivan-extended-mono.svg",
-    "./assets/frost-and-sullivan-extended-reversed.svg": "./src/assets/logos/analysts/frost-and-sullivan-extended-reversed.svg",
-    "./assets/g2-symbol-color.svg": "./src/assets/logos/analysts/g2-symbol-color.svg",
-    "./assets/gartner-extended-color.svg": "./src/assets/logos/analysts/gartner-extended-color.svg",
-    "./assets/gartner-extended-mono.svg": "./src/assets/logos/analysts/gartner-extended-mono.svg",
-    "./assets/gartner-extended-reversed.svg": "./src/assets/logos/analysts/gartner-extended-reversed.svg",
+    "./assets/frost-and-sullivan-extended-color.svg": "./src/assets/logos/recognitions/frost-and-sullivan-extended-color.svg",
+    "./assets/frost-and-sullivan-extended-mono.svg": "./src/assets/logos/recognitions/frost-and-sullivan-extended-mono.svg",
+    "./assets/frost-and-sullivan-extended-reversed.svg": "./src/assets/logos/recognitions/frost-and-sullivan-extended-reversed.svg",
+    "./assets/g2-symbol-color.svg": "./src/assets/logos/recognitions/g2-symbol-color.svg",
+    "./assets/gartner-extended-color.svg": "./src/assets/logos/recognitions/gartner-extended-color.svg",
+    "./assets/gartner-extended-mono.svg": "./src/assets/logos/recognitions/gartner-extended-mono.svg",
+    "./assets/gartner-extended-reversed.svg": "./src/assets/logos/recognitions/gartner-extended-reversed.svg",
     "./assets/gatsby-symbol-mono.svg": "./src/assets/logos/frameworks/gatsby-symbol-mono.svg",
     "./assets/gcp-symbol-mono.svg": "./src/assets/logos/frameworks/gcp-symbol-mono.svg",
     "./assets/gdpr-symbol-color.svg": "./src/assets/logos/certifications/gdpr-symbol-color.svg",
@@ -2171,9 +2171,9 @@
     "./assets/get-ninjas-extended-reversed.svg": "./src/assets/logos/clients/get-ninjas-extended-reversed.svg",
     "./assets/global-fashion-group-extended-mono.svg": "./src/assets/logos/clients/global-fashion-group-extended-mono.svg",
     "./assets/global-fashion-group-extended-reversed.svg": "./src/assets/logos/clients/global-fashion-group-extended-reversed.svg",
-    "./assets/gigaom-extended-color.svg": "./src/assets/logos/analysts/gigaom-extended-color.svg",
-    "./assets/gigaom-extended-mono.svg": "./src/assets/logos/analysts/gigaom-extended-mono.svg",
-    "./assets/gigaom-extended-reversed.svg": "./src/assets/logos/analysts/gigaom-extended-reversed.svg",
+    "./assets/gigaom-extended-color.svg": "./src/assets/logos/recognitions/gigaom-extended-color.svg",
+    "./assets/gigaom-extended-mono.svg": "./src/assets/logos/recognitions/gigaom-extended-mono.svg",
+    "./assets/gigaom-extended-reversed.svg": "./src/assets/logos/recognitions/gigaom-extended-reversed.svg",
     "./assets/github-symbol-mono.svg": "./src/assets/logos/frameworks/github-symbol-mono.svg",
     "./assets/gpa-extended-color.svg": "./src/assets/logos/clients/gpa-extended-color.svg",
     "./assets/gpa-extended-mono.svg": "./src/assets/logos/clients/gpa-extended-mono.svg",
@@ -2323,6 +2323,10 @@
     "./assets/react-symbol-mono.svg": "./src/assets/logos/frameworks/react-symbol-mono.svg",
     "./assets/real-time-metrics-error-rate.svg": "./src/assets/illustrations/real-time-metrics-error-rate.svg",
     "./assets/real-time-metrics-status-codes.svg": "./src/assets/illustrations/real-time-metrics-status-codes.svg",
+    "./assets/recognition-registry": {
+      "types": "./types/assets/logos/recognitions/registry.d.ts",
+      "default": "./src/assets/logos/recognitions/registry.ts"
+    },
     "./assets/redis-symbol-color.svg": "./src/assets/logos/frameworks/redis-symbol-color.svg",
     "./assets/remix-symbol-mono.svg": "./src/assets/logos/frameworks/remix-symbol-mono.svg",
     "./assets/renner-extended-color.svg": "./src/assets/logos/clients/renner-extended-color.svg",
@@ -4215,6 +4219,9 @@
       ],
       "assets/competitor-registry": [
         "./types/assets/logos/competitors/registry.d.ts"
+      ],
+      "assets/recognition-registry": [
+        "./types/assets/logos/recognitions/registry.d.ts"
       ],
       "assets/console-application-scene": [
         "./types/assets/scenes/console-application/console-application-scene.vue.d.ts"

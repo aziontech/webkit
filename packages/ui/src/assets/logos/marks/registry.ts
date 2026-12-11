@@ -1,9 +1,13 @@
 import type { Component } from 'vue'
 
+import { isRecognitionName, RECOGNITION_NAMES } from '../recognitions/names'
+
 export type BrandMarkLoader = () => Promise<{ default: Component }>
 
 export const brandMarks = {
   agibank: () => import('./agibank.vue'),
+  'amazon-kinesis': () => import('./amazon-kinesis.vue'),
+  'amazon-s3': () => import('./amazon-s3.vue'),
   'america-movil': () => import('./america-movil.vue'),
   angular: () => import('./angular.vue'),
   anthropic: () => import('./anthropic.vue'),
@@ -11,11 +15,13 @@ export const brandMarks = {
   aws: () => import('./aws.vue'),
   axur: () => import('./axur.vue'),
   azure: () => import('./azure.vue'),
+  bigquery: () => import('./bigquery.vue'),
   caixa: () => import('./caixa.vue'),
   'cloudflare-workers': () => import('./cloudflare-workers.vue'),
   'coca-cola': () => import('./coca-cola.vue'),
   contabilizei: () => import('./contabilizei.vue'),
   dafiti: () => import('./dafiti.vue'),
+  datadog: () => import('./datadog.vue'),
   docusaurus: () => import('./docusaurus.vue'),
   drizzle: () => import('./drizzle.vue'),
   elastic: () => import('./elastic.vue'),
@@ -58,6 +64,8 @@ export const brandMarks = {
   react: () => import('./react.vue'),
   remix: () => import('./remix.vue'),
   renner: () => import('./renner.vue'),
+  rust: () => import('./rust.vue'),
+  splunk: () => import('./splunk.vue'),
   sqlite: () => import('./sqlite.vue'),
   terraform: () => import('./terraform.vue'),
   vite: () => import('./vite.vue'),
@@ -70,6 +78,8 @@ export type BrandMarkName = keyof typeof brandMarks
 
 const brandMarkLabels: Record<BrandMarkName, string> = {
   agibank: 'Agibank',
+  'amazon-kinesis': 'Amazon Kinesis',
+  'amazon-s3': 'Amazon S3',
   'america-movil': 'América Móvil',
   angular: 'Angular',
   anthropic: 'Anthropic',
@@ -77,11 +87,13 @@ const brandMarkLabels: Record<BrandMarkName, string> = {
   aws: 'AWS',
   axur: 'Axur',
   azure: 'Azure',
+  bigquery: 'Google BigQuery',
   caixa: 'Caixa',
   'cloudflare-workers': 'Cloudflare Workers',
   'coca-cola': 'Coca-Cola',
   contabilizei: 'Contabilizei',
   dafiti: 'Dafiti',
+  datadog: 'Datadog',
   docusaurus: 'Docusaurus',
   drizzle: 'Drizzle',
   elastic: 'Elastic',
@@ -124,6 +136,8 @@ const brandMarkLabels: Record<BrandMarkName, string> = {
   react: 'React',
   remix: 'Remix',
   renner: 'Renner',
+  rust: 'Rust',
+  splunk: 'Splunk',
   sqlite: 'SQLite',
   terraform: 'Terraform',
   vite: 'Vite',
@@ -131,31 +145,12 @@ const brandMarkLabels: Record<BrandMarkName, string> = {
   vue: 'Vue'
 }
 
-export const brandWordmarks = {
-  'amazon-kinesis': 'Amazon Kinesis',
-  'amazon-s3': 'Amazon S3',
-  bigquery: 'Google BigQuery',
-  datadog: 'Datadog',
-  'g2-high-performer': 'G2 High Performer',
-  'g2-leader': 'G2 Leader',
-  rust: 'Rust',
-  splunk: 'Splunk',
-  zoop: 'Zoop'
-} satisfies Record<string, string>
-
-/** A brand whose terms do not let Azion UI ship its logo; it renders as its name in plain text. */
-export type BrandWordmarkName = keyof typeof brandWordmarks
-
 export function resolveBrandMark(name: string): BrandMarkLoader | null {
   if (!Object.hasOwn(brandMarks, name)) return null
   return brandMarks[name as BrandMarkName]
 }
 
-function isBrandWordmark(name: string): name is BrandWordmarkName {
-  return Object.hasOwn(brandWordmarks, name)
-}
-
 export function brandMarkLabel(name: string): string {
-  if (isBrandWordmark(name)) return brandWordmarks[name]
-  return brandMarkLabels[name as BrandMarkName] ?? name
+  if (Object.hasOwn(brandMarkLabels, name)) return brandMarkLabels[name as BrandMarkName]
+  return isRecognitionName(name) ? RECOGNITION_NAMES[name] : name
 }

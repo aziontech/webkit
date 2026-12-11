@@ -8806,21 +8806,21 @@
   },
   "assets/forrester-extended-color.svg": {
    "import": "@aziontech/ui/assets/forrester-extended-color.svg",
-   "target": "./src/assets/logos/analysts/forrester-extended-color.svg",
+   "target": "./src/assets/logos/recognitions/forrester-extended-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/forrester-extended-color.svg",
    "surface": "site"
   },
   "assets/forrester-extended-mono.svg": {
    "import": "@aziontech/ui/assets/forrester-extended-mono.svg",
-   "target": "./src/assets/logos/analysts/forrester-extended-mono.svg",
+   "target": "./src/assets/logos/recognitions/forrester-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/forrester-extended-mono.svg",
    "surface": "site"
   },
   "assets/forrester-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/forrester-extended-reversed.svg",
-   "target": "./src/assets/logos/analysts/forrester-extended-reversed.svg",
+   "target": "./src/assets/logos/recognitions/forrester-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/forrester-extended-reversed.svg",
    "surface": "site"
@@ -8848,49 +8848,49 @@
   },
   "assets/frost-and-sullivan-extended-color.svg": {
    "import": "@aziontech/ui/assets/frost-and-sullivan-extended-color.svg",
-   "target": "./src/assets/logos/analysts/frost-and-sullivan-extended-color.svg",
+   "target": "./src/assets/logos/recognitions/frost-and-sullivan-extended-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/frost-and-sullivan-extended-color.svg",
    "surface": "site"
   },
   "assets/frost-and-sullivan-extended-mono.svg": {
    "import": "@aziontech/ui/assets/frost-and-sullivan-extended-mono.svg",
-   "target": "./src/assets/logos/analysts/frost-and-sullivan-extended-mono.svg",
+   "target": "./src/assets/logos/recognitions/frost-and-sullivan-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/frost-and-sullivan-extended-mono.svg",
    "surface": "site"
   },
   "assets/frost-and-sullivan-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/frost-and-sullivan-extended-reversed.svg",
-   "target": "./src/assets/logos/analysts/frost-and-sullivan-extended-reversed.svg",
+   "target": "./src/assets/logos/recognitions/frost-and-sullivan-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/frost-and-sullivan-extended-reversed.svg",
    "surface": "site"
   },
   "assets/g2-symbol-color.svg": {
    "import": "@aziontech/ui/assets/g2-symbol-color.svg",
-   "target": "./src/assets/logos/analysts/g2-symbol-color.svg",
+   "target": "./src/assets/logos/recognitions/g2-symbol-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/g2-symbol-color.svg",
    "surface": "site"
   },
   "assets/gartner-extended-color.svg": {
    "import": "@aziontech/ui/assets/gartner-extended-color.svg",
-   "target": "./src/assets/logos/analysts/gartner-extended-color.svg",
+   "target": "./src/assets/logos/recognitions/gartner-extended-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gartner-extended-color.svg",
    "surface": "site"
   },
   "assets/gartner-extended-mono.svg": {
    "import": "@aziontech/ui/assets/gartner-extended-mono.svg",
-   "target": "./src/assets/logos/analysts/gartner-extended-mono.svg",
+   "target": "./src/assets/logos/recognitions/gartner-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gartner-extended-mono.svg",
    "surface": "site"
   },
   "assets/gartner-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/gartner-extended-reversed.svg",
-   "target": "./src/assets/logos/analysts/gartner-extended-reversed.svg",
+   "target": "./src/assets/logos/recognitions/gartner-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gartner-extended-reversed.svg",
    "surface": "site"
@@ -8960,21 +8960,21 @@
   },
   "assets/gigaom-extended-color.svg": {
    "import": "@aziontech/ui/assets/gigaom-extended-color.svg",
-   "target": "./src/assets/logos/analysts/gigaom-extended-color.svg",
+   "target": "./src/assets/logos/recognitions/gigaom-extended-color.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gigaom-extended-color.svg",
    "surface": "site"
   },
   "assets/gigaom-extended-mono.svg": {
    "import": "@aziontech/ui/assets/gigaom-extended-mono.svg",
-   "target": "./src/assets/logos/analysts/gigaom-extended-mono.svg",
+   "target": "./src/assets/logos/recognitions/gigaom-extended-mono.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gigaom-extended-mono.svg",
    "surface": "site"
   },
   "assets/gigaom-extended-reversed.svg": {
    "import": "@aziontech/ui/assets/gigaom-extended-reversed.svg",
-   "target": "./src/assets/logos/analysts/gigaom-extended-reversed.svg",
+   "target": "./src/assets/logos/recognitions/gigaom-extended-reversed.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/gigaom-extended-reversed.svg",
    "surface": "site"
@@ -10017,6 +10017,13 @@
    "target": "./src/assets/illustrations/real-time-metrics-status-codes.svg",
    "kind": "asset",
    "treeShakeableImport": "@aziontech/ui/assets/real-time-metrics-status-codes.svg",
+   "surface": "site"
+  },
+  "assets/recognition-registry": {
+   "import": "@aziontech/ui/assets/recognition-registry",
+   "target": "./src/assets/logos/recognitions/registry.ts",
+   "kind": "asset",
+   "treeShakeableImport": "@aziontech/ui/assets/recognition-registry",
    "surface": "site"
   },
   "assets/redis-symbol-color.svg": {
@@ -11632,7 +11639,7 @@
   },
   "brandMarks": {
    "title": "Brand marks",
-   "summary": "Client, analyst and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `wordmark` entry is a brand whose terms do not let Azion UI ship its logo (Splunk, Google BigQuery, Amazon S3 and Kinesis, Zoop, G2 badges, Rust, Datadog in a one-ink row): it renders as its label in plain text, in Azion UI type and colour, until its owner grants the logo. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.",
+   "summary": "Client, analyst, partner and framework marks drawn as theme-aware SVG. Pass the name where a component asks for a mark (`Marquee` `marks`, `QuoteTabs` `mark`, `ClientQuotesSection` `mark`); the label is the accessible name. A `recognition` entry is an analyst firm, a review site or one of its badges: its logo files are for the Azion team (Marketing › Recognitions, `@aziontech/ui/assets/recognition-registry`) and it stays out of the public Brand marks gallery; a `wordmark` recognition (the G2 Leader and High Performer badges) renders as its label in plain text until its badge file ships. A `client` entry is an Azion client: its logo is for the Azion team (Marketing › Client logos) and stays out of the public Brand marks gallery.",
    "unknown": "An unknown name is not drawn as a mark: `Marquee` prints it as a typographic wordmark, the quote components show no mark.",
    "registry": "src/assets/logos/marks/registry.ts",
    "usedBy": [
@@ -11645,7 +11652,7 @@
     "site-page",
     "template-gallery-section"
    ],
-   "count": 69,
+   "count": 68,
    "file": "catalog/assets/brand-marks.json"
   },
   "productVisuals": {
