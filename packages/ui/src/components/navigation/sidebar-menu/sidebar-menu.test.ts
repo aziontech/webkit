@@ -917,6 +917,45 @@ describe('SidebarMenu', () => {
       await fireEvent.click(getByTestId('sidebar-menu-sub-trigger__control'))
       await waitFor(() => expect(openKeys.value).toContain('guides'))
     })
+
+    it('opens every defaultOpen section when open-keys is bound', async () => {
+      const openKeys = ref<string[]>([])
+      const { getAllByTestId } = render(
+        defineComponent({
+          components: { SidebarMenu },
+          setup: () => ({
+            openKeys,
+            groups: [
+              {
+                items: [
+                  {
+                    id: 'get-started',
+                    label: 'Get started',
+                    defaultOpen: true,
+                    children: [{ id: 'first-deploy', label: 'First deploy' }]
+                  }
+                ]
+              },
+              {
+                items: [
+                  {
+                    id: 'agent-setup',
+                    label: 'Agent setup',
+                    defaultOpen: true,
+                    children: [{ id: 'claude-code', label: 'Claude Code' }]
+                  }
+                ]
+              }
+            ]
+          }),
+          template: `<SidebarMenu v-model:open-keys="openKeys" :groups="groups" />`
+        })
+      )
+      await waitFor(() => expect(openKeys.value).toEqual(['get-started', 'agent-setup']))
+      for (const sub of getAllByTestId('sidebar-menu-sub')) {
+        expect(sub.getAttribute('data-state')).toBe('open')
+      }
+    })
   })
 
   it('gives the drill example trigger an icon, so its label lines up with the icon rows', () => {

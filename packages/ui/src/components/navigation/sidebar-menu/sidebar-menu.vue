@@ -3,6 +3,7 @@
     computed,
     type ComputedRef,
     h,
+    nextTick,
     onMounted,
     provide,
     ref,
@@ -93,11 +94,15 @@
   const seededExpandable = new Set<string>()
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
+  let pendingKeys: string[] | null = null
+
   const setExpanded = (id: string, open: boolean) => {
-    if (open === expandedModel.value.includes(id)) return
-    expandedModel.value = open
-      ? [...expandedModel.value, id]
-      : expandedModel.value.filter((entry) => entry !== id)
+    const current = pendingKeys ?? expandedModel.value
+    if (open === current.includes(id)) return
+    const next = open ? [...current, id] : current.filter((entry) => entry !== id)
+    if (!pendingKeys) void nextTick(() => (pendingKeys = null))
+    pendingKeys = next
+    expandedModel.value = next
   }
 
   provide(SidebarMenuInjectionKey, {
