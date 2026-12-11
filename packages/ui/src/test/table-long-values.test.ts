@@ -123,3 +123,47 @@ describe('a copyable link in a wide cell', () => {
     expect(copy.left - more.right).toBeLessThan(24)
   })
 })
+
+describe('a link in a narrow cell', () => {
+  const mountLink = (width: number) =>
+    render(
+      defineComponent({
+        setup: () => () =>
+          h('div', { 'data-testid': 'host', style: { width: `${width}px` } }, [
+            h(TableCellLink, {
+              label: LONG_NAME,
+              href: `https://${LONG_NAME}.example.com`,
+              icon: 'az az-github',
+              description: `Owned by ${LONG_NAME}`,
+              more: [{ label: 'www.example.com', href: 'https://www.example.com' }]
+            })
+          ])
+      })
+    )
+
+  it.each([120, 200, 320])(
+    'keeps the link, its label and its +N count inside a %i px cell',
+    async (width) => {
+      const view = mountLink(width)
+      await settle()
+      const host = view.getByTestId('host').getBoundingClientRect()
+      const link = view.getByTestId('table-cell-link__link')
+      const label = link.querySelector<HTMLElement>('.truncate')!
+      const description = view.getByTestId('table-cell-link__description')
+      const more = view.getByTestId('table-cell-link__more').getBoundingClientRect()
+      for (const el of [link, label, description]) {
+        expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(host.right + 0.5)
+      }
+      expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(more.left + 0.5)
+      expect(more.right).toBeLessThanOrEqual(host.right + 0.5)
+      expect(label.scrollWidth).toBeGreaterThan(label.clientWidth)
+    }
+  )
+
+  it('shows the whole label when the cell has room for it', async () => {
+    const view = mountLink(1280)
+    await settle()
+    const label = view.getByTestId('table-cell-link__link').querySelector<HTMLElement>('.truncate')!
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+  })
+})

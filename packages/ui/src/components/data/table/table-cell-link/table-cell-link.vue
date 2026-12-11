@@ -125,7 +125,7 @@
       <LazyTooltip
         :content="tooltip"
         :disabled="!isLink"
-        class="min-w-0 shrink!"
+        class="min-w-0 max-w-full shrink!"
       >
         <component
           :is="tag"
@@ -164,7 +164,7 @@
         v-if="description"
         dir="auto"
         :data-testid="`${testId}__description`"
-        class="truncate text-body-xs text-(--text-muted)"
+        class="max-w-full truncate text-body-xs text-(--text-muted)"
         >{{ description }}</span
       >
     </div>
