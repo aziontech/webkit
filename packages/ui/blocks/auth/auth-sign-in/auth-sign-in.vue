@@ -29,10 +29,17 @@
   export type SignInMethod = 'email' | SignInProvider
 
   /** A sign-in failure with its own copy, severity and Retry rule. */
-  export type SignInFailure = 'bad-credentials' | 'service-unavailable' | 'server-error' | 'timeout'
+  export type SignInFailure =
+    | 'bad-credentials'
+    | 'service-unavailable'
+    | 'server-error'
+    | 'timeout'
+    | 'locked'
+    | 'rate-limited'
 
   /** A neutral or success outcome with its own copy. */
-  export type SignInNoticeKind = 'session-expired' | 'signed-in' | 'password-updated'
+  export type SignInNoticeKind =
+    'session-expired' | 'signed-in' | 'password-updated' | 'link-expired'
 
   /** The card's copy; pass any key to translate or reword it over the locale default. */
   export type SignInLabels = Partial<SignInCopy>
@@ -177,6 +184,7 @@
     returnStep.value = step.value === 'password' ? 'password' : 'email'
     resetEmail.value = email.value
     errors.resetEmail = ''
+    errors.password = ''
     step.value = 'reset'
   }
 

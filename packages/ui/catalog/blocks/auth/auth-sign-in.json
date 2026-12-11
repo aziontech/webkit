@@ -46,6 +46,16 @@
    "file": "blocks/auth/auth-sign-in/variants/timeout.vue"
   },
   {
+   "name": "Locked",
+   "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.",
+   "file": "blocks/auth/auth-sign-in/variants/locked.vue"
+  },
+  {
+   "name": "RateLimited",
+   "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.",
+   "file": "blocks/auth/auth-sign-in/variants/rate-limited.vue"
+  },
+  {
    "name": "EmailAlreadyRegistered",
    "summary": "409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.",
    "file": "blocks/auth/auth-sign-in/variants/email-already-registered.vue"
@@ -84,6 +94,16 @@
    "name": "NoAccessToken",
    "summary": "`error=\"no-access\"` (a 403: the token is valid but lacks the permissions the app reads): the reason on the token field says to create a token with access, the field cleared and focused, and no notice.",
    "file": "blocks/auth/auth-sign-in/variants/no-access-token.vue"
+  },
+  {
+   "name": "Invite",
+   "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Retry) or its own redirect.",
+   "file": "blocks/auth/auth-sign-in/variants/invite.vue"
+  },
+  {
+   "name": "InviteExpired",
+   "summary": "`invitation.expired`: the same screen with no form. A warning message names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the one action.",
+   "file": "blocks/auth/auth-sign-in/variants/invite-expired.vue"
   }
  ],
  "sfcFile": "blocks/auth/auth-sign-in/auth-sign-in.vue",
@@ -91,8 +111,10 @@
  "fileSources": [
   "sample.ts",
   "token-sign-in.vue",
+  "accept-invite.vue",
   "lib/sign-in-copy.ts",
   "lib/token-sign-in-copy.ts",
+  "lib/invite-copy.ts",
   "lib/sign-in-rules.ts",
   "composables/use-card-height.ts",
   "composables/use-code-check.ts",
@@ -117,6 +139,7 @@
   "parts/mfa-code-card.vue",
   "parts/mfa-setup-card.vue",
   "parts/oauth-consent-card.vue",
-  "parts/device-authorization-card.vue"
+  "parts/device-authorization-card.vue",
+  "parts/accept-invite-card.vue"
  ]
 }

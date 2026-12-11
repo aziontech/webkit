@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { defineComponent, h } from 'vue'
 
+import AcceptInvite from '../../../../blocks/auth/auth-sign-in/accept-invite.vue'
 import Login from '../../../../blocks/auth/auth-sign-in/auth-sign-in.vue'
 import MfaCodeCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-code-card.vue'
 import OauthConsentCard from '../../../../blocks/auth/auth-sign-in/parts/oauth-consent-card.vue'
@@ -10,16 +12,22 @@ import CheckInbox from '../../../../blocks/auth/auth-sign-in/variants/check-inbo
 import DeviceAuthorization from '../../../../blocks/auth/auth-sign-in/variants/device-authorization.vue'
 import EmailAlreadyRegistered from '../../../../blocks/auth/auth-sign-in/variants/email-already-registered.vue'
 import IncorrectCredentials from '../../../../blocks/auth/auth-sign-in/variants/incorrect-credentials.vue'
+import Invite from '../../../../blocks/auth/auth-sign-in/variants/invite.vue'
+import InviteExpired from '../../../../blocks/auth/auth-sign-in/variants/invite-expired.vue'
+import Locked from '../../../../blocks/auth/auth-sign-in/variants/locked.vue'
 import MfaCode from '../../../../blocks/auth/auth-sign-in/variants/mfa-code.vue'
 import MfaSetup from '../../../../blocks/auth/auth-sign-in/variants/mfa-setup.vue'
 import NoAccessToken from '../../../../blocks/auth/auth-sign-in/variants/no-access-token.vue'
 import OauthConsent from '../../../../blocks/auth/auth-sign-in/variants/oauth-consent.vue'
 import PersonalToken from '../../../../blocks/auth/auth-sign-in/variants/personal-token.vue'
 import ProvidersLoading from '../../../../blocks/auth/auth-sign-in/variants/providers-loading.vue'
+import RateLimited from '../../../../blocks/auth/auth-sign-in/variants/rate-limited.vue'
 import RejectedToken from '../../../../blocks/auth/auth-sign-in/variants/rejected-token.vue'
 import ServerError from '../../../../blocks/auth/auth-sign-in/variants/server-error.vue'
 import SignUp from '../../../../blocks/auth/auth-sign-in/variants/sign-up.vue'
 import Submitting from '../../../../blocks/auth/auth-sign-in/variants/submitting.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -605,5 +613,157 @@ describe('auth/auth-sign-in#PersonalToken', () => {
       expect(document.activeElement).toBe(view.getByLabelText(/^Personal token\b/))
     )
     await expectNoA11yViolations(view.container)
+  })
+})
+
+describe('auth/auth-sign-in failures with their own copy', () => {
+  it('Locked: says how to unlock the account and offers no Retry', () => {
+    const view = render(Locked)
+    expect(view.getByText(/This account is locked after too many failed sign-ins/)).toBeTruthy()
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.getByRole('button', { name: 'Forgot your password?' })).toBeTruthy()
+  })
+
+  it('RateLimited: a warning with Retry that re-sends the kept credentials', async () => {
+    const view = render(RateLimited)
+    expect(view.getByText(/Too many sign-in attempts from this browser/)).toBeTruthy()
+    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.emitted<unknown[]>('submit')).toBeUndefined()
+    const login = render(Login, {
+      props: {
+        step: 'password',
+        defaultValues: { email: 'jane.doe@example.com', password: 'correct-horse-battery' },
+        error: 'rate-limited'
+      }
+    })
+    await fireEvent.click(within(login.container).getByRole('button', { name: 'Retry' }))
+    expect(login.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
+      email: 'jane.doe@example.com',
+      password: 'correct-horse-battery'
+    })
+  })
+
+  it('shows the expired reset link notice', () => {
+    const view = render(Login, { props: { step: 'reset', notice: 'link-expired' } })
+    expect(view.getByText(/This reset link expired or was already used/)).toBeTruthy()
+  })
+})
+
+describe('auth/auth-sign-in#Invite', () => {
+  const invitation = {
+    organization: 'Acme',
+    inviter: 'Alex Morgan',
+    email: 'sam.lee@example.com',
+    role: 'Developer',
+    expired: false
+  }
+
+  it('names the account, who invited which address and the role, with the address read-only', async () => {
+    const view = render(Invite)
+    expect(view.getByRole('heading', { level: 1, name: 'Join Acme on Azion' })).toBeTruthy()
+    expect(
+      view.getByText('Alex Morgan invited sam.lee@example.com to the Acme account as Developer.')
+    ).toBeTruthy()
+    const email = view.getByLabelText(/^Email\b/) as HTMLInputElement
+    expect(email.value).toBe('sam.lee@example.com')
+    expect(email.readOnly).toBe(true)
+    expect(email.getAttribute('autocomplete')).toBe('username')
+    expect(view.getByLabelText(/^Password\b/).getAttribute('autocomplete')).toBe('new-password')
+    expect(view.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login')
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Full name\b/)))
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('asks for a name and a strong password on submit and emits nothing', async () => {
+    const view = render(AcceptInvite, { props: { invitation } })
+    await fireEvent.click(view.getByRole('button', { name: 'Accept invitation' }))
+    expect(view.getByText('Enter your full name.')).toBeTruthy()
+    expect(view.getByText('Enter a password.')).toBeTruthy()
+    expect(view.getByLabelText(/^Full name\b/).getAttribute('aria-invalid')).toBe('true')
+    await fireEvent.update(view.getByLabelText(/^Full name\b/), 'Sam Lee')
+    expect(view.queryByText('Enter your full name.')).toBeNull()
+    await fireEvent.update(view.getByLabelText(/^Password\b/), 'short')
+    await fireEvent.click(view.getByRole('button', { name: 'Accept invitation' }))
+    expect(view.getByText('Password does not meet requirements.')).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Password\b/)))
+    expect(view.emitted('accept')).toBeUndefined()
+  })
+
+  it('emits accept with the trimmed name and the password, and follows the request state', async () => {
+    const view = render(AcceptInvite, { props: { invitation } })
+    await fireEvent.update(view.getByLabelText(/^Full name\b/), '  Sam Lee ')
+    await fireEvent.update(view.getByLabelText(/^Password\b/), 'Correct-horse-9!')
+    await fireEvent.click(view.getByRole('button', { name: 'Accept invitation' }))
+    const [event, values] = view.emitted<unknown[]>('accept')?.[0] ?? []
+    expect(event).toBeInstanceOf(Event)
+    expect(values).toEqual({ name: 'Sam Lee', password: 'Correct-horse-9!' })
+    await view.rerender({ loading: true })
+    expect(view.container.querySelector('form')?.getAttribute('aria-busy')).toBe('true')
+    expect((view.container.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true)
+    await view.rerender({ loading: false, error: 'We could not create your user.' })
+    expect(view.getByText('We could not create your user.')).toBeTruthy()
+    expect((view.getByLabelText(/^Full name\b/) as HTMLInputElement).value).toBe('  Sam Lee ')
+    const retry = view.getByRole('button', { name: 'Retry' })
+    retry.focus()
+    await fireEvent.click(retry)
+    expect(view.emitted<unknown[]>('accept')?.[1]?.[1]).toEqual({
+      name: 'Sam Lee',
+      password: 'Correct-horse-9!'
+    })
+    await view.rerender({ loading: true })
+    expect(view.getByRole('button', { name: 'Retry' })).toBe(retry)
+    expect(document.activeElement).toBe(retry)
+    await view.rerender({ loading: false, error: '' })
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  it('InviteExpired: no form, says who to ask and offers Return to sign in', async () => {
+    const view = render(InviteExpired)
+    expect(view.container.querySelector('form')).toBeNull()
+    expect(
+      view.getByText(
+        'This invitation expired. Ask Alex Morgan to send a new one to priya.patel@example.com, then open the new link.'
+      )
+    ).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Return to sign in' }).getAttribute('href')).toBe(
+      '/login'
+    )
+    expect(view.queryByText('Already have an account?')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('takes its copy from labels and from the Azion UI locale', () => {
+    const reworded = render(AcceptInvite, {
+      props: {
+        invitation,
+        labels: {
+          accept: 'Join Acme',
+          name: 'Your name',
+          title: ({ organization }) => `Welcome to ${organization}`,
+          documentation: 'Guides',
+          privacy: 'privacy notice'
+        }
+      }
+    })
+    expect(reworded.getByRole('button', { name: 'Join Acme' })).toBeTruthy()
+    expect(reworded.getByLabelText(/^Your name\b/)).toBeTruthy()
+    expect(reworded.getByRole('heading', { level: 1, name: 'Welcome to Acme' })).toBeTruthy()
+    expect(reworded.getByText('Guides')).toBeTruthy()
+    expect(reworded.getByRole('link', { name: /privacy notice/ })).toBeTruthy()
+    reworded.unmount()
+    const translated = render(
+      defineComponent({
+        setup: () => () =>
+          h(ConfigProvider, { locale: 'pt-BR', catalogs: { 'pt-BR': ptBR } }, () =>
+            h(AcceptInvite, { invitation })
+          )
+      })
+    )
+    expect(
+      translated.getByRole('heading', { level: 1, name: 'Junte-se à conta Acme na Azion' })
+    ).toBeTruthy()
+    expect(translated.getByRole('button', { name: 'Aceitar convite' })).toBeTruthy()
+    expect(translated.getByLabelText(/^Nome completo\b/)).toBeTruthy()
   })
 })

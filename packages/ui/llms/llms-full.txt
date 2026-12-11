@@ -4135,6 +4135,7 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - The OAuth authorize screen (`OauthConsent`): a third-party app asks to act on the signed-in account, and the person allows or denies the scopes it lists.
 - Device and CLI sign-in (`DeviceAuthorization`): a terminal or a device without a browser printed a code, and the person confirms it here.
 - An app with no accounts of its own that calls the Azion API with the person's personal token (PersonalToken): an internal console, a dashboard, a storage browser.
+- The page an invite link opens (Invite): a person someone invited to an account sets their name and password and joins it.
 
 ## When not to use
 
@@ -4143,6 +4144,7 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - Signing out an expired session over a console page: the shell wire is `state/state-page-skeleton` (Session); this block is where it lands.
 - Any signed-in form: use `state/state-form-validation` for the submit states and `settings/settings-form` for settings.
 - Listing or revoking the apps a person already authorized: that is a settings table, not this card.
+- Sending an invitation, or listing pending ones: use `account/account-users` (its invite drawer); this block is only the screen the link opens.
 
 ## Building blocks
 
@@ -4164,12 +4166,13 @@ The signed-out screens of a platform app: sign in, sign up, reset password and c
 - P. Card heading — `PageHeader` (required)
 - Q. Provider placeholder — `Skeleton` (while `providersLoading`)
 - R. Personal token — `PasswordInput` (PersonalToken, RejectedToken and NoAccessToken)
+- S. Invitation — `Input`, `PasswordInput` (Invite and InviteExpired)
 
 What each part takes: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 ## Data
 
-The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records: the variants pass the props of each state. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
+The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records of its own: the variants pass the props of each state, and `sample.ts` holds the account, apps, codes and invitations they show. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
 
 Prop: `step` (`v-model:step`), `defaultValues`, `loading`, `error`, `notice`, `providersLoading`, `lastUsed`, `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref`.
 
@@ -4180,6 +4183,12 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 Prop: `loading`, `error`, `remember` (`v-model:remember`), `homeHref`, `docsHref`.
 
 Event: `sign-in`, `update:remember`.
+
+The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLabels` are exported from it; `AuthInvitation` and `AcceptInviteValues` from `parts/accept-invite-card.vue`). `sample.ts` holds the two invitations the variants show, `sampleInvitation` and `expiredInvitation`:
+
+Prop: `invitation`, `loading`, `error`, `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref`, `labels`.
+
+Event: `accept`.
 
 What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
@@ -4201,6 +4210,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - On the consent screen, name the app, its publisher and site in the heading block, the account it will act on (with Switch account), and every scope as a row with a glyph, a title that starts with a verb and one sentence of what it covers.
 - Say where Allow sends the person (the redirect URL as code text) and where to revoke access later.
 - Put Deny and Allow side by side at the foot of the card, Allow on the inline end; lock both while either answer is in flight, and keep both locked once the notice reports the outcome.
+- On the invite screen, show the invited address read-only with `autocomplete="username"`, so the new password is saved under the address the person signs in with.
+- When an invitation expired, name who sent it and to which address, and offer Return to sign in; never show a form that cannot succeed.
 - On device authorization, show the code the terminal printed in large mono type, grouped `XXXX-XXXX`, with the request details (application, device, IP address, time) so the person can spot a request they did not start.
 
 ## Don't
@@ -4220,6 +4231,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 
 - Don't preselect or let the person untick single scopes on the consent screen; the app asked for a set, and Allow grants that set or Deny grants nothing.
 - Don't hide which account will be authorized; Switch account sits beside it before Allow.
+- Don't let the invited address be edited on the invite screen; the invitation belongs to that address, and a different one is a new invitation.
+- Don't put a Retry on a locked account; say how to unlock it instead.
 - Don't make the device code an input on the confirm step; it is text to compare. Typing it is the fallback, behind the link.
 
 ## Copy
@@ -4262,11 +4275,15 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 - PersonalToken: sign in with an Azion personal token. One masked, monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`; the app answers with `loading` and `error`.
 - RejectedToken: `error="rejected"`, the card after a 401: no notice; the cleared field is `invalid` with the reason in its `Field.Error` and focused (section R).
+- Locked: `error="locked"`, the password step after the account was locked: a danger notice that says how to unlock it, no Retry, the credentials kept.
+- RateLimited: `error="rate-limited"`, a 429 on Sign in: a warning notice with Retry, the credentials kept.
+- Invite: the invite screen (section S) on `sampleInvitation`: the heading names the account, the lead the inviter, address and role; the read-only address, Full name and a new password with its requirements; Accept inv…
+- InviteExpired: `expiredInvitation`, no form: the warning notice names who to ask and Return to sign in is the one action; no footer prompt.
 - NoAccessToken: `error="no-access"`, the card after a 403: no notice; the cleared field is `invalid`, its `Field.Error` asks for a token with access, and it is focused (section R).
 
 ## Related
 
-`top-bar/top-bar-auth`, `account/account-onboarding-form`, `dashboard/dashboard-home`, `state/state-page-skeleton`, `state/state-form-validation`, `PasswordRequirements`.
+`top-bar/top-bar-auth`, `account/account-onboarding-form`, `account/account-users`, `dashboard/dashboard-home`, `state/state-page-skeleton`, `state/state-form-validation`, `PasswordRequirements`.
 
 ## Steps
 
@@ -4278,7 +4295,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 
 ## Variants
 
-`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `Submitting` · `CheckInbox` · `IncorrectCredentials` · `ServiceUnavailable` · `ServerError` · `Timeout` · `EmailAlreadyRegistered` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `RejectedToken` · `NoAccessToken`. Code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md), `get_block("auth/auth-sign-in", { variant })`.
+`Login` (primary) · `SignUp` · `SessionExpired` · `ProvidersLoading` · `Submitting` · `CheckInbox` · `IncorrectCredentials` · `ServiceUnavailable` · `ServerError` · `Timeout` · `Locked` · `RateLimited` · `EmailAlreadyRegistered` · `MfaSetup` · `MfaCode` · `OauthConsent` · `DeviceAuthorization` · `PersonalToken` · `RejectedToken` · `NoAccessToken` · `Invite` · `InviteExpired`. Code: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md), `get_block("auth/auth-sign-in", { variant })`.
 
 ---
 

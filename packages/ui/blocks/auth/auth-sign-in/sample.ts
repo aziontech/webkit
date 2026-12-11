@@ -1,3 +1,4 @@
+import type { AuthInvitation } from './parts/accept-invite-card.vue'
 import type { AuthScope } from './parts/scope-list.vue'
 
 export const signedInAccount = { name: 'Jane Doe', initials: 'JD', email: 'jane.doe@example.com' }
@@ -69,3 +70,19 @@ export const recoveryCodes = [
   'T3NA7ZQC',
   'F6RU2MJV'
 ]
+
+export const sampleInvitation: AuthInvitation = {
+  organization: 'Acme',
+  inviter: 'Alex Morgan',
+  email: 'sam.lee@example.com',
+  role: 'Developer',
+  expired: false
+}
+
+export const expiredInvitation: AuthInvitation = {
+  organization: 'Acme',
+  inviter: 'Alex Morgan',
+  email: 'priya.patel@example.com',
+  role: 'Viewer',
+  expired: true
+}
