@@ -1,5 +1,5 @@
+import type { DeploymentDetailsLink } from './deployment-details'
 import type { DeploymentLogsStep } from './detail-deployment-logs.vue'
-import type { DeploymentDetailsLink } from './parts/deployment-details-card.vue'
 
 const tokenStep: DeploymentLogsStep = {
   id: 'token',

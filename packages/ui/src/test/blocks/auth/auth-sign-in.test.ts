@@ -666,7 +666,9 @@ describe('auth/auth-sign-in failures with their own copy', () => {
         error: 'rate-limited'
       }
     })
-    await fireEvent.click(within(login.container).getByRole('button', { name: 'Retry' }))
+    const loginRoot = login.container
+    if (!(loginRoot instanceof HTMLElement)) throw new Error('the sign-in page did not render')
+    await fireEvent.click(within(loginRoot).getByRole('button', { name: 'Retry' }))
     expect(login.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
       email: 'jane.doe@example.com',
       password: 'correct-horse-battery'

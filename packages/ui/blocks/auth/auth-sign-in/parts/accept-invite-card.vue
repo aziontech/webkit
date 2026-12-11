@@ -4,7 +4,7 @@
   import Input from '@aziontech/ui/input'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { type InviteCopy, resolveInviteCopy } from '../lib/invite-copy'
   import { resolveSignInCopy } from '../lib/sign-in-copy'
@@ -44,8 +44,6 @@
     error?: string
     /** Where Return to sign in leads when the invitation expired. */
     signInHref?: string
-    /** Focus the name field when the card mounts. */
-    autofocus?: boolean
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<InviteCopy>
   }
@@ -54,7 +52,6 @@
     loading: false,
     error: '',
     signInHref: '/login',
-    autofocus: true,
     labels: () => ({})
   })
 
@@ -91,10 +88,6 @@
   )
 
   const focusField = (id: string) => nextTick(() => document.getElementById(id)?.focus())
-
-  onMounted(() => {
-    if (props.autofocus && !props.invitation.expired) focusField('invite-name')
-  })
 
   const passwordError = (value: string) =>
     newPasswordError(value, {

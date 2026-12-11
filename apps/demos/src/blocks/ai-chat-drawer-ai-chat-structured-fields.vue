@@ -26,7 +26,7 @@
     { streaming: false, ariaLabel: '' }
   )
 
-  function valueOf(key: string): string {
+  function fieldValue(key: string): string {
     if (!props.data || typeof props.data !== 'object') return ''
     const value: unknown = Reflect.get(props.data, key)
     return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
@@ -42,15 +42,15 @@
         :label="field.label"
       >
         <Skeleton
-          v-if="streaming && !valueOf(field.key)"
+          v-if="streaming && !fieldValue(field.key)"
           width="8rem"
         />
         <StatusIndicator
-          v-else-if="field.type === 'status' && valueOf(field.key)"
+          v-else-if="field.type === 'status' && fieldValue(field.key)"
           severity="success"
-          :label="valueOf(field.key)"
+          :label="fieldValue(field.key)"
         />
-        <template v-else>{{ valueOf(field.key) }}</template>
+        <template v-else>{{ fieldValue(field.key) }}</template>
       </KeyValueList.Item>
     </KeyValueList>
   </div>

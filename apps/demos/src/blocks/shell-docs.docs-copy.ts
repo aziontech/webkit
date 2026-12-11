@@ -12,6 +12,8 @@ export const DOCS_COPY = {
   homeLink: 'Azion home',
   socialLink: (platform: string) => `${platform} (opens in a new tab)`,
   systemsOperational: 'All systems operational',
+  languageEnglish: 'English',
+  languagePortuguese: 'Português (Brasil)',
 
   articleSection: 'Functions',
   articleTitle: 'Getting started',

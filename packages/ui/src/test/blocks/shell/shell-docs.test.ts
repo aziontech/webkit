@@ -162,7 +162,7 @@ describe('shell/shell-docs topics', () => {
         for (const row of [item, ...(item.children ?? [])]) if (row.href) linked.add(row.href)
       }
     }
-    for (const section of sampleSections) linked.add(section.href)
+    for (const section of sampleSections) if (section.href) linked.add(section.href)
     expect([...linked].filter((href) => !known.has(href))).toEqual([])
   })
 

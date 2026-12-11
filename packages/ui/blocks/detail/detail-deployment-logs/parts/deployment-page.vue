@@ -5,8 +5,9 @@
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
+  import type { DeploymentDetailsLink } from '../deployment-details'
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
-  import DeploymentDetailsCard, { type DeploymentDetailsLink } from './deployment-details-card.vue'
+  import DeploymentDetailsCard from './deployment-details-card.vue'
   import DeploymentLogsCard from './deployment-logs-card.vue'
 
   export interface DeploymentPageProps {

@@ -1125,7 +1125,7 @@
           "path": "src/blocks/ai-chat-structured-fields.vue",
           "source": "blocks/ai/ai-chat/parts/ai-chat-structured-fields.vue",
           "variant": "Data",
-          "checksum": "sha256:8ce2766c0a46e95f0a7ac5f1169fe65bdc0923c1b5d91f94bff6d2f03e6f58de"
+          "checksum": "sha256:d3fd466d48ed671230acd01b683df0461d8434d306317f4f21660b5517640e07"
         },
         {
           "path": "src/blocks/ai-chat-tool-segment.vue",
@@ -1255,7 +1255,7 @@
           "path": "src/blocks/ai-chat-drawer-ai-chat-structured-fields.vue",
           "source": "blocks/ai/ai-chat-drawer/parts/ai-chat-structured-fields.vue",
           "variant": "Data",
-          "checksum": "sha256:8ce2766c0a46e95f0a7ac5f1169fe65bdc0923c1b5d91f94bff6d2f03e6f58de"
+          "checksum": "sha256:d3fd466d48ed671230acd01b683df0461d8434d306317f4f21660b5517640e07"
         },
         {
           "path": "src/blocks/ai-chat-drawer-ai-chat-tool-segment.vue",
@@ -1378,7 +1378,7 @@
             "./password-field.vue": "./auth-sign-in-password-field.vue",
             "./sign-in-notice.vue": "./auth-sign-in-sign-in-notice.vue"
           },
-          "checksum": "sha256:b9993bfb0df2e891624891895c29a9f8ad8ead6e35d98a55b3f8054ccb908808"
+          "checksum": "sha256:e9a6078784485998ae1ee45d14996149eef1f0e84b5ea0ff920653b3fd8aad43"
         },
         {
           "path": "src/blocks/auth-sign-in-accept-invite.vue",
@@ -1391,7 +1391,7 @@
             "./parts/sign-in-footer.vue": "./auth-sign-in-sign-in-footer.vue",
             "./parts/sign-in-frame.vue": "./auth-sign-in-sign-in-frame.vue"
           },
-          "checksum": "sha256:9c1cdeea9ee03d8e67dcaefd88573e02dc5a66325e4f2176e216a9ea84ef91e7"
+          "checksum": "sha256:dfca13519970e0b6b1d768d1b5da8a062fa6271ab3597a55baca4ef9f17d610f"
         },
         {
           "path": "src/blocks/auth-sign-in-auth-card.vue",
@@ -2372,10 +2372,11 @@
           "source": "blocks/detail/detail-deployment-logs/parts/deployment-details-card.vue",
           "variant": "Data",
           "imports": {
+            "../deployment-details": "./detail-deployment-logs.deployment-details",
             "../deployment-logs-copy": "./detail-deployment-logs.deployment-logs-copy",
             "../sample": "./detail-deployment-logs.sample"
           },
-          "checksum": "sha256:e8b151bf8c159bf1ca363aca018d26e7065acc4f6f3c8b84d69d5ad75eb1f3e2"
+          "checksum": "sha256:b723f3268c243c902eeb8b7b2e763b57bd6beb65a0dda293c27fc14cbf3af6f0"
         },
         {
           "path": "src/blocks/detail-deployment-logs-deployment-logs-card.vue",
@@ -2391,11 +2392,18 @@
           "source": "blocks/detail/detail-deployment-logs/parts/deployment-page.vue",
           "variant": "Data",
           "imports": {
+            "../deployment-details": "./detail-deployment-logs.deployment-details",
             "../deployment-logs-copy": "./detail-deployment-logs.deployment-logs-copy",
             "./deployment-details-card.vue": "./detail-deployment-logs-deployment-details-card.vue",
             "./deployment-logs-card.vue": "./detail-deployment-logs-deployment-logs-card.vue"
           },
-          "checksum": "sha256:36eb907285ec32e11d89a53d3cd2774d5963507230a8078f1832ef21378aa08f"
+          "checksum": "sha256:13729dd082555056fe1973cfbb1ec2052509912fe6707beed49c68184ff850b7"
+        },
+        {
+          "path": "src/blocks/detail-deployment-logs.deployment-details.ts",
+          "source": "blocks/detail/detail-deployment-logs/deployment-details.ts",
+          "variant": "Data",
+          "checksum": "sha256:d5b84b482905d43f8e2316fdd3e847b7a78bffbb5f98f46b86e6ce68f8f95bf8"
         },
         {
           "path": "src/blocks/detail-deployment-logs.deployment-logs-copy.ts",
@@ -2408,9 +2416,9 @@
           "source": "blocks/detail/detail-deployment-logs/sample.ts",
           "variant": "Data",
           "imports": {
-            "./parts/deployment-details-card.vue": "./detail-deployment-logs-deployment-details-card.vue"
+            "./deployment-details": "./detail-deployment-logs.deployment-details"
           },
-          "checksum": "sha256:dee993c035c109e5fa29a7e3dd59e742d5352859b00111cb1e96c76cef70a461"
+          "checksum": "sha256:741c02d47eeb68f4d650ed90019969d531c69b8890aa8233c7ee1ebad2cfe5c9"
         },
         {
           "path": "src/blocks/detail-deployment-logs.vue",
@@ -4378,7 +4386,7 @@
             "../sample": "./shell-docs.sample",
             "../shell-docs.vue": "./shell-docs.vue"
           },
-          "checksum": "sha256:ada14cbca1c0f3d775d637e54ca9a8cc83c6c85ff494a2d60d8408272383527e"
+          "checksum": "sha256:4c998e6db5c30412a9ba55ff74d4f971744c009c7be5dc97339694f36e883601"
         },
         {
           "path": "src/blocks/shell-docs-topic.vue",
@@ -4411,7 +4419,7 @@
           "path": "src/blocks/shell-docs.docs-copy.ts",
           "source": "blocks/shell/shell-docs/docs-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:e8a4e6729fa76d14b8a51c7f76b2929cb6214045f8b7bccc1a7ce894493c5e44"
+          "checksum": "sha256:85d76f0f5065a659b2b551b7333f64d2ae78d47253360fb207fe5b3b0f8edee1"
         },
         {
           "path": "src/blocks/shell-docs.injection-key.ts",
@@ -4455,7 +4463,7 @@
             "./injection-key": "./shell-docs.injection-key",
             "./sample": "./shell-docs.sample"
           },
-          "checksum": "sha256:9ec254a204635a5ade6e6621f25f2bf21b5eb029b139a41506b78b75c15ce309"
+          "checksum": "sha256:407819643beecb25995c8aefd6598f92cbb080fdd73d3f34ec2fc33433522281"
         }
       ]
     },

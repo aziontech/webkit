@@ -13,16 +13,9 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
+  import type { DeploymentDetailsLink } from '../deployment-details'
   import { DEPLOYMENT_LOGS_COPY, type DeploymentLogsCopy } from '../deployment-logs-copy'
   import { sampleDeploymentLinks } from '../sample'
-
-  /** A named link to another console page. */
-  export interface DeploymentDetailsLink {
-    /** The name the link shows. */
-    label: string
-    /** Where the link goes. */
-    href: string
-  }
 
   export interface DeploymentDetailsCardProps {
     /** The deployment serves traffic, so Visit opens its address. */

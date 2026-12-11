@@ -73,7 +73,7 @@
     footerColumns?: ShellDocsFooterColumn[]
     /** The footer's social profiles. Left out, the sample profiles render. */
     socials?: ShellDocsSocial[]
-    /** The languages the footer's picker offers. */
+    /** The languages the footer's picker offers. Left out or empty, English and Portuguese (Brazil) render. */
     languages?: LanguageSelectOption[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: ShellDocsLabels
@@ -85,10 +85,7 @@
     outlineGroups: () => sampleOutlineGroups,
     footerColumns: () => sampleFooterColumns,
     socials: () => sampleSocials,
-    languages: () => [
-      { value: 'en', label: 'English' },
-      { value: 'pt-BR', label: 'Português (Brasil)' }
-    ],
+    languages: () => [],
     labels: () => ({})
   })
 
@@ -106,6 +103,15 @@
   }>()
 
   const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
+
+  const languageOptions = computed<LanguageSelectOption[]>(() =>
+    props.languages.length
+      ? props.languages
+      : [
+          { value: 'en', label: copy.value.languageEnglish },
+          { value: 'pt-BR', label: copy.value.languagePortuguese }
+        ]
+  )
 
   const crumbs = computed(() => [
     { label: copy.value.articleSection, href: '/docs/functions' },
@@ -261,7 +267,7 @@
             <LanguageSelect
               v-model="language"
               variant="ghost"
-              :options="languages"
+              :options="languageOptions"
             />
           </template>
 

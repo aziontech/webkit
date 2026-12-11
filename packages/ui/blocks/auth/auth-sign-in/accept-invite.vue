@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
+  import { computed, nextTick, onMounted } from 'vue'
 
   import { type InviteCopy, resolveInviteCopy } from './lib/invite-copy'
   import { resolveSignInCopy, type SignInCopy } from './lib/sign-in-copy'
@@ -77,6 +77,11 @@
     }
   })
   const copy = computed<InviteCopy>(() => ({ ...resolveInviteCopy(locale.value), ...props.labels }))
+
+  onMounted(() => {
+    if (!props.autofocus || props.invitation.expired) return
+    nextTick(() => document.getElementById('invite-name')?.focus())
+  })
 </script>
 
 <template>
@@ -91,7 +96,6 @@
       :loading="loading"
       :error="error"
       :sign-in-href="signInHref"
-      :autofocus="autofocus"
       :labels="labels"
       @accept="(event, values) => emit('accept', event, values)"
     />

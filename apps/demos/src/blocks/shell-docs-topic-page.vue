@@ -31,7 +31,7 @@
 
   const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
 
-  const topic = computed<ShellDocsTopic>(
+  const topic = computed<ShellDocsTopic | undefined>(
     () => props.topics.find((item) => item.href === props.href) ?? props.topics[0]
   )
 
@@ -39,7 +39,7 @@
 
   const ancestors = computed(() => {
     const chain: ShellDocsTopic[] = []
-    let parent = byHref(topic.value.parent)
+    let parent = byHref(topic.value?.parent)
     while (parent && !chain.includes(parent)) {
       chain.unshift(parent)
       parent = byHref(parent.parent)
@@ -50,16 +50,23 @@
   const crumbs = computed(() => [
     { label: copy.value.docsHome, href: '/docs' },
     ...ancestors.value.map((item) => ({ label: item.title, href: item.href })),
-    { label: topic.value.title }
+    { label: topic.value?.title ?? '' }
   ])
 
-  const children = computed(() => props.topics.filter((item) => item.parent === topic.value.href))
+  const children = computed(() => {
+    const current = topic.value
+    return current ? props.topics.filter((item) => item.parent === current.href) : []
+  })
 
-  const peers = computed(() => props.topics.filter((item) => item.parent === topic.value.parent))
+  const peers = computed(() => {
+    const current = topic.value
+    return current ? props.topics.filter((item) => item.parent === current.parent) : []
+  })
 
   const related = computed(() => peers.value.filter((item) => item !== topic.value).slice(0, 4))
 
   const neighbour = (step: number) => {
+    if (!topic.value) return null
     const item = peers.value[peers.value.indexOf(topic.value) + step]
     return item ? { label: item.title, href: item.href } : null
   }
@@ -67,6 +74,7 @@
 
 <template>
   <article
+    v-if="topic"
     data-block="shell/shell-docs"
     class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
   >
