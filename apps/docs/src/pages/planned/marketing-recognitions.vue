@@ -5,7 +5,7 @@
   import { usePageMessages } from '../../lib/i18n'
 
   const KIND_LABEL = { analyst: 'Analyst firm', review: 'Review site' } as const
-  const PENDING = 'Badge file pending: download it from my.G2, Marketing Content › G2 Badges.'
+  const TEXT_ONLY = 'Shown as text.'
   const FILE = 'file'
 
   const items = RECOGNITIONS.map((item) => ({
@@ -56,7 +56,7 @@
           v-else
           class="recognition-tile text-body-sm text-(--text-muted)"
         >
-          {{ PENDING }}
+          {{ TEXT_ONLY }}
         </p>
         <div class="flex flex-col gap-(--spacing-2xs) p-(--spacing-xs)">
           <span class="text-body-sm text-(--text-default)">{{ item.label }}</span>
