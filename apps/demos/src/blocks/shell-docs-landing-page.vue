@@ -38,7 +38,7 @@
           label="Get started"
           variant="primary"
           size="large"
-          href="/docs/guides/first-deploy"
+          href="/docs/get-started"
         />
         <CopyPromptButton :value="prompt" />
       </template>
@@ -98,7 +98,7 @@
               <DocCard
                 title="Explore use cases"
                 icon="az az-sitemap"
-                href="/docs/customer-use-cases-section"
+                href="/docs/customer-use-cases"
                 >Validated designs that show how Azion products combine to solve each use case,
                 grouped by solution.</DocCard
               >
@@ -247,9 +247,7 @@
       </div>
     </DocProse>
     <div class="mt-(--spacing-2xl)">
-      <DocPreviousNext
-        :next="{ label: 'First deploy in a few minutes', href: '/docs/guides/first-deploy' }"
-      />
+      <DocPreviousNext :next="{ label: 'Agent setup', href: '/docs/agent-setup' }" />
     </div>
   </article>
 </template>

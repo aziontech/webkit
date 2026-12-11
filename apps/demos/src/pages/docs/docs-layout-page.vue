@@ -4,14 +4,7 @@
   import { useRouter } from 'vue-router'
 
   import ShellDocs from '../../blocks/shell-docs.vue'
-  import {
-    docsFooterColumns,
-    docsNavigation,
-    docsOutlineGroups,
-    docsSearchSections,
-    docsSections,
-    docsSocials
-  } from '../../lib/docs'
+  import { docsSearchSections } from '../../lib/docs'
   import { useInAppLinks } from '../../lib/in-app-links'
   import { LOCALES, settings } from '../../lib/settings'
 
@@ -37,13 +30,7 @@
 
 <template>
   <ShellDocs
-    v-model:theme="settings.theme"
     v-model:language="settings.locale"
-    :sections="docsSections"
-    :navigation="docsNavigation"
-    :outline-groups="docsOutlineGroups"
-    :footer-columns="docsFooterColumns"
-    :socials="docsSocials"
     :languages="LOCALES"
     @search-select="onSearchSelect"
   >

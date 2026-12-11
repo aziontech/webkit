@@ -7,7 +7,14 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed, ref, watch } from 'vue'
 
-  import { priorityOptions, TICKET_STATUSES, TICKET_TYPES } from './detail-ticket.ticket-fields'
+  import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
+  import {
+    priorityOptions,
+    TICKET_STATUSES,
+    TICKET_TYPES,
+    ticketStatusLabel,
+    ticketTypeLabel
+  } from './detail-ticket.ticket-fields'
   import type {
     DetailTicketAgent,
     DetailTicketField,
@@ -26,24 +33,29 @@
     tagOptions: string[]
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketPropertiesProps>(), {
     ticket: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     change: [change: DetailTicketPropertyChange]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const UNASSIGNED = 'unassigned'
-  const PRESENCE: Record<string, string> = {
-    online: 'Online',
-    away: 'Away',
-    busy: 'Busy',
-    offline: 'Offline'
-  }
+  const presence = computed<Record<string, string>>(() => ({
+    online: copy.value.presenceOnline,
+    away: copy.value.presenceAway,
+    busy: copy.value.presenceBusy,
+    offline: copy.value.presenceOffline
+  }))
 
   const extraTags = ref<string[]>([])
 
@@ -69,15 +81,24 @@
   const tags = computed(() => [
     ...new Set([...props.tagOptions, ...extraTags.value, ...(values.value.tags as string[])])
   ])
-  const statusOptions = TICKET_STATUSES.map((value) => ({ value, label: value }))
-  const typeOptions = TICKET_TYPES.map((value) => ({ value, label: value }))
   const groupOptions = computed(() => props.groups.map((value) => ({ value, label: value })))
-  const singleFields = computed(() => [
-    { field: 'status' as const, label: 'Status', options: statusOptions },
-    { field: 'priority' as const, label: 'Priority', options: [...priorityOptions] },
-    { field: 'type' as const, label: 'Type', options: typeOptions },
-    { field: 'group' as const, label: 'Group', options: groupOptions.value }
-  ])
+  const singleFields = computed(() => {
+    const c = copy.value
+    return [
+      {
+        field: 'status' as const,
+        label: c.status,
+        options: TICKET_STATUSES.map((value) => ({ value, label: ticketStatusLabel(c, value) }))
+      },
+      { field: 'priority' as const, label: c.priority, options: priorityOptions(c) },
+      {
+        field: 'type' as const,
+        label: c.type,
+        options: TICKET_TYPES.map((value) => ({ value, label: ticketTypeLabel(c, value) }))
+      },
+      { field: 'group' as const, label: c.group, options: groupOptions.value }
+    ]
+  })
 
   const set = (field: DetailTicketField, value: string | string[]) => {
     values.value = { ...values.value, [field]: value }
@@ -92,7 +113,7 @@
 </script>
 
 <template>
-  <Card title="Properties">
+  <Card :title="copy.propertiesTitle">
     <div
       v-if="!ticket && loading"
       class="flex flex-col gap-(--spacing-md)"
@@ -130,7 +151,7 @@
         </Select>
       </Field>
       <Field>
-        <Field.Label>Assignee</Field.Label>
+        <Field.Label>{{ copy.assignee }}</Field.Label>
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <Avatar
             v-if="assignee"
@@ -148,7 +169,7 @@
           >
             <Select.Trigger class="w-full" />
             <Select.Content>
-              <Select.Item :value="UNASSIGNED">Unassigned</Select.Item>
+              <Select.Item :value="UNASSIGNED">{{ copy.unassigned }}</Select.Item>
               <Select.Item
                 v-for="agent in agents"
                 :key="agent.email"
@@ -160,7 +181,7 @@
                   #tag
                 >
                   <span class="text-body-xs text-(--text-muted)">{{
-                    PRESENCE[agent.presence]
+                    presence[agent.presence]
                   }}</span>
                 </template>
               </Select.Item>
@@ -169,13 +190,13 @@
         </div>
       </Field>
       <Field>
-        <Field.Label>Tags</Field.Label>
+        <Field.Label>{{ copy.tags }}</Field.Label>
         <MultiSelect
           :model-value="values.tags as string[]"
           variant="chips"
           searchable
           allow-custom
-          placeholder="Add tags"
+          :placeholder="copy.tagsPlaceholder"
           @update:model-value="(value: string[]) => set('tags', value)"
           @create="addTag"
         >

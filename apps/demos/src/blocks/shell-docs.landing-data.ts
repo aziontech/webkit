@@ -11,14 +11,14 @@ export const interfaces = [
   },
   {
     title: 'CLI',
-    href: '/docs/cli',
+    href: '/docs/dev-tools/cli',
     icon: 'az az-azion-cli',
     link: 'Install the CLI',
     text: 'Stay in the terminal: link a project, run it locally, and deploy with a single binary.'
   },
   {
     title: 'API',
-    href: '/docs/reference/request-rules',
+    href: '/docs/api',
     icon: 'az az-azion-api',
     link: 'Call the API',
     text: 'Drive it from your own systems: create and change resources over REST, token authenticated.'
@@ -63,37 +63,37 @@ export const templates = [
 export const attacks = [
   {
     title: 'Add a firewall',
-    href: '/docs/add-a-firewall',
+    href: '/docs/secure-your-application/add-a-firewall',
     icon: 'az az-shield',
     text: 'Bind it to your workload and prove a deny rule with curl.'
   },
   {
     title: 'Block injection attacks',
-    href: '/docs/block-injection-attacks',
+    href: '/docs/secure-your-application/block-injection-attacks',
     icon: 'az az-filter',
     text: 'A SQL Injection rule set, with the blocks visible in events.'
   },
   {
     title: 'Tune false positives',
-    href: '/docs/tune-false-positives',
+    href: '/docs/secure-your-application/tune-false-positives',
     icon: 'az az-list-check',
     text: 'Turn WAF false positives into allowed rules.'
   },
   {
     title: 'Deny bad bots',
-    href: '/docs/deny-bad-bots',
+    href: '/docs/secure-your-application/deny-bad-bots',
     icon: 'az az-microchip',
     text: 'Deny automated requests that score above your threshold.'
   },
   {
     title: 'Network blocklists',
-    href: '/docs/network-blocklists',
+    href: '/docs/secure-your-application/network-blocklists',
     icon: 'az az-map',
     text: 'Drop unwanted traffic before it reaches your application.'
   },
   {
     title: 'Install TLS certificates',
-    href: '/docs/install-tls-certificates',
+    href: '/docs/secure-your-application/install-tls-certificates',
     icon: 'az az-key',
     text: 'Upload a certificate and key, then check the handshake.'
   }
@@ -101,45 +101,45 @@ export const attacks = [
 export const compliance = [
   {
     title: 'Shared Responsibility Model',
-    href: '/docs/shared-responsibility-model',
+    href: '/docs/compliance/shared-responsibility-model',
     icon: 'az az-verified',
     text: 'What Azion covers, and what stays yours.'
   },
   {
     title: 'Governance, Risk and Compliance',
-    href: '/docs/governance-risk-and-compliance',
+    href: '/docs/compliance/governance-risk-and-compliance',
     icon: 'az az-id-card',
     text: 'The tools and certifications behind your compliance work.'
   },
   {
     title: 'PCI DSS compliance',
-    href: '/docs/pci-dss-compliance',
+    href: '/docs/compliance/pci-dss-compliance',
     icon: 'az az-wallet',
     text: 'PCI DSS 4.0 Level 1, and what it covers for cardholder data.'
   },
   {
     title: 'SOC compliance',
-    href: '/docs/soc-compliance',
+    href: '/docs/compliance/soc-compliance',
     icon: 'az az-lock',
     text: 'SOC 2 Type 2 and SOC 3 reports, twice a year.'
   },
   {
     title: 'Activity History',
-    href: '/docs/activity-history',
+    href: '/docs/compliance/activity-history',
     icon: 'az az-history',
     text: 'The audit trail: who changed what, and when.'
   },
   {
     title: 'Security Response Team',
-    href: '/docs/security-response-team',
+    href: '/docs/compliance/security-response-team',
     icon: 'az az-users',
     text: 'Azion security specialists to analyze threats and investigate attacks.'
   }
 ]
 export const followAlong = [
   {
-    title: 'Changelog',
-    href: '/docs/changelog',
+    title: 'Release notes',
+    href: '/docs/release-notes',
     icon: 'az az-megaphone',
     text: 'What changed in Azion products, as it ships.'
   },

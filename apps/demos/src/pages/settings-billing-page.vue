@@ -1,0 +1,174 @@
+<script setup lang="ts">
+  import Drawer from '@aziontech/ui/drawer'
+  import { toast } from '@aziontech/ui/toast'
+  import { computed, ref, watch } from 'vue'
+
+  import {
+    sampleInvoices,
+    samplePaymentInformation,
+    samplePaymentMethods,
+    sampleSubscription,
+    sampleUpdatedAt
+  } from '../blocks/account-billing.sample'
+  import AccountBilling, { type BillingPaymentMethod } from '../blocks/account-billing.vue'
+  import {
+    sampleAccountAddress,
+    sampleCharges,
+    samplePlans,
+    sampleUpgradeFeatures
+  } from '../blocks/account-change-plan-drawer.sample'
+  import AccountChangePlanDrawer, {
+    type ChangePlanDrawerPlan
+  } from '../blocks/account-change-plan-drawer.vue'
+  import AccountPaymentMethodCard, {
+    type PaymentMethodCardValues
+  } from '../blocks/account-payment-method-card.vue'
+
+  const subscription = ref({ ...sampleSubscription })
+  const methods = ref<BillingPaymentMethod[]>(samplePaymentMethods.map((method) => ({ ...method })))
+  const updatedAt = ref(sampleUpdatedAt)
+  const loading = ref(false)
+
+  const defaultMethod = computed(() => methods.value.find((method) => method.default))
+
+  const plans = computed<ChangePlanDrawerPlan[]>(() =>
+    samplePlans.map((plan) => {
+      if (plan.name === subscription.value.plan) {
+        return { ...plan, current: true, action: 'current', actionLabel: 'Current plan' }
+      }
+      if (plan.action === 'current') {
+        return { ...plan, current: false, action: 'contact', actionLabel: 'Contact sales' }
+      }
+      return { ...plan, current: false }
+    })
+  )
+
+  const ADD_CARD_LABELS = {
+    title: 'New card',
+    formLabel: 'Add payment method',
+    update: 'Add card'
+  }
+
+  const changePlanOpen = ref(false)
+  const addCardOpen = ref(false)
+  const addCardEditing = ref(false)
+  const addingCard = ref(false)
+
+  const onRefresh = () => {
+    loading.value = true
+    setTimeout(() => {
+      loading.value = false
+      updatedAt.value = new Date()
+    }, 600)
+  }
+
+  const onSetDefault = (_event: Event, picked: BillingPaymentMethod) => {
+    methods.value = methods.value.map((method) => ({ ...method, default: method.id === picked.id }))
+  }
+
+  const onRemove = (_event: Event, removed: BillingPaymentMethod) => {
+    methods.value = methods.value.filter((method) => method.id !== removed.id)
+  }
+
+  const onPlanSelect = (_event: MouseEvent, plan: ChangePlanDrawerPlan) => {
+    if (plan.action !== 'contact') return
+    toast.success(
+      `Sales will email ${samplePaymentInformation.email} about the ${plan.name} plan.`,
+      {
+        closable: true
+      }
+    )
+  }
+
+  const openAddCard = () => {
+    addCardEditing.value = true
+    addCardOpen.value = true
+  }
+
+  watch(addCardEditing, (editing) => {
+    if (!editing) addCardOpen.value = false
+  })
+
+  const brandOf = (number: string) => {
+    const digits = number.replace(/\D/g, '')
+    if (digits.startsWith('4')) return 'Visa'
+    if (/^5[1-5]/.test(digits)) return 'Mastercard'
+    if (/^3[47]/.test(digits)) return 'American Express'
+    return 'Card'
+  }
+
+  const expiresOf = (expiry: string) => {
+    const [month = '', year = ''] = expiry.split('/').map((part) => part.trim())
+    return `${month} / ${year.length === 2 ? `20${year}` : year}`
+  }
+
+  const onAddCard = (_event: Event, values: PaymentMethodCardValues) => {
+    addingCard.value = true
+    setTimeout(() => {
+      const last4 = values.number.replace(/\D/g, '').slice(-4)
+      const brand = brandOf(values.number)
+      methods.value = [
+        ...methods.value,
+        {
+          id: `pm-${Date.now().toString(36)}`,
+          holder: values.holder,
+          brand,
+          last4,
+          expires: expiresOf(values.expiry),
+          default: false
+        }
+      ]
+      addingCard.value = false
+      addCardOpen.value = false
+      toast.success(`${brand} ending in ${last4} was added.`, { closable: true })
+    }, 700)
+  }
+</script>
+
+<template>
+  <AccountBilling
+    :invoices="sampleInvoices"
+    :payment-methods="methods"
+    :subscription="subscription"
+    :payment-information="samplePaymentInformation"
+    :updated-at="updatedAt"
+    :loading="loading"
+    @refresh="onRefresh"
+    @set-default="onSetDefault"
+    @remove="onRemove"
+    @change-plan="changePlanOpen = true"
+    @add-payment-method="openAddCard"
+  />
+  <AccountChangePlanDrawer
+    v-model:open="changePlanOpen"
+    :plans="plans"
+    :upgrade-features="sampleUpgradeFeatures"
+    :charges="sampleCharges"
+    :account-address="sampleAccountAddress"
+    :card-last4="defaultMethod?.last4 ?? ''"
+    @plan-select="onPlanSelect"
+  />
+  <Drawer
+    v-model:open="addCardOpen"
+    dismissible
+    side="end"
+    size="medium"
+  >
+    <Drawer.Content>
+      <Drawer.Header>
+        <Drawer.Title>Add payment method</Drawer.Title>
+      </Drawer.Header>
+      <Drawer.Body>
+        <AccountPaymentMethodCard
+          v-model:editing="addCardEditing"
+          :card="
+            defaultMethod ? { brand: defaultMethod.brand, last4: defaultMethod.last4 } : undefined
+          "
+          :loading="addingCard"
+          :labels="ADD_CARD_LABELS"
+          @submit="onAddCard"
+        />
+      </Drawer.Body>
+    </Drawer.Content>
+  </Drawer>
+</template>

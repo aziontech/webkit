@@ -5,38 +5,49 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from './account-user-profile.user-profile-copy'
   import type { UserProfilePreferences } from './account-user-profile.user-profile-model'
 
+  export interface ProfilePreferencesTabProps {
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
+  }
+
+  const props = withDefaults(defineProps<ProfilePreferencesTabProps>(), { labels: () => ({}) })
+
   const form = defineModel<UserProfilePreferences>('form', { required: true })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 </script>
 
 <template>
   <SettingsGroup
-    label="Appearance and keyboard"
-    hint="How the Azion console looks and responds for you."
+    :label="copy.appearance"
+    :hint="copy.appearanceHint"
     anchor="appearance"
   >
     <Card :padded="false">
       <Item.List>
         <SettingsRow
-          title="Theme"
-          description="Follow your system, or keep the console light or dark."
+          :title="copy.theme"
+          :description="copy.themeDescription"
           variant="compact"
         >
           <ThemeSwitcher
             v-model="form.theme"
-            aria-label="Theme"
+            :aria-label="copy.theme"
           />
         </SettingsRow>
         <SettingsRow
-          title="Keyboard shortcuts"
-          description="Turn on console shortcuts and show their keys on buttons and menus. Off, the keys are hidden everywhere."
+          :title="copy.keyboardShortcuts"
+          :description="copy.keyboardShortcutsDescription"
           variant="compact"
         >
           <Switch
             v-model="form.keyboardShortcuts"
-            aria-label="Keyboard shortcuts"
+            :aria-label="copy.keyboardShortcuts"
           />
         </SettingsRow>
       </Item.List>

@@ -1,3 +1,5 @@
+import type { UserProfileCopy } from './account-user-profile.user-profile-copy'
+
 /** Active tab of the user profile page. */
 export type UserProfileTab = 'overview' | 'profile' | 'security' | 'notifications' | 'preferences'
 
@@ -193,13 +195,15 @@ export type UserProfileFieldErrors = Partial<Record<UserProfileCheckedField, str
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function profileFieldErrors(profile: UserProfileData): UserProfileFieldErrors {
+export function profileFieldErrors(
+  profile: UserProfileData,
+  copy: UserProfileCopy
+): UserProfileFieldErrors {
   const errors: UserProfileFieldErrors = {}
-  if (!profile.firstName.trim()) errors.firstName = 'Enter your first name.'
-  if (!profile.lastName.trim()) errors.lastName = 'Enter your last name.'
-  if (!profile.handle.trim()) errors.handle = 'Enter a handle.'
-  if (!EMAIL_PATTERN.test(profile.email.trim()))
-    errors.email = 'Enter an email address like jane.doe@example.com.'
+  if (!profile.firstName.trim()) errors.firstName = copy.firstNameRequired
+  if (!profile.lastName.trim()) errors.lastName = copy.lastNameRequired
+  if (!profile.handle.trim()) errors.handle = copy.handleRequired
+  if (!EMAIL_PATTERN.test(profile.email.trim())) errors.email = copy.emailInvalid
   return errors
 }
 
@@ -229,45 +233,55 @@ export interface UserProfileOption<TValue extends string = string> {
   value: TValue
 }
 
-export const CATEGORY_OPTIONS: UserProfileOption<'all' | UserProfileContributionCategory>[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Deploys', value: 'deploy' },
-  { label: 'Functions', value: 'function' },
-  { label: 'Security', value: 'security' }
+export const categoryOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<'all' | UserProfileContributionCategory>[] => [
+  { label: copy.categoryAll, value: 'all' },
+  { label: copy.categoryDeploy, value: 'deploy' },
+  { label: copy.categoryFunction, value: 'function' },
+  { label: copy.categorySecurity, value: 'security' }
 ]
 
-export const TIMEZONE_OPTIONS: UserProfileOption[] = [
-  { label: 'Pacific Time (Los Angeles)', value: 'America/Los_Angeles' },
-  { label: 'Eastern Time (New York)', value: 'America/New_York' },
-  { label: 'Coordinated Universal Time (UTC)', value: 'UTC' },
-  { label: 'Central European Time (Berlin)', value: 'Europe/Berlin' }
+export const timezoneOptions = (copy: UserProfileCopy): UserProfileOption[] => [
+  { label: copy.timezoneLosAngeles, value: 'America/Los_Angeles' },
+  { label: copy.timezoneNewYork, value: 'America/New_York' },
+  { label: copy.timezoneUtc, value: 'UTC' },
+  { label: copy.timezoneBerlin, value: 'Europe/Berlin' }
 ]
 
-export const CADENCE_OPTIONS: UserProfileOption<UserProfileDigestCadence>[] = [
-  { label: 'Daily', value: 'daily' },
-  { label: 'Weekly', value: 'weekly' },
-  { label: 'Monthly', value: 'monthly' },
-  { label: 'Off', value: 'off' }
+export const cadenceOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDigestCadence>[] => [
+  { label: copy.cadenceDaily, value: 'daily' },
+  { label: copy.cadenceWeekly, value: 'weekly' },
+  { label: copy.cadenceMonthly, value: 'monthly' },
+  { label: copy.off, value: 'off' }
 ]
 
-export const DIGEST_CHANNEL_OPTIONS: UserProfileOption<UserProfileDigestChannel>[] = [
-  { label: 'Email', value: 'email' },
-  { label: 'Email and in-app', value: 'both' },
-  { label: 'In-app', value: 'in-app' }
+export const digestChannelOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDigestChannel>[] => [
+  { label: copy.channelEmail, value: 'email' },
+  { label: copy.channelBoth, value: 'both' },
+  { label: copy.channelInApp, value: 'in-app' }
 ]
 
-export const ALERT_CHANNEL_OPTIONS: UserProfileOption<UserProfileAlertChannel>[] = [
-  { label: 'Email and in-app', value: 'both' },
-  { label: 'Email only', value: 'email' },
-  { label: 'In-app only', value: 'in-app' },
-  { label: 'Off', value: 'off' }
+export const alertChannelOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileAlertChannel>[] => [
+  { label: copy.channelBoth, value: 'both' },
+  { label: copy.channelEmailOnly, value: 'email' },
+  { label: copy.channelInAppOnly, value: 'in-app' },
+  { label: copy.off, value: 'off' }
 ]
 
-export const DEPLOY_ALERT_OPTIONS: UserProfileOption<UserProfileDeployAlertChannel>[] = [
-  { label: 'Failed deploys only', value: 'failures' },
-  { label: 'Every deploy', value: 'all' },
-  { label: 'In-app only', value: 'in-app' },
-  { label: 'Off', value: 'off' }
+export const deployAlertOptions = (
+  copy: UserProfileCopy
+): UserProfileOption<UserProfileDeployAlertChannel>[] => [
+  { label: copy.deployFailures, value: 'failures' },
+  { label: copy.deployAll, value: 'all' },
+  { label: copy.channelInAppOnly, value: 'in-app' },
+  { label: copy.off, value: 'off' }
 ]
 
 type DigestKey = 'security' | 'delivery' | 'activityAi'
@@ -285,28 +299,25 @@ export interface UserProfileDigest {
   channel: `${DigestKey}DigestChannel`
 }
 
-export const DIGESTS: UserProfileDigest[] = [
+export const digests = (copy: UserProfileCopy): UserProfileDigest[] => [
   {
     key: 'security',
-    title: 'Application Security Digest',
-    description:
-      'Threats the Web Application Firewall blocked, Network Shield mitigations, Bot Manager hits and certificate health.',
+    title: copy.securityDigest,
+    description: copy.securityDigestDescription,
     cadence: 'securityDigestCadence',
     channel: 'securityDigestChannel'
   },
   {
     key: 'delivery',
-    title: 'Platform and Delivery Digest',
-    description:
-      'Application deploys, Functions error rates, cache offload trends and build status.',
+    title: copy.deliveryDigest,
+    description: copy.deliveryDigestDescription,
     cadence: 'deliveryDigestCadence',
     channel: 'deliveryDigestChannel'
   },
   {
     key: 'activityAi',
-    title: 'Account Activity and AI Adoption Digest',
-    description:
-      'Team and permission changes, personal token audits and Agent usage across your accounts.',
+    title: copy.activityAiDigest,
+    description: copy.activityAiDigestDescription,
     cadence: 'activityAiDigestCadence',
     channel: 'activityAiDigestChannel'
   }

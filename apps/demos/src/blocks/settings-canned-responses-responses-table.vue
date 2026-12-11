@@ -14,7 +14,9 @@
     CollectionTableProps
   } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './settings-canned-responses.canned-responses-copy'
   import type {
     CannedResponsesResponse,
     CannedResponsesVisibility
@@ -23,12 +25,17 @@
   /** What a row action does to its response. */
   export type CannedResponsesAction = 'edit' | 'duplicate' | 'remove'
 
-  defineProps<{
-    tableProps: CollectionTableProps<CannedResponsesResponse, TableColumn>
-    paginationProps: CollectionPaginationProps
-    loading: boolean
-    visibilityLabels: Record<CannedResponsesVisibility, string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      tableProps: CollectionTableProps<CannedResponsesResponse, TableColumn>
+      paginationProps: CollectionPaginationProps
+      loading: boolean
+      visibilityLabels: Record<CannedResponsesVisibility, string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<CannedResponsesCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{
     action: [
@@ -47,7 +54,9 @@
 
   const { formatNumber, plural } = useLocale()
 
-  const usesOf = (count: number) => plural(count, { one: '{count} use', other: '{count} uses' })
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
+
+  const usesOf = (count: number) => plural(count, copy.value.uses)
 
   const plainText = (line: string) =>
     line
@@ -89,7 +98,7 @@
         :loading="loading"
         sortable
         :bordered="false"
-        aria-label="Canned responses"
+        :aria-label="copy.title"
         @row-click="onRowClick"
         @row-remove="(event, row) => emit('action', event, 'remove', row)"
       >
@@ -134,7 +143,7 @@
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >No folder</span
+            >{{ copy.noFolder }}</span
           >
         </template>
         <template #cell-visibility="{ row }">
@@ -157,7 +166,7 @@
           <span
             v-else
             class="text-body-sm text-(--text-muted)"
-            >Never used</span
+            >{{ copy.neverUsed }}</span
           >
         </template>
         <template #cell-usageCount="{ row }">
@@ -166,7 +175,7 @@
           }}</span>
         </template>
         <template #header-actions>
-          <span class="sr-only">Actions</span>
+          <span class="sr-only">{{ copy.columnActions }}</span>
         </template>
         <template #cell-actions="{ row }">
           <TableCellActions
@@ -176,17 +185,17 @@
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="edit"
-                label="Edit"
+                :label="copy.edit"
               />
               <DropdownMenu.Item
                 value="duplicate"
-                label="Duplicate"
+                :label="copy.duplicate"
               />
             </DropdownMenu.Group>
             <DropdownMenu.Group>
               <DropdownMenu.Item
                 value="remove"
-                label="Delete"
+                :label="copy.delete"
                 severity="danger"
               />
             </DropdownMenu.Group>
@@ -196,12 +205,12 @@
           <EmptyState
             size="small"
             icon="az az-filter-off"
-            title="No matching responses"
-            description="No canned response matches this search or these filters."
+            :title="copy.noMatchTitle"
+            :description="copy.noMatchDescription"
           >
             <template #actions>
               <Button
-                label="Clear filters"
+                :label="copy.clearFilters"
                 variant="outline"
                 size="small"
                 @click="emit('clear')"

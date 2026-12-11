@@ -9,6 +9,7 @@
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { computed, ref, useId } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
   import type {
     DetailTicketAgent,
     DetailTicketDraft,
@@ -34,6 +35,8 @@
     sending?: boolean
     /** Why the last send failed. */
     sendError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketComposerProps>(), {
@@ -41,7 +44,8 @@
     solved: false,
     disabled: false,
     sending: false,
-    sendError: ''
+    sendError: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -50,6 +54,8 @@
   }>()
 
   const draft = defineModel<DetailTicketDraft>('draft', { required: true })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const noteId = useId()
   const titleId = useId()
@@ -61,10 +67,10 @@
     draft.value = { ...draft.value, ...change }
   }
 
-  const modes = [
-    { label: 'Reply', value: 'reply' },
-    { label: 'Internal note', value: 'note' }
-  ]
+  const modes = computed(() => [
+    { label: copy.value.reply, value: 'reply' },
+    { label: copy.value.internalNote, value: 'note' }
+  ])
 
   const mode = computed<DetailTicketReplyMode>({
     get: () => draft.value.mode,
@@ -127,7 +133,7 @@
       :id="titleId"
       class="sr-only"
     >
-      {{ isNote ? 'Internal note' : 'Reply' }}
+      {{ isNote ? copy.internalNote : copy.reply }}
     </h2>
 
     <div
@@ -135,10 +141,10 @@
       class="flex flex-wrap items-center justify-between gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
     >
       <p class="text-body-md text-(--text-muted)">
-        This ticket is solved. Reopen it to reply to the customer or add a note.
+        {{ copy.solvedNotice }}
       </p>
       <Button
-        label="Reopen"
+        :label="copy.reopen"
         icon="az az-lock-open"
         variant="outline"
         size="medium"
@@ -157,7 +163,7 @@
           v-model="mode"
           :options="modes"
           size="small"
-          aria-label="Message type"
+          :aria-label="copy.messageType"
           :disabled="busy"
         />
         <p
@@ -169,7 +175,7 @@
             class="az az-lock text-(--warning-mark)"
             aria-hidden="true"
           />
-          Only your team can see internal notes.
+          {{ copy.noteNotice }}
         </p>
       </div>
 
@@ -178,7 +184,7 @@
         class="flex min-w-0 flex-col gap-(--spacing-xs)"
       >
         <p class="min-w-0 truncate text-body-sm text-(--text-default)">
-          <span class="text-(--text-muted)">To: </span>
+          <span class="text-(--text-muted)">{{ copy.to }} </span>
           <bdi>{{ requester.name }}</bdi>
           <span
             class="text-(--text-muted)"
@@ -188,14 +194,14 @@
           >
         </p>
         <Field orientation="responsive">
-          <Field.Label>Cc</Field.Label>
+          <Field.Label>{{ copy.cc }}</Field.Label>
           <MultiSelect
             v-model="cc"
             variant="chips"
             :chip-limit="3"
             searchable
             allow-custom
-            placeholder="Add people to copy"
+            :placeholder="copy.ccPlaceholder"
             :disabled="busy"
             @create="addAddress"
           >
@@ -217,15 +223,15 @@
         severity="danger"
         size="small"
         :label="sendError"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => send(event, lastStatus)"
       />
 
       <MarkdownEditor
         v-model="body"
-        :aria-label="isNote ? 'Internal note' : 'Reply to the customer'"
+        :aria-label="isNote ? copy.internalNote : copy.replyLabel"
         :aria-describedby="isNote ? noteId : undefined"
-        :placeholder="isNote ? 'Write a note for your team, @ to mention' : 'Write a reply'"
+        :placeholder="isNote ? copy.notePlaceholder : copy.replyPlaceholder"
         :mentions="mentions"
         :readonly="sending"
         :disabled="disabled"
@@ -239,6 +245,7 @@
             :empty="empty"
             :sending="sending"
             :disabled="disabled"
+            :labels="labels"
             @attach="attach"
             @insert="insert"
             @remove-file="removeFile"
@@ -249,7 +256,7 @@
 
       <FileDropzone
         variant="overlay"
-        title="Drop files to attach them"
+        :title="copy.dropFiles"
         :disabled="busy"
         @drop="(_event, files) => addFiles(files)"
       />

@@ -7,8 +7,9 @@
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
   import RadioGroup from '@aziontech/ui/radio-group'
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from './view-ticket-inbox.ticket-inbox-copy'
   import type {
     TicketInboxAgent,
     TicketInboxBulkAction,
@@ -29,15 +30,21 @@
     statuses: TicketInboxStatus[]
     /** The selected tickets, which Merge lists to pick the one to keep. */
     tickets: TicketInboxTicket[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
-  const props = defineProps<TicketBulkActionsProps>()
+  const props = withDefaults(defineProps<TicketBulkActionsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     'select-all': [event: MouseEvent]
     clear: [event: MouseEvent]
     action: [event: Event, action: TicketInboxBulkAction, value: string]
   }>()
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
   const pick =
     (action: TicketInboxBulkAction) =>
@@ -67,22 +74,22 @@
   <div
     class="flex w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
     role="group"
-    aria-label="Bulk actions"
+    :aria-label="copy.bulkAriaLabel"
   >
     <span
       class="text-label-sm text-(--text-default)"
       role="status"
-      >{{ selectedCount }} selected</span
+      >{{ copy.selectedCount(selectedCount) }}</span
     >
     <Button
       v-if="canSelectAll"
-      :label="`Select all ${totalCount} tickets`"
+      :label="copy.selectAll(totalCount)"
       variant="ghost"
       size="small"
       @click="(event: MouseEvent) => emit('select-all', event)"
     />
     <Button
-      label="Clear selection"
+      :label="copy.clearSelection"
       variant="ghost"
       size="small"
       @click="(event: MouseEvent) => emit('clear', event)"
@@ -95,7 +102,7 @@
       >
         <DropdownMenuTrigger>
           <Button
-            :label="`Assign (${selectedCount})`"
+            :label="copy.assign(selectedCount)"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="outline"
@@ -126,7 +133,7 @@
       >
         <DropdownMenuTrigger>
           <Button
-            :label="`Change status (${selectedCount})`"
+            :label="copy.changeStatus(selectedCount)"
             icon="az az-chevron-down"
             icon-position="trailing"
             variant="outline"
@@ -142,9 +149,9 @@
       </DropdownMenuRoot>
       <ConfirmDialog
         v-model:open="mergeOpen"
-        :title="`Merge ${selectedCount} tickets`"
-        description="The other tickets close and their messages move into the ticket you keep."
-        :confirm-label="`Merge ${selectedCount} tickets`"
+        :title="copy.mergeTitle(selectedCount)"
+        :description="copy.mergeDescription"
+        :confirm-label="copy.mergeConfirm(selectedCount)"
         variant="primary"
         size="medium"
         :disabled="!kept"
@@ -152,18 +159,18 @@
       >
         <template #trigger>
           <Button
-            :label="`Merge (${selectedCount})`"
+            :label="copy.merge(selectedCount)"
             icon="az az-git-merge"
             variant="outline"
             size="small"
             :disabled="selectedCount < 2"
-            disabled-reason="Select two or more tickets to merge them."
+            :disabled-reason="copy.mergeDisabledReason"
           />
         </template>
         <RadioGroup
           v-model="kept"
           name="ticket-to-keep"
-          aria-label="Ticket to keep"
+          :aria-label="copy.ticketToKeep"
         >
           <RadioGroup.Item
             v-for="ticket in tickets"
@@ -176,16 +183,16 @@
       </ConfirmDialog>
       <ConfirmDialog
         v-model:open="closeOpen"
-        :title="`Close ${selectedCount} tickets`"
-        description="They leave the open views. A reply from the requester opens a ticket again."
-        :confirm-label="`Close ${selectedCount} tickets`"
+        :title="copy.closeTitle(selectedCount)"
+        :description="copy.closeDescription"
+        :confirm-label="copy.closeConfirm(selectedCount)"
         variant="primary"
         size="small"
         @confirm="confirmClose"
       >
         <template #trigger>
           <Button
-            :label="`Close (${selectedCount})`"
+            :label="copy.close(selectedCount)"
             icon="az az-circle-check"
             variant="outline"
             size="small"

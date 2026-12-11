@@ -5,6 +5,7 @@
   import Textarea from '@aziontech/ui/textarea'
   import { computed, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from './detail-customer.customer-copy'
   import type { DetailCustomerNote } from './detail-customer.vue'
 
   export interface CustomerNotesTabProps {
@@ -16,17 +17,22 @@
     loading?: boolean
     /** A note is being saved. */
     saving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerNotesTabProps>(), {
     name: '',
     loading: false,
-    saving: false
+    saving: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'add-note': [event: MouseEvent, text: string]
   }>()
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const draft = defineModel<string>('draft', { default: '' })
 
@@ -47,7 +53,7 @@
       v-if="loading || notes.length"
       :loading="loading"
       timestamp-format="relative"
-      :aria-label="name ? `Notes on ${name}` : 'Notes'"
+      :aria-label="copy.notesOf(name)"
     >
       <MessageThread.Item
         v-for="note in notes"
@@ -72,22 +78,22 @@
         :invalid="missing"
         :disabled="loading"
       >
-        <Field.Label>Add a note</Field.Label>
+        <Field.Label>{{ copy.addNoteLabel }}</Field.Label>
         <Textarea
           v-model="draft"
           auto-resize
           :min-rows="3"
           dir="auto"
         />
-        <Field.Description>Only agents can read notes.</Field.Description>
-        <Field.Error v-if="missing">Write the note first.</Field.Error>
+        <Field.Description>{{ copy.notesHint }}</Field.Description>
+        <Field.Error v-if="missing">{{ copy.noteMissing }}</Field.Error>
       </Field>
       <Button
-        label="Add note"
+        :label="copy.addNote"
         variant="secondary"
         size="medium"
         :loading="saving"
-        loading-label="Saving the note"
+        :loading-label="copy.savingNote"
         :disabled="loading"
         @click="onAdd"
       />

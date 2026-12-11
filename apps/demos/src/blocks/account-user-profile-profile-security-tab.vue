@@ -15,6 +15,7 @@
   import Timestamp from '@aziontech/ui/timestamp'
   import { computed, ref, useId, watch } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from './account-user-profile.user-profile-copy'
   import type {
     UserProfilePasswordChange,
     UserProfileSecurityForm,
@@ -24,9 +25,13 @@
   export interface ProfileSecurityTabProps {
     /** The security state and the organization's policy. */
     policy: UserProfileSecurityPolicy
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileSecurityTabProps>()
+  const props = withDefaults(defineProps<ProfileSecurityTabProps>(), { labels: () => ({}) })
+
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
   const form = defineModel<UserProfileSecurityForm>('form', { required: true })
 
@@ -44,17 +49,17 @@
   const confirmingMfaOff = ref(false)
 
   const currentError = computed(() =>
-    submitted.value && !form.value.currentPassword ? 'Enter your current password.' : ''
+    submitted.value && !form.value.currentPassword ? copy.value.currentPasswordRequired : ''
   )
   const newError = computed(() =>
     submitted.value &&
     !DEFAULT_PASSWORD_REQUIREMENTS.every((rule) => rule.test.test(form.value.newPassword))
-      ? 'Meet every requirement above.'
+      ? copy.value.newPasswordInvalid
       : ''
   )
   const confirmError = computed(() =>
     submitted.value && form.value.confirmPassword !== form.value.newPassword
-      ? "The passwords don't match."
+      ? copy.value.passwordsDiffer
       : ''
   )
 
@@ -95,27 +100,23 @@
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Password"
-      :hint="
-        policy.ssoManaged
-          ? 'Your organization signs you in through its identity provider.'
-          : 'Change the password you sign in to the Azion console with.'
-      "
+      :label="copy.password"
+      :hint="policy.ssoManaged ? copy.passwordHintSso : copy.passwordHint"
       anchor="password"
     >
       <div class="flex flex-col gap-(--layout-group-gap)">
         <Alert
           v-if="policy.ssoManaged"
           severity="info"
-          :title="`Managed by ${policy.ssoProvider}`"
-          label="Your password is set and reset in your organization's identity provider (SSO and SCIM), so it can't be changed here."
+          :title="copy.managedBy(policy.ssoProvider)"
+          :label="copy.managedByDescription"
         />
         <Card
           v-if="!policy.ssoManaged"
           :padded="false"
         >
           <Item.List>
-            <SettingsRow title="Current password">
+            <SettingsRow :title="copy.currentPassword">
               <div class="flex w-full flex-col gap-(--spacing-2xs)">
                 <PasswordInput
                   v-model="form.currentPassword"
@@ -123,7 +124,7 @@
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(currentError)"
                   :aria-describedby="currentError ? currentErrorId : undefined"
-                  aria-label="Current password"
+                  :aria-label="copy.currentPassword"
                 />
                 <FieldError
                   v-if="currentError"
@@ -133,8 +134,8 @@
               </div>
             </SettingsRow>
             <SettingsRow
-              title="New password"
-              description="Use one you don't use anywhere else."
+              :title="copy.newPassword"
+              :description="copy.newPasswordDescription"
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <PasswordInput
@@ -143,7 +144,7 @@
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(newError)"
                   :aria-describedby="newError ? newErrorId : undefined"
-                  aria-label="New password"
+                  :aria-label="copy.newPassword"
                 />
                 <PasswordRequirements
                   v-if="!policy.ssoManaged"
@@ -156,7 +157,7 @@
                 >
               </div>
             </SettingsRow>
-            <SettingsRow title="Confirm new password">
+            <SettingsRow :title="copy.confirmPassword">
               <div class="flex w-full flex-col gap-(--spacing-2xs)">
                 <PasswordInput
                   v-model="form.confirmPassword"
@@ -164,7 +165,7 @@
                   :disabled="policy.ssoManaged"
                   :invalid="Boolean(confirmError)"
                   :aria-describedby="confirmError ? confirmErrorId : undefined"
-                  aria-label="Confirm new password"
+                  :aria-label="copy.confirmPassword"
                 />
                 <FieldError
                   v-if="confirmError"
@@ -181,7 +182,7 @@
         >
           <Button
             type="button"
-            label="Change password"
+            :label="copy.changePassword"
             variant="secondary"
             size="medium"
             @click="changePassword"
@@ -191,27 +192,23 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Sign-in and access"
-      hint="Protect how you sign in and how tools reach your account."
+      :label="copy.access"
+      :hint="copy.accessHint"
       anchor="access"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Multi-factor authentication"
-            :description="
-              policy.mfaEnforced
-                ? 'Your organization requires it, so it stays on.'
-                : 'Ask for a code from an authenticator app every time you sign in.'
-            "
+            :title="copy.mfa"
+            :description="policy.mfaEnforced ? copy.mfaEnforcedDescription : copy.mfaDescription"
             variant="compact"
           >
             <template #title>
               <span class="flex flex-wrap items-center gap-(--spacing-xs)">
-                <span>Multi-factor authentication</span>
+                <span>{{ copy.mfa }}</span>
                 <Tag
                   v-if="policy.mfaEnforced"
-                  label="Required by your organization"
+                  :label="copy.mfaRequired"
                   severity="warning"
                 />
               </span>
@@ -219,28 +216,28 @@
             <Switch
               v-model="mfaEnabled"
               :disabled="policy.mfaEnforced"
-              aria-label="Multi-factor authentication"
+              :aria-label="copy.mfa"
             />
             <ConfirmDialog
               v-model:open="confirmingMfaOff"
-              title="Turn off multi-factor authentication?"
-              description="You'll sign in with your password alone, and anyone who learns it can get into your account."
-              confirm-label="Turn off"
+              :title="copy.mfaOffTitle"
+              :description="copy.mfaOffDescription"
+              :confirm-label="copy.mfaOffConfirm"
               @confirm="setMfa(false)"
             />
           </SettingsRow>
           <SettingsRow
-            title="Personal tokens"
+            :title="copy.personalTokens"
             variant="compact"
           >
             <template #description>
-              {{ policy.activeTokensCount }} active. Last used
+              {{ copy.tokensActive(policy.activeTokensCount) }}
               <Timestamp :value="policy.lastTokenUsedAt" />
-              from {{ policy.lastTokenClient }}.
+              {{ copy.tokensFrom(policy.lastTokenClient) }}
             </template>
             <Button
               type="button"
-              label="Manage tokens"
+              :label="copy.manageTokens"
               variant="outline"
               size="small"
               @click="emit('manage-tokens', $event)"

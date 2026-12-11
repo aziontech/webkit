@@ -24,6 +24,7 @@
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
+  import { CANNED_RESPONSES_COPY, type CannedResponsesCopy } from './settings-canned-responses.canned-responses-copy'
   import type {
     CannedResponsesPlaceholder,
     CannedResponsesResponse,
@@ -32,19 +33,26 @@
     CannedResponsesVisibility
   } from './settings-canned-responses.vue'
 
-  const props = defineProps<{
-    response: CannedResponsesResponse | null
-    folders: string[]
-    titles: string[]
-    placeholders: CannedResponsesPlaceholder[]
-    saving: boolean
-    saveError: string
-    visibilityLabels: Record<CannedResponsesVisibility, string>
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      response: CannedResponsesResponse | null
+      folders: string[]
+      titles: string[]
+      placeholders: CannedResponsesPlaceholder[]
+      saving: boolean
+      saveError: string
+      visibilityLabels: Record<CannedResponsesVisibility, string>
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<CannedResponsesCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
 
   const emit = defineEmits<{ save: [event: Event, values: CannedResponsesValues] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const copy = computed<CannedResponsesCopy>(() => ({ ...CANNED_RESPONSES_COPY, ...props.labels }))
 
   const UNCHANGED = 'unchanged'
   const ids = {
@@ -55,28 +63,29 @@
     visibility: useId()
   }
 
-  const statusOptions: { value: CannedResponsesTicketStatus | typeof UNCHANGED; label: string }[] =
-    [
-      { value: UNCHANGED, label: "Don't change the status" },
-      { value: 'New', label: 'New' },
-      { value: 'Open', label: 'Open' },
-      { value: 'Pending', label: 'Pending' },
-      { value: 'On hold', label: 'On hold' },
-      { value: 'Solved', label: 'Solved' }
-    ]
+  const statusOptions = computed<
+    { value: CannedResponsesTicketStatus | typeof UNCHANGED; label: string }[]
+  >(() => [
+    { value: UNCHANGED, label: copy.value.statusUnchanged },
+    { value: 'New', label: copy.value.statusNew },
+    { value: 'Open', label: copy.value.statusOpen },
+    { value: 'Pending', label: copy.value.statusPending },
+    { value: 'On hold', label: copy.value.statusOnHold },
+    { value: 'Solved', label: copy.value.statusSolved }
+  ])
   const statusLabel = (value: string) =>
-    statusOptions.find((option) => option.value === value)?.label ?? ''
+    statusOptions.value.find((option) => option.value === value)?.label ?? ''
 
-  const visibilityHints: Record<CannedResponsesVisibility, string> = {
-    personal: 'Only you can insert it.',
-    team: 'Everyone in your team can insert it.',
-    everyone: 'Every agent of the account can insert it.'
-  }
+  const visibilityHints = computed<Record<CannedResponsesVisibility, string>>(() => ({
+    personal: copy.value.visibilityPersonalHint,
+    team: copy.value.visibilityTeamHint,
+    everyone: copy.value.visibilityEveryoneHint
+  }))
   const visibilityOptions = computed(() =>
-    (Object.keys(visibilityHints) as CannedResponsesVisibility[]).map((value) => ({
+    (Object.keys(visibilityHints.value) as CannedResponsesVisibility[]).map((value) => ({
       value,
       label: props.visibilityLabels[value],
-      description: visibilityHints[value]
+      description: visibilityHints.value[value]
     }))
   )
 
@@ -144,8 +153,8 @@
 
   useShortcuts({
     keys: 'meta+enter',
-    label: 'Save response',
-    group: 'Drawer',
+    label: copy.value.saveResponse,
+    group: copy.value.shortcutGroup,
     element: formEl,
     when: () => open.value && !props.saving,
     handler: () => formEl.value?.requestSubmit()
@@ -161,11 +170,11 @@
   const submit = (event: Event) => {
     if (props.saving) return
     const title = form.title.trim()
-    if (!title) errors.title = 'Enter a title.'
+    if (!title) errors.title = copy.value.titleRequired
     else if (props.titles.some((other) => other.toLowerCase() === title.toLowerCase())) {
-      errors.title = 'A response with this title already exists. Use another title.'
+      errors.title = copy.value.titleTaken
     } else errors.title = ''
-    errors.body = form.body.trim() ? '' : 'Write the reply agents insert.'
+    errors.body = form.body.trim() ? '' : copy.value.replyRequired
     if (errors.title) return focusById(ids.title)
     if (errors.body) return editorEl.value?.focus()
     emit('save', event, {
@@ -190,17 +199,14 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        :aria-label="editing ? 'Edit response' : 'New response'"
+        :aria-label="editing ? copy.editResponse : copy.newResponse"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>{{ editing ? 'Edit response' : 'New response' }}</DrawerTitle>
-            <p class="text-body-sm text-(--text-muted)">
-              Agents insert it from the reply box of a ticket. Placeholders are filled in for each
-              ticket.
-            </p>
+            <DrawerTitle>{{ editing ? copy.editResponse : copy.newResponse }}</DrawerTitle>
+            <p class="text-body-sm text-(--text-muted)">{{ copy.drawerDescription }}</p>
           </div>
         </PanelHeader>
 
@@ -215,12 +221,12 @@
               class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
               :disabled="saving"
             >
-              <legend class="sr-only">{{ editing ? 'Edit response' : 'New response' }}</legend>
+              <legend class="sr-only">{{ editing ? copy.editResponse : copy.newResponse }}</legend>
               <Field
                 required
                 :invalid="!!errors.title"
               >
-                <Field.Label :for="ids.title">Title</Field.Label>
+                <Field.Label :for="ids.title">{{ copy.titleLabel }}</Field.Label>
                 <Input
                   :id="ids.title"
                   v-model="form.title"
@@ -230,13 +236,11 @@
                   @update:model-value="errors.title = ''"
                 />
                 <Field.Error v-if="errors.title">{{ errors.title }}</Field.Error>
-                <Field.Description v-else
-                  >Agents search for it by title, so name what the reply answers.</Field.Description
-                >
+                <Field.Description v-else>{{ copy.titleDescription }}</Field.Description>
               </Field>
 
               <Field>
-                <Field.Label :for="ids.folder">Folder</Field.Label>
+                <Field.Label :for="ids.folder">{{ copy.folderLabel }}</Field.Label>
                 <Combobox
                   :id="ids.folder"
                   v-model="form.folder"
@@ -245,14 +249,11 @@
                   size="large"
                   clearable
                 />
-                <Field.Description
-                  >Pick a folder or type a new name to create one. Leave it empty for no
-                  folder.</Field.Description
-                >
+                <Field.Description>{{ copy.folderDescription }}</Field.Description>
               </Field>
 
               <Field.Set>
-                <Field.Legend type="label">Visibility</Field.Legend>
+                <Field.Legend type="label">{{ copy.visibilityLabel }}</Field.Legend>
                 <RadioGroup
                   v-model="form.visibility"
                   :name="ids.visibility"
@@ -264,7 +265,7 @@
                 required
                 :invalid="!!errors.body"
               >
-                <Field.Label :for="ids.body">Reply</Field.Label>
+                <Field.Label :for="ids.body">{{ copy.replyLabel }}</Field.Label>
                 <MarkdownEditor
                   :id="ids.body"
                   dir="auto"
@@ -280,7 +281,7 @@
                     >
                       <DropdownMenu.Trigger>
                         <Button
-                          label="Insert placeholder"
+                          :label="copy.insertPlaceholder"
                           icon="az az-code"
                           variant="outline"
                           size="small"
@@ -311,14 +312,11 @@
                   </template>
                 </MarkdownEditor>
                 <Field.Error v-if="errors.body">{{ errors.body }}</Field.Error>
-                <Field.Description v-else
-                  >Markdown. A placeholder such as the requester's name is written in double
-                  braces.</Field.Description
-                >
+                <Field.Description v-else>{{ copy.replyDescription }}</Field.Description>
               </Field>
 
               <Field>
-                <Field.Label :for="ids.status">Also set the ticket status to</Field.Label>
+                <Field.Label :for="ids.status">{{ copy.statusLabel }}</Field.Label>
                 <Select
                   :options="statusOptions"
                   v-model="form.status"
@@ -329,7 +327,7 @@
                   <Select.Trigger :id="ids.status" />
                   <Select.Content />
                 </Select>
-                <Field.Description>Applied when the agent sends the reply.</Field.Description>
+                <Field.Description>{{ copy.statusDescription }}</Field.Description>
               </Field>
             </fieldset>
           </div>
@@ -338,7 +336,7 @@
         <PanelFooter>
           <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
             <Button
-              label="Cancel"
+              :label="copy.cancel"
               variant="outline"
               size="medium"
               type="button"
@@ -352,7 +350,7 @@
               :loading="saving"
               :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             >
-              Save response
+              {{ copy.saveResponse }}
               <Kbd
                 meta
                 key-name="enter"

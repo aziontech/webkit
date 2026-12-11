@@ -31,6 +31,7 @@
       v-model="email"
       name="reset-email"
       :label="copy.email"
+      :placeholder="copy.emailPlaceholder"
       autocomplete="email"
       :error="error"
       @update:model-value="error = ''"

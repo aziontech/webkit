@@ -3,12 +3,9 @@
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
 
-  import { useShellDocsPage } from '../../blocks/shell-docs.use-shell-docs-page'
-  import { docsReleases } from '../../lib/docs'
+  import { DOCS_PATHS, docsReleases } from '../../lib/docs'
 
-  useShellDocsPage('changelog')
-
-  const crumbs = [{ label: 'Updates', href: '/docs' }, { label: 'Changelog' }]
+  const crumbs = [{ label: 'Docs', href: DOCS_PATHS.home }, { label: 'Release notes' }]
 </script>
 
 <template>
@@ -16,7 +13,7 @@
     class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
   >
     <DocPageHeader
-      title="Changelog"
+      title="Release notes"
       description="What changed in Azion products, newest first."
       :breadcrumbs="crumbs"
       last-updated="2026-12-01"

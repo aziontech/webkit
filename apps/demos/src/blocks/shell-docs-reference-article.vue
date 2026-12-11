@@ -15,7 +15,7 @@
   import { crumbs, metaActions, ruleTabs, scope } from './shell-docs.reference-data'
   import { useShellDocsPage } from './shell-docs.use-shell-docs-page'
 
-  useShellDocsPage('request-rules')
+  useShellDocsPage('applications-overview')
 </script>
 
 <template>
@@ -24,8 +24,8 @@
     class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
   >
     <DocPageHeader
-      title="Request rules"
-      description="Create the rules an application applies to each request before it reaches your origin, over the Azion API v4."
+      title="Applications"
+      description="Route requests to your origins, cache responses, and run code with the rules of an Application."
       :breadcrumbs="crumbs"
       last-updated="2026-11-11"
       :meta-actions="metaActions"
@@ -35,7 +35,7 @@
         Rolling out: this page describes API v4. Accounts still on v3 keep the previous reference.
       </DocCallout>
       <p>
-        A request rule belongs to an application, which holds the rules a
+        An application holds the rules a
         <Link
           inline
           href="/docs/workloads"
@@ -54,41 +54,36 @@
         class="flex flex-wrap gap-(--spacing-sm)"
       >
         <Button
-          label="First deploy"
+          label="Quickstart"
           variant="primary"
           size="medium"
-          href="/docs/guides/first-deploy"
+          href="/docs/applications/quickstart"
         />
         <Button
-          label="API changelog"
+          label="Applications reference"
           variant="secondary"
           size="medium"
-          href="/docs/changelog"
+          href="/docs/reference/applications"
         />
       </div>
 
       <DocHeading
-        anchor="endpoint"
+        anchor="request-path"
         :level="2"
-        >Endpoint</DocHeading
+        >Request path</DocHeading
       >
-      <p>
-        <code>POST /v4/workspace/applications/&lt;id&gt;/request_rules</code> adds a rule to the end
-        of the application's request phase. Authenticate with a personal token in the
-        <code>Authorization</code> header.
-      </p>
-      <DocFrame caption="Request rules run in the application, after the workload's firewall">
+      <DocFrame caption="A request through a workload, its firewall and its application">
         <Diagram name="applications" />
       </DocFrame>
 
       <DocHeading
-        anchor="request-body"
+        anchor="rule-structure"
         :level="2"
-        >Request body</DocHeading
+        >Rule structure</DocHeading
       >
       <p>
-        A rule that applies the cache policy <code>1020</code> to every request under
-        <code>/images</code>:
+        Send the rule below to
+        <code>POST /v4/workspace/applications/&lt;id&gt;/request_rules</code> to create it.
       </p>
       <CodeBlock
         :tabs="ruleTabs"
@@ -96,9 +91,9 @@
       />
 
       <DocHeading
-        anchor="fields"
+        anchor="scope-and-limits"
         :level="2"
-        >Fields</DocHeading
+        >Scope and limits</DocHeading
       >
       <ul>
         <li
@@ -116,22 +111,19 @@
       >
       <DocCardGroup :columns="2">
         <DocCard
-          title="First deploy"
+          title="Quickstart"
           icon="az az-bolt"
-          href="/docs/guides/first-deploy"
-          >Put an application live before you add rules to it.</DocCard
+          href="/docs/applications/quickstart"
+          >Create an application and bind it to a workload.</DocCard
         >
         <DocCard
-          title="Changelog"
-          icon="az az-megaphone"
-          href="/docs/changelog"
-          >What changed in the API, release by release.</DocCard
+          title="Rules Engine"
+          icon="az az-sliders-horizontal"
+          href="/docs/applications/rules-engine"
+          >Criteria and behaviors, phase by phase.</DocCard
         >
       </DocCardGroup>
     </DocProse>
-    <DocPreviousNext
-      :previous="{ label: 'First deploy in a few minutes', href: '/docs/guides/first-deploy' }"
-      :next="{ label: 'Changelog', href: '/docs/changelog' }"
-    />
+    <DocPreviousNext :next="{ label: 'Quickstart', href: '/docs/applications/quickstart' }" />
   </article>
 </template>

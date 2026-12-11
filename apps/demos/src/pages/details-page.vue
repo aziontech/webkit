@@ -2,7 +2,7 @@
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { sampleResource } from '../blocks/resource-detail.sample'
@@ -17,16 +17,17 @@
   const router = useRouter()
   const record = computed(() => findResource(route.params.id))
   const TABS: ResourceDetailTab[] = ['overview', 'versions', 'build', 'deployments']
-  const requested = String(globalThis.history?.state?.tab ?? '') as ResourceDetailTab
-  const selected = ref<ResourceDetailTab>(TABS.includes(requested) ? requested : 'overview')
-  const tab = computed({
-    get: () => selected.value,
-    set: (value: ResourceDetailTab) => {
-      if (value === 'settings' && record.value)
-        router.push(`/app/resources/${record.value.id}/edit`)
-      else selected.value = value
+  const tabOf = (value: unknown): ResourceDetailTab => {
+    const asked = String(value ?? '') as ResourceDetailTab
+    return TABS.includes(asked) ? asked : 'overview'
+  }
+  const tab = ref<ResourceDetailTab>(tabOf(route.query.tab ?? globalThis.history?.state?.tab))
+  watch(
+    () => route.query.tab,
+    (next) => {
+      if (next) tab.value = tabOf(next)
     }
-  })
+  )
 
   const resource = computed<ResourceDetailResource | undefined>(() => {
     const found = record.value

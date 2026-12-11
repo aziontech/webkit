@@ -169,7 +169,7 @@ test('create --template app carries the console pages, their blocks and the mani
   const target = join(tempDir(t), 'console')
   createStarter(target, 'app')
   for (const file of [
-    'src/components/console-shell.vue',
+    'src/pages/console-shell-page.vue',
     'src/pages/table-view-page.vue',
     'src/blocks/table-view.vue',
     'src/lib/store.ts'

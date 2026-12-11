@@ -22,7 +22,7 @@
   import { sampleAgents, sampleNow, sampleTicketsOf, sampleViews } from './view-ticket-inbox.sample'
   import {
     optionsOf,
-    priorityOptions,
+    priorityOptionsOf,
     slaPaused,
     statusSeverity,
     TICKET_STATUSES,
@@ -30,6 +30,7 @@
     ticketDefaultSort,
     ticketHiddenColumns
   } from './view-ticket-inbox.ticket-fields'
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from './view-ticket-inbox.ticket-inbox-copy'
   import InboxControls from './view-ticket-inbox-inbox-controls.vue'
   import TicketAssigneeCell from './view-ticket-inbox-ticket-assignee-cell.vue'
   import TicketBulkActions from './view-ticket-inbox-ticket-bulk-actions.vue'
@@ -54,6 +55,8 @@
     requester: string
     /** Email of the customer who asked. */
     requesterEmail: string
+    /** The organization the customer belongs to; empty for a person on their own. */
+    organization: string
     /** The agent has not read the latest reply. */
     unread: boolean
     /** Where the ticket stands. */
@@ -106,6 +109,9 @@
     tickets: TicketInboxTicket[]
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TicketInboxLabels = Partial<TicketInboxCopy>
+
   export interface TicketInboxProps {
     /** The tickets of the active view; filtered, sorted and paged in the browser. Left out, the sample renders. */
     tickets?: TicketInboxTicket[]
@@ -123,6 +129,8 @@
     defaultQuery?: PropertyFilterQuery
     /** Ticket numbers selected on mount. */
     defaultSelectedKeys?: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TicketInboxLabels
   }
 
   const props = withDefaults(defineProps<TicketInboxProps>(), {
@@ -133,7 +141,8 @@
     loading: false,
     error: '',
     defaultQuery: undefined,
-    defaultSelectedKeys: () => []
+    defaultSelectedKeys: () => [],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -145,6 +154,8 @@
   }>()
 
   const viewKey = defineModel<string>('viewKey', { default: 'my-open' })
+
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
 
   const fallback = <T,>(sample: T[]): T[] => (props.loading || props.error ? [] : sample)
   const items = computed<TicketInboxTicket[]>(
@@ -166,24 +177,79 @@
   const blocked = computed(() => firstLoad.value || props.error !== '')
 
   const properties = computed<FilteringProperty[]>(() => [
-    { key: 'status', label: 'Status', options: TICKET_STATUSES.map((value) => ({ value })) },
-    { key: 'priority', label: 'Priority', options: priorityOptions },
-    { key: 'assignee', label: 'Assignee', options: optionsOf(agentList.value.map((a) => a.name)) },
-    { key: 'group', label: 'Group', options: optionsOf(items.value.map((t) => t.group)) },
-    { key: 'channel', label: 'Channel', options: optionsOf(items.value.map((t) => t.channel)) },
-    { key: 'tags', label: 'Tag', options: optionsOf(items.value.flatMap((t) => t.tags)) }
+    {
+      key: 'status',
+      label: copy.value.propertyStatus,
+      options: TICKET_STATUSES.map((value) => ({ value }))
+    },
+    { key: 'priority', label: copy.value.propertyPriority, options: priorityOptionsOf(copy.value) },
+    {
+      key: 'assignee',
+      label: copy.value.propertyAssignee,
+      options: optionsOf(agentList.value.map((a) => a.name))
+    },
+    {
+      key: 'group',
+      label: copy.value.propertyGroup,
+      options: optionsOf(items.value.map((t) => t.group))
+    },
+    {
+      key: 'organization',
+      label: copy.value.propertyOrganization,
+      options: optionsOf(items.value.map((t) => t.organization))
+    },
+    {
+      key: 'channel',
+      label: copy.value.propertyChannel,
+      options: optionsOf(items.value.map((t) => t.channel))
+    },
+    {
+      key: 'tags',
+      label: copy.value.propertyTag,
+      options: optionsOf(items.value.flatMap((t) => t.tags))
+    }
   ])
 
-  const columns: TableColumn[] = [
-    { accessorKey: 'subject', header: 'Subject', principal: true, hideable: false, grow: 3 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112, narrow: false },
-    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120, narrow: false },
-    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168, narrow: false },
-    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152, narrow: false },
-    { accessorKey: 'updatedAt', header: 'Updated', sortable: true, minWidth: 120 },
-    { accessorKey: 'group', header: 'Group', minWidth: 120 },
-    { accessorKey: 'channel', header: 'Channel', minWidth: 112 }
-  ]
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'subject',
+      header: copy.value.columnSubject,
+      principal: true,
+      hideable: false,
+      grow: 3
+    },
+    {
+      accessorKey: 'status',
+      header: copy.value.columnStatus,
+      sortable: true,
+      minWidth: 112,
+      narrow: false
+    },
+    {
+      accessorKey: 'priority',
+      header: copy.value.columnPriority,
+      sortable: true,
+      minWidth: 120,
+      narrow: false
+    },
+    {
+      accessorKey: 'assignee',
+      header: copy.value.columnAssignee,
+      sortable: true,
+      minWidth: 168,
+      narrow: false
+    },
+    {
+      accessorKey: 'slaDueAt',
+      header: copy.value.columnNextSla,
+      sortable: true,
+      minWidth: 152,
+      narrow: false
+    },
+    { accessorKey: 'updatedAt', header: copy.value.columnUpdated, sortable: true, minWidth: 120 },
+    { accessorKey: 'group', header: copy.value.columnGroup, minWidth: 120 },
+    { accessorKey: 'channel', header: copy.value.columnChannel, minWidth: 112 }
+  ])
 
   const {
     paginationProps,
@@ -202,7 +268,7 @@
   } = useCollection({
     items,
     columns,
-    filtering: { fields: ['subject', 'requester', 'requesterEmail', 'id'] },
+    filtering: { fields: ['subject', 'requester', 'requesterEmail', 'organization', 'id'] },
     propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     sorting: {
       defaultState: ticketDefaultSort,
@@ -242,12 +308,12 @@
     <div class="layout-boundary">
       <div class="layout-column flex min-h-full flex-col">
         <PageHeader
-          title="Tickets"
-          description="Answer customer requests from the views your team shares."
+          :title="copy.title"
+          :description="copy.description"
         >
           <template #actions>
             <Button
-              label="Create ticket"
+              :label="copy.createTicket"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -265,6 +331,7 @@
               :preferences-props="preferencesProps"
               :loading="loading"
               :disabled="blocked"
+              :labels="labels"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
             />
             <TicketBulkActions
@@ -275,6 +342,7 @@
               :agents="agentList"
               :statuses="TICKET_STATUSES"
               :tickets="selectedItems"
+              :labels="labels"
               @select-all="selectAllMatching"
               @clear="clearSelection"
               @action="onBulk"
@@ -285,7 +353,7 @@
             v-if="error"
             severity="danger"
             :label="error"
-            action-label="Retry"
+            :action-label="copy.retry"
             @action="(event: MouseEvent) => emit('retry', event)"
           />
 
@@ -298,15 +366,15 @@
               <EmptyState
                 size="medium"
                 icon="az az-inbox"
-                title="You're all caught up"
-                :description="`No tickets in ${activeView?.label ?? 'this view'}.`"
+                :title="copy.emptyTitle"
+                :description="copy.emptyDescription(activeView?.label ?? copy.emptyThisView)"
               >
                 <template
                   v-if="offerAllOpen"
                   #actions
                 >
                   <Button
-                    label="Show all open tickets"
+                    :label="copy.showAllOpen"
                     variant="secondary"
                     size="small"
                     @click="viewKey = 'all-open'"
@@ -327,11 +395,14 @@
                 :loading="loading"
                 sortable
                 :bordered="false"
-                :aria-label="activeView?.label ?? 'Tickets'"
+                :aria-label="activeView?.label ?? copy.tableAriaLabel"
                 @row-click="onRowClick"
               >
                 <template #cell-subject="{ row }">
-                  <TicketSubjectCell :ticket="row" />
+                  <TicketSubjectCell
+                    :ticket="row"
+                    :labels="labels"
+                  />
                 </template>
                 <template #cell-status="{ row }">
                   <TableCellStatus
@@ -346,7 +417,10 @@
                   />
                 </template>
                 <template #cell-assignee="{ row }">
-                  <TicketAssigneeCell :ticket="row" />
+                  <TicketAssigneeCell
+                    :ticket="row"
+                    :labels="labels"
+                  />
                 </template>
                 <template #cell-slaDueAt="{ row }">
                   <Countdown
@@ -362,12 +436,12 @@
                   <EmptyState
                     size="medium"
                     icon="az az-filter-off"
-                    title="No matching tickets"
-                    description="No ticket in this view matches these filters."
+                    :title="copy.noMatchTitle"
+                    :description="copy.noMatchDescription"
                   >
                     <template #actions>
                       <Button
-                        label="Clear filters"
+                        :label="copy.clearFilters"
                         variant="outline"
                         size="small"
                         @click="clearFilters"

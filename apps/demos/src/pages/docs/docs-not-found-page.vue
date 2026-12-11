@@ -12,7 +12,7 @@
   >
     <DocPageHeader
       title="Page not found"
-      description="This demo holds four pages: the overview, one guide, one API reference page and the changelog."
+      description="No page of the docs lives at this address. Start from the overview, or search the docs with ⌘K."
     />
     <DocProse>
       <div

@@ -2,7 +2,7 @@
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
+  import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
   import { sampleProject } from '../blocks/edit-resource.sample'
   import EditResource, { type EditResourceProject } from '../blocks/edit-resource.vue'
@@ -13,6 +13,10 @@
   const router = useRouter()
   const record = findResource(route.params.id)
   const saving = ref(false)
+  const saved = ref(false)
+  const pageEl = ref<InstanceType<typeof EditResource> | null>(null)
+
+  onBeforeRouteLeave(() => saved.value || (pageEl.value?.confirmLeave() ?? true))
 
   const project = ref<EditResourceProject>({
     ...sampleProject,
@@ -39,6 +43,7 @@
     setTimeout(() => {
       project.value = values
       saving.value = false
+      saved.value = true
       updateResource(record.id, {
         name: values.name.trim(),
         status: values.active ? 'Live' : 'Inactive'
@@ -53,6 +58,7 @@
   <ConsoleLayout.Breadcrumb :items="breadcrumb" />
   <EditResource
     v-if="record"
+    ref="pageEl"
     v-model:tab="tab"
     :resource="project"
     :loading="saving"

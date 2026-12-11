@@ -3,6 +3,7 @@
   import Timeline from '@aziontech/ui/timeline'
   import { computed } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
   import { activityDays } from './detail-ticket.ticket-fields'
   import type { DetailTicketActivity } from './detail-ticket.vue'
 
@@ -11,19 +12,26 @@
     activity: DetailTicketActivity[]
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
-  const props = withDefaults(defineProps<TicketActivityProps>(), { loading: false })
+  const props = withDefaults(defineProps<TicketActivityProps>(), {
+    loading: false,
+    labels: () => ({})
+  })
+
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
 
   const days = computed(() => activityDays(props.activity))
 </script>
 
 <template>
-  <Card title="Activity">
+  <Card :title="copy.activityTitle">
     <Timeline
       size="small"
       time-format="relative"
-      aria-label="Ticket activity"
+      :aria-label="copy.activityLabel"
       :heading-level="3"
       :loading="loading"
     >

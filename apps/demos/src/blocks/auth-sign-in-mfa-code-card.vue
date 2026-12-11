@@ -8,27 +8,37 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, ref } from 'vue'
 
-  import { fillEmail, resolveSignInCopy } from './auth-sign-in.sign-in-copy'
+  import { mfaAccount } from './auth-sign-in.sample'
+  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { useCodeCheck } from './auth-sign-in.use-code-check'
   import AuthCard from './auth-sign-in-auth-card.vue'
 
   export interface MfaCodeCardProps {
-    /** The account signing in, named in the code help. */
-    account: string
+    /** The account signing in, named in the code help; empty, the sample account. */
+    account?: string
     /** Where Sign in with another account leads. */
     otherAccountHref?: string
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
   }
 
   const props = withDefaults(defineProps<MfaCodeCardProps>(), {
-    otherAccountHref: '/login'
+    account: '',
+    otherAccountHref: '/login',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     verified: [code: string]
   }>()
 
+  const account = computed(() => props.account || mfaAccount)
+
   const { locale } = useLocale()
-  const copy = computed(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const recovery = ref(false)
   const code = ref('')
@@ -37,20 +47,20 @@
   const codeField = computed(() =>
     recovery.value
       ? {
-          label: copy.value.mfaRecoveryLabel,
+          name: copy.value.recoveryCode,
           length: 8,
-          description: copy.value.mfaRecoveryHelp,
-          empty: copy.value.mfaRecoveryEmpty,
-          short: copy.value.mfaRecoveryShort,
-          rejected: copy.value.mfaRecoveryRejected
+          hint: copy.value.recoveryCodeDescription,
+          empty: copy.value.recoveryCodeEmpty,
+          short: copy.value.recoveryCodeShort,
+          rejected: copy.value.recoveryCodeRejected
         }
       : {
-          label: copy.value.mfaAppLabel,
+          name: copy.value.authenticationCode,
           length: 6,
-          description: fillEmail(copy.value.mfaAppHelp, props.account),
-          empty: copy.value.mfaAppEmpty,
-          short: copy.value.mfaAppShort,
-          rejected: copy.value.mfaAppRejected
+          hint: copy.value.appCodeDescription(account.value),
+          empty: copy.value.appCodeEmpty,
+          short: copy.value.appCodeShort,
+          rejected: copy.value.appCodeRejected
         }
   )
 
@@ -81,8 +91,8 @@
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
         size="large"
-        :title="copy.mfaTitle"
-        :description="recovery ? copy.mfaRecoveryLead : copy.mfaAppLead"
+        :title="copy.verifyTitle"
+        :description="recovery ? copy.verifyRecoveryDescription : copy.verifyAppDescription"
       />
 
       <Alert
@@ -98,7 +108,7 @@
         severity="warning"
         size="small"
       >
-        {{ copy.mfaUnreachable }}
+        {{ copy.codeUnreachable }}
         <template #actions>
           <Button
             :label="copy.retry"
@@ -116,7 +126,7 @@
         @submit.prevent="verify"
       >
         <Field :invalid="!!codeError">
-          <Field.Label for="mfa-code">{{ codeField.label }}</Field.Label>
+          <Field.Label for="mfa-code">{{ codeField.name }}</Field.Label>
           <OtpInput
             id="mfa-code"
             :key="recovery ? 'recovery' : 'app'"
@@ -129,7 +139,7 @@
             @update:model-value="codeCheck.clearError"
             @complete="verify"
           />
-          <Field.Description>{{ codeField.description }}</Field.Description>
+          <Field.Description>{{ codeField.hint }}</Field.Description>
           <Field.Error v-if="codeError">{{ codeError }}</Field.Error>
         </Field>
 
@@ -147,7 +157,7 @@
       <div class="flex flex-col items-start gap-(--spacing-xs)">
         <Button
           type="button"
-          :label="recovery ? copy.useAuthenticator : copy.useRecoveryCode"
+          :label="recovery ? copy.useAuthenticatorApp : copy.useRecoveryCode"
           variant="link"
           @click="switchMethod"
         />
@@ -155,7 +165,7 @@
           <Link
             inline
             :href="otherAccountHref"
-            >{{ copy.otherAccount }}</Link
+            >{{ copy.anotherAccount }}</Link
           >
         </span>
       </div>

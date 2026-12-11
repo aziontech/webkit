@@ -9,6 +9,7 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from './detail-customer.customer-copy'
   import type { DetailCustomerCustomer, DetailCustomerSatisfaction } from './detail-customer.vue'
 
   export interface CustomerDetailsPanelProps {
@@ -20,16 +21,21 @@
     now?: string | number | Date
     /** Skeletons stand in for the values. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<CustomerCopy>
   }
 
   const props = withDefaults(defineProps<CustomerDetailsPanelProps>(), {
     customer: undefined,
     satisfaction: undefined,
     now: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
-  const { formatDate, formatNumber, plural } = useLocale()
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
+
+  const { formatDate, formatNumber } = useLocale()
 
   const tick = ref<number | undefined>(undefined)
   let timer: ReturnType<typeof setInterval> | undefined
@@ -57,39 +63,40 @@
   const score = computed(() =>
     formatNumber(props.satisfaction?.average ?? 0, { maximumFractionDigits: 1 })
   )
-  const surveys = computed(() =>
-    plural(props.satisfaction?.surveys ?? 0, { one: '{count} survey', other: '{count} surveys' })
-  )
+  const surveys = computed(() => {
+    const count = props.satisfaction?.surveys ?? 0
+    return copy.value.surveysCount(count, formatNumber(count))
+  })
 </script>
 
 <template>
   <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
-    <Card title="Details">
+    <Card :title="copy.detailsTitle">
       <KeyValueList
         :loading="loading"
-        aria-label="Customer details"
+        :aria-label="copy.detailsLabel"
       >
-        <KeyValueList.Item label="Email">
+        <KeyValueList.Item :label="copy.email">
           <template v-if="customer">
             <bdi class="min-w-0 truncate">{{ customer.email }}</bdi>
             <CopyButton
               :value="customer.email"
-              aria-label="Copy email"
+              :aria-label="copy.copyEmail"
               size="small"
             />
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Phone">
+        <KeyValueList.Item :label="copy.phone">
           <template v-if="customer?.phone">
             <bdi dir="ltr">{{ customer.phone }}</bdi>
             <CopyButton
               :value="customer.phone"
-              aria-label="Copy phone number"
+              :aria-label="copy.copyPhone"
               size="small"
             />
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Local time">
+        <KeyValueList.Item :label="copy.localTime">
           <template v-if="customer">
             <bdi v-if="localTime">{{ localTime }}</bdi>
             <span class="text-(--text-muted)"
@@ -97,10 +104,10 @@
             >
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Language">
+        <KeyValueList.Item :label="copy.language">
           <template v-if="customer">{{ customer.language }}</template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Organization">
+        <KeyValueList.Item :label="copy.organization">
           <template v-if="customer">
             <Link
               v-if="customer.organizationHref"
@@ -112,11 +119,11 @@
             <bdi v-else>{{ customer.organization }}</bdi>
           </template>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Tags">
+        <KeyValueList.Item :label="copy.tags">
           <ul
             v-if="customer?.tags.length"
             class="flex min-w-0 flex-wrap gap-(--spacing-2xs)"
-            aria-label="Tags"
+            :aria-label="copy.tags"
           >
             <li
               v-for="tag in customer.tags"
@@ -130,13 +137,13 @@
             </li>
           </ul>
         </KeyValueList.Item>
-        <KeyValueList.Item label="Customer since">
+        <KeyValueList.Item :label="copy.customerSince">
           <template v-if="customer">{{ since }}</template>
         </KeyValueList.Item>
       </KeyValueList>
     </Card>
 
-    <Card title="Satisfaction">
+    <Card :title="copy.satisfactionTitle">
       <Skeleton
         v-if="loading"
         width="12rem"
@@ -151,13 +158,13 @@
           readonly
           size="small"
         />
-        <p class="text-body-sm text-(--text-muted)">{{ score }} out of 5 from {{ surveys }}</p>
+        <p class="text-body-sm text-(--text-muted)">{{ copy.ratingSummary(score, surveys) }}</p>
       </div>
       <p
         v-else
         class="text-body-sm text-(--text-muted)"
       >
-        No ratings yet
+        {{ copy.noRatings }}
       </p>
     </Card>
   </div>

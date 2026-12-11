@@ -2,28 +2,35 @@
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
-  import { resolveSignInCopy } from './auth-sign-in.sign-in-copy'
+  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import type { SignInProvider, SignInValues } from './auth-sign-in.vue'
   import SignInFooter from './auth-sign-in-sign-in-footer.vue'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
   import SignUpCard, { type SignUpCardProps } from './auth-sign-in-sign-up-card.vue'
 
-  interface SignUpProps extends SignUpCardProps {
+  export interface SignUpProps extends SignUpCardProps {
     /** Where the product mark leads. */
     homeHref?: string
     /** Where the Documentation button leads. */
     docsHref?: string
     /** Where the Sign in link leads. */
     signInHref?: string
+    /** The terms of service page. */
+    termsHref?: string
+    /** The privacy policy page. */
+    privacyHref?: string
   }
 
-  withDefaults(defineProps<SignUpProps>(), {
+  const props = withDefaults(defineProps<SignUpProps>(), {
     defaultEmail: '',
     error: '',
     loading: false,
+    labels: () => ({}),
     homeHref: '/home',
     docsHref: '/docs',
-    signInHref: '/login'
+    signInHref: '/login',
+    termsHref: 'https://example.com/terms',
+    privacyHref: 'https://example.com/privacy'
   })
 
   const emit = defineEmits<{
@@ -32,7 +39,10 @@
   }>()
 
   const { locale } = useLocale()
-  const copy = computed(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 </script>
 
 <template>
@@ -46,6 +56,7 @@
       :default-email="defaultEmail"
       :error="error"
       :loading="loading"
+      :labels="labels"
       @provider-click="(event, provider) => emit('provider-click', event, provider)"
       @submit="(event, values) => emit('submit', event, values)"
     />
@@ -54,6 +65,8 @@
       :link-label="copy.signIn"
       :link-href="signInHref"
       :terms="copy"
+      :terms-href="termsHref"
+      :privacy-href="privacyHref"
     />
   </SignInFrame>
 </template>

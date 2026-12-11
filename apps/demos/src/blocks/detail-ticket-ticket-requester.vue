@@ -5,6 +5,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import { computed } from 'vue'
 
+  import { TICKET_COPY, type TicketCopy } from './detail-ticket.ticket-copy'
   import type { DetailTicketRequester } from './detail-ticket.vue'
 
   export interface TicketRequesterProps {
@@ -12,26 +13,30 @@
     requester?: DetailTicketRequester
     /** The ticket is loading. */
     loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketCopy>
   }
 
   const props = withDefaults(defineProps<TicketRequesterProps>(), {
     requester: undefined,
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     open: [event: MouseEvent, requester: DetailTicketRequester]
   }>()
 
+  const copy = computed<TicketCopy>(() => ({ ...TICKET_COPY, ...props.labels }))
+
   const others = computed(() => {
     const count = props.requester?.otherTickets ?? 0
-    if (!count) return 'No other tickets'
-    return `${count} other ${count === 1 ? 'ticket' : 'tickets'}`
+    return count ? copy.value.otherTickets(count) : copy.value.noOtherTickets
   })
 </script>
 
 <template>
-  <Card title="Requester">
+  <Card :title="copy.requesterTitle">
     <div
       v-if="!requester && loading"
       class="flex items-center gap-(--spacing-sm)"
@@ -72,7 +77,7 @@
         <span>{{ others }}</span>
       </p>
       <Button
-        label="View customer profile"
+        :label="copy.viewProfile"
         variant="link"
         size="small"
         class="self-start"

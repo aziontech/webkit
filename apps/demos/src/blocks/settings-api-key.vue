@@ -11,6 +11,7 @@
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
+  import { API_KEY_COPY, type ApiKeyCopy } from './settings-api-key.api-key-copy'
   import { sampleProviders, sampleSavedKeys } from './settings-api-key.sample'
   import ApiKeyActions from './settings-api-key-api-key-actions.vue'
   import ApiKeyStatusRow from './settings-api-key-api-key-status-row.vue'
@@ -42,6 +43,8 @@
     key: string
   }
 
+  export type SettingsApiKeyLabels = Partial<ApiKeyCopy>
+
   export interface SettingsApiKeyProps {
     /** Heading shown in the page header. */
     title?: string
@@ -59,18 +62,20 @@
     error?: string
     /** Where the key is kept, shown under the key field. */
     storageNote?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: SettingsApiKeyLabels
   }
 
   const props = withDefaults(defineProps<SettingsApiKeyProps>(), {
-    title: 'Integration keys',
-    description: 'Connect external services and integrations with your own API keys.',
+    title: '',
+    description: '',
     providers: undefined,
     savedKeys: undefined,
     status: 'pending',
     loading: false,
     error: '',
-    storageNote:
-      'Encrypted and stored for your workspace; sent only with requests to the selected provider.'
+    storageNote: '',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -86,6 +91,8 @@
   const titleId = useId()
   const noteId = useId()
   const errorId = useId()
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 
   const providerList = computed(() => props.providers ?? sampleProviders)
   const savedList = computed(() => props.savedKeys ?? sampleSavedKeys)
@@ -113,7 +120,9 @@
   const draftEmpty = computed(() => !draft.value.trim())
   const testFailed = computed(() => props.status === 'error')
 
-  const keyPlaceholder = computed(() => (saved.value ? `Replace ${saved.value.masked}` : ''))
+  const keyPlaceholder = computed(() =>
+    saved.value ? copy.value.keyPlaceholder(saved.value.masked) : ''
+  )
 
   const focusKey = () => nextTick(() => keyInputEl.value?.focus())
 
@@ -168,23 +177,23 @@
   >
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
-        :title="title"
-        :description="description"
+        :title="title || copy.title"
+        :description="description || copy.description"
         size="small"
         :title-id="titleId"
       />
 
       <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
         <Subheader
-          title="Connection"
+          :title="copy.connection"
           size="small"
         />
         <Card :padded="false">
           <template #default>
             <Item.List>
               <SettingsRow
-                title="Provider"
-                description="The integration or service the key belongs to."
+                :title="copy.providerTitle"
+                :description="copy.providerDescription"
               >
                 <div class="flex w-full items-center justify-end">
                   <Select
@@ -195,17 +204,17 @@
                     :disabled="saving || testing"
                     :display-value="labelOf"
                   >
-                    <Select.Trigger aria-label="Provider" />
+                    <Select.Trigger :aria-label="copy.providerTitle" />
                     <Select.Content />
                   </Select>
                 </div>
               </SettingsRow>
               <SettingsRow
-                title="API key"
+                :title="copy.apiKeyTitle"
                 required
               >
                 <template #description>
-                  <span :id="noteId">{{ storageNote }}</span>
+                  <span :id="noteId">{{ storageNote || copy.storageNote }}</span>
                 </template>
                 <div class="flex w-full flex-col gap-(--spacing-xs)">
                   <PasswordInput
@@ -213,7 +222,7 @@
                     v-model="draft"
                     monospace
                     autocomplete="off"
-                    aria-label="API key"
+                    :aria-label="copy.apiKeyTitle"
                     required
                     :placeholder="keyPlaceholder"
                     :aria-describedby="submitted && draftEmpty ? `${noteId} ${errorId}` : noteId"
@@ -223,13 +232,14 @@
                   <FieldError
                     v-if="submitted && draftEmpty"
                     :id="errorId"
-                    >Enter an API key.</FieldError
+                    >{{ copy.keyRequired }}</FieldError
                   >
                 </div>
               </SettingsRow>
               <ApiKeyStatusRow
                 :saved="saved"
                 :status="status"
+                :labels="labels"
               />
             </Item.List>
           </template>
@@ -239,6 +249,7 @@
               :saving="saving"
               :testing="testing"
               :draft-empty="draftEmpty"
+              :labels="labels"
               @remove="removeOpen = true"
               @test="onTest"
             />
@@ -248,8 +259,8 @@
         <Alert
           v-if="error"
           severity="danger"
-          :title="testFailed ? `The key didn't work.` : `The key wasn't saved.`"
-          :action-label="testFailed && saved ? 'Enter a new key' : ''"
+          :title="testFailed ? copy.testFailedTitle : copy.saveFailedTitle"
+          :action-label="testFailed && saved ? copy.enterNewKey : ''"
           @action="focusKey"
         >
           {{ error }}
@@ -261,9 +272,9 @@
       v-model:open="removeOpen"
       variant="danger"
       size="small"
-      :title="`Remove the ${pickedLabel} key?`"
-      :description="`Features and integrations that use ${pickedLabel} stop working until you save a new key.`"
-      confirm-label="Remove key"
+      :title="copy.removeDialogTitle(pickedLabel)"
+      :description="copy.removeDialogDescription(pickedLabel)"
+      :confirm-label="copy.removeKey"
       @confirm="onConfirmRemove"
     />
   </form>

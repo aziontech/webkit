@@ -238,7 +238,7 @@ export const serviceTopology = {
     title: 'web-app',
     status: 'Active',
     severity: 'success',
-    href: '/app/resources/1170472732',
+    href: '/resources/1170472732',
     fields: [
       { label: 'ID', value: '1170472732' },
       { label: 'Repository', value: 'acme/web-app' },
@@ -252,7 +252,7 @@ export const serviceTopology = {
     title: 'web-app-assets',
     status: 'Public',
     severity: 'info',
-    href: '/storage/web-app-assets',
+    href: '/object-storage/web-app-assets',
     fields: [
       { label: 'Access', value: 'Public' },
       { label: 'Files', value: '24' },

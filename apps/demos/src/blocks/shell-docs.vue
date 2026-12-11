@@ -14,10 +14,19 @@
   import IconButton from '@aziontech/ui/icon-button'
   import LanguageSelect, { type LanguageSelectOption } from '@aziontech/ui/language-select'
   import StatusIndicator from '@aziontech/ui/status-indicator'
-  import ThemeSwitcher, { type ThemeSwitcherValue } from '@aziontech/ui/theme-switcher'
-  import { provide, ref } from 'vue'
+  import ThemeSwitcher from '@aziontech/ui/theme-switcher'
+  import { useColorMode } from '@aziontech/ui/use-color-mode'
+  import { computed, provide, ref } from 'vue'
 
+  import { DOCS_COPY, type DocsCopy } from './shell-docs.docs-copy'
   import { ShellDocsInjectionKey } from './shell-docs.injection-key'
+  import {
+    sampleFooterColumns,
+    sampleNavigation,
+    sampleOutlineGroups,
+    sampleSections,
+    sampleSocials
+  } from './shell-docs.sample'
 
   /** One column of footer links. */
   export interface ShellDocsFooterColumn {
@@ -37,50 +46,77 @@
     href: string
   }
 
-  export interface ShellDocsProps {
-    /** The top-bar sections. */
-    sections?: DocLayoutSection[]
-    /** The sidebar tree. */
-    navigation?: DocLayoutNavGroup[]
-    /** The link groups under the table of contents. */
-    outlineGroups?: DocTableOfContentsGroup[]
-    /** The footer's link columns. */
-    footerColumns?: ShellDocsFooterColumn[]
-    /** The footer's social profiles. */
-    socials?: ShellDocsSocial[]
-    /** The languages the footer offers. */
-    languages?: LanguageSelectOption[]
+  /** One page of the docs tree, for the Topic page body and the app's route lookup. */
+  export interface ShellDocsTopic {
+    /** The page path, such as /docs/functions. */
+    href: string
+    /** The page title, as its h1 reads. */
+    title: string
+    /** One sentence on what the page covers; the masthead deck and the card text. */
+    description: string
+    /** Icon class shown on the page's card. */
+    icon: string
+    /** Path of the page above this one; left out, the page sits at the top of the tree. */
+    parent?: string
   }
 
-  withDefaults(defineProps<ShellDocsProps>(), {
-    sections: () => [],
-    navigation: () => [],
-    outlineGroups: () => [],
-    footerColumns: () => [],
-    socials: () => [],
-    languages: () => [{ value: 'en' }, { value: 'pt-BR' }]
+  export type ShellDocsLabels = Partial<DocsCopy>
+
+  export interface ShellDocsProps {
+    /** The top-bar sections. Left out, the sample sections render. */
+    sections?: DocLayoutSection[]
+    /** The sidebar tree. Left out, the sample docs tree renders. */
+    navigation?: DocLayoutNavGroup[]
+    /** The link groups under the table of contents. Left out, the sample groups render. */
+    outlineGroups?: DocTableOfContentsGroup[]
+    /** The footer's link columns. Left out, the sample columns render. */
+    footerColumns?: ShellDocsFooterColumn[]
+    /** The footer's social profiles. Left out, the sample profiles render. */
+    socials?: ShellDocsSocial[]
+    /** The languages the footer's picker offers. */
+    languages?: LanguageSelectOption[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: ShellDocsLabels
+  }
+
+  const props = withDefaults(defineProps<ShellDocsProps>(), {
+    sections: () => sampleSections,
+    navigation: () => sampleNavigation,
+    outlineGroups: () => sampleOutlineGroups,
+    footerColumns: () => sampleFooterColumns,
+    socials: () => sampleSocials,
+    languages: () => [
+      { value: 'en', label: 'English' },
+      { value: 'pt-BR', label: 'Português (Brasil)' }
+    ],
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
     'search-select': [event: MouseEvent | KeyboardEvent, value: string | number]
   }>()
 
+  const language = defineModel<string>('language', { default: 'en' })
+
   const slots = defineSlots<{
     /** The page body: the route's article; the sample guide stands in for RouterView. */
     default?(): unknown
-    /** Extra palette groups listed before the navigation pages. */
+    /** Palette groups of the app, listed before the navigation pages. */
     search?(props: { query: string }): unknown
   }>()
 
-  const crumbs = [{ label: 'Functions', href: '/docs/functions' }, { label: 'Getting started' }]
+  const copy = computed<DocsCopy>(() => ({ ...DOCS_COPY, ...props.labels }))
+
+  const crumbs = computed(() => [
+    { label: copy.value.articleSection, href: '/docs/functions' },
+    { label: copy.value.articleTitle }
+  ])
 
   const pageId = ref('')
   provide(ShellDocsInjectionKey, pageId)
   const activeId = () => pageId.value || (slots.default ? '' : 'functions-getting-started')
 
-  const theme = defineModel<ThemeSwitcherValue>('theme', { default: 'system' })
-
-  const language = defineModel<string>('language', { default: 'en' })
+  const { mode: theme } = useColorMode()
 </script>
 
 <template>
@@ -98,46 +134,41 @@
         class="layout-column-content layout-boundary-inline flex flex-col gap-(--spacing-lg) pt-(--spacing-md) pb-(--spacing-2xl)"
       >
         <DocPageHeader
-          title="Getting started"
-          description="Create a function, instantiate it in an application, and verify the response from the edge."
+          :title="copy.articleTitle"
+          :description="copy.articleDescription"
           :breadcrumbs="crumbs"
         />
         <DocProse>
           <DocHeading
             anchor="prerequisites"
             :level="2"
-            >Prerequisites</DocHeading
+            >{{ copy.prerequisitesHeading }}</DocHeading
           >
-          <p>An Azion account and an application that already answers on its Azion domain.</p>
+          <p>{{ copy.prerequisitesText }}</p>
           <DocHeading
             anchor="create-the-function"
             :level="2"
-            >Create the function</DocHeading
+            >{{ copy.createHeading }}</DocHeading
           >
-          <p>
-            Open Functions in the console, select Create function, paste your handler and save it.
-          </p>
+          <p>{{ copy.createText }}</p>
           <DocHeading
             anchor="instantiate-the-function"
             :level="2"
-            >Instantiate it in your application</DocHeading
+            >{{ copy.instantiateHeading }}</DocHeading
           >
-          <p>
-            On the application's Functions tab, add an instance pointing at the function you just
-            created.
-          </p>
+          <p>{{ copy.instantiateText }}</p>
           <DocHeading
             anchor="verify-the-response"
             :level="2"
-            >Verify the response</DocHeading
+            >{{ copy.verifyHeading }}</DocHeading
           >
-          <p>Request the domain and read the header the function sets.</p>
+          <p>{{ copy.verifyText }}</p>
           <DocHeading
             anchor="next-steps"
             :level="2"
-            >Next steps</DocHeading
+            >{{ copy.nextStepsHeading }}</DocHeading
           >
-          <p>Read the limits before you move a production route onto the function.</p>
+          <p>{{ copy.nextStepsText }}</p>
         </DocProse>
       </article>
     </slot>
@@ -154,13 +185,13 @@
         icon="az az-github"
         variant="outline"
         size="medium"
-        aria-label="Azion on GitHub (opens in a new tab)"
+        :aria-label="copy.githubLink"
         href="https://github.com/aziontech"
         target="_blank"
         class="shrink-0"
       />
       <Button
-        label="Console"
+        :label="copy.console"
         variant="secondary"
         size="medium"
         class="shrink-0"
@@ -171,17 +202,17 @@
     <template #navigation-footer>
       <ThemeSwitcher
         v-model="theme"
-        aria-label="Theme"
+        :aria-label="copy.theme"
       />
     </template>
 
     <template #aside>
       <DocCallToAction
-        title="Ready to build?"
-        :primary-action="{ label: 'Start for free', href: 'https://console.azion.com/signup' }"
-        :secondary-action="{ label: 'See our plans', href: 'https://www.azion.com/en/pricing/' }"
+        :title="copy.ctaTitle"
+        :primary-action="{ label: copy.startForFree, href: 'https://console.azion.com/signup' }"
+        :secondary-action="{ label: copy.seePlans, href: 'https://www.azion.com/en/pricing/' }"
       >
-        Deploy your first application in minutes.
+        {{ copy.ctaBody }}
       </DocCallToAction>
     </template>
 
@@ -189,9 +220,9 @@
       <div class="w-full border-t border-(--border-default)">
         <Footer
           variant="content"
-          aria-label="Footer"
+          :aria-label="copy.footer"
           home-href="/"
-          home-aria-label="Azion home"
+          :home-aria-label="copy.homeLink"
         >
           <Footer.Column
             v-for="column in footerColumns"
@@ -213,7 +244,7 @@
               variant="ghost"
               size="small"
               :icon="social.icon"
-              :aria-label="`${social.label} (opens in a new tab)`"
+              :aria-label="copy.socialLink(social.label)"
               :href="social.href"
               target="_blank"
             />
@@ -222,7 +253,7 @@
           <template #status>
             <StatusIndicator
               severity="success"
-              label="All systems operational"
+              :label="copy.systemsOperational"
             />
           </template>
 

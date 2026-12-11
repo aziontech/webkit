@@ -1,15 +1,22 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import EmptyState from '@aziontech/ui/empty-state'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
 
   export interface TabRouteEmptyProps {
     /** The tab label. */
     label: string
     /** The address of the tab, the page with its `?tab=` query. */
     href: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  defineProps<TabRouteEmptyProps>()
+  const props = withDefaults(defineProps<TabRouteEmptyProps>(), { labels: () => ({}) })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -19,11 +26,11 @@
         size="medium"
         icon="az az-external-link"
         :title="label"
-        :description="`${label} loads when you open its tab.`"
+        :description="copy.tabLoadsOnOpen(label)"
       >
         <template #actions>
           <Button
-            :label="`Open ${label}`"
+            :label="copy.openTab(label)"
             variant="outline"
             size="small"
             :href="href"

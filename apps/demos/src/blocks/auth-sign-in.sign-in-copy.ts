@@ -8,6 +8,11 @@ export const SIGN_IN_COPY = {
       'Sign-in is unavailable right now. What you entered is kept; retry in a few minutes.',
     serverError: 'Sign-in failed on our side. You are still signed out. Error 500.',
     timeout: 'The server did not answer in time. Your session may already be open.',
+    locked:
+      'This account is locked after too many failed sign-ins. Reset your password to unlock it now, or wait 30 minutes.',
+    rateLimited: 'Too many sign-in attempts from this browser. Wait a minute and retry.',
+    linkExpired:
+      "This reset link expired or was already used. Enter your email and we'll send a new one.",
     sessionExpired: 'Your session expired. Sign in again to pick up where you left off.',
     signedIn: 'Signed in.',
     passwordUpdated: 'Password updated. Sign in with the new one.',
@@ -59,40 +64,108 @@ export const SIGN_IN_COPY = {
     terms: 'terms of service',
     and: 'and',
     privacy: 'privacy policy',
-    locked:
-      'This account is locked after too many failed sign-ins. Reset your password to unlock it now, or wait 30 minutes.',
-    rateLimited: 'Too many sign-in attempts from this browser. Wait a minute and retry.',
-    linkExpired:
-      "This reset link expired or was already used. Enter your email and we'll send a new one.",
-    signUpTitle: 'Sign up for a free account',
-    workEmail: 'Work email',
-    createPassword: 'Create a password',
-    credentials: 'Account credentials',
-    haveAccount: 'Already have an account?',
-    signUpSent:
-      'Check your inbox at {email} to finish. If this address already has an account, the email explains how to sign in instead.',
-    verifyDescription:
-      'We sent a link to {email} to finish signing up. If this address already has an account, the email explains how to sign in instead.',
-    mfaTitle: "Verify it's you",
-    mfaAppLead: 'Open your authenticator app and enter the code it shows.',
-    mfaRecoveryLead: 'Enter a recovery code to sign in without your authenticator app.',
-    mfaAppLabel: 'Authentication code',
-    mfaAppHelp: 'The 6-digit code your authenticator app shows for {email}.',
-    mfaAppEmpty: 'Enter the 6-digit code from the app.',
-    mfaAppShort: 'Enter all 6 digits of the code.',
-    mfaAppRejected:
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancel',
+    continue: 'Continue',
+    confirm: 'Confirm',
+    signedInAs: 'Signed in as',
+    switchAccount: 'Switch account',
+    willBeAbleTo: (client: string) => `${client} will be able to`,
+    codeUnreachable: 'We could not check the code. Your entry is kept; try again in a moment.',
+    authenticationCode: 'Authentication code',
+    appCodeEmpty: 'Enter the 6-digit code from the app.',
+    appCodeShort: 'Enter all 6 digits of the code.',
+    appCodeRejected:
       'That code is not valid. Enter the current code; the app changes it every 30 seconds.',
-    mfaRecoveryLabel: 'Recovery code',
-    mfaRecoveryHelp:
+
+    deviceTitle: (client: string) => `Connect ${client}`,
+    deviceEnterDescription: 'Enter the code your terminal shows to connect it to your account.',
+    deviceCheckDescription: 'Check that this code matches the one in your terminal, then confirm.',
+    deviceConnected: 'Device connected. Go back to your terminal; you can close this tab.',
+    deviceCancelled: 'Request cancelled. The device was not connected.',
+    deviceCodeForm: 'Enter the device code',
+    deviceCode: 'Device code',
+    deviceCodeEmpty: 'Enter the code your terminal shows.',
+    deviceCodeShort: 'Enter all 8 characters of the code.',
+    deviceCodeRejected:
+      'That code is not valid or has expired. Check your terminal, or start the sign-in again there.',
+    deviceCodeExpires: (expires: string) =>
+      `Codes expire ${expires} after the terminal shows them.`,
+    requestDetails: 'Request details',
+    application: 'Application',
+    device: 'Device',
+    ipAddress: 'IP address',
+    requested: 'Requested',
+    codeMismatch: 'Code does not match?',
+    enterTheCode: 'Enter the code',
+
+    verifyTitle: "Verify it's you",
+    verifyRecoveryDescription: 'Enter a recovery code to sign in without your authenticator app.',
+    verifyAppDescription: 'Open your authenticator app and enter the code it shows.',
+    recoveryCode: 'Recovery code',
+    recoveryCodeDescription:
       'One of the 8-character codes you saved when you set up multi-factor authentication. Each works once.',
-    mfaRecoveryEmpty: 'Enter one of your recovery codes.',
-    mfaRecoveryShort: 'Enter all 8 characters of the recovery code.',
-    mfaRecoveryRejected: 'That recovery code is not valid or was already used. Try another one.',
-    mfaUnreachable: 'We could not check the code. Your entry is kept; retry in a moment.',
+    recoveryCodeEmpty: 'Enter one of your recovery codes.',
+    recoveryCodeShort: 'Enter all 8 characters of the recovery code.',
+    recoveryCodeRejected: 'That recovery code is not valid or was already used. Try another one.',
+    appCodeDescription: (account: string) =>
+      `The 6-digit code your authenticator app shows for ${account}.`,
     verify: 'Verify',
+    useAuthenticatorApp: 'Use your authenticator app',
     useRecoveryCode: 'Use a recovery code',
-    useAuthenticator: 'Use your authenticator app',
-    otherAccount: 'Sign in with another account'
+    anotherAccount: 'Sign in with another account',
+
+    mfaSetupTitle: 'Set up multi-factor authentication',
+    mfaSetupDescription:
+      'Add a second step to sign in: a code from an authenticator app on your phone.',
+    mfaEnabled: 'Multi-factor authentication is on. Save your recovery codes before you continue.',
+    mfaUnreachable:
+      'We could not check the code, and multi-factor authentication is still off. Try again in a moment.',
+    mfaStepInstall: 'Install an authenticator app, such as Google Authenticator, on your phone.',
+    mfaStepAdd: 'In the app, add an account and choose to scan a QR code.',
+    mfaStepScan:
+      'Scan this code, or open it in the app on this phone, then enter the 6-digit code the app shows.',
+    qrCodeLabel: (account: string) => `QR code to add ${account} to an authenticator app`,
+    openInApp: 'Open in authenticator app',
+    cantScan: "Can't scan the code?",
+    enterSetupKey: 'Enter this setup key in the app instead.',
+    copySetupKey: 'Copy setup key',
+    setupKeyCopied: 'Setup key copied',
+    verifyAppForm: 'Verify the authenticator app',
+    setupCodeDescription: 'The 6-digit code from the app, after you scan.',
+    verifyCode: 'Verify code',
+    saveRecoveryCodes: 'Save your recovery codes',
+    recoveryCodesDescription:
+      'If you lose your phone, sign in with one of these codes. Each code works once. Keep them somewhere safe, such as a password manager; they are not shown again.',
+    recoveryCodes: 'Recovery codes',
+    download: 'Download',
+    copyRecoveryCodes: 'Copy recovery codes',
+    recoveryCodesCopied: 'Recovery codes copied',
+    codesSaved: 'I saved these codes',
+    continueToConsole: 'Continue to Console',
+    confirmCodesSaved: 'Confirm that you saved the recovery codes to continue.',
+
+    authorizeTitle: (client: string) => `Authorize ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client} by ${publisher} (${site}) wants to access your account.`,
+    accessGranted: (client: string) => `Access granted. Returning to ${client}.`,
+    accessDenied: (client: string) =>
+      `Access denied. Returning to ${client} with no access to your account.`,
+    redirectStart: 'Allowing sends you back to',
+    revokeStart: 'You can revoke access at any time in',
+    authorizedApps: 'Authorized apps',
+    deny: 'Deny',
+    allow: 'Allow',
+
+    signUpTitle: 'Sign up for a free account',
+    signUpSent: (address: string) =>
+      `Check your inbox at ${address} to finish. If this address already has an account, the email explains how to sign in instead.`,
+    accountCredentials: 'Account credentials',
+    workEmail: 'Work email',
+    createPasswordPlaceholder: 'Create a password',
+    haveAccount: 'Already have an account?',
+    verifySent: (address: string) =>
+      `We sent a verification link to ${address}. Check your inbox or spam folder and follow the instructions.`
   },
   'pt-BR': {
     console: 'Console',
@@ -103,6 +176,11 @@ export const SIGN_IN_COPY = {
       'O login está indisponível no momento. O que você digitou foi mantido; tente de novo em alguns minutos.',
     serverError: 'O login falhou do nosso lado. Você continua desconectado. Erro 500.',
     timeout: 'O servidor não respondeu a tempo. Sua sessão pode já estar aberta.',
+    locked:
+      'Esta conta foi bloqueada depois de muitas tentativas de login com falha. Redefina sua senha para desbloquear agora, ou aguarde 30 minutos.',
+    rateLimited: 'Muitas tentativas de login neste navegador. Aguarde um minuto e tente de novo.',
+    linkExpired:
+      'Este link de redefinição expirou ou já foi usado. Digite seu e-mail e enviaremos um novo.',
     sessionExpired: 'Sua sessão expirou. Entre de novo para continuar de onde parou.',
     signedIn: 'Login feito.',
     passwordUpdated: 'Senha atualizada. Entre com a nova senha.',
@@ -154,41 +232,111 @@ export const SIGN_IN_COPY = {
     terms: 'termos de serviço',
     and: 'e a',
     privacy: 'política de privacidade',
-    locked:
-      'Esta conta foi bloqueada depois de muitas tentativas de login com falha. Redefina sua senha para desbloquear agora, ou aguarde 30 minutos.',
-    rateLimited: 'Muitas tentativas de login neste navegador. Aguarde um minuto e tente de novo.',
-    linkExpired:
-      'Este link de redefinição expirou ou já foi usado. Digite seu e-mail e enviaremos um novo.',
-    signUpTitle: 'Crie uma conta gratuita',
-    workEmail: 'E-mail corporativo',
-    createPassword: 'Crie uma senha',
-    credentials: 'Credenciais da conta',
-    haveAccount: 'Já tem uma conta?',
-    signUpSent:
-      'Confira sua caixa de entrada em {email} para concluir. Se este endereço já tiver uma conta, o e-mail explica como entrar.',
-    verifyDescription:
-      'Enviamos um link para {email} para concluir o cadastro. Se este endereço já tiver uma conta, o e-mail explica como entrar.',
-    mfaTitle: 'Confirme que é você',
-    mfaAppLead: 'Abra seu app autenticador e digite o código que ele mostra.',
-    mfaRecoveryLead: 'Digite um código de recuperação para entrar sem o app autenticador.',
-    mfaAppLabel: 'Código de autenticação',
-    mfaAppHelp: 'O código de 6 dígitos que seu app autenticador mostra para {email}.',
-    mfaAppEmpty: 'Digite o código de 6 dígitos do app.',
-    mfaAppShort: 'Digite os 6 dígitos do código.',
-    mfaAppRejected:
-      'Este código não é válido. Digite o código atual; o app troca o código a cada 30 segundos.',
-    mfaRecoveryLabel: 'Código de recuperação',
-    mfaRecoveryHelp:
-      'Um dos códigos de 8 caracteres que você guardou ao configurar a autenticação em dois fatores. Cada um funciona uma vez.',
-    mfaRecoveryEmpty: 'Digite um dos seus códigos de recuperação.',
-    mfaRecoveryShort: 'Digite os 8 caracteres do código de recuperação.',
-    mfaRecoveryRejected: 'Este código de recuperação não é válido ou já foi usado. Tente outro.',
-    mfaUnreachable:
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancelar',
+    continue: 'Continuar',
+    confirm: 'Confirmar',
+    signedInAs: 'Conectado como',
+    switchAccount: 'Trocar de conta',
+    willBeAbleTo: (client: string) => `${client} poderá`,
+    codeUnreachable:
       'Não conseguimos verificar o código. O que você digitou foi mantido; tente de novo em instantes.',
+    authenticationCode: 'Código de autenticação',
+    appCodeEmpty: 'Digite o código de 6 dígitos do app.',
+    appCodeShort: 'Digite os 6 dígitos do código.',
+    appCodeRejected:
+      'Esse código não é válido. Digite o código atual; o app o troca a cada 30 segundos.',
+
+    deviceTitle: (client: string) => `Conectar ${client}`,
+    deviceEnterDescription: 'Digite o código que o terminal mostra para conectá-lo à sua conta.',
+    deviceCheckDescription: 'Confira se este código é igual ao do seu terminal e confirme.',
+    deviceConnected: 'Dispositivo conectado. Volte ao terminal; você já pode fechar esta aba.',
+    deviceCancelled: 'Solicitação cancelada. O dispositivo não foi conectado.',
+    deviceCodeForm: 'Digite o código do dispositivo',
+    deviceCode: 'Código do dispositivo',
+    deviceCodeEmpty: 'Digite o código que o terminal mostra.',
+    deviceCodeShort: 'Digite os 8 caracteres do código.',
+    deviceCodeRejected:
+      'Esse código não é válido ou expirou. Confira o terminal ou comece o login de novo por lá.',
+    deviceCodeExpires: (expires: string) =>
+      `Os códigos expiram ${expires} depois que o terminal os mostra.`,
+    requestDetails: 'Detalhes da solicitação',
+    application: 'Aplicação',
+    device: 'Dispositivo',
+    ipAddress: 'Endereço IP',
+    requested: 'Solicitado',
+    codeMismatch: 'O código não confere?',
+    enterTheCode: 'Digitar o código',
+
+    verifyTitle: 'Confirme que é você',
+    verifyRecoveryDescription:
+      'Digite um código de recuperação para entrar sem o app autenticador.',
+    verifyAppDescription: 'Abra o app autenticador e digite o código que ele mostra.',
+    recoveryCode: 'Código de recuperação',
+    recoveryCodeDescription:
+      'Um dos códigos de 8 caracteres que você salvou ao configurar a autenticação multifator. Cada um funciona uma vez.',
+    recoveryCodeEmpty: 'Digite um dos seus códigos de recuperação.',
+    recoveryCodeShort: 'Digite os 8 caracteres do código de recuperação.',
+    recoveryCodeRejected: 'Esse código de recuperação não é válido ou já foi usado. Tente outro.',
+    appCodeDescription: (account: string) =>
+      `O código de 6 dígitos que o app autenticador mostra para ${account}.`,
     verify: 'Verificar',
+    useAuthenticatorApp: 'Usar o app autenticador',
     useRecoveryCode: 'Usar um código de recuperação',
-    useAuthenticator: 'Usar o app autenticador',
-    otherAccount: 'Entrar com outra conta'
+    anotherAccount: 'Entrar com outra conta',
+
+    mfaSetupTitle: 'Configure a autenticação multifator',
+    mfaSetupDescription:
+      'Adicione uma segunda etapa ao login: um código de um app autenticador no seu celular.',
+    mfaEnabled:
+      'A autenticação multifator está ativa. Salve seus códigos de recuperação antes de continuar.',
+    mfaUnreachable:
+      'Não conseguimos verificar o código, e a autenticação multifator continua desativada. Tente de novo em instantes.',
+    mfaStepInstall: 'Instale um app autenticador, como o Google Authenticator, no seu celular.',
+    mfaStepAdd: 'No app, adicione uma conta e escolha ler um QR code.',
+    mfaStepScan:
+      'Leia este código, ou abra-o no app neste celular, e digite o código de 6 dígitos que o app mostra.',
+    qrCodeLabel: (account: string) => `QR code para adicionar ${account} a um app autenticador`,
+    openInApp: 'Abrir no app autenticador',
+    cantScan: 'Não consegue ler o código?',
+    enterSetupKey: 'Digite esta chave de configuração no app.',
+    copySetupKey: 'Copiar chave de configuração',
+    setupKeyCopied: 'Chave de configuração copiada',
+    verifyAppForm: 'Verificar o app autenticador',
+    setupCodeDescription: 'O código de 6 dígitos do app, depois de ler o QR code.',
+    verifyCode: 'Verificar código',
+    saveRecoveryCodes: 'Salve seus códigos de recuperação',
+    recoveryCodesDescription:
+      'Se perder o celular, entre com um destes códigos. Cada código funciona uma vez. Guarde-os em um lugar seguro, como um gerenciador de senhas; eles não serão mostrados de novo.',
+    recoveryCodes: 'Códigos de recuperação',
+    download: 'Baixar',
+    copyRecoveryCodes: 'Copiar códigos de recuperação',
+    recoveryCodesCopied: 'Códigos de recuperação copiados',
+    codesSaved: 'Salvei estes códigos',
+    continueToConsole: 'Continuar para o Console',
+    confirmCodesSaved: 'Confirme que salvou os códigos de recuperação para continuar.',
+
+    authorizeTitle: (client: string) => `Autorizar ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client}, de ${publisher} (${site}), quer acessar sua conta.`,
+    accessGranted: (client: string) => `Acesso concedido. Voltando para ${client}.`,
+    accessDenied: (client: string) =>
+      `Acesso negado. Voltando para ${client} sem acesso à sua conta.`,
+    redirectStart: 'Ao permitir, você volta para',
+    revokeStart: 'Você pode revogar o acesso a qualquer momento em',
+    authorizedApps: 'Apps autorizados',
+    deny: 'Negar',
+    allow: 'Permitir',
+
+    signUpTitle: 'Crie uma conta gratuita',
+    signUpSent: (address: string) =>
+      `Confira sua caixa de entrada em ${address} para concluir. Se este endereço já tiver uma conta, o e-mail explica como entrar.`,
+    accountCredentials: 'Credenciais da conta',
+    workEmail: 'E-mail de trabalho',
+    createPasswordPlaceholder: 'Crie uma senha',
+    haveAccount: 'Já tem uma conta?',
+    verifySent: (address: string) =>
+      `Enviamos um link de verificação para ${address}. Confira sua caixa de entrada ou a pasta de spam e siga as instruções.`
   },
   es: {
     console: 'Consola',
@@ -199,6 +347,12 @@ export const SIGN_IN_COPY = {
       'El inicio de sesión no está disponible ahora. Lo que escribiste se conserva; vuelve a intentarlo en unos minutos.',
     serverError: 'El inicio de sesión falló de nuestro lado. Sigues sin sesión. Error 500.',
     timeout: 'El servidor no respondió a tiempo. Puede que tu sesión ya esté abierta.',
+    locked:
+      'Esta cuenta está bloqueada tras demasiados intentos fallidos. Restablece tu contraseña para desbloquearla ahora, o espera 30 minutos.',
+    rateLimited:
+      'Demasiados intentos de inicio de sesión desde este navegador. Espera un minuto y vuelve a intentarlo.',
+    linkExpired:
+      'Este enlace de restablecimiento caducó o ya se usó. Ingresa tu correo y te enviaremos uno nuevo.',
     sessionExpired: 'Tu sesión caducó. Inicia sesión de nuevo para seguir donde lo dejaste.',
     signedIn: 'Sesión iniciada.',
     passwordUpdated: 'Contraseña actualizada. Inicia sesión con la nueva.',
@@ -250,42 +404,113 @@ export const SIGN_IN_COPY = {
     terms: 'términos del servicio',
     and: 'y la',
     privacy: 'política de privacidad',
-    locked:
-      'Esta cuenta está bloqueada tras demasiados intentos fallidos. Restablece tu contraseña para desbloquearla ahora, o espera 30 minutos.',
-    rateLimited:
-      'Demasiados intentos de inicio de sesión desde este navegador. Espera un minuto y vuelve a intentarlo.',
-    linkExpired:
-      'Este enlace de restablecimiento caducó o ya se usó. Introduce tu correo y te enviaremos uno nuevo.',
-    signUpTitle: 'Crea una cuenta gratuita',
-    workEmail: 'Correo de trabajo',
-    createPassword: 'Crea una contraseña',
-    credentials: 'Credenciales de la cuenta',
-    haveAccount: '¿Ya tienes una cuenta?',
-    signUpSent:
-      'Revisa tu bandeja de entrada en {email} para terminar. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.',
-    verifyDescription:
-      'Enviamos un enlace a {email} para terminar el registro. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.',
-    mfaTitle: 'Confirma que eres tú',
-    mfaAppLead: 'Abre tu app de autenticación e introduce el código que muestra.',
-    mfaRecoveryLead: 'Introduce un código de recuperación para entrar sin la app de autenticación.',
-    mfaAppLabel: 'Código de autenticación',
-    mfaAppHelp: 'El código de 6 dígitos que tu app de autenticación muestra para {email}.',
-    mfaAppEmpty: 'Introduce el código de 6 dígitos de la app.',
-    mfaAppShort: 'Introduce los 6 dígitos del código.',
-    mfaAppRejected:
-      'Ese código no es válido. Introduce el código actual; la app lo cambia cada 30 segundos.',
-    mfaRecoveryLabel: 'Código de recuperación',
-    mfaRecoveryHelp:
-      'Uno de los códigos de 8 caracteres que guardaste al configurar la autenticación multifactor. Cada uno funciona una vez.',
-    mfaRecoveryEmpty: 'Introduce uno de tus códigos de recuperación.',
-    mfaRecoveryShort: 'Introduce los 8 caracteres del código de recuperación.',
-    mfaRecoveryRejected: 'Ese código de recuperación no es válido o ya se usó. Prueba con otro.',
-    mfaUnreachable:
+    emailPlaceholder: 'm@example.com',
+    cancel: 'Cancelar',
+    continue: 'Continuar',
+    confirm: 'Confirmar',
+    signedInAs: 'Sesión iniciada como',
+    switchAccount: 'Cambiar de cuenta',
+    willBeAbleTo: (client: string) => `${client} podrá`,
+    codeUnreachable:
       'No pudimos comprobar el código. Lo que escribiste se conserva; vuelve a intentarlo en un momento.',
+    authenticationCode: 'Código de autenticación',
+    appCodeEmpty: 'Ingresa el código de 6 dígitos de la app.',
+    appCodeShort: 'Ingresa los 6 dígitos del código.',
+    appCodeRejected:
+      'Ese código no es válido. Ingresa el código actual; la app lo cambia cada 30 segundos.',
+
+    deviceTitle: (client: string) => `Conectar ${client}`,
+    deviceEnterDescription:
+      'Ingresa el código que muestra tu terminal para conectarla a tu cuenta.',
+    deviceCheckDescription: 'Comprueba que este código coincide con el de tu terminal y confirma.',
+    deviceConnected: 'Dispositivo conectado. Vuelve a tu terminal; ya puedes cerrar esta pestaña.',
+    deviceCancelled: 'Solicitud cancelada. El dispositivo no se conectó.',
+    deviceCodeForm: 'Ingresa el código del dispositivo',
+    deviceCode: 'Código del dispositivo',
+    deviceCodeEmpty: 'Ingresa el código que muestra tu terminal.',
+    deviceCodeShort: 'Ingresa los 8 caracteres del código.',
+    deviceCodeRejected:
+      'Ese código no es válido o caducó. Revisa tu terminal o vuelve a iniciar sesión desde allí.',
+    deviceCodeExpires: (expires: string) =>
+      `Los códigos caducan ${expires} después de que la terminal los muestra.`,
+    requestDetails: 'Detalles de la solicitud',
+    application: 'Aplicación',
+    device: 'Dispositivo',
+    ipAddress: 'Dirección IP',
+    requested: 'Solicitado',
+    codeMismatch: '¿El código no coincide?',
+    enterTheCode: 'Ingresar el código',
+
+    verifyTitle: 'Confirma que eres tú',
+    verifyRecoveryDescription:
+      'Ingresa un código de recuperación para iniciar sesión sin tu app de autenticación.',
+    verifyAppDescription: 'Abre tu app de autenticación e ingresa el código que muestra.',
+    recoveryCode: 'Código de recuperación',
+    recoveryCodeDescription:
+      'Uno de los códigos de 8 caracteres que guardaste al configurar la autenticación multifactor. Cada uno funciona una vez.',
+    recoveryCodeEmpty: 'Ingresa uno de tus códigos de recuperación.',
+    recoveryCodeShort: 'Ingresa los 8 caracteres del código de recuperación.',
+    recoveryCodeRejected: 'Ese código de recuperación no es válido o ya se usó. Prueba con otro.',
+    appCodeDescription: (account: string) =>
+      `El código de 6 dígitos que tu app de autenticación muestra para ${account}.`,
     verify: 'Verificar',
+    useAuthenticatorApp: 'Usar tu app de autenticación',
     useRecoveryCode: 'Usar un código de recuperación',
-    useAuthenticator: 'Usar la app de autenticación',
-    otherAccount: 'Iniciar sesión con otra cuenta'
+    anotherAccount: 'Iniciar sesión con otra cuenta',
+
+    mfaSetupTitle: 'Configura la autenticación multifactor',
+    mfaSetupDescription:
+      'Agrega un segundo paso al inicio de sesión: un código de una app de autenticación en tu teléfono.',
+    mfaEnabled:
+      'La autenticación multifactor está activada. Guarda tus códigos de recuperación antes de continuar.',
+    mfaUnreachable:
+      'No pudimos comprobar el código y la autenticación multifactor sigue desactivada. Vuelve a intentarlo en un momento.',
+    mfaStepInstall: 'Instala una app de autenticación, como Google Authenticator, en tu teléfono.',
+    mfaStepAdd: 'En la app, agrega una cuenta y elige escanear un código QR.',
+    mfaStepScan:
+      'Escanea este código, o ábrelo en la app en este teléfono, e ingresa el código de 6 dígitos que muestra la app.',
+    qrCodeLabel: (account: string) =>
+      `Código QR para agregar ${account} a una app de autenticación`,
+    openInApp: 'Abrir en la app de autenticación',
+    cantScan: '¿No puedes escanear el código?',
+    enterSetupKey: 'Ingresa esta clave de configuración en la app.',
+    copySetupKey: 'Copiar clave de configuración',
+    setupKeyCopied: 'Clave de configuración copiada',
+    verifyAppForm: 'Verificar la app de autenticación',
+    setupCodeDescription: 'El código de 6 dígitos de la app, después de escanear.',
+    verifyCode: 'Verificar código',
+    saveRecoveryCodes: 'Guarda tus códigos de recuperación',
+    recoveryCodesDescription:
+      'Si pierdes tu teléfono, inicia sesión con uno de estos códigos. Cada código funciona una vez. Guárdalos en un lugar seguro, como un gestor de contraseñas; no se vuelven a mostrar.',
+    recoveryCodes: 'Códigos de recuperación',
+    download: 'Descargar',
+    copyRecoveryCodes: 'Copiar códigos de recuperación',
+    recoveryCodesCopied: 'Códigos de recuperación copiados',
+    codesSaved: 'Guardé estos códigos',
+    continueToConsole: 'Continuar a la Consola',
+    confirmCodesSaved: 'Confirma que guardaste los códigos de recuperación para continuar.',
+
+    authorizeTitle: (client: string) => `Autorizar ${client}`,
+    authorizeDescription: (client: string, publisher: string, site: string) =>
+      `${client}, de ${publisher} (${site}), quiere acceder a tu cuenta.`,
+    accessGranted: (client: string) => `Acceso concedido. Volviendo a ${client}.`,
+    accessDenied: (client: string) =>
+      `Acceso denegado. Volviendo a ${client} sin acceso a tu cuenta.`,
+    redirectStart: 'Al permitir, vuelves a',
+    revokeStart: 'Puedes revocar el acceso en cualquier momento en',
+    authorizedApps: 'Apps autorizadas',
+    deny: 'Denegar',
+    allow: 'Permitir',
+
+    signUpTitle: 'Crea una cuenta gratuita',
+    signUpSent: (address: string) =>
+      `Revisa tu bandeja de entrada en ${address} para terminar. Si esta dirección ya tiene una cuenta, el correo explica cómo iniciar sesión.`,
+    accountCredentials: 'Credenciales de la cuenta',
+    workEmail: 'Correo de trabajo',
+    createPasswordPlaceholder: 'Crea una contraseña',
+    haveAccount: '¿Ya tienes una cuenta?',
+    verifySent: (address: string) =>
+      `Enviamos un enlace de verificación a ${address}. Revisa tu bandeja de entrada o la carpeta de spam y sigue las instrucciones.`
   }
 }
 

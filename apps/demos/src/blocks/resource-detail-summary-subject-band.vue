@@ -4,6 +4,9 @@
   import IconButton from '@aziontech/ui/icon-button'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
 
   /** One item of the actions menu. */
   export interface SummaryMenuItem {
@@ -36,16 +39,19 @@
     showMenuIcons?: boolean
     /** Whether the band is a container query container. */
     container?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<SummarySubjectBandProps>(), {
+  const props = withDefaults(defineProps<SummarySubjectBandProps>(), {
     label: '',
     href: '',
     destination: '',
     visit: '',
     visitDisabledReason: '',
     showMenuIcons: true,
-    container: true
+    container: true,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -57,6 +63,8 @@
     'subject-trailing'?(): unknown
     actions?(): unknown
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -85,8 +93,8 @@
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
       <Button
         v-if="visit"
-        label="Visit"
-        :aria-label="visitDisabledReason ? 'Visit' : 'Visit (opens in a new tab)'"
+        :label="copy.visit"
+        :aria-label="visitDisabledReason ? copy.visit : copy.visitNewTab"
         :href="visitDisabledReason ? '' : visit"
         :target="visitDisabledReason ? '_self' : '_blank'"
         :disabled="Boolean(visitDisabledReason)"

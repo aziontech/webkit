@@ -7,12 +7,13 @@
   import Switch from '@aziontech/ui/switch'
   import { computed } from 'vue'
 
+  import { USER_PROFILE_COPY, type UserProfileCopy } from './account-user-profile.user-profile-copy'
   import {
-    ALERT_CHANNEL_OPTIONS,
-    CADENCE_OPTIONS,
-    DEPLOY_ALERT_OPTIONS,
-    DIGEST_CHANNEL_OPTIONS,
-    DIGESTS,
+    alertChannelOptions,
+    cadenceOptions,
+    deployAlertOptions,
+    digestChannelOptions,
+    digests,
     pickOption,
     type UserProfileNotificationSettings
   } from './account-user-profile.user-profile-model'
@@ -21,9 +22,13 @@
   export interface ProfileNotificationsTabProps {
     /** Verified addresses the user can route notifications to. */
     emails: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<UserProfileCopy>
   }
 
-  const props = defineProps<ProfileNotificationsTabProps>()
+  const props = withDefaults(defineProps<ProfileNotificationsTabProps>(), {
+    labels: () => ({})
+  })
 
   const form = defineModel<UserProfileNotificationSettings>('form', { required: true })
 
@@ -31,26 +36,33 @@
     'view-watched': [event: MouseEvent]
   }>()
 
+  const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
+  const cadenceChoices = computed(() => cadenceOptions(copy.value))
+  const digestChannelChoices = computed(() => digestChannelOptions(copy.value))
+  const alertChoices = computed(() => alertChannelOptions(copy.value))
+  const deployChoices = computed(() => deployAlertOptions(copy.value))
+  const digestRows = computed(() => digests(copy.value))
+
   const emailOptions = computed(() => props.emails.map((email) => ({ label: email, value: email })))
 </script>
 
 <template>
   <div class="flex flex-col">
     <SettingsGroup
-      label="Delivery"
-      hint="Where Azion sends your notification emails."
+      :label="copy.delivery"
+      :hint="copy.deliveryHint"
       anchor="delivery"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            title="Notification email"
-            description="Every email below goes here unless your organization routes it elsewhere."
+            :title="copy.notificationEmail"
+            :description="copy.notificationEmailDescription"
           >
             <ProfileSelect
               v-model="form.defaultEmail"
               :options="emailOptions"
-              aria-label="Notification email"
+              :aria-label="copy.notificationEmail"
             />
           </SettingsRow>
         </Item.List>
@@ -58,14 +70,14 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Scheduled digests"
-      hint="Summaries of what happened in your accounts, one per area of the platform."
+      :label="copy.digests"
+      :hint="copy.digestsHint"
       anchor="digests"
     >
       <Card :padded="false">
         <Item.List>
           <SettingsRow
-            v-for="digest in DIGESTS"
+            v-for="digest in digestRows"
             :key="digest.key"
             :title="digest.title"
             :description="digest.description"
@@ -74,18 +86,18 @@
               <ProfileSelect
                 :model-value="form[digest.cadence]"
                 @update:model-value="
-                  form[digest.cadence] = pickOption(CADENCE_OPTIONS, $event, 'off')
+                  form[digest.cadence] = pickOption(cadenceChoices, $event, 'off')
                 "
-                :options="CADENCE_OPTIONS"
-                :aria-label="`${digest.title} frequency`"
+                :options="cadenceChoices"
+                :aria-label="copy.digestFrequency(digest.title)"
               />
               <ProfileSelect
                 :model-value="form[digest.channel]"
                 @update:model-value="
-                  form[digest.channel] = pickOption(DIGEST_CHANNEL_OPTIONS, $event, 'email')
+                  form[digest.channel] = pickOption(digestChannelChoices, $event, 'email')
                 "
-                :options="DIGEST_CHANNEL_OPTIONS"
-                :aria-label="`${digest.title} channel`"
+                :options="digestChannelChoices"
+                :aria-label="copy.digestChannel(digest.title)"
               />
             </div>
           </SettingsRow>
@@ -94,88 +106,86 @@
     </SettingsGroup>
 
     <SettingsGroup
-      label="Watched resources and alerts"
-      hint="What reaches you right away, and where."
+      :label="copy.alerts"
+      :hint="copy.alertsHint"
       anchor="alerts"
     >
       <Card :padded="false">
         <Item.List>
-          <SettingsRow title="Watched resources">
+          <SettingsRow :title="copy.watchedResources">
             <template #description>
-              Applications, Functions and firewalls you watch.
+              {{ copy.watchedResourcesDescription }}
               <Link
                 href="#watched-resources"
                 inline
                 @click.prevent="emit('view-watched', $event)"
-                >See the {{ form.watchedResourcesCount }} you watch</Link
+                >{{ copy.watchedResourcesLink(form.watchedResourcesCount) }}</Link
               >
             </template>
             <ProfileSelect
               :model-value="form.watchedResourcesChannel"
               @update:model-value="
-                form.watchedResourcesChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
+                form.watchedResourcesChannel = pickOption(alertChoices, $event, 'off')
               "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Watched resources channel"
+              :options="alertChoices"
+              :aria-label="copy.watchedResourcesChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Mentions"
-            description="When someone mentions you in an incident note, a review or a deploy approval."
+            :title="copy.mentions"
+            :description="copy.mentionsDescription"
           >
             <ProfileSelect
               :model-value="form.mentionsChannel"
-              @update:model-value="
-                form.mentionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
-              "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Mentions channel"
+              @update:model-value="form.mentionsChannel = pickOption(alertChoices, $event, 'off')"
+              :options="alertChoices"
+              :aria-label="copy.mentionsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Deployments and builds"
-            description="Application deploys and Functions builds."
+            :title="copy.deployAlerts"
+            :description="copy.deployAlertsDescription"
           >
             <ProfileSelect
               :model-value="form.deployAlertsChannel"
               @update:model-value="
-                form.deployAlertsChannel = pickOption(DEPLOY_ALERT_OPTIONS, $event, 'off')
+                form.deployAlertsChannel = pickOption(deployChoices, $event, 'off')
               "
-              :options="DEPLOY_ALERT_OPTIONS"
-              aria-label="Deployments and builds alerts"
+              :options="deployChoices"
+              :aria-label="copy.deployAlertsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Agent sessions"
-            description="When a long agent task finishes or waits for your approval."
+            :title="copy.agentSessions"
+            :description="copy.agentSessionsDescription"
           >
             <ProfileSelect
               :model-value="form.copilotSessionsChannel"
               @update:model-value="
-                form.copilotSessionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
+                form.copilotSessionsChannel = pickOption(alertChoices, $event, 'off')
               "
-              :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="Agent sessions channel"
+              :options="alertChoices"
+              :aria-label="copy.agentSessionsChannel"
             />
           </SettingsRow>
           <SettingsRow
-            title="Personal token alerts"
-            description="An email as soon as a token is created or is about to expire."
+            :title="copy.tokenAlerts"
+            :description="copy.tokenAlertsDescription"
             variant="compact"
           >
             <Switch
               v-model="form.tokenAlerts"
-              aria-label="Personal token alerts"
+              :aria-label="copy.tokenAlerts"
             />
           </SettingsRow>
           <SettingsRow
-            title="Release notes and tips"
-            description="New features and tips inside the console."
+            :title="copy.releaseNotes"
+            :description="copy.releaseNotesDescription"
             variant="compact"
           >
             <Switch
               v-model="form.releaseNotes"
-              aria-label="Release notes and tips"
+              :aria-label="copy.releaseNotes"
             />
           </SettingsRow>
         </Item.List>

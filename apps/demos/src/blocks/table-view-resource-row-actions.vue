@@ -3,17 +3,26 @@
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
+  import { computed } from 'vue'
+
+  import { TABLE_COPY, type TableCopy } from './table-view.table-copy'
 
   export interface ViewTableRowActionsProps {
     /** The resource the menu acts on, read in the menu's accessible name. */
     name: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TableCopy>
   }
 
-  defineProps<ViewTableRowActionsProps>()
+  const props = withDefaults(defineProps<ViewTableRowActionsProps>(), {
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -24,7 +33,7 @@
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="deploy"
-        label="Deploy"
+        :label="copy.deploy"
       >
         <template #leading
           ><i
@@ -34,7 +43,7 @@
       </DropdownMenuItem>
       <DropdownMenuItem
         value="view"
-        label="View details"
+        :label="copy.viewDetails"
       >
         <template #leading
           ><i
@@ -44,7 +53,7 @@
       </DropdownMenuItem>
       <DropdownMenuItem
         value="duplicate"
-        label="Clone"
+        :label="copy.clone"
       >
         <template #leading
           ><i
@@ -56,7 +65,7 @@
     <DropdownMenuGroup>
       <DropdownMenuItem
         value="delete"
-        label="Delete"
+        :label="copy.delete"
         severity="danger"
       >
         <template #leading

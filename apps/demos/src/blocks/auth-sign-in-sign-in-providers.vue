@@ -22,9 +22,13 @@
     'provider-click': [event: MouseEvent, provider: SignInProvider]
   }>()
 
-  const providers: { id: SignInProvider; icon: string; label: keyof SignInCopy }[] = [
-    { id: 'google', icon: 'az-color az-google', label: 'continueWithGoogle' },
-    { id: 'github', icon: 'az az-github', label: 'continueWithGithub' }
+  const providers: {
+    id: SignInProvider
+    icon: string
+    copyKey: 'continueWithGoogle' | 'continueWithGithub'
+  }[] = [
+    { id: 'google', icon: 'az-color az-google', copyKey: 'continueWithGoogle' },
+    { id: 'github', icon: 'az az-github', copyKey: 'continueWithGithub' }
   ]
 </script>
 
@@ -50,7 +54,7 @@
       >
         <Button
           type="button"
-          :label="copy[provider.label]"
+          :label="copy[provider.copyKey]"
           variant="outline"
           size="large"
           :icon="provider.icon"

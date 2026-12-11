@@ -5,12 +5,7 @@
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { fillEmail, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
-  import {
-    type CardNotice,
-    emailError,
-    newPasswordError,
-    noticeFor
-  } from './auth-sign-in.sign-in-rules'
+  import { type CardNotice, emailError, newPasswordError, noticeFor } from './auth-sign-in.sign-in-rules'
   import { stepHeading, stepPrimaryAction } from './auth-sign-in.sign-in-step'
   import EmailField from './auth-sign-in-email-field.vue'
   import LastUsedTag from './auth-sign-in-last-used-tag.vue'
@@ -330,6 +325,7 @@
                 v-model="email"
                 name="email"
                 :label="copy.email"
+                :placeholder="copy.emailPlaceholder"
                 autocomplete="username"
                 :error="errors.email"
                 @update:model-value="errors.email = ''"

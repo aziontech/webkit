@@ -1,5 +1,5 @@
 {
-  "description": "What apps/demos may hold besides pages (src/pages/**/*.vue), route tables (src/routes/*.ts) and block copies (src/blocks, recorded in azion-ui.blocks.json). Permanent: an entry here is reviewed like an API change. `check:demos` (packages/ui/scripts/check-demos.mjs) fails on any other file, on a page or route that imports anything else, and on glue that draws UI. Files that still have to move out are in demos-exceptions-must-reach-zero.json, never here.",
+  "description": "What apps/demos may hold besides pages (src/pages/**/*.vue), route tables (src/routes/*.ts) and block copies (src/blocks, recorded in azion-ui.blocks.json). Permanent: an entry here is reviewed like an API change. `check:demos` (packages/ui/scripts/check-demos.mjs) fails on any other file, on a page or route that imports anything else, and on glue that draws UI. There is no exception list: a file that does not belong here moves into a block.",
   "entries": [
     "src/main.ts",
     "src/router.ts",
@@ -11,30 +11,127 @@
   "chrome": {
     "src/components/demo-bar.vue": "Demo chrome (owner decision 2026-12-10, option A): theme, direction and language switches and the Flows menu, generated from catalog/demos.json. Never ships in a flow or a starter (create.js DEMO_ONLY).",
     "src/pages/demo-index-page.vue": "Demo chrome: the index of every demo route, read from catalog/demos.json. Served by src/routes/demo.ts, which create.js drops from starters.",
-    "src/routes/demo.ts": "Demo chrome: the index route and the redirects from the old unprefixed paths."
+    "src/routes/demo.ts": "Demo chrome: the index route. The short console paths redirect from the shipped route tables (app.ts, auth.ts)."
   },
   "glue": {
+    "src/lib/certificates.ts": "Mock Certificate Manager store: the revocation lists and their revoked certificates, seeded from the view-revocation-lists sample; no UI.",
+    "src/lib/object-storage.ts": "Mock Object Storage store: the buckets and their folders, seeded from the view-file-browser sample; no UI.",
+    "src/lib/auth.ts": "The fake auth backend: route paths, sign-in answers by account and invitations from the auth/auth-sign-in block sample; no UI.",
+    "src/lib/account.ts": "Mock account settings store: the teams and their members, seeded from the account-team-permissions sample; no UI.",
     "src/lib/assistant-actions.ts": "The app's allow-list for agent actions and when an action settles; no UI.",
     "src/lib/assistant-model.ts": "The fake useChat connection that stands in for the model server; no UI.",
     "src/lib/assistant.ts": "The fake agent backend: canned answers and sources; no UI.",
+    "src/lib/assistant-views.ts": "The fake agent's script for render_ui: which question draws which tree; the trees come from the ai/ai-chat block sample; no UI.",
+    "src/lib/create.ts": "The Creation Center lookups: a template or a repository of the create/create-hub sample, and a project of the dashboard/dashboard-home sample, by its key; no UI.",
     "src/lib/copilot-chats.ts": "Mock chat history, projects and open folders for the agent; no UI.",
-    "src/lib/docs.ts": "Docs routes and outline data; no UI.",
+    "src/lib/deploy-run.ts": "Wires the state-async-submit run to the router and the resource store, so a deploy keeps running across pages; no UI.",
+    "src/lib/docs.ts": "Docs paths, the topic lookup over the block's sample tree, search sections and release notes; no UI.",
+    "src/lib/fake-model.ts": "The fake model shared by the agent demos: a TanStack AI test adapter, the render_ui tool definition and the stream connection that stand in for a model server; no UI.",
     "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router; no UI.",
     "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
+    "src/lib/network-lists.ts": "Mock network list store seeded from the view-network-lists block sample; no UI.",
     "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",
     "src/lib/pages.ts": "Router glue: page titles, the home redirect, the not-found route and focus after navigation.",
     "src/lib/settings.ts": "Preferences store: theme, direction, language and shortcuts, restored from the URL and storage.",
+    "src/lib/site-links.ts": "Maps the azion.com URLs of the site samples to the pages this demo serves (pricing, blog, contact, the product, docs); no UI.",
     "src/lib/store.ts": "Mock resource store seeded with sample records.",
-    "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples."
+    "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples.",
+    "src/lib/products.ts": "Mock build products store: deployments, applications, domains, connectors, custom pages and marketplace integrations seeded from the block samples; no UI."
   },
   "seeds": {
-    "resource": { "module": "src/lib/store.ts", "find": "findResource" },
-    "resource-edit": { "module": "src/lib/store.ts", "find": "findResource" },
-    "resource-delete": { "module": "src/lib/store.ts", "find": "findResource" },
-    "resource-deploy": { "module": "src/lib/store.ts", "find": "findResource" },
-    "support-ticket": { "module": "src/lib/support.ts", "find": "findTicket" },
-    "support-customer": { "module": "src/lib/support.ts", "find": "findCustomer" },
-    "assistant-chat": { "module": "src/lib/copilot-chats.ts", "list": "copilotChats", "key": "id" },
-    "auth-invite": { "module": "src/lib/auth.ts", "find": "findInvitation" }
+    "settings-team": {
+      "module": "src/lib/account.ts",
+      "find": "findTeam"
+    },
+    "resource": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "service": {
+      "module": "src/lib/store.ts",
+      "find": "findService"
+    },
+    "resource-edit": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-delete": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "resource-deploy": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    },
+    "network-list": { "module": "src/lib/network-lists.ts", "find": "findNetworkList" },
+    "support-ticket": {
+      "module": "src/lib/support.ts",
+      "find": "findTicket"
+    },
+    "support-customer": {
+      "module": "src/lib/support.ts",
+      "find": "findCustomer"
+    },
+    "assistant-chat": {
+      "module": "src/lib/copilot-chats.ts",
+      "list": "copilotChats",
+      "key": "id"
+    },
+    "project": {
+      "module": "src/lib/create.ts",
+      "find": "findProject"
+    },
+    "create-template": {
+      "module": "src/lib/create.ts",
+      "find": "findTemplate"
+    },
+    "create-import": {
+      "module": "src/lib/create.ts",
+      "find": "findRepository"
+    },
+    "auth-invite": {
+      "module": "src/lib/auth.ts",
+      "find": "findInvitation"
+    },
+    "docs-topic": {
+      "module": "src/lib/docs.ts",
+      "find": "findDocsTopic"
+    },
+    "certificate-revocation-list": {
+      "module": "src/lib/certificates.ts",
+      "find": "findRevocationList"
+    },
+    "object-storage-bucket": {
+      "module": "src/lib/object-storage.ts",
+      "find": "findBucket"
+    },
+    "deployment": {
+      "module": "src/lib/products.ts",
+      "find": "findDeployment"
+    },
+    "application": {
+      "module": "src/lib/products.ts",
+      "find": "findApplication"
+    },
+    "connector": {
+      "module": "src/lib/products.ts",
+      "find": "findConnector"
+    },
+    "custom-page": {
+      "module": "src/lib/products.ts",
+      "find": "findCustomPage"
+    },
+    "marketplace-solution": {
+      "module": "src/lib/products.ts",
+      "find": "findSolution"
+    },
+    "marketplace-configure": {
+      "module": "src/lib/products.ts",
+      "find": "findSolution"
+    },
+    "workload-detail": {
+      "module": "src/lib/store.ts",
+      "find": "findResource"
+    }
   }
 }

@@ -5,9 +5,9 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Separator from '@aziontech/ui/separator'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-  import { fillEmail, resolveSignInCopy } from './auth-sign-in.sign-in-copy'
+  import { resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import { emailError, newPasswordError } from './auth-sign-in.sign-in-rules'
   import type { SignInProvider, SignInValues } from './auth-sign-in.vue'
   import EmailField from './auth-sign-in-email-field.vue'
@@ -21,8 +21,10 @@
     defaultEmail?: string
     /** The address is already registered: the card answers exactly as for a new one, so nobody can test which addresses have an account. */
     error?: SignUpFailure | ''
-    /** The sign-up request is in flight: the fieldset disables, the form is busy and Sign up spins. */
+    /** The sign-up request is in flight: the fieldset locks, the form is busy and Sign up spins; when it ends the card says where the link went. */
     loading?: boolean
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
   }
 
   interface SignUpNotice {
@@ -33,7 +35,8 @@
   const props = withDefaults(defineProps<SignUpCardProps>(), {
     defaultEmail: '',
     error: '',
-    loading: false
+    loading: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -42,20 +45,36 @@
   }>()
 
   const { locale } = useLocale()
-  const copy = computed(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
   const email = ref(props.defaultEmail)
   const password = ref('')
   const errors = reactive({ email: '', password: '' })
   const sentNotice = (address: string): SignUpNotice => ({
     severity: 'success',
-    label: fillEmail(copy.value.signUpSent, address)
+    label: copy.value.signUpSent(address)
   })
 
   const cardNotice = ref<SignUpNotice | null>(
     props.error === 'email-taken' ? sentNotice(props.defaultEmail) : null
   )
   const verifying = computed(() => props.loading)
+
+  watch(
+    () => props.loading,
+    (now, before) => {
+      if (before && !now) cardNotice.value = sentNotice(email.value.trim())
+    }
+  )
+  watch(
+    () => props.error,
+    (next) => {
+      if (next === 'email-taken') cardNotice.value = sentNotice(email.value.trim())
+    }
+  )
 
   const onEmailInput = () => {
     errors.email = ''
@@ -75,9 +94,9 @@
     emit('submit', event, { email: email.value.trim(), password: password.value })
   }
 
-  const providers = computed<{ id: SignInProvider; label: string; icon: string }[]>(() => [
-    { id: 'google', label: copy.value.continueWithGoogle, icon: 'az-color az-google' },
-    { id: 'github', label: copy.value.continueWithGithub, icon: 'az az-github' }
+  const providers = computed<{ id: SignInProvider; name: string; icon: string }[]>(() => [
+    { id: 'google', name: copy.value.continueWithGoogle, icon: 'az-color az-google' },
+    { id: 'github', name: copy.value.continueWithGithub, icon: 'az az-github' }
   ])
 </script>
 
@@ -113,7 +132,7 @@
             v-for="provider in providers"
             :key="provider.id"
             type="button"
-            :label="provider.label"
+            :label="provider.name"
             variant="outline"
             size="large"
             :icon="provider.icon"
@@ -129,13 +148,14 @@
           class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
           :disabled="verifying"
         >
-          <legend class="sr-only">{{ copy.credentials }}</legend>
+          <legend class="sr-only">{{ copy.accountCredentials }}</legend>
 
           <EmailField
             id="signup-email"
             v-model="email"
             name="email"
             :label="copy.workEmail"
+            :placeholder="copy.emailPlaceholder"
             autocomplete="email"
             :error="errors.email"
             @update:model-value="onEmailInput"
@@ -147,7 +167,7 @@
             name="password"
             :label="copy.password"
             autocomplete="new-password"
-            :placeholder="copy.createPassword"
+            :placeholder="copy.createPasswordPlaceholder"
             :error="errors.password"
             show-requirements
             @update:model-value="errors.password = ''"

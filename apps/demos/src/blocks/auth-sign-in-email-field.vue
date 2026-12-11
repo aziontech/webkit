@@ -12,6 +12,8 @@
     label: string
     /** The autocomplete hint. */
     autocomplete: string
+    /** The input placeholder. */
+    placeholder: string
     /** The validation message; empty shows none. */
     error?: string
   }
@@ -35,7 +37,7 @@
       size="large"
       :autocomplete="autocomplete"
       class="w-full"
-      placeholder="m@example.com"
+      :placeholder="placeholder"
       required
       :invalid="!!error"
       :aria-describedby="error ? `${id}-error` : undefined"

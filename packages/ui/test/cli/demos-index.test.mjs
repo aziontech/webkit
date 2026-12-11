@@ -96,8 +96,13 @@ test('catalog/demos.json is the index of the demo routes', () => {
   const committed = JSON.parse(readFileSync(join(PKG_ROOT, 'catalog/demos.json'), 'utf8'))
   assert.deepEqual(committed, buildDemosIndex())
   const { routes } = committed
+  const home = routes.find((route) => route.home)
+  assert.equal(home.path, '/app')
+  assert.deepEqual(
+    home.blocks.map((block) => block.id),
+    ['dashboard/dashboard-home', 'shell/shell-console']
+  )
   const list = routes.find((route) => route.path === '/app/resources')
-  assert.ok(list.home)
   assert.deepEqual(
     list.blocks.map((block) => block.id),
     ['shell/shell-console', 'view/view-table']

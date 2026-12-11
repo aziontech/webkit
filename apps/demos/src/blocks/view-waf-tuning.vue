@@ -1,0 +1,407 @@
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Field from '@aziontech/ui/field'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Input from '@aziontech/ui/input'
+  import NumberInput from '@aziontech/ui/number-input'
+  import PageHeader from '@aziontech/ui/page-header'
+  import Select from '@aziontech/ui/select'
+  import TableCellTags from '@aziontech/ui/table-cell-tags'
+  import { toast } from '@aziontech/ui/toast'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { matchesText } from '@aziontech/ui/use-collection'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref, watch } from 'vue'
+
+  import { sampleMatches } from './view-waf-tuning.sample'
+  import { WAF_TUNING_COPY, type WafTuningCopy } from './view-waf-tuning.waf-tuning-copy'
+  import AllowDialog from './view-waf-tuning-allow-dialog.vue'
+
+  /** A time range the matches are counted over. */
+  export type WafTuningRange = '1h' | '24h' | '7d'
+
+  /** One rule of the rule set and the requests it matched. */
+  export interface WafTuningMatch {
+    /** The rule id, the row key. */
+    ruleId: string
+    /** The threat the rule detects. */
+    threat: string
+    /** How many requests it matched in the range. */
+    hits: number
+    /** The addresses it matched most. */
+    ips: string[]
+    /** The countries it matched most. */
+    countries: string[]
+    /** The paths it matched on; one allowed rule is created per path. */
+    paths: string[]
+  }
+
+  /** What Allow rules sends. */
+  export interface WafTuningAllowPayload {
+    /** The checked rules. */
+    matches: WafTuningMatch[]
+    /** Why their requests are legitimate. */
+    reason: string
+  }
+
+  /** The page's copy; any key replaces the English default. */
+  export type WafTuningLabels = Partial<WafTuningCopy>
+
+  export interface WafTuningProps {
+    /** The matched rules for the range. Pass an empty list for a rule set with no match yet. Left out, the sample renders. */
+    matches?: WafTuningMatch[]
+    /** The matches are loading: the settings and actions disable and the table shows skeleton rows. */
+    loading?: boolean
+    /** Why the matches could not load; a danger alert with Retry takes the table's place. */
+    error?: string
+    /** Rule ids checked when the block opens. */
+    defaultSelectedKeys?: string[]
+    /** Opens the allow dialog on the checked rules when the block opens. */
+    defaultOpen?: boolean
+    /** The reason the allow dialog opens with, as a failed submit keeps it. */
+    defaultReason?: string
+    /** The search the table opens with. */
+    defaultSearch?: string
+    /** The allow request is in flight: the dialog locks and Allow rules spins. */
+    allowing?: boolean
+    /** Why the allowed rules were not created, shown at the top of the dialog. */
+    allowError?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: WafTuningLabels
+  }
+
+  const props = withDefaults(defineProps<WafTuningProps>(), {
+    matches: undefined,
+    loading: false,
+    error: '',
+    defaultSelectedKeys: () => [],
+    defaultOpen: false,
+    defaultReason: '',
+    defaultSearch: '',
+    allowing: false,
+    allowError: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    retry: [event: MouseEvent]
+    allow: [event: Event, payload: WafTuningAllowPayload]
+  }>()
+
+  const range = defineModel<WafTuningRange>('range', { default: '24h' })
+
+  const copy = computed<WafTuningCopy>(() => ({ ...WAF_TUNING_COPY, ...props.labels }))
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const ranges = computed<{ value: WafTuningRange; label: string; noun: string }[]>(() => [
+    { value: '1h', label: copy.value.rangeLastHour, noun: copy.value.rangeLastHourNoun },
+    { value: '24h', label: copy.value.rangeLast24Hours, noun: copy.value.rangeLast24HoursNoun },
+    { value: '7d', label: copy.value.rangeLast7Days, noun: copy.value.rangeLast7DaysNoun }
+  ])
+  const WIDEST_RANGE: WafTuningRange = '7d'
+
+  const columns = computed<TableColumn[]>(() => [
+    {
+      accessorKey: 'ruleId',
+      header: copy.value.columnRuleId,
+      sortable: true,
+      principal: true,
+      hideable: false,
+      minWidth: 64
+    },
+    { accessorKey: 'hits', header: copy.value.columnHits, sortable: true, minWidth: 80 },
+    { accessorKey: 'threat', header: copy.value.columnThreat, grow: 2 },
+    { accessorKey: 'ips', header: copy.value.columnIps, minWidth: 120 },
+    { accessorKey: 'countries', header: copy.value.columnCountries, minWidth: 120 },
+    { accessorKey: 'paths', header: copy.value.columnPaths, minWidth: 120 }
+  ])
+
+  const source = computed<WafTuningMatch[]>(
+    () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
+  )
+  const loading = computed(() => props.loading)
+  const loadFailed = computed(() => props.error !== '')
+  const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
+
+  const threshold = ref(100)
+  const search = ref(props.defaultSearch)
+  const searchEl = ref<InstanceType<typeof Input> | null>(null)
+  useShortcuts({
+    keys: '/',
+    label: copy.value.searchShortcut,
+    element: () => (searchEl.value?.$el as HTMLElement | null | undefined) ?? null,
+    when: () => !props.loading,
+    handler: () => searchEl.value?.focus()
+  })
+  const selectedKeys = ref<string[]>([...props.defaultSelectedKeys])
+  const sorting = ref([{ id: 'hits', desc: true }])
+
+  const rangeLabel = (value: string) =>
+    ranges.value.find((item) => item.value === value)?.label ?? ''
+  const rangeNoun = (value: string) => ranges.value.find((item) => item.value === value)?.noun ?? ''
+  const minimumHits = computed(() => threshold.value)
+
+  const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
+  const selected = computed(() =>
+    rows.value.filter((row) => selectedKeys.value.includes(row.ruleId))
+  )
+  const pathCount = computed(() => selected.value.reduce((sum, row) => sum + row.paths.length, 0))
+  const { formatNumber } = useLocale()
+
+  const formatHits = (value: number) => formatNumber(value)
+
+  const tuningTableEl = ref<TableExposed<WafTuningMatch> | null>(null)
+  const resultsEl = ref<HTMLElement | null>(null)
+  const exportCsv = () => tuningTableEl.value?.exportCsv({ filename: 'waf-tuning.csv' })
+
+  const allowOpen = ref(props.defaultOpen)
+  const allowing = computed(() => props.allowing)
+
+  const openAllow = () => {
+    allowOpen.value = true
+  }
+
+  const allow = (event: Event, reason: string) => {
+    emit('allow', event, { matches: [...selected.value], reason })
+  }
+
+  watch(
+    () => props.allowing,
+    (now, before) => {
+      if (!before || now) return
+      if (props.allowError) return
+      const created = pathCount.value
+      allowOpen.value = false
+      selectedKeys.value = []
+      setTimeout(() => resultsEl.value?.focus(), 0)
+      toast.success(copy.value.allowedToast(created), {
+        description: copy.value.allowedToastDescription
+      })
+    }
+  )
+  const matchingRows = computed(() =>
+    rows.value.filter((row) =>
+      matchesText(
+        row,
+        search.value,
+        columns.value.flatMap((column) => column.accessorKey ?? [])
+      )
+    )
+  )
+</script>
+
+<template>
+  <div
+    data-block="view/view-waf-tuning"
+    class="layout-boundary"
+  >
+    <div class="layout-column flex min-h-full flex-col">
+      <PageHeader
+        :title="copy.title"
+        :description="copy.description"
+        size="small"
+      >
+        <template #actions>
+          <Button
+            :label="copy.exportCsv"
+            icon="az az-download"
+            variant="outline"
+            size="medium"
+            :disabled="!rows.length || loading || loadFailed"
+            @click="exportCsv"
+          />
+          <Button
+            :label="selected.length ? copy.allowSelectedCount(selected.length) : copy.allowSelected"
+            icon="az az-check"
+            variant="outline"
+            size="medium"
+            :disabled="!selected.length || loading"
+            @click="openAllow"
+          />
+        </template>
+      </PageHeader>
+
+      <section
+        ref="resultsEl"
+        tabindex="-1"
+        class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-boundary-end) outline-none"
+        :aria-label="copy.resultsAriaLabel"
+      >
+        <div class="flex min-w-0 flex-wrap items-end gap-(--spacing-sm)">
+          <div class="w-full sm:w-48">
+            <Field>
+              <Field.Label>{{ copy.timeRange }}</Field.Label>
+              <Select
+                :options="ranges"
+                v-model="range"
+                size="medium"
+                :display-value="rangeLabel"
+                :disabled="loading"
+              >
+                <Select.Trigger />
+                <Select.Content />
+              </Select>
+            </Field>
+          </div>
+          <div class="w-full sm:w-40">
+            <Field>
+              <Field.Label>{{ copy.minimumHits }}</Field.Label>
+              <NumberInput
+                v-model="threshold"
+                size="medium"
+                :min="0"
+                :disabled="loading || noMatches"
+              />
+            </Field>
+          </div>
+          <div class="min-w-36 grow basis-(--container-2xs)">
+            <Input
+              ref="searchEl"
+              v-model="search"
+              size="medium"
+              :placeholder="copy.searchPlaceholder"
+              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
+              :aria-label="copy.searchAriaLabel"
+              class="w-full"
+              :disabled="loading || noMatches"
+            >
+              <template #leading>
+                <i
+                  class="az az-search"
+                  aria-hidden="true"
+                />
+              </template>
+            </Input>
+          </div>
+          <Tooltip :content="copy.refresh">
+            <IconButton
+              icon="az az-refresh"
+              variant="outline"
+              size="medium"
+              :aria-label="copy.refreshAriaLabel"
+              :disabled="loading"
+              @click="(event: MouseEvent) => emit('refresh', event)"
+            />
+          </Tooltip>
+        </div>
+
+        <Alert
+          v-if="loadFailed"
+          severity="danger"
+          :label="error"
+          :action-label="copy.retry"
+          @action="(event: MouseEvent) => emit('retry', event)"
+        />
+        <Card
+          v-else
+          :padded="false"
+        >
+          <template #default>
+            <EmptyState
+              v-if="noMatches"
+              icon="az az-shield"
+              :title="copy.noMatchesTitle(rangeNoun(range))"
+              :description="copy.noMatchesDescription(rangeNoun(range))"
+            >
+              <template
+                v-if="range !== WIDEST_RANGE"
+                #actions
+              >
+                <Button
+                  :label="copy.showRange(rangeNoun(WIDEST_RANGE))"
+                  variant="outline"
+                  size="small"
+                  @click="range = WIDEST_RANGE"
+                />
+              </template>
+            </EmptyState>
+            <DataTable
+              v-else
+              ref="tuningTableEl"
+              v-model:selected-keys="selectedKeys"
+              v-model:sorting="sorting"
+              :data="matchingRows"
+              :columns="columns"
+              row-key="ruleId"
+              selectable
+              sortable
+              stackable
+              :bordered="false"
+              :loading="loading"
+            >
+              <template #cell-ruleId="{ value }">
+                <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
+              </template>
+              <template #cell-hits="{ value }">
+                <span class="tabular-nums">{{ formatHits(value) }}</span>
+              </template>
+              <template #cell-ips="{ value }">
+                <TableCellTags
+                  :items="value"
+                  :noun="copy.ipNoun"
+                />
+              </template>
+              <template #cell-countries="{ value }">
+                <TableCellTags
+                  :items="value"
+                  :noun="copy.countryNoun"
+                />
+              </template>
+              <template #cell-paths="{ value }">
+                <TableCellTags
+                  :items="value"
+                  :noun="copy.pathNoun"
+                />
+              </template>
+              <template #empty>
+                <EmptyState
+                  key="empty-state-1"
+                  v-if="search.trim()"
+                  size="small"
+                  icon="az az-search"
+                  :title="copy.noMatchingRulesTitle"
+                  :description="copy.noMatchingRulesDescription(search.trim())"
+                >
+                  <template #actions>
+                    <Button
+                      :label="copy.clearSearch"
+                      variant="outline"
+                      size="small"
+                      @click="search = ''"
+                    />
+                  </template>
+                </EmptyState>
+                <EmptyState
+                  key="empty-state-2"
+                  v-else
+                  size="small"
+                  :title="copy.belowMinimumTitle"
+                  :description="
+                    copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                  "
+                />
+              </template>
+            </DataTable>
+          </template>
+        </Card>
+      </section>
+    </div>
+
+    <AllowDialog
+      v-model:open="allowOpen"
+      :selected="selected"
+      :path-count="pathCount"
+      :allowing="allowing"
+      :allow-error="allowError"
+      :default-reason="defaultReason"
+      :labels="labels"
+      @allow="allow"
+    />
+  </div>
+</template>

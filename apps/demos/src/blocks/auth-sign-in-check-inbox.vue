@@ -4,55 +4,65 @@
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, onScopeDispose, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
-  import { fillEmail, resolveSignInCopy } from './auth-sign-in.sign-in-copy'
+  import { signUpEmail } from './auth-sign-in.sample'
+  import { fillEmail, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
 
-  interface CheckInboxProps {
-    /** The address the verification link went to. */
-    email: string
+  export interface CheckInboxProps {
+    /** The address the verification link went to; empty, the sample address. */
+    email?: string
+    /** Another link is being sent: Resend email spins; when it ends the card confirms the new link. */
+    loading?: boolean
     /** Where the product mark leads. */
     homeHref?: string
     /** Where the Documentation button leads. */
     docsHref?: string
     /** Where Return to sign in leads. */
     signInHref?: string
+    /** Copy that replaces the locale's defaults, key by key. */
+    labels?: Partial<SignInCopy>
   }
 
   const props = withDefaults(defineProps<CheckInboxProps>(), {
+    email: '',
+    loading: false,
     homeHref: '/home',
     docsHref: '/docs',
-    signInHref: '/login'
+    signInHref: '/login',
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
-    resend: [email: string]
+    resend: [event: MouseEvent, email: string]
   }>()
 
   const { locale } = useLocale()
-  const copy = computed(() => resolveSignInCopy(locale.value))
+  const copy = computed<SignInCopy>(() => ({
+    ...resolveSignInCopy(locale.value),
+    ...props.labels
+  }))
 
-  const resending = ref(false)
+  const address = computed(() => props.email || signUpEmail)
   const resent = ref(false)
-  let resendTimer: ReturnType<typeof setTimeout> | undefined
 
-  onScopeDispose(() => clearTimeout(resendTimer))
+  watch(
+    () => props.loading,
+    (now, before) => {
+      if (before && !now) resent.value = true
+    }
+  )
 
-  const resend = () => {
-    resending.value = true
+  const resend = (event: MouseEvent) => {
     resent.value = false
-    emit('resend', props.email)
-    clearTimeout(resendTimer)
-    resendTimer = setTimeout(() => {
-      resending.value = false
-      resent.value = true
-    }, 600)
+    emit('resend', event, address.value)
   }
 </script>
 
 <template>
   <SignInFrame
+    data-block="auth/auth-sign-in"
     :home-href="homeHref"
     :docs-href="docsHref"
     :labels="copy"
@@ -67,14 +77,14 @@
             <PageHeader
               size="large"
               :title="copy.sentTitle"
-              :description="fillEmail(copy.verifyDescription, email)"
+              :description="copy.verifySent(address)"
             />
 
             <Alert
               v-if="resent"
               severity="success"
               size="small"
-              :label="fillEmail(copy.resent, email)"
+              :label="fillEmail(copy.resent, address)"
             />
 
             <div class="flex items-center gap-(--spacing-xs)">
@@ -83,7 +93,7 @@
                 type="button"
                 :label="copy.resendEmail"
                 variant="link"
-                :loading="resending"
+                :loading="loading"
                 @click="resend"
               />
             </div>

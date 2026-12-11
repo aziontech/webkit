@@ -1,0 +1,46 @@
+<script setup lang="ts">
+  import { toast } from '@aziontech/ui/toast'
+  import { computed, ref } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+
+  import ConnectorForm, {
+    type ViewConnectorsFormValues
+  } from '../blocks/view-connectors-connector-form.vue'
+  import { connectorFormValues, findConnector, saveConnector } from '../lib/products'
+  import NotFoundPage from './not-found-page.vue'
+
+  const route = useRoute()
+  const router = useRouter()
+  const creating = computed(() => route.name === 'connector-create')
+  const id = computed(() => String(route.params.id ?? ''))
+  const values = computed(() => (creating.value ? undefined : connectorFormValues(id.value)))
+  const missing = computed(() => !creating.value && !findConnector(id.value))
+  const saving = ref(false)
+
+  const onSubmit = (_event: Event, submitted: ViewConnectorsFormValues) => {
+    saving.value = true
+    setTimeout(() => {
+      const created = creating.value
+      const saved = saveConnector(created ? null : id.value, submitted)
+      toast.success(created ? `${submitted.name} was created.` : `${submitted.name} was saved.`, {
+        closable: true
+      })
+      if (created) router.push(`/app/connectors/${saved}`)
+      saving.value = false
+    }, 600)
+  }
+</script>
+
+<template>
+  <NotFoundPage v-if="missing" />
+  <ConnectorForm
+    v-else
+    :key="creating ? 'new' : id"
+    :mode="creating ? 'create' : 'edit'"
+    :connector="values"
+    :connector-id="creating ? '' : id"
+    :saving="saving"
+    @submit="onSubmit"
+    @cancel="router.push('/app/connectors')"
+  />
+</template>

@@ -1,0 +1,92 @@
+<script setup lang="ts">
+  import type { AlertSeverity } from '@aziontech/ui/alert'
+  import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
+  import { useRoute } from 'vue-router'
+
+  import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
+  import type { Deployment } from '../blocks/table-view.deployments'
+  import { deploymentSteps, findDeployment } from '../lib/products'
+  import { findResource } from '../lib/store'
+  import NotFoundPage from './not-found-page.vue'
+
+  const route = useRoute()
+  const deployment = computed(() => findDeployment(route.params.id))
+
+  const BANNER: Record<
+    Deployment['status'],
+    {
+      severity: AlertSeverity
+      status: StatusIndicatorSeverity
+      message: (row: Deployment) => string
+    }
+  > = {
+    Ready: {
+      severity: 'success',
+      status: 'success',
+      message: (row) =>
+        `Published ${row.version} to the ${row.environment.toLowerCase()} environment of ${row.project} in ${row.duration}.`
+    },
+    Failed: {
+      severity: 'danger',
+      status: 'danger',
+      message: (row) =>
+        `The ${row.version} deployment of ${row.project} failed. Nothing was published, and the ${row.environment.toLowerCase()} environment keeps serving its previous deployment.`
+    },
+    Building: {
+      severity: 'info',
+      status: 'info',
+      message: (row) =>
+        `Building ${row.version} for the ${row.environment.toLowerCase()} environment of ${row.project}.`
+    },
+    Queued: {
+      severity: 'info',
+      status: 'warning',
+      message: (row) =>
+        `Queued for the ${row.environment.toLowerCase()} environment of ${row.project}. The deployment starts as soon as a runner is free.`
+    },
+    Canceled: {
+      severity: 'warning',
+      status: 'neutral',
+      message: (row) =>
+        `The ${row.version} deployment of ${row.project} was canceled before it ran.`
+    }
+  }
+
+  const page = computed(() => {
+    const row = deployment.value
+    if (!row) return undefined
+    const banner = BANNER[row.status]
+    const resource = findResource(row.projectId)
+    return {
+      severity: banner.severity,
+      message: banner.message(row),
+      redeployable: row.status === 'Failed',
+      live: row.status === 'Ready',
+      author: row.author,
+      createdAt: row.deployedAt.toLocaleString('en-US', {
+        dateStyle: 'long',
+        timeStyle: 'medium',
+        timeZone: 'UTC'
+      }),
+      createdOn: row.deployedAt.toISOString(),
+      status: { severity: banner.status, label: row.status },
+      duration: row.duration,
+      environment: row.environment,
+      trigger: { label: 'CLI', icon: 'az az-code', command: 'azion deploy --auto' },
+      storagePrefix: row.deployedAt.toISOString().replace(/\D/g, '').slice(0, 14),
+      steps: deploymentSteps(row),
+      ...(resource
+        ? { resource: { label: resource.name, href: `/app/resources/${resource.id}` } }
+        : {})
+    }
+  })
+</script>
+
+<template>
+  <DeploymentPage
+    v-if="page"
+    v-bind="page"
+  />
+  <NotFoundPage v-else />
+</template>

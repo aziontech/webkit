@@ -2,6 +2,25 @@
   "description": "Every demo is a flow: `npx @aziontech/ui add flow/<name>` installs its pages, the block copies they import and their glue (src/lib), byte for byte what the demo runs. `labels` names a route in the demo bar where its title is set at run time. Each route of src/routes/*.ts belongs to exactly one flow; `pnpm --filter @aziontech/ui build:catalog` writes the flows into catalog/demos.json and `check:demos` fails when they drift.",
   "flows": [
     {
+      "name": "home",
+      "title": "Console home",
+      "description": "The console home: usage, projects, resources, domains and recents, and a project's page.",
+      "routes": ["/app", "/app/projects/:id"],
+      "labels": {
+        "/app/projects/:id": "A project"
+      }
+    },
+    {
+      "name": "create",
+      "title": "Creation Center",
+      "description": "Start a project: import a repository from GitHub or deploy a template.",
+      "routes": ["/app/create", "/app/create/templates/:slug", "/app/create/import/:repository"],
+      "labels": {
+        "/app/create/templates/:slug": "Deploy a template",
+        "/app/create/import/:repository": "Import a repository"
+      }
+    },
+    {
       "name": "onboarding",
       "title": "Onboarding",
       "description": "A new account picks a plan and fills its profile.",
@@ -10,33 +29,53 @@
     {
       "name": "resources",
       "title": "Resources",
-      "description": "List, create, view, edit, deploy and delete a resource.",
+      "description": "List, create, view, edit, deploy and delete a resource, and open the service it runs behind.",
       "routes": [
         "/app/resources",
         "/app/resources/new",
         "/app/resources/:id",
         "/app/resources/:id/edit",
         "/app/resources/:id/deploy",
-        "/app/resources/:id/delete"
+        "/app/resources/:id/delete",
+        "/app/services/:id"
       ],
       "labels": {
         "/app/resources/:id": "Resource detail",
         "/app/resources/:id/edit": "Edit a resource",
         "/app/resources/:id/deploy": "Deploy with a toast",
-        "/app/resources/:id/delete": "Delete a resource"
+        "/app/resources/:id/delete": "Delete a resource",
+        "/app/services/:id": "The service of a resource"
       }
     },
     {
       "name": "network-lists",
       "title": "Network lists",
-      "description": "A list of network lists with filters and bulk actions.",
-      "routes": ["/app/network-lists"]
+      "description": "The network lists with filters, clone and delete, and the page of one list.",
+      "routes": ["/app/network-lists", "/app/network-lists/:id"],
+      "labels": { "/app/network-lists/:id": "A network list" }
     },
     {
       "name": "settings",
       "title": "Account settings",
-      "description": "Preferences and integration keys.",
-      "routes": ["/app/settings", "/app/settings/api-keys"]
+      "description": "General settings, build and deployment, environments, users, teams, tokens, credentials, MFA, sessions, activity and billing.",
+      "routes": [
+        "/app/settings",
+        "/app/settings/build-deployment",
+        "/app/settings/environments",
+        "/app/settings/users",
+        "/app/settings/teams",
+        "/app/settings/teams/new",
+        "/app/settings/teams/:id",
+        "/app/settings/tokens",
+        "/app/settings/credentials",
+        "/app/settings/mfa",
+        "/app/settings/sessions",
+        "/app/settings/activity",
+        "/app/settings/billing"
+      ],
+      "labels": {
+        "/app/settings/teams/:id": "Edit a team"
+      }
     },
     {
       "name": "profile",
@@ -91,6 +130,42 @@
       ]
     },
     {
+      "name": "secure",
+      "title": "Secure",
+      "description": "Firewall rules, an Edge DNS zone, WAF tuning and Certificate Manager's revocation lists.",
+      "routes": [
+        "/app/firewall",
+        "/app/edge-dns",
+        "/app/waf-rules",
+        "/app/certificate-manager",
+        "/app/certificate-revocation-lists/:id"
+      ],
+      "labels": {
+        "/app/certificate-revocation-lists/:id": "Revocation list"
+      }
+    },
+    {
+      "name": "store",
+      "title": "Store",
+      "description": "Object Storage buckets and their files, and a SQL database's query editor.",
+      "routes": ["/app/object-storage", "/app/object-storage/:bucket", "/app/sql-database"],
+      "labels": {
+        "/app/object-storage/:bucket": "Bucket"
+      }
+    },
+    {
+      "name": "observe",
+      "title": "Observe",
+      "description": "Data Stream settings, Edge Pulse web vitals, Real-Time Metrics, Real-Time Events and a purge.",
+      "routes": [
+        "/app/data-stream",
+        "/app/edge-pulse",
+        "/app/real-time-metrics",
+        "/app/real-time-events",
+        "/app/real-time-purge"
+      ]
+    },
+    {
       "name": "site",
       "title": "Website",
       "description": "A marketing site: home, pricing, a product, the blog and contact.",
@@ -105,13 +180,83 @@
     {
       "name": "docs",
       "title": "Docs",
-      "description": "A docs site: home, a guide, a reference page and the changelog.",
+      "description": "A docs site: home, a guide, a product reference page, agent setup, release notes and every other page of the docs tree.",
       "routes": [
         "/docs",
-        "/docs/guides/first-deploy",
-        "/docs/reference/request-rules",
-        "/docs/changelog"
+        "/docs/get-started/first-deploy",
+        "/docs/applications",
+        "/docs/agent-setup",
+        "/docs/agent-setup/claude-code",
+        "/docs/release-notes",
+        "/docs/:page+"
       ]
+    },
+    {
+      "name": "workloads",
+      "title": "Workloads and domains",
+      "description": "The workloads list, one workload, the domains they answer on and the page that adds a domain.",
+      "routes": ["/app/workloads", "/app/workloads/:id", "/app/domains", "/app/domains/create"],
+      "labels": {
+        "/app/workloads/:id": "A workload"
+      }
+    },
+    {
+      "name": "deployments",
+      "title": "Deployments",
+      "description": "Every deployment run, and one deployment with its details and logs.",
+      "routes": ["/app/deployments", "/app/deployments/:id"],
+      "labels": {
+        "/app/deployments/:id": "A deployment"
+      }
+    },
+    {
+      "name": "applications",
+      "title": "Applications",
+      "description": "The applications as cards, and one application with its versions, deployments and topology.",
+      "routes": ["/app/applications", "/app/applications/:id"],
+      "labels": {
+        "/app/applications/:id": "An application"
+      }
+    },
+    {
+      "name": "functions",
+      "title": "Functions",
+      "description": "A function in the code editor, with its arguments, settings and a test run.",
+      "routes": ["/app/functions"]
+    },
+    {
+      "name": "variables",
+      "title": "Variables",
+      "description": "The environment variables list and the drawer that creates and edits them.",
+      "routes": ["/app/variables"]
+    },
+    {
+      "name": "connectors",
+      "title": "Connectors",
+      "description": "List, create and edit the connectors applications send requests to.",
+      "routes": ["/app/connectors", "/app/connectors/new", "/app/connectors/:id"],
+      "labels": {
+        "/app/connectors/:id": "Connector settings"
+      }
+    },
+    {
+      "name": "custom-pages",
+      "title": "Custom Pages",
+      "description": "List, create and edit the error pages served for each status code.",
+      "routes": ["/app/custom-pages", "/app/custom-pages/new", "/app/custom-pages/:id"],
+      "labels": {
+        "/app/custom-pages/:id": "Custom page settings"
+      }
+    },
+    {
+      "name": "marketplace",
+      "title": "Marketplace",
+      "description": "Browse and install integrations, open one and configure it.",
+      "routes": ["/app/marketplace", "/app/marketplace/:id", "/app/marketplace/:id/configure"],
+      "labels": {
+        "/app/marketplace/:id": "An integration",
+        "/app/marketplace/:id/configure": "Configure an integration"
+      }
     }
   ]
 }

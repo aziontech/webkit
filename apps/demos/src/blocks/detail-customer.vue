@@ -11,6 +11,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { CUSTOMER_COPY, type CustomerCopy } from './detail-customer.customer-copy'
   import {
     sampleActivity,
     sampleCustomer,
@@ -51,7 +52,7 @@
     language: string
     /** The organization the customer belongs to, also the page description. */
     organization: string
-    /** Link to the organization page; empty shows the name as text. */
+    /** Link to the organization's page or its tickets; empty shows the name as text. */
     organizationHref: string
     /** Tags on the customer, shown read-only. */
     tags: string[]
@@ -113,6 +114,8 @@
     body: string
   }
 
+  export type DetailCustomerLabels = Partial<CustomerCopy>
+
   export interface DetailCustomerProps {
     /** The customer the page shows. Left out, the sample renders. */
     customer?: DetailCustomerCustomer
@@ -132,6 +135,8 @@
     error?: string
     /** A note is being saved; Add note shows its loading state. */
     saving?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: DetailCustomerLabels
   }
 
   const props = withDefaults(defineProps<DetailCustomerProps>(), {
@@ -143,7 +148,8 @@
     now: undefined,
     loading: false,
     error: '',
-    saving: false
+    saving: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -160,6 +166,8 @@
 
   const tab = defineModel<DetailCustomerTab>('tab', { default: 'tickets' })
   const draft = defineModel<string>('draft', { default: '' })
+
+  const copy = computed<CustomerCopy>(() => ({ ...CUSTOMER_COPY, ...props.labels }))
 
   const blocked = computed(() => props.loading || props.error !== '')
   const customer = computed(() => props.customer ?? (blocked.value ? undefined : sampleCustomer))
@@ -181,7 +189,7 @@
     :now="clock"
   >
     <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-col">
-      <PageHeader :title="customer?.name ?? 'Customer'">
+      <PageHeader :title="customer?.name ?? copy.titleFallback">
         <template #icon>
           <Skeleton
             v-if="loading"
@@ -207,7 +215,7 @@
         >
           <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-sm)">
             <Button
-              label="Edit"
+              :label="copy.edit"
               icon="az az-pencil"
               variant="outline"
               size="medium"
@@ -221,12 +229,12 @@
               @select="(event, value) => emit('customer-action', event, value)"
             >
               <DropdownMenu.Trigger>
-                <Tooltip content="More actions">
+                <Tooltip :content="copy.moreActions">
                   <IconButton
                     icon="az az-ellipsis"
                     variant="outline"
                     size="medium"
-                    aria-label="More actions"
+                    :aria-label="copy.moreActions"
                     :disabled="loading"
                   />
                 </Tooltip>
@@ -234,7 +242,7 @@
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="merge"
-                  label="Merge customer"
+                  :label="copy.mergeCustomer"
                 >
                   <template #leading>
                     <i
@@ -245,7 +253,7 @@
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="export"
-                  label="Export data"
+                  :label="copy.exportData"
                 >
                   <template #leading>
                     <i
@@ -256,7 +264,7 @@
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   value="delete"
-                  label="Delete customer"
+                  :label="copy.deleteCustomer"
                   severity="danger"
                 >
                   <template #leading>
@@ -269,7 +277,7 @@
               </DropdownMenu.Group>
             </DropdownMenu>
             <Button
-              label="New ticket"
+              :label="copy.newTicket"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -284,9 +292,9 @@
         <Alert
           v-if="error"
           severity="danger"
-          title="Couldn't load this customer"
+          :title="copy.loadErrorTitle"
           :label="error"
-          action-label="Retry"
+          :action-label="copy.retry"
           @action="(event: MouseEvent) => emit('retry', event)"
         />
         <div
@@ -298,6 +306,7 @@
             :satisfaction="satisfaction"
             :now="clock"
             :loading="loading"
+            :labels="labels"
           />
           <Tabs
             v-model="tab"
@@ -306,15 +315,15 @@
             <Tabs.List>
               <Tabs.Trigger
                 value="tickets"
-                label="Tickets"
+                :label="copy.tabTickets"
               />
               <Tabs.Trigger
                 value="activity"
-                label="Activity"
+                :label="copy.tabActivity"
               />
               <Tabs.Trigger
                 value="notes"
-                label="Notes"
+                :label="copy.tabNotes"
               />
             </Tabs.List>
             <Tabs.Content value="tickets">
@@ -322,6 +331,7 @@
                 :tickets="tickets"
                 :name="name"
                 :loading="loading"
+                :labels="labels"
                 @open-ticket="(event, ticket) => emit('open-ticket', event, ticket)"
                 @new-ticket="(event) => emit('new-ticket', event)"
               />
@@ -332,6 +342,7 @@
                 :name="name"
                 :loading="loading"
                 :now="clock"
+                :labels="labels"
               />
             </Tabs.Content>
             <Tabs.Content value="notes">
@@ -341,6 +352,7 @@
                 :name="name"
                 :loading="loading"
                 :saving="saving"
+                :labels="labels"
                 @add-note="(event, text) => emit('add-note', event, text)"
               />
             </Tabs.Content>

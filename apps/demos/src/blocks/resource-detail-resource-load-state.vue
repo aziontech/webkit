@@ -2,17 +2,27 @@
   import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
 
   export interface ResourceLoadStateProps {
     /** The message the failed state shows; empty while the page loads. */
     error?: string
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
-  withDefaults(defineProps<ResourceLoadStateProps>(), { error: '' })
+  const props = withDefaults(defineProps<ResourceLoadStateProps>(), {
+    error: '',
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     retry: [event: MouseEvent]
   }>()
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const facts = ['58%', '44%', '66%', '50%', '40%', '62%']
 </script>
@@ -26,7 +36,7 @@
         v-if="error"
         severity="danger"
         :label="error"
-        action-label="Retry"
+        :action-label="copy.retry"
         @action="(event: MouseEvent) => emit('retry', event)"
       />
       <div
@@ -35,7 +45,7 @@
         aria-busy="true"
         data-testid="resource-detail-wire"
       >
-        <span class="sr-only">Loading the resource.</span>
+        <span class="sr-only">{{ copy.loadingResource }}</span>
         <div
           class="flex flex-col gap-(--layout-section-gap)"
           aria-hidden="true"

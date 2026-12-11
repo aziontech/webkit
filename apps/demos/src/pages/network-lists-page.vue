@@ -1,10 +1,12 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
-  import { sampleNetworkLists } from '../blocks/network-lists.sample'
-  import NetworkLists, { type NetworkListRow } from '../blocks/network-lists.vue'
+  import NetworkLists, { type NetworkList } from '../blocks/network-lists.vue'
+  import { cloneNetworkList, deleteNetworkList, networkLists } from '../lib/network-lists'
 
+  const router = useRouter()
   const loading = ref(false)
   let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -17,23 +19,28 @@
     }, 700)
   }
 
-  const onRowAction = (
-    _event: Event,
-    { value, list }: { value: unknown; list: NetworkListRow }
-  ) => {
-    if (value === 'duplicate') toast.success(`${list.name} was cloned.`, { closable: true })
-    if (value === 'edit') toast.info(`Editing ${list.name} is not part of this mock.`)
+  const onRowAction = (_event: Event, { value, list }: { value: unknown; list: NetworkList }) => {
+    if (value === 'view') router.push(`/app/network-lists/${list.id}`)
+    if (value === 'duplicate') {
+      const copy = cloneNetworkList(list.id)
+      if (copy) toast.success(`${copy.name} was created from ${list.name}.`, { closable: true })
+    }
+  }
+
+  const onDelete = (_event: Event, list: NetworkList) => {
+    deleteNetworkList(list.id)
+    toast.success(`${list.name} was deleted.`, { closable: true })
   }
 </script>
 
 <template>
   <NetworkLists
-    :lists="sampleNetworkLists"
+    :network-lists="networkLists"
     :loading="loading"
     @create="toast.info('Creating a network list is not part of this mock.')"
     @refresh="refresh"
     @retry="refresh"
     @row-action="onRowAction"
-    @delete="(_event, list) => toast.success(`${list.name} was deleted.`, { closable: true })"
+    @delete="onDelete"
   />
 </template>

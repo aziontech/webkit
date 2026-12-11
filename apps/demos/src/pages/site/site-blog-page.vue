@@ -4,10 +4,11 @@
 
   import { sampleBlogPage } from '../../blocks/page-blog.sample'
   import PageBlog from '../../blocks/page-blog.vue'
+  import { withSitePaths } from '../../lib/site-links'
 
   const SEND_MS = 600
 
-  const page = shallowRef<SitePageProps>(sampleBlogPage)
+  const page = shallowRef<SitePageProps>(withSitePaths(sampleBlogPage))
 
   const setNewsletter = (state: Record<string, boolean>) => {
     page.value = {

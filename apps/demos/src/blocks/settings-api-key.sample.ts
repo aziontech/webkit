@@ -2,6 +2,8 @@ import type { SettingsApiKeyProvider, SettingsApiKeySavedKey } from './settings-
 
 export const sampleProviders: SettingsApiKeyProvider[] = [
   { value: 'github', label: 'GitHub' },
+  { value: 'gitlab', label: 'GitLab' },
+  { value: 'bitbucket', label: 'Bitbucket' },
   { value: 'openai', label: 'OpenAI' },
   { value: 'anthropic', label: 'Anthropic' },
   { value: 'datadog', label: 'Datadog' }

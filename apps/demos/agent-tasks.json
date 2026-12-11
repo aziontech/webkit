@@ -193,13 +193,13 @@
     },
     {
       "id": "docs-guide",
-      "flow": "docs home → guide → API reference",
+      "flow": "docs home → get started → guide",
       "path": "/docs",
       "steps": [
         "click link \"Get started\"",
-        "expect heading \"First deploy in a few minutes\"",
-        "click link \"Request rules\"",
-        "expect heading \"Request rules\""
+        "expect heading \"Get started\"",
+        "click link \"First deploy\"",
+        "expect heading \"First deploy in a few minutes\""
       ]
     }
   ]

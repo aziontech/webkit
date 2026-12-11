@@ -7,6 +7,10 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { computed } from 'vue'
+
+  import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
+  import { samplePolicyProjectName } from './edit-resource.sample'
 
   /** The saved settings of a security policy. */
   export interface PolicySettingsRecord {
@@ -39,17 +43,22 @@
     nameInvalid?: boolean
     /** Holds every field read-only while a save is in flight. */
     readonly?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<PolicyGroupsProps>(), {
     nameInvalid: false,
-    readonly: false
+    readonly: false,
+    labels: () => ({})
   })
 
   const name = defineModel<string>('name', { required: true })
   const active = defineModel<boolean>('active', { required: true })
   const debugRules = defineModel<boolean>('debugRules', { required: true })
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
+
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const setModule = (key: string, on: boolean) => {
     selectedKeys.value = props.modules
@@ -59,14 +68,14 @@
 </script>
 
 <template>
-  <SettingsGroup label="General">
+  <SettingsGroup :label="copy.generalLabel">
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Name"
+            :title="copy.nameTitle"
             required
-            description="Give a unique and descriptive name to identify this policy."
+            :description="copy.policyNameDescription"
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
               <Input
@@ -75,7 +84,7 @@
                 size="large"
                 :readonly="readonly"
                 class="w-full"
-                aria-label="Name"
+                :aria-label="copy.nameTitle"
                 autocomplete="off"
                 required
                 :invalid="nameInvalid"
@@ -84,16 +93,16 @@
               <FieldError
                 v-if="nameInvalid"
                 id="resource-name-message"
-                >This field is required.</FieldError
+                >{{ copy.requiredError }}</FieldError
               >
             </div>
           </SettingsRow>
           <SettingsRow
-            title="Project"
-            description="The project this policy runs in front of."
+            :title="copy.policyProjectTitle"
+            :description="copy.policyProjectDescription"
             variant="compact"
           >
-            <span class="text-body-md text-(--text-default)">web-app</span>
+            <span class="text-body-md text-(--text-default)">{{ samplePolicyProjectName }}</span>
           </SettingsRow>
         </Item.List>
       </template>
@@ -101,8 +110,8 @@
   </SettingsGroup>
 
   <SettingsGroup
-    label="Modules"
-    hint="A module is what makes a rule act: a rule can only apply a capability that is switched on here."
+    :label="copy.modulesLabel"
+    :hint="copy.policyModulesHint"
   >
     <Card :padded="false">
       <template #default>
@@ -112,13 +121,13 @@
             :key="field.key"
             :title="field.title"
             :description="
-              field.locked ? field.description + ' Always on for every policy.' : field.description
+              field.locked ? field.description + copy.policyModuleAlwaysOn : field.description
             "
             variant="compact"
           >
             <Tooltip
               v-if="field.locked"
-              content="DDoS Protection is always on, on every policy."
+              :content="copy.policyDdosLocked"
             >
               <span class="flex">
                 <Switch
@@ -142,21 +151,21 @@
   </SettingsGroup>
 
   <SettingsGroup
-    label="Debug rules"
-    hint="Query the logged executions from the event log or the logs API."
+    :label="copy.debugRulesLabel"
+    :hint="copy.debugRulesHint"
   >
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Active"
-            description="Logs which rules ran for a request, under the trace field of each logged event."
+            :title="copy.activeTitle"
+            :description="copy.debugRulesDescription"
             variant="compact"
           >
             <Switch
               v-model="debugRules"
               :readonly="readonly"
-              aria-label="Debug rules"
+              :aria-label="copy.debugRulesLabel"
             />
           </SettingsRow>
         </Item.List>
@@ -164,19 +173,19 @@
     </Card>
   </SettingsGroup>
 
-  <SettingsGroup label="Status">
+  <SettingsGroup :label="copy.statusLabel">
     <Card :padded="false">
       <template #default>
         <Item.List>
           <SettingsRow
-            title="Active"
-            description="An inactive policy stops evaluating rules."
+            :title="copy.activeTitle"
+            :description="copy.policyActiveDescription"
             variant="compact"
           >
             <Switch
               v-model="active"
               :readonly="readonly"
-              aria-label="Active"
+              :aria-label="copy.activeTitle"
             />
           </SettingsRow>
         </Item.List>

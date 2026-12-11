@@ -1,5 +1,8 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { computed } from 'vue'
+
+  import { API_KEY_COPY, type ApiKeyCopy } from './settings-api-key.api-key-copy'
 
   export interface ApiKeyActionsProps {
     /** A key is saved for the picked provider: Remove key and Test connection show, and submit reads Replace key. */
@@ -10,14 +13,18 @@
     testing: boolean
     /** Nothing is typed in the key field, so Replace key is not the main action yet. */
     draftEmpty: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<ApiKeyCopy>
   }
 
-  defineProps<ApiKeyActionsProps>()
+  const props = withDefaults(defineProps<ApiKeyActionsProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     remove: [event: MouseEvent]
     test: [event: MouseEvent]
   }>()
+
+  const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 </script>
 
 <template>
@@ -26,7 +33,7 @@
       <Button
         type="button"
         class="me-auto"
-        label="Remove key"
+        :label="copy.removeKey"
         variant="outline"
         size="medium"
         :disabled="saving || testing"
@@ -34,7 +41,7 @@
       />
       <Button
         type="button"
-        label="Test connection"
+        :label="copy.testConnection"
         variant="outline"
         size="medium"
         :loading="testing"
@@ -44,7 +51,7 @@
     </template>
     <Button
       type="submit"
-      :label="saved ? 'Replace key' : 'Save key'"
+      :label="saved ? copy.replaceKey : copy.saveKey"
       :variant="saved && draftEmpty ? 'outline' : 'primary'"
       size="medium"
       :loading="saving"

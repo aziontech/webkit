@@ -1,0 +1,65 @@
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import { computed } from 'vue'
+
+  import { FILE_BROWSER_COPY, type FileBrowserCopy } from './view-file-browser.file-browser-copy'
+  import { addToFilesActionsOf } from './view-file-browser.file-rows'
+
+  const props = withDefaults(
+    defineProps<{
+      search: string
+      /** Copy that replaces the English defaults, key by key. */
+      labels?: Partial<FileBrowserCopy>
+    }>(),
+    { labels: () => ({}) }
+  )
+
+  const emit = defineEmits<{
+    'clear-search': [event: MouseEvent]
+    add: [event: MouseEvent]
+    'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
+  }>()
+
+  const copy = computed<FileBrowserCopy>(() => ({ ...FILE_BROWSER_COPY, ...props.labels }))
+</script>
+
+<template>
+  <EmptyState
+    key="empty-state-1"
+    v-if="search"
+    size="medium"
+    icon="az az-search"
+    :title="copy.noMatchTitle"
+    :description="copy.noMatchDescription(search)"
+  >
+    <template #actions>
+      <Button
+        :label="copy.clearSearch"
+        variant="outline"
+        size="small"
+        @click="(event: MouseEvent) => emit('clear-search', event)"
+      />
+    </template>
+  </EmptyState>
+  <EmptyState
+    key="empty-state-2"
+    v-else
+    size="medium"
+    :title="copy.emptyTitle"
+    :description="copy.emptyDescription"
+  >
+    <template #actions>
+      <SplitButton
+        :label="copy.addToFiles"
+        icon="az az-plus"
+        variant="secondary"
+        size="medium"
+        :items="addToFilesActionsOf(copy)"
+        @click="(event: MouseEvent) => emit('add', event)"
+        @item-click="(event, item) => emit('add-item', event, item)"
+      />
+    </template>
+  </EmptyState>
+</template>

@@ -1,3 +1,4 @@
+import { expiredInvitation, sampleInvitation, signedInAccount } from '../blocks/auth-sign-in.sample'
 import type { SignInFailure, SignInValues } from '../blocks/auth-sign-in.vue'
 import type { AuthInvitation } from '../blocks/auth-sign-in-accept-invite-card.vue'
 
@@ -7,17 +8,18 @@ export const AUTH_PATHS = {
   forgotPassword: '/app/auth/forgot-password',
   resetPassword: '/app/auth/reset-password',
   verify: '/app/auth/verify',
-  twoStep: '/app/auth/two-step',
-  invite: '/app/auth/invite'
+  twoStep: '/app/auth/two-step'
 }
 
-export const SIGNED_IN_PATH = '/resources'
+export const SIGNED_IN_PATH = '/app'
 
-export const DEMO_ACCOUNT = 'jane.doe@example.com'
+export const DEMO_ACCOUNT = signedInAccount.email
 
 const WRONG_PASSWORD = 'wrong-password'
 
 export const EXPIRED_TOKEN = 'expired'
+
+export const INVITE_TOKEN = 'acme-developer'
 
 const ANSWER_DELAY = 600
 
@@ -39,20 +41,8 @@ export function answerSignIn(values: SignInValues): Promise<SignInFailure | ''> 
 }
 
 const INVITATIONS: Record<string, AuthInvitation> = {
-  'acme-developer': {
-    organization: 'Acme',
-    inviter: 'Alex Morgan',
-    email: 'sam.lee@example.com',
-    role: 'Developer',
-    expired: false
-  },
-  [EXPIRED_TOKEN]: {
-    organization: 'Acme',
-    inviter: 'Alex Morgan',
-    email: 'priya.patel@example.com',
-    role: 'Viewer',
-    expired: true
-  }
+  [INVITE_TOKEN]: sampleInvitation,
+  [EXPIRED_TOKEN]: expiredInvitation
 }
 
 export const findInvitation = (token: string): AuthInvitation | undefined =>

@@ -6,6 +6,8 @@ import type {
 import { toast } from '@aziontech/ui/toast'
 import { computed, type ComputedRef, onScopeDispose, reactive, readonly, type Ref, ref } from 'vue'
 
+import { RESOURCE_COPY, type ResourceCopy } from './resource-detail.resource-copy'
+
 /** A slot of the topology that a resource can be bound to. */
 export interface TopologyTarget {
   /** The kind of resource the slot takes, such as Firewall. */
@@ -49,6 +51,8 @@ export interface UseTopologyStagingOptions {
   dismissOnLeave?: boolean
   /** Takes the person back to the topology from the Edit action of the toast. */
   onEdit: () => void
+  /** The copy of the staged notes and toasts; left out, the English defaults. */
+  copy?: ResourceCopy
 }
 
 export interface UseTopologyStagingReturn {
@@ -78,6 +82,7 @@ const targetOf = (targets: Record<string, TopologyTarget>, key: string): Topolog
   targets[key] ?? emptyTarget
 
 function topologySlotNode(
+  copy: ResourceCopy,
   key: string,
   target: TopologyTarget,
   pick: string | undefined,
@@ -96,43 +101,40 @@ function topologySlotNode(
   if (!value) {
     return {
       ...base,
-      status: removing ? 'Staged' : '',
+      status: removing ? copy.staged : '',
       severity: removing ? 'warning' : 'neutral',
       dashed: true,
-      message: removing ? `Deploy to remove this ${target.kind.toLowerCase()}.` : target.unbound
+      message: removing ? copy.deployToRemove(target.kind.toLowerCase()) : target.unbound
     }
   }
   return {
     ...base,
     title: value,
     boundValue: value,
-    status: pick === undefined ? 'Active' : 'Staged',
+    status: pick === undefined ? copy.active : copy.staged,
     severity: pick === undefined ? 'success' : 'warning',
     dashed: pick !== undefined,
     message:
-      pick === undefined
-        ? target.bound || ''
-        : `Deploy to apply this ${target.kind.toLowerCase()}.`,
+      pick === undefined ? target.bound || '' : copy.deployToApply(target.kind.toLowerCase()),
     fields: pick === undefined ? target.fields : undefined
   }
 }
 
 function announceLive(
+  copy: ResourceCopy,
   options: UseTopologyStagingOptions,
   changes: number,
   onEdit: () => void,
   onRedeploy: () => void
 ): void {
-  toast.success(`${options.name} is live.`, {
+  toast.success(copy.liveToast(options.name), {
     id: options.toastId,
-    description: changes
-      ? `${changes} topology ${changes === 1 ? 'change' : 'changes'} now serve Production.`
-      : 'Production serves the active version.',
+    description: changes ? copy.topologyChangesLive(changes) : copy.liveActiveVersion,
     duration: 0,
     closable: true,
     actions: [
-      { label: 'Edit', onClick: onEdit },
-      { label: 'Redeploy', onClick: onRedeploy }
+      { label: copy.edit, onClick: onEdit },
+      { label: copy.redeploy, onClick: onRedeploy }
     ]
   })
 }
@@ -145,6 +147,7 @@ function applyStaged(deployed: Record<string, string>, staged: Record<string, st
 }
 
 function stagingEdits(
+  copy: ResourceCopy,
   targets: Record<string, TopologyTarget>,
   deployed: Record<string, string>,
   staged: Record<string, string>,
@@ -153,21 +156,22 @@ function stagingEdits(
   const bind = (key: string, value: string) => {
     if (value === deployed[key]) delete staged[key]
     else staged[key] = value
-    stagedNote.value = `${value} staged on ${targetOf(targets, key).kind.toLowerCase()}.`
+    stagedNote.value = copy.stagedOn(value, targetOf(targets, key).kind.toLowerCase())
   }
   const unbind = (key: string) => {
     if (staged[key] !== undefined && staged[key] !== '') delete staged[key]
     else if (deployed[key]) staged[key] = ''
-    stagedNote.value = `${targetOf(targets, key).kind} staged for removal.`
+    stagedNote.value = copy.stagedForRemoval(targetOf(targets, key).kind)
   }
   const createTarget = (key: string) => {
-    stagedNote.value = `Opens the create flow for a new ${targetOf(targets, key).kind.toLowerCase()}.`
+    stagedNote.value = copy.opensCreateFlow(targetOf(targets, key).kind.toLowerCase())
   }
   return { bind, unbind, createTarget }
 }
 
 export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopologyStagingReturn {
   const { targets } = options
+  const copy = options.copy ?? RESOURCE_COPY
   const deployed = reactive<Record<string, string>>({ ...options.bound })
   const staged = reactive<Record<string, string>>({})
   const stagedCount = computed(() => Object.keys(staged).length)
@@ -176,18 +180,18 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const slotNode = (key: string): FlowDiagramNodeData =>
-    topologySlotNode(key, targetOf(targets, key), staged[key], deployed[key])
+    topologySlotNode(copy, key, targetOf(targets, key), staged[key], deployed[key])
 
   const stagedChanges = computed(() =>
     Object.entries(staged).map(([key, value]) => ({
       key,
       kind: targetOf(targets, key).kind,
-      from: deployed[key] || 'Not bound',
-      to: value || 'Removed'
+      from: deployed[key] || copy.notBound,
+      to: value || copy.removed
     }))
   )
 
-  const { bind, unbind, createTarget } = stagingEdits(targets, deployed, staged, stagedNote)
+  const { bind, unbind, createTarget } = stagingEdits(copy, targets, deployed, staged, stagedNote)
 
   const editStaged = () => {
     toast.dismiss(options.toastId)
@@ -197,16 +201,16 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const deploy = () => {
     deploying.value = true
     const changes = stagedChanges.value.length
-    toast.loading(`Deploying ${options.name}…`, {
+    toast.loading(copy.deployingToast(options.name), {
       id: options.toastId,
-      description: 'It keeps running if you leave this page.'
+      description: copy.deployingToastDescription
     })
     clearTimeout(timer)
     timer = setTimeout(() => {
       applyStaged(deployed, staged)
       deploying.value = false
       stagedNote.value = ''
-      announceLive(options, changes, editStaged, deploy)
+      announceLive(copy, options, changes, editStaged, deploy)
     }, 1500)
   }
 

@@ -97,9 +97,9 @@ export const PAGE_COPY = {
   maximumTtlDescription:
     'In seconds. Enable dynamic acceleration in the Main settings tab to use values lower than 60 seconds. A secondary cache requires a cache TTL equal to or greater than 3 seconds.',
 
-  cache: 'Cache',
+  realTimePurge: 'Real-Time Purge',
   createPurge: 'Create purge',
-  backToCache: 'Back to Cache',
+  backToRealTimePurge: 'Back to Real-Time Purge',
   purgeDescription:
     'Evict cached objects from every location. Each one is fetched from your origin again on its next request.',
   purge: 'Purge',

@@ -66,7 +66,7 @@ export const profileSourceControls = [
   {
     key: 'gitlab',
     name: 'GitLab',
-    href: '/account/integrations/gitlab',
+    href: '/settings/credentials?provider=gitlab',
     icon: 'az-color az-gitlab',
     connected: false,
     tag: '',
@@ -76,7 +76,7 @@ export const profileSourceControls = [
   {
     key: 'bitbucket',
     name: 'Bitbucket',
-    href: '/account/integrations/bitbucket',
+    href: '/settings/credentials?provider=bitbucket',
     icon: 'az-color az-bitbucket',
     connected: false,
     tag: '',

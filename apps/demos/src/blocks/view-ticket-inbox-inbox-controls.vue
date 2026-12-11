@@ -8,7 +8,9 @@
     CollectionPreferencesProps,
     CollectionPropertyFilterProps
   } from '@aziontech/ui/use-collection'
+  import { computed } from 'vue'
 
+  import { TICKET_INBOX_COPY, type TicketInboxCopy } from './view-ticket-inbox.ticket-inbox-copy'
   import type { TicketInboxView } from './view-ticket-inbox.vue'
 
   export interface InboxControlsProps {
@@ -22,11 +24,14 @@
     loading?: boolean
     /** The list cannot be filtered yet (first load or failure). */
     disabled?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<TicketInboxCopy>
   }
 
   const props = withDefaults(defineProps<InboxControlsProps>(), {
     loading: false,
-    disabled: false
+    disabled: false,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -35,10 +40,12 @@
 
   const viewKey = defineModel<string>('viewKey', { required: true })
 
+  const copy = computed<TicketInboxCopy>(() => ({ ...TICKET_INBOX_COPY, ...props.labels }))
+
   const labelOf = (view: TicketInboxView) =>
     view.urgent && view.count > 0
-      ? `${view.label} (${view.count}, needs action)`
-      : `${view.label} (${view.count})`
+      ? copy.value.viewOptionUrgent(view.label, view.count)
+      : copy.value.viewOption(view.label, view.count)
 
   const displayView = (key: string) => {
     const view = props.views.find((entry) => entry.key === key)
@@ -52,12 +59,12 @@
       <Select
         v-model="viewKey"
         size="medium"
-        placeholder="View"
+        :placeholder="copy.view"
         :disabled="!views.length"
         :display-value="displayView"
       >
         <Select.Trigger
-          aria-label="View"
+          :aria-label="copy.view"
           class="w-full"
         />
         <Select.Content>
@@ -76,14 +83,14 @@
         <PropertyFilter
           v-bind="propertyFilterProps"
           :show-clear="loading || propertyFilterProps.totalCount > 0"
-          placeholder="Filter tickets"
-          aria-label="Filter tickets"
+          :placeholder="copy.filterPlaceholder"
+          :aria-label="copy.filterAriaLabel"
           :disabled="disabled"
         />
       </div>
       <div class="flex shrink-0 items-center gap-(--spacing-xs)">
         <Tooltip
-          content="Refresh"
+          :content="copy.refresh"
           class="shrink-0"
         >
           <IconButton
@@ -91,13 +98,13 @@
             variant="outline"
             size="medium"
             :loading="loading"
-            aria-label="Refresh"
+            :aria-label="copy.refresh"
             @click="(event: MouseEvent) => emit('refresh', event)"
           />
         </Tooltip>
         <CollectionPreferences
           v-bind="preferencesProps"
-          title="Table preferences"
+          :title="copy.preferencesTitle"
           :disabled="disabled"
         />
       </div>

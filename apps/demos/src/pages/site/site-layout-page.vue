@@ -1,22 +1,29 @@
 <script setup lang="ts">
   import { RouterView } from 'vue-router'
 
-  import { sampleNavigation } from '../../blocks/shell-site.sample'
+  import { sampleFooter, sampleNavigation } from '../../blocks/shell-site.sample'
   import ShellSite from '../../blocks/shell-site.vue'
+  import { useInAppLinks } from '../../lib/in-app-links'
+  import { withSitePaths } from '../../lib/site-links'
 
-  const navigation = {
+  const navigation = withSitePaths({
     ...sampleNavigation,
-    home: '/site',
     links: [
-      { label: 'Pricing', href: '/site/pricing' },
-      { label: 'Blog', href: '/site/blog' }
-    ],
-    contact: { label: 'Contact', href: '/site/contact' }
-  }
+      { label: 'Pricing', href: 'https://www.azion.com/en/pricing/' },
+      { label: 'Blog', href: 'https://www.azion.com/en/blog/' }
+    ]
+  })
+
+  const footer = withSitePaths(sampleFooter)
+
+  useInAppLinks()
 </script>
 
 <template>
-  <ShellSite :navigation="navigation">
+  <ShellSite
+    :navigation="navigation"
+    :footer="footer"
+  >
     <RouterView />
   </ShellSite>
 </template>

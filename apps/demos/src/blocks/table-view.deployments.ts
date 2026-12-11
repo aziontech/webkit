@@ -2,6 +2,8 @@ import type { TableColumn } from '@aziontech/ui/data-table'
 import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
 
+import type { TableCopy } from './table-view.table-copy'
+
 /** Where a deployment run stands. */
 export type DeploymentStatus = 'Ready' | 'Building' | 'Failed' | 'Queued' | 'Canceled'
 
@@ -42,34 +44,39 @@ export const DEPLOYMENT_STATUS: Record<
 
 const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
 
-export const deploymentProperties: FilteringProperty[] = [
-  { key: 'version', label: 'Version' },
+export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => [
+  { key: 'version', label: copy.propertyVersion },
   {
     key: 'status',
-    label: 'Status',
+    label: copy.propertyStatus,
     options: (Object.keys(DEPLOYMENT_STATUS) as DeploymentStatus[]).map((value) => ({ value }))
   },
-  { key: 'project', label: 'Project' },
+  { key: 'project', label: copy.propertyProject },
   {
     key: 'environment',
-    label: 'Environment',
+    label: copy.propertyEnvironment,
     options: [{ value: 'Production' }, { value: 'Staging' }, { value: 'Preview' }]
   },
-  { key: 'author', label: 'Author', options: authors.map((value) => ({ value })) }
+  { key: 'author', label: copy.propertyAuthor, options: authors.map((value) => ({ value })) }
 ]
 
-export const deploymentColumns: TableColumn[] = [
+export const deploymentColumnsOf = (copy: TableCopy): TableColumn[] => [
   {
     accessorKey: 'version',
-    header: 'Version',
+    header: copy.columnVersion,
     sortable: true,
     principal: true,
     hideable: false
   },
-  { accessorKey: 'id', header: 'ID', minWidth: 80 },
-  { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 128 },
-  { accessorKey: 'project', header: 'Project', sortable: true, grow: 2 },
-  { accessorKey: 'environment', header: 'Environment', sortable: true, minWidth: 104 },
-  { accessorKey: 'deployedAt', header: 'Deployed', sortable: true, minWidth: 120 },
+  { accessorKey: 'id', header: copy.columnId, minWidth: 80 },
+  { accessorKey: 'status', header: copy.columnStatus, sortable: true, minWidth: 128 },
+  { accessorKey: 'project', header: copy.columnProject, sortable: true, grow: 2 },
+  {
+    accessorKey: 'environment',
+    header: copy.columnEnvironment,
+    sortable: true,
+    minWidth: 104
+  },
+  { accessorKey: 'deployedAt', header: copy.columnDeployed, sortable: true, minWidth: 120 },
   { id: 'actions', type: 'action', hideable: false }
 ]

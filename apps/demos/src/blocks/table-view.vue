@@ -5,7 +5,6 @@
   import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
     type DropdownMenuItemValue,
-    type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -16,14 +15,17 @@
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import {
+    type CollectionExportParams,
     type CollectionFetchParams,
     type CollectionFetchResult,
-    type FilteringProperty,
     useCollection
   } from '@aziontech/ui/use-collection'
   import { computed, ref, watch } from 'vue'
 
+  import { resourceColumnsOf, resourcePropertiesOf } from './table-view.resource-table'
   import { sampleResources } from './table-view.sample'
+  import { TABLE_COPY, type TableCopy } from './table-view.table-copy'
+  import ResourceDeleteDialog from './table-view-resource-delete-dialog.vue'
   import ResourceRowActions from './table-view-resource-row-actions.vue'
 
   /** Whether a resource serves traffic. */
@@ -47,6 +49,9 @@
     modifiedAt: Date
   }
 
+  /** The page's copy; any key replaces the English default. */
+  export type TableViewLabels = Partial<TableCopy>
+
   export interface TableViewProps {
     /** The resources to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
     resources?: TableViewResource[]
@@ -56,8 +61,18 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
+    deleteError?: string
     /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<TableViewResource>>
+    /** Server mode: loads every resource that matches the filter for Download CSV; left out, Download CSV writes only the loaded page. */
+    exportAll?: (params: CollectionExportParams) => Promise<TableViewResource[]>
+    /** Server mode: the filter properties the API can filter by; the others leave the filter and a note names them. Left out, every property filters. */
+    filterableKeys?: string[]
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: TableViewLabels
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
@@ -65,7 +80,12 @@
     loading: false,
     error: '',
     defaultText: '',
-    fetch: undefined
+    deleting: false,
+    deleteError: '',
+    fetch: undefined,
+    exportAll: undefined,
+    filterableKeys: undefined,
+    labels: () => ({})
   })
 
   const emit = defineEmits<{
@@ -76,7 +96,10 @@
       event: Event,
       payload: { value: DropdownMenuItemValue; resource: TableViewResource }
     ]
+    delete: [event: Event, resource: TableViewResource]
   }>()
+
+  const copy = computed<TableCopy>(() => ({ ...TABLE_COPY, ...props.labels }))
 
   const source = computed<TableViewResource[]>(
     () => props.resources ?? (props.fetch || props.loading || props.error ? [] : sampleResources)
@@ -90,33 +113,13 @@
     { immediate: true }
   )
 
-  const properties = computed<FilteringProperty[]>(() => [
-    { key: 'name', label: 'Name' },
-    {
-      key: 'owner',
-      label: 'Author',
-      options: props.fetch
-        ? undefined
-        : [...new Set(items.value.map((item) => item.owner))].map((value) => ({ value }))
-    },
-    { key: 'status', label: 'Status', options: [{ value: 'Live' }, { value: 'Inactive' }] },
-    { key: 'domain', label: 'Domain' }
-  ])
-
-  const columns: TableColumn[] = [
-    { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
-    { accessorKey: 'id', header: 'ID', minWidth: 80, narrow: false },
-    { accessorKey: 'domain', header: 'Domains', grow: 2, narrow: false },
-    {
-      accessorKey: 'modifiedAt',
-      header: 'Last modified',
-      sortable: true,
-      minWidth: 80,
-      narrow: false
-    },
-    { id: 'actions', type: 'action', hideable: false }
-  ]
+  const properties = computed(() =>
+    resourcePropertiesOf(
+      copy.value,
+      props.fetch ? undefined : items.value.map((item) => item.owner)
+    )
+  )
+  const columns = computed(() => resourceColumnsOf(copy.value))
 
   const {
     paginationProps,
@@ -125,11 +128,12 @@
     preferencesProps,
     status,
     clearFilters,
+    exportItems,
     refresh,
     error: fetchError,
     loading: fetching
   } = useCollection({
-    ...(props.fetch ? { fetch: props.fetch } : { items }),
+    ...(props.fetch ? { fetch: props.fetch, exportAll: props.exportAll } : { items }),
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
     propertyFiltering: {
@@ -147,10 +151,10 @@
     url: true
   })
 
-  const downloadScope = computed(() => (props.fetch ? 'page' : 'filtered'))
+  const downloadScope = computed(() => (props.fetch && !props.exportAll ? 'page' : 'filtered'))
 
   const failure = computed(() =>
-    props.error || fetchError.value ? props.error || 'The resources could not load.' : ''
+    props.error || fetchError.value ? props.error || copy.value.loadError : ''
   )
   const firstLoad = computed(
     () =>
@@ -166,14 +170,48 @@
   }
 
   const resourcesTableEl = ref<TableExposed<TableViewResource> | null>(null)
-  const exportCsv = () => resourcesTableEl.value?.exportCsv({ filename: 'resources.csv' })
+  const exportCsv = async () => {
+    const rows = props.fetch && props.exportAll ? await exportItems('filtered') : undefined
+    await resourcesTableEl.value?.exportCsv({ filename: 'resources.csv', rows })
+  }
 
-  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: TableViewResource) =>
-    emit('row-action', event, { value, resource: row })
+  const pending = ref<TableViewResource | null>(null)
+  const deleteOpen = ref(false)
+
+  const askDelete = (row: TableViewResource) => {
+    pending.value = row
+    deleteOpen.value = true
+  }
 
   const onRowOpen = (event: MouseEvent | KeyboardEvent, row: TableViewResource) => {
     if (event instanceof KeyboardEvent) emit('row-action', event, { value: 'view', resource: row })
   }
+
+  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: TableViewResource) => {
+    if (value !== 'delete') {
+      emit('row-action', event, { value, resource: row })
+      return
+    }
+    askDelete(row)
+  }
+
+  const confirmDelete = (event: Event) => {
+    const resource = pending.value
+    if (!resource || props.deleting) return
+    emit('delete', event, resource)
+    if (props.resources !== undefined || props.fetch) return
+    items.value = items.value.filter((item) => item.id !== resource.id)
+    deleteOpen.value = false
+  }
+
+  watch(
+    () => props.deleting,
+    (now, before) => {
+      if (!before || now || props.deleteError) return
+      deleteOpen.value = false
+      if (props.fetch) void refresh()
+    }
+  )
 </script>
 
 <template>
@@ -183,13 +221,13 @@
   >
     <div class="layout-column flex min-h-full flex-col">
       <PageHeader
-        title="Resources"
-        description="View and manage your resources."
+        :title="copy.title"
+        :description="copy.description"
       >
         <template #actions>
           <Button
-            label="Documentation"
-            aria-label="Documentation (opens in a new tab)"
+            :label="copy.documentation"
+            :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
@@ -198,7 +236,7 @@
           />
           <Button
             v-if="failure || loading || status !== 'empty'"
-            label="Create resource"
+            :label="copy.createResource"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -211,10 +249,11 @@
           <CollectionControls
             :property-filter-props="propertyFilterProps"
             :preferences-props="preferencesProps"
-            label="Filter resources"
+            :label="copy.filterResources"
             :loading="loading || fetching"
             :disabled="blocked"
             :download-scope="downloadScope"
+            :filterable-keys="filterableKeys"
             @refresh="(event: MouseEvent) => reload(event, 'refresh')"
             @download="exportCsv"
           />
@@ -223,7 +262,7 @@
               v-if="failure"
               severity="danger"
               :label="failure"
-              action-label="Retry"
+              :action-label="copy.retry"
               @action="(event: MouseEvent) => reload(event, 'retry')"
             />
             <Card
@@ -235,12 +274,12 @@
                 <EmptyState
                   size="medium"
                   icon="az az-box"
-                  title="No resources yet"
-                  description="Create a resource to start serving traffic on your domains."
+                  :title="copy.emptyTitle"
+                  :description="copy.emptyDescription"
                 >
                   <template #actions>
                     <Button
-                      label="Create resource"
+                      :label="copy.createResource"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"
@@ -263,19 +302,19 @@
                   sortable
                   :bordered="false"
                   @row-click="onRowOpen"
-                  @row-remove="(event, row) => onRowAction(event, 'delete', row)"
+                  @row-remove="(_event, row) => askDelete(row)"
                 >
                   <template #cell-name="{ row }">
                     <TableCellLink
                       :label="row.name"
-                      :to="`/app/resources/${row.id}`"
-                      destination="Resources"
+                      :to="`/resources/${row.id}`"
+                      :destination="copy.resourceDestination"
                     />
                   </template>
                   <template #cell-id="{ value }">
                     <TableCellId
                       :value="value"
-                      resource="resource"
+                      :resource="copy.resourceNoun"
                     />
                   </template>
                   <template #cell-domain="{ row }">
@@ -285,7 +324,7 @@
                       :more="
                         row.domains.slice(1).map((label) => ({ label, href: `https://${label}` }))
                       "
-                      :noun="{ one: 'domain', other: 'domains' }"
+                      :noun="copy.domainNoun"
                       copyable
                       wrap-lines
                     />
@@ -305,6 +344,7 @@
                   <template #cell-actions="{ row }">
                     <ResourceRowActions
                       :name="row.name"
+                      :labels="labels"
                       @select="(event, value) => onRowAction(event, value, row)"
                     />
                   </template>
@@ -312,12 +352,12 @@
                     <EmptyState
                       size="medium"
                       icon="az az-filter-off"
-                      title="No matching resources"
-                      description="No resource matches these filters."
+                      :title="copy.noMatchTitle"
+                      :description="copy.noMatchDescription"
                     >
                       <template #actions>
                         <Button
-                          label="Clear filters"
+                          :label="copy.clearFilters"
                           variant="outline"
                           size="small"
                           @click="clearFilters"
@@ -338,5 +378,13 @@
         </section>
       </section>
     </div>
+    <ResourceDeleteDialog
+      v-model:open="deleteOpen"
+      :name="pending?.name ?? ''"
+      :deleting="deleting"
+      :delete-error="deleteError"
+      :labels="labels"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

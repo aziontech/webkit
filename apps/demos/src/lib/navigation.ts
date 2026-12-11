@@ -1,62 +1,53 @@
-import type { ConsoleLayoutNavGroup } from '@aziontech/ui/console-layout-root'
+import type { ConsoleLayoutNavGroup, ConsoleLayoutNavItem } from '@aziontech/ui/console-layout-root'
+
+import { sampleNavigation } from '../blocks/shell-console.sample'
+
+const appHref = (href: string) => (href === '/' ? '/app' : `/app${href}`)
+
+const DEMO_ITEMS: Record<string, ConsoleLayoutNavItem[]> = {
+  overview: [{ id: 'copilot', label: 'Agent', icon: 'az az-ask-azion', href: '/assistant' }],
+  Build: [{ id: 'resources', label: 'Resources', icon: 'az az-box', href: '/resources' }]
+}
+
+const SUPPORT: ConsoleLayoutNavGroup = {
+  label: 'Support',
+  items: [
+    { id: 'support-tickets', label: 'Tickets', icon: 'az az-ticket', href: '/support' },
+    {
+      id: 'support-canned-responses',
+      label: 'Canned responses',
+      icon: 'az az-reply',
+      href: '/support/settings/canned-responses'
+    }
+  ]
+}
+
+function withDemo(group: ConsoleLayoutNavGroup): ConsoleLayoutNavGroup {
+  const extra = DEMO_ITEMS[group.label ?? 'overview'] ?? []
+  return { ...group, items: [...extra, ...group.items].map(inApp) }
+}
+
+function inApp(item: ConsoleLayoutNavItem): ConsoleLayoutNavItem {
+  return {
+    ...item,
+    ...(item.href ? { href: appHref(item.href) } : {}),
+    ...(item.groups ? { groups: item.groups.map(withDemo) } : {}),
+    ...(item.children ? { children: item.children.map(inApp) } : {})
+  }
+}
+
+const groups = sampleNavigation.map(withDemo)
 
 export const navigation: ConsoleLayoutNavGroup[] = [
-  {
-    items: [{ id: 'copilot', label: 'Agent', icon: 'az az-ask-azion', href: '/app/assistant' }]
-  },
-  {
-    label: 'Build',
-    items: [{ id: 'resources', label: 'Resources', icon: 'az az-box', href: '/app/resources' }]
-  },
-  {
-    label: 'Secure',
-    items: [
-      {
-        id: 'network-lists',
-        label: 'Network Lists',
-        icon: 'az az-network-lists',
-        href: '/app/network-lists'
-      }
-    ]
-  },
-  {
-    label: 'Support',
-    items: [
-      { id: 'support-tickets', label: 'Tickets', icon: 'az az-ticket', href: '/app/support' },
-      {
-        id: 'support-canned-responses',
-        label: 'Canned responses',
-        icon: 'az az-reply',
-        href: '/app/support/settings/canned-responses'
-      }
-    ]
-  },
-  {
-    label: 'More',
-    items: [
-      {
-        id: 'settings',
-        label: 'Settings',
-        icon: 'az az-settings',
-        type: 'drill',
-        groups: [
-          {
-            label: 'Settings',
-            items: [
-              { id: 'settings-preferences', label: 'Preferences', href: '/app/settings' },
-              { id: 'settings-api-keys', label: 'Integration keys', href: '/app/settings/api-keys' }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ...groups.slice(0, -1),
+  withDemo(SUPPORT),
+  ...groups.slice(-1)
 ]
 
 export const ACCOUNT_ROUTES = {
   profile: '/app/profile',
   settings: '/app/settings',
-  'api-keys': '/app/settings/api-keys',
+  'api-keys': '/app/settings/credentials',
   upgrade: '/app/onboarding/plan',
-  logout: '/app/onboarding'
+  logout: '/app/auth/sign-in'
 } as const

@@ -53,7 +53,7 @@ export const sampleHomePage: SitePageProps = {
         description: 'Compute, storage and security that deploy together.',
         primaryAction: {
           label: 'Explore the platform',
-          href: '/platform',
+          href: 'https://www.azion.com/en/documentation/fundamentals/how-it-works/',
           trailing: true
         },
         items: [
@@ -86,7 +86,7 @@ export const sampleHomePage: SitePageProps = {
               'Build static sites, run serverless applications, or modernize legacy systems.',
             action: {
               label: 'Learn more',
-              href: '/en/solutions/web-apps/'
+              href: 'https://www.azion.com/en/solutions/web-apps/'
             }
           },
           {
@@ -96,7 +96,7 @@ export const sampleHomePage: SitePageProps = {
               'Speed up applications, deliver content through the CDN, and process images on demand.',
             action: {
               label: 'Learn more',
-              href: '/en/solutions/performance/'
+              href: 'https://www.azion.com/en/solutions/performance/'
             }
           },
           {
@@ -106,7 +106,7 @@ export const sampleHomePage: SitePageProps = {
               'Build and deploy AI agents and AI-powered applications on a distributed platform, with inference close to users.',
             action: {
               label: 'Learn more',
-              href: '/en/solutions/ai/'
+              href: 'https://www.azion.com/en/solutions/ai/'
             }
           },
           {
@@ -116,7 +116,7 @@ export const sampleHomePage: SitePageProps = {
               'Protect web applications and APIs (WAAP), manage bots, and enforce programmable security policies at scale.',
             action: {
               label: 'Learn more',
-              href: '/en/solutions/security/'
+              href: 'https://www.azion.com/en/solutions/security/'
             }
           },
           {
@@ -126,7 +126,7 @@ export const sampleHomePage: SitePageProps = {
               'Stream video and deliver large files at low latency to audiences of any size, with media processed close to viewers.',
             action: {
               label: 'Learn more',
-              href: '/en/solutions/streaming/'
+              href: 'https://www.azion.com/en/solutions/streaming/'
             }
           }
         ]
@@ -261,7 +261,7 @@ export const sampleHomePage: SitePageProps = {
         ],
         primaryAction: {
           label: 'See customer stories',
-          href: '/success-cases',
+          href: 'https://www.azion.com/en/success-case/',
           trailing: true
         }
       }
@@ -276,11 +276,11 @@ export const sampleHomePage: SitePageProps = {
           'Get faster launches, lower latency, and less infrastructure overhead from day one.',
         primaryAction: {
           label: 'Start for free',
-          href: '/signup'
+          href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
           label: 'Docs',
-          href: '/docs',
+          href: 'https://www.azion.com/en/documentation/',
           trailing: true
         }
       }

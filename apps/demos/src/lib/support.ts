@@ -149,7 +149,10 @@ const tickets = ref<SupportTicket[]>(sampleTicketsOf('').map(seedTicket))
 
 const sampleCustomerName = 'Alex Morgan'
 
-const seedCustomer = (name: string, email: string): SupportCustomer => {
+export const organizationHref = (organization: string) =>
+  organization ? `/app/support?organization=${encodeURIComponent(organization)}` : ''
+
+const seedCustomer = (name: string, email: string, organization: string): SupportCustomer => {
   const id = customerId(email)
   if (name === sampleCustomerName)
     return {
@@ -157,6 +160,8 @@ const seedCustomer = (name: string, email: string): SupportCustomer => {
       id,
       name,
       email,
+      organization,
+      organizationHref: organizationHref(organization),
       notes: sampleNotes.slice(0, 1).map((note) => ({ ...note }))
     }
   return {
@@ -166,8 +171,8 @@ const seedCustomer = (name: string, email: string): SupportCustomer => {
     phone: '',
     timeZone: 'America/New_York',
     language: 'English (United States)',
-    organization: sampleCustomer.organization,
-    organizationHref: sampleCustomer.organizationHref,
+    organization,
+    organizationHref: organizationHref(organization),
     tags: [],
     customerSince: '2025-06-02T15:00:00Z',
     avatarSrc: '',
@@ -175,10 +180,10 @@ const seedCustomer = (name: string, email: string): SupportCustomer => {
   }
 }
 
-const people = new Map<string, string>()
-for (const ticket of tickets.value) people.set(ticket.requesterEmail, ticket.requester)
+const people = new Map<string, TicketInboxTicket>()
+for (const ticket of tickets.value) people.set(ticket.requesterEmail, ticket)
 const customers = ref<SupportCustomer[]>(
-  [...people].map(([email, name]) => seedCustomer(name, email))
+  [...people].map(([email, ticket]) => seedCustomer(ticket.requester, email, ticket.organization))
 )
 
 export const responses = ref<CannedResponsesResponse[]>(
@@ -417,7 +422,7 @@ function ensureCustomer(contact: CreateTicketContact): SupportCustomer {
   const found = customers.value.find((customer) => customer.email === contact.email)
   if (found) return found
   const created: SupportCustomer = {
-    ...seedCustomer(contact.name || contact.email, contact.email),
+    ...seedCustomer(contact.name || contact.email, contact.email, ''),
     customerSince: SUPPORT_NOW.toISOString()
   }
   customers.value = [...customers.value, created]
@@ -445,6 +450,7 @@ export function createTicket({ ticket: values }: CreateTicketPayload): SupportTi
     subject: values.subject,
     requester: customer.name,
     requesterEmail: customer.email,
+    organization: customer.organization,
     unread: false,
     status: assignee ? 'Open' : 'New',
     priority: values.priority || 'none',

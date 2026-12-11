@@ -1,17 +1,25 @@
 <script setup lang="ts">
   import { ref, watch } from 'vue'
+  import { useRoute } from 'vue-router'
 
+  import { sampleSavedKeys } from '../blocks/settings-api-key.sample'
   import SettingsApiKey, {
     type SettingsApiKeySavedKey,
     type SettingsApiKeySaveValue,
     type SettingsApiKeyStatus
   } from '../blocks/settings-api-key.vue'
 
-  const provider = ref('')
-  const savedKeys = ref<SettingsApiKeySavedKey[]>([])
+  const route = useRoute()
+  const queryProvider = () => (typeof route.query.provider === 'string' ? route.query.provider : '')
+  const provider = ref(queryProvider())
+  const savedKeys = ref<SettingsApiKeySavedKey[]>(sampleSavedKeys.map((key) => ({ ...key })))
   const status = ref<SettingsApiKeyStatus>('pending')
   const saving = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
+
+  watch(queryProvider, (next) => {
+    if (next) provider.value = next
+  })
 
   watch(provider, () => {
     status.value = 'pending'
@@ -45,6 +53,7 @@
 <template>
   <SettingsApiKey
     v-model:provider="provider"
+    title="Credentials"
     :saved-keys="savedKeys"
     :status="status"
     :loading="saving"

@@ -203,7 +203,7 @@ export const samplePricingPage: SitePageProps = {
             highlighted: false,
             action: {
               label: 'Talk to sales',
-              href: '/en/contact/'
+              href: 'https://www.azion.com/en/contact/'
             }
           }
         ],
@@ -466,7 +466,7 @@ export const samplePricingPage: SitePageProps = {
         ],
         primaryAction: {
           label: 'See on-demand pricing',
-          href: 'https://www.azion.com/en/documentation/products/pricing/'
+          href: 'https://www.azion.com/en/documentation/fundamentals/pricing/'
         }
       }
     },
@@ -509,11 +509,11 @@ export const samplePricingPage: SitePageProps = {
           'Get faster launches, lower latency, and less infrastructure overhead from day one.',
         primaryAction: {
           label: 'Start for free',
-          href: '/signup'
+          href: 'https://console.azion.com/signup/'
         },
         secondaryAction: {
           label: 'Docs',
-          href: '/docs',
+          href: 'https://www.azion.com/en/documentation/',
           trailing: true
         }
       }

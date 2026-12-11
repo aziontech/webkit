@@ -49,7 +49,7 @@
     },
     {
       value: 'api-keys',
-      label: 'Integration keys',
+      label: 'Credentials',
       icon: 'az az-key',
       href: ACCOUNT_ROUTES['api-keys']
     },

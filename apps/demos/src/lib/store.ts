@@ -1,5 +1,6 @@
 import { reactive, ref } from 'vue'
 
+import { serviceTopology, webAppResource } from '../blocks/resource-detail.sample'
 import { sampleResources } from '../blocks/table-view.sample'
 import type { TableViewResource } from '../blocks/table-view.vue'
 
@@ -13,20 +14,52 @@ export const account = reactive({ name: 'Amy Chen', email: 'amy.chen@example.com
 
 const CREATOR = account.name
 
-export const resources = ref<Resource[]>(
-  sampleResources.map((resource, index) => ({
+const topologyResource: Resource = {
+  id: '1170472732',
+  name: webAppResource.name,
+  domain: webAppResource.domain,
+  domains: [webAppResource.domain],
+  status: 'Live',
+  owner: webAppResource.createdBy,
+  modifiedAt: webAppResource.createdAt,
+  createdAt: webAppResource.createdAt,
+  dnssec: false,
+  deployed: true
+}
+
+export const resources = ref<Resource[]>([
+  ...sampleResources.map((resource, index) => ({
     ...resource,
     domains: [...resource.domains],
     createdAt: resource.modifiedAt,
     dnssec: index % 2 === 1,
     deployed: true
-  }))
-)
+  })),
+  topologyResource
+])
 
 let nextId = 1030000
 
-export function findResource(id: unknown): Resource | undefined {
-  return resources.value.find((item) => item.id === String(id))
+export function findResource(key: unknown): Resource | undefined {
+  const wanted = String(key)
+  return resources.value.find((item) => item.id === wanted || item.name === wanted)
+}
+
+export interface Service {
+  id: string
+  name: string
+}
+
+export const services: Service[] = [
+  {
+    id: serviceTopology.service.fields.find((field) => field.label === 'ID')?.value ?? '',
+    name: serviceTopology.service.title
+  }
+]
+
+export function findService(key: unknown): Service | undefined {
+  const wanted = String(key)
+  return services.find((item) => item.id === wanted || item.name === wanted)
 }
 
 export function createResource(input: { name: string; domain: string; dnssec: boolean }) {
