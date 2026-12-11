@@ -125,10 +125,10 @@
                 :loading="DEPLOYMENT_STATUS[row.status as EnvironmentDeploymentStatus].loading"
                 :label="row.status"
               />
-              <span
+              <bdi
                 v-if="row.duration"
                 class="text-body-sm text-(--text-muted) tabular-nums"
-                >{{ row.duration }}</span
+                >{{ row.duration }}</bdi
               >
             </span>
           </template>

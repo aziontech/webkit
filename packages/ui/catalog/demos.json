@@ -2112,7 +2112,7 @@
     }
    ],
    "pages": ["src/pages/console-home-page.vue","src/pages/console-shell-page.vue","src/pages/project-page.vue"],
-   "blocks": ["create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","view/view-table"]
+   "blocks": ["create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   },
   {
    "name": "create",
@@ -2194,7 +2194,7 @@
     }
    ],
    "pages": ["src/pages/async-submit-page.vue","src/pages/console-shell-page.vue","src/pages/delete-with-confirmation-page.vue","src/pages/details-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/service-detail-page.vue","src/pages/single-page-create-page.vue","src/pages/table-view-page.vue"],
-   "blocks": ["create/create-page","detail/detail-resource","edit/edit-delete-dialog","edit/edit-resource","shell/shell-console","state/state-async-submit","state/state-error-page","view/view-table"]
+   "blocks": ["create/create-page","detail/detail-resource","edit/edit-delete-dialog","edit/edit-resource","shell/shell-console","state/state-async-submit","state/state-error-page","view/view-revocation-lists","view/view-table"]
   },
   {
    "name": "network-lists",
@@ -2444,7 +2444,7 @@
     }
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/object-storage-bucket-page.vue","src/pages/object-storage-page.vue","src/pages/sql-database-page.vue"],
-   "blocks": ["detail/detail-resource","shell/shell-console","state/state-error-page","view/view-file-browser","view/view-query-editor","view/view-table"]
+   "blocks": ["detail/detail-resource","shell/shell-console","state/state-error-page","view/view-connectors","view/view-file-browser","view/view-query-editor","view/view-table"]
   },
   {
    "name": "observe",
@@ -2564,7 +2564,7 @@
     }
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/domain-create-page.vue","src/pages/domains-page.vue","src/pages/workloads-page.vue"],
-   "blocks": ["create/create-page","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["create/create-page","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-revocation-lists","view/view-table"]
   },
   {
    "name": "deployments",
@@ -2582,7 +2582,7 @@
     }
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/deployment-page.vue","src/pages/deployments-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   },
   {
    "name": "applications",
@@ -2600,7 +2600,7 @@
     }
    ],
    "pages": ["src/pages/application-page.vue","src/pages/applications-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   },
   {
    "name": "functions",
@@ -2650,7 +2650,7 @@
     }
    ],
    "pages": ["src/pages/connector-form-page.vue","src/pages/connectors-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   },
   {
    "name": "custom-pages",
@@ -2672,7 +2672,7 @@
     }
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue","src/pages/custom-pages-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   },
   {
    "name": "marketplace",
@@ -2694,7 +2694,7 @@
     }
    ],
    "pages": ["src/pages/console-shell-page.vue","src/pages/marketplace-configure-page.vue","src/pages/marketplace-page.vue","src/pages/marketplace-solution-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
+   "blocks": ["detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"]
   }
  ]
 }

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { defineComponent, ref } from 'vue'
 
 import ProfilePage from '../../../../blocks/settings/settings-form/parts/profile-page.vue'
 import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
@@ -68,6 +69,33 @@ describe('settings/settings-form · Profile', () => {
     expect(view.queryByRole('alertdialog')).toBeTruthy()
     await view.rerender({ deleting: false })
     await waitFor(() => expect(view.queryByRole('alertdialog')).toBeNull())
+  })
+
+  it('asks before leaving with unsaved edits, keeps them on Keep editing and drops them on Discard', async () => {
+    const pageEl = ref<{ confirmLeave: () => Promise<boolean> } | null>(null)
+    const view = render(
+      defineComponent({
+        components: { ProfilePage },
+        setup: () => ({ pageEl }),
+        template: '<ProfilePage ref="pageEl" />'
+      })
+    )
+    expect(await pageEl.value?.confirmLeave()).toBe(true)
+    expect(view.queryByRole('alertdialog')).toBeNull()
+
+    const name = view.getByRole<HTMLInputElement>('textbox', { name: 'Account name' })
+    await userEvent.fill(name, 'Acme Labs')
+    const kept = pageEl.value?.confirmLeave()
+    const dialog = await view.findByRole('alertdialog', { name: 'Unsaved changes' })
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
+    expect(await kept).toBe(false)
+    expect(name.value).toBe('Acme Labs')
+
+    const left = pageEl.value?.confirmLeave()
+    const again = await view.findByRole('alertdialog', { name: 'Unsaved changes' })
+    await fireEvent.click(within(again).getByRole('button', { name: 'Discard changes' }))
+    expect(await left).toBe(true)
+    expect(name.value).toBe('Acme')
   })
 
   it('shows Skeleton cards while loading and a Retry alert when it fails', async () => {

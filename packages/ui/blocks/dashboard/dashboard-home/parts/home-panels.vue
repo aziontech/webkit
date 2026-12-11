@@ -137,7 +137,7 @@
                     />
                   </span>
                   <span
-                    class="min-w-0 truncate text-label-md text-(--text-default)"
+                    class="min-w-0 text-label-md wrap-anywhere text-(--text-default)"
                     dir="auto"
                   >
                     {{ resource.name }}

@@ -1,5 +1,5 @@
 import { toast } from '@aziontech/ui/toast'
-import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
+import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import {
   computed,
   type ComputedRef,
@@ -30,6 +30,7 @@ export interface UseCardSaveReturn<T> {
   discard: () => T
   submitting: ComputedRef<boolean>
   submit: (event: Event) => void
+  guard: UseUnsavedChangesReturn<T>
 }
 
 export function useCardSave<T extends object>(
@@ -38,14 +39,10 @@ export function useCardSave<T extends object>(
   const { values } = options
   const toastId = `${options.id}-save`
   const submitting = computed(() => toValue(options.loading))
-  const {
-    isDirty: dirty,
-    baseline,
-    commit,
-    discard
-  } = useUnsavedChanges(() => values, {
+  const guard = useUnsavedChanges(() => values, {
     onDiscard: (baseline) => Object.assign(values, baseline)
   })
+  const { isDirty: dirty, baseline, commit, discard } = guard
   const draft = { ...values }
   Object.assign(values, toValue(options.saved))
   commit()
@@ -74,7 +71,7 @@ export function useCardSave<T extends object>(
     toast.success(toValue(options.savedMessage), { id: toastId })
   })
 
-  return { dirty, baseline, discard, submitting, submit }
+  return { dirty, baseline, discard, submitting, submit, guard }
 }
 
 function watchSaveOutcome<T extends object>(

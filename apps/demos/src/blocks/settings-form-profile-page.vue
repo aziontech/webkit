@@ -85,7 +85,8 @@
     baseline,
     discard: restore,
     submitting: saving,
-    submit: save
+    submit: save,
+    guard
   } = useCardSave({
     id: 'profile',
     values: form,
@@ -123,6 +124,14 @@
     restore()
     Object.assign(errors, { accountName: '', billingEmails: '' })
   }
+
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+
+  defineExpose({
+    /** Asks with the unsaved-changes dialog while the form holds edits; resolves true when the page may be left. */
+    confirmLeave: () => guard.confirmLeave()
+  })
 </script>
 
 <template>
@@ -345,6 +354,24 @@
         />
         <p class="m-0 text-body-sm text-(--text-muted)">{{ copy.deleteConsequence }}</p>
       </div>
+    </ConfirmDialog>
+
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          data-autofocus
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="danger"
+          size="medium"
+          @click="guard.discardAndLeave"
+        />
+      </template>
     </ConfirmDialog>
   </div>
 </template>
