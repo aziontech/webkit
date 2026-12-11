@@ -6025,3 +6025,5 @@ Budget-raise: listing-table-section 28.85 KB → 28.95 KB (measured 28.92 KB): i
 Budget-raise: table 10.9 KB → 10.95 KB (measured 10.91 KB): the compound Table carries the start-frozen column measurement of `useScrollEdges` (viewport scroll padding, WCAG 2.4.11) and the coarse-pointer head cell that keeps the sort button's touch area clear of the resize handle.
 
 Budget-raise: sidebar-menu-root 21.85 KB → 21.9 KB (measured 21.86 KB): SidebarMenu opens every section seeded with `defaultOpen` in the same tick: it keeps the keys pending in that tick instead of reading the model each one has not written yet.
+
+Budget-raise: css-console 25.7 KB → 25.8 KB (measured 25.73 KB gzip): the DataTable it imports adds the coarse-pointer head cell utilities that keep the sort button's 44px touch area clear of the resize handle (`pointer-coarse:data-[compact]:h-11`, the sortable resizable end padding) and the `max-w-full` caps that let a link cell truncate inside a narrow column.
