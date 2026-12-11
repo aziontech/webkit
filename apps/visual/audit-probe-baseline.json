@@ -1363,6 +1363,14 @@
     "/frame/block/detail/detail-deployment-logs/running @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
+    "/frame/block/detail/detail-environment/default @desktop": [
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"AZ4JQ3TD\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"AZ4JX7RC\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"AZ4K2MNB\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"AZ4K9QPL\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"qa.example.com (opens in a new tab)\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"staging.example.com (opens in a new tab)\""
+    ],
     "/frame/block/detail/detail-invocations/completed @desktop": [
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Timeline\"",
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Tree\"",
@@ -1406,7 +1414,6 @@
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/edit/edit-variables/list @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy checkout_v2,dark_mode\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/settings/settings-api-key/saved @desktop": [
@@ -1548,6 +1555,33 @@
       "unisolated-value|span \"00K\"",
       "unisolated-value|span \"0K\""
     ],
+    "/frame/block/view/view-connectors/list @desktop": [
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"acme-store-origin\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"api-gateway\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"docs-site-origin\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"live-events\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"site-assets\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"staging-media\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 1 address\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 2 addresses\""
+    ],
+    "/frame/block/view/view-connectors/list @phone": [
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
+    ],
+    "/frame/block/view/view-custom-pages/list @desktop": [
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"acme-store-errors\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"api-errors\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"api-gateway\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"docs-site-errors\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"docs-site-origin\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"maintenance\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"site-assets\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 2 status codes\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 3 status codes\""
+    ],
+    "/frame/block/view/view-custom-pages/list @phone": [
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
+    ],
     "/frame/block/view/view-events-explorer/default @desktop": [
       "tap-target|button[data-testid=\"filter-chips__chip-period__body\"] \"PeriodLast 24 hours\"",
       "tap-target|input[data-testid=\"checkbox__input\"] \"\""
@@ -1573,11 +1607,39 @@
     "/frame/block/view/view-file-browser/default @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
+    "/frame/block/view/view-network-lists/default @desktop": [
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Allowed countries\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Blocked countries\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Blocked scanners\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"EU only\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Hosting providers\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Known bot networks\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Monitoring probes\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Office egress\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Partner API clients\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"Staging allowlist\"",
+      "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 address\""
+    ],
+    "/frame/block/view/view-network-lists/default @phone": [
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
+    ],
     "/frame/block/view/view-query-editor/tables @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-query-editor/tables @phone-rtl": [
       "unisolated-value|span \"0000-00-00 00:00:00\""
+    ],
+    "/frame/block/view/view-revocation-lists/default @desktop": [
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"contractors-crl\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"devices-crl\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"legacy-vpn-crl\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"partners-crl\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"staging-clients-crl\""
+    ],
+    "/frame/block/view/view-revocation-lists/default @phone": [
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-rule-list/application @desktop": [
       "tap-target|button[data-testid=\"button\"] \"Edit API gateway\"",
@@ -3548,31 +3610,25 @@
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-07.example.com (opens in a new \"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-08\"",
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-08.example.com (opens in a new \"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 12 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 15 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 18 domains\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-09\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-09.example.com (opens in a new \"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-10\"",
+      "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-10.example.com (opens in a new \"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 14 domains\"",
       "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 21 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 24 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 3 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 6 domains\"",
-      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 9 domains\""
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 28 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 35 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 42 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 49 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 56 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 63 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 7 domains\"",
+      "tap-target|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 70 domains\""
     ],
     "demos/app/resources @phone": [
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-03\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-04\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-05\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-07\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-08\"",
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 12 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 15 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 18 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 21 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 3 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 6 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 9 domains\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
     "demos/app/resources/1020655 @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
