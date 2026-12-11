@@ -710,6 +710,27 @@ describe('ConsoleLayout', () => {
       expect(document.scrollingElement?.scrollTop ?? 0).toBe(pageScroll)
     })
 
+    it('reveals a low current row clear of the scroll fade, near the middle of the rail', async () => {
+      for (const dir of ['ltr', 'rtl']) {
+        const host = wideContainer()
+        host.dir = dir
+        const { getByTestId, rerender, unmount } = render(ConsoleLayout, {
+          container: host,
+          props: { navigation: longNavigation, activeId: 'row-0' }
+        })
+        const scroller = scrollerOf(getByTestId)
+        await rerender({ navigation: longNavigation, activeId: 'row-20' })
+        await nextTick()
+        const fade = Math.min(64, Math.round(scroller.clientHeight / 6))
+        const box = scroller.getBoundingClientRect()
+        const rect = currentRow(scroller).getBoundingClientRect()
+        expect(rect.top).toBeGreaterThanOrEqual(box.top + fade - 1)
+        expect(rect.bottom).toBeLessThanOrEqual(box.bottom - fade + 1)
+        unmount()
+        host.remove()
+      }
+    })
+
     it('scrolls back up to a current row above the visible part', async () => {
       const { getByTestId, rerender } = render(ConsoleLayout, {
         container: wideContainer(),
