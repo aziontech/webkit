@@ -7,6 +7,7 @@ import VariablesList, {
 } from '../../../../blocks/edit/edit-variables/edit-variables.vue'
 import NetworkList from '../../../../blocks/edit/edit-variables/variants/network-list.vue'
 import PasteEnv from '../../../../blocks/edit/edit-variables/variants/paste-env.vue'
+import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -74,7 +75,7 @@ describe('variables#NetworkList', () => {
     expect(panel.textContent).toContain(
       '192.0.2.0/33 is not an IPv4 or IPv6 address, or a CIDR range.'
     )
-    expect(panel.textContent).toContain('7 entries added from the pasted list. 2 need a fix.')
+    expect(announced()).toBe('7 entries added from the pasted list. 2 need a fix.')
     await expectNoA11yViolations(panel)
   })
 })

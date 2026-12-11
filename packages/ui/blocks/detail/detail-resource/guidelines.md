@@ -81,6 +81,8 @@ The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and Resour
 | ------------ | --------- | ------------------------------------------------------------------------------------------------- |
 | `disconnect` | `(event)` | Disconnect beside the connected repository. Confirm with an `AlertDialog`: pushes stop deploying. |
 
+`parts/application-build-page.vue` also takes `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
+
 To go live, render the block from a page that owns the request and the route:
 
 ```vue

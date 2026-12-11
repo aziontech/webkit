@@ -301,6 +301,26 @@ describe('Toast', () => {
       })
     })
 
+    describe('consumer attributes', () => {
+      it('land on the first region only, so an id is never repeated', async () => {
+        render(Toaster, {
+          props: { position: 'bottom-end', duration: 0 },
+          attrs: { id: 'app-toasts' }
+        })
+        await nextTick()
+        await nextTick()
+
+        toast('Bottom-end toast')
+        toast('Top-start toast', { position: 'top-start' })
+        await regionFor('top-start')
+
+        const regions = document.body.querySelectorAll('[data-toast-region]')
+        expect(regions.length).toBeGreaterThan(1)
+        expect(document.body.querySelectorAll('#app-toasts')).toHaveLength(1)
+        expect(regions[0]!.id).toBe('app-toasts')
+      })
+    })
+
     describe('start and end follow the reading direction', () => {
       afterEach(() => document.documentElement.removeAttribute('dir'))
 

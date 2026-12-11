@@ -97,7 +97,7 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
 ### The run outside the page — `createAsyncSubmitRun`
 
-`async-submit-run.ts` is that store, ready to copy: an app-scope run that owns the timer and the toasts, so it keeps reporting after the page unmounts. Create it once at module scope (never inside `setup`), pass `show-toasts="false"` to the page so the page hands its toasts over, and bind the page to the run:
+`async-submit-run.ts` is that store, ready to copy: an app-scope run that owns the request state and the toasts, so it keeps reporting after the page unmounts. Create it once at module scope (never inside `setup`), pass `show-toasts="false"` to the page so the page hands its toasts over, and bind the page to the run:
 
 ```vue
 <script lang="ts">
@@ -105,7 +105,6 @@ Then delete `sample.ts`; the variants are the only files that import it.
 
   const deployRun = createAsyncSubmitRun({
     outcome: (service) => deployService(service.id),
-    durationMs: 0,
     onEdit: (service) => router.push(`/services/${service.id}/edit`),
     onLive: (service) => markLive(service.id)
   })
@@ -130,15 +129,14 @@ Then delete `sample.ts`; the variants are the only files that import it.
 </template>
 ```
 
-| Option         | Type                                           | What it does                                                                                   |
-| -------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `outcome`      | `(service) => 'success' \| 'error' \| Promise` | How the run ended: the server's answer; a rejected promise reads as `error`.                   |
-| `durationMs`   | `number`                                       | How long the run waits before it asks for the outcome; `6000` by default, `0` for a real call. |
-| `onEdit`       | `(service) => void`                            | Edit, on the page or in a toast, after the toast closes.                                       |
-| `onLive`       | `(service) => void`                            | The run is live, before the success toast shows.                                               |
-| `errorSummary` | `string`                                       | One line for the failure toast; left empty, it reads `The deploy failed.`                      |
-| `labels`       | `AsyncSubmitLabels`                            | The same copy keys the page takes.                                                             |
-| `toastId`      | `string`                                       | The one toast id of the run; `async-submit-run` by default.                                    |
+| Option         | Type                                           | What it does                                                                                                     |
+| -------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `outcome`      | `(service) => 'success' \| 'error' \| Promise` | The app's deploy request: the run waits on it and runs no timer of its own; a rejected promise reads as `error`. |
+| `onEdit`       | `(service) => void`                            | Edit, on the page or in a toast, after the toast closes.                                                         |
+| `onLive`       | `(service) => void`                            | The run is live, before the success toast shows.                                                                 |
+| `errorSummary` | `string`                                       | One line for the failure toast; left empty, it reads `The deploy failed.`                                        |
+| `labels`       | `AsyncSubmitLabels`                            | The same copy keys the page takes.                                                                               |
+| `toastId`      | `string`                                       | The one toast id of the run; `async-submit-run` by default.                                                      |
 
 It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
 

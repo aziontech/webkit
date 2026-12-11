@@ -2,7 +2,8 @@
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
   import Skeleton from '@aziontech/ui/skeleton'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import { PAGE_SKELETON_COPY, type PageSkeletonCopy } from './page-skeleton-copy'
 
@@ -10,7 +11,7 @@
   export type PageSkeletonLabels = Partial<PageSkeletonCopy>
 
   export interface PageSkeletonProps {
-    /** What is loading, read by screen readers from the status region. */
+    /** What is loading, announced to screen readers when the skeleton shows. */
     label?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: PageSkeletonLabels
@@ -23,6 +24,12 @@
 
   const copy = computed<PageSkeletonCopy>(() => ({ ...PAGE_SKELETON_COPY, ...props.labels }))
 
+  const status = computed(() => props.label || copy.value.loadingOverview)
+
+  const { announce } = useAnnouncer()
+  onMounted(() => announce(status.value))
+  watch(status, (now) => announce(now))
+
   const panels = [1, 2, 3, 4]
 
   const METRIC_CELL_CLASS =
@@ -33,12 +40,10 @@
 <template>
   <div
     data-block="state/state-page-skeleton"
-    role="status"
-    aria-live="polite"
     aria-busy="true"
     class="layout-column layout-boundary relative flex min-h-full flex-col justify-center xl:h-full xl:min-h-0 xl:justify-start"
   >
-    <span class="sr-only">{{ label || copy.loadingOverview }}</span>
+    <span class="sr-only">{{ status }}</span>
     <div
       class="flex flex-col gap-(--layout-boundary-start) xl:min-h-0 xl:flex-1"
       aria-hidden="true"

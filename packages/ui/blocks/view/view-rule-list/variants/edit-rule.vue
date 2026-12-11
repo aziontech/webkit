@@ -4,23 +4,36 @@
   import { useRuleEditing } from '../composables/use-rule-editing'
   import type { RuleForm } from '../lib/rule-builder'
   import RuleBuilderDrawer from '../parts/rule-builder-drawer.vue'
-  import ViewRuleList from '../view-rule-list.vue'
+  import ViewRuleList, { type RuleListRule } from '../view-rule-list.vue'
 
   const {
     rules,
-    saving,
     builderOpen,
     editingRule,
     newRulePhase,
-    onSave,
+    commitOrder,
     openRule,
     addRule,
     applyRule
   } = useRuleEditing()
 
+  const saving = ref(false)
   const applying = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
-  onScopeDispose(() => clearTimeout(timer))
+  let saveTimer: ReturnType<typeof setTimeout> | undefined
+  onScopeDispose(() => {
+    clearTimeout(timer)
+    clearTimeout(saveTimer)
+  })
+
+  const onSave = (_event: MouseEvent, next: RuleListRule[]) => {
+    if (saving.value) return
+    saving.value = true
+    saveTimer = setTimeout(() => {
+      commitOrder(next)
+      saving.value = false
+    }, 900)
+  }
 
   const onApply = (_event: Event, form: RuleForm) => {
     const saved = { ...form }

@@ -14,6 +14,7 @@ import FunctionEditorLoading from '../../../../blocks/edit/edit-function/variant
 import FunctionEditorSaving from '../../../../blocks/edit/edit-function/variants/saving.vue'
 import FunctionEditorTestRun from '../../../../blocks/edit/edit-function/variants/test-run.vue'
 import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
+import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -45,9 +46,7 @@ describe('edit-function#Arguments', () => {
       (view.getByRole('button', { name: 'Move defaultFormat up' }) as HTMLButtonElement).disabled
     ).toBe(true)
     await userEvent.click(up)
-    await waitFor(() =>
-      expect(view.container.textContent).toContain('quality moved to position 1 of 2.')
-    )
+    await waitFor(() => expect(announced()).toBe('quality moved to position 1 of 2.'))
     expect(view.container.querySelector('[role="button"]')).toBeNull()
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('aria-label')).toBe('Move quality down')
@@ -294,6 +293,29 @@ describe('edit-function#TestRun', () => {
       () => expect(document.body.textContent).toContain('image-optimizer-v2 saved.'),
       wait
     )
+  })
+
+  it('asks the app to run the test and reads running from it', () => {
+    const running = ref(false)
+    const onRun = vi.fn()
+    let run: ReturnType<typeof useFunctionTestRun> | undefined
+    render(
+      defineComponent({
+        setup() {
+          run = useFunctionTestRun({ running, onRun })
+          return () => null
+        }
+      })
+    )
+    run!.resultsExpanded.value = false
+    run!.runTest()
+    expect(onRun).toHaveBeenCalledTimes(1)
+    expect(run!.resultsExpanded.value).toBe(true)
+    expect(run!.running.value).toBe(false)
+    running.value = true
+    expect(run!.running.value).toBe(true)
+    run!.runTest()
+    expect(onRun).toHaveBeenCalledTimes(1)
   })
 
   it('gates the source editor Command Enter binding on the keyboard-shortcuts switch', async () => {

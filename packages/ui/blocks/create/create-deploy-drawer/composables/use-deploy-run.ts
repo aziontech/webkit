@@ -4,8 +4,6 @@ import { onScopeDispose, type Ref, ref, watch } from 'vue'
 import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 import type { DeployDrawerValues } from '../types'
 
-const RUN_MS = 3200
-
 /** How a deploy run ends, raised in the run toast. */
 export interface DeployRunOutcome {
   /** Whether the run went live or failed. */
@@ -28,8 +26,8 @@ export interface UseDeployRunOptions {
   initialValues: Partial<DeployDrawerValues>
   /** The loading toast of a run that starts. */
   start: (values: DeployDrawerValues) => { title: string; description: string }
-  /** How the run ends; attempt counts the runs, from 1. */
-  finish: (values: DeployDrawerValues, attempt: number) => DeployRunOutcome
+  /** The app's deploy request; resolves with how the run ended. attempt counts the runs, from 1. */
+  request: (values: DeployDrawerValues, attempt: number) => Promise<DeployRunOutcome>
   /** Copy that replaces the English defaults, key by key. */
   labels?: Partial<DeployDrawerCopy>
 }
@@ -44,8 +42,8 @@ export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
   const { toastId, open, defaults, initialValues } = options
   const copy: DeployDrawerCopy = { ...DEPLOY_DRAWER_COPY, ...options.labels }
   const deployed = ref<DeployDrawerValues | null>(null)
-  let timer: ReturnType<typeof setTimeout> | undefined
   let attempts = 0
+  let disposed = false
 
   watch(open, (isOpen) => {
     if (!isOpen) defaults.value = initialValues
@@ -57,37 +55,44 @@ export function useDeployRun(options: UseDeployRunOptions): UseDeployRunReturn {
     open.value = true
   }
 
-  const startRun = () => {
+  const startRun = async () => {
     const values = deployed.value
     if (!values) return
-    clearTimeout(timer)
     attempts += 1
     const attempt = attempts
     const actions = [
       { label: copy.toastEdit, onClick: edit },
-      { label: copy.toastRedeploy, onClick: startRun }
+      { label: copy.toastRedeploy, onClick: () => void startRun() }
     ]
     const loading = options.start(values)
     toast.loading(loading.title, { id: toastId, description: loading.description })
-    timer = setTimeout(() => {
-      const outcome = options.finish(values, attempt)
-      toast[outcome.status](outcome.title, {
-        id: toastId,
-        description: outcome.description,
-        duration: 0,
-        closable: true,
-        actions
-      })
-    }, RUN_MS)
+    let outcome: DeployRunOutcome
+    try {
+      outcome = await options.request(values, attempt)
+    } catch (error) {
+      outcome = {
+        status: 'error',
+        title: loading.title,
+        description: error instanceof Error ? error.message : ''
+      }
+    }
+    if (disposed || attempt !== attempts) return
+    toast[outcome.status](outcome.title, {
+      id: toastId,
+      description: outcome.description,
+      duration: 0,
+      closable: true,
+      actions
+    })
   }
 
   const onSubmit = (_event: Event, values: DeployDrawerValues) => {
     deployed.value = values
-    startRun()
+    void startRun()
   }
 
   onScopeDispose(() => {
-    clearTimeout(timer)
+    disposed = true
     toast.dismiss(toastId)
   })
 

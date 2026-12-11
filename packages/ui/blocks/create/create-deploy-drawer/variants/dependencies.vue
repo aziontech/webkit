@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue'
+  import { computed, onScopeDispose, ref, watch } from 'vue'
 
-  import { useDeployRun } from '../composables/use-deploy-run'
-  import { useReloadFlag } from '../composables/use-reload-flag'
+  import { type DeployRunOutcome, useDeployRun } from '../composables/use-deploy-run'
   import CreateDeployDrawer, { type DeployDrawerValues } from '../create-deploy-drawer.vue'
   import {
     sampleDefaultValues,
@@ -30,10 +29,23 @@
 
   const serviceDependencies = computed(() => resources.value[0]?.dependencies ?? [])
 
-  const reloading = useReloadFlag(
-    serviceVersion,
-    (next, previous) => Boolean(previous) && next !== previous
-  )
+  const reloading = ref(false)
+  let reloadTimer: ReturnType<typeof setTimeout> | undefined
+  watch(serviceVersion, (next, previous) => {
+    if (!previous || next === previous) return
+    reloading.value = true
+    clearTimeout(reloadTimer)
+    reloadTimer = setTimeout(() => (reloading.value = false), 600)
+  })
+  let runTimer: ReturnType<typeof setTimeout> | undefined
+  const deployAfter = (outcome: DeployRunOutcome) =>
+    new Promise<DeployRunOutcome>((resolve) => {
+      runTimer = setTimeout(() => resolve(outcome), 3200)
+    })
+  onScopeDispose(() => {
+    clearTimeout(reloadTimer)
+    clearTimeout(runTimer)
+  })
 
   const blocker = computed(() => {
     if (reloading.value) return ''
@@ -69,22 +81,24 @@
       title: 'Deploying web-app…',
       description: `${serviceName(values)} with ${serviceDependencies.value.length} dependencies to ${values.environment}. It keeps running if you leave.`
     }),
-    finish: (values, attempt) => {
+    request: (values, attempt) => {
       const gateway = serviceDependencies.value[0]
       const gatewayVersion = gateway
         ? versionName(values.versions[gateway.key], gateway.versions)
         : ''
-      return attempt === 1
-        ? {
-            status: 'error',
-            title: "web-app wasn't deployed.",
-            description: `auth-gateway ${gatewayVersion} failed its health check. Nothing changed in ${values.environment}.`
-          }
-        : {
-            status: 'success',
-            title: `web-app is live in ${values.environment}.`,
-            description: `${serviceName(values)} and its dependencies serve ${projectName(values)} now.`
-          }
+      return deployAfter(
+        attempt === 1
+          ? {
+              status: 'error',
+              title: "web-app wasn't deployed.",
+              description: `auth-gateway ${gatewayVersion} failed its health check. Nothing changed in ${values.environment}.`
+            }
+          : {
+              status: 'success',
+              title: `web-app is live in ${values.environment}.`,
+              description: `${serviceName(values)} and its dependencies serve ${projectName(values)} now.`
+            }
+      )
     }
   })
 </script>

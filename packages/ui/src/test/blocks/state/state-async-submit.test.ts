@@ -93,6 +93,8 @@ describe('state/state-async-submit labels', () => {
 describe('state/state-async-submit run', () => {
   const service = { id: 'svc-1', name: 'storefront', domain: 'storefront.example.com' }
   const runToast = () => toastStore.toasts.find((entry) => entry.id === 'async-submit-run')
+  const answer = (outcome: 'success' | 'error') => () =>
+    new Promise<'success' | 'error'>((resolve) => setTimeout(() => resolve(outcome), 6000))
 
   afterEach(() => {
     vi.useRealTimers()
@@ -102,7 +104,7 @@ describe('state/state-async-submit run', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const onLive = vi.fn()
     const onEdit = vi.fn()
-    const deploy = createAsyncSubmitRun({ outcome: () => 'success', onLive, onEdit })
+    const deploy = createAsyncSubmitRun({ outcome: answer('success'), onLive, onEdit })
 
     deploy.start(service)
     expect(deploy.run.status).toBe('running')
@@ -129,7 +131,7 @@ describe('state/state-async-submit run', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const onLive = vi.fn()
     const deploy = createAsyncSubmitRun({
-      outcome: () => 'error',
+      outcome: answer('error'),
       onLive,
       errorSummary: 'The routing rules were refused.'
     })
@@ -163,7 +165,7 @@ describe('state/state-async-submit run', () => {
 
   it('leaves the run toast up when a page that handed its toasts over unmounts', async () => {
     setVisibility('visible')
-    const deploy = createAsyncSubmitRun({ outcome: () => 'success' })
+    const deploy = createAsyncSubmitRun({ outcome: answer('success') })
     deploy.start(service)
     const view = render(AsyncSubmit, {
       props: { loading: true, showToasts: false, labels: asyncSubmitServiceLabels(service) }

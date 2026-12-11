@@ -43,7 +43,7 @@
     error?: string
     /** The answer the app recorded; both buttons stay locked once it is set. */
     result?: OauthConsentResult
-    /** Where the person reviews and revokes the apps they authorized. */
+    /** Where the person reviews and revokes the apps they authorized; left empty, the page is named without a link. */
     authorizedAppsHref?: string
     /** Copy that replaces the locale's defaults, key by key. */
     labels?: Partial<SignInCopy>
@@ -56,7 +56,7 @@
     loading: false,
     error: '',
     result: '',
-    authorizedAppsHref: '/account/authorized-apps',
+    authorizedAppsHref: '',
     labels: () => ({})
   })
 
@@ -163,9 +163,11 @@
           client.redirect
         }}</span>. {{ copy.revokeStart }}
         <Link
+          v-if="authorizedAppsHref"
           inline
           :href="authorizedAppsHref"
-          >{{ copy.authorizedApps }}</Link>.
+          >{{ copy.authorizedApps }}</Link>
+        <template v-else>{{ copy.authorizedApps }}</template>.
       </p>
 
       <div class="grid grid-cols-2 gap-(--spacing-sm)">

@@ -2,7 +2,8 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import { computed, ref, useId, watch } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, ref, useId, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './lib/deploy-drawer-copy'
   import BuildItem from './parts/build-item.vue'
@@ -192,6 +193,15 @@
     if (isOpen) reset()
   })
 
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => open.value && !pending.value && props.impactedLoading,
+    (now) => {
+      if (now) announce(copy.value.loadingImpacted)
+    }
+  )
+
   const blocked = computed(
     () =>
       pending.value ||
@@ -330,13 +340,6 @@
             />
           </SettingsGroup>
         </div>
-
-        <span
-          class="sr-only"
-          role="status"
-        >
-          {{ impactedLoading ? copy.loadingImpacted : '' }}
-        </span>
       </fieldset>
     </Transition>
     <template #footer-start>

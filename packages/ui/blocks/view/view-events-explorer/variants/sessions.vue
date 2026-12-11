@@ -1,6 +1,7 @@
 <script setup lang="ts">
+  import { onBeforeUnmount, ref } from 'vue'
+
   import { useInvestigationSessions } from '../composables/use-investigation-sessions'
-  import { useSimulatedRefresh } from '../composables/use-simulated-refresh'
   import InvestigationTabs from '../parts/investigation-tabs.vue'
   import { sampleEvents, sampleInvestigations } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
@@ -10,7 +11,14 @@
     active: 's2'
   })
   const { activeSession, filters, search } = investigations
-  const { loading, refresh } = useSimulatedRefresh()
+  const loading = ref(false)
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const refresh = () => {
+    if (loading.value) return
+    loading.value = true
+    refreshTimer = setTimeout(() => (loading.value = false), 700)
+  }
+  onBeforeUnmount(() => clearTimeout(refreshTimer))
 </script>
 
 <template>

@@ -9,7 +9,8 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
-  import { computed, ref } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import { type ReleaseImpactDeploymentSetting, sampleSettingsGroups as groups } from '../sample'
@@ -32,6 +33,13 @@
 
   const search = ref('')
   const selected = ref<string[]>(['storefront-shared'])
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => selected.value.length,
+    (count) => announce(copy.value.selectedCount(count))
+  )
 
   const total = groups.reduce((sum, group) => sum + group.items.length, 0)
 
@@ -110,10 +118,7 @@
               </template>
             </Input>
             <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-              <span
-                class="text-body-sm text-(--text-muted)"
-                aria-live="polite"
-              >
+              <span class="text-body-sm text-(--text-muted)">
                 {{ copy.selectedCount(selected.length) }}
               </span>
               <Button

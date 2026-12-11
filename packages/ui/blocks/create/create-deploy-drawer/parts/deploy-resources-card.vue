@@ -7,8 +7,9 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, reactive } from 'vue'
+  import { computed, onMounted, reactive, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDependency, DeployDrawerResource } from '../types'
@@ -56,6 +57,15 @@
     const shared = sharedDependency(row)
     return copy.value.sharedDependency(shared?.name ?? '', others(shared?.sharedWith))
   }
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => props.dependenciesLoadingKeys,
+    (now, before) => {
+      if (now.some((key) => !before.includes(key))) announce(copy.value.loadingDependencies)
+    }
+  )
 
   const dependenciesLoading = (row: DeployDrawerResource) =>
     props.dependenciesLoadingKeys.includes(row.key)
@@ -242,12 +252,6 @@
                       </Item>
                     </Item.Group>
                   </div>
-                  <span
-                    class="sr-only"
-                    role="status"
-                  >
-                    {{ dependenciesLoading(row) ? copy.loadingDependencies : '' }}
-                  </span>
                 </div>
               </Accordion.Content>
             </Accordion.Item>

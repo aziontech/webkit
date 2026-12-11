@@ -36,6 +36,13 @@ describe('account-change-plan-drawer', () => {
     expect(panel.textContent).toContain('Compare what each tier includes')
   })
 
+  it('drops its own Change plan button when the page opens it through v-model:open', async () => {
+    const view = render(AccountChangePlanDrawer, { props: { showTrigger: false } })
+    expect(view.queryByRole('button', { name: 'Change plan' })).toBeNull()
+    await view.rerender({ showTrigger: false, open: true })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+  })
+
   it('lists each tier with PlanFeatureList', async () => {
     const view = render(AccountChangePlanDrawer)
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))

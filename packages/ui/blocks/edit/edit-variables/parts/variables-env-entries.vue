@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { computed, ref, useId, watch } from 'vue'
 
   import { useVariablesFormContext } from '../composables/use-variables-form'
@@ -30,7 +31,7 @@
   const pasteId = useId()
   const pasteOpen = ref(false)
   const pasteText = ref('')
-  const pasteStatus = ref('')
+  const { announce } = useAnnouncer()
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
 
@@ -40,7 +41,6 @@
       if (!isOpen) return
       pasteOpen.value = true
       pasteText.value = props.seed
-      pasteStatus.value = ''
     },
     { immediate: true }
   )
@@ -49,7 +49,7 @@
   const onApply = async (_event: MouseEvent, pairs: VariablesPair[]) => {
     if (!pairs.length) return
     form.mergePairs(pairs)
-    pasteStatus.value = copy.value.envAdded(copy.value.variablesCount(pairs.length))
+    announce(copy.value.envAdded(copy.value.variablesCount(pairs.length)))
     pasteText.value = ''
     await onCancel()
   }
@@ -78,11 +78,6 @@
         :labels="labels"
         @apply="onApply"
         @cancel="onCancel"
-      />
-      <p
-        class="sr-only"
-        role="status"
-        v-text="pasteStatus"
       />
     </template>
   </VariablesEntries>

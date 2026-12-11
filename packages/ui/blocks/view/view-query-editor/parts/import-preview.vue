@@ -2,7 +2,8 @@
   import Alert from '@aziontech/ui/alert'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import type { CheckedRow } from '../lib/csv-import'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
@@ -33,6 +34,19 @@
   })
 
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const readiness = computed(() =>
+    [
+      copy.value.readyToInsert(props.validCount, props.total),
+      props.failedRows.length ? copy.value.rowsSkipped(props.failedRows.length) : ''
+    ]
+      .filter(Boolean)
+      .join(' ')
+  )
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(readiness, (now) => announce(now))
 </script>
 
 <template>
@@ -41,10 +55,7 @@
     :hint="copy.checkRowsHint"
   >
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-sm)">
-      <p
-        class="m-0 text-body-sm text-(--text-default)"
-        aria-live="polite"
-      >
+      <p class="m-0 text-body-sm text-(--text-default)">
         {{ copy.readyToInsert(validCount, total) }}
         <template v-if="failedRows.length">{{ copy.rowsSkipped(failedRows.length) }}</template>
       </p>

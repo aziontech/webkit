@@ -7,6 +7,7 @@ import Environment from '../../../../blocks/create/create-deploy-drawer/variants
 import LoadError from '../../../../blocks/create/create-deploy-drawer/variants/load-error.vue'
 import Loading from '../../../../blocks/create/create-deploy-drawer/variants/loading.vue'
 import NoEnvironment from '../../../../blocks/create/create-deploy-drawer/variants/no-environment.vue'
+import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -173,7 +174,7 @@ describe('create-deploy-drawer#Environment', () => {
     await fireEvent.click(panel.getByRole('radio', { name: /^Preview/ }))
     const deploy = panel.getByRole('button', { name: 'Deploy' }) as HTMLButtonElement
     expect(deploy.disabled).toBe(true)
-    expect(dialog.textContent).toContain('Loading the projects this deployment reaches')
+    expect(announced()).toBe('Loading the projects this deployment reaches')
     await waitFor(() => expect(deploy.disabled).toBe(false))
     expect(panel.queryByText('Projects impacted')).toBeNull()
   })

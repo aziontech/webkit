@@ -60,7 +60,6 @@
     "composables/use-fields-fold.ts",
     "composables/use-investigation-sessions.ts",
     "composables/use-saved-queries.ts",
-    "composables/use-simulated-refresh.ts",
     "lib/event-log.ts",
     "lib/event-query.ts",
     "lib/events-explorer-copy.ts",

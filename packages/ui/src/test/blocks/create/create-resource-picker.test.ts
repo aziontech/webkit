@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import CreateResourcePicker from '../../../../blocks/create/create-resource-picker/create-resource-picker.vue'
+import FirewallBinding from '../../../../blocks/create/create-resource-picker/parts/firewall-binding.vue'
 import ResourcePickerEmpty from '../../../../blocks/create/create-resource-picker/variants/empty.vue'
 import OptionalBinding from '../../../../blocks/create/create-resource-picker/variants/optional-binding.vue'
 import { announced, clearAnnouncer } from '../../announcer'
@@ -123,6 +124,27 @@ describe('create-resource-picker#OptionalBinding', () => {
     const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
     expect(state).toHaveAttribute('data-type', 'no-match')
     expect(state.textContent).toContain('No firewall matches “zzz”')
+  })
+
+  it('emits load-more and reveals the next page, with no timer of its own', async () => {
+    const view = render(FirewallBinding)
+    await fireEvent.click(screen.getByRole('radio', { name: 'Existing firewall' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    const emitted = view.emitted<unknown[]>('load-more')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    const group = screen.getByRole('radiogroup', { name: 'Firewalls' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(7)
+  })
+
+  it('draws the next page loading from the loading prop and asks for no other page', async () => {
+    const view = render(FirewallBinding, { props: { loading: true } })
+    await fireEvent.click(screen.getByRole('radio', { name: 'Existing firewall' }))
+    const group = screen.getByRole('radiogroup', { name: 'Firewalls' })
+    expect(
+      group.querySelectorAll('[aria-hidden="true"] [data-slot="skeleton"]').length
+    ).toBeGreaterThan(0)
+    expect(view.emitted('load-more')).toBeUndefined()
   })
 
   it('turning the switch off makes the binding inert', async () => {

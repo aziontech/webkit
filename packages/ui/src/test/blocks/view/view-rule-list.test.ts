@@ -15,6 +15,7 @@ import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue
 import Readonly from '../../../../blocks/view/view-rule-list/variants/readonly.vue'
 import Searching from '../../../../blocks/view/view-rule-list/variants/searching.vue'
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
+import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -104,7 +105,7 @@ describe('view/view-rule-list block', () => {
       'Maintenance page'
     ])
     await waitFor(() =>
-      expect(view.getByTestId('rule-list__announcer').textContent).toContain(
+      expect(announced()).toContain(
         'Maintenance page moved to position 3 of 5 in the Request phase.'
       )
     )
@@ -125,9 +126,7 @@ describe('view/view-rule-list block', () => {
       'Cache bypass',
       'Compress assets'
     ])
-    await waitFor(() =>
-      expect(view.getByTestId('rule-list__announcer').textContent).toContain('Changes discarded.')
-    )
+    await waitFor(() => expect(announced()).toContain('Changes discarded.'))
   })
 
   it('lists every moved and toggled rule per phase in the review dialog, emits save, then closes when saving ends', async () => {
@@ -245,9 +244,7 @@ describe('view/view-rule-list block', () => {
       'Maintenance page'
     ])
     await waitFor(() =>
-      expect(view.getByTestId('rule-list__announcer').textContent).toContain(
-        'Docs rewrite moved to position 2 of 5 in the Request phase.'
-      )
+      expect(announced()).toContain('Docs rewrite moved to position 2 of 5 in the Request phase.')
     )
     await waitFor(() =>
       expect(document.activeElement?.getAttribute('data-control')).toBe('position')
@@ -326,6 +323,13 @@ describe('view/view-rule-list block', () => {
     expect(grips.length).toBeGreaterThan(0)
     expect(grips.every((grip) => grip.hasAttribute('disabled'))).toBe(true)
     expect(view.getByTestId('rule-list__count-response').textContent?.trim()).toBe('1 of 3')
+  })
+
+  it('takes a saved order at once and sends no request of its own', () => {
+    const { rules, commitOrder } = useRuleEditing(undefined, sampleFirewallRules)
+    const reversed = [...rules.value].reverse()
+    commitOrder(reversed)
+    expect(rules.value.map((rule) => rule.id)).toEqual(reversed.map((rule) => rule.id))
   })
 
   it('edits the rules it is seeded with, such as the firewall rules, instead of the application sample', () => {

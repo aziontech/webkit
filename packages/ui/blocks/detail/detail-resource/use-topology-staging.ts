@@ -141,6 +141,35 @@ function announceLive(
   })
 }
 
+function announceFailed(
+  copy: ResourceCopy,
+  options: UseTopologyStagingOptions,
+  error: unknown,
+  onRetry: () => void
+): void {
+  toast.error(copy.deployFailedToast(options.name), {
+    id: options.toastId,
+    description: error instanceof Error && error.message ? error.message : copy.deployFailedHint,
+    duration: 0,
+    closable: true,
+    actions: [{ label: copy.retry, onClick: onRetry }]
+  })
+}
+
+function listStaged(
+  copy: ResourceCopy,
+  targets: Record<string, TopologyTarget>,
+  deployed: Record<string, string>,
+  staged: Record<string, string>
+): TopologyStagedChange[] {
+  return Object.entries(staged).map(([key, value]) => ({
+    key,
+    kind: targetOf(targets, key).kind,
+    from: deployed[key] || copy.notBound,
+    to: value || copy.removed
+  }))
+}
+
 function applyStaged(deployed: Record<string, string>, staged: Record<string, string>): void {
   for (const [key, value] of Object.entries(staged)) {
     deployed[key] = value
@@ -184,14 +213,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
   const slotNode = (key: string): FlowDiagramNodeData =>
     topologySlotNode(copy, key, targetOf(targets, key), staged[key], deployed[key])
 
-  const stagedChanges = computed(() =>
-    Object.entries(staged).map(([key, value]) => ({
-      key,
-      kind: targetOf(targets, key).kind,
-      from: deployed[key] || copy.notBound,
-      to: value || copy.removed
-    }))
-  )
+  const stagedChanges = computed(() => listStaged(copy, targets, deployed, staged))
 
   const { bind, unbind, createTarget } = stagingEdits(copy, targets, deployed, staged, stagedNote)
 
@@ -213,14 +235,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
     } catch (error) {
       if (disposed) return
       deploying.value = false
-      toast.error(copy.deployFailedToast(options.name), {
-        id: options.toastId,
-        description:
-          error instanceof Error && error.message ? error.message : copy.deployFailedHint,
-        duration: 0,
-        closable: true,
-        actions: [{ label: copy.retry, onClick: () => void deploy() }]
-      })
+      announceFailed(copy, options, error, () => void deploy())
       return
     }
     if (disposed) return

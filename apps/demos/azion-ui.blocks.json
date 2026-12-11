@@ -263,7 +263,7 @@
             "./parts/upgrade-terms-field.vue": "./account-change-plan-drawer-upgrade-terms-field.vue",
             "./sample": "./account-change-plan-drawer.sample"
           },
-          "checksum": "sha256:6b210c0f41037f35296ece95a8657c44de425df0c4b7788d30b5d339eb33dbd2"
+          "checksum": "sha256:ab40d1852a10dce70058889f2ea36ddb42ee5dc32db5fc153407b14d88925c4d"
         }
       ]
     },
@@ -1651,7 +1651,7 @@
             "./scope-list.vue": "./auth-sign-in-scope-list.vue",
             "./signed-in-as.vue": "./auth-sign-in-signed-in-as.vue"
           },
-          "checksum": "sha256:e4b65bc5b8d2f5c3a6816783f02c9638c72666a87fcb389128746546a170b881"
+          "checksum": "sha256:72330aa41f6f069afc1d78d3bcf6c9d4c0cbb6f026d44e1fd8afcc0e87932b18"
         },
         {
           "path": "src/blocks/auth-sign-in-password-field.vue",
@@ -1893,6 +1893,16 @@
           "checksum": "sha256:034b93969fbf0b6ff5b53e6be421fc53dc0af3bb17d03f651a7b60ad224761ed"
         },
         {
+          "path": "src/blocks/create-deploy-template-deploy-footer.vue",
+          "source": "blocks/create/create-deploy-template/parts/deploy-footer.vue",
+          "variant": "Data",
+          "imports": {
+            "../create-deploy-template.vue": "./create-deploy-template.vue",
+            "../deploy-template-copy": "./create-deploy-template.deploy-template-copy"
+          },
+          "checksum": "sha256:721ff9c3f368375cf9a17b587b60a3af6aef116072caa04c22e21a59a02cf6bd"
+        },
+        {
           "path": "src/blocks/create-deploy-template-deploy-form.vue",
           "source": "blocks/create/create-deploy-template/parts/deploy-form.vue",
           "variant": "Data",
@@ -1901,11 +1911,13 @@
             "../deploy-template-copy": "./create-deploy-template.deploy-template-copy",
             "../sample": "./create-deploy-template.sample",
             "./build-preset-field.vue": "./create-deploy-template-build-preset-field.vue",
+            "./deploy-footer.vue": "./create-deploy-template-deploy-footer.vue",
             "./deploy-heading.vue": "./create-deploy-template-deploy-heading.vue",
+            "./deploy-settings-loading.vue": "./create-deploy-template-deploy-settings-loading.vue",
             "./deploy-variable-field.vue": "./create-deploy-template-deploy-variable-field.vue",
             "./discard-dialog.vue": "./create-deploy-template-discard-dialog.vue"
           },
-          "checksum": "sha256:8a007c6811f06e7c6d58b2ec0e764724bb190fabab9a5829b77bd65d1ebfe4dc"
+          "checksum": "sha256:108f3dd171b1c8ea0db00d213133bd9bc9c1cc07ac74c0c622eed76a33451563"
         },
         {
           "path": "src/blocks/create-deploy-template-deploy-heading.vue",
@@ -1916,6 +1928,16 @@
             "../deploy-template-copy": "./create-deploy-template.deploy-template-copy"
           },
           "checksum": "sha256:b601c90f01fc0cc9b6d93f41da92dfe852289239794b8832e89acff587d803b0"
+        },
+        {
+          "path": "src/blocks/create-deploy-template-deploy-settings-loading.vue",
+          "source": "blocks/create/create-deploy-template/parts/deploy-settings-loading.vue",
+          "variant": "Data",
+          "imports": {
+            "../create-deploy-template.vue": "./create-deploy-template.vue",
+            "../deploy-template-copy": "./create-deploy-template.deploy-template-copy"
+          },
+          "checksum": "sha256:3ea94eb6af757f414dc2cf4272f9afd5ed1cf6effadf0e72827ef54e3bbc87c4"
         },
         {
           "path": "src/blocks/create-deploy-template-deploy-variable-field.vue",
@@ -2904,6 +2926,19 @@
           "checksum": "sha256:33aa0a301d3fed01ca92ca659e474dfadf8cd6064cb32559cf76b8956954cd66"
         },
         {
+          "path": "src/blocks/resource-detail-application-tab-panels.vue",
+          "source": "blocks/detail/detail-resource/parts/application-tab-panels.vue",
+          "variant": "Data",
+          "imports": {
+            "../sample": "./resource-detail.sample",
+            "./application-deployments-tab.vue": "./resource-detail-application-deployments-tab.vue",
+            "./application-overview.vue": "./resource-detail-application-overview.vue",
+            "./application-versions-tab.vue": "./resource-detail-application-versions-tab.vue",
+            "./topology-panel.vue": "./resource-detail-topology-panel.vue"
+          },
+          "checksum": "sha256:017a3bf335ce5b90b1acf274c1429177deb7111902c746167c583d9acad0d9da"
+        },
+        {
           "path": "src/blocks/resource-detail-application-versions-tab.vue",
           "source": "blocks/detail/detail-resource/parts/application-versions-tab.vue",
           "variant": "Data",
@@ -2917,18 +2952,16 @@
           "source": "blocks/detail/detail-resource/variants/application.vue",
           "variant": "Application",
           "imports": {
-            "../parts/application-deployments-tab.vue": "./resource-detail-application-deployments-tab.vue",
             "../parts/application-overview.vue": "./resource-detail-application-overview.vue",
-            "../parts/application-versions-tab.vue": "./resource-detail-application-versions-tab.vue",
+            "../parts/application-tab-panels.vue": "./resource-detail-application-tab-panels.vue",
             "../parts/deploy-action.vue": "./resource-detail-deploy-action.vue",
             "../parts/deploy-drawer.vue": "./resource-detail-deploy-drawer.vue",
             "../parts/resource-tab-bar.vue": "./resource-detail-resource-tab-bar.vue",
             "../parts/topology-changes.vue": "./resource-detail-topology-changes.vue",
-            "../parts/topology-panel.vue": "./resource-detail-topology-panel.vue",
             "../sample": "./resource-detail.sample",
             "../use-topology-staging": "./resource-detail.use-topology-staging"
           },
-          "checksum": "sha256:53ec474ddf85b245a6d13383cc8ae6282d0b42d614547e7a6b55d57238dbb5e8"
+          "checksum": "sha256:c768580222ecc191668574e5639f5649fdba191b33a5fd22ef6d9330201ab8de"
         },
         {
           "path": "src/blocks/resource-detail-deploy-action.vue",
@@ -3196,7 +3229,7 @@
           "imports": {
             "./resource-copy": "./resource-detail.resource-copy"
           },
-          "checksum": "sha256:97897f9a3a9802eac98ef021c1cb4b3aaa005361d7b30cf84b9544a1c4fec3fb"
+          "checksum": "sha256:fdfaeec5ba3cfccea63580f72cc30eaeb45e6a9a4e87cfc07ad7b7ed8516a33e"
         },
         {
           "path": "src/blocks/resource-detail.vue",
@@ -4704,7 +4737,7 @@
           "path": "src/blocks/shell-site.sample.ts",
           "source": "blocks/shell/shell-site/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:b456bf4b29b18b64bd0167cd574ada865aeff709179548527a211474f861d546"
+          "checksum": "sha256:80168a18d3fe158331b841b71fa8159ec3092146c2ba2ccd1633cb0a487c6afb"
         },
         {
           "path": "src/blocks/shell-site.site-copy.ts",

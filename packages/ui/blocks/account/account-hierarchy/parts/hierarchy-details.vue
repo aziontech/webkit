@@ -5,7 +5,8 @@
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import type {
     AccountHierarchyResource,
@@ -41,6 +42,13 @@
 
   const copy = computed<HierarchyCopy>(() => ({ ...HIERARCHY_COPY, ...props.labels }))
 
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => props.detailsTitle,
+    (title) => announce(title)
+  )
+
   const openLabels = ([resource]: AccountHierarchyResource[]) => {
     if (resource) emit('edit-labels', resource)
   }
@@ -58,7 +66,6 @@
           <h2
             :id="`${uid}-details-heading`"
             class="text-title-sm text-(--text-default)"
-            aria-live="polite"
           >
             {{ detailsTitle }}
           </h2>

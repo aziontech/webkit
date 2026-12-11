@@ -5,6 +5,6 @@
 
 <template>
   <SignInFrame>
-    <OauthConsentCard />
+    <OauthConsentCard authorized-apps-href="https://example.com/account/authorized-apps" />
   </SignInFrame>
 </template>

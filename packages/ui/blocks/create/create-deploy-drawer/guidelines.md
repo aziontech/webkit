@@ -124,7 +124,7 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - Keep an environment that Strict Deployment Settings lock visible but disabled, with a Strict tag and one sentence naming the settings and the service they keep bound.
 - Tag an environment Also deploys (warning) when the chosen environment's shared settings reach it, and say once, in a warning `Alert`, how many environments go live at once.
 - Say in an info `Alert` when the deploy replaces another service on the chosen project, naming both.
-- When a choice changes what the deploy reaches, reload that section in place: `Skeleton` rows, `aria-busy` on the region and one `role="status"` line; never clear the whole drawer.
+- When a choice changes what the deploy reaches, reload that section in place: `Skeleton` rows, `aria-busy` on the region and one announcement through the page announcer; never clear the whole drawer.
 - Tag a dependency other services reference as Shared, name them in a `Tooltip`, and say once that a shared dependency deploys at one version.
 - Resolve the drawer in place: while the resources and environments load, keep the section titles and render `Skeleton` blocks shaped like the Resources card and the environment cards, with `aria-busy` and one status line, and Deploy disabled.
 - When the targets fail to load, replace the sections with one danger `Alert` saying what failed and an outlined Retry; Deploy stays disabled.
@@ -169,7 +169,7 @@ Then delete `sample.ts` and its import. The page reports the run through the toa
 - The version menu is a `role="menu"` moved with the arrow keys, each version a `menuitem` named by its version, author and age; the current one carries `aria-current`; search inputs have an `aria-label` that matches the placeholder.
 - Each impacted environment group has an `aria-label` with its count, e.g. "Projects impacted in Production (3)".
 - Faded sections during a build are `inert`, so keyboard users cannot reach controls that do nothing yet.
-- A section that reloads carries `aria-busy="true"` with its `Skeleton` rows `aria-hidden`, and a `role="status"` line reads Loading the projects this deployment reaches, or Loading dependencies.
+- A section that reloads carries `aria-busy="true"` with its `Skeleton` rows `aria-hidden`, and the page announcer (`useAnnouncer`) reads Loading the projects this deployment reaches, or Loading dependencies.
 - A locked environment's radio is `disabled`; its reason is the card's description, so it is read with the choice.
 - The Shared tag sits in a focusable wrapper so its `Tooltip` opens from the keyboard, and its name already says who else references it.
 - A disabled Deploy is described by the footer line that explains why (`aria-describedby`).

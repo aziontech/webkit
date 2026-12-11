@@ -38,7 +38,7 @@ A large `Select` of the connected scopes with the provider glyph in the trigger 
 
 ### E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `ListState` (required once connected)
 
-A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and the Load more of a small `ListState` under the list adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region with one `role="status"` line. A failed load replaces the list with a danger `Alert` and a Retry action; a search with no match shows the no-match line of the same `ListState`, with the scope and the search in its description and Clear search beside it.
+A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and the Load more of a small `ListState` under the list adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region, and the wait is announced once through the page announcer. A failed load replaces the list with a danger `Alert` and a Retry action; a search with no match shows the no-match line of the same `ListState`, with the scope and the search in its description and Clear search beside it.
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
 
@@ -138,7 +138,7 @@ Then delete the sample imports. Pass `templates` from the template catalog, or k
 - The `PageHeader` title is the page's only `h1`; column titles are `h2`, the template section labels `h3`, and template titles sit below them (the `IntegrationCard` title, and `h4` on a Recommended card).
 - The back `IconButton`, the brand link, the account button, the scope `Select` and the search each have an `aria-label`.
 - Each template tile is reached through its title link, which covers the tile; Enter follows it. Each Import button is named after its repository.
-- The loading region sets `aria-busy="true"` with one `role="status"` line; skeleton rows are hidden from assistive technology.
+- The loading region sets `aria-busy="true"` and announces the wait once through the page announcer (`useAnnouncer`); skeleton rows are hidden from assistive technology.
 - Upload works from the keyboard: the file and folder buttons in the description open the system picker.
 - The `ScrollArea` is named so screen reader users know which region scrolls.
 

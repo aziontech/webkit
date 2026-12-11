@@ -185,6 +185,7 @@
   />
   <AccountChangePlanDrawer
     v-model:open="changePlanOpen"
+    :show-trigger="false"
     :plans="plans"
     :upgrade-features="sampleUpgradeFeatures"
     :charges="sampleCharges"

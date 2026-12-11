@@ -1,10 +1,9 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { onBeforeUnmount, ref } from 'vue'
 
   import { useEventQuery } from '../composables/use-event-query'
   import { useEventQueryRange } from '../composables/use-event-query-range'
   import { useSavedQueries } from '../composables/use-saved-queries'
-  import { useSimulatedRefresh } from '../composables/use-simulated-refresh'
   import QueryToolbar from '../parts/query-toolbar.vue'
   import { sampleEvents } from '../sample'
   import ViewEventsExplorer from '../view-events-explorer.vue'
@@ -15,7 +14,14 @@
   const eventQuery = useEventQuery(timeRange)
   const savedQueries = useSavedQueries(eventQuery)
   const { filters, page, matchesAppliedQuery } = eventQuery
-  const { loading, refresh } = useSimulatedRefresh()
+  const loading = ref(false)
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const refresh = () => {
+    if (loading.value) return
+    loading.value = true
+    refreshTimer = setTimeout(() => (loading.value = false), 700)
+  }
+  onBeforeUnmount(() => clearTimeout(refreshTimer))
 </script>
 
 <template>

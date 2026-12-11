@@ -259,9 +259,9 @@
         {{ assertiveText }}
       </div>
       <div
-        v-for="region in regions"
+        v-for="(region, regionIndex) in regions"
         :key="region.position"
-        v-bind="regionAttrs"
+        v-bind="regionIndex === 0 ? regionAttrs : undefined"
         :dir="portalLocale.dir"
         :lang="portalLocale.lang"
         :data-testid="`${testId}__${region.position}`"

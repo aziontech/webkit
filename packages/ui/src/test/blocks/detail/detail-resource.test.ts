@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { type Component, defineComponent, effectScope, h } from 'vue'
+import { type Component, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
@@ -281,6 +281,73 @@ describe('detail-resource#Policy', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('detail-resource ApplicationBuildPage requests', () => {
+  const editBranch = async (view: ReturnType<typeof render>) => {
+    await fireEvent.click(view.getByRole('tab', { name: 'Build' }))
+    const branch = (await view.findByRole('textbox', {
+      name: 'Production branch'
+    })) as HTMLInputElement
+    await fireEvent.update(branch, 'release')
+  }
+
+  it('emits save with the settings and counts them saved only when saving ends', async () => {
+    const saving = ref(false)
+    const saves: unknown[][] = []
+    const Host = defineComponent(
+      () => () =>
+        h(ApplicationBuildPage, {
+          saving: saving.value,
+          onSave: (...args: unknown[]) => {
+            saves.push(args)
+            saving.value = true
+          }
+        })
+    )
+    const view = render(Host)
+    await editBranch(view)
+    await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
+    expect(saves).toHaveLength(1)
+    expect(saves[0]?.[1]).toMatchObject({ productionBranch: 'release' })
+    await nextTick()
+    await nextTick()
+    expect(view.getByRole('button', { name: 'Save' })).toBeTruthy()
+    saving.value = false
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Save' })).toBeNull())
+  })
+
+  it('keeps the settings unsaved when the save fails', async () => {
+    const view = render(ApplicationBuildPage, { props: { saveError: 'The save failed.' } })
+    await editBranch(view)
+    await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
+    expect(view.emitted('save')).toHaveLength(1)
+    await nextTick()
+    await nextTick()
+    expect(view.getByRole('button', { name: 'Save' })).toBeTruthy()
+  })
+
+  it('counts the settings saved at once when the save handler sets no saving', async () => {
+    const view = render(ApplicationBuildPage)
+    await editBranch(view)
+    await fireEvent.click(await view.findByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Save' })).toBeNull())
+  })
+
+  it('emits deploy with the source the drawer names and shows deploying from the prop', async () => {
+    const view = render(ApplicationBuildPage)
+    await fireEvent.click(view.getByRole('button', { name: 'Deploy' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Deploy storefront-app' })
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Deploy' }))
+    const deploys = view.emitted<unknown[]>('deploy')
+    expect(deploys).toHaveLength(1)
+    expect(deploys?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    expect(deploys?.[0]?.[1]).toBe('the main branch')
+    await view.rerender({ deploying: true })
+    expect(view.getAllByRole('button', { name: 'Deploy' })[0]?.hasAttribute('data-loading')).toBe(
+      true
+    )
   })
 })
 

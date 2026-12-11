@@ -63,8 +63,16 @@ describe('auth/auth-sign-in#ProvidersLoading', () => {
     expect(consent.getByRole('button', { name: 'Permitir' })).toBeTruthy()
     expect(consent.getByRole('button', { name: 'Negar' })).toBeTruthy()
     expect(consent.getByRole('heading', { name: 'Conectado como' })).toBeTruthy()
-    expect(consent.getByRole('link', { name: 'Authorized apps' })).toBeTruthy()
+    expect(consent.queryByRole('link', { name: 'Authorized apps' })).toBeNull()
+    expect(consent.getByText(/Authorized apps/)).toBeTruthy()
     consent.unmount()
+    const linked = render(OauthConsentCard, {
+      props: { authorizedAppsHref: 'https://example.com/account/authorized-apps' }
+    })
+    expect(linked.getByRole('link', { name: 'Authorized apps' }).getAttribute('href')).toBe(
+      'https://example.com/account/authorized-apps'
+    )
+    linked.unmount()
     const mfa = render(MfaCodeCard, {
       props: { labels: { verifyTitle: 'Confirme que é você', verify: 'Verificar' } }
     })

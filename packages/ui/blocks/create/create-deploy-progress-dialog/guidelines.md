@@ -112,7 +112,7 @@ Then delete `sample.ts` and its import.
 ## Accessibility
 
 - The dialog traps focus and is named by its title and described by the tally.
-- The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
+- The `Progress` bar is named; the outcome is announced once through the page announcer (`useAnnouncer`) when the run settles.
 - `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
 - Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).

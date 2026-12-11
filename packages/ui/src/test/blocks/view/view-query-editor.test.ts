@@ -11,6 +11,7 @@ import Templates from '../../../../blocks/view/view-query-editor/variants/templa
 import ViewQueryEditor, {
   type QueryEditorTable
 } from '../../../../blocks/view/view-query-editor/view-query-editor.vue'
+import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -261,11 +262,7 @@ describe('view/view-query-editor block', () => {
 
   it('pages the result rows, announces them and drops the dead Insert from Results', async () => {
     const view = render(QueryEditorQuery)
-    await waitFor(() =>
-      expect(
-        view.getAllByRole('status').some((el) => el.textContent?.trim() === '3 rows returned.')
-      ).toBe(true)
-    )
+    await waitFor(() => expect(announced()).toBe('3 rows returned.'))
     expect(view.queryByRole('button', { name: 'Insert' })).toBeNull()
     expect(view.queryByRole('navigation', { name: 'Results pagination' })).toBeNull()
   })

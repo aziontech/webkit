@@ -3,7 +3,8 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref, watch } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
   import type {
@@ -68,10 +69,14 @@
       )
   }
 
-  const documentStatus = (fields: EventsExplorerDocumentField[]) => {
+  const documentStatus = computed(() => {
     if (!documentQuery.value.trim()) return ''
-    return copy.value.fieldsMatch(shownRows(fields).length, fields.length)
-  }
+    return copy.value.fieldsMatch(shownRows(props.fields).length, props.fields.length)
+  })
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(documentStatus, (now) => announce(now))
 
   const shownFieldsJson = (fields: EventsExplorerDocumentField[]) =>
     JSON.stringify(Object.fromEntries(shownRows(fields).map((row) => [row.id, row.raw])), null, 2)
@@ -138,12 +143,6 @@
         />
       </Tooltip>
     </div>
-    <p
-      role="status"
-      class="sr-only"
-    >
-      {{ documentStatus(fields) }}
-    </p>
     <dl
       v-if="shownRows(fields).length"
       class="flex min-w-0 flex-col"

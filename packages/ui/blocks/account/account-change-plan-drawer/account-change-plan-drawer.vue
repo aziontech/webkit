@@ -166,6 +166,8 @@
     declined?: boolean
     /** Why the upgrade failed; shown in an error toast with Retry. */
     error?: string
+    /** Shows the block's own Change plan button; hide it when the page opens the drawer from its own control through v-model:open. */
+    showTrigger?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: ChangePlanDrawerLabels
   }
@@ -180,6 +182,7 @@
     loading: false,
     declined: false,
     error: '',
+    showTrigger: true,
     labels: () => ({})
   })
 
@@ -369,6 +372,7 @@
 
 <template>
   <Button
+    v-if="showTrigger"
     data-block="account/account-change-plan-drawer"
     :label="copy.changePlan"
     variant="outline"

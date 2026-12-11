@@ -37,9 +37,9 @@ Panels of rows use `Item.List` with `Item size="small"` and `Item.Content`, the 
 
 The wire shows no records and fetches nothing: the page renders it while its own request is pending and swaps in the real page when the data lands. `PageSkeletonProps` is exported from `state-page-skeleton.vue`.
 
-| Prop    | Type     | What it does                                                                                      |
-| ------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `label` | `string` | What is loading, the screen-reader text of the status region; `Loading the overview.` by default. |
+| Prop    | Type     | What it does                                                                                                       |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `label` | `string` | What is loading, announced through the page announcer when the skeleton shows; `Loading the overview.` by default. |
 
 The wire emits no events. To go live, render it in place of the page while the page's request is pending:
 
@@ -66,7 +66,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 
 - Draw the exact grid of the page that is coming: same columns, gaps and breakpoints.
 - Use the real layout utilities (`layout-column`, `layout-boundary`, `--layout-section-gap`), not fixed sizes.
-- Hide the bands from assistive technology and announce the wait once: `role="status"`, `aria-live="polite"`, `aria-busy="true"`, with a short screen-reader text on every wire.
+- Hide the bands from assistive technology and announce the wait once through the page announcer (`useAnnouncer`), with `aria-busy="true"` and a short screen-reader text on every wire.
 - Size the session wire to the measured header and rail in the app, so the frame does not move when it appears.
 - Fade the session wire in with `motion-reduce:animate-none`.
 
@@ -88,7 +88,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 ## Accessibility
 
 - The bands are decorative (`aria-hidden="true"` on the wire's body).
-- The region that stands in for the page is `role="status"` with `aria-live="polite"` and `aria-busy="true"`; clear `aria-busy` when the content lands.
+- The region that stands in for the page is `aria-busy="true"` and announces what is loading once through the page announcer, never a live region of its own; clear `aria-busy` when the content lands.
 - The wire takes no focus and traps none; the real page receives focus as it would on a normal load.
 - Respect `prefers-reduced-motion` on the entrance and on the shimmer.
 
@@ -100,7 +100,7 @@ The wire emits no events. To go live, render it in place of the page while the p
 - SessionDetail: the same over a detail page: tab bands under the header, a heading and two cards of field rows in the data column.
 - SessionForm: the same over a create page: a heading and two cards of field rows in the create column, with the save bar held at the foot.
 - SessionHome: the same over Home: the Overview wire centred in the data column.
-- VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `role="status"` region with `aria-busy`, no tabs.
+- VersionDetail: the version page loading; form-column heading bands and two sectioned flush cards whose rows end in a switch band, one `aria-busy` region whose wait is announced through the page announcer, no tabs.
 
 ## Related
 

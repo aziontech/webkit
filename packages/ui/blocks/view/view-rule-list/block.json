@@ -39,7 +39,6 @@
     "sample.ts",
     "azion-rules.ts",
     "composables/use-behavior-drag.ts",
-    "composables/use-narrow-viewport.ts",
     "composables/use-rule-behaviors.ts",
     "composables/use-rule-builder-form.ts",
     "composables/use-rule-editing.ts",

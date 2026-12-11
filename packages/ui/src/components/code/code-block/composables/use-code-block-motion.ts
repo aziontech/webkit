@@ -1,4 +1,3 @@
-import { usePreferredReducedMotion } from '@vueuse/core'
 import {
   computed,
   type ComputedRef,
@@ -10,6 +9,7 @@ import {
   watch
 } from 'vue'
 
+import { useMediaQuery } from '../../../../composables/use-media-query'
 import { slideDirectionOf } from '../lib/layout'
 import type { CodeBlockLineMotionMode, CodeBlockSlideDirection } from '../presets/transitions'
 
@@ -39,11 +39,11 @@ export function useCodeBlockMotion(options: UseCodeBlockMotionOptions): UseCodeB
   const revealed = ref(Number.POSITIVE_INFINITY)
   const mode = ref<CodeBlockLineMotionMode>(options.animateLines() ? 'enter' : null)
   const version = ref(0)
-  const reducedMotion = usePreferredReducedMotion()
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const flush = (): void => void contentEl.value?.offsetHeight
 
   function run(requested: CodeBlockLineMotionMode): void {
-    const next = reducedMotion.value === 'reduce' ? null : requested
+    const next = reducedMotion.value ? null : requested
     mode.value = next
     ready.value = !next
     if (next)
@@ -54,12 +54,12 @@ export function useCodeBlockMotion(options: UseCodeBlockMotionOptions): UseCodeB
   }
 
   onMounted(() => {
-    if (reducedMotion.value === 'reduce') run(null)
+    if (reducedMotion.value) run(null)
     else if (options.hasTabs() && options.animateLines()) run('enter')
   })
 
-  watch(reducedMotion, (preference) => {
-    if (preference === 'reduce') run(null)
+  watch(reducedMotion, (reduce) => {
+    if (reduce) run(null)
   })
 
   watch([options.value, options.code], ([value, code], [previous, previousCode]) => {

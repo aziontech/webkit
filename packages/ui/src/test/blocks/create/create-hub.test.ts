@@ -5,6 +5,7 @@ import CreateHub from '../../../../blocks/create/create-hub/create-hub.vue'
 import { sampleAccounts } from '../../../../blocks/create/create-hub/sample'
 import CreateHubConnected from '../../../../blocks/create/create-hub/variants/connected.vue'
 import CreateHubLoading from '../../../../blocks/create/create-hub/variants/repositories-loading.vue'
+import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
 
 describe('create-hub', () => {
@@ -63,11 +64,11 @@ describe('create-hub', () => {
     expect(screen.getByRole('button', { name: 'Import docs-site' })).toBeTruthy()
   })
 
-  it('announces loading with one status line and hides the skeletons', () => {
+  it('announces loading through the page announcer and hides the skeletons', () => {
     const view = render(CreateHubLoading)
-    expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
-      'Loading repositories'
-    )
+    expect(announced()).toContain('Loading repositories')
+    expect(view.container.querySelector('[role="status"]')).toBeNull()
+    expect(view.container.textContent).toContain('Loading repositories')
   })
 
   it('replaces the list with a Retry alert when the repositories fail to load', async () => {

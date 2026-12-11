@@ -10,12 +10,13 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 
@@ -58,6 +59,15 @@
     /** What sits before Cancel and Deploy in the footer, such as why Deploy cannot run. */
     'footer-start'(): unknown
   }>()
+
+  const { announce } = useAnnouncer()
+  watch(
+    () => open.value && props.loading,
+    (now) => {
+      if (now) announce(copy.value.loadingTargets)
+    },
+    { immediate: true }
+  )
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
@@ -145,10 +155,7 @@
               </div>
             </SettingsGroup>
 
-            <span
-              class="sr-only"
-              role="status"
-            >
+            <span class="sr-only">
               {{ copy.loadingTargets }}
             </span>
           </div>

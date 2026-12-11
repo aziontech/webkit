@@ -65,7 +65,6 @@
     "composables/use-composer-focus.ts",
     "composables/use-model-bindings.ts",
     "composables/use-turn-status.ts",
-    "composables/use-wide-screen.ts",
     "parts/ai-chat-artifact.vue",
     "parts/ai-chat-artifact-pane.vue",
     "parts/ai-chat-composer.vue",

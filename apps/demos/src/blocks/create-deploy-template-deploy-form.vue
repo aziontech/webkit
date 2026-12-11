@@ -4,15 +4,9 @@
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
-  import Kbd from '@aziontech/ui/kbd'
   import Select from '@aziontech/ui/select'
-  import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
-  import {
-    toAriaKeyshortcuts,
-    useShortcuts,
-    useShortcutsEnabled
-  } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, onMounted, reactive, ref } from 'vue'
@@ -32,7 +26,9 @@
     type DeployTemplateTemplate
   } from './create-deploy-template.vue'
   import BuildPresetField from './create-deploy-template-build-preset-field.vue'
+  import DeployFooter from './create-deploy-template-deploy-footer.vue'
   import DeployHeading from './create-deploy-template-deploy-heading.vue'
+  import DeploySettingsLoading from './create-deploy-template-deploy-settings-loading.vue'
   import DeployVariableField from './create-deploy-template-deploy-variable-field.vue'
   import DiscardDialog from './create-deploy-template-discard-dialog.vue'
 
@@ -103,7 +99,6 @@
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const settings = computed(() => props.settings ?? sampleSettings)
   const variables = computed(() => props.variables ?? sampleVariables)
   const templateName = computed(() => (props.template ?? sampleTemplate).name)
@@ -262,34 +257,10 @@
               mode="out-in"
               enter-active-class="animate-content-enter motion-reduce:animate-none"
             >
-              <div
+              <DeploySettingsLoading
                 v-if="loading"
-                class="flex flex-col gap-(--spacing-lg)"
-                aria-busy="true"
-              >
-                <div
-                  v-for="row in 3"
-                  :key="row"
-                  class="flex flex-col gap-(--spacing-xs)"
-                  aria-hidden="true"
-                >
-                  <Skeleton
-                    width="30%"
-                    height="var(--size-4)"
-                  />
-                  <Skeleton height="var(--size-10)" />
-                  <Skeleton
-                    width="55%"
-                    height="var(--size-3)"
-                  />
-                </div>
-                <span
-                  class="sr-only"
-                  role="status"
-                >
-                  {{ copy.settingsLoading }}
-                </span>
-              </div>
+                :labels="labels"
+              />
               <div
                 v-else
                 class="flex flex-col gap-(--spacing-lg)"
@@ -418,36 +389,11 @@
         </template>
 
         <template #footer>
-          <div class="flex w-full justify-end">
-            <div class="max-sm:w-full">
-              <Button
-                v-if="loading"
-                key="loading"
-                class="w-full"
-                :label="copy.deploy"
-                variant="primary"
-                size="large"
-                disabled
-              />
-              <Button
-                v-else
-                key="ready"
-                class="w-full"
-                variant="primary"
-                size="large"
-                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-                @click="deploy"
-              >
-                {{ copy.deploy }}
-                <Kbd
-                  meta
-                  key-name="enter"
-                  size="small"
-                  aria-hidden="true"
-                />
-              </Button>
-            </div>
-          </div>
+          <DeployFooter
+            :loading="loading"
+            :labels="labels"
+            @deploy="deploy"
+          />
         </template>
       </Card>
 

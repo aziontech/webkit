@@ -167,7 +167,6 @@
   const nameMessageId = useId()
   const groupName = useId()
   const fieldList = useFunctionFields(draftFields, formId, props.defaultOpenKeys, copy)
-  const { moveStatus } = fieldList
 
   const guard = useUnsavedChanges(() => ({ form: { ...form }, fields: draftFields.value }), {
     onDiscard: (saved) => {
@@ -265,12 +264,6 @@
       <div class="flex min-h-0 flex-1 flex-col">
         <fieldset class="m-0 flex min-h-0 min-w-0 flex-1 flex-col border-0 p-0">
           <legend class="sr-only">{{ copy.settingsLegend(form.name) }}</legend>
-          <p
-            class="sr-only"
-            aria-live="polite"
-          >
-            {{ moveStatus }}
-          </p>
           <Transition
             enter-active-class="animate-content-enter motion-reduce:animate-none"
             leave-active-class="hidden"

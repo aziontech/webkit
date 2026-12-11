@@ -5,7 +5,8 @@
   import Popover from '@aziontech/ui/popover'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, ref, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDomainGroup } from '../types'
@@ -20,6 +21,12 @@
   const props = withDefaults(defineProps<DomainGroupItemProps>(), { labels: () => ({}) })
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const domainsOpen = ref(false)
+  const { announce } = useAnnouncer()
+  watch(domainsOpen, (now) => {
+    if (now) announce(props.group.summary)
+  })
 </script>
 
 <template>
@@ -54,6 +61,7 @@
     </div>
     <Popover
       v-if="group.total > 1"
+      v-model:open="domainsOpen"
       side="bottom"
       align="start"
       size="small"
@@ -120,13 +128,6 @@
             class="w-full"
           />
         </div>
-
-        <span
-          class="sr-only"
-          role="status"
-        >
-          {{ group.summary }}
-        </span>
       </Popover.Content>
     </Popover>
   </li>

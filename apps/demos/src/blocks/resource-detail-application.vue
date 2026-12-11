@@ -3,24 +3,16 @@
 
   import {
     application as sampleApplication,
-    applicationDeployments,
-    applicationDeploymentSeverity,
-    applicationEdges,
     applicationTargets,
-    applicationTopology,
-    applicationVersions
+    applicationTopology
   } from './resource-detail.sample'
   import { useTopologyStaging } from './resource-detail.use-topology-staging'
-  import ApplicationDeploymentsTab from './resource-detail-application-deployments-tab.vue'
-  import ApplicationOverview, {
-    type ApplicationOverviewApplication
-  } from './resource-detail-application-overview.vue'
-  import ApplicationVersionsTab from './resource-detail-application-versions-tab.vue'
+  import { type ApplicationOverviewApplication } from './resource-detail-application-overview.vue'
+  import ApplicationTabPanels from './resource-detail-application-tab-panels.vue'
   import DeployAction from './resource-detail-deploy-action.vue'
   import DeployDrawer from './resource-detail-deploy-drawer.vue'
   import ResourceTabBar from './resource-detail-resource-tab-bar.vue'
   import TopologyChanges from './resource-detail-topology-changes.vue'
-  import TopologyPanel from './resource-detail-topology-panel.vue'
 
   export interface DetailResourceApplicationProps {
     /** The application to show; read once, so key the variant by the application. Left out, the sample renders. */
@@ -89,38 +81,18 @@
       </template>
     </ResourceTabBar>
 
-    <section class="min-h-0 flex-1">
-      <div class="layout-column layout-boundary flex min-w-0 flex-col">
-        <ApplicationOverview
-          v-if="activeTab === 'overview'"
-          :application="current"
-          @open-version="activeTab = 'versions'"
-        />
-        <ApplicationVersionsTab
-          v-else-if="activeTab === 'versions'"
-          :versions="applicationVersions"
-          :latest="current.version"
-        />
-        <ApplicationDeploymentsTab
-          v-else-if="activeTab === 'deployments'"
-          :deployments="applicationDeployments"
-          :severity="applicationDeploymentSeverity"
-        />
-        <TopologyPanel
-          v-else
-          v-model:open-keys="expanded"
-          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
-          description="How a request reaches this application in Production. Bind or remove a firewall or a function here; the change is staged until you deploy."
-          :nodes="nodes"
-          :edges="applicationEdges"
-          :staged-count="stagedCount"
-          :staged-note="stagedNote"
-          @bind="staging.bind"
-          @remove="staging.unbind"
-          @create="staging.createTarget"
-        />
-      </div>
-    </section>
+    <ApplicationTabPanels
+      v-model="activeTab"
+      v-model:open-keys="expanded"
+      :application="current"
+      topology-description="How a request reaches this application in Production. Bind or remove a firewall or a function here; the change is staged until you deploy."
+      :nodes="nodes"
+      :staged-count="stagedCount"
+      :staged-note="stagedNote"
+      @bind="staging.bind"
+      @remove="staging.unbind"
+      @create="staging.createTarget"
+    />
 
     <DeployDrawer
       v-model:open="deployOpen"

@@ -2,9 +2,8 @@
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy, resourceTabsOf } from '../resource-copy'
   import {
@@ -21,40 +20,94 @@
   import ProjectDropTarget from './project-drop-target.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
 
+  /** The build settings the Build tab edits. */
+  export interface ApplicationBuildSettings {
+    /** The branch that deploys to Production. */
+    productionBranch: string
+    /** The branch that deploys to Preview. */
+    previewBranch: string
+    /** The command that builds the project. */
+    buildCommand: string
+    /** The command that deploys the build. */
+    deployCommand: string
+  }
+
   export interface ApplicationBuildPageProps {
+    /** A save is in flight; the parent sets it while it stores the settings, and they count as saved when it turns false. */
+    saving?: boolean
+    /** The save failed with this message; the settings stay unsaved and the leave guard holds. */
+    saveError?: string
+    /** A deploy is in flight; Deploy on the tab row shows its loading state. */
+    deploying?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ApplicationBuildPageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ApplicationBuildPageProps>(), {
+    saving: false,
+    saveError: '',
+    deploying: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
+    /** Disconnect was pressed on the connected repository. */
     disconnect: [event: MouseEvent]
+    /** Save was pressed or the save shortcut ran, with the settings to store. */
+    save: [event: Event | undefined, settings: ApplicationBuildSettings]
+    /** Deploy was pressed in the deploy drawer, with the source it names. */
+    deploy: [event: MouseEvent, source: string]
   }>()
+
+  /** The open tab. */
+  const currentTab = defineModel<string>('tab', { default: 'overview' })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const tabs = computed(() => resourceTabsOf(copy.value))
-  const currentTab = ref('overview')
 
-  const build = reactive({
+  const build = reactive<ApplicationBuildSettings>({
     productionBranch: 'main',
     previewBranch: 'develop',
     buildCommand: 'platform build',
     deployCommand: 'platform deploy --local'
   })
-  const saving = ref(false)
+  const saving = computed(() => props.saving)
+  let pending: ApplicationBuildSettings | null = null
 
-  const commitSave = () =>
-    new Promise<void>((resolve) => {
-      saving.value = true
-      setTimeout(() => {
-        guard.commit()
-        saving.value = false
-        toast.success(copy.value.buildSettingsSaved)
-        resolve()
-      }, 800)
-    })
+  const settle = () => {
+    if (!pending) return
+    const saved = pending
+    pending = null
+    if (!props.saveError) guard.commit(saved)
+  }
+
+  const settled = () =>
+    nextTick().then(
+      () =>
+        new Promise<void>((resolve) => {
+          if (!saving.value) {
+            settle()
+            return resolve()
+          }
+          const stop = watch(saving, (now) => {
+            if (now) return
+            stop()
+            resolve()
+          })
+        })
+    )
+
+  const commitSave = (event?: Event) => {
+    if (saving.value) return settled()
+    pending = { ...build }
+    emit('save', event, { ...pending })
+    return settled()
+  }
+
+  watch(saving, (now, before) => {
+    if (before && !now) settle()
+  })
 
   const guard = useUnsavedChanges(() => build, {
     onDiscard: (baseline) => Object.assign(build, baseline),
@@ -64,7 +117,7 @@
   const dirty = guard.isDirty
   const onSaveShortcut = () => {
     if (!dirty.value || saving.value) return
-    commitSave()
+    void commitSave()
   }
   const leaveDialog = guard.dialogProps
   const leaveLabels = guard.labels
@@ -101,7 +154,6 @@
   }
 
   const deployOpen = ref(false)
-  const deploying = ref(false)
 
   const onDrop = (event: DragEvent) => {
     if (!hasFiles(event)) return
@@ -136,36 +188,10 @@
     () => dropped.value || copy.value.branchSource(build.productionBranch)
   )
 
-  const RUN_TOAST = 'application-build-deploy'
-  let timer: ReturnType<typeof setTimeout> | undefined
-
-  const runDeploy = () => {
+  const runDeploy = (event: MouseEvent) => {
     deployOpen.value = false
-    deploying.value = true
-    toast.loading(copy.value.deployingToast(APP.name), {
-      id: RUN_TOAST,
-      description: copy.value.deployingToastDescription
-    })
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      deploying.value = false
-      toast.success(copy.value.liveToast(APP.name), {
-        id: RUN_TOAST,
-        description: copy.value.liveToastBuilt(deploySource.value),
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: copy.value.edit, onClick: () => (currentTab.value = 'build') },
-          { label: copy.value.redeploy, onClick: runDeploy }
-        ]
-      })
-    }, 1500)
+    emit('deploy', event, deploySource.value)
   }
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer)
-    toast.dismiss(RUN_TOAST)
-  })
 </script>
 
 <template>
@@ -186,7 +212,7 @@
           variant="outline"
           size="medium"
           icon="az az-cloud-upload"
-          :loading="deploying"
+          :loading="props.deploying"
           @click="openDeploy"
         />
       </template>
@@ -205,7 +231,7 @@
         :repository="APP.repository"
         :dirty="dirty"
         :saving="saving"
-        @save="commitSave"
+        @save="(event?: Event) => void commitSave(event)"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
         :labels="labels"

@@ -5,7 +5,6 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   onScopeDispose,
-  readonly,
   type Ref,
   ref,
   toValue,
@@ -23,39 +22,34 @@ const writable = <T>(source: Ref<T>) =>
     }
   })
 
-export interface UseFunctionTestRunReturn {
-  activeTab: Ref<FunctionEditorTab>
-  activeDocument: Ref<FunctionEditorDocument>
-  selectedSpan: Ref<string>
-  resultsHeight: Ref<number>
-  resultsExpanded: Ref<boolean>
-  running: ComputedRef<boolean>
-  saving: Readonly<Ref<boolean>>
-  saveError: Readonly<Ref<string>>
-  runTest: () => void
-  onEditorReady: (editor: unknown) => Promise<void>
-  onSubmit: () => void
-  clearError: () => void
+/** Options of `useFunctionTestRun`. */
+export interface UseFunctionTestRunOptions {
+  /** Whether the app is running the test; Run test shows its loading state while it is. */
+  running?: MaybeRefOrGetter<boolean>
+  /** Called by Run test and Command Enter: the app runs the test and sets running. */
+  onRun?: () => void
+  /** Copy that names the shortcut. */
+  copy?: MaybeRefOrGetter<FunctionCopy>
 }
 
-function useSimulatedSave(copy: MaybeRefOrGetter<FunctionCopy>) {
-  const saving = ref(false)
-  const saveError = ref('')
-  let saveTimer: ReturnType<typeof setTimeout> | undefined
-  onScopeDispose(() => clearTimeout(saveTimer))
-  const onSubmit = () => {
-    saveError.value = ''
-    saving.value = true
-    clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => {
-      if (globalThis.navigator?.onLine === false) saveError.value = toValue(copy).offline
-      saving.value = false
-    }, 900)
-  }
-  const clearError = () => {
-    saveError.value = ''
-  }
-  return { saving: readonly(saving), saveError: readonly(saveError), onSubmit, clearError }
+/** What `useFunctionTestRun` returns. */
+export interface UseFunctionTestRunReturn {
+  /** The open tab. */
+  activeTab: Ref<FunctionEditorTab>
+  /** The open editor document. */
+  activeDocument: Ref<FunctionEditorDocument>
+  /** The selected trace span. */
+  selectedSpan: Ref<string>
+  /** The height of the Test run pane. */
+  resultsHeight: Ref<number>
+  /** Whether the Test run pane is open. */
+  resultsExpanded: Ref<boolean>
+  /** Whether the app is running the test. */
+  running: ComputedRef<boolean>
+  /** Opens the pane on the source and asks the app to run the test. */
+  runTest: () => void
+  /** Binds Command Enter in the source editor. */
+  onEditorReady: (editor: unknown) => Promise<void>
 }
 
 function useEditorRunShortcut(running: Readonly<Ref<boolean>>, runTest: () => void) {
@@ -87,30 +81,25 @@ function useEditorRunShortcut(running: Readonly<Ref<boolean>>, runTest: () => vo
 }
 
 export function useFunctionTestRun(
-  copy: MaybeRefOrGetter<FunctionCopy> = FUNCTION_COPY
+  options: UseFunctionTestRunOptions = {}
 ): UseFunctionTestRunReturn {
+  const copy = options.copy ?? FUNCTION_COPY
   const activeTab = ref<FunctionEditorTab>('code')
   const activeDocument = ref<FunctionEditorDocument>('code')
-  const runStatus = ref('completed')
   const selectedSpan = ref('origin')
   const resultsHeight = ref(380)
   const resultsExpanded = ref(true)
-  let runTimer: ReturnType<typeof setTimeout> | undefined
 
-  const running = computed(() => runStatus.value === 'running')
+  const running = computed(() => toValue(options.running) ?? false)
 
   const runTest = () => {
+    if (running.value) return
     resultsExpanded.value = true
     activeDocument.value = 'code'
     selectedSpan.value = ''
-    runStatus.value = 'running'
-    clearTimeout(runTimer)
-    runTimer = setTimeout(() => {
-      runStatus.value = 'completed'
-    }, 900)
+    options.onRun?.()
   }
 
-  onScopeDispose(() => clearTimeout(runTimer))
   useShortcuts({
     keys: 'meta+enter',
     label: toValue(copy).runTest,
@@ -128,7 +117,6 @@ export function useFunctionTestRun(
     resultsExpanded: writable(resultsExpanded),
     running,
     runTest,
-    onEditorReady,
-    ...useSimulatedSave(copy)
+    onEditorReady
   }
 }

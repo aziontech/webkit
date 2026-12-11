@@ -6031,3 +6031,209 @@ Budget-raise: css-console 25.7 KB → 25.8 KB (measured 25.73 KB gzip): the Data
 Budget-raise: copy-button 5.75 KB → 5.9 KB (measured 5.88 KB): the disabledReason surface (A8-C01-4): a disabled CopyButton stays focusable with `aria-disabled` and carries its reason as the title; it also speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3).
 
 Budget-raise: copy-prompt-button 10.7 KB → 10.85 KB (measured 10.84 KB): the disabledReason surface (A8-C01-4): `aria-disabled` and the reason as the title while disabled; useAnnouncer replaces its `role=status` region (A8-C01-3) and Intl.ListFormat joins the agent list (A8-C01-11).
+
+## Audit round 8, lane budgets (2026-12-11)
+
+Round 8 (A8-*) added the shared announcer, `disabledReason`, `data-slot`, attribute forwarding, context exports, the new-tab hints and new catalog keys across the library; 99 entries ended a little over. One import was cut instead of raised: CodeBlock read prefers-reduced-motion through VueUse's `usePreferredReducedMotion`, which pulled about 0.8 KB into every entry that renders a code block (2.9 KB into `cli-terminal-section`); it now uses the in-house `useMediaQuery`. Every other entry is raised to its measured size rounded up to the next 0.05 KB, one line each, naming the round-8 change it imports.
+
+Budget-raise: console-layout-root 97.35 KB → 97.8 KB (measured 97.79 KB): the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2); SearchTrigger takes `disabledReason` (A8-C01-4).
+
+Budget-raise: site-layout 96.05 KB → 96.55 KB (measured 96.50 KB): the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); the site footer status follows the status the site passes (A8-C13-2); LanguageSelect draws its no-match row through ListState (A8-C02-5).
+
+Budget-raise: doc-layout 85.7 KB → 85.8 KB (measured 85.76 KB): the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); DocTableOfContents drops the hover wash when focus leaves (A8-C11-4) and keeps mailto/tel links in the same tab (A8-C11-7).
+
+Budget-raise: input 2.45 KB → 2.5 KB (measured 2.46 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: data-table 67.55 KB → 68.2 KB (measured 68.18 KB): DataTable announces sort and selection changes through useAnnouncer (A8-C04-3, `use-data-table-announce`) instead of hand-made live regions (A8-C04-4), and speaks the app's own empty and no-match words (A8-C04-5); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2).
+
+Budget-raise: data-table-pagination 5.95 KB → 6.3 KB (measured 6.25 KB): the Pagination it renders announces the shown range on a page change through useAnnouncer (A8-C04-3) and its rows-per-page select matches the strip height (A8-C04-10).
+
+Budget-raise: data-table-empty 7.3 KB → 7.4 KB (measured 7.36 KB): DataTable.Empty speaks the app's own empty and no-match words (A8-C04-5); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2).
+
+Budget-raise: data-grid 14.55 KB → 14.6 KB (measured 14.56 KB): PageUp on a header cell stays in the header (A8-C04-7); Checkbox the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: property-filter 36.65 KB → 36.75 KB (measured 36.74 KB): PropertyFilter announces through useAnnouncer instead of its own `role=status` region (A8-C04-4); Chip the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: card 11.45 KB → 11.5 KB (measured 11.49 KB): Card takes a `headingLevel` for its title instead of a fixed h2 (A8-C06-6).
+
+Budget-raise: card-list 11.9 KB → 12 KB (measured 11.95 KB): single-selection CardList renders one named radiogroup instead of one per card (A8-C04-6).
+
+Budget-raise: password-requirements 2.6 KB → 2.9 KB (measured 2.85 KB): PasswordRequirements announces its progress through useAnnouncer instead of its own `role=status` region (A8-C03-2), draws its chips in documented token pairs with a ring (A8-C03-1) and carries its own `data-slot`.
+
+Budget-raise: password-requirements-root 2.55 KB → 2.85 KB (measured 2.81 KB): PasswordRequirements announces its progress through useAnnouncer instead of its own `role=status` region (A8-C03-2), draws its chips in documented token pairs with a ring (A8-C03-1) and carries its own `data-slot`.
+
+Budget-raise: doc-code-group 31.65 KB → 31.85 KB (measured 31.84 KB): CodeBlock stops its tab indicator and line stagger under prefers-reduced-motion (A8-C05-1, on the in-house useMediaQuery, not VueUse) and keeps its tab on defineModel's local state (A8-C05-8); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: doc-table-of-contents 4.45 KB → 4.5 KB (measured 4.49 KB): DocTableOfContents drops the hover wash when focus leaves the outline (A8-C11-4), sets `rel="noopener noreferrer"` (A8-C11-6) and keeps mailto/tel links in the same tab (A8-C11-7).
+
+Budget-raise: media-split 5.7 KB → 5.75 KB (measured 5.73 KB): its linked cells use the shared `linkedCell` hover, focus and new-tab rules (A8-C12-10) and its hover nudge follows the text direction (A8-C11-8).
+
+Budget-raise: site-page 10.85 KB → 10.95 KB (measured 10.92 KB): SitePage filters page-JSON props through `safeProps` before spreading them onto sections and scenes (A8-C11-1, no `innerHTML` / `on*` injection).
+
+Budget-raise: embed 1.25 KB → 1.3 KB (measured 1.26 KB): an embedded video player is allowed to go full screen (A8-C06-2).
+
+Budget-raise: console-application-scene 127.3 KB → 127.95 KB (measured 127.91 KB): the components it draws grew: CodeBlock stops its tab indicator and line stagger under prefers-reduced-motion (A8-C05-1, on the in-house useMediaQuery, not VueUse) and keeps its tab on defineModel's local state (A8-C05-8); the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); Tabs (A8-C08-4 touch close target, A8-C08-13 surface-aware fades) and DataTable's sort and selection announcements (A8-C04-3).
+
+Budget-raise: customer-use-cases-section 9.4 KB → 9.45 KB (measured 9.42 KB): its actions honour `target` and name a new-tab link with the translated new-tab hint (A8-C12-1).
+
+Budget-raise: article-highlight-section 13.4 KB → 13.45 KB (measured 13.42 KB): the panel article uses the shared `linkedCell` stretched link with a fill on focus (A8-C12-4).
+
+Budget-raise: copy-command-section 6.25 KB → 6.45 KB (measured 6.43 KB): CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: hero-form-section 59.7 KB → 59.75 KB (measured 59.74 KB): PhoneInput draws its no-match row through ListState (A8-C03-3), Hero carries its own `data-slot` (A8-C11-3), and the Field and InputGroup parts forward attributes.
+
+Budget-raise: media-split-section 17 KB → 17.05 KB (measured 17.04 KB): its linked cells use the shared `linkedCell` hover, focus and new-tab rules (A8-C12-10); MediaSplit's hover nudge follows the text direction (A8-C11-8).
+
+Budget-raise: site-header-section 64.2 KB → 64.6 KB (measured 64.56 KB): the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); the NavigationMenu parts forward attributes and the trigger chevron follows the consumer test id (A8-C08-12).
+
+Budget-raise: plan-comparison-section 43.6 KB → 43.65 KB (measured 43.60 KB): its plan picker draws the no-match row through SelectContent's ListState instead of a hand-written row (A8-C13-1).
+
+Budget-raise: feature-scroll-section 23.55 KB → 23.6 KB (measured 23.58 KB): MediaScroll keeps claims already read at an AA-contrast colour (A8-C11-2) and CardGrid carries its own `data-slot` (A8-C09-3).
+
+Budget-raise: client-mosaic-section 9 KB → 9.1 KB (measured 9.07 KB): its mark cells use the shared `linkedCell` hover and focus (A8-C12-5).
+
+Budget-raise: client-quotes-section 29.1 KB → 29.15 KB (measured 29.13 KB): its actions honour `target` and name a new-tab link with the translated new-tab hint (A8-C12-1).
+
+Budget-raise: compliance-logos-section 8.8 KB → 9.9 KB (measured 9.86 KB): its closing cell honours `target` with the translated sr-only new-tab hint (A8-C12-1, so it now loads useTranslate) and uses the shared `linkedCell` classes instead of its own copy (A8-C12-9).
+
+Budget-raise: logo-wall-section 24.8 KB → 24.95 KB (measured 24.92 KB): its linked cells fill on keyboard focus as well as hover (A8-C12-6) and an action is drawn only with a label and a link (A8-C13-6).
+
+Budget-raise: listing-index-section 50.65 KB → 50.75 KB (measured 50.70 KB): the result count goes through useAnnouncer (A8-C13-3), group heading rows are row-group headers (A8-C13-4), and its facet select draws no-match through ListState (A8-C13-1).
+
+Budget-raise: template-gallery-section 31.7 KB → 31.9 KB (measured 31.86 KB): it uses the shared `linkedCell` classes instead of its own copy (A8-C12-9) and checks an action for a label and a link before drawing it (A8-C13-6); MediaSplit's linked cells follow the shared rules (A8-C12-10, A8-C11-8 RTL nudge).
+
+Budget-raise: cli-terminal-section 44.1 KB → 44.2 KB (measured 44.17 KB): CodeBlock stops its tab indicator and line stagger under prefers-reduced-motion (A8-C05-1, on the in-house useMediaQuery, not VueUse) and keeps its tab on defineModel's local state (A8-C05-8); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: listing-table-section 28.95 KB → 29 KB (measured 28.96 KB): the linked rows use the shared `linkedCell` rules (A8-C12-10) and the Item context is reactive (A8-C07-8).
+
+Budget-raise: site-footer-section 50.4 KB → 50.55 KB (measured 50.51 KB): the footer status indicator follows the status the site passes instead of always green (A8-C13-2); LanguageSelect draws its no-match row through ListState (A8-C02-5).
+
+Budget-raise: closing-call-to-action-section 10.05 KB → 11.25 KB (measured 11.23 KB): its actions honour `target` and name a new-tab link with the translated new-tab hint (A8-C12-1) (useNewTabName, so the section now loads useTranslate).
+
+Budget-raise: chart-bar 2.85 KB → 2.95 KB (measured 2.93 KB): negative bars round their far end and grow from the baseline (A8-C05-6, `bar-layout`).
+
+Budget-raise: gauge-chart 10.5 KB → 10.55 KB (measured 10.51 KB): GaugeChart names itself in the order its spec gives (A8-C05-4); the reading and caption are catalog templates instead of hard-coded punctuation (A8-C05-13) and the empty-chart placeholder takes its pattern id from useId (A8-C05-10).
+
+Budget-raise: map-chart 18.2 KB → 18.3 KB (measured 18.25 KB): the reading and caption are catalog templates instead of hard-coded punctuation (A8-C05-13) and the empty-chart placeholder takes its pattern id from useId (A8-C05-10).
+
+Budget-raise: donut-chart 13.24 KB → 13.4 KB (measured 13.39 KB): DonutChart takes its name from the ChartCard title (A8-C05-2); the reading and caption are catalog templates instead of hard-coded punctuation (A8-C05-13) and the empty-chart placeholder takes its pattern id from useId (A8-C05-10).
+
+Budget-raise: stat-tile 9.95 KB → 10 KB (measured 9.97 KB): the reading is a catalog template (A8-C05-13) and its spark bars grow from the baseline (A8-C05-6).
+
+Budget-raise: bar-list 9.65 KB → 9.7 KB (measured 9.66 KB): a row with a rejected `href` renders as a plain row, not an unreachable anchor (A8-C05-12); the reading and caption are catalog templates instead of hard-coded punctuation (A8-C05-13) and the empty-chart placeholder takes its pattern id from useId (A8-C05-10).
+
+Budget-raise: spark-chart 5.3 KB → 5.4 KB (measured 5.35 KB): negative bars round their far end and grow from the baseline (A8-C05-6).
+
+Budget-raise: timeline 20.3 KB → 20.55 KB (measured 20.51 KB): Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: timeline-item 18.15 KB → 18.35 KB (measured 18.32 KB): Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: timestamp 17.2 KB → 17.4 KB (measured 17.38 KB): Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: tutorial-panel-hotspot 14.55 KB → 14.6 KB (measured 14.56 KB): Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2); Popover.Close takes the consumer `aria-label` (A8-C01-10).
+
+Budget-raise: message-thread-item 31.25 KB → 31.45 KB (measured 31.43 KB): Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: tree 15.55 KB → 15.6 KB (measured 15.56 KB): Tree announces through useAnnouncer instead of a hand-made `role=status` node (A8-C04-4); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2).
+
+Budget-raise: slider 3.35 KB → 4.15 KB (measured 4.12 KB): the reference labels and `aria-valuetext` are locale-formatted with Intl.NumberFormat through useTranslate instead of raw numbers (A8-C03-7).
+
+Budget-raise: field-group 0.42 KB → 0.45 KB (measured 0.42 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: field-title 0.5 KB → 0.55 KB (measured 0.52 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: field-separator 0.62 KB → 0.65 KB (measured 0.63 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: subheader 6.5 KB → 6.7 KB (measured 6.67 KB): CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: config-provider 16.65 KB → 16.8 KB (measured 16.77 KB): the English catalog it carries gains the round-8 catalog keys: plural-aware SchemaForm, TagEditor and selection-count messages (A8-C03-6), the chart reading templates (A8-C05-13), `tableSortButton.cleared`, `table.selectedCount` (A8-C04-3) and `uploadProgress.outcomeWithFailures`.
+
+Budget-raise: locales-pt-BR 15.05 KB → 15.15 KB (measured 15.14 KB): the Portuguese catalog gains the round-8 catalog keys: plural-aware SchemaForm, TagEditor and selection-count messages (A8-C03-6), the chart reading templates (A8-C05-13), `tableSortButton.cleared`, `table.selectedCount` (A8-C04-3) and `uploadProgress.outcomeWithFailures`.
+
+Budget-raise: locales-es 15.1 KB → 15.3 KB (measured 15.26 KB): the Spanish catalog gains the round-8 catalog keys: plural-aware SchemaForm, TagEditor and selection-count messages (A8-C03-6), the chart reading templates (A8-C05-13), `tableSortButton.cleared`, `table.selectedCount` (A8-C04-3) and `uploadProgress.outcomeWithFailures`.
+
+Budget-raise: select 32.2 KB → 32.25 KB (measured 32.22 KB): the Select compound exports its context composable and type (the round-8 context-export check); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2).
+
+Budget-raise: multi-select 38.65 KB → 38.8 KB (measured 38.77 KB): MultiSelect's parts forward attributes and carry their own `data-slot`, the chips trigger draws the field outline (A8-C02-4); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2).
+
+Budget-raise: code-block 31.2 KB → 31.4 KB (measured 31.39 KB): CodeBlock stops its tab indicator and line stagger under prefers-reduced-motion (A8-C05-1, on the in-house useMediaQuery, not VueUse) and keeps its tab on defineModel's local state (A8-C05-8); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: chat-message-feedback 5.5 KB → 5.7 KB (measured 5.65 KB): ChatMessageFeedback speaks through useAnnouncer instead of its own sr-only live region (A8-C10-1).
+
+Budget-raise: prompt-input-context-picker 21.2 KB → 21.35 KB (measured 21.30 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: prompt-input-tools 24.2 KB → 24.3 KB (measured 24.26 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: conversation-history 21.45 KB → 21.65 KB (measured 21.61 KB): ConversationHistory announces search results and loading through useAnnouncer (A8-C10-2).
+
+Budget-raise: agent-setup-card 47.35 KB → 47.5 KB (measured 47.49 KB): CodeBlock stops its tab indicator and line stagger under prefers-reduced-motion (A8-C05-1, on the in-house useMediaQuery, not VueUse) and keeps its tab on defineModel's local state (A8-C05-8); CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4); CopyPromptButton joins the agent list with Intl.ListFormat (A8-C01-11).
+
+Budget-raise: button-group 23.15 KB → 23.3 KB (measured 23.27 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: schema-form 74.8 KB → 75.1 KB (measured 75.05 KB): SchemaForm states the right bound for exclusive limits (A8-C03-5), plural-aware count messages and catalog item titles (A8-C03-6), shows read-only booleans as read-only (A8-C03-9); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2); the PasswordInput toggle (A8-C03-8) and the Accordion context export (A8-C06-4).
+
+Budget-raise: table-cell-id 6.1 KB → 6.25 KB (measured 6.23 KB): CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: table-cell-actions 19.75 KB → 19.85 KB (measured 19.84 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: copy-text 6.25 KB → 6.45 KB (measured 6.43 KB): CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: avatar-group 3 KB → 3.05 KB (measured 3.00 KB): the separation ring takes `--avatar-group-ring`, so it follows the surface instead of the canvas colour (A8-C06-7).
+
+Budget-raise: accordion-trigger 1.42 KB → 1.45 KB (measured 1.42 KB): Accordion exports its context composables (A8-C06-4) and the trigger reads the item context through them.
+
+Budget-raise: log-viewer-header 10.2 KB → 10.45 KB (measured 10.41 KB): CopyButton, which it renders, now speaks through useAnnouncer instead of its own `role=status` region (A8-C01-3) and takes `disabledReason` (A8-C01-4).
+
+Budget-raise: pagination 5.1 KB → 5.45 KB (measured 5.40 KB): Pagination announces the shown range on a page or page-size change through useAnnouncer (A8-C04-3), carries its own `data-slot`, and its rows-per-page select matches the button strip height (A8-C04-10).
+
+Budget-raise: pagination-root 5 KB → 5.35 KB (measured 5.30 KB): Pagination announces the shown range on a page or page-size change through useAnnouncer (A8-C04-3) and carries its own `data-slot`.
+
+Budget-raise: flow-diagram-group 0.56 KB → 0.6 KB (measured 0.58 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: flow-diagram-anchor 0.73 KB → 0.8 KB (measured 0.75 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: flow-diagram-bind 22.85 KB → 23 KB (measured 22.99 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: input-group 2.35 KB → 2.4 KB (measured 2.36 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: input-group-root 1.45 KB → 1.5 KB (measured 1.46 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: input-group-addon 0.49 KB → 0.55 KB (measured 0.50 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: hint 11.05 KB → 11.1 KB (measured 11.06 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11); Popover.Content forwards the consumer's attributes and listeners (A8-C01-1) and the Popover root carries its own `data-slot` (A8-C01-2).
+
+Budget-raise: context-menu 16.55 KB → 16.75 KB (measured 16.71 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10); the ContextMenu root carries its own `data-slot` (A8-C08-6).
+
+Budget-raise: dropdown-menu 18.8 KB → 18.95 KB (measured 18.91 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: dropdown-menu-root 15.15 KB → 15.3 KB (measured 15.26 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: dropdown-menu-item 4.25 KB → 4.85 KB (measured 4.82 KB): DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10).
+
+Budget-raise: multi-select-root 3.75 KB → 3.8 KB (measured 3.75 KB): the MultiSelect root test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: multi-select-content 31.95 KB → 32 KB (measured 31.98 KB): ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2); the MultiSelect group and item parts forward attributes and carry their own `data-slot`.
+
+Budget-raise: multi-select-item 3.7 KB → 3.75 KB (measured 3.71 KB): the test-id fallback reads `data-testid` with a `typeof` check instead of an `as string` cast (A8-C02-11).
+
+Budget-raise: console-layout 97.85 KB → 98.4 KB (measured 98.38 KB): the Panel, Dialog and Drawer parts forward the consumer's attributes and listeners (A8-C01-1, `attrs-without-class`) and the compound roots carry their own `data-slot` (A8-C01-2, A8-C08-6, A8-C09-3); SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); DropdownMenu.Item exposes `aria-keyshortcuts` for a live command shortcut and hides its drawn keys from screen readers (A8-C08-10); ListState's EmptyState stops speaking a second time (`role=none`, A8-C08-2); SearchTrigger takes `disabledReason` (A8-C01-4).
+
+Budget-raise: resizable 4.45 KB → 4.55 KB (measured 4.50 KB): Resizable exports its context composable and type (A8-C09-5) and the root carries its own `data-slot` (A8-C09-3).
+
+Budget-raise: app-header 2.65 KB → 2.7 KB (measured 2.65 KB): AppHeader parts carry their own `data-slot` (A8-C09-3).
+
+Budget-raise: sidebar-menu 22.3 KB → 22.55 KB (measured 22.54 KB): SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); the SidebarMenu root carries its own `data-slot` (A8-C08-6).
+
+Budget-raise: sidebar-menu-root 21.9 KB → 22.15 KB (measured 22.11 KB): SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5); the SidebarMenu root carries its own `data-slot` (A8-C08-6).
+
+Budget-raise: sidebar-menu-item 12.95 KB → 13.95 KB (measured 13.91 KB): SidebarMenu.Item gives a `target="_blank"` link its external glyph and the translated sr-only new-tab hint (A8-C08-5) (it now loads useTranslate for the hint).
+
+Budget-raise: tabs 17 KB → 17.05 KB (measured 17.01 KB): Tabs: a closable tab's close control grows to 24px on a coarse pointer (A8-C08-4), the overflow fades follow the surface (A8-C08-13), the dirty dot uses the mark token (A8-C08-1) and the root carries its own `data-slot` (A8-C08-6).
+
+Budget-raise: navigation-menu-list 12.65 KB → 12.7 KB (measured 12.66 KB): it forwards the consumer's attributes and listeners (passthrough attrs, A8-C01-1 follow-up) and carries its own `data-slot`.
+
+Budget-raise: popover-root 5.4 KB → 5.45 KB (measured 5.40 KB): the Popover root carries its own `data-slot` (A8-C01-2).
+
+Budget-raise: css-console 25.8 KB → 25.85 KB (measured 25.84 KB gzip): the fixture's components emit the round-8 utilities: the Tabs close control's coarse-pointer size and the dirty dot's mark token (A8-C08-4, A8-C08-1), the surface-aware tab overflow fades (A8-C08-13), and the token spacing and icon sizes that replaced EmptyState's primitive steps (A8-C08-3, A8-C08-7).
+
+Package unpacked size 35,650,000 → 36,750,000 bytes and packed 9,060,000 → 9,335,000 bytes (measured 36,028,029 and 9,149,115): round 8's block fixes (new parts, props and events in place of simulated requests, copy kept in the block catalogs) in 61 blocks and the regenerated per-component catalog pages that list the new `data-slot`, context exports, `disabledReason` and locale keys (about 3,300 more lines under `catalog/components/`); the budget is the measurement plus about 2%, as F12-PS-2 sets it.

@@ -426,6 +426,7 @@ export const sampleFooter: SiteLayoutFooter = {
     { icon: 'az az-reddit', label: 'Azion on Reddit', href: 'https://www.reddit.com/r/aziontech' }
   ],
   statusLabel: 'All systems operational',
+  statusSeverity: 'success',
   languages: ['EN', 'PT-BR', 'ES'],
   languageAriaLabel: 'Language'
 }

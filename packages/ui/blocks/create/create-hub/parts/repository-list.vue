@@ -5,6 +5,7 @@
   import Item from '@aziontech/ui/item'
   import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
@@ -53,6 +54,15 @@
   )
 
   const failed = computed(() => props.error !== '')
+
+  const { announce } = useAnnouncer()
+  watch(
+    () => props.loading && !failed.value,
+    (now) => {
+      if (now) announce(copy.value.loadingRepositories)
+    },
+    { immediate: true }
+  )
   const shown = computed(() => props.repositories.slice(0, limit.value))
   const hidden = computed(() => props.repositories.length - shown.value.length)
 
@@ -89,10 +99,7 @@
             key="repos-loading"
             aria-busy="true"
           >
-            <p
-              role="status"
-              class="sr-only"
-            >
+            <p class="sr-only">
               {{ copy.loadingRepositories }}
             </p>
             <Item.List aria-hidden="true">

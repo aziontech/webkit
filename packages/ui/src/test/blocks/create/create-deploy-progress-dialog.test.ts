@@ -8,6 +8,7 @@ import {
   sampleRunningItems
 } from '../../../../blocks/create/create-deploy-progress-dialog/sample'
 import DeployProgressDrop from '../../../../blocks/create/create-deploy-progress-dialog/variants/drop.vue'
+import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -111,6 +112,7 @@ describe('create-deploy-progress-dialog', () => {
     expect(
       within(dialog).getByRole('heading', { name: 'Deployed 1 Deployment Setting' })
     ).toBeTruthy()
+    expect(announced()).toBe('Deployed 1 Deployment Setting')
   })
 
   it('Drop: confirms the dropped folder, then runs it in the progress dialog with no toast while it shows', async () => {

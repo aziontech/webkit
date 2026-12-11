@@ -2,8 +2,9 @@
   import Item from '@aziontech/ui/item'
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
+  import { computed, onMounted } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerBuild } from '../types'
@@ -19,6 +20,9 @@
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
+  const { announce } = useAnnouncer()
+  onMounted(() => announce(copy.value.building))
+
   const { formatNumber } = useLocale()
   const seconds = (value: number) =>
     formatNumber(value, { style: 'unit', unit: 'second', unitDisplay: 'narrow' })
@@ -28,7 +32,6 @@
   <Item
     variant="outline"
     size="small"
-    aria-live="polite"
   >
     <Item.Media>
       <span

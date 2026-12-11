@@ -1,24 +1,16 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
 
-  import ApplicationDeploymentsTab from '../parts/application-deployments-tab.vue'
-  import ApplicationOverview, {
-    type ApplicationOverviewApplication
-  } from '../parts/application-overview.vue'
-  import ApplicationVersionsTab from '../parts/application-versions-tab.vue'
+  import { type ApplicationOverviewApplication } from '../parts/application-overview.vue'
+  import ApplicationTabPanels from '../parts/application-tab-panels.vue'
   import DeployAction from '../parts/deploy-action.vue'
   import DeployDrawer from '../parts/deploy-drawer.vue'
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
   import TopologyChanges from '../parts/topology-changes.vue'
-  import TopologyPanel from '../parts/topology-panel.vue'
   import {
     application as sampleApplication,
-    applicationDeployments,
-    applicationDeploymentSeverity,
-    applicationEdges,
     applicationTargets,
-    applicationTopology,
-    applicationVersions
+    applicationTopology
   } from '../sample'
   import { useTopologyStaging } from '../use-topology-staging'
 
@@ -89,38 +81,18 @@
       </template>
     </ResourceTabBar>
 
-    <section class="min-h-0 flex-1">
-      <div class="layout-column layout-boundary flex min-w-0 flex-col">
-        <ApplicationOverview
-          v-if="activeTab === 'overview'"
-          :application="current"
-          @open-version="activeTab = 'versions'"
-        />
-        <ApplicationVersionsTab
-          v-else-if="activeTab === 'versions'"
-          :versions="applicationVersions"
-          :latest="current.version"
-        />
-        <ApplicationDeploymentsTab
-          v-else-if="activeTab === 'deployments'"
-          :deployments="applicationDeployments"
-          :severity="applicationDeploymentSeverity"
-        />
-        <TopologyPanel
-          v-else
-          v-model:open-keys="expanded"
-          class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap) pb-(--layout-section-gap)"
-          description="How a request reaches this application in Production. Bind or remove a firewall or a function here; the change is staged until you deploy."
-          :nodes="nodes"
-          :edges="applicationEdges"
-          :staged-count="stagedCount"
-          :staged-note="stagedNote"
-          @bind="staging.bind"
-          @remove="staging.unbind"
-          @create="staging.createTarget"
-        />
-      </div>
-    </section>
+    <ApplicationTabPanels
+      v-model="activeTab"
+      v-model:open-keys="expanded"
+      :application="current"
+      topology-description="How a request reaches this application in Production. Bind or remove a firewall or a function here; the change is staged until you deploy."
+      :nodes="nodes"
+      :staged-count="stagedCount"
+      :staged-note="stagedNote"
+      @bind="staging.bind"
+      @remove="staging.unbind"
+      @create="staging.createTarget"
+    />
 
     <DeployDrawer
       v-model:open="deployOpen"

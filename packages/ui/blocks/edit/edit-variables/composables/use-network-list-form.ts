@@ -1,3 +1,4 @@
+import { useAnnouncer } from '@aziontech/ui/use-announcer'
 import {
   computed,
   type ComputedRef,
@@ -67,8 +68,6 @@ export interface UseNetworkListFormReturn {
   pasteOpen: Ref<boolean>
   /** The pasted text. */
   pasteText: Ref<string>
-  /** What the last paste added, for the live region. */
-  status: Ref<string>
   /** The Paste list button, which gets the focus back when the panel closes. */
   pasteToggleEl: Ref<{ $el?: HTMLElement } | null>
   /** What the pasted text holds. */
@@ -143,7 +142,7 @@ function useListPaste(
   const pasteId = useId()
   const pasteOpen = ref(false)
   const pasteText = ref('')
-  const status = ref('')
+  const { announce } = useAnnouncer()
   const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
   const pasteReport = computed(() =>
     listPasteReport(copy(), pasteText.value, type.value, rows.value)
@@ -158,7 +157,7 @@ function useListPaste(
     const kept = keptRows()
     const lines = pasteReport.value.lines.slice(0, Math.max(0, NETWORK_LIST_LIMIT - kept.length))
     rows.value = [...kept, ...lines]
-    status.value = copy().networkAdded(lines.length, invalid.length)
+    announce(copy().networkAdded(lines.length, invalid.length))
     pasteText.value = ''
     await cancelPaste()
   }
@@ -166,7 +165,6 @@ function useListPaste(
     pasteId,
     pasteOpen,
     pasteText,
-    status,
     pasteToggleEl,
     pasteReport,
     pasteOverflow,
@@ -208,7 +206,6 @@ export function useNetworkListForm(
     countries.value = []
     list.clear()
     submitted.value = false
-    paste.status.value = ''
     paste.pasteOpen.value = true
     paste.pasteText.value = seedPaste
   }

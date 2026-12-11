@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
 
@@ -13,6 +14,9 @@
   const props = withDefaults(defineProps<DeployLoadingProps>(), { labels: () => ({}) })
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const { announce } = useAnnouncer()
+  onMounted(() => announce(copy.value.loadingTargets))
 </script>
 
 <template>
@@ -45,10 +49,7 @@
       </div>
     </SettingsGroup>
 
-    <span
-      class="sr-only"
-      role="status"
-    >
+    <span class="sr-only">
       {{ copy.loadingTargets }}
     </span>
   </div>

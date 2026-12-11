@@ -8,6 +8,7 @@ import {
 } from '../../../../blocks/state/state-project-intake/sample'
 import StateProjectIntake from '../../../../blocks/state/state-project-intake/state-project-intake.vue'
 import Initializing from '../../../../blocks/state/state-project-intake/variants/initializing.vue'
+import { announced } from '../../announcer'
 
 afterEach(() => cleanup())
 
@@ -102,7 +103,7 @@ describe('state/state-project-intake', () => {
     const selected = view.emitted('select') as [Event, File[]][]
     expect(selected).toHaveLength(1)
     expect(selected[0][1].map((f) => f.name)).toEqual(['package.json'])
-    await waitFor(() => expect(view.container.textContent).toContain('1 file received.'))
+    await waitFor(() => expect(announced()).toBe('1 file received.'))
   })
 
   it('rewords its drop target and overlay through labels', () => {

@@ -13,6 +13,7 @@
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { useMediaQuery } from '@aziontech/ui/use-media-query'
   import {
     type AiChatConnection,
     type AiChatInterrupt,
@@ -35,7 +36,6 @@
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './chat-drawer-copy'
   import type { AiChatDrawerWorkload } from './chat-drawer-workload'
   import { useDrawerComposerFocus } from './composables/use-drawer-composer-focus'
-  import { useDrawerWide } from './composables/use-drawer-wide'
   import { useModelBindings } from './composables/use-model-bindings'
   import { useTurnStatus } from './composables/use-turn-status'
   import AiChatConnectionStatus from './parts/ai-chat-connection-status.vue'
@@ -215,7 +215,7 @@
   const copy = computed<ChatDrawerCopy>(() => ({ ...CHAT_DRAWER_COPY, ...props.labels }))
   const versions = useAiChatVersions(() => props.messages)
 
-  const wide = useDrawerWide()
+  const wide = useMediaQuery('(min-width: 64rem)', true)
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])

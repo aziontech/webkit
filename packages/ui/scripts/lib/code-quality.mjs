@@ -392,7 +392,9 @@ function contractFindings(pkgDir, files, read) {
   }
 
   for (const file of files) {
-    if (!file.startsWith('src/components/') || !file.endsWith('.vue')) continue
+    if (!file.endsWith('.vue')) continue
+    const inComponents = file.startsWith('src/components/')
+    if (!inComponents && !file.startsWith('blocks/')) continue
     const text = read(file)
     const { descriptor } = parse(text, { filename: file })
     const ast = descriptor.template?.ast
@@ -425,6 +427,7 @@ function contractFindings(pkgDir, files, read) {
         detail: `writes its own live region (${[...live].join(', ')}) instead of useAnnouncer`
       })
     }
+    if (!inComponents) continue
     for (const [role, count] of roles) {
       findings.push({
         rule: 'native-role',

@@ -6,7 +6,8 @@
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
   import type { ReleaseImpactProject, ReleaseImpactSettings } from '../types'
@@ -38,6 +39,15 @@
   const view = defineModel<string>('view', { required: true })
 
   const copy = computed<ReleaseImpactCopy>(() => ({ ...RELEASE_IMPACT_COPY, ...props.labels }))
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => props.state,
+    (now) => {
+      if (now === 'loading') announce(copy.value.computingImpactStatus)
+    }
+  )
 
   const impactViews = computed(() => [
     { label: copy.value.viewTree, value: 'tree' },
@@ -295,12 +305,6 @@
             </li>
           </ul>
         </template>
-        <span
-          class="sr-only"
-          role="status"
-        >
-          {{ state === 'loading' ? copy.computingImpactStatus : '' }}
-        </span>
       </div>
     </template>
     <template

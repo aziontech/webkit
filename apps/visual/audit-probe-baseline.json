@@ -2655,9 +2655,6 @@
     "/frame/example/log-viewer/default @phone": [
       "tap-target-touch|button[data-testid=\"log-viewer-header__level\"] \"warn, 1 line\""
     ],
-    "/frame/example/logo-wall-section/default @phone": [
-      "new-tab-unannounced|a[data-testid=\"button\"] \"Read the case study\""
-    ],
     "/frame/example/markdown-editor/default @phone": [
       "tap-target-touch|button[data-testid=\"markdown-editor__bold\"] \"Bold\"",
       "tap-target-touch|button[data-testid=\"markdown-editor__bulleted-list\"] \"Bulleted list\"",

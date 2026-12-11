@@ -13,6 +13,7 @@
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, useId, watch } from 'vue'
 
@@ -90,6 +91,13 @@
   const overwriteOpen = ref(false)
   const noticeEl = ref<{ $el?: HTMLElement } | null>(null)
   let editsBeforeReload: EditResourceProject | null = null
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(freshness, (now) => {
+    if (now === 'conflict') announce(`${copy.value.staleTitle} ${copy.value.staleBody}`)
+    if (now === 'reloaded') announce(`${copy.value.reloadedTitle} ${copy.value.reloadedBody}`)
+  })
 
   watch(
     () => props.stale,
@@ -241,7 +249,6 @@
               <div
                 v-if="stale"
                 class="mt-(--layout-section-gap)"
-                aria-live="polite"
               >
                 <Alert
                   v-if="freshness === 'conflict'"

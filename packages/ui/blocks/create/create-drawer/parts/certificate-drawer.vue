@@ -8,6 +8,7 @@
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Textarea from '@aziontech/ui/textarea'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { parsePemCertificate } from '@aziontech/ui/utils/pem'
@@ -80,7 +81,7 @@
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
   const certificatePicker = useFilePicker({ accept: '.pem,.crt,.cer,application/x-pem-file' })
-  const uploadStatus = ref('')
+  const { announce } = useAnnouncer()
   const NOW = Date.UTC(2026, 10, 10, 12)
 
   watch(open, (isOpen) => {
@@ -90,7 +91,6 @@
       certificate: sampleCertificatePem
     })
     submitted.value = false
-    uploadStatus.value = ''
     nextTick(() => guard.commit())
   })
 
@@ -142,7 +142,7 @@
     const [file] = await certificatePicker.open()
     if (!file) return
     form.certificate = await file.text()
-    uploadStatus.value = copy.value.fileLoaded(file.name, readable.value?.subject ?? '')
+    announce(copy.value.fileLoaded(file.name, readable.value?.subject ?? ''))
   }
 
   const submit = async (event: Event) => {
@@ -249,13 +249,6 @@
           <Field.Description>{{ copy.certificatePemHint }}</Field.Description>
           <Field.Error v-if="errors.certificate">{{ errors.certificate }}</Field.Error>
         </Field>
-        <p
-          class="sr-only"
-          role="status"
-          aria-live="polite"
-        >
-          {{ uploadStatus }}
-        </p>
 
         <section
           v-if="parsed && !parsed.invalid"

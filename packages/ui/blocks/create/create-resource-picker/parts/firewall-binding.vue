@@ -10,32 +10,35 @@
   import Switch from '@aziontech/ui/switch'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
-  import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import { usePagedList } from '../composables/use-paged-list'
+  import type { ResourcePickerOption } from '../create-resource-picker.vue'
   import { RESOURCE_PICKER_COPY, type ResourcePickerCopy } from '../resource-picker-copy'
-  import { sampleFirewallModules as firewallModules, sampleFirewalls as firewalls } from '../sample'
+  import { sampleFirewallModules as firewallModules, sampleFirewalls } from '../sample'
 
   export interface FirewallBindingProps {
+    /** The firewalls that can be bound; searched and paged in the browser. Left out, the sample renders. */
+    firewalls?: ResourcePickerOption[]
+    /** The next page is loading: skeleton rows follow the visible ones and Load more spins. */
+    loading?: boolean
+    /** The required message shown above the list, or under the Name field in New. */
+    error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourcePickerCopy>
   }
 
-  interface PickerOption {
-    value: string
-    label: string
-    description?: string
-  }
-
-  interface PickerInitial {
-    chosen?: string
-    message?: string
-    loading?: boolean
-  }
-
   const props = withDefaults(defineProps<FirewallBindingProps>(), {
+    firewalls: undefined,
+    loading: false,
+    error: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** Load more was pressed; the next five matches are revealed. */
+    'load-more': [event: MouseEvent]
+  }>()
 
   const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
 
@@ -47,23 +50,16 @@
   const wireWidths = ['62%', '48%', '70%', '54%', '44%']
   const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 
-  const usePicker = (options: PickerOption[], initial: PickerInitial = {}) => {
-    const chosen = ref(initial.chosen ?? '')
-    const message = ref(initial.message ?? '')
-    const loading = ref(initial.loading ?? false)
-    let timer: ReturnType<typeof setTimeout> | undefined
-    onBeforeUnmount(() => clearTimeout(timer))
+  const usePicker = () => {
+    const chosen = ref('')
+    const message = computed(() => props.error)
+    const loading = computed(() => props.loading)
+    const { showMore, ...list } = usePagedList(() => props.firewalls ?? sampleFirewalls, chosen)
 
-    const { showMore, ...list } = usePagedList(options, chosen)
-
-    const loadMore = () => {
+    const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
-      loading.value = true
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        showMore()
-        loading.value = false
-      }, 420)
+      showMore()
+      emit('load-more', event)
     }
 
     return reactive({ ...list, chosen, message, loading, loadMore })
@@ -77,11 +73,7 @@
     networkShield: false,
     botManager: false
   })
-  const firewallPicker = usePicker(firewalls, {
-    chosen: '',
-    loading: false,
-    message: ''
-  })
+  const firewallPicker = usePicker()
 
   watch(
     [enabled, mode],

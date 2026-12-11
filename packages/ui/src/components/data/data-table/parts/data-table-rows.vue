@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import { useTranslate } from '../../../../composables/use-translate'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
@@ -6,6 +8,7 @@
   import TableCell from '../../table/table-cell/table-cell.vue'
   import TableRow from '../../table/table-row/table-row.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import type { DataTableRow } from '../injection-key'
   import { principalIndexOf } from '../lib/column-meta'
   import {
     EXPAND_TOGGLE_CLASS,
@@ -78,6 +81,28 @@
     onPointercancel: onHandlePointercancel
   } = reorder
 
+  type DataTableCell = ReturnType<DataTableRow['getVisibleCells']>[number]
+
+  interface RowEntry {
+    row: DataTableRow
+    canSelect: boolean
+    canExpand: boolean
+    expanded: boolean
+    cells: { id: string; column: DataTableCell['column']; value: unknown }[]
+  }
+
+  const rowEntries = computed<RowEntry[]>(() =>
+    renderedRows.value.map((row) => ({
+      row,
+      canSelect: row.getCanSelect(),
+      canExpand: row.getCanExpand(),
+      expanded: row.getIsExpanded(),
+      cells: row
+        .getVisibleCells()
+        .map((cell) => ({ id: cell.id, column: cell.column, value: cell.getValue() }))
+    }))
+  )
+
   const rowNameOf = (record: Record<string, unknown>, id: string): string => {
     const column = props.columns[principalIndexOf(props.columns)]
     const key = column?.accessorKey ?? column?.id
@@ -107,7 +132,7 @@
         :style="{ height: `${virtualSpacers.before}px` }"
       />
       <TableRow
-        v-for="(row, index) in renderedRows"
+        v-for="({ row, canSelect, canExpand, expanded, cells }, index) in rowEntries"
         :key="row.id"
         :ref="virtualActive ? (el) => trackRow(el, row.id) : undefined"
         v-memo="[
@@ -126,7 +151,10 @@
           orderedCount,
           treeActive,
           rowFocusActive,
-          row.getIsExpanded(),
+          expanded,
+          canSelect,
+          canExpand,
+          cells.length,
           row.id === treeTabStop,
           treePlacement.get(row.id),
           row.id === liveBoundaryId,
@@ -137,7 +165,7 @@
         :aria-level="treeActive ? row.depth + 1 : undefined"
         :aria-setsize="treePlacement.get(row.id)?.setsize"
         :aria-posinset="treePlacement.get(row.id)?.posinset"
-        :aria-expanded="treeActive && row.getCanExpand() ? row.getIsExpanded() : undefined"
+        :aria-expanded="treeActive && canExpand ? expanded : undefined"
         :tabindex="rowFocusActive ? (row.id === treeTabStop ? 0 : -1) : undefined"
         :data-tree-row="treeActive ? row.id : undefined"
         :data-focus-row="rowFocusActive ? row.id : undefined"
@@ -190,13 +218,13 @@
           :class="props.stackable ? STACKED_CELL_CLASS : undefined"
         >
           <DataTableRowCheckbox
-            v-if="row.getCanSelect()"
+            v-if="canSelect"
             :row="row"
             :label="t('table.selectRow', { row: rowNameOf(row.original, row.id) })"
           />
         </TableCell>
         <TableCell
-          v-for="cell in row.getVisibleCells()"
+          v-for="cell in cells"
           :key="cell.id"
           :style="viewOf(cell.column.id).style"
           :grow="viewOf(cell.column.id).grow"
@@ -221,7 +249,7 @@
             :style="{ inlineSize: `calc(var(--spacing-md) * ${row.depth} + var(--size-7))` }"
           >
             <span
-              v-if="row.getCanExpand()"
+              v-if="canExpand"
               aria-hidden="true"
               :data-testid="`${testId}__expand-toggle`"
               :class="EXPAND_TOGGLE_CLASS"
@@ -229,11 +257,7 @@
             >
               <i
                 class="text-body-xs"
-                :class="
-                  row.getIsExpanded()
-                    ? 'az az-chevron-down'
-                    : 'az az-chevron-right rtl:-scale-x-100'
-                "
+                :class="expanded ? 'az az-chevron-down' : 'az az-chevron-right rtl:-scale-x-100'"
               />
             </span>
           </span>
@@ -241,13 +265,13 @@
             v-if="hasSlot('cell-' + cell.column.id)"
             :slots="slots"
             :name="'cell-' + cell.column.id"
-            :scope="{ row: row.original, value: cell.getValue() }"
+            :scope="{ row: row.original, value: cell.value }"
           />
           <span
             v-else
             dir="auto"
             class="min-w-0 flex-1 truncate"
-            >{{ cell.getValue() }}</span
+            >{{ cell.value }}</span
           >
         </TableCell>
       </TableRow>

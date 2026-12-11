@@ -15,6 +15,7 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import {
@@ -229,6 +230,11 @@
 
   watch([started, running, open], report)
 
+  const { announce, prepare } = useAnnouncer()
+  watch(running, (now) => {
+    if (!now && open.value) announce(title.value)
+  })
+
   const actionsEl = ref<HTMLElement | null>(null)
 
   watch(open, async (now, before) => {
@@ -241,7 +247,10 @@
     actionsEl.value?.querySelector<HTMLElement>('button, a[href]')?.focus()
   })
 
-  onMounted(report)
+  onMounted(() => {
+    prepare()
+    report()
+  })
 
   onBeforeUnmount(() => {
     toast.dismiss(RUN_TOAST)
@@ -382,12 +391,6 @@
               icon="az az-filter"
               :title="emptyLabel"
             />
-            <span
-              class="sr-only"
-              role="status"
-            >
-              {{ running ? '' : title }}
-            </span>
           </div>
         </PanelBody>
 

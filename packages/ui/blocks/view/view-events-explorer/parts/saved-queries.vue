@@ -5,7 +5,8 @@
   import Item from '@aziontech/ui/item-root'
   import Popover from '@aziontech/ui/popover'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, onMounted, watch } from 'vue'
 
   import type { SavedQuery } from '../lib/event-query'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from '../lib/events-explorer-copy'
@@ -34,6 +35,13 @@
   const name = defineModel<string>('name', { required: true })
 
   const copy = computed<EventsExplorerCopy>(() => ({ ...EVENTS_EXPLORER_COPY, ...props.labels }))
+
+  const { announce, prepare } = useAnnouncer()
+  onMounted(prepare)
+  watch(
+    () => props.status,
+    (now) => announce(now)
+  )
 </script>
 
 <template>
@@ -129,12 +137,6 @@
             @click="emit('save')"
           />
         </div>
-        <p
-          role="status"
-          class="sr-only"
-        >
-          {{ status }}
-        </p>
       </div>
     </Popover.Content>
   </Popover>

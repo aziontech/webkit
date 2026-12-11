@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import UploadProgress, { type UploadProgressItem } from '@aziontech/ui/upload-progress'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useFocusTrap } from '@aziontech/ui/use-focus-trap'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -47,7 +48,9 @@
   const folderPicker = useFilePicker({ directory: true, multiple: true })
   const filePicker = useFilePicker({ multiple: true })
   const { formatFileSize, formatNumber } = useLocale()
-  const received = ref(0)
+  const { announce } = useAnnouncer()
+  const announceReceived = (count: number) =>
+    announce(copy.value.filesReceived(count, formatNumber(count)))
   const files = ref<ProjectIntakeUpload[]>([])
   const overlayEl = ref<HTMLElement | null>(null)
   const replacedDropTarget = ref(false)
@@ -100,12 +103,12 @@
   const choose = async (event: MouseEvent, picker: typeof folderPicker) => {
     const chosen = await picker.open()
     if (!chosen.length) return
-    received.value = chosen.length
+    announceReceived(chosen.length)
     emit('select', event, chosen)
   }
 
   const onDrop = (event: DragEvent, dropped: File[]) => {
-    received.value = dropped.length
+    announceReceived(dropped.length)
     emit('select', event, dropped)
   }
 
@@ -212,12 +215,6 @@
           />
         </div>
       </FileDropzone>
-      <p
-        class="sr-only"
-        role="status"
-      >
-        {{ received ? copy.filesReceived(received, formatNumber(received)) : '' }}
-      </p>
     </div>
   </Transition>
 </template>

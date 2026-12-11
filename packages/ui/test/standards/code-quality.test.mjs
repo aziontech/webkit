@@ -184,6 +184,27 @@ test('a hand-made aria-live node or a hidden status, log or alert node is report
   ])
 })
 
+test('a block part, page or variant that writes its own live region is reported; its roles are not', () => {
+  const findings = withPackage(
+    {
+      'blocks/view/view-x/view-x.vue': sfc('<p aria-live="polite">{{ text }}</p>'),
+      'blocks/view/view-x/parts/x-loading.vue': sfc(
+        '<div><span role="status" class="sr-only">{{ text }}</span></div>'
+      ),
+      'blocks/view/view-x/variants/loading.vue': sfc(
+        '<div aria-busy="true"><span class="sr-only">Loading.</span></div>'
+      ),
+      'blocks/view/view-y/view-y.vue': sfc('<div role="button" tabindex="0">Go</div>')
+    },
+    {},
+    (dir) => measureContracts(dir, ['live-region', 'native-role'])
+  )
+  assert.deepEqual(ids(findings), [
+    'live-region:blocks/view/view-x/parts/x-loading.vue',
+    'live-region:blocks/view/view-x/view-x.vue'
+  ])
+})
+
 test('a compound root behind a -root export and an attached flat part carry their own data-slot', () => {
   const files = {
     'src/components/overlay/dialog/dialog.vue': sfc('<div data-testid="dialog" />'),

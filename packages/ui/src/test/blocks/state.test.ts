@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import AsyncSubmit from '../../../blocks/state/state-async-submit/state-async-submit.vue'
@@ -6,6 +6,7 @@ import { sampleReloadedOrigins } from '../../../blocks/state/state-form-validati
 import FormValidation from '../../../blocks/state/state-form-validation/state-form-validation.vue'
 import SectionRejected from '../../../blocks/state/state-form-validation/variants/section-rejected.vue'
 import PageSkeleton from '../../../blocks/state/state-page-skeleton/state-page-skeleton.vue'
+import { announced } from '../announcer'
 
 afterEach(() => cleanup())
 describe('state state-async-submit and state-form-validation', () => {
@@ -190,11 +191,9 @@ describe('state state-async-submit and state-form-validation', () => {
     view.unmount()
   })
 
-  it('page-skeleton: the status region reads the label it is given', () => {
+  it('page-skeleton: announces the label it is given', () => {
     const view = render(PageSkeleton, { props: { label: 'Loading the workloads.' } })
-    // The shared announcer region (use-announcer) stays on <body> after earlier tests; query the block itself.
-    expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
-      'Loading the workloads.'
-    )
+    expect(view.container.textContent).toContain('Loading the workloads.')
+    expect(announced()).toBe('Loading the workloads.')
   })
 })

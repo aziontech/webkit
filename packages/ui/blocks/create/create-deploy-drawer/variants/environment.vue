@@ -1,10 +1,9 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref } from 'vue'
+  import { computed, onScopeDispose, ref, watch } from 'vue'
 
-  import { useDeployRun } from '../composables/use-deploy-run'
-  import { useReloadFlag } from '../composables/use-reload-flag'
+  import { type DeployRunOutcome, useDeployRun } from '../composables/use-deploy-run'
   import CreateDeployDrawer, {
     type DeployDrawerEnvironment,
     type DeployDrawerValues
@@ -31,15 +30,12 @@
 
   const projectsLabel = (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`
 
-  const versionOf = (values: DeployDrawerValues) => {
-    const service = sampleResources[0]
-    if (!service) return ''
-    return service.versions.find((entry) => entry.id === values.versions[service.key])?.name ?? ''
-  }
+  const service = sampleResources[0]
+  const versionOf = (values: DeployDrawerValues) =>
+    service?.versions.find((entry) => entry.id === values.versions[service.key])?.name ?? ''
 
-  const emptyReach: DeployDrawerReach = { settings: '', replaced: '', groups: [] }
-
-  const reachOf = (name: string) => sampleEnvironmentReach[name] ?? emptyReach
+  const reachOf = (name: string): DeployDrawerReach =>
+    sampleEnvironmentReach[name] ?? { settings: '', replaced: '', groups: [] }
 
   const current = computed(() => reachOf(environment.value))
 
@@ -82,7 +78,16 @@
     })
   )
 
-  const reloading = useReloadFlag(environment)
+  const reloading = ref(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  watch(environment, () => {
+    reloading.value = true
+    clearTimeout(timer)
+    timer = setTimeout(() => (reloading.value = false), 600)
+  })
+  const deployAfter = (outcome: DeployRunOutcome) =>
+    new Promise<DeployRunOutcome>((resolve) => setTimeout(resolve, 3200, outcome))
+  onScopeDispose(() => clearTimeout(timer))
 
   const { onSubmit } = useDeployRun({
     toastId: 'deploy-drawer-environment-run',
@@ -93,11 +98,12 @@
       title: 'Deploying web-app…',
       description: `${versionOf(values)} to ${formatList(deployEnvironments(values.environment))}. It keeps running if you leave.`
     }),
-    finish: (values) => ({
-      status: 'success',
-      title: `web-app is live in ${formatList(deployEnvironments(values.environment))}.`,
-      description: `${projectsLabel(projectCount(values.environment))} serve ${versionOf(values)} now.`
-    })
+    request: (values) =>
+      deployAfter({
+        status: 'success',
+        title: `web-app is live in ${formatList(deployEnvironments(values.environment))}.`,
+        description: `${projectsLabel(projectCount(values.environment))} serve ${versionOf(values)} now.`
+      })
   })
 </script>
 
