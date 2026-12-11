@@ -149,9 +149,11 @@ The full pattern catalog, how to build a component by hand and how to use ours, 
 npx @aziontech/ui search delete confirmation   # blocks, components and examples
 npx @aziontech/ui view button                   # a component's API, or a block's guidelines + SFC
 npx @aziontech/ui add edit/edit-delete-dialog   # copy a block into src/views
+npx @aziontech/ui add flow/support # install a whole demo flow: its pages, block copies and glue
 npx @aziontech/ui diff delete-dialog # your copy vs the canonical block
 npx @aziontech/ui remove delete-dialog # delete the copy and its azion-ui.blocks.json entry
 npx @aziontech/ui check    # CI gate: doctor + v5 names + imports + lint + block drift
+                           # (--strict: a drifted copy is an error)
 npx @aziontech/ui doctor   # verify the wiring is healthy (lint, MCP, theme)
 npx @aziontech/ui page http://localhost:5173/new 'type textbox "Name" "x"' 'click button "Save"' 'expect text "was created"'
                            # use a running page by role and name; prints its accessibility tree
@@ -198,7 +200,9 @@ Building a screen or an app with Azion UI? Follow these steps.
    `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state). It copies the
    reviewed SFC into your views, checks its imports against the installed version, records it in
    `azion-ui.blocks.json` and prints the route to add. Change only the content. Do not build the
-   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.) Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
+   screen from scratch. (The MCP gives an agent the same blocks: `search_blocks`, `get_block`.)
+   Several screens wired together (support, sign-in, onboarding) install as one flow:
+   `npx @aziontech/ui add flow/<name>` copies the pages, block copies and glue the demo runs. Blocks are grouped by job (`<account|ai|auth|create|dashboard|detail|edit|settings|state|view|shell|top-bar>/…`),
    one per job with its states as variants; an id from before v6 still resolves, with a `note`
    naming the new one.
 4. A single piece: `suggest_component`, then `get_component`.

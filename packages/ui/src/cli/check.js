@@ -190,7 +190,7 @@ function stylelintOutcome(projectDir, styled) {
 
 const NOT_LINTED = { ran: false, reason: '--no-lint', findings: [] }
 
-export function runCheck(projectDir, ui, { lint = true } = {}) {
+export function runCheck(projectDir, ui, { lint = true, strict = false } = {}) {
   const doctor = doctorFindings(projectDir)
   const files = sourceFiles(projectDir)
   const linted = lint ? lintFindings(projectDir) : NOT_LINTED
@@ -200,7 +200,7 @@ export function runCheck(projectDir, ui, { lint = true } = {}) {
     ...fileFindings(projectDir, files, ui, linted),
     ...eslintOutcome(linted),
     ...stylelintOutcome(projectDir, styled),
-    ...blockDrift(projectDir, ui).map((f) => ({ source: 'blocks', ...f }))
+    ...blockDrift(projectDir, ui, { strict }).map((f) => ({ source: 'blocks', ...f }))
   ]
   const errors = countOf(findings, 'error')
   return {

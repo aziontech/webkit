@@ -52,7 +52,11 @@ const routes: RouteRecordRaw[] = [
     name: 'auth-invite',
     component: () => import('../pages/auth/invite-page.vue'),
     beforeEnter: (to) => (findInvitation(String(to.params.token)) ? true : AUTH_PATHS.signIn),
-    meta: { shell: 'focused', title: 'Accept the invitation' }
+    meta: {
+      shell: 'focused',
+      title: 'Accept the invitation',
+      example: `${AUTH_PATHS.invite}/acme-developer`
+    }
   }
 ]
 

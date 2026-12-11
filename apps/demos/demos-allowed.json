@@ -1,0 +1,40 @@
+{
+  "description": "What apps/demos may hold besides pages (src/pages/**/*.vue), route tables (src/routes/*.ts) and block copies (src/blocks, recorded in azion-ui.blocks.json). Permanent: an entry here is reviewed like an API change. `check:demos` (packages/ui/scripts/check-demos.mjs) fails on any other file, on a page or route that imports anything else, and on glue that draws UI. Files that still have to move out are in demos-exceptions-must-reach-zero.json, never here.",
+  "entries": [
+    "src/main.ts",
+    "src/router.ts",
+    "src/app.vue",
+    "src/styles/main.css",
+    "src/azion-ui.css",
+    "src/azion-ui.sources.css"
+  ],
+  "chrome": {
+    "src/components/demo-bar.vue": "Demo chrome (owner decision 2026-12-10, option A): theme, direction and language switches and the Flows menu, generated from catalog/demos.json. Never ships in a flow or a starter (create.js DEMO_ONLY).",
+    "src/pages/demo-index-page.vue": "Demo chrome: the index of every demo route, read from catalog/demos.json. Served by src/routes/demo.ts, which create.js drops from starters.",
+    "src/routes/demo.ts": "Demo chrome: the index route and the redirects from the old unprefixed paths."
+  },
+  "glue": {
+    "src/lib/assistant-actions.ts": "The app's allow-list for agent actions and when an action settles; no UI.",
+    "src/lib/assistant-model.ts": "The fake useChat connection that stands in for the model server; no UI.",
+    "src/lib/assistant.ts": "The fake agent backend: canned answers and sources; no UI.",
+    "src/lib/copilot-chats.ts": "Mock chat history, projects and open folders for the agent; no UI.",
+    "src/lib/docs.ts": "Docs routes and outline data; no UI.",
+    "src/lib/in-app-links.ts": "Hands same-origin anchors in block copies to vue-router; no UI.",
+    "src/lib/mcp-app-model.ts": "The fake model and render_ui tool for the MCP app demo; no UI.",
+    "src/lib/navigation.ts": "The console navigation tree of these routes; no UI.",
+    "src/lib/pages.ts": "Router glue: page titles, the home redirect, the not-found route and focus after navigation.",
+    "src/lib/settings.ts": "Preferences store: theme, direction, language and shortcuts, restored from the URL and storage.",
+    "src/lib/store.ts": "Mock resource store seeded with sample records.",
+    "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples."
+  },
+  "seeds": {
+    "resource": { "module": "src/lib/store.ts", "find": "findResource" },
+    "resource-edit": { "module": "src/lib/store.ts", "find": "findResource" },
+    "resource-delete": { "module": "src/lib/store.ts", "find": "findResource" },
+    "resource-deploy": { "module": "src/lib/store.ts", "find": "findResource" },
+    "support-ticket": { "module": "src/lib/support.ts", "find": "findTicket" },
+    "support-customer": { "module": "src/lib/support.ts", "find": "findCustomer" },
+    "assistant-chat": { "module": "src/lib/copilot-chats.ts", "list": "copilotChats", "key": "id" },
+    "auth-invite": { "module": "src/lib/auth.ts", "find": "findInvitation" }
+  }
+}

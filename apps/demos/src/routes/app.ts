@@ -137,7 +137,7 @@ const routes: RouteRecordRaw[] = [
         path: 'assistant/c/:chatId',
         name: 'assistant-chat',
         component: assistantPage,
-        meta: { shell: 'copilot', title: 'Agent', example: '/app/assistant/c/security-review' }
+        meta: { shell: 'copilot', title: 'Agent', example: '/app/assistant/c/h1' }
       },
       {
         path: 'assistant/mcp-app',

@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { STARTERS_DIR, starterFiles, TEMPLATES } from '../src/cli/create.js'
+import { readFlowDeclarations, resolveFlow } from '../src/cli/demos.js'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const PKG = resolve(SCRIPT_DIR, '..')
@@ -23,6 +24,11 @@ export function copyStarters(demos = DEMOS, pkg = PKG) {
   const files = new Set(ALWAYS)
   for (const template of Object.keys(TEMPLATES)) {
     for (const file of starterFiles(demos, template).keys()) files.add(file)
+  }
+  for (const flow of readFlowDeclarations(demos)) {
+    const resolved = resolveFlow(demos, flow)
+    for (const file of [...resolved.pages, ...resolved.blockFiles, ...resolved.glue])
+      files.add(file)
   }
   const target = join(pkg, STARTERS_DIR)
   for (const file of [...files].sort()) {

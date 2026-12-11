@@ -97,6 +97,15 @@ npx @aziontech/ui remove delete-dialog [--dry-run]   # delete the copy and its r
   Azion UI version, source file, variant, `sha256` checksum) and prints the route entry to add, with
   the `@/` alias when the project has one. It never overwrites a file without `--force`;
   `--dry-run` writes nothing. Commit `azion-ui.blocks.json`.
+- **`add flow/<name>`** installs a whole demo flow from `catalog/demos.json` (`flows`): the pages,
+  the block copies they import and their glue (`src/lib`), byte for byte what the demo at that
+  route runs, and the flow's entries in `azion-ui.blocks.json`. It prints the routes to register
+  (the demo keeps them in `src/routes/*.ts`). `add flow` lists the flows; a file that exists with
+  other content stops it unless `--force`; `--dry-run` writes nothing; `--json` for tools. The demo
+  chrome (`demo-bar.vue`, `demo-index-page.vue`, `src/routes/demo.ts`) never ships in a flow. It
+  also names the packages the pages import that the app's `package.json` lacks. While a demo copy
+  is behind its canonical block (listed in the demos' exceptions), the flow installs it as the demo
+  runs it, so `check --strict` reports it until the demo is refreshed.
 - **`diff <block-id|path>`** finds the copy through `azion-ui.blocks.json` and prints a unified diff
   from the canonical block of the installed version to your file (coloured on a TTY, `NO_COLOR`
   respected; `--json` for tools). It also says when the canonical block changed since the copy was
@@ -119,7 +128,7 @@ fetched and say so.
 ## `check` — one CI gate
 
 ```bash
-npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
+npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--strict] [--url <url,...>]
 ```
 
 `check` runs, in one pass:
@@ -172,6 +181,11 @@ severity, file, line, rule, message }] }`; `eslint` / `stylelint` say whether th
 linter ran, and `source` is one of `doctor`, `migration`, `imports`, `lint`, `style`,
 `stylelint`, `css`, `blocks`, `navigation`, `routes`; with `--url` it also lists the checked
 `routes`.
+
+`--strict` makes block drift an error: a copy that is not the canonical block of the installed
+version fails (edited by hand, or left behind by an upstream change), and so does a copy that
+matches but whose recorded checksum is stale (`diff --accept` records it). Use it in CI when
+copied blocks change only upstream; the Azion UI demos run it through `check:demos`.
 
 ## `report` and `canary` — measure and verify Azion UI adoption
 

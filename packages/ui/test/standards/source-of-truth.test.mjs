@@ -16,13 +16,17 @@ function files(dir, out = []) {
   return out
 }
 
-const DEMO_INDEX = new Set(['scripts/lib/demos-index.mjs'])
+const DEMO_READERS = new Set([
+  'scripts/lib/demos-index.mjs',
+  'scripts/lib/demos-gate.mjs',
+  'scripts/check-demos.mjs'
+])
 
 test('nothing in the package reads or imports from apps/ (the package is the source of truth)', () => {
   const offenders = ['src', 'scripts', 'blocks', 'examples']
     .flatMap((d) => files(join(PKG, d)))
     .filter((f) => /apps\/(storybook|docs|demos)\//.test(readFileSync(f, 'utf8')))
     .map((f) => relative(PKG, f))
-    .filter((f) => !DEMO_INDEX.has(f))
+    .filter((f) => !DEMO_READERS.has(f))
   assert.deepEqual(offenders, [])
 })

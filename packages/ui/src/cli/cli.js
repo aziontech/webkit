@@ -41,11 +41,12 @@ Usage:
   npx @aziontech/ui create <name> [--template app|site|docs]
   npx @aziontech/ui init [options]
   npx @aziontech/ui add <block-id> [--variant <name>] [--dest <dir|file.vue>] [options]
+  npx @aziontech/ui add flow/<name> [--dry-run] [--force] [--json]
   npx @aziontech/ui remove <block-id|path> [--dry-run] [--json]
   npx @aziontech/ui diff <block-id|path> [--accept] [--json]
   npx @aziontech/ui search <query> [--json]
   npx @aziontech/ui view <id> [--variant <name>] [--example <name>] [--json]
-  npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
+  npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--strict] [--url <url,...>]
   npx @aziontech/ui doctor
   npx @aziontech/ui page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>] [--strict]
   npx @aziontech/ui css [--check]
@@ -63,6 +64,9 @@ Commands:
   add             Start a screen: copy a block (the reviewed SFC) into the project, check
                    its imports against the installed ui, record it in azion-ui.blocks.json
                    and print the route entry to add.
+                   add flow/<name> installs a whole demo flow (its pages, the block
+                   copies they import and their glue in src/lib), byte for byte what the
+                   demo runs, and prints the routes to register; add flow lists them.
   remove          Delete a copied block: its files (the primary, variants, data files and
                    guidelines; a path removes that one file) and its azion-ui.blocks.json
                    entry. Lists the app files that still import it and the route to drop.
@@ -126,6 +130,8 @@ Options (diff, search, view, check):
   --max-warnings <n> check: also fail when there are more than n warnings.
   --no-lint         check: skip the project's ESLint and Stylelint runs (built-in
                     scans only).
+  --strict          check: block drift is an error, not a warning: a copy that is not
+                    the canonical block of the installed version fails (CI).
   --url <url,...>   check: also open these running routes in Chromium (the project's
                     Playwright) and fail on navigation levels that repeat a route or
                     disagree on the current page (rule azion-ui-navigation-levels).

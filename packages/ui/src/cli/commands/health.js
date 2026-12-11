@@ -55,7 +55,10 @@ export async function runCheckCommand(projectDir, parsed) {
     }
   }
   const result = await withNavigation(
-    runCheck(projectDir, resolveAzionUi(projectDir), { lint: !parsed.noLint }),
+    runCheck(projectDir, resolveAzionUi(projectDir), {
+      lint: !parsed.noLint,
+      strict: parsed.strict
+    }),
     projectDir,
     parsed.urls
   )
