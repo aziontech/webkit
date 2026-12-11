@@ -136,6 +136,7 @@
     start: overflowStart,
     end: overflowEnd,
     endInset: overflowEndInset,
+    startInset: frozenStartInset,
     measure: measureEdges
   } = useScrollEdges(viewportEl, { columns: 'th' })
 
@@ -193,6 +194,10 @@
         tabindex="0"
         :data-scroll="maxHeight ? 'both' : 'horizontal'"
         :data-testid="`${testId}__viewport`"
+        :style="{
+          scrollPaddingInlineStart: `${frozenStartInset}px`,
+          scrollPaddingInlineEnd: `${overflowEndInset}px`
+        }"
         :class="VIEWPORT_CLASS"
         @scroll.passive="measureEdges"
       >

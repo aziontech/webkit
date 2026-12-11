@@ -3,14 +3,14 @@ name: data-table
 category: data
 structure: monolithic
 status: implemented
-spec_version: 24
+spec_version: 25
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 26e623c5c68ed2b360b0b820d29d476ae2914461bf7d58c45913d7594b110263
+checksum: d0a074d32378d32db589db332fb944b7da518a572f28a7eecdc133d80508dfbb
 created: 2026-11-15
-last_updated: 2026-12-10
+last_updated: 2026-12-11
 ---
 
 # DataTable — Component Spec
@@ -277,7 +277,7 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 - Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have rendered, the table keeps each flexible column's loaded width while it reloads, errors or empties, so a refresh or a filter with no match does not reflow the columns.
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`). A frozen head/body cell renders a CSS-only fade (gradient pseudo-element) just outside its inner edge that dissolves the horizontally scrolling content into the row background (`from-transparent` → `var(--table-row-bg)`, the row-published color, so it matches the row on hover/selected) — `frozen=start` fades on the right, `frozen=end` on the left. The fade tints nothing; it only masks the content sliding under the pinned column.
-- Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize). While content is hidden past an inline edge, an `aria-hidden` gradient as wide as the hidden distance (at most 24 px, none when 4 px or less, so it never sits over text that is otherwise in view) (`__fade-start` / `__fade-end`, `from-transparent` to `var(--bg-surface)`, pointer events off) covers that edge of the viewport, so a phone shows that columns continue; it follows the inline direction under `dir="rtl"`, has no motion, and keeps its gradient under forced colors (fading to `Canvas`). A frozen column on that edge draws its own fade and paints over the cue, which sits below frozen cells and the sticky header (`z-5`).
+- Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize). While content is hidden past an inline edge, an `aria-hidden` gradient as wide as the hidden distance (at most 24 px, none when 4 px or less, so it never sits over text that is otherwise in view) (`__fade-start` / `__fade-end`, `from-transparent` to `var(--bg-surface)`, pointer events off) covers that edge of the viewport, so a phone shows that columns continue; it follows the inline direction under `dir="rtl"`, has no motion, and keeps its gradient under forced colors (fading to `Canvas`). A frozen column on that edge draws its own fade and paints over the cue, which sits below frozen cells and the sticky header (`z-5`). Frozen columns never hide what scrolls under them: the viewport's inline scroll padding is as wide as the columns frozen on each edge (measured with the scroll edges), so a control that gets keyboard focus or is scrolled into view lands beside a frozen column, never under it (WCAG 2.4.11).
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
 - `data-align` on head/body cells: `start` | `center` | `end`.

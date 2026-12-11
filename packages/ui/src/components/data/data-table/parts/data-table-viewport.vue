@@ -32,6 +32,7 @@
     overflowStart,
     overflowEnd,
     overflowEndInset,
+    frozenStartInset,
     onViewportScroll,
     treeActive,
     rowFocusActive,
@@ -70,6 +71,10 @@
       :ref="setViewportEl"
       :orientation="viewportHeight ? 'both' : 'horizontal'"
       :data-testid="`${testId}__viewport`"
+      :style="{
+        scrollPaddingInlineStart: `${frozenStartInset}px`,
+        scrollPaddingInlineEnd: `${overflowEndInset}px`
+      }"
       class="min-w-0 max-h-(--table-viewport-height)"
       @scroll.passive="onViewportScroll"
     >

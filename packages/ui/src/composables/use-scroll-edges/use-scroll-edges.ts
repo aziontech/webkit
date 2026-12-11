@@ -17,6 +17,8 @@ export interface UseScrollEdgesReturn {
   end: Readonly<Ref<number>>
   /** Width of the columns frozen at the inline end, which the end fade sits beside. */
   endInset: Readonly<Ref<number>>
+  /** Width of the columns frozen at the inline start, which content scrolls under. */
+  startInset: Readonly<Ref<number>>
   /** Measure again; bind it to the scroller's scroll event. */
   measure: () => void
 }
@@ -66,6 +68,7 @@ export function useScrollEdges(
   const start = ref<number>(0)
   const end = ref<number>(0)
   const endInset = ref<number>(0)
+  const startInset = ref<number>(0)
   let observer: ResizeObserver | null = null
   let frame = 0
 
@@ -87,6 +90,20 @@ export function useScrollEdges(
     end.value = Math.max(fade, cutSlice(el, cells, edge, rtl))
   }
 
+  const measureStart = (): void => {
+    const el = toValue(scroller)
+    let reach = 0
+    if (el && options.columns) {
+      const box = el.getBoundingClientRect()
+      const rtl = getComputedStyle(el).direction === 'rtl'
+      for (const cell of el.querySelectorAll(`${options.columns}[data-frozen=start]`)) {
+        const r = cell.getBoundingClientRect()
+        reach = Math.max(reach, rtl ? box.right - r.left : r.right - box.left)
+      }
+    }
+    startInset.value = Math.round(reach)
+  }
+
   const measure = (): void => {
     const el = toValue(scroller)
     if (!el) return
@@ -105,9 +122,13 @@ export function useScrollEdges(
   onMounted(() => {
     void nextTick(() => {
       measure()
+      measureStart()
       const el = toValue(scroller)
       if (!el || typeof ResizeObserver === 'undefined') return
-      observer = new ResizeObserver(measure)
+      observer = new ResizeObserver(() => {
+        measure()
+        measureStart()
+      })
       observer.observe(el)
       if (el.firstElementChild) observer.observe(el.firstElementChild)
     })
@@ -119,5 +140,11 @@ export function useScrollEdges(
     frame = 0
   })
 
-  return { start: readonly(start), end: readonly(end), endInset: readonly(endInset), measure }
+  return {
+    start: readonly(start),
+    end: readonly(end),
+    endInset: readonly(endInset),
+    startInset: readonly(startInset),
+    measure
+  }
 }

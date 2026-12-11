@@ -102,13 +102,13 @@
   {
     "name": "table-root",
     "path": "src/components/data/table/table.vue",
-    "limit": "3.5 KB",
+    "limit": "3.65 KB",
     "entryOnly": true
   },
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "67.35 KB"
+    "limit": "67.55 KB"
   },
   {
     "name": "data-table-pagination",
@@ -128,7 +128,7 @@
   {
     "name": "data-grid",
     "path": "src/components/data/data-grid/data-grid.vue",
-    "limit": "14.45 KB"
+    "limit": "14.55 KB"
   },
   {
     "name": "property-filter",

@@ -5997,3 +5997,13 @@ Budget-raise: code-editor 13.45 KB → 13.55 KB (measured 13.49 KB): the Monaco 
 The brand-mark registry gains six consented marks (Splunk, Google BigQuery, Amazon S3, Amazon Kinesis, Rust, Datadog) as lazy loaders with their labels, and reads the G2 badge labels from the Recognitions names (F12-ZC-2, F12-ZC-4). The artwork stays in lazy chunks; the entries grow by the registry table only.
 
 Budget-raise: marquee 8.9 KB → 9 KB (measured 8.93 KB), quote-tabs 25.75 KB → 25.9 KB (measured 25.83 KB), client-quotes-section 28.95 KB → 29.1 KB (measured 29.04 KB): the brand-mark registry they import holds six more lazy mark loaders and labels, and the Recognitions names that label the G2 badges (F12-ZC-2, F12-ZC-4).
+
+## Run phase 1-2, lane table-touch (2026-12-11)
+
+The sort button's 44 px touch hit area was covered on a phone: by the resize handle of a resizable column and by a frozen start column scrolled over it. `useScrollEdges` now measures the columns frozen at the inline start, and the Table and DataTable viewports set their inline scroll padding to the frozen widths, so focus and `scrollIntoView` land beside a frozen column (WCAG 2.4.11); the head cell carries `data-resizable` and two coarse-pointer utilities.
+
+Budget-raise: table-root 3.5 KB → 3.65 KB (measured 3.59 KB): the viewport scroll padding follows the frozen start columns that `useScrollEdges` now measures, so a focused or tapped control never sits under a frozen column, and the head cell keeps the sort button's touch area clear of the resize handle.
+
+Budget-raise: data-table 67.35 KB → 67.55 KB (measured 67.47 KB): the viewport scroll padding follows the frozen start columns that `useScrollEdges` now measures, so a focused or tapped control never sits under a frozen column, and the head cell keeps the sort button's touch area clear of the resize handle.
+
+Budget-raise: data-grid 14.45 KB → 14.55 KB (measured 14.49 KB): the viewport scroll padding follows the frozen start columns that `useScrollEdges` now measures, so a focused or tapped control never sits under a frozen column, and the head cell keeps the sort button's touch area clear of the resize handle.

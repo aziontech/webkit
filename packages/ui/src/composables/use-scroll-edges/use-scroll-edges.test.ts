@@ -83,4 +83,48 @@ describe('useScrollEdges', () => {
     expect(sink.edges?.start.value).toBe(0)
     expect(sink.edges?.end.value).toBe(0)
   })
+
+  it.each(['ltr', 'rtl'] as const)(
+    'measures the columns frozen at the inline start (%s)',
+    async (dir) => {
+      const sink: { edges?: UseScrollEdgesReturn } = {}
+      const Host = defineComponent({
+        setup() {
+          const scroller = ref<HTMLElement | null>(null)
+          sink.edges = useScrollEdges(scroller, { columns: 'th' })
+          const cell = (frozen: string | undefined, width: string) =>
+            h('th', {
+              'data-frozen': frozen,
+              style: {
+                width,
+                padding: '0',
+                flex: 'none',
+                position: frozen ? 'sticky' : undefined,
+                insetInlineStart: frozen ? '0' : undefined
+              }
+            })
+          return () =>
+            h(
+              'div',
+              {
+                ref: scroller,
+                dir,
+                style: { width: '200px', overflowX: 'auto' }
+              },
+              [
+                h('table', { style: { display: 'block' } }, [
+                  h('tr', { style: { display: 'flex', width: '600px' } }, [
+                    cell('start', '72px'),
+                    cell(undefined, '400px')
+                  ])
+                ])
+              ]
+            )
+        }
+      })
+      render(Host)
+      await settle()
+      expect(sink.edges?.startInset.value).toBe(72)
+    }
+  )
 })

@@ -113,7 +113,7 @@
   const ROOT_CLASS =
     'group/head relative flex h-11 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
-    'data-[compact]:h-9 data-[compact]:px-(--spacing-xs) ' +
+    'data-[compact]:h-9 data-[compact]:px-(--spacing-xs) pointer-coarse:data-[compact]:h-11 pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
     'text-label-sm text-(--text-muted) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
     'data-[align=end]:justify-end data-[align=end]:data-[sortable]:flex-row-reverse ' +
@@ -157,6 +157,7 @@
     :data-align="align"
     :data-grow="growAttr"
     :data-frozen="frozen ?? null"
+    :data-resizable="resizable || null"
     :data-principal="(growAttr !== null && principal) || null"
     :data-compact="compact || null"
     :aria-sort="ariaSort"

@@ -43,6 +43,7 @@ export interface UseDataTableWindowReturn {
   overflowStart: Ref<number>
   overflowEnd: Ref<number>
   overflowEndInset: Readonly<Ref<number>>
+  frozenStartInset: Readonly<Ref<number>>
   onViewportScroll: (event: Event) => void
 }
 
@@ -108,13 +109,14 @@ const useScroll = (
   clientHeight: Ref<number>
 ): Pick<
   UseDataTableWindowReturn,
-  'overflowStart' | 'overflowEnd' | 'overflowEndInset' | 'onViewportScroll'
+  'overflowStart' | 'overflowEnd' | 'overflowEndInset' | 'frozenStartInset' | 'onViewportScroll'
 > => {
   const edges = useScrollEdges(() => o.viewport() ?? null, { columns: 'th' })
   return {
     overflowStart: edges.start,
     overflowEnd: edges.end,
     overflowEndInset: edges.endInset,
+    frozenStartInset: edges.startInset,
     onViewportScroll: (event) => {
       edges.measure()
       if (!o.virtual()) return
