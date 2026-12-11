@@ -3888,6 +3888,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Return focus to the composer when a response finishes.
 - In the `tool` and `structured` slots, match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
 - Keep the allow-list of generated actions in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
+- Validate a generated tree you did not write against the catalog (`validateGenerativeTree(tree, await loadGenerativeCatalog())`) before you act on it.
 
 ## Don't
 
@@ -3899,6 +3900,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Don't call the assistant by a person's name or make it apologize; state what happened.
 - Don't hide or repeat the `ToolCall` row under a tool view, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
 - Don't run a generated action because the model named it, build a URL or a command from `args` without checking it, or draw a `GenerativeView` tree with `v-html` or your own renderer.
+- Don't ship `sampleUnsafeTree` or `sampleGenerativeActions` as they are; they are sample data, and the allow-list of generated actions belongs to the app.
 
 ## Copy
 
